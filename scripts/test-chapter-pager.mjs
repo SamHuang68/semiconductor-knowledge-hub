@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { chapterNavTarget, chapterPagerHtml } from '../route-chrome.js';
 
 const pager = chapterPagerHtml({
@@ -30,3 +31,15 @@ assert.equal(chapterNavTarget('#ch05', 'null'), 'ch05', '字面 null 不得當�
 assert.equal(chapterNavTarget('', null), '', '沒有目標時不得寫入 hash');
 
 console.log('[PASS] 上一章／下一章卡片的 href 與 data-nav-target 對到章節，不會導向 #null');
+
+// 章節版面位移（CLS）防回歸：首輪輸出就要有閱讀進度文字，正文插入到閱讀工具列／目錄就位之間不可有 await，
+// 目錄在就位前不顯示，避免先畫一版再被推開。
+const appSource = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+assert.match(appSource, /id="readingMeter">\$\{escapeHtml\(readingProgressText\(/, '閱讀進度文字必須在章節首輪 HTML 內輸出，不可留空等 await 後才填');
+const renderStart = appSource.indexOf('routeDynamicEl.innerHTML = `');
+const layoutCall = appSource.indexOf('applyChapterSampleLayout(routeDynamicEl)', renderStart);
+assert.ok(renderStart > 0 && layoutCall > renderStart, '找不到章節渲染與閱讀工具列排版');
+assert.doesNotMatch(appSource.slice(renderStart, layoutCall), /\bawait\b/, '章節正文插入後到閱讀工具列／目錄就位前不可 await，否則會先畫出未排版的一版');
+const designCss = readFileSync(new URL('../design-system.css', import.meta.url), 'utf8');
+assert.match(designCss, /html\.boot-dynamic \.app-toc,\s*body\.is-chapter:not\(\.is-chapter-sample\) \.app-toc \{\s*display: none;/, '章節目錄就位前必須隱藏');
+console.log('[PASS] 章節首輪輸出含閱讀進度文字，閱讀工具列與目錄同批就位');

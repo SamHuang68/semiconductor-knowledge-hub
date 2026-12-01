@@ -317,6 +317,12 @@ body.is-missing .app-toc {
   display: none;
 }
 
+/* 章節目錄只在放進 .chapter-reading-tools 後顯示；載入中先浮在舊位置再搬進正文會造成版面位移（CLS）。 */
+html.boot-dynamic .app-toc,
+body.is-chapter:not(.is-chapter-sample) .app-toc {
+  display: none;
+}
+
 .part-title-link {
   display: block;
   text-decoration: none;
