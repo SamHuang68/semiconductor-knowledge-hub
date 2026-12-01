@@ -87,7 +87,10 @@ const chapterDigest = createHash('sha256').update(CHAPTERS_DATA.map(c => JSON.st
 // 2.36.1：Sam 於 2026-11-08 對範圍外後續校勘提案（docs/…/text-corrections-followups-2026-11-08.md）回覆「照建議核可」：ch03 英文背磨列子句順序（C3）、
 // ch07 英文現場異常列名第二個 & 改 and（C4）、ch24 中文「是否提供與實際效果」兩處（C5）、附錄 A 英文 Dishing 的 exactly 改 within（C6），基準由 b5e82ef0… 更新。
 // 2.36.3：ch01 定量表與附錄 A 的超純水電阻率 18.24 改 18.18 MΩ·cm（中英各一處），基準由 e012934c… 更新。
-assert.equal(chapterDigest, '4b2a157bb967d811950f0236a970f22206117e6d1f544e59c11fa859f3178f69', '章節正文必須與 2.36.3 核可基準一致');
+// 2.36.13：ch13 在「HBM」與「3D 記憶體與新興 NVM 條例總覽」之間新增 H2「嵌入式非揮發記憶體：讓邏輯晶片記住設定」
+// （英文「Embedded NVM: How Logic Chips Remember Settings」，含一張比較表），延伸閱讀中英各補 5 筆來源；headings／headingsEn 各加一筆。
+// 只有插入：刪掉這 4 段插入內容後 ch13 等於 2.36.12，其餘 27 章逐章雜湊不變，基準由 4b2a157b… 更新。
+assert.equal(chapterDigest, '0196af2ae4ab8f755a1a78053262f37887acefa2b13c36e754010916471e5ebd', '章節正文必須與 2.36.13 核可基準一致');
 const SEARCH_INDEX = await loadSearchIndex();
 const searchDigest = createHash('sha256').update(SEARCH_INDEX.map(e => JSON.stringify([e.chId, e.keywords, e.title, e.titleEn])).join('\n')).digest('hex');
 // 2.36.1：同一提案 C7。檢索全文自拆檔（0896238）後未隨正文校勘同步，搜尋會找到並顯示改前的句子。依已核可的 2.36.0 替換，
@@ -101,7 +104,9 @@ const searchDigest = createHash('sha256').update(SEARCH_INDEX.map(e => JSON.stri
 // 「4F2 VCT 3D DRAM … HBM4 2048-bit Post-Dennard Dark Silicon」）原有 2059 詞：只保留本章正文（data/chapters/<id>.js 中英 HTML）確實提到、
 // 且清理後的檢索全文還找不到的完整術語，共 434 詞，刪除 1625 詞。去掉所有空白比對，各章正文的文字順序與 ab007d98… 時相同；
 // chId、標題、部名不變，基準由 ab007d98… 更新。
-assert.equal(searchDigest, 'cf68d8db3d9582bb9175363773fc6b514bff3f918b8627145cfa843f31a09770', '檢索全文必須與 2.36.6 核可基準一致');
+// 2.36.13：ch13 keywords 插入上述新節與 5 筆來源的純文字（去標籤後經 cleanSearchText，中文放在「本章重點」與「← 上一章」前，
+// 英文放在「Key takeaways」與「← Chapter 12」前，共 4 段）。逐字元比對只有插入；snippet、標題、部名與其他 27 筆不變，基準由 cf68d8db… 更新。
+assert.equal(searchDigest, 'd6e3d75df8eda4e63ba65fddd772147a6aa1b872018e71c5f7b07cb5039984ef', '檢索全文必須與 2.36.13 核可基準一致');
 
 const linkCases = [
   ['#node-00', '#ch00'],

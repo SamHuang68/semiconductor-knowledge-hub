@@ -3,6 +3,20 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 2.36.13 · 2026-12-01 · 第 13 章新增「嵌入式非揮發記憶體」淺白說明
+
+- 需求：搜尋 eFuse、antifuse、OTP 都找不到內容；eFlash、SONOS、MRAM、RRAM 只出現在第 13 章的條例總覽表，讀者看不到邏輯晶片為什麼也要有斷電不忘的記憶體。
+- 修改：
+  - `data/chapters/ch13.js`：在「HBM：把 DRAM 疊起來」與「3D 記憶體與新興 NVM 條例總覽」之間新增 H2「嵌入式非揮發記憶體：讓邏輯晶片記住設定」，英文「Embedded NVM: How Logic Chips Remember Settings」。
+    - 內容：邏輯晶片要記的東西、OTP（eFuse、antifuse，含反熔絲並非讀不出來）、eFlash 約在 28 奈米停止微縮、改用後段製程的 eMRAM／RRAM，以及一張五欄比較表；數值只用來源支持的 28／22 奈米與 40 奈米。
+    - 延伸閱讀中英各補 5 筆來源（eFuse 電遷移論文、反熔絲 FIB 讀出論文、反熔絲學位論文、整理 IRDS 2023 的 Eyes on Flash 文章、22 奈米 eMRAM 的 IEDM 2018 論文）。其餘正文一字未改。
+  - `data/search/ch13.js`：把新節與來源的純文字插進 keywords（與既有內容同樣經 `cleanSearchText`），搜尋 eFuse、antifuse、OTP、eMRAM 可找到第 13 章。
+  - `scripts/verify-navigation-contract.mjs`：章節正文與檢索全文基準更新並註明差異；逐章比對只有 ch13 改變，且只有插入。
+  - `scripts/test-search-quality.mjs`：新增 eFuse、antifuse、OTP、eMRAM 中英搜尋都要命中第 13 章的檢查。
+  - 版本 2.36.12 → 2.36.13：`package.json`、頁尾（`index.html`、`app.js` 中英文）、版本門禁。
+  - 術語總表沒有新增條目。
+- 驗證（本機 Windows）：
+
 ## 2.36.12 · 2026-12-01 · 正文的 TeX 數學式改成可讀的數學式
 
 - 需求：線上 2.36.10 的 ch01–ch24 正文（多在收合的段落裡）、附錄 A、附錄 B 與靜態頁，把 `$R = k_1\frac{\lambda}{\text{NA}}$` 這類以單一「$」包住的 TeX 原始碼直接顯示給讀者。站內沒有數學算繪器。這次只處理數學式顯示。

@@ -48,6 +48,12 @@ for (const q of QUERIES) {
 const hbm = searchEntries(entries, 'HBM', false).map(h => h.chId);
 assert.ok(!hbm.includes('ch10') && !hbm.includes('ch11'), `搜尋 HBM 不應命中 ch10／ch11：${hbm.join(', ')}`);
 assert.deepEqual(searchEntries(entries, 'SONOS', false).map(h => h.chId), ['ch13'], '搜尋 SONOS 只該命中第 13 章');
+// 2.36.13：第 13 章「嵌入式非揮發記憶體」一節，中英文搜尋都要找得到
+for (const q of ['eFuse', 'antifuse', 'OTP', 'eMRAM']) {
+  for (const isEn of [false, true]) {
+    assert.ok(searchEntries(entries, q, isEn).some(h => h.chId === 'ch13'), `搜尋 ${q}（${isEn ? '英' : '中'}）應該找到第 13 章`);
+  }
+}
 
 // 顯示前再清一次：摘要從連結中間截斷時，也不顯示路徑
 assert.equal(cleanSearchText('見[第 22 章](../../5 backend/22 final test/README.md)。'), '見第 22 章。');
