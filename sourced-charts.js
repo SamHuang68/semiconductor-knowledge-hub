@@ -19,7 +19,9 @@ function bars(points, valueKey, textKey, unit, labelKey = 'year') {
 const WAFER_URL = 'https://www.prnewswire.com/news-releases/worldwide-silicon-wafer-shipments-and-revenue-start-recovery-in-late-2024-semi-reports-302375339.html';
 const TSMC_URL = 'https://data.sec.gov/api/xbrl/companyfacts/CIK0001046179.json';
 const WSTS_PAGE = 'https://www.wsts.org/67/Historical-Billings-Report';
-const WSTS_XLSX = 'https://www.wsts.org/esraCMS/extension/media/f/WST/7803/WSTS-Historical-Billings-Report-Aug_2026.xlsx';
+// WSTS 每月換掉試算表檔案，舊檔的直連會失效，所以只連到頁面，版本寫在文字裡。
+const WSTS_EDITION_ZH = '數字取自 Historical Billings Report 的 2026 年 8 月版試算表（WSTS-Historical-Billings-Report-Aug_2026.xlsx），從上面的 WSTS 頁面下載。WSTS 每月更新這個檔案，頁面上現在的版本可能比較新。';
+const WSTS_EDITION_EN = 'The numbers come from the Aug 2026 edition of the Historical Billings Report (WSTS-Historical-Billings-Report-Aug_2026.xlsx), downloaded from the WSTS page above. WSTS replaces this file every month, so the page may now offer a newer edition.';
 const ASML_URL = 'https://data.sec.gov/api/xbrl/companyfacts/CIK0000937966.json';
 const LAM_URL = 'https://data.sec.gov/api/xbrl/companyfacts/CIK0000707549.json';
 const AMAT_URL = 'https://data.sec.gov/api/xbrl/companyfacts/CIK0000006951.json';
@@ -437,7 +439,6 @@ export const SOURCED_CHARTS = [
     noteZh: '這是 WSTS Blue Book 的全球帳單金額，不是晶圓廠產能，也不是某一家公司的營收。單位沿用試算表寫的 1000 US$（千美元）。表上的整數就是 Total Year 儲存格，沒有改成十億美元，也沒有把各月再加一次。',
     noteEn: 'These are WSTS Blue Book worldwide billings, not fab capacity and not one company’s revenue. The unit is the workbook’s 1000 US$. Each integer is the Total Year cell, not a conversion into billions and not a sum of the months.',
     url: WSTS_PAGE,
-    fileUrl: WSTS_XLSX,
     locatorZh: '頁面 Historical Billings Report 上的免費檔 WSTS-Historical-Billings-Report-Aug_2026.xlsx。工作表 Monthly Data。第 3 列寫 All numbers are in 1000 US$. 第 4 列的 Total Year 是第 14 欄（欄名 N）。每一列的列名是 Worldwide。只收 December 有數字的年度：1986 到 2025。',
     locatorEn: 'Free file WSTS-Historical-Billings-Report-Aug_2026.xlsx on the Historical Billings Report page. Sheet: Monthly Data. Row 3 says All numbers are in 1000 US$. Row 4 names Total Year in column 14 (column N). Each row label is Worldwide. Only years with a December value are included: 1986 through 2025.',
     footnoteZh: '同一檔還有 2026 年的列，但 December 是空的，Total Year 不是完整年度，所以沒有畫進來。3MMA 工作表是三個月移動平均，這張圖不用那一張。',
@@ -455,8 +456,7 @@ export const SOURCED_CHARTS = [
           <span class="figure-source">${esc(en ? this.noteEn : this.noteZh)}</span>
           <span class="figure-source"><a href="${esc(this.url)}" rel="noopener noreferrer">${en ? 'WSTS Historical Billings Report' : 'WSTS Historical Billings Report'}</a></span>
           <span class="sourced-url">${esc(this.url)}</span>
-          <span class="figure-source"><a href="${esc(this.fileUrl)}" rel="noopener noreferrer">${en ? 'Workbook .xlsx' : '試算表 .xlsx'}</a></span>
-          <span class="sourced-url">${esc(this.fileUrl)}</span>
+          <span class="figure-source">${esc(en ? WSTS_EDITION_EN : WSTS_EDITION_ZH)}</span>
           <span class="figure-source">${esc(en ? this.locatorEn : this.locatorZh)}</span>
         </figcaption>
         <div class="sourced-plot" aria-hidden="true">
@@ -484,7 +484,6 @@ export const SOURCED_CHARTS = [
     noteZh: '地區名稱沿用試算表的列名。這是帳單地區，不是晶圓廠所在地，也不是產能占比。2024 年四區相加等於 Worldwide 儲存格 N238；2025 年四區相加等於 N244。',
     noteEn: 'Region names are the workbook row labels. These are billing regions, not fab locations and not capacity share. The four 2024 regions add up to the Worldwide cell N238; the four 2025 regions add up to N244.',
     url: WSTS_PAGE,
-    fileUrl: WSTS_XLSX,
     locatorZh: '同一份 WSTS-Historical-Billings-Report-Aug_2026.xlsx，工作表 Monthly Data，Total Year 欄（第 14 欄，欄名 N）。列名是 Americas、Europe、Japan、Asia Pacific。單位是 1000 US$。只列 December 有數字、而且四區相加等於 Worldwide 的 2024 與 2025。',
     locatorEn: 'The same WSTS-Historical-Billings-Report-Aug_2026.xlsx, sheet Monthly Data, Total Year column (column 14, column N). Row labels: Americas, Europe, Japan, Asia Pacific. Unit: 1000 US$. Only 2024 and 2025 are shown: December is filled in, and the four regions add up to Worldwide.',
     render(lang) {
@@ -501,8 +500,7 @@ export const SOURCED_CHARTS = [
           <span class="figure-source">${esc(en ? this.noteEn : this.noteZh)}</span>
           <span class="figure-source"><a href="${esc(this.url)}" rel="noopener noreferrer">${en ? 'WSTS Historical Billings Report' : 'WSTS Historical Billings Report'}</a></span>
           <span class="sourced-url">${esc(this.url)}</span>
-          <span class="figure-source"><a href="${esc(this.fileUrl)}" rel="noopener noreferrer">${en ? 'Workbook .xlsx' : '試算表 .xlsx'}</a></span>
-          <span class="sourced-url">${esc(this.fileUrl)}</span>
+          <span class="figure-source">${esc(en ? WSTS_EDITION_EN : WSTS_EDITION_ZH)}</span>
           <span class="figure-source">${esc(en ? this.locatorEn : this.locatorZh)}</span>
         </figcaption>
         <div class="sourced-plot" aria-hidden="true">

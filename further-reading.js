@@ -5,8 +5,9 @@ function book(title, authors, isbn, detailZh, detailEn) {
   return { type: 'book', title, authors, isbn, url: `${BOOKS}${isbn}`, detailZh, detailEn };
 }
 
-function link(type, title, url, detailZh, detailEn) {
-  return { type, title, url, detailZh, detailEn };
+// archiveUrl 只在官方網址暫時打不開時使用；官方網址仍是主要出處。
+function link(type, title, url, detailZh, detailEn, archiveUrl) {
+  return { type, title, url, detailZh, detailEn, ...(archiveUrl && { archiveUrl }) };
 }
 
 const SOURCES = {
@@ -79,7 +80,7 @@ const SOURCES = {
   ch22: [
     book('Reliability Physics and Engineering: Time-To-Failure Modeling', 'J. W. McPherson', '9783319936826', '附錄 C 把這本書列為第 22 章的可靠度讀本。', 'Appendix C lists this book for reliability in chapter 22.'),
     link('conference', 'IEEE IRPS', 'https://www.irps.org/', '附錄 C 把 IRPS 列為可靠度物理的會議。', 'Appendix C lists IRPS for reliability physics.'),
-    link('standard', 'AEC-Q100 Rev J1: Failure Mechanism Based Stress Test Qualification for Integrated Circuits', 'http://www.aecouncil.com/files/Documents/AEC%20Q100-Rev%20J1.pdf', '附錄 C 把 AEC-Q100 列為車用積體電路的可靠度驗證。這份 PDF 是 Automotive Electronics Council 公開的 Rev J1。', 'Appendix C lists AEC-Q100 for automotive IC qualification. This PDF is the Automotive Electronics Council public Rev J1.')
+    link('standard', 'AEC-Q100 Rev J1: Failure Mechanism Based Stress Test Qualification for Integrated Circuits', 'http://www.aecouncil.com/files/Documents/AEC%20Q100-Rev%20J1.pdf', '附錄 C 把 AEC-Q100 列為車用積體電路的可靠度驗證。這份 PDF 是 Automotive Electronics Council 公開的 Rev J1。2026-12-01 官方網站對每個頁面都回傳 HTTP 500，所以另附 Internet Archive 的封存副本。', 'Appendix C lists AEC-Q100 for automotive IC qualification. This PDF is the Automotive Electronics Council public Rev J1. On 1 December 2026 the official site returned HTTP 500 for every page, so an Internet Archive copy is also linked.', 'https://web.archive.org/web/20260520094641/http://www.aecouncil.com/files/Documents/AEC%20Q100-Rev%20J1.pdf')
   ],
   ch23: [
     book('Factory Physics', 'Wallace J. Hopp, Mark L. Spearman', '9781577667391', '附錄 C 把這本書列在工廠運作，對應第 1、23 章。', 'Appendix C lists this book for fab operations, chapters 1 and 23.'),
@@ -117,7 +118,10 @@ export function renderFurtherReading(chapterId, lang) {
       source.isbn ? `ISBN ${source.isbn}` : ''
     ].filter(Boolean).map(escapeHtml).join(' · ');
     const detail = isEn ? source.detailEn : source.detailZh;
-    return `<li><a href="${escapeHtml(source.url)}" rel="noopener noreferrer">${escapeHtml(source.title)}</a><span class="further-meta">${meta}</span><span>${escapeHtml(detail)}</span></li>`;
+    const archive = source.archiveUrl
+      ? `<span class="further-meta"><a href="${escapeHtml(source.archiveUrl)}" rel="noopener noreferrer">${isEn ? `Archived copy of ${escapeHtml(source.title)} (Internet Archive, 20 May 2026)` : `${escapeHtml(source.title)} 的封存副本（Internet Archive，2026-05-20）`}</a></span>`
+      : '';
+    return `<li><a href="${escapeHtml(source.url)}" rel="noopener noreferrer">${escapeHtml(source.title)}</a><span class="further-meta">${meta}</span>${archive}<span>${escapeHtml(detail)}</span></li>`;
   }).join('');
   return `<section class="further-reading" aria-labelledby="further-${chapterId}"><h2 id="further-${chapterId}">${isEn ? 'Sources you can check' : '可核對的來源'}</h2><p>${isEn
     ? 'These are public sources already named in Appendix C, or the official page for one of them. Each URL returned HTTP 200 when opened on 27 October 2026. Sources that could not be checked are left out.'

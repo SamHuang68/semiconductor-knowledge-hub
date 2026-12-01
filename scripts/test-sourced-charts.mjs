@@ -117,6 +117,15 @@ for (const point of wstsWorldwidePoints) {
 }
 assert.ok(worldZh.includes('https://www.wsts.org/67/Historical-Billings-Report'), '全球帳單要附上 WSTS 頁面');
 assert.ok(worldZh.includes('WSTS-Historical-Billings-Report-Aug_2026.xlsx') && worldEn.includes('Monthly Data'), '全球帳單要附上試算表與工作表');
+assert.ok(worldZh.includes('2026 年 8 月版') && worldEn.includes('Aug 2026 edition'), '全球帳單要寫明數字取自 2026 年 8 月版');
+for (const figure of [
+  worldZh,
+  worldEn,
+  figureById(insertSourcedCharts(ch00.contentHtml, 'ch00', 'zh'), 'wsts-region-billings'),
+  figureById(insertSourcedCharts(ch00.contentHtmlEn, 'ch00', 'en'), 'wsts-region-billings')
+]) {
+  assert.ok(!figure.includes('esraCMS') && !/href="[^"]*\.xlsx"/.test(figure), 'WSTS 每月換檔，不可直連試算表檔案');
+}
 assert.ok(worldZh.includes('width:100.00%') && worldZh.includes('width:3.31%') && worldZh.includes('width:79.25%') && worldZh.includes('width:17.47%'), '2025 年是滿條，1986、2001、2024 按同一比例');
 assert.ok(worldZh.includes('不是晶圓廠產能') && worldEn.includes('not fab capacity'), '帳單金額不能被讀成產能');
 assert.ok(!worldZh.includes('<th scope="row">2026</th>') && !worldEn.includes('<th scope="row">2026</th>'), '不把不完整的 2026 年放進表');
