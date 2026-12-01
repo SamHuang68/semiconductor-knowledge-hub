@@ -1,4 +1,4 @@
-/* Silicon enterprise tokens. Page surfaces stay light (Rule 0003). */
+/* Silicon enterprise tokens. Cleanroom Precision Light Mode (Rule 0003: 100% light surfaces). */
 :root {
   --ds-font-sans: "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --ds-font-mono: "SFMono-Regular", ui-monospace, "Cascadia Mono", Consolas, monospace;
@@ -17,15 +17,58 @@
   --ds-space-5: 24px;
   --ds-space-6: 32px;
   --ds-space-7: 48px;
+
+  /* Cleanroom Precision Light Palette */
   --ds-silicon: #075985;
   --ds-silicon-ink: #0c4a6e;
   --ds-wafer: #0f766e;
+  --ds-wafer-tint: #f0fdfa;
+  --ds-wafer-border: #b8ddd5;
   --ds-metal: #9a3412;
   --ds-ink: #0f172a;
   --ds-slate: #334155;
+  --ds-muted: #475569;
   --ds-line: #cbd5e1;
+  --ds-line-subtle: #e2e8f0;
+  --ds-bg: #f8fafc;
   --ds-surface: #ffffff;
-  --ds-surface-2: #f8fafc;
+  --ds-surface-2: #f4f7fa;
+  --ds-surface-tint: #f0f9ff;
+  --ds-link: #075985;
+  --ds-link-hover: #0f766e;
+  --ds-focus: #075985;
+  --ds-grid-line: rgba(148, 163, 184, 0.14);
+
+  /* Cleanroom Elevation & Radii */
   --ds-radius: 8px;
-  --ds-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+  --ds-radius-lg: 14px;
+  --ds-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --ds-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -4px rgba(15, 23, 42, 0.06);
+  --ds-shadow-hover: 0 6px 16px -4px rgba(15, 23, 42, 0.09), 0 12px 28px -8px rgba(7, 89, 133, 0.08);
+}
+
+/* 500nm Litho Amber Cleanroom Light-Filter Mode (100% light surface, Rule 0003 compliant) */
+[data-theme="litho-amber"] {
+  --ds-silicon: #9a3412;
+  --ds-silicon-ink: #7c2d12;
+  --ds-wafer: #b45309;
+  --ds-wafer-tint: #fef9c3;
+  --ds-wafer-border: #f2d28b;
+  --ds-metal: #7c2d12;
+  --ds-ink: #451a03;
+  --ds-slate: #78350f;
+  --ds-muted: #92400e;
+  --ds-line: #e9c97a;
+  --ds-line-subtle: #f3e0ad;
+  --ds-bg: #fdfbf7;
+  --ds-surface: #fffdf9;
+  --ds-surface-2: #fef7e4;
+  --ds-surface-tint: #fef3c7;
+  --ds-link: #9a3412;
+  --ds-link-hover: #7c2d12;
+  --ds-focus: #b45309;
+  --ds-grid-line: rgba(180, 83, 9, 0.10);
+  --ds-shadow-sm: 0 1px 2px rgba(120, 53, 15, 0.06), 0 1px 3px rgba(180, 83, 9, 0.04);
+  --ds-shadow: 0 1px 2px rgba(120, 53, 15, 0.06), 0 8px 24px -4px rgba(180, 83, 9, 0.09);
+  --ds-shadow-hover: 0 6px 16px -4px rgba(120, 53, 15, 0.11), 0 12px 28px -8px rgba(180, 83, 9, 0.12);
 }

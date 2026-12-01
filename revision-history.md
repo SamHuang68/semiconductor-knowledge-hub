@@ -3,6 +3,29 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 2.37.0 · 2026-12-01 · 網頁團隊全面視覺、導覽與互動體驗改造
+
+- 需求：由網頁團隊全面審查線上版（2.36.10）並進行視覺設計系統、首頁首屏、頂部導覽與行動端 RWD 全面改造，嚴格遵守規則 0003（100% 淡色無塵室面板）與規則 0009（既有能力保全）。
+- 修改：
+  - 規則 0003 淡色系徹底收斂（`index.html`、`app.js`、`design-tokens.css`、`design-system.css`、`styles.css`）：
+    - 移除殘留的 `data-color-scheme="dark"` 按鈕、`prefers-color-scheme: dark` 深色 Chrome 規則與深色變數覆寫，首次載入鎖定乾淨淡色無塵室白（Light），並讓 500nm 黃光微影模式（`litho-amber`）完整覆蓋 `--ds-*` tokens。
+  - 頂部導覽列分群、統一向量 SVG 與行動端單列化（`index.html`、`app.js`、`styles.css`、`design-system.css`、`scenario-explorer.css`）：
+    - 以統一線寬 inline SVG 取代頂欄 Emoji（`☀️`/`🟡`/`🔊`），修復行動端 `#soundIcon` 隱形空白壞鈕。
+    - 桌機 1201–1440px 中英文單列防折行不溢出（`Portal ↗` 完整可見）；行動端 `<=768px` 收斂為 `56px` 單列（核心觸控目標 `>= 44×44px`）＋ `#headerMoreBtn` 展開次要工具群，100% 保留既有功能與快捷鍵。
+    - 修正 `scenario-explorer.css` 側欄寬度與 `html[data-sidebar="rail"]` 衝突。
+  - `#home` 首頁雙欄 Hero 與 12 站流程升級（`index.html`、`app.js`、`fab-flow-diagram.js`、`design-system.css`）：
+    - 首屏升級為雙欄結構（左側標題/能力膠囊/CTA ＋ 右側無塵室實景圖與雙語圖說），移除底部重複圖片。
+    - 改善 `fab-flow-diagram.js` 摘要截斷邏輯，依中英文句讀/單字邊界斷詞消除單字腰斬。
+  - `#explore` 晶圓 SVG 修復與雙語化（`index.html`、`app.js`）：
+    - 修正 `#explore-hero-wafer` 外內圓弧 `sweep-flag`，精準包覆 61/61 顆晶粒且 EN 模式無中文殘留。
+  - 出版級閱讀細節與 `#glossary` A–Z 快速跳轉（`glossary-page.js`、`styles.css`、`design-system.css`、`print.css`）：
+    - 全站超連結、標題 `#` 錨點與術語回連統一矽晶藍/晶圓青去藍紫，統一 `2px` `:focus-visible` 外框。
+    - 收斂章節頂部閱讀工具條，為行動端寬圖與寬表增加淡色捲動邊緣提示；`#glossary` 新增 A–Z 快速跳轉膠囊列；隱藏路由面板同步設定 `aria-hidden="true"`。
+  - 版本 2.36.10 → 2.37.0：`package.json`、頁尾（`index.html`、`app.js` 中英文）、`scripts/verify-extended-features.mjs`。正文、檢索全文與術語資料未改動。
+- 驗證（本機 Windows ＋ 真實 Chrome Headless CDP）：
+  - 定向契約門禁：`verify-light-theme.mjs`、`verify-bilingual-ui.mjs`、`verify-navigation-contract.mjs`、`test-chapter-loading.mjs`、`test-ui-icons.mjs`、`test-chapter-pager.mjs`、`test-static-pages.mjs`、`verify-hub.js`、`verify-content-facts.mjs`、`verify-extended-features.mjs` 全數 PASS。
+  - 同條件前後視覺對照（1440×900 與 390×844：`#home`、`#explore`、`#ch04`、`#glossary`、500nm 黃光、EN 模式）：Console 0 errors/0 warnings、Mobile 頂欄 56px 單列無溢出、`#explore-hero-wafer` 61/61 晶粒包覆、既有能力對帳全數保留或升級。
+
 ## 2.36.10 · 2026-12-01 · 章節產生可被搜尋引擎索引的靜態頁
 
 - 需求：網站是 Hash 路由單頁應用。爬蟲會丟掉「#」之後的部分，所以只有首頁能被索引，各路由的 canonical 都帶「#」，`robots.txt` 與 `sitemap.xml` 也都是 404。這次只處理搜尋引擎可見性。

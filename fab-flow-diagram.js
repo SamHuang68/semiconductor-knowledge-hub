@@ -5,9 +5,29 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 }
 
-function shortText(summary) {
-  const sentence = String(summary || '').split('。')[0].trim();
-  if (sentence.length <= 96) return sentence;
+/**
+ * 將站點摘要修剪為易讀的單句預覽，支援中英文句讀並避開單字腰斬。
+ *
+ * @param {string} summary 原始站點摘要文字
+ * @param {boolean} isEn 是否為英文介面
+ * @returns {string} 修剪後的預覽文字
+ */
+function shortText(summary, isEn) {
+  const raw = String(summary || '').replace(/\s+/g, ' ').trim();
+  if (!raw) return '';
+  if (isEn) {
+    const firstSentence = raw.split(/(?<=[.!?])\s+/)[0].trim();
+    const limit = 160;
+    if (firstSentence.length <= limit) return firstSentence;
+    const slice = firstSentence.slice(0, limit);
+    const commaPivot = slice.lastIndexOf(',');
+    const spacePivot = slice.lastIndexOf(' ');
+    const pivot = commaPivot > 64 ? commaPivot : spacePivot;
+    const clipped = (pivot > 36 ? slice.slice(0, pivot) : slice).replace(/[,;:\s]+$/, '').trim();
+    return `${clipped}…`;
+  }
+  const sentence = raw.split('。')[0].trim();
+  if (sentence.length <= 96) return `${sentence}。`;
   const slice = sentence.slice(0, 96);
   const pivot = Math.max(slice.lastIndexOf('，'), slice.lastIndexOf('、'), slice.lastIndexOf(','));
   return `${(pivot > 36 ? slice.slice(0, pivot) : slice).trim()}…`;
@@ -45,7 +65,7 @@ export function mountFabFlow(container, nodes, isEn) {
       button.setAttribute('aria-pressed', on ? 'true' : 'false');
       button.tabIndex = on ? 0 : -1;
     });
-    detail.innerHTML = `${icon(STATION_ICONS[node.num], 'station-detail-icon')}<h3>${escapeHtml(name)}</h3><p>${escapeHtml(shortText(summary))}</p><a href="#${escapeHtml(node.chapterId)}">${escapeHtml(isEn ? `Read ${title}` : `閱讀${title}`)}</a>`;
+    detail.innerHTML = `${icon(STATION_ICONS[node.num], 'station-detail-icon')}<h3>${escapeHtml(name)}</h3><p>${escapeHtml(shortText(summary, isEn))}</p><a href="#${escapeHtml(node.chapterId)}">${escapeHtml(isEn ? `Read ${title}` : `閱讀${title}`)}</a>`;
   };
   show(0);
   container.addEventListener('click', event => {

@@ -1,6 +1,6 @@
 /* 情境導覽延續淡色閱讀介面，以深色畫布呈現晶圓與剖面。 */
 :root { --explorer-ink: #092b39; --explorer-teal: #086b67; }
-:focus-visible { outline: 3px solid #0d827b; outline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--ds-focus, #075985); outline-offset: 2px; }
 .atlas-card, .search-result-button { text-align: left; font-family: inherit; width: 100%; color: inherit; }
 .search-result-button { background: white; border: 1px solid var(--border-subtle); border-radius: 6px; }
 .footer-attribution a { overflow-wrap: anywhere; }
@@ -10,9 +10,9 @@
 html.boot-explore .app-toc,
 body.is-exploring .app-toc { display: none; }
 html.boot-explore .main-canvas,
-body.is-exploring .main-canvas { background: #f7f9f8; padding: 30px; }
-html.boot-explore .app-sidebar,
-body.is-exploring .app-sidebar { width: 260px; }
+body.is-exploring .main-canvas { background: var(--ds-bg, #f7f9f8); padding: 30px; }
+html.boot-explore:not([data-sidebar="rail"]) .app-sidebar:not(.is-rail),
+html:not([data-sidebar="rail"]) body.is-exploring .app-sidebar:not(.is-rail) { width: 260px; }
 .explorer a { text-decoration: none; }
 .explorer { max-width: 1250px; margin: auto; color: var(--explorer-ink); }
 .explorer-hero { display: grid; grid-template-columns: 1.6fr 1fr; align-items: center; background: linear-gradient(135deg, #f0fdfa 0%, #f8fafc 50%, #f1f5f9 100%); color: #0f172a; border: 1px solid #ccfbf1; border-radius: 8px; padding: clamp(26px, 3vw, 48px); overflow: hidden; position: relative; box-shadow: 0 4px 12px rgba(15, 118, 110, 0.08); }
@@ -179,8 +179,8 @@ body.is-exploring .app-sidebar { width: 260px; }
 .dispatch-physical { position: absolute; top: 85%; left: 53%; font-size: 12px; color: #334155; }
 .dispatch-focus { font-size: 14px; text-align: center; color: #334155; margin: 4px 0 15px; }
 @media (max-width: 1350px) {
-  html.boot-explore .app-sidebar,
-  body.is-exploring .app-sidebar { width: 225px; }
+  html.boot-explore:not([data-sidebar="rail"]) .app-sidebar:not(.is-rail),
+  html:not([data-sidebar="rail"]) body.is-exploring .app-sidebar:not(.is-rail) { width: 225px; }
   html.boot-explore .main-canvas,
   body.is-exploring .main-canvas { padding: 24px; }
   .flow-map { flex-wrap: wrap; }

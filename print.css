@@ -9,7 +9,9 @@
   .route-crumb,
   .sidebar-backdrop,
   .theme-switch-cluster,
-  .lang-switch-cluster {
+  .lang-switch-cluster,
+  .header-more-btn,
+  .glossary-alpha-bar {
     display: none !important;
   }
 

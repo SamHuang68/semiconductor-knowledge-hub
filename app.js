@@ -36,6 +36,9 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       home_kicker: '半導體製造概論',
       home_h1: '從沙子到晶片，<br>先建立一張能走完的地圖',
       home_lead: '這座知識庫用 25 章教材、5 個互動情境、12 個製程模組，把晶圓從進廠到出貨串起來。圖上的數字只來自本書目錄或標得出處的公開標準。',
+      home_hero_pills: '<span><b>25</b> 章教材</span><span><b>5</b> 個互動情境</span><span><b>12</b> 個製程模組</span><span><b>245</b> 筆術語</span>',
+      home_hero_img_alt: '無塵室走道與天車的示意畫面，不是指名晶圓廠的照片。',
+      illus_badge: '示意',
       home_cta_explore: '進入情境探索',
       home_cta_part: '從第 0 部開始',
       home_cta_glossary: '查術語',
@@ -50,6 +53,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_hero_read: '閱讀完整教材 →',
       explore_hero_stats: '<span><b>25</b> 章教材</span><span><b>5</b> 種探索情境</span><span><b>12</b> 個製程模組</span>',
       explore_hero_caption: '從晶圓，到每一顆晶粒',
+      explore_wafer_aria: '空白晶圓示意：晶粒格、缺口與平坦邊，未按比例',
+      explore_wafer_note: '未按比例 · 缺口朝下，右側是平坦邊',
       part_kicker: '教材分部',
       part_crumb: '目前這一部',
       nav_atlas: '製程全景圖',
@@ -82,7 +87,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.36.10',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.37.0',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜 (Fab Flow Atlas)',
       btn_close: '關閉 (Esc)',
       jargon_title: '晶圓廠現場行話與術語字典',
@@ -118,9 +123,10 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       lang_btn_zh_title: '切換為繁體中文',
       lang_btn_en_title: 'Switch to English',
       theme_light_title: '亮色微暖工程模式 (Light Mode)',
-      theme_dark_title: '暗色極致對比模式 (Dark Mode)',
       theme_amber_title: '無塵室 500nm 黃光微影濾光模式 (Litho Amber Mode)',
       sound_btn_title: '切換無塵室互動音效 (開/關)',
+      btn_more_tools_title: '展開或收合更多導覽與工具',
+      btn_more_tools_aria: '更多導覽與工具',
       oht_sim_btn: '啟動天車調度模擬',
       oht_sim_pause: '暫停天車調度模擬',
       qtime_btn: 'Q-Time 時效矩陣',
@@ -161,6 +167,9 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       home_kicker: 'Semiconductor manufacturing',
       home_h1: 'From sand to chip,<br>start with a map you can finish',
       home_lead: 'This hub connects 25 chapters, 5 interactive scenarios, and 12 process modules. Figures use counts from this catalog or a cited public standard.',
+      home_hero_pills: '<span><b>25</b> Chapters</span><span><b>5</b> Scenarios</span><span><b>12</b> Modules</span><span><b>245</b> Terms</span>',
+      home_hero_img_alt: 'Illustrative cleanroom aisle with overhead transport, not a photograph of a named fab.',
+      illus_badge: 'Illustrative',
       home_cta_explore: 'Open the scenario map',
       home_cta_part: 'Start with Part 0',
       home_cta_glossary: 'Open the glossary',
@@ -175,6 +184,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_hero_read: 'Read Full Curriculum →',
       explore_hero_stats: '<span><b>25</b> Chapters</span><span><b>5</b> Scenarios</span><span><b>12</b> Modules</span>',
       explore_hero_caption: 'From blank wafer to individual dies',
+      explore_wafer_aria: 'Illustrative silicon wafer: die grid, bottom notch, and right flat, not to scale',
+      explore_wafer_note: 'Not to scale · Bottom notch, flat on right',
       part_kicker: 'Curriculum part',
       part_crumb: 'This part',
       nav_atlas: 'Fab Flow Atlas',
@@ -207,11 +218,12 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.36.10',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.37.0',
       theme_light_title: 'Light Precision Mode',
-      theme_dark_title: 'Dark High-Contrast Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
+      btn_more_tools_title: 'Show or hide more navigation and tools',
+      btn_more_tools_aria: 'More navigation and tools',
       oht_sim_btn: 'Start OHT Simulation',
       oht_sim_pause: 'Pause OHT Simulation',
       qtime_btn: 'Q-Time Windows Matrix',
@@ -292,66 +304,54 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   const FONT_STORAGE_KEY = 'semi_font_size';
   const THEME_STORAGE_KEY = 'semi_preferred_theme';
 
-  // 主題：亮色與黃光寫在 data-theme。深色走 data-color-scheme，避免使用被淡色門禁禁止的 data-theme="dark"。
-  const SCHEME_STORAGE_KEY = 'semi_color_scheme';
+  // 主題：嚴格維持 2 態淡色無塵室（亮色 Light / 500nm 黃光 Litho Amber），不套用深色模式。
   let currentTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
-  if (currentTheme === 'dark') currentTheme = 'light';
+  if (currentTheme !== 'litho-amber') currentTheme = 'light';
+  document.documentElement.removeAttribute('data-color-scheme');
+
+  /**
+   * 同步頂部 2 態淡色主題按鈕的選中狀態與無障礙屬性。
+   */
   function paintThemeButtons() {
-    const root = document.documentElement;
-    const explicit = root.getAttribute('data-color-scheme');
-    const osDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const darkOn = explicit === 'dark' || (!explicit && osDark && root.getAttribute('data-theme') !== 'litho-amber');
     document.querySelectorAll('.theme-btn').forEach(btn => {
-      const on = btn.dataset.colorScheme === 'dark'
-        ? darkOn
-        : !darkOn && btn.dataset.theme === root.getAttribute('data-theme');
+      const on = btn.dataset.theme === currentTheme;
       btn.classList.toggle('is-active', on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
+
+  /**
+   * 套用指定淡色主題並寫入本機偏好。
+   *
+   * @param {string} theme 主題名稱（light 或 litho-amber）
+   */
   function applyTheme(theme) {
     currentTheme = theme === 'litho-amber' ? 'litho-amber' : 'light';
     document.documentElement.setAttribute('data-theme', currentTheme);
+    document.documentElement.removeAttribute('data-color-scheme');
     try { localStorage.setItem(THEME_STORAGE_KEY, currentTheme); } catch (_) {}
     paintThemeButtons();
   }
-  function applyColorScheme(scheme, persist) {
-    const root = document.documentElement;
-    if (scheme === 'dark' || scheme === 'light') root.setAttribute('data-color-scheme', scheme);
-    else root.removeAttribute('data-color-scheme');
-    if (persist) {
-      try { localStorage.setItem(SCHEME_STORAGE_KEY, scheme || 'system'); } catch (_) {}
-    }
-    paintThemeButtons();
-  }
+
   document.querySelectorAll('.theme-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      if (btn.dataset.colorScheme === 'dark') {
-        applyTheme('light');
-        applyColorScheme('dark', true);
-        return;
-      }
       const theme = btn.dataset.theme;
       if (!theme) return;
       applyTheme(theme);
-      applyColorScheme('light', true);
     });
   });
   applyTheme(currentTheme);
-  try {
-    const savedScheme = localStorage.getItem(SCHEME_STORAGE_KEY);
-    if (savedScheme === 'dark' || savedScheme === 'light') applyColorScheme(savedScheme, false);
-  } catch (_) {}
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => paintThemeButtons());
 
-  // 音效切換按鈕監聽
+  // 音效切換按鈕監聽（使用統一風格 inline SVG 取代 Emoji，避免行動端空白渲染）
+  const SOUND_ON_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+  const SOUND_OFF_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
   const soundToggleBtn = document.getElementById('soundToggleBtn');
   const soundIcon = document.getElementById('soundIcon');
   function syncSoundButton() {
     if (!soundToggleBtn || !soundIcon) return;
     const enabled = isSoundEnabled();
     const t = I18N[currentLang] || I18N.zh;
-    soundIcon.textContent = enabled ? '🔊' : '🔇';
+    soundIcon.innerHTML = enabled ? SOUND_ON_SVG : SOUND_OFF_SVG;
     soundToggleBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
     soundToggleBtn.setAttribute('aria-label', enabled ? t.sound_on_aria : t.sound_off_aria);
   }
@@ -360,6 +360,39 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       const enabled = toggleSound();
       syncSoundButton();
       if (enabled) playSound('click');
+    });
+  }
+
+  // 行動端頂部「更多工具」選單控制
+  const headerMoreBtn = document.getElementById('headerMoreBtn');
+  const headerSecondaryGroup = document.getElementById('headerSecondaryGroup');
+
+  /**
+   * 設定行動端頂部次要工具選單的展開或收合狀態。
+   *
+   * @param {boolean} open 是否展開
+   */
+  function setHeaderMoreOpen(open) {
+    if (!headerMoreBtn || !headerSecondaryGroup) return;
+    headerSecondaryGroup.classList.toggle('is-open', open);
+    headerMoreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  if (headerMoreBtn && headerSecondaryGroup) {
+    headerMoreBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const nextOpen = !headerSecondaryGroup.classList.contains('is-open');
+      setHeaderMoreOpen(nextOpen);
+    });
+    headerSecondaryGroup.addEventListener('click', (e) => {
+      if (e.target.closest('a, #openAtlasBtn, #openJargonBtn, #openShortcutsBtn')) {
+        setHeaderMoreOpen(false);
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!headerSecondaryGroup.classList.contains('is-open')) return;
+      if (e.target.closest('#headerMoreBtn') || e.target.closest('#headerSecondaryGroup')) return;
+      setHeaderMoreOpen(false);
     });
   }
 
@@ -1650,6 +1683,14 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       }
     });
 
+    // 更新 alt 屬性
+    document.querySelectorAll('[data-i18n-alt]').forEach(el => {
+      const key = el.getAttribute('data-i18n-alt');
+      if (t[key]) {
+        el.setAttribute('alt', t[key]);
+      }
+    });
+
     // 更新語言按鈕啟動狀態與 aria-pressed
     document.querySelectorAll('.lang-btn').forEach(btn => {
       const isActive = btn.getAttribute('data-lang') === currentLang;
@@ -1756,13 +1797,20 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   function showRoutePanel(which) {
     if (document.body.classList.contains('is-chapter-sample') && appTocEl) mainCanvasEl.after(appTocEl);
     document.body.classList.remove('is-chapter-sample');
+    setHeaderMoreOpen(false);
     const home = document.getElementById('route-home');
     const explore = document.getElementById('route-explore');
     const dynamic = document.getElementById('route-dynamic');
     const panel = which === 'home' || which === 'explore' ? which : 'dynamic';
-    if (home) home.hidden = panel !== 'home';
-    if (explore) explore.hidden = panel !== 'explore';
-    if (dynamic) dynamic.hidden = panel !== 'dynamic';
+    const setPanelState = (el, active) => {
+      if (!el) return;
+      el.hidden = !active;
+      if (active) el.removeAttribute('aria-hidden');
+      else el.setAttribute('aria-hidden', 'true');
+    };
+    setPanelState(home, panel === 'home');
+    setPanelState(explore, panel === 'explore');
+    setPanelState(dynamic, panel === 'dynamic');
     document.body.classList.toggle('is-home', which === 'home');
     document.body.classList.toggle('is-glossary', which === 'glossary');
     document.body.classList.toggle('is-part', which === 'part');
@@ -1845,8 +1893,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       return `<a class="part-card" href="#part/${group.partId}">${icon(PART_ICONS[group.partId], 'part-icon')}<span class="part-card-text"><span class="ds-kicker">${escapeHtml(String(group.chapters.length))} ${isEn ? 'chapters' : '章'}</span><strong>${escapeHtml(name)}</strong><span>${escapeHtml(lead)}</span></span><span class="part-chapter-icons" aria-hidden="true">${group.chapters.map(c => icon(CHAPTER_ICONS[c.id])).join('')}</span></a>`;
     }).join('');
     slot.innerHTML = `<div id="home-fab-flow"></div>
-      <section class="ds-section" aria-labelledby="homePartsTitle"><p class="ds-kicker">Parts</p><h2 id="homePartsTitle">${t.home_parts_title}</h2><p>${t.home_parts_lead}</p><div class="part-card-grid">${cards}</div></section>
-      <figure class="illus-slot home-figure"><img src="assets/generated/hero-cleanroom-aisle.webp" alt="${escapeHtml(isEn ? 'Illustrative cleanroom aisle with overhead transport, not a photograph of a named fab.' : '無塵室走道與天車的示意畫面，不是指名晶圓廠的照片。')}" width="1600" height="900" loading="lazy" data-illustrative="true"><figcaption><span class="illus-badge">${isEn ? 'Illustrative' : '示意'}</span>${escapeHtml(t.home_figure_caption)}</figcaption></figure>`;
+      <section class="ds-section" aria-labelledby="homePartsTitle"><p class="ds-kicker">Parts</p><h2 id="homePartsTitle">${t.home_parts_title}</h2><p>${t.home_parts_lead}</p><div class="part-card-grid">${cards}</div></section>`;
     mountFabFlow(document.getElementById('home-fab-flow'), FAB_FLOW_NODES, isEn);
     updateReadingProgress();
     syncRouteMeta();
@@ -2300,6 +2347,12 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
     // Esc 關閉所有彈窗
     if (e.key === 'Escape') {
+      const moreOpen = headerSecondaryGroup?.classList.contains('is-open');
+      if (moreOpen) {
+        setHeaderMoreOpen(false);
+        headerMoreBtn?.focus();
+        return;
+      }
       const modalOpen = [atlasModalEl, jargonModalEl, searchModalEl, shortcutsModalEl].some(el => el?.classList.contains('is-open'));
       const drawerOpen = appSidebarEl?.classList.contains('is-open');
       closeAtlasModal();
@@ -2492,6 +2545,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     new MutationObserver(syncDrawerA11y).observe(appSidebarEl, { attributes: true, attributeFilter: ['class'] });
   }
   window.addEventListener('resize', () => {
+    if (wideNavQuery.matches) setHeaderMoreOpen(false);
     syncHeaderOffset();
     syncDrawerA11y();
     syncTocDrawer();
