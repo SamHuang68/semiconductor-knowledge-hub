@@ -19,3 +19,21 @@ export function normalizeChapterHref(href) {
   if (/^(?:\.\.\/|\.\/)*README\.md$/i.test(href)) return '#explore';
   return href;
 }
+
+// 標題旁的「#」段落連結需保留鍵盤可達，名稱以標題文字為主。
+export function headingAnchorLabel(headingText, lang) {
+  const text = String(headingText || '').replace(/\s+/g, ' ').trim();
+  return lang === 'en' ? `Link to this section: ${text}` : `本段連結：${text}`;
+}
+
+// 瀏覽器端補正：舊資料的錨點連結帶 aria-hidden 卻可聚焦，改為具名連結。
+export function labelHeadingAnchorLinks(root, lang) {
+  if (!root) return;
+  root.querySelectorAll('.heading-anchor > a.anchor-link').forEach(link => {
+    const heading = link.parentElement.cloneNode(true);
+    heading.querySelectorAll('.anchor-link').forEach(a => a.remove());
+    link.removeAttribute('aria-hidden');
+    link.removeAttribute('tabindex');
+    link.setAttribute('aria-label', headingAnchorLabel(heading.textContent, lang));
+  });
+}

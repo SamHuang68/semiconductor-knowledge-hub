@@ -5,7 +5,7 @@ import { SCENARIOS } from '../data/scenario-paths.js';
 import { loadAllChapters } from '../data/chapters-data.js';
 import { loadSearchIndex } from '../data/search-index.js';
 const CHAPTERS_DATA = await loadAllChapters();
-import { normalizeChapterHref } from '../chapter-links.js';
+import { normalizeChapterHref, headingAnchorLabel, labelHeadingAnchorLinks } from '../chapter-links.js';
 
 // 僅驗證本次新增導覽及舊連結相容契約，不啟動網站或外部服務。
 assert.deepEqual(SCENARIOS.map(s => s.id), ['journey', 'pattern', 'quality', 'packaging', 'dispatch'], '五個情境入口必須保留');
@@ -123,4 +123,43 @@ const linkCases = [
 for (const [input, expected] of linkCases) {
   assert.equal(normalizeChapterHref(input), expected, `章節連結契約不符：${input}`);
 }
-console.log('導覽契約通過：五情境、教材引用、分支回路、封裝比較、來源保全與舊連結相容。');
+// 段落錨點「#」連結：可聚焦就不能 aria-hidden（Lighthouse aria-hidden-focus），須保留鍵盤可達並以標題命名。
+// 正文雜湊鎖定，舊資料仍帶 aria-hidden，由瀏覽器端 labelHeadingAnchorLinks 補正；這裡確認 28 章每個錨點都在補正範圍內。
+assert.equal(CHAPTERS_DATA.length, 28, '應涵蓋 ch00–ch24 與三篇附錄');
+for (const chapter of CHAPTERS_DATA) {
+  for (const html of [chapter.contentHtml, chapter.contentHtmlEn]) {
+    const total = (html.match(/class="anchor-link"/g) || []).length;
+    const covered = (html.match(/<h([1-6]) id="[^"]*" class="heading-anchor">(?:(?!<\/h\1>)[\s\S])*<a class="anchor-link" href="#[^"]*"[^>]*>#<\/a><\/h\1>/g) || []).length;
+    assert.ok(total > 0, `${chapter.id} 應有段落錨點`);
+    assert.equal(covered, total, `${chapter.id} 每個段落錨點都必須是 .heading-anchor 的直屬連結，才會被補正`);
+  }
+}
+assert.equal(headingAnchorLabel(' 本章重點 ', 'zh'), '本段連結：本章重點');
+assert.equal(headingAnchorLabel('Key  Takeaways', 'en'), 'Link to this section: Key Takeaways');
+{
+  const attrs = { class: 'anchor-link', href: '#key', 'aria-hidden': 'true' };
+  const link = {
+    removeAttribute: name => { delete attrs[name]; },
+    setAttribute: (name, value) => { attrs[name] = value; }
+  };
+  const heading = {
+    cloneNode: () => {
+      const clone = { textContent: 'Key Takeaways#' };
+      clone.querySelectorAll = () => [{ remove() { clone.textContent = 'Key Takeaways'; } }];
+      return clone;
+    }
+  };
+  link.parentElement = heading;
+  const root = { querySelectorAll: sel => (sel === '.heading-anchor > a.anchor-link' ? [link] : []) };
+  labelHeadingAnchorLinks(root, 'en');
+  assert.equal(attrs['aria-hidden'], undefined, '補正後錨點不可再帶 aria-hidden');
+  assert.equal(attrs['aria-label'], 'Link to this section: Key Takeaways', '補正後錨點須以標題文字命名');
+  assert.equal(attrs.href, '#key', '補正不可改動錨點目標');
+}
+const appSource = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+assert.match(appSource, /labelHeadingAnchorLinks\(mainCanvasEl\.querySelector\('\.article-body'\), currentLang\)/, '章節渲染後必須補正段落錨點');
+const generatorSource = readFileSync(new URL('./build-data.js', import.meta.url), 'utf8');
+assert.doesNotMatch(generatorSource, /class="anchor-link"[^`]*aria-hidden/, '生成器不可再輸出 aria-hidden 的段落錨點');
+assert.match(generatorSource, /class="anchor-link" href="#\$\{anchor\}" aria-label="\$\{anchorLabel\}"/, '生成器須輸出具名段落錨點');
+
+console.log('導覽契約通過：五情境、教材引用、分支回路、封裝比較、來源保全、舊連結相容與段落錨點可及性。');
