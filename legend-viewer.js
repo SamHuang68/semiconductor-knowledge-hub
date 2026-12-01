@@ -1,3 +1,38 @@
+import { getPreferredLang } from './extended-exploration.js';
+
+// 圖例檢視的介面文字；每次開啟依目前語言重設，切換語言後不沿用舊語言。
+export const LEGEND_TEXT = {
+  zh: {
+    launch: '放大檢視圖例 ↗',
+    kicker: '圖例檢視',
+    close: '關閉圖例 ×',
+    controls: '圖例縮放',
+    minus: '縮小圖例',
+    fit: '符合視窗',
+    plus: '放大圖例',
+    zoom: '目前縮放比例',
+    help: '放大後可捲動查看細節；鍵盤可聚焦圖面後使用方向鍵。按 Esc 關閉。',
+    viewport: '可捲動的放大圖例',
+    notes: '查看這張圖的解說與閱讀限制',
+    separator: '・'
+  },
+  en: {
+    launch: 'View larger legend ↗',
+    kicker: 'Legend viewer',
+    close: 'Close legend ×',
+    controls: 'Legend zoom',
+    minus: 'Zoom out legend',
+    fit: 'Fit to window',
+    plus: 'Zoom in legend',
+    zoom: 'Current zoom level',
+    help: 'Scroll to see details when zoomed in; focus the diagram and use the arrow keys to move. Press Esc to close.',
+    viewport: 'Scrollable enlarged legend',
+    notes: 'Show the explanation and reading limits for this diagram',
+    separator: ' · '
+  }
+};
+const legendText = () => LEGEND_TEXT[getPreferredLang() === 'en' ? 'en' : 'zh'];
+
 let dialog;
 let opener;
 let zoom = 1;
@@ -41,7 +76,7 @@ function ensureDialog() {
   dialog.className = 'diagram-dialog';
   dialog.setAttribute('aria-labelledby', 'diagramTitle');
   dialog.setAttribute('aria-describedby', 'diagramHelp');
-  dialog.innerHTML = `<div class="diagram-shell"><header class="diagram-header"><div><p>圖例檢視</p><h2 id="diagramTitle"></h2></div><button type="button" id="diagramClose" autofocus>關閉圖例 ×</button></header><div class="diagram-controls" role="group" aria-label="圖例縮放"><button type="button" id="diagramMinus" aria-label="縮小圖例">−</button><button type="button" id="diagramFit">符合視窗</button><button type="button" id="diagramPlus" aria-label="放大圖例">＋</button><output id="diagramZoom" aria-live="polite" aria-label="目前縮放比例"></output></div><p id="diagramHelp">放大後可捲動查看細節；鍵盤可聚焦圖面後使用方向鍵。按 Esc 關閉。</p><div class="diagram-viewport" tabindex="0" role="region" aria-label="可捲動的放大圖例"><div class="diagram-stage"><div class="diagram-canvas"></div></div></div><details class="diagram-notes"><summary>查看這張圖的解說與閱讀限制</summary><p id="diagramExplanation"></p><p id="diagramBoundary"></p></details></div>`;
+  dialog.innerHTML = `<div class="diagram-shell"><header class="diagram-header"><div><p id="diagramKicker"></p><h2 id="diagramTitle"></h2></div><button type="button" id="diagramClose" autofocus></button></header><div class="diagram-controls" role="group"><button type="button" id="diagramMinus">−</button><button type="button" id="diagramFit"></button><button type="button" id="diagramPlus">＋</button><output id="diagramZoom" aria-live="polite"></output></div><p id="diagramHelp"></p><div class="diagram-viewport" tabindex="0" role="region"><div class="diagram-stage"><div class="diagram-canvas"></div></div></div><details class="diagram-notes"><summary></summary><p id="diagramExplanation"></p><p id="diagramBoundary"></p></details></div>`;
   document.body.append(dialog);
   dialog.querySelector('#diagramClose').addEventListener('click', () => dialog.close());
   dialog.querySelector('#diagramPlus').addEventListener('click', () => update(zoom + .25));
@@ -78,16 +113,34 @@ function ensureDialog() {
   window.addEventListener('hashchange', () => { if (dialog.open) dialog.close(); });
 }
 
+function localizeDialog(t) {
+  const set = (selector, text) => { dialog.querySelector(selector).textContent = text; };
+  const label = (selector, text) => dialog.querySelector(selector).setAttribute('aria-label', text);
+  set('#diagramKicker', t.kicker);
+  set('#diagramClose', t.close);
+  set('#diagramFit', t.fit);
+  set('#diagramHelp', t.help);
+  set('.diagram-notes summary', t.notes);
+  label('.diagram-controls', t.controls);
+  label('#diagramMinus', t.minus);
+  label('#diagramPlus', t.plus);
+  label('#diagramZoom', t.zoom);
+  label('.diagram-viewport', t.viewport);
+}
+
 export function bindDiagramViewer(container, scenario, node) {
   const source = container.querySelector('.detail-visual');
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'diagram-launch';
-  button.textContent = '放大檢視圖例 ↗';
+  button.textContent = legendText().launch;
   button.setAttribute('aria-haspopup', 'dialog');
   source.append(button);
   button.addEventListener('click', () => {
     ensureDialog();
+    const t = legendText();
+    const isEn = t === LEGEND_TEXT.en;
+    localizeDialog(t);
     opener = button;
     width = ['dispatch', 'quality'].includes(scenario.id) ? 480 : 720;
     const clone = source.cloneNode(true);
@@ -101,9 +154,11 @@ export function bindDiagramViewer(container, scenario, node) {
     canvas.style.width = `${width}px`;
     canvas.style.transform = 'none';
     canvas.replaceChildren(clone);
-    dialog.querySelector('#diagramTitle').textContent = `${scenario.label}・${node.title}`;
-    dialog.querySelector('#diagramExplanation').textContent = node.detail;
-    dialog.querySelector('#diagramBoundary').textContent = scenario.boundary;
+    dialog.querySelector('#diagramTitle').textContent = isEn
+      ? `${scenario.labelEn || scenario.label}${t.separator}${node.titleEn || node.title}`
+      : `${scenario.label}${t.separator}${node.title}`;
+    dialog.querySelector('#diagramExplanation').textContent = isEn ? (node.detailEn || node.detail) : node.detail;
+    dialog.querySelector('#diagramBoundary').textContent = isEn ? (scenario.boundaryEn || scenario.boundary) : scenario.boundary;
     dialog.querySelector('.diagram-notes').open = false;
     dialog.showModal();
     // 圖形採未縮放的原始版面高度；前一次檢視的 transform 不影響新圖量測。

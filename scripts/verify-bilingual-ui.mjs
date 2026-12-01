@@ -60,3 +60,24 @@ assert.equal(getPreferredLang(), 'en', '首次造訪（未保存）必須預設�
 store.set(LANG_STORAGE_KEY, 'zh');
 assert.equal(getPreferredLang(), 'zh', '已保存中文時須沿用');
 console.log(`[PASS] ${runtimeJs.length} 個發布 JS 中只有共用函式讀取語言偏好，未保存時預設 en`);
+
+console.log('--- 4. 檢驗圖例檢視視窗雙語文字（2.36.14） ---');
+const HAN = /\p{Script=Han}/u;
+const { LEGEND_TEXT } = await import('../legend-viewer.js');
+assert.deepEqual(Object.keys(LEGEND_TEXT.en).sort(), Object.keys(LEGEND_TEXT.zh).sort(), '圖例檢視 zh／en 文字鍵必須一致');
+for (const [key, text] of Object.entries(LEGEND_TEXT.en)) {
+  assert.ok(text.trim(), `圖例檢視英文 ${key} 不可為空`);
+  assert.ok(!HAN.test(text), `圖例檢視英文 ${key} 含中文：${text}`);
+}
+assert.equal(LEGEND_TEXT.zh.launch, '放大檢視圖例 ↗', '中文按鈕文字不可變更');
+assert.equal(LEGEND_TEXT.zh.close, '關閉圖例 ×', '中文關閉文字不可變更');
+assert.equal(LEGEND_TEXT.zh.notes, '查看這張圖的解說與閱讀限制', '中文解說開關文字不可變更');
+// 其餘程式碼（去掉註解與中文字典）不可再寫死中文：按鈕、標題、aria-label 都要從字典取
+const legendSrc = readFileSync(path.join(ROOT, 'legend-viewer.js'), 'utf8');
+const legendCode = legendSrc
+  .replace(/\/\/.*$/gm, '')
+  .replace(/\n  zh: \{[\s\S]*?\n  \},/, '');
+assert.ok(!HAN.test(legendCode), `legend-viewer.js 在中文字典以外仍有寫死的中文：${(legendCode.match(/.*\p{Script=Han}.*/u) || [''])[0].trim()}`);
+assert.ok(/labelEn[\s\S]*titleEn[\s\S]*detailEn[\s\S]*boundaryEn/.test(legendSrc), '圖例檢視英文標題、解說與閱讀限制須取 *En 欄位');
+assert.ok(/localizeDialog\(t\)/.test(legendSrc), '每次開啟都須依目前語言重設視窗文字，切換語言後不沿用舊語言');
+console.log(`[PASS] 圖例檢視 ${Object.keys(LEGEND_TEXT.en).length} 則介面文字與無障礙名稱英文無中文，中文原文不變，開啟時依目前語言重設`);
