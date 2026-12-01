@@ -1490,7 +1490,7 @@ body.is-chapter-sample .eng-obj-card[aria-labelledby="engObjCh20Title"] .ch20-mo
 /* Remaining chapters: remove nonsemantic decoration that crosses labels; retain all model graphics and controls. */
 .eng-obj-card:is([aria-labelledby="engObjCh02Title"], [aria-labelledby="engObjCh03Title"], [aria-labelledby="engObjCh22Title"], [aria-labelledby="engObjCh23Title"], [aria-labelledby="engObjCh24Title"], [aria-labelledby="engObjGlossaryTitle"], [aria-labelledby="engObjJargonTitle"], [aria-labelledby="engObjReadingTitle"]) :is(.eng-kinetic-overlay, .eng-kinetic-wave) { display: none; }
 
-/* 2.36.11 行內數學式（inline-math.js）：變數斜體，數字、函數名與 \text 直立；上下標不撐高行距；根號以上劃線標出範圍。顏色沿用正文。 */
+/* 2.36.12 行內數學式（inline-math.js）：變數斜體，數字、函數名與 \text 直立；上下標不撐高行距；根號以上劃線標出範圍。顏色沿用正文。 */
 .math { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 1.05em; }
 .math var { font-style: italic; }
 .math .math-up { font-style: normal; }
