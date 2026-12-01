@@ -374,7 +374,7 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? "Cleanroom & UPW Teaching Formulas" : "潔淨環境與UPW教學公式"}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'Cn = 10^N(0.1/D)^2.08 · 18.24 MΩ·cm' : 'Cn = 10^N(0.1/D)^2.08 · 18.24 MΩ·cm'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'Cn = 10^N(0.1/D)^2.08 · 18.18 MΩ·cm' : 'Cn = 10^N(0.1/D)^2.08 · 18.18 MΩ·cm'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? "Particle-formula applicability is unverified; FOUP purge RH <1% is an example, not an oxidation-prevention guarantee." : "微粒公式適用域未確認；FOUP吹氣RH <1%為教學條件，不保證抑制氧化"}</div>
           </div>
                   <div class="eng-obj-metric-card">

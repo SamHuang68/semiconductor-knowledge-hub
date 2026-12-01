@@ -57,11 +57,11 @@ export const CONCEPT_QUIZZES = {
     {
       questionZh: "無塵室中，超純水 (UPW) 的理論物理極限電阻率在 25°C 時是多少？",
       questionEn: "In semiconductor cleanrooms, what is the theoretical maximum resistivity of Ultra-Pure Water (UPW) at 25°C?",
-      optionsZh: ["1.0 MΩ·cm","10.5 MΩ·cm","18.24 MΩ·cm","50.0 MΩ·cm"],
-      optionsEn: ["1.0 MΩ·cm","10.5 MΩ·cm","18.24 MΩ·cm","50.0 MΩ·cm"],
+      optionsZh: ["1.0 MΩ·cm","10.5 MΩ·cm","18.18 MΩ·cm","50.0 MΩ·cm"],
+      optionsEn: ["1.0 MΩ·cm","10.5 MΩ·cm","18.18 MΩ·cm","50.0 MΩ·cm"],
       answer: 2,
-      explanationZh: "超純水去除非水離子後，僅剩水分子自身的極微量解離 (H+ 與 OH-)，25°C 時理論電阻率極限為 18.24 MΩ·cm。",
-      explanationEn: "At 25°C, complete deionization leaves only intrinsic H+ and OH- ions, resulting in a theoretical limit of 18.24 MOhm*cm."
+      explanationZh: "超純水去除非水離子後，僅剩水分子自身的極微量解離 (H+ 與 OH-)，25°C 時理論電阻率極限為 18.18 MΩ·cm。",
+      explanationEn: "At 25°C, complete deionization leaves only intrinsic H+ and OH- ions, resulting in a theoretical limit of 18.18 MOhm*cm."
     },
     {
       questionZh: "在 ISO 14644-1 潔淨室標準中，Class 1 無塵室每立方米允許大於等於 0.1 µm 的微粒上限是多少？",

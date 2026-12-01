@@ -3,6 +3,23 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 2.36.3 · 2026-12-01 · 超純水理論電阻率 18.24 改 18.18 MΩ·cm
+
+- 需求：網站寫的 25°C 超純水理論電阻率 18.24 MΩ·cm 有誤。公認值為 25.00°C 時 18.18 MΩ·cm（電導率 0.05501 µS/cm），常寫作 18.2 MΩ·cm。
+  - 依據：T. S. Light, S. Licht, A. C. Bevilacqua, K. R. Morash, "The Fundamental Conductivity and Resistivity of Water", *Electrochemical and Solid-State Letters* 8(1), E16（ECS，2004 線上刊出）；Mettler-Toledo Thornton 技術文件與 ASTM D5127 脈絡採用同一數值。
+- 修改（中英同步，共 19 處）：
+  - 章節正文：`data/chapters/ch01.js` 定量表 TeX 式、`data/chapters/app-glossary.js` UPW 條目。
+  - 術語表 `data/glossary-data.js` UPW 條目 desc 三欄；搜尋全文 `data/search/ch00–ch04.js` keywords 各一處。
+  - 測驗 `data/quiz-data.js`：正確選項改 18.18 MΩ·cm，`answer` 仍指向第 3 個選項；中英解說同步。
+  - 工程物件 `engineering/ch01.js` 定律卡片數值。
+  - 廠務監控 `data/fab-facilities-data.js` 水阻率列：`normalVal` 18.24 → 18.18、`maxLimit` 18.3 → 18.2（額定與上限不可超過物理極限），`minLimit` 不變。
+  - 雜湊基準（`scripts/verify-navigation-contract.mjs`）：術語表 `8f5966d8…` → `417d6a32…`、章節正文 `e012934c…` → `4b2a157b…`、檢索全文 `d97be7b7…` → `ab007d98…`。把 18.18 換回 18.24 後三者都等於舊基準，沒有其他差異。
+  - 新增回歸門禁 `scripts/verify-content-facts.mjs`，並接進 `npm run verify`：掃描發布範圍的 HTML／JS／CSS，出現「18.24 MΩ／MOhm／\text{M}」或水阻率監控值超過 18.2 就失敗；規則寫成 `{pattern, reason, correct}` 清單，之後可再加。
+  - 版本 2.36.2 → 2.36.3：`package.json`、頁尾（`index.html`、`app.js` 中英文）、版本門禁。
+- 來源追查：`scripts/build-data.js` 與參考教材 Markdown（`appendix/glossary.md` 的 UPW 條目只寫「幾乎不含任何雜質的清洗用水」）都沒有 18.24。這個數值是 1.9.9／2.0.6 直接寫進產出資料檔的，重跑建置不會帶回錯誤值，由新門禁防止再寫入。
+- 驗證（本機 Windows、node 24）：`npm run verify` 通過；`scripts/build-site.mjs` 通過。新門禁對 main `1a05d1c` 的舊內容會命中 18 處文字與 1 處監控值。沒有做頁面實測。
+- README 與本檔歷史條目中的 18.24 是當時的紀錄，保留原文。
+
 ## 2.36.2 · 2026-11-08 · 搜尋全文刪除「[!TIP]」、ch19 Kelvin 卡片英文補動詞
 
 - 需求：2.36.1 隔離審查列出、當時沒處理的兩項觀察。2026-11-08 Sam 回覆「處理」。

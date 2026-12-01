@@ -14,7 +14,7 @@ export const FAB_FACILITIES_SYSTEMS = {
     nameEn: 'Ultra-Pure Water System (UPW)',
     flowRateM3Hr: 450,
     parameters: [
-      { id: 'resistivity', nameZh: '水阻率', nameEn: 'Resistivity', unit: 'MΩ·cm', normalVal: 18.24, minLimit: 18.0, maxLimit: 18.3, status: 'nominal' },
+      { id: 'resistivity', nameZh: '水阻率', nameEn: 'Resistivity', unit: 'MΩ·cm', normalVal: 18.18, minLimit: 18.0, maxLimit: 18.2, status: 'nominal' },
       { id: 'toc', nameZh: '總有機碳 (TOC)', nameEn: 'Total Organic Carbon', unit: 'ppb', normalVal: 0.8, minLimit: 0, maxLimit: 1.5, status: 'nominal' },
       { id: 'do', nameZh: '溶氧量 (DO)', nameEn: 'Dissolved Oxygen', unit: 'ppb', normalVal: 0.9, minLimit: 0, maxLimit: 2.0, status: 'nominal' },
       { id: 'particles', nameZh: '微粒數 (>20nm)', nameEn: 'Particles (>20nm)', unit: 'cts/mL', normalVal: 2, minLimit: 0, maxLimit: 10, status: 'nominal' }
