@@ -586,6 +586,7 @@ body.static-page { display: block; }
 .static-page h2,
 .static-page h3 { overflow-wrap: break-word; }
 .static-page :not(pre) > code { overflow-wrap: anywhere; }
+.static-page a { overflow-wrap: anywhere; }
 .static-page img,
 .static-page svg,
 .static-page video { max-width: 100%; height: auto; }
