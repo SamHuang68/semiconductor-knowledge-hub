@@ -2285,7 +2285,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     });
   }
 
-  // 640px 以下的頁首「更多」面板（2.36.11）：開啟時焦點移到第一個控制項；Esc、點面板外或改成寬版時關閉，Esc 關閉後焦點回到按鈕
+  // 640px 以下的頁首「更多」面板（2.36.11）：開啟時焦點移到第一個控制項；Esc、點面板外、焦點移出或改成寬版時關閉，Esc 關閉後焦點回到按鈕
   const headerEl = document.querySelector('.app-header');
   const headerMoreBtn = document.getElementById('headerMoreBtn');
   const headerMorePanel = document.getElementById('headerMorePanel');
@@ -2306,6 +2306,14 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     if (!headerEl?.classList.contains('is-more-open')) return;
     if (!headerMorePanel.contains(e.target) && !headerMoreBtn.contains(e.target)) setHeaderMore(false);
   });
+  // 鍵盤 Tab 把焦點移出面板與按鈕時也關閉；relatedTarget 為 null（點空白處、面板收合後）交給 pointerdown 與 Esc 處理
+  function closeHeaderMoreOnFocusLeave(e) {
+    if (!headerEl?.classList.contains('is-more-open')) return;
+    const to = e.relatedTarget;
+    if (to && !headerMorePanel.contains(to) && !headerMoreBtn.contains(to)) setHeaderMore(false);
+  }
+  headerMorePanel?.addEventListener('focusout', closeHeaderMoreOnFocusLeave);
+  headerMoreBtn?.addEventListener('focusout', closeHeaderMoreOnFocusLeave);
   compactHeaderQuery.addEventListener('change', () => setHeaderMore(false));
   // 行話字典分頁列在窄螢幕會橫向捲動：顯示邊緣淡出提示（2.36.11）
   bindScrollFade(document.querySelector('.jargon-tabs'));

@@ -25,6 +25,23 @@ assert.match(block, /\.brand-text \.brand-title-short \{[^}]*display: block;/, '
 assert.doesNotMatch(block, /text-overflow: ellipsis/, '短站名不可截成省略號片段');
 assert.match(styles, /\n\.header-more-panel \{\n  display: contents;\n\}/, '寬版面板須為 display: contents，排版與原本相同');
 assert.match(styles, /\n\.header-actions \.header-more-btn \{\n  display: none;\n\}/, '寬版不顯示「更多」按鈕');
+assert.match(styles, /\n\.header-more-panel \.header-more-ext,\n[^{]*\{\n  display: none;\n\}/, '寬版不顯示面板內的外部連結副本');
+// 面板內文字標籤須壓過 860px 以下藏文字的規則：特異性至少相同，且寫在其後
+const hideLabels = '.header-actions .tool-btn span:not(.kbd-badge):not(.sound-icon) {';
+const showLabels = '.header-actions .header-more-panel .tool-btn span:not(.kbd-badge) { display: inline; }';
+assert.ok(block.includes(showLabels), '面板內的全景圖、字典與外部連結須恢復文字標籤，且選擇器帶 .header-actions 以壓過藏文字規則');
+assert.ok(styles.indexOf(hideLabels) > 0 && styles.indexOf(showLabels) > styles.indexOf(hideLabels), '恢復文字標籤的規則須寫在藏文字規則之後');
+assert.match(block, /\.header-more-panel \.header-more-ext \{ display: inline-flex; \}/, '640px 以下面板內須顯示外部連結');
+// 面板底色須為不透明：亮色、黃光用 --bg-surface，深色用 --chrome-bg，三者都須是 6 位實色
+assert.match(block, /\.app-header\.is-more-open \.header-more-panel \{[^}]*background: var\(--chrome-bg, var\(--bg-surface\)\);/, '面板底色須用 --chrome-bg／--bg-surface，不可沿用半透明頁首底色');
+const designCss = read('design-system.css');
+const opaque = /^#[0-9a-f]{6}$/i;
+const rootSurface = styles.match(/:root \{[\s\S]*?--bg-surface: ([^;]+);/)?.[1];
+const amberSurface = styles.match(/\[data-theme="litho-amber"\] \{[\s\S]*?--bg-surface: ([^;]+);/)?.[1];
+const darkChrome = designCss.match(/html\[data-color-scheme="dark"\] \{[\s\S]*?--chrome-bg: ([^;]+);/)?.[1];
+for (const [theme, value] of [['亮色', rootSurface], ['黃光', amberSurface], ['深色', darkChrome]]) {
+  assert.match(value || '', opaque, `${theme}主題的面板底色須為不透明實色，實際 ${value}`);
+}
 
 // 2. 「更多」按鈕與面板：aria-expanded／aria-controls、雙語名稱；所有控制項都還在
 const moreBtn = html.match(/<button[^>]*id="headerMoreBtn"[^>]*>/)?.[0] || '';
@@ -41,6 +58,17 @@ for (const control of ['class="lang-switch-cluster"', 'class="theme-switch-clust
 const header = html.slice(html.indexOf('<header class="app-header">'), html.indexOf('</header>'));
 for (const id of ['mobileToggleBtn', 'openSearchBtn', 'openShortcutsBtn']) assert.ok(header.includes(`id="${id}"`), `頁首缺少 #${id}`);
 assert.equal((header.match(/class="tool-btn ext-hub-btn"/g) || []).length, 2, '頁首須保留兩個外部入口');
+// 外部入口在 860px 以下隱藏，面板內須有同網址、同標籤、同 target／rel 的連結，手機才能進入
+const panelLinks = [...panel.matchAll(/<a href="([^"]+)" class="tool-btn header-more-ext"[^>]*>\s*<span>([^<]+)<\/span>/g)];
+for (const ext of header.matchAll(/<a href="([^"]+)" class="tool-btn ext-hub-btn"([^>]*)>\s*<span>([^<]+)<\/span>/g)) {
+  const [, href, attrs, label] = ext;
+  const copy = panelLinks.find(m => m[1] === href);
+  assert.ok(copy, `面板缺少外部連結 ${href}`);
+  assert.equal(copy[2], label, `面板內 ${href} 的標籤須與頁首相同`);
+  assert.match(attrs, /target="_blank" rel="noopener"/);
+  assert.match(copy[0], /target="_blank" rel="noopener"/, `面板內 ${href} 須保留 target 與 rel`);
+}
+assert.equal(panelLinks.length, 2, '面板須有兩個外部連結');
 assert.ok(header.indexOf('id="mobileToggleBtn"') < panelStart, '選單按鈕須留在面板外');
 for (const key of ['brand_short', 'header_more_aria']) {
   assert.equal((app.match(new RegExp(`\\n\\s+${key}: '`, 'g')) || []).length, 2, `I18N 的 zh 與 en 都須有 ${key}`);
@@ -48,6 +76,9 @@ for (const key of ['brand_short', 'header_more_aria']) {
 assert.match(app, /headerMoreBtn\.setAttribute\('aria-expanded', next \? 'true' : 'false'\)/, '開合時須同步 aria-expanded');
 assert.match(app, /if \(next\) headerMorePanel\.querySelector\('button, a\[href\]'\)\?\.focus\(\);/, '開啟時焦點須移入面板');
 assert.match(app, /if \(headerEl\?\.classList\.contains\('is-more-open'\)\) \{\s*setHeaderMore\(false, true\);/, 'Esc 須關閉面板並把焦點還給按鈕');
+assert.match(app, /if \(to && !headerMorePanel\.contains\(to\) && !headerMoreBtn\.contains\(to\)\) setHeaderMore\(false\);/, '焦點移到面板與按鈕以外時須關閉面板');
+assert.match(app, /headerMorePanel\?\.addEventListener\('focusout', closeHeaderMoreOnFocusLeave\);/, '面板須監聽 focusout');
+assert.match(app, /headerMoreBtn\?\.addEventListener\('focusout', closeHeaderMoreOnFocusLeave\);/, '「更多」按鈕須監聽 focusout');
 
 // 3. 音效按鈕：圖示不被窄螢幕規則藏掉，且中英文都有無障礙名稱
 assert.match(html, /<span id="soundIcon" class="sound-icon" aria-hidden="true">/, '音效圖示須標記 class 並對輔助技術隱藏（名稱由 aria-label 提供）');

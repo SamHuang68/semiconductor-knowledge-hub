@@ -15,11 +15,14 @@
   - `index.html`：
     - 新增「更多」按鈕 `#headerMoreBtn`，帶 `aria-expanded` 與 `aria-controls`。
     - 新增面板 `#headerMorePanel`，收納語言、主題、音效、首頁、情境探索、全景圖、字典。所有控制項都沒有刪除。
+    - 頁首的外部入口「NVM Hub」「Portal」在 860px 以下本來就隱藏，面板內加上同網址、同標籤、同 `target`／`rel` 的連結 `.header-more-ext`，手機也能進入；寬版不顯示這兩個副本。
     - 新增短站名 `.brand-title-short`：中文「半導體知識庫」，英文「Semiconductor Hub」。
   - `styles.css`：
     - 640px 以下：
       - 頁首固定單列，高 56px：選單、標誌與短站名、更多、檢索。
       - 面板展開時疊在內容上方，不推動版面。
+      - 面板底色用不透明的 `--chrome-bg`（深色）／`--bg-surface`（亮色、黃光），不沿用頁首半透明底色。
+      - 面板內全景圖、字典與外部連結恢復文字標籤。選擇器帶 `.header-actions`，才能壓過 860px 以下藏文字的規則。
     - 寬於 640px：面板為 `display: contents`，排版與 2.36.10 相同。
     - 藏文字標籤的規則排除 `.sound-icon`。
     - 新增 `[data-fade-start]`／`[data-fade-end]` 邊緣淡出遮罩。遮罩只調整透明度，亮色與黃光主題通用。
@@ -28,6 +31,7 @@
     - 面板開合時同步 `aria-expanded`。
     - 開啟時焦點移到第一個控制項。
     - 按 Esc 關閉並把焦點還給按鈕。點面板外、點面板內的連結或全景圖／字典、視窗變寬時也會關閉。
+    - 以 Tab 讓焦點離開面板與「更多」按鈕時（`focusout` 的 `relatedTarget` 在兩者之外）也會關閉，不搶回焦點。
     - 新增 I18N `brand_short`、`header_more_aria`，中英各一。
   - `route-chrome.js`：
     - 新增 `bindScrollFade`：依捲動位置與尺寸，只在該方向還有內容時標記。

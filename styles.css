@@ -458,8 +458,9 @@ body {
   color: var(--semi-blue);
 }
 
-/* 窄螢幕短站名與「更多」面板（2.36.11）：寬版不顯示按鈕，面板以 display: contents 讓子項照原順序排在頁首 */
+/* 窄螢幕短站名與「更多」面板（2.36.11）：寬版不顯示按鈕與面板內的外部連結副本，面板以 display: contents 讓子項照原順序排在頁首 */
 .brand-title-short,
+.header-more-panel .header-more-ext,
 .header-actions .header-more-btn {
   display: none;
 }
@@ -1954,14 +1955,17 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
     align-items: center;
     gap: 8px;
     padding: 12px;
+    /* 不透明底：深色用 --chrome-bg，亮色與黃光用 --bg-surface（皆為實色），不沿用頁首的半透明 --bg-surface-trans */
     background: var(--chrome-bg, var(--bg-surface));
     border: 1px solid var(--chrome-line, var(--border-strong));
     border-radius: 12px;
     box-shadow: var(--shadow-popup);
   }
-  /* 面板內空間足夠，全景圖與字典恢復文字標籤 */
-  .header-more-panel .tool-btn span:not(.kbd-badge) { display: inline; }
+  /* 面板內空間足夠，全景圖、字典與外部連結恢復文字標籤；須多帶 .header-actions 才能壓過 860px 以下藏文字的規則 */
+  .header-actions .header-more-panel .tool-btn span:not(.kbd-badge) { display: inline; }
   .header-more-panel .tool-btn { gap: 6px; }
+  /* 頁首右側的外部入口在 860px 以下隱藏，手機改由面板內的同名連結進入 */
+  .header-more-panel .header-more-ext { display: inline-flex; }
 }
 
 /* 可橫向捲動分頁列的邊緣淡出提示（2.36.11）：data-fade-start／data-fade-end 由 route-chrome.js 的 bindScrollFade
