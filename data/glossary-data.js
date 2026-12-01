@@ -2050,9 +2050,9 @@ export const GLOSSARY_DATA = [
     "en": "Ultrapure Water",
     "abbr": "UPW",
     "zh": "超純水",
-    "desc": "幾乎不含任何雜質的清洗用水（25°C 下理論極限電阻率達 18.24 MΩ·cm、TOC < 1 ppb，支撐 193nm 浸潤式微影水鏡與數百道無水痕清洗）",
-    "descZh": "幾乎不含任何雜質的清洗用水（25°C 下理論極限電阻率達 18.24 MΩ·cm、TOC < 1 ppb，支撐 193nm 浸潤式微影水鏡與數百道無水痕清洗）",
-    "descEn": "Cleaning water with almost no impurities (reaches theoretical intrinsic resistivity of 18.24 MΩ·cm at 25°C with TOC < 1 ppb for 193i immersion lithography and watermark-free cleans)",
+    "desc": "幾乎不含任何雜質的清洗用水（25°C 下理論極限電阻率達 18.18 MΩ·cm、TOC < 1 ppb，支撐 193nm 浸潤式微影水鏡與數百道無水痕清洗）",
+    "descZh": "幾乎不含任何雜質的清洗用水（25°C 下理論極限電阻率達 18.18 MΩ·cm、TOC < 1 ppb，支撐 193nm 浸潤式微影水鏡與數百道無水痕清洗）",
+    "descEn": "Cleaning water with almost no impurities (reaches theoretical intrinsic resistivity of 18.18 MΩ·cm at 25°C with TOC < 1 ppb for 193i immersion lithography and watermark-free cleans)",
     "chapter": "1、9"
   },
   {

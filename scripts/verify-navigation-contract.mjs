@@ -62,9 +62,11 @@ assert.match(packaging.boundary, /並列選項.*並非先後步驟/, '比較應�
 // 同樣改寫（desc 三欄，G3-3c），Lot 條目改為「對濕氣敏感的站點會再充氮」「代工計價多以片為單位」（meaning 三欄，K9），基準由 0ee4bd99… 更新。
 // 2.36.1：Sam 於 2026-11-08 對範圍外後續校勘提案（docs/…/text-corrections-followups-2026-11-08.md）回覆「照建議核可」：glossary-data.js 的
 // Dishing 條目英文 `exactly 1–3 nm` 改 `within 1–3 nm`（descEn 一欄，C6），基準由 de80ce4e… 更新。
+// 2.36.3：超純水 25°C 理論電阻率 18.24 改 18.18 MΩ·cm（Light & Licht 2005），UPW 條目 desc 三欄，基準由 8f5966d8… 更新；
+// 把 18.18 換回 18.24 後雜湊等於舊基準，沒有其他差異。下方章節正文與檢索全文同理。
 const sourceHashes = {
   'fab-flow.js': '738e3c5b24bf2f122c16667f603a3a5e082b15405e81edee09887cb07b19c73c',
-  'glossary-data.js': '8f5966d843fed917d3ed03d42079ad20c09870081af9344b23b9a6a6e4779485'
+  'glossary-data.js': '417d6a32336d30648b81a128d2e1361357e08020a3c92a99544bc7379b9bf154'
 };
 for (const [file, expected] of Object.entries(sourceHashes)) {
   const source = readFileSync(new URL(`../data/${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -84,7 +86,8 @@ const chapterDigest = createHash('sha256').update(CHAPTERS_DATA.map(c => JSON.st
 // 與同表 `<code>~90–100 MTr/mm² (7nm)</code>` 寫法一致，圖的標籤才比對得到）。基準由 500baef5… 更新。
 // 2.36.1：Sam 於 2026-11-08 對範圍外後續校勘提案（docs/…/text-corrections-followups-2026-11-08.md）回覆「照建議核可」：ch03 英文背磨列子句順序（C3）、
 // ch07 英文現場異常列名第二個 & 改 and（C4）、ch24 中文「是否提供與實際效果」兩處（C5）、附錄 A 英文 Dishing 的 exactly 改 within（C6），基準由 b5e82ef0… 更新。
-assert.equal(chapterDigest, 'e012934c4dfb5d391e907bdb6fa3624293d9022f6bbe9ebe6208cdfc25a1d7e1', '章節正文必須與 2.36.1 核可基準一致');
+// 2.36.3：ch01 定量表與附錄 A 的超純水電阻率 18.24 改 18.18 MΩ·cm（中英各一處），基準由 e012934c… 更新。
+assert.equal(chapterDigest, '4b2a157bb967d811950f0236a970f22206117e6d1f544e59c11fa859f3178f69', '章節正文必須與 2.36.3 核可基準一致');
 const SEARCH_INDEX = await loadSearchIndex();
 const searchDigest = createHash('sha256').update(SEARCH_INDEX.map(e => JSON.stringify([e.chId, e.keywords, e.title, e.titleEn])).join('\n')).digest('hex');
 // 2.36.1：同一提案 C7。檢索全文自拆檔（0896238）後未隨正文校勘同步，搜尋會找到並顯示改前的句子。依已核可的 2.36.0 替換，
@@ -92,7 +95,8 @@ const searchDigest = createHash('sha256').update(SEARCH_INDEX.map(e => JSON.stri
 // （正文已無，其中中英各 6 處是 2.15.1 從正文拿掉的）、ch20 一個簡體字改回「無」。其餘內容與拆檔時相同，基準由 4d3f6b41… 更新。
 // 2.36.2：Sam 於 2026-11-08 對 2.36.1 列出的兩項觀察回覆「處理」：刪除 keywords 裡的 Markdown 名詞卡語法「[!TIP]」84 處
 // （21 章各 4 處，正文沒有），其餘內容不變，基準由 db1ba079… 更新。
-assert.equal(searchDigest, 'd97be7b7971614041f4bb73698c0f14bebedba46c3cd59389e16af7d7fa0e000', '檢索全文必須與 2.36.2 核可基準一致');
+// 2.36.3：ch00–ch04 keywords 的「18.24 MOhm-cm」改「18.18 MOhm-cm」（各一處），基準由 d97be7b7… 更新。
+assert.equal(searchDigest, 'ab007d98ef6e0480475d5a00e65a6790698055238d8c2fc8282afed1b6e3cdeb', '檢索全文必須與 2.36.3 核可基準一致');
 
 const linkCases = [
   ['#node-00', '#ch00'],
