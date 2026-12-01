@@ -18,7 +18,7 @@ const FACTS = [
     // 涵蓋「18.24 MΩ」「18.24 MOhm」與 TeX「18.24\ \text{M}」（JS 字串內為 18.24\\ \\text{M}）
     pattern: /18\.24[\s\\]*(?:MΩ|MOhm|M&Omega;|text\{M\})/g,
     reason: '25°C 超純水理論電阻率不是 18.24 MΩ·cm',
-    correct: '18.18 MΩ·cm（25.00°C，電導率 0.05501 µS/cm；Light & Licht et al., Electrochem. Solid-State Lett. 8(1) E16, ECS 2004），常寫作 18.2 MΩ·cm'
+    correct: '18.18 MΩ·cm（25.00°C，電導率 0.05501 µS/cm；Light & Licht et al., Electrochem. Solid-State Lett. 8(1) E16 (2005)），常寫作 18.2 MΩ·cm'
   },
   {
     // fab-facilities-data.js 水阻率監控列不帶單位，額定值與上限都不能超過物理極限 18.2

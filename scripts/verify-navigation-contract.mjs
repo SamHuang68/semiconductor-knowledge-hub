@@ -62,7 +62,7 @@ assert.match(packaging.boundary, /並列選項.*並非先後步驟/, '比較應�
 // 同樣改寫（desc 三欄，G3-3c），Lot 條目改為「對濕氣敏感的站點會再充氮」「代工計價多以片為單位」（meaning 三欄，K9），基準由 0ee4bd99… 更新。
 // 2.36.1：Sam 於 2026-11-08 對範圍外後續校勘提案（docs/…/text-corrections-followups-2026-11-08.md）回覆「照建議核可」：glossary-data.js 的
 // Dishing 條目英文 `exactly 1–3 nm` 改 `within 1–3 nm`（descEn 一欄，C6），基準由 de80ce4e… 更新。
-// 2.36.3：超純水 25°C 理論電阻率 18.24 改 18.18 MΩ·cm（Light & Licht 2004），UPW 條目 desc 三欄，基準由 8f5966d8… 更新；
+// 2.36.3：超純水 25°C 理論電阻率 18.24 改 18.18 MΩ·cm（Light & Licht 2005），UPW 條目 desc 三欄，基準由 8f5966d8… 更新；
 // 把 18.18 換回 18.24 後雜湊等於舊基準，沒有其他差異。下方章節正文與檢索全文同理。
 const sourceHashes = {
   'fab-flow.js': '738e3c5b24bf2f122c16667f603a3a5e082b15405e81edee09887cb07b19c73c',

@@ -6,7 +6,7 @@
 ## 2.36.3 · 2026-12-01 · 超純水理論電阻率 18.24 改 18.18 MΩ·cm
 
 - 需求：網站寫的 25°C 超純水理論電阻率 18.24 MΩ·cm 有誤。公認值為 25.00°C 時 18.18 MΩ·cm（電導率 0.05501 µS/cm），常寫作 18.2 MΩ·cm。
-  - 依據：T. S. Light, S. Licht, A. C. Bevilacqua, K. R. Morash, "The Fundamental Conductivity and Resistivity of Water", *Electrochemical and Solid-State Letters* 8(1), E16（ECS，2004 線上刊出）；Mettler-Toledo Thornton 技術文件與 ASTM D5127 脈絡採用同一數值。
+  - 依據：T. S. Light, S. Licht, A. C. Bevilacqua, K. R. Morash, "The Fundamental Conductivity and Resistivity of Water", *Electrochemical and Solid-State Letters* 8(1), E16（2005，2004 年底線上刊出）；Mettler-Toledo Thornton 技術文件採用同一數值。
 - 修改（中英同步，共 19 處）：
   - 章節正文：`data/chapters/ch01.js` 定量表 TeX 式、`data/chapters/app-glossary.js` UPW 條目。
   - 術語表 `data/glossary-data.js` UPW 條目 desc 三欄；搜尋全文 `data/search/ch00–ch04.js` keywords 各一處。
