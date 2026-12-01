@@ -1,4 +1,4 @@
-# Static pages for search engines (2.36.9)
+# Static pages for search engines (2.36.10)
 
 **Problem.** The site is a hash-routed SPA. Crawlers drop `#…`, so only `/` is indexable, the SPA's per-route canonicals (`…/#ch05`) all collapse to `/`, and `robots.txt` / `sitemap.xml` return 404.
 
