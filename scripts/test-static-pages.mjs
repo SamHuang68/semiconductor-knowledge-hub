@@ -66,6 +66,19 @@ try {
     assert.ok(!/aria-hidden="true">#</.test(html), `${file} 錨點不可 aria-hidden`);
     assert.ok(!/<!--/.test(html), `${file} 不應保留 HTML 註解（內含上游路徑）`);
 
+    // 版面：body.static-page 並連結含其防溢出規則的 design-system.css、不用行內樣式；不可留下只有 JS 才會填入的掛載點或空容器
+    assert.ok(html.includes('<body class="static-page">'), `${file} 缺 body.static-page`);
+    assert.ok(html.includes(`<link rel="stylesheet" href="${slug === 'index.html' ? '../' : '../../'}design-system.css">`), `${file} 未連結 design-system.css（靜態頁版面規則所在）`);
+    assert.ok(!/<main\b[^>]*\bstyle=/.test(html), `${file} <main> 不應有行內樣式`);
+    assert.ok(!/mermaid-diagram|data-mermaid|\b(?:class|id)="[^"]*-mount\b|data-(?:chart|eng|figure|sourced)/.test(html), `${file} 含互動版專用的圖表掛載點`);
+    const empty = html.match(/<(div|figure|section)\b[^>]*>\s*<\/\1>/);
+    assert.ok(!empty, `${file} 含空容器：${empty?.[0]}`);
+    for (const fig of html.matchAll(/<figure class="static-diagram">([\s\S]*?)<\/figure>/g)) {
+      assert.match(fig[1], /<pre\b[^>]*>[\s\S]*\S[\s\S]*<\/pre>/, `${file} 靜態圖表缺原始文字`);
+      assert.ok(fig[1].includes(`href="../../#${slug}"`), `${file} 靜態圖表須連到互動版`);
+    }
+    assert.match(html, new RegExp(`<meta property="og:type" content="${slug === 'index.html' ? 'website' : 'article'}">`), `${file} og:type 不符`);
+
     // 相對連結與圖片：去掉 query／fragment 後須能在站台找到（目錄補 index.html）
     const localIds = new Set([...html.matchAll(/\bid="([^"]*)"/g)].map(m => m[1]));
     for (const m of html.matchAll(/\b(?:href|src)="([^"]*)"/g)) {
@@ -99,6 +112,13 @@ try {
   const pageUrls = htmlFiles.map(f => `${SITE_ORIGIN}${f.replace(/index\.html$/, '')}`);
   assert.deepEqual([...locs].sort(), [SITE_ORIGIN, ...pageUrls].sort(), 'sitemap 須列出首頁與每個靜態頁');
   assert.equal((sitemap.match(/<xhtml:link /g) || []).length, pageUrls.length * 3, '每個靜態頁須有 zh-Hant、en、x-default 三個 alternate');
+
+  // 靜態頁樣式須把 body 改回區塊流並讓寬內容在容器內捲動（styles.css 的 flex body 會讓置中的 <main> 被表格撐寬）
+  const dsCss = readFileSync(path.join(ROOT, 'design-system.css'), 'utf8');
+  for (const rule of [/body\.static-page \{ display: block; \}/, /\.static-page \.table-container,\s*\.static-page pre \{[^}]*overflow-x: auto/, /\.static-page img,[^{]*\{[^}]*max-width: 100%/, /\.static-page \.route-crumb > \* \{[^}]*overflow-wrap: anywhere/]) {
+    assert.match(dsCss, rule, `design-system.css 缺靜態頁防溢出規則：${rule}`);
+  }
+  assert.ok(readFileSync(path.join(OUT, 'zh', 'ch23', 'index.html'), 'utf8').includes('<figure class="static-diagram">'), 'ch23 的 Mermaid 圖應改為靜態原始文字');
 
   const robots = readFileSync(path.join(OUT, 'robots.txt'), 'utf8');
   assert.match(robots, /^User-agent: \*\nAllow: \//m);

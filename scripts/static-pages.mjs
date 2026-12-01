@@ -87,27 +87,34 @@ function labelAnchors(html, lang) {
     (all, open, level, text, href, close) => `${open}${text}<a class="anchor-link" href="${href}" aria-label="${escapeHtml(headingAnchorLabel(plainText(text), lang))}">#</a>${close}`);
 }
 
+// Mermaid 圖只在互動版由 app.js 繪製；靜態頁保留可讀的原始文字，去掉 JS 掛載點並附互動版入口
+const DIAGRAM_NOTE = '<span lang="zh-Hant">此圖表僅在互動版顯示</span> / <span lang="en">This diagram is available in the interactive version</span>';
+function staticDiagrams(html, chapterId) {
+  return html.replace(/<div class="mermaid-diagram" data-mermaid="[^"]*">(<pre\b[\s\S]*?<\/pre>)<\/div>/g,
+    (all, pre) => `<figure class="static-diagram">${pre}<figcaption><a href="${rootPrefix(chapterId)}#${chapterId}">${DIAGRAM_NOTE}</a></figcaption></figure>`);
+}
+
 function chapterBody(chapter, lang) {
   let html = lang === 'en' ? (chapter.contentHtmlEn || chapter.contentHtml) : chapter.contentHtml;
   html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<p class="semi-p"><\/p>\n?/g, '');
   html = html.replace(/<h1\b[\s\S]*?<\/h1>\n?/, ''); // 頁面自己的 <h1> 取代正文標題，維持每頁一個 H1
   html = labelAnchors(html, lang);
   const localIds = new Set([...html.matchAll(/\bid="([^"]*)"/g)].map(m => m[1]));
-  return rewriteLinks(html, chapter.id, localIds);
+  return staticDiagrams(rewriteLinks(html, chapter.id, localIds), chapter.id);
 }
 
-// 描述：第一個小節後第一段夠長的段落，退而求其次用標題
+// 描述：第一個小節後第一段夠長、且不以冒號結尾（引出表格或清單的引導句）的段落；
+// 全是引導句時（如附錄 C）取第一段並把冒號改成句號，再不行才用標題
 function chapterDescription(chapter, lang) {
   const html = lang === 'en' ? (chapter.contentHtmlEn || chapter.contentHtml) : chapter.contentHtml;
   const afterH2 = html.slice(Math.max(0, html.indexOf('<h2')));
-  for (const m of afterH2.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)) {
-    const text = plainText(m[1]);
-    if ([...text].length >= 30) return clip(text);
-  }
+  const long = [...afterH2.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(m => plainText(m[1])).filter(text => [...text].length >= 30);
+  const text = long.find(t => !/[：:]$/.test(t)) || long[0]?.replace(/：$/, '。').replace(/:$/, '.');
+  if (text) return clip(text);
   return lang === 'en' ? chapter.fullTitleEn : chapter.fullTitle;
 }
 
-function page({ lang, slug, title, description, h1, crumbs, body, interactiveHash, jsonLdType = 'WebPage', extraHead = '' }) {
+function page({ lang, slug, title, description, h1, crumbs, body, interactiveHash, jsonLdType = 'WebPage', ogType = 'article', extraHead = '' }) {
   const t = T[lang];
   const root = rootPrefix(slug);
   const other = lang === 'zh' ? 'en' : 'zh';
@@ -142,7 +149,7 @@ function page({ lang, slug, title, description, h1, crumbs, body, interactiveHas
   <link rel="alternate" hreflang="zh-Hant" href="${absUrl('zh', slug)}">
   <link rel="alternate" hreflang="en" href="${absUrl('en', slug)}">
   <link rel="alternate" hreflang="x-default" href="${absUrl('zh', slug)}">
-  <meta property="og:type" content="article">
+  <meta property="og:type" content="${ogType}">
   <meta property="og:site_name" content="${SITE_NAME}">
   <meta property="og:locale" content="${OG_LOCALE[lang]}">
   <meta property="og:locale:alternate" content="${OG_LOCALE[other]}">
@@ -161,7 +168,7 @@ function page({ lang, slug, title, description, h1, crumbs, body, interactiveHas
   <header class="app-header">
     <a class="brand-cluster" href="${root}"><span class="brand-title">${SITE_NAME}</span></a>
   </header>
-  <main class="main-canvas" style="max-width: 60rem; margin: 0 auto;">
+  <main class="main-canvas">
     <article>
       ${crumbHtml}
       <p class="home-actions"><a class="home-action is-primary" href="${root}${interactiveHash}">${t.interactive}</a> <a class="home-action" href="${rootPrefix(slug)}${pagePath(other, slug)}" hreflang="${HTML_LANG[other]}" lang="${HTML_LANG[other]}">${t.other}</a></p>
@@ -263,7 +270,7 @@ ${chapterBody(chapter, lang)}
     pages.push({
       lang, slug: '',
       html: page({
-        lang, slug: '', title: `${t.contents} · ${SITE_NAME}`, description: clip(t.contentsLead), h1: t.contents,
+        lang, slug: '', ogType: 'website', title: `${t.contents} · ${SITE_NAME}`, description: clip(t.contentsLead), h1: t.contents,
         crumbs: [{ ...homeCrumb, href: '../' }, { name: t.contents, abs: absUrl(lang, '') }],
         interactiveHash: '#home',
         body: heading => `<h1>${escapeHtml(heading)}</h1><p class="home-lead">${escapeHtml(t.contentsLead)}</p>
