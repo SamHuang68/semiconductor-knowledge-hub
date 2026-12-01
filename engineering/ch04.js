@@ -36,7 +36,7 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
 
     if (activeTab === 'path') {
       controlsHtml = `
-        <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Engineering views' : '工程圖視圖'}">
+        <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Optical mode' : '光學模式'}">
           <button type="button" class="eng-obj-tab ${activeOpticalMode === 'dry' ? 'is-active' : ''}" data-mode="dry" aria-pressed="${activeOpticalMode === 'dry'}">${t.ch04_mode_dry}</button>
           <button type="button" class="eng-obj-tab ${activeOpticalMode === 'imm' ? 'is-active' : ''}" data-mode="imm" aria-pressed="${activeOpticalMode === 'imm'}">${t.ch04_mode_imm}</button>
           <button type="button" class="eng-obj-tab ${activeOpticalMode === 'euv' ? 'is-active' : ''}" data-mode="euv" aria-pressed="${activeOpticalMode === 'euv'}">${t.ch04_mode_euv}</button>
@@ -213,7 +213,7 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
       footerNote = t.ch04_formula_note;
     } else if (activeTab === 'pr') {
       controlsHtml = `
-        <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Engineering views' : '工程圖視圖'}">
+        <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Photoresist type' : '光阻類型'}">
           <button type="button" class="eng-obj-tab ${activePRMode === 'pos' ? 'is-active' : ''}" data-prmode="pos" aria-pressed="${activePRMode === 'pos'}">${t.ch04_pr_pos}</button>
           <button type="button" class="eng-obj-tab ${activePRMode === 'neg' ? 'is-active' : ''}" data-prmode="neg" aria-pressed="${activePRMode === 'neg'}">${t.ch04_pr_neg}</button>
           <button type="button" class="eng-obj-tab ${activePRMode === 'car' ? 'is-active' : ''}" data-prmode="car" aria-pressed="${activePRMode === 'car'}">${t.ch04_pr_car}</button>

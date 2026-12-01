@@ -142,7 +142,13 @@ assert.equal(headingAnchorLabel('Key  Takeaways', 'en'), 'Link to this section: 
     removeAttribute: name => { delete attrs[name]; },
     setAttribute: (name, value) => { attrs[name] = value; }
   };
-  const heading = { cloneNode: () => ({ textContent: 'Key Takeaways', querySelectorAll: () => [{ remove() {} }] }) };
+  const heading = {
+    cloneNode: () => {
+      const clone = { textContent: 'Key Takeaways#' };
+      clone.querySelectorAll = () => [{ remove() { clone.textContent = 'Key Takeaways'; } }];
+      return clone;
+    }
+  };
   link.parentElement = heading;
   const root = { querySelectorAll: sel => (sel === '.heading-anchor > a.anchor-link' ? [link] : []) };
   labelHeadingAnchorLinks(root, 'en');

@@ -189,7 +189,7 @@ export function renderInterconnectObject(container, lang = 'zh') {
 
       controlsHtml = `
         <div style="display:flex; flex-direction:column; gap:12px; width:100%;">
-          <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Engineering views' : '工程圖視圖'}">
+          <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Cap technology' : '覆蓋層技術'}">
             <button type="button" class="eng-obj-tab ${capTech === 'sicn' ? 'is-active' : ''}" data-cap="sicn" aria-pressed="${capTech === 'sicn'}">${t.ch10_cap_sicn}</button>
             <button type="button" class="eng-obj-tab ${capTech === 'coru' ? 'is-active' : ''}" data-cap="coru" aria-pressed="${capTech === 'coru'}">${t.ch10_cap_coru}</button>
           </div>

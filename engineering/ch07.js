@@ -35,7 +35,7 @@ export function renderIonImplantObject(container, lang = 'zh') {
     if (activeTab === 'beamline') {
       controlsHtml = `
         <div style="display:flex; flex-direction:column; gap:12px; width:100%;">
-          <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Engineering views' : '工程圖視圖'}">
+          <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Ion species' : '離子種類'}">
             <button type="button" class="eng-obj-tab ${activeSpecies === 'b' ? 'is-active' : ''}" data-species="b" aria-pressed="${activeSpecies === 'b'}">${t.ch07_species_b}</button>
             <button type="button" class="eng-obj-tab ${activeSpecies === 'p' ? 'is-active' : ''}" data-species="p" aria-pressed="${activeSpecies === 'p'}">${t.ch07_species_p}</button>
             <button type="button" class="eng-obj-tab ${activeSpecies === 'as' ? 'is-active' : ''}" data-species="as" aria-pressed="${activeSpecies === 'as'}">${t.ch07_species_as}</button>
