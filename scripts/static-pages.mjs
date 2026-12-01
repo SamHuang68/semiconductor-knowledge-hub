@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { CHAPTER_CATALOG, loadAllChapters } from '../data/chapters-data.js';
 import { normalizeChapterHref, headingAnchorLabel } from '../chapter-links.js';
 import { renderGlossaryPage } from '../glossary-page.js';
+import { renderInlineMath, inlineMathToText } from '../inline-math.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const SITE_ORIGIN = 'https://samhuang68.github.io/semiconductor-knowledge-hub/';
@@ -100,7 +101,7 @@ function chapterBody(chapter, lang) {
   html = html.replace(/<h1\b[\s\S]*?<\/h1>\n?/, ''); // 頁面自己的 <h1> 取代正文標題，維持每頁一個 H1
   html = labelAnchors(html, lang);
   const localIds = new Set([...html.matchAll(/\bid="([^"]*)"/g)].map(m => m[1]));
-  return staticDiagrams(rewriteLinks(html, chapter.id, localIds), chapter.id);
+  return renderInlineMath(staticDiagrams(rewriteLinks(html, chapter.id, localIds), chapter.id));
 }
 
 // 描述：第一個小節後第一段夠長、且不以冒號結尾（引出表格或清單的引導句）的段落；
@@ -108,7 +109,7 @@ function chapterBody(chapter, lang) {
 function chapterDescription(chapter, lang) {
   const html = lang === 'en' ? (chapter.contentHtmlEn || chapter.contentHtml) : chapter.contentHtml;
   const afterH2 = html.slice(Math.max(0, html.indexOf('<h2')));
-  const long = [...afterH2.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(m => plainText(m[1])).filter(text => [...text].length >= 30);
+  const long = [...afterH2.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(m => inlineMathToText(plainText(m[1]))).filter(text => [...text].length >= 30);
   const text = long.find(t => !/[：:]$/.test(t)) || long[0]?.replace(/：$/, '。').replace(/:$/, '.');
   if (text) return clip(text);
   return lang === 'en' ? chapter.fullTitleEn : chapter.fullTitle;
