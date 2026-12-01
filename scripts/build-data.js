@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { normalizeChapterHref, headingAnchorLabel } from '../chapter-links.js';
+import { cleanSearchText } from '../data/search-index.js';
 
 const REF_DIR_ZH = 'C:/Users/Sam/AI-Workspace/reference/Semiconductor_Manufacturing_Introduction/zh-TW';
 const REF_DIR_EN = 'C:/Users/Sam/AI-Workspace/reference/Semiconductor_Manufacturing_Introduction/en';
@@ -316,9 +317,9 @@ function build() {
     const htmlZh = markdownToHtml(rawZh, 'zh');
     const htmlEn = markdownToHtml(rawEn, 'en');
 
-    // 全文搜尋純文字提取
-    const plainZh = rawZh.replace(/<[^>]+>/g, ' ').replace(/[#*`|>-]/g, ' ').replace(/\s+/g, ' ').trim();
-    const plainEn = rawEn.replace(/<[^>]+>/g, ' ').replace(/[#*`|>-]/g, ' ').replace(/\s+/g, ' ').trim();
+    // 全文搜尋純文字提取：連結與圖片只留文字，不留上游教材的 README.md 路徑
+    const plainZh = cleanSearchText(rawZh.replace(/<[^>]+>/g, ' ').replace(/[#*`|>-]/g, ' '));
+    const plainEn = cleanSearchText(rawEn.replace(/<[^>]+>/g, ' ').replace(/[#*`|>-]/g, ' '));
 
     searchIndex.push({
       chId: def.chId,
@@ -458,13 +459,6 @@ function build() {
 export const CHAPTERS_DATA = ${JSON.stringify(chapters, null, 2)};
 `;
 
-  const searchCode = `/**
- * search-index.js
- * 純前端雙語全文檢索索引
- */
-export const SEARCH_INDEX = ${JSON.stringify(searchIndex, null, 2)};
-`;
-
   const glossaryCode = `/**
  * glossary-data.js
  * 附錄 A 術語總表 (${glossaryList.length} 條目) 與 附錄 B 現場行話 (${jargonList.length} 條目)（中英對照雙語版）
@@ -474,12 +468,16 @@ export const JARGON_DATA = ${JSON.stringify(jargonList, null, 2)};
 `;
 
   fs.writeFileSync(path.join(OUTPUT_DATA_DIR, 'chapters-data.js'), chaptersCode, 'utf8');
-  fs.writeFileSync(path.join(OUTPUT_DATA_DIR, 'search-index.js'), searchCode, 'utf8');
+  // 檢索資料依路由拆檔（data/search/<id>.js），載入與清理函式留在 data/search-index.js，不覆寫
+  fs.mkdirSync(path.join(OUTPUT_DATA_DIR, 'search'), { recursive: true });
+  for (const entry of searchIndex) {
+    fs.writeFileSync(path.join(OUTPUT_DATA_DIR, 'search', `${entry.chId}.js`), `export const entry = ${JSON.stringify(entry)};\n`, 'utf8');
+  }
   fs.writeFileSync(path.join(OUTPUT_DATA_DIR, 'glossary-data.js'), glossaryCode, 'utf8');
 
   console.log(`雙語建置完成！已輸出:
   - ${chapters.length} 個雙語章節至 chapters-data.js
-  - ${searchIndex.length} 筆雙語檢索索引至 search-index.js
+  - ${searchIndex.length} 筆雙語檢索索引至 search/<id>.js
   - ${glossaryList.length} 筆雙語術語及 ${jargonList.length} 筆雙語現場行話至 glossary-data.js`);
 }
 

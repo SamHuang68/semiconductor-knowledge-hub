@@ -8,7 +8,7 @@
 
 import { CHAPTER_CATALOG, loadChapterRecord } from './data/chapters-data.js';
 import { FAB_FLOW_NODES } from './data/fab-flow.js';
-import { loadSearchIndex } from './data/search-index.js';
+import { loadSearchIndex, searchEntries, cleanSearchText } from './data/search-index.js';
 import { renderExplorer } from './scenario-explorer.js';
 import { icon } from './icons.js';
 import { CHAPTER_ICONS, PART_ICONS } from './data/icon-map.js';
@@ -83,7 +83,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.36.7',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.36.8',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜 (Fab Flow Atlas)',
       btn_close: '關閉 (Esc)',
       jargon_title: '晶圓廠現場行話與術語字典',
@@ -208,7 +208,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.36.7',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.36.8',
       theme_light_title: 'Light Precision Mode',
       theme_dark_title: 'Dark High-Contrast Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
@@ -1384,15 +1384,6 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   /**
    * 7. 全文檢索功能
    */
-  function snippetAround(text, query) {
-    const source = String(text || '');
-    const at = source.toLowerCase().indexOf(query);
-    if (at < 0) return source.slice(0, 110);
-    const start = Math.max(0, at - 42);
-    const end = Math.min(source.length, at + query.length + 68);
-    return `${start ? '…' : ''}${source.slice(start, end)}${end < source.length ? '…' : ''}`;
-  }
-
   let searchToken = 0;
   async function runSearch(keyword) {
     if (!searchResultsEl) return;
@@ -1406,37 +1397,9 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       announce(t.search_empty_hint);
       return;
     }
-    const q = keyword.trim().toLowerCase();
     const SEARCH_INDEX = await loadSearchIndex();
     if (token !== searchToken) return;
-    const hits = [];
-
-    SEARCH_INDEX.forEach(idx => {
-      const enAt = idx.titleEn ? idx.keywords.indexOf(idx.titleEn) : -1;
-      const zhBody = enAt > 0 ? idx.keywords.slice(0, enAt) : idx.keywords;
-      const enBody = enAt > 0 ? idx.keywords.slice(enAt) : (idx.snippetEn || idx.keywords);
-      const title = isEn ? (idx.titleEn || idx.title) : idx.title;
-      const primary = isEn ? enBody : zhBody;
-      const secondary = isEn ? zhBody : enBody;
-      const inTitle = title.toLowerCase().includes(q);
-      let body = primary;
-      let at = primary.toLowerCase().indexOf(q);
-      if (at < 0) {
-        const otherAt = secondary.toLowerCase().indexOf(q);
-        if (otherAt >= 0) {
-          body = secondary;
-          at = otherAt;
-        }
-      }
-      if (!inTitle && at < 0) return;
-      hits.push({
-        ...idx,
-        rank: inTitle ? 0 : 1,
-        snippet: at >= 0 ? snippetAround(body, q) : (isEn ? idx.snippetEn : idx.snippet),
-        snippetEn: at >= 0 ? snippetAround(body, q) : idx.snippetEn
-      });
-    });
-    hits.sort((a, b) => a.rank - b.rank || a.num - b.num);
+    const hits = searchEntries(SEARCH_INDEX, keyword, isEn);
 
     if (hits.length === 0) {
       searchResultsEl.innerHTML = `<div style="padding: 24px; text-align: center; color: var(--text-muted);">${t.search_not_found(keyword)}</div>`;
@@ -1914,7 +1877,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const previews = await Promise.all(group.chapters.map(async chapter => {
       try {
         const mod = await import(`./data/search/${chapter.id}.js`);
-        const snippet = isEn ? mod.entry.snippetEn : mod.entry.snippet;
+        const snippet = cleanSearchText(isEn ? mod.entry.snippetEn : mod.entry.snippet);
         const title = isEn ? (chapter.fullTitleEn || chapter.fullTitle) : chapter.fullTitle;
         return previewFromSnippet(snippet, isEn, title);
       } catch {
