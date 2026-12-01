@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
-import { loadSearchIndex, searchEntries, cleanSearchText } from '../data/search-index.js';
+import { readFileSync } from 'node:fs';
+import { loadSearchIndex, searchEntries, cleanSearchText, withEllipsis } from '../data/search-index.js';
 import { loadChapterRecord } from '../data/chapters-data.js';
+import { inlineMathToText } from '../inline-math.js';
+import { previewFromSnippet } from '../route-chrome.js';
 
 // 檢索品質（2.36.6）：搜尋資料不留 Markdown 連結路徑與標記，也不留跨章共用的附加詞表
 const entries = await loadSearchIndex();
@@ -67,5 +70,42 @@ assert.equal(cleanSearchText('再把溝槽外多餘的銅去掉，見[第 10 章
 assert.equal(cleanSearchText('污染控制](../../2 process modules/09 cleaning/README.md) ｜ 目錄'), '污染控制 ｜ 目錄');
 assert.equal(cleanSearchText('## 換材料 --- Term | GAA [!NOTE] 可擴展至 > 5.5×'), '換材料 Term GAA 可擴展至 > 5.5×');
 assert.equal(cleanSearchText('![晶圓圖](../../../images/16 wafer map.svg) 群聚'), '晶圓圖 群聚');
+
+// 刪節號（2.36.14）：摘要只在截斷處有單一「…」，畫面不再補「...」，任何位置都不出現連續兩個刪節號
+const DOUBLE_ELLIPSIS = /(…|\.\.\.)\s*(…|\.\.\.)/;
+const appSrc = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+assert.ok(!/escapeHtml\(snippet\)\s*\}(…|\.\.\.)/.test(appSrc), 'app.js 搜尋結果不可在摘要後再補刪節號');
+let checked = 0, storedPath = 0;
+const queries = [...QUERIES, ...entries.flatMap(e => [e.title, e.titleEn].filter(Boolean))];
+for (const q of queries) {
+  for (const isEn of [false, true]) {
+    for (const hit of searchEntries(entries, q, isEn)) {
+      for (const s of [hit.snippet, hit.snippetEn]) {
+        const shown = inlineMathToText(s);
+        assert.ok(!DOUBLE_ELLIPSIS.test(shown), `「${q}」${hit.chId} 摘要出現連續刪節號：${shown.slice(-40)}`);
+        checked++;
+      }
+      const entry = entries.find(e => e.chId === hit.chId);
+      if (hit.snippet === `${cleanSearchText(isEn ? entry.snippetEn : entry.snippet)}…`) storedPath++;
+    }
+  }
+}
+assert.ok(storedPath > 0, '應至少驗到一筆只命中標題、改用預存開頭摘要並補上「…」的結果');
+assert.equal(withEllipsis('abc', { leading: true, trailing: true }), '…abc…');
+assert.equal(withEllipsis('abc…', { trailing: true }), 'abc…', '原文已以「…」結尾時不可再補');
+assert.equal(withEllipsis('abc...', { trailing: true }), 'abc...', '原文已以「...」結尾時不可再補');
+assert.equal(withEllipsis('…abc', { leading: true }), '…abc');
+assert.equal(withEllipsis('abc'), 'abc', '未截斷時不補刪節號');
+assert.equal(withEllipsis('見[第 9 章](../../2 process/09 cleaning/READ', { trailing: true }), '見第 9 章…', '先清掉截斷的連結再補「…」');
+const previews = [];
+for (const e of entries) {
+  for (const isEn of [false, true]) {
+    const preview = previewFromSnippet(inlineMathToText(cleanSearchText(isEn ? e.snippetEn : e.snippet)), isEn, isEn ? e.titleEn : e.title);
+    assert.ok(!DOUBLE_ELLIPSIS.test(preview), `${e.chId} 部分預覽出現連續刪節號：${preview}`);
+    previews.push(preview);
+  }
+}
+assert.ok(!DOUBLE_ELLIPSIS.test(previewFromSnippet(`${'甲'.repeat(60)}，${'乙'.repeat(30)}…${'丙'.repeat(40)}`, false)), '預覽截斷處原文已有「…」時不可再補');
+console.log(`[PASS] 刪節號：${checked} 則搜尋摘要與 ${previews.length} 則部分預覽皆無連續刪節號，app.js 不再額外補「...」`);
 
 console.log(`[PASS] 檢索品質：${entries.length} 筆搜尋資料無連結路徑、Markdown 標記與共用附加詞表；${QUERIES.length} 個查詢的命中皆有正文依據`);

@@ -33,7 +33,8 @@ export function previewFromSnippet(snippet, isEn, title = '') {
   if (!raw || raw.length <= 110) return raw;
   const slice = raw.slice(0, 110);
   const pivot = Math.max(slice.lastIndexOf('，'), slice.lastIndexOf(','), slice.lastIndexOf(' '));
-  return `${(pivot > 40 ? slice.slice(0, pivot) : slice).trim()}…`;
+  // 截斷處原文已有刪節號時不再重複補「…」。
+  return `${(pivot > 40 ? slice.slice(0, pivot) : slice).trim().replace(/(…|\.\.\.)$/, '')}…`;
 }
 
 export function breadcrumbHtml({ isEn, items }) {

@@ -28,18 +28,33 @@ export function cleanSearchText(text) {
     .trim();
 }
 
+/**
+ * 摘要被截斷時才補一個「…」；原文剛好在截斷處已有「…」或「...」就不再重複。
+ */
+export function withEllipsis(text, { leading = false, trailing = false } = {}) {
+  // 先清理再補「…」，避免清掉從連結中間截斷的殘段時連同「…」一起刪掉。
+  const body = cleanSearchText(text);
+  const head = leading && !/^(…|\.\.\.)/.test(body) ? '…' : '';
+  const tail = trailing && !/(…|\.\.\.)$/.test(body) ? '…' : '';
+  return `${head}${body}${tail}`;
+}
+
 function snippetAround(text, query) {
   const source = String(text || '');
   const at = source.toLowerCase().indexOf(query);
-  if (at < 0) return source.slice(0, 110);
+  if (at < 0) return withEllipsis(source.slice(0, 110), { trailing: source.length > 110 });
   const start = Math.max(0, at - 42);
   const end = Math.min(source.length, at + query.length + 68);
-  return `${start ? '…' : ''}${source.slice(start, end)}${end < source.length ? '…' : ''}`;
+  return withEllipsis(source.slice(start, end), { leading: start > 0, trailing: end < source.length });
 }
+
+// 只命中標題時改用預存的開頭摘要（全文前 260 字）；全文比摘要長就表示被截斷。
+const storedSnippet = (stored, body) => withEllipsis(stored, { trailing: String(stored || '').length < String(body || '').trim().length });
 
 /**
  * 全文檢索：標題命中排前面，其次依章節順序。先找目前語言的正文，找不到再找另一語言。
- * 回傳的 snippet／snippetEn 已經過 cleanSearchText，畫面不會顯示連結路徑或 Markdown 符號。
+ * 回傳的 snippet／snippetEn 已經過 cleanSearchText，畫面不會顯示連結路徑或 Markdown 符號；
+ * 截斷處已標好單一「…」，畫面直接顯示，不要再補刪節號。
  */
 export function searchEntries(entries, keyword, isEn) {
   const q = String(keyword || '').trim().toLowerCase();
@@ -66,8 +81,8 @@ export function searchEntries(entries, keyword, isEn) {
     hits.push({
       ...idx,
       rank: inTitle ? 0 : 1,
-      snippet: cleanSearchText(at >= 0 ? snippetAround(body, q) : (isEn ? idx.snippetEn : idx.snippet)),
-      snippetEn: cleanSearchText(at >= 0 ? snippetAround(body, q) : idx.snippetEn)
+      snippet: at >= 0 ? snippetAround(body, q) : storedSnippet(isEn ? idx.snippetEn : idx.snippet, primary),
+      snippetEn: at >= 0 ? snippetAround(body, q) : storedSnippet(idx.snippetEn, enBody)
     });
   });
   return hits.sort((a, b) => a.rank - b.rank || a.num - b.num);
