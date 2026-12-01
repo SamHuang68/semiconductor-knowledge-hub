@@ -3,6 +3,16 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 2.36.6 · 2026-12-01 · 首次造訪時情境探索改用英文，與外框一致
+
+- 需求：首次造訪（未保存語言）時 `app.js` 預設英文，但情境探索與延伸探索各自讀 `semi_preferred_lang` 並預設 `zh`，所以 `#explore` 出現英文外框配中文內容，實測有 26 個標題與按鈕是中文。只修這個預設值不一致的問題。
+- 修改：
+  - `extended-exploration.js` 新增 `LANG_STORAGE_KEY` 與 `getPreferredLang()`，作為全站唯一讀取語言偏好的地方：有保存值就用保存值，沒有就回 `en`。放在這個既有模組是因為 `app.js` 與 `scenario-explorer.js` 原本就從它引入，不會形成循環引用，也不必新增發布檔。
+  - `scenario-explorer.js` 兩處、`extended-exploration.js` 兩處的 `|| 'zh'` 改用 `getPreferredLang()`。
+  - `app.js` 改從共用模組取得儲存鍵與初始語言，儲存鍵、首次預設英文、切換時寫入並重繪的行為都不變。
+  - `scripts/verify-bilingual-ui.mjs` 新增門禁：發布範圍內的 JS 只有 `extended-exploration.js` 可以出現 `semi_preferred_lang`，而且只寫一次；其他檔案不可直接 `localStorage.getItem(LANG_STORAGE_KEY)`；另實際呼叫 `getPreferredLang()`，確認未保存時回傳 `en`、已保存 `zh` 時沿用。把舊寫法放回 `scenario-explorer.js` 後，門禁會失敗。
+  - 版本 2.36.5 → 2.36.6：`package.json`、頁尾（`index.html`、`app.js` 中英文）、版本門禁。
+
 ## 2.36.5 · 2026-12-01 · 章節頁 Lighthouse 無障礙四項修正
 
 - 需求：手機版 Lighthouse 無障礙分數 #ch21／#ch16 為 91、#app-glossary 為 95，四項稽核未過。只處理這四項，正文文字不動。
