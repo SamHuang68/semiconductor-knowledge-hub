@@ -3,6 +3,19 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 2.36.4 · 2026-12-01 · 修正 WSTS 與 AEC-Q100 兩個失效的外部來源連結
+
+- 需求：兩個外部來源連結打不開，只修這兩個連結。數字與其他內容不變。
+- 修改：
+  - `sourced-charts.js` 第 0 章兩張 WSTS 圖：試算表直連 `…/WSTS-Historical-Billings-Report-Aug_2026.xlsx` 回應 404（WSTS 每月換檔，現在是 Sep_2026），刪除這條直連與它顯示的網址。
+    - 只保留 Historical Billings Report 頁面連結（`https://www.wsts.org/67/Historical-Billings-Report`，HTTP 200）。
+    - 原本「試算表 .xlsx／Workbook .xlsx」那一行改成文字：數字取自 2026 年 8 月版試算表，從該頁面下載。檔名、工作表、欄位與單位的說明照舊。
+  - `further-reading.js` 第 22 章 AEC-Q100 Rev J1：`aecouncil.com` 每個頁面都回應 HTTP 500。官方網址仍是主要出處，另加 Internet Archive 2026-05-20 的封存副本連結。
+    - `link()` 新增選用欄位 `archiveUrl`，只有這一筆使用。
+  - 全站搜尋這兩個網址，沒有其他出現處。
+  - `scripts/test-sourced-charts.mjs`：新增斷言，要寫明 2026 年 8 月版，而且不可直連 `.xlsx`。
+  - 版本 2.36.3 → 2.36.4：`package.json`、頁尾（`index.html`、`app.js` 中英文）、版本門禁。
+
 ## 2.36.3 · 2026-12-01 · 超純水理論電阻率 18.24 改 18.18 MΩ·cm
 
 - 需求：網站寫的 25°C 超純水理論電阻率 18.24 MΩ·cm 有誤。公認值為 25.00°C 時 18.18 MΩ·cm（電導率 0.05501 µS/cm），常寫作 18.2 MΩ·cm。
