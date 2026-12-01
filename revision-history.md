@@ -3,6 +3,37 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 2.36.10 · 2026-12-01 · 章節產生可被搜尋引擎索引的靜態頁
+
+- 需求：網站是 Hash 路由單頁應用。爬蟲會丟掉「#」之後的部分，所以只有首頁能被索引，各路由的 canonical 都帶「#」，`robots.txt` 與 `sitemap.xml` 也都是 404。這次只處理搜尋引擎可見性。
+- 修改：
+  - 新增 `scripts/static-pages.mjs`：
+    - 建置時沿用既有資料產生 76 頁靜態頁：
+      - 28 章與附錄、8 個分部、術語總表、目錄，中英各一份；
+      - 網址為 `zh/ch05/`、`en/ch05/` 等。
+    - 資料來源：章節正文、`app.js` 的 `PART_LEADS` 與 `renderGlossaryPage`。
+    - 另外產生 `sitemap.xml`（含 hreflang）與 `robots.txt`。
+    - 每頁都有：
+      - 單一 H1、獨立標題與描述；
+      - 不含「#」的絕對 canonical、zh-Hant／en／x-default；
+      - Open Graph、JSON-LD；
+      - 上下章連結，以及「開啟互動版」連結（`../../#ch05`）。
+    - 不載入 JS。
+  - `scripts/build-site.mjs`：
+    - 把靜態頁寫進 `_site`。
+    - 參照檢查涵蓋產生的頁面，並檢查目錄連結（`../ch05/` 要有 `index.html`）。
+  - `app.js`：章節、分部與術語總表的 canonical 與 `og:url` 改指向對應語言的靜態頁。情境探索維持原網址。
+  - 新增 `scripts/test-static-pages.mjs`，列入 `npm run verify`。設計說明見 `docs/seo-static-pages-design.md`。
+  - 版本 2.36.9 → 2.36.10：`package.json`、頁尾（`index.html`、`app.js` 中英文）、版本門禁。
+  - 正文、檢索全文與術語資料都沒有改，雜湊基準不變。
+- 驗證（本機 Windows）：
+  - `npm run verify` 與 `scripts/build-site.mjs` 通過。
+  - `_site` 增加約 1.9 MB（`zh/` 944 KB、`en/` 962 KB、`sitemap.xml` 36 KB）。
+  - 未驗：沒有在瀏覽器檢視靜態頁畫面，也沒有部署後用 Search Console 檢查。
+- 已知限制：
+  - 爬蟲只讀網域根目錄的 `robots.txt`。專案路徑下的這份不會生效，需要在 Search Console 提交 sitemap，或在使用者站台的 `robots.txt` 加上 Sitemap。
+  - 圖表、測驗、Mermaid 圖與工程物件只在互動版。
+
 ## 2.36.9 · 2026-12-01 · 章節頁只載入本章需要的 JavaScript
 
 - 需求：手機版 Lighthouse（線上 #ch21、#ch16、#app-glossary）效能 65–73、LCP 約 3.9 秒（LCP 為 JS 輸出的章節 H1）、TBT 400–670 ms。章節頁每次都整包載入 `pictorials.js`（約 216 KB gz）與 `data/section-diagrams.js`（約 120 KB gz），本章只用到一小部分。只處理 JavaScript 載入量，畫面內容不變。
