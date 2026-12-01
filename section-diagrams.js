@@ -1,9 +1,17 @@
 // 段落流程圖與結構圖：依 data/section-diagrams.js 的規格，在指定 h2 標題後插入示意圖。
 // 沿用 chapter-figures.js 的外框與圖說（示意、未按比例、名稱取自本章、不另編數字），正文文字不刪減。
 import { esc, frame } from './chapter-figures.js';
-import { SECTION_DIAGRAMS } from './data/section-diagrams.js';
 import { iconAt } from './icons.js';
-import { PICTORIALS } from './pictorials.js';
+
+// 章節頁只載入本章的規格與繪製函式（2.36.9 拆檔；全部章節合計約 1.2 MB，原本每章都整包載入）。
+// 兩檔同時下載；沒有實物示意的章節，其 pictorials 檔是空的 PICTORIALS。
+export async function loadSectionDiagrams(chapterId) {
+  const [{ SECTION_DIAGRAMS }, { PICTORIALS }] = await Promise.all([
+    import(`./data/section-diagrams/${chapterId}.js`),
+    import(`./pictorials/${chapterId}.js`)
+  ]);
+  return { specs: SECTION_DIAGRAMS, pictorials: PICTORIALS };
+}
 
 const INK = '#0f172a';
 const INK_2 = '#334155';
@@ -274,14 +282,14 @@ function branch(spec, en) {
   return { svg, height };
 }
 
-// 實物示意（第 2 階段）：繪製函式在 pictorials.js，斷行與圖示工具由這裡傳入
-const pictorial = (spec, en) => PICTORIALS[spec.draw](spec, en, { wrap, esc, iconAt });
+// 實物示意（第 2 階段）：繪製函式在 pictorials/<章節>.js，由呼叫端傳入；斷行與圖示工具由這裡傳入
+const pictorial = (spec, en, pictorials) => pictorials[spec.draw](spec, en, { wrap, esc, iconAt });
 
 const TEMPLATES = { flow, cycle, stack, compare, branch, pictorial };
 
-export function renderSectionDiagram(spec, lang) {
+export function renderSectionDiagram(spec, lang, pictorials = {}) {
   const en = lang === 'en';
-  const { svg, height } = TEMPLATES[spec.type](spec, en);
+  const { svg, height } = TEMPLATES[spec.type](spec, en, pictorials);
   const sourced = spec.sourcedNumbers ? { zh: spec.sourceZh, en: spec.sourceEn } : null;
   return frame(en ? spec.captionEn : spec.captionZh, en, svg, Math.ceil(height), '', sourced);
 }
@@ -334,7 +342,8 @@ export function compactTables(section) {
 }
 
 // 以函式型 replacer 插入，避免輸出內容中的 `$&`、`$1` 被當成替換樣式（見 8D 陷阱 0028）
-export function insertSectionDiagrams(html, chapterId, lang, specs = SECTION_DIAGRAMS) {
+// specs 與 pictorials 由 loadSectionDiagrams 取得（檢查腳本傳入 data/section-diagrams.js 與 pictorials.js 的全部彙總）
+export function insertSectionDiagrams(html, chapterId, lang, specs, pictorials = {}) {
   let next = String(html);
   const en = lang === 'en';
   for (const spec of specs) {
@@ -343,7 +352,7 @@ export function insertSectionDiagrams(html, chapterId, lang, specs = SECTION_DIA
     // 限定在單一 h2 內比對，避免標題文字先出現在正文時跨段插錯位置；第二組為該段正文（到下一個 h2 為止）
     const pattern = new RegExp(`(<h2\\b[^>]*>(?:(?!</h2>)[\\s\\S])*?${heading}(?:(?!</h2>)[\\s\\S])*?</h2>)((?:(?!<h2\\b)[\\s\\S])*)`);
     const fold = body => (spec.foldSection ? foldSection(body, en) : spec.foldTables ? foldTables(body, spec.foldTables, en) : spec.compactTables ? compactTables(body) : body);
-    next = next.replace(pattern, (match, h2, body) => h2 + renderSectionDiagram(spec, lang) + fold(body));
+    next = next.replace(pattern, (match, h2, body) => h2 + renderSectionDiagram(spec, lang, pictorials) + fold(body));
   }
   return next;
 }

@@ -112,7 +112,7 @@ for (const spec of SECTION_DIAGRAMS) {
   }
 
   for (const lang of ['zh', 'en']) {
-    const figure = renderSectionDiagram(spec, lang);
+    const figure = renderSectionDiagram(spec, lang, PICTORIALS);
     if (spec.sourcedNumbers) {
       assert.ok(figure.includes(lang === 'zh' ? '依正文數值繪製' : 'Drawn from values in the text'), `${id} 有數字的圖須用「依正文數值繪製」標章`);
       assert.ok(figure.includes(lang === 'zh' ? spec.sourceZh : spec.sourceEn), `${id} 圖說須寫明數值出處`);
@@ -135,7 +135,7 @@ for (const spec of SECTION_DIAGRAMS) {
 for (const [chapterId, chapter] of Object.entries(chapters)) {
   const specs = SECTION_DIAGRAMS.filter(s => s.chapterId === chapterId);
   for (const [html, lang] of [[chapter.contentHtml, 'zh'], [chapter.contentHtmlEn, 'en']]) {
-    const out = insertSectionDiagrams(html, chapterId, lang);
+    const out = insertSectionDiagrams(html, chapterId, lang, SECTION_DIAGRAMS, PICTORIALS);
     assert.equal((out.match(/class="chapter-figure"/g) || []).length - (html.match(/class="chapter-figure"/g) || []).length, specs.length, `${chapterId} ${lang} 插入圖數須等於規格數`);
     // 收合只加 details 外框、緊湊列表只加 class 與表格角色：拿掉這些之後須與原文相同，表格與文字一字不少
     const uncompact = s => s.replace(/<div class="table-container table-compact">([\s\S]*?<\/table>)<\/div>/g, (m, table) => `<div class="table-container">${table.replace(/ role="(?:table|rowgroup|row|columnheader|cell)"/g, '')}</div>`);
@@ -184,7 +184,7 @@ const compactSpecs = SECTION_DIAGRAMS.filter(s => s.compactTables);
 assert.deepEqual(compactSpecs.map(s => `${s.chapterId}／${s.headingZh}`), ['app-jargon／晶圓與批次', 'app-jargon／機台', 'app-jargon／系統與流程', 'app-jargon／品質與異常', 'app-jargon／區域與人'], '緊湊列表只限附錄 B 五個行話段落');
 assert.ok(compactSpecs.every(s => !s.foldTables && !s.foldSection), '緊湊列表的段落不可同時收合');
 for (const [html, lang] of [[chapters['app-jargon'].contentHtml, 'zh'], [chapters['app-jargon'].contentHtmlEn, 'en']]) {
-  assert.equal((insertSectionDiagrams(html, 'app-jargon', lang).match(/<div class="table-container table-compact">/g) || []).length, 5, `附錄 B ${lang} 須有 5 張緊湊列表`);
+  assert.equal((insertSectionDiagrams(html, 'app-jargon', lang, SECTION_DIAGRAMS, PICTORIALS).match(/<div class="table-container table-compact">/g) || []).length, 5, `附錄 B ${lang} 須有 5 張緊湊列表`);
 }
 
 const byType = SECTION_DIAGRAMS.reduce((m, s) => ({ ...m, [s.type]: (m[s.type] || 0) + 1 }), {});

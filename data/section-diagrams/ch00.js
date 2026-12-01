@@ -1,0 +1,514 @@
+// ch00 的段落示意圖規格：章節頁只載入本章這一檔（section-diagrams.js 的 loadSectionDiagrams）。
+// 規則與查核方式見 data/section-diagrams.js 開頭；全部章節的彙總陣列也在該檔，供檢查腳本使用。
+export const SECTION_DIAGRAMS = [
+  {
+    "chapterId": "ch00",
+    "headingZh": "誰負責什麼：半導體產業的分工",
+    "headingEn": "Who does what: how the industry divides the work",
+    "type": "pictorial",
+    "draw": "industryMap",
+    "captionZh": "晶片分工地圖：設計、製造、封裝測試各由誰負責。",
+    "captionEn": "Who does which part: design, manufacturing, assembly and test.",
+    "labels": [
+      {
+        "key": "idm",
+        "zh": "整合元件製造廠（IDM）",
+        "en": "Integrated device manufacturer (IDM)"
+      },
+      {
+        "key": "idmDoes",
+        "zh": "從設計、製造到銷售都自己來",
+        "en": "Designs, manufactures and sells its own chips"
+      },
+      {
+        "key": "zoneDesign",
+        "zh": "設計",
+        "en": "Design"
+      },
+      {
+        "key": "zoneMake",
+        "zh": "製造",
+        "en": "Manufacturing"
+      },
+      {
+        "key": "zoneTest",
+        "zh": "封裝測試",
+        "en": "Assembly and test"
+      },
+      {
+        "key": "fabless",
+        "zh": "IC 設計公司（Fabless）",
+        "en": "Fabless IC design company"
+      },
+      {
+        "key": "fablessDoes",
+        "zh": "設計晶片的電路，但沒有自己的工廠",
+        "en": "Designs the circuits of the chip but owns no factory"
+      },
+      {
+        "key": "foundry",
+        "zh": "晶圓代工廠（Foundry）",
+        "en": "Foundry"
+      },
+      {
+        "key": "foundryDoes",
+        "zh": "接受設計公司委託",
+        "en": "for its design customers"
+      },
+      {
+        "key": "idmShort",
+        "zh": "IDM",
+        "en": "IDM"
+      },
+      {
+        "key": "idmMakes",
+        "zh": "主要製造自己設計的產品",
+        "en": "mainly makes its own products"
+      },
+      {
+        "key": "osat",
+        "zh": "封裝測試廠（OSAT）",
+        "en": "Outsourced semiconductor assembly and test (OSAT)"
+      },
+      {
+        "key": "osatDoes",
+        "zh": "把晶圓切成一顆顆晶片、封裝並測試",
+        "en": "Cuts wafers into individual chips, packages them and tests them"
+      },
+      {
+        "key": "suppliers",
+        "zh": "設備與材料供應商",
+        "en": "Equipment and materials suppliers"
+      },
+      {
+        "key": "supplies",
+        "zh": "機台、化學品、氣體、晶圓",
+        "en": "tools, chemicals, gases and wafers"
+      }
+    ]
+  },
+  {
+    "chapterId": "ch00",
+    "headingZh": "前段與後段",
+    "headingEn": "Front end and back end",
+    "type": "pictorial",
+    "draw": "frontBack",
+    "captionZh": "前段與後段的常見分法，以及廠內 FEOL／BEOL 用法",
+    "captionEn": "Front end versus back end: the usual split and the in-fab FEOL/BEOL meaning",
+    "labels": [
+      {
+        "key": "common",
+        "zh": "最常見的分法",
+        "en": "The most common way to divide"
+      },
+      {
+        "key": "fe",
+        "zh": "前段",
+        "en": "Front end"
+      },
+      {
+        "key": "feSub",
+        "zh": "晶圓製造",
+        "en": "wafer fabrication"
+      },
+      {
+        "key": "feNote",
+        "zh": "在晶圓廠裡，把電路一層一層做在晶圓上",
+        "en": "Inside the fab, the circuit is built on the wafer layer by layer"
+      },
+      {
+        "key": "most",
+        "zh": "最花時間的部分",
+        "en": "The most time-consuming part"
+      },
+      {
+        "key": "months",
+        "zh": "兩到三個月甚至更久",
+        "en": "Two to three months or longer"
+      },
+      {
+        "key": "be",
+        "zh": "後段",
+        "en": "Back end"
+      },
+      {
+        "key": "beSub",
+        "zh": "封裝與測試",
+        "en": "packaging and test"
+      },
+      {
+        "key": "test",
+        "zh": "測試",
+        "en": "Tested"
+      },
+      {
+        "key": "cut",
+        "zh": "切割",
+        "en": "Cut"
+      },
+      {
+        "key": "pack",
+        "zh": "封裝",
+        "en": "Packaged"
+      },
+      {
+        "key": "chip",
+        "zh": "可以焊到電路板上的晶片",
+        "en": "Chips that can be soldered onto circuit boards"
+      },
+      {
+        "key": "inside",
+        "zh": "晶圓廠內部",
+        "en": "Inside a fab"
+      },
+      {
+        "key": "feol",
+        "zh": "前段（FEOL）",
+        "en": "Front end of line (FEOL)"
+      },
+      {
+        "key": "feolD",
+        "zh": "製造電晶體的步驟",
+        "en": "The steps that build transistors"
+      },
+      {
+        "key": "beol",
+        "zh": "後段（BEOL）",
+        "en": "Back end of line (BEOL)"
+      },
+      {
+        "key": "beolD",
+        "zh": "做金屬導線的步驟",
+        "en": "The steps that build metal wiring"
+      },
+      {
+        "key": "ctx",
+        "zh": "聽到時要看上下文判斷",
+        "en": "Use the context to tell which one is meant"
+      }
+    ]
+  },
+  {
+    "chapterId": "ch00",
+    "headingZh": "不斷重複的循環",
+    "headingEn": "A loop that repeats again and again",
+    "type": "cycle",
+    "captionZh": "前段製程每一層反覆經過的同一組動作。",
+    "captionEn": "The same set of actions the front end repeats for each layer.",
+    "steps": [
+      {
+        "zh": "鋪上材料",
+        "en": "Deposit a material",
+        "icon": "layers"
+      },
+      {
+        "zh": "用微影定義圖形",
+        "en": "Define a pattern with lithography",
+        "icon": "litho"
+      },
+      {
+        "zh": "蝕刻或佈植",
+        "en": "Etch or implant",
+        "icon": "etch"
+      },
+      {
+        "zh": "清洗",
+        "en": "Clean",
+        "icon": "clean"
+      },
+      {
+        "zh": "量測",
+        "en": "Measure",
+        "icon": "microscope"
+      }
+    ],
+    "centerZh": "逐層重複",
+    "centerEn": "Repeated layer by layer"
+  },
+  {
+    "chapterId": "ch00",
+    "headingZh": "定量物理定律與 3D 製程視窗",
+    "headingEn": "Quantitative Governing Laws & 3D Process Windows",
+    "foldTables": true,
+    "type": "flow",
+    "foldSection": true,
+    "captionZh": "晶粒面積、良率與成本如何推向小晶片與堆疊前篩選。",
+    "captionEn": "How die area, yield and cost lead to chiplets and pre-bond KGD screening.",
+    "steps": [
+      {
+        "zh": "晶粒面積放大",
+        "en": "Die area grows",
+        "noteZh": "毛晶粒變少、邊緣廢料多",
+        "noteEn": "Fewer gross dies, more edge loss"
+      },
+      {
+        "zh": "良率下降",
+        "en": "Yield drops"
+      },
+      {
+        "zh": "好晶粒成本超線性上升",
+        "en": "Good-die cost rises super-linearly"
+      },
+      {
+        "zh": "拆解為高良率小晶片",
+        "en": "Split into high-yield chiplets"
+      },
+      {
+        "zh": "堆疊使組合良率下降",
+        "en": "Stacking drops compound yield",
+        "noteZh": "各顆裸晶良率相乘",
+        "noteEn": "Die yields multiply together"
+      },
+      {
+        "zh": "堆疊前篩選合格裸晶",
+        "en": "Pre-bond KGD screening",
+        "noteZh": "單次鍵合良率也須極高",
+        "noteEn": "Per-tier bonding yield must be very high"
+      }
+    ]
+  },
+  {
+    "chapterId": "ch00",
+    "headingZh": "價值鏈與 Foundry 2.0 條例總覽",
+    "headingEn": "Value Chain & Foundry 2.0 Clauses",
+    "foldTables": true,
+    "type": "compare",
+    "foldSection": true,
+    "captionZh": "Foundry 2.0 生態系六類分工與各自的演進。",
+    "captionEn": "The six Foundry 2.0 ecosystem roles and how each is evolving.",
+    "columns": [
+      {
+        "titleZh": "設計與矽智財",
+        "titleEn": "Design & IP",
+        "items": [
+          {
+            "zh": "EDA 與矽智財供應商",
+            "en": "EDA & silicon IP vendors",
+            "noteZh": "導入 AI 輔助佈局",
+            "noteEn": "AI-driven physical design",
+            "icon": "eda"
+          },
+          {
+            "zh": "無廠 IC 設計與雲端業者",
+            "en": "Fabless design houses & hyperscalers",
+            "noteZh": "轉向多晶粒拆分",
+            "noteEn": "Shift to chiplet disaggregation",
+            "icon": "cloud"
+          }
+        ]
+      },
+      {
+        "titleZh": "晶圓製造",
+        "titleEn": "Wafer fabrication",
+        "items": [
+          {
+            "zh": "純晶圓代工整合平台",
+            "en": "Pure-play foundry platforms",
+            "noteZh": "前段與先進封裝在廠內合一",
+            "noteEn": "Front end and packaging converge in-house",
+            "icon": "fab"
+          },
+          {
+            "zh": "整合元件製造廠 IDM",
+            "en": "Integrated device manufacturers (IDM)",
+            "noteZh": "記憶體廠主導 HBM 堆疊",
+            "noteEn": "Memory IDMs lead HBM stacking",
+            "icon": "circuit"
+          }
+        ]
+      },
+      {
+        "titleZh": "封測與供應鏈",
+        "titleEn": "Assembly, test & supply chain",
+        "items": [
+          {
+            "zh": "委外封裝測試廠 OSAT",
+            "en": "Outsourced assembly & test (OSAT)",
+            "noteZh": "升級至中道製程",
+            "noteEn": "Moves into middle-end processing",
+            "icon": "package"
+          },
+          {
+            "zh": "設備、材料與特氣供應商",
+            "en": "Equipment & materials suppliers",
+            "noteZh": "晶圓廠與封裝廠的物理基石",
+            "noteEn": "Physical foundation of fabs and packaging",
+            "icon": "gas-cylinder"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "chapterId": "ch00",
+    "headingZh": "現場異常徵兆與跨站根因排查",
+    "headingEn": "Fab Failure Signatures & Root-Cause Diagnostics",
+    "foldTables": true,
+    "type": "branch",
+    "foldSection": true,
+    "captionZh": "全旅程三大跨站失效徵兆與防堵對策。",
+    "captionEn": "Three cross-value-chain failure signatures and their containment.",
+    "root": {
+      "zh": "全旅程跨站失效",
+      "en": "Cross-value-chain failures"
+    },
+    "branches": [
+      {
+        "zh": "良率驟跌與光罩拼接斷路",
+        "en": "Yield crash and stitch-line opens",
+        "leafZh": "拆解為小晶片，拼接區重疊曝光",
+        "leafEn": "Chiplet partitioning; stitch overlap zones"
+      },
+      {
+        "zh": "漏網壞晶使堆疊模組報廢",
+        "en": "KGD escape scraps whole module",
+        "leafZh": "PAT 離群篩選與通道備援修復",
+        "leafEn": "PAT outlier screening and lane repair"
+      },
+      {
+        "zh": "跨廠交接焊墊氧化與受潮",
+        "en": "Handover pad oxidation, moisture",
+        "leafZh": "充氮 FOUP 運送並電漿預清洗",
+        "leafEn": "Nitrogen-purged FOUPs, plasma pre-clean"
+      }
+    ]
+  },
+  {
+    "chapterId": "ch00",
+    "headingZh": "一片晶圓的旅程",
+    "headingEn": "The journey of one wafer",
+    "type": "pictorial",
+    "draw": "scaleTiles",
+    "sourcedNumbers": true,
+    "sourceZh": "三組數量都照本段正文的說法寫，沒有換算成阿拉伯數字。",
+    "sourceEn": "All three quantities are worded as in this section and are not converted into figures.",
+    "captionZh": "一顆晶片與一片晶圓的規模",
+    "captionEn": "The scale of one chip and one wafer",
+    "labels": [
+      {
+        "key": "chipLead",
+        "zh": "一顆指甲大小的晶片上",
+        "en": "A chip the size of a fingernail can hold"
+      },
+      {
+        "key": "transistors",
+        "zh": "數十億到上千億",
+        "en": "Billions or even hundreds of billions"
+      },
+      {
+        "key": "unitTr",
+        "zh": "個電晶體",
+        "en": "transistors"
+      },
+      {
+        "key": "waferLead",
+        "zh": "一片晶圓要經過",
+        "en": "A wafer goes through"
+      },
+      {
+        "key": "steps",
+        "zh": "數百到上千",
+        "en": "Hundreds to more than a thousand"
+      },
+      {
+        "key": "unitSt",
+        "zh": "個步驟",
+        "en": "steps"
+      },
+      {
+        "key": "months",
+        "zh": "好幾個月",
+        "en": "Several months"
+      },
+      {
+        "key": "usable",
+        "zh": "才能變成可以使用的晶片",
+        "en": "before it becomes usable chips"
+      }
+    ]
+  },
+  {
+    "chapterId": "ch00",
+    "headingZh": "工廠裡的三個基本單位",
+    "headingEn": "Three basic units in the fab",
+    "type": "pictorial",
+    "draw": "threeUnits",
+    "sourcedNumbers": true,
+    "sourceZh": "最多 25 片出自本段表格；晶圓盒內的片數、路線上的步驟數與機台畫面都是示意。",
+    "sourceEn": "Up to 25 comes from the table in this section. The wafers in the carrier, the steps on the route and the tool screen are schematic.",
+    "captionZh": "Lot 沿著 Route 前進，每一站套用 Recipe",
+    "captionEn": "A lot moves along its route, and each step applies a recipe",
+    "labels": [
+      {
+        "key": "lot",
+        "zh": "Lot（批）",
+        "en": "Lot"
+      },
+      {
+        "key": "lotDef",
+        "zh": "一起移動、一起生產的一組晶圓",
+        "en": "A group of wafers that move and are processed together"
+      },
+      {
+        "key": "max",
+        "zh": "最多 25 片",
+        "en": "Up to 25 wafers"
+      },
+      {
+        "key": "carrier",
+        "zh": "晶圓盒",
+        "en": "Wafer carrier"
+      },
+      {
+        "key": "route",
+        "zh": "Route（流程）",
+        "en": "Route"
+      },
+      {
+        "key": "routeDef",
+        "zh": "一個產品從頭到尾要經過的所有步驟和順序",
+        "en": "All the steps a product must go through, in order, from start to finish"
+      },
+      {
+        "key": "recipe",
+        "zh": "Recipe（配方）",
+        "en": "Recipe"
+      },
+      {
+        "key": "recipeDef",
+        "zh": "某個步驟在機台上要用的參數",
+        "en": "The settings a tool uses for a step"
+      },
+      {
+        "key": "temp",
+        "zh": "溫度",
+        "en": "Temperature"
+      },
+      {
+        "key": "time",
+        "zh": "時間",
+        "en": "Time"
+      },
+      {
+        "key": "gas",
+        "zh": "氣體流量",
+        "en": "Gas flow"
+      },
+      {
+        "key": "eggs",
+        "zh": "一盒雞蛋",
+        "en": "A carton of eggs"
+      },
+      {
+        "key": "steps",
+        "zh": "食譜的步驟清單",
+        "en": "The list of steps in a cooking recipe"
+      },
+      {
+        "key": "oven",
+        "zh": "烤箱的溫度與時間設定",
+        "en": "The temperature and time you set on an oven"
+      }
+    ]
+  }
+];
