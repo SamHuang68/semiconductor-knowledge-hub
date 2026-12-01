@@ -96,7 +96,12 @@ const searchDigest = createHash('sha256').update(SEARCH_INDEX.map(e => JSON.stri
 // 2.36.2：Sam 於 2026-11-08 對 2.36.1 列出的兩項觀察回覆「處理」：刪除 keywords 裡的 Markdown 名詞卡語法「[!TIP]」84 處
 // （21 章各 4 處，正文沒有），其餘內容不變，基準由 db1ba079… 更新。
 // 2.36.3：ch00–ch04 keywords 的「18.24 MOhm-cm」改「18.18 MOhm-cm」（各一處），基準由 d97be7b7… 更新。
-assert.equal(searchDigest, 'ab007d98ef6e0480475d5a00e65a6790698055238d8c2fc8282afed1b6e3cdeb', '檢索全文必須與 2.36.3 核可基準一致');
+// 2.36.6：檢索品質修正。28 筆 keywords 的 Markdown 連結與圖片共 316 處只留連結文字或替代文字（拿掉 `](../../…/README.md)` 等路徑），
+// 刪除標題「#」與分隔線「---」各 68 處、表格「|」27 處。英文頁尾導覽之後的附加詞表（各章共用的術語清單，例如 ch10–ch16 的
+// 「4F2 VCT 3D DRAM … HBM4 2048-bit Post-Dennard Dark Silicon」）原有 2059 詞：只保留本章正文（data/chapters/<id>.js 中英 HTML）確實提到、
+// 且清理後的檢索全文還找不到的完整術語，共 434 詞，刪除 1625 詞。去掉所有空白比對，各章正文的文字順序與 ab007d98… 時相同；
+// chId、標題、部名不變，基準由 ab007d98… 更新。
+assert.equal(searchDigest, 'cf68d8db3d9582bb9175363773fc6b514bff3f918b8627145cfa843f31a09770', '檢索全文必須與 2.36.6 核可基準一致');
 
 const linkCases = [
   ['#node-00', '#ch00'],
