@@ -54,6 +54,11 @@ for (const q of ['eFuse', 'antifuse', 'OTP', 'eMRAM']) {
     assert.ok(searchEntries(entries, q, isEn).some(h => h.chId === 'ch13'), `搜尋 ${q}（${isEn ? '英' : '中'}）應該找到第 13 章`);
   }
 }
+for (const q of ['eFuse', 'antifuse']) {
+  for (const isEn of [false, true]) {
+    assert.equal(searchEntries(entries, q, isEn)[0]?.chId, 'ch13', `搜尋 ${q}（${isEn ? '英' : '中'}）第一筆應該是第 13 章`);
+  }
+}
 
 // 顯示前再清一次：摘要從連結中間截斷時，也不顯示路徑
 assert.equal(cleanSearchText('見[第 22 章](../../5 backend/22 final test/README.md)。'), '見第 22 章。');

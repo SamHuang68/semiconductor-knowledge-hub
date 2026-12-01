@@ -89,8 +89,10 @@ const chapterDigest = createHash('sha256').update(CHAPTERS_DATA.map(c => JSON.st
 // 2.36.3：ch01 定量表與附錄 A 的超純水電阻率 18.24 改 18.18 MΩ·cm（中英各一處），基準由 e012934c… 更新。
 // 2.36.13：ch13 在「HBM」與「3D 記憶體與新興 NVM 條例總覽」之間新增 H2「嵌入式非揮發記憶體：讓邏輯晶片記住設定」
 // （英文「Embedded NVM: How Logic Chips Remember Settings」，含一張比較表），延伸閱讀中英各補 5 筆來源；headings／headingsEn 各加一筆。
-// 只有插入：刪掉這 4 段插入內容後 ch13 等於 2.36.12，其餘 27 章逐章雜湊不變，基準由 4b2a157b… 更新。
-assert.equal(chapterDigest, '0196af2ae4ab8f755a1a78053262f37887acefa2b13c36e754010916471e5ebd', '章節正文必須與 2.36.13 核可基準一致');
+// 審查後同節中英各改 5 處用詞：記憶體修補的熔絲說明（不再說上一節 DRAM 備用電路用的就是 eFuse）、eFuse 表格改為電遷移、
+// eMRAM／eRRAM 改「28 奈米及更先進製程」、反熔絲用途改「小型開機程式碼」、eFlash 約 28 奈米停止微縮處補 Eyes on Flash／IRDS 2023 行內來源。
+// 只動這一節：刪掉新節與 5 筆來源後 ch13 等於 2.36.12，其餘 27 章檔案與 origin/main 相同，基準由 4b2a157b… 更新。
+assert.equal(chapterDigest, '10bceba926d2895c02fd382aabd47da17f85d6e5519cc0d0c142a55462badceb', '章節正文必須與 2.36.13 核可基準一致');
 const SEARCH_INDEX = await loadSearchIndex();
 const searchDigest = createHash('sha256').update(SEARCH_INDEX.map(e => JSON.stringify([e.chId, e.keywords, e.title, e.titleEn])).join('\n')).digest('hex');
 // 2.36.1：同一提案 C7。檢索全文自拆檔（0896238）後未隨正文校勘同步，搜尋會找到並顯示改前的句子。依已核可的 2.36.0 替換，
@@ -105,8 +107,9 @@ const searchDigest = createHash('sha256').update(SEARCH_INDEX.map(e => JSON.stri
 // 且清理後的檢索全文還找不到的完整術語，共 434 詞，刪除 1625 詞。去掉所有空白比對，各章正文的文字順序與 ab007d98… 時相同；
 // chId、標題、部名不變，基準由 ab007d98… 更新。
 // 2.36.13：ch13 keywords 插入上述新節與 5 筆來源的純文字（去標籤後經 cleanSearchText，中文放在「本章重點」與「← 上一章」前，
-// 英文放在「Key takeaways」與「← Chapter 12」前，共 4 段）。逐字元比對只有插入；snippet、標題、部名與其他 27 筆不變，基準由 cf68d8db… 更新。
-assert.equal(searchDigest, 'd6e3d75df8eda4e63ba65fddd772147a6aa1b872018e71c5f7b07cb5039984ef', '檢索全文必須與 2.36.13 核可基準一致');
+// 英文放在「Key takeaways」與「← Chapter 12」前，共 4 段），並同步上述 5 處中英用詞修正（同樣去標籤後經 cleanSearchText）。
+// 與 2.36.12 相比只有這一節的插入；snippet、標題、部名與其他 27 筆不變，基準由 cf68d8db… 更新。
+assert.equal(searchDigest, 'cfec40bb926819b52044b466aba577167ef8dc72fc9680ebd194278206990eb4', '檢索全文必須與 2.36.13 核可基準一致');
 
 const linkCases = [
   ['#node-00', '#ch00'],

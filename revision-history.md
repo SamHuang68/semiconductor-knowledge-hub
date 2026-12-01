@@ -15,7 +15,16 @@
   - `scripts/test-search-quality.mjs`：新增 eFuse、antifuse、OTP、eMRAM 中英搜尋都要命中第 13 章的檢查。
   - 版本 2.36.12 → 2.36.13：`package.json`、頁尾（`index.html`、`app.js` 中英文）、版本門禁。
   - 術語總表沒有新增條目。
+  - 審查後用詞修正（中英同步，檢索全文跟著改）：
+    - 刪去「上一節備用電路用的熔絲就是這種」。改為：eFuse 多半修補邏輯晶片內的 SRAM，獨立 DRAM 傳統上用雷射熔絲，現在也常用電性反熔絲做封裝後修補。
+    - 表格的 eFuse 由「把細線燒斷」改為「電流造成細線電遷移，電阻變大」。eMRAM／eRRAM 改為「28 奈米及更先進製程」（28 nm and below），反熔絲用途改為「小型開機程式碼」（small boot code）。
+    - eFlash 約在 28 奈米停止微縮一句，加上 Eyes on Flash／IRDS 2023 行內來源。
+  - `scripts/test-search-quality.mjs` 另外要求：中英搜尋 eFuse、antifuse 時，第一筆都是第 13 章（目前也只命中這一章）。
 - 驗證（本機 Windows）：
+  - `npm run verify`：通過。其中 `verify-navigation-contract.mjs` 用了新的章節正文基準 `10bceba9…` 與檢索全文基準 `cfec40bb…`。逐檔和 origin/main 比對，`data/chapters`、`data/search` 各 28 個檔案，只有 `ch13.js` 不同。
+  - `test-search-quality.mjs`：通過，包含 eFuse、antifuse、OTP、eMRAM 的中英搜尋檢查。eFuse、antifuse 中英都只命中 ch13；OTP 依序命中 ch12、ch13、ch20；eMRAM 只命中 ch13。
+  - `node scripts/build-site.mjs`：通過，產出 328 個檔案（含 78 個靜態頁），2215 個相對參照全都存在。
+  - 沒有開瀏覽器實際看過頁面。
 
 ## 2.36.12 · 2026-12-01 · 正文的 TeX 數學式改成可讀的數學式
 
