@@ -2,7 +2,7 @@
  * inline-math.js
  * 正文、術語與行話裡以單一「$」包住的 TeX 片段，在顯示時轉成可讀的數學式；資料本身不改（章節正文與檢索全文受雜湊基準鎖定）。
  * 不依賴任何套件，瀏覽器與 Node 共用：
- *   renderInlineMath(html)   HTML 字串 → 只轉文字節點裡的片段，標籤屬性與 <code>／<pre>／<script>／<style>／<svg>／<textarea> 內容不動
+ *   renderInlineMath(html)   HTML 字串 → 只轉文字節點裡的片段（含行內 <code>），標籤屬性與 <pre>／<script>／<style>／<svg>／<textarea> 內容不動
  *   inlineMathToText(text)   純文字（搜尋摘要）→ 去掉「$」、指令改成 Unicode，不含 HTML
  *   texToHtml(tex)／texToText(tex)  單一片段（不含「$」）
  * 支援的 TeX 子集：上下標、希臘字母與常用運算子、\text／\mathrm、\frac（行內 a/b）、\sqrt、\left／\right、函數名、重音、間距。
@@ -59,11 +59,14 @@ const OPERATORS = new Set(['approx', 'pm', 'mp', 'cdot', 'times', 'div', 'ast', 
   'cong', 'propto', 'gg', 'll', 'in', 'notin', 'subset', 'cup', 'cap', 'perp', 'parallel', 'to', 'rightarrow', 'leftarrow', 'leftrightarrow',
   'Rightarrow', 'Leftarrow', 'Leftrightarrow', 'implies', 'iff', 'mapsto', 'mid', 'vert', 'quad', 'qquad', 'right', 'end', 'xrightarrow', 'xleftarrow', 'cdots', 'ldots', 'dots']);
 const wrapParens = n => (isSimple(n.text) ? n : join([plain('('), n, plain(')')]));
+// 沒有對應 Unicode 字元的上下標寫成 ^x／_x（k_BT → k_B T）；open 表示後面緊接英數字時要補空白
 const script = (chars, text, mark) => {
   const mapped = [...text].map(c => chars[c]);
-  if (mapped.every(Boolean)) return mapped.join('');
-  return isSimple(text) ? `${mark === '^' ? '^' : ''}${text}` : `${mark}(${text})`;
+  if (mapped.every(Boolean)) return { text: mapped.join(''), open: false };
+  return isSimple(text) ? { text: `${mark}${text}`, open: true } : { text: `${mark}(${text})`, open: false };
 };
+// 只給讀屏念的文字（沿用 styles.css 的 .visually-hidden）：根號內容非簡單式時補上括號
+const srOnly = t => `<span class="visually-hidden">${t}</span>`;
 
 class Parser {
   constructor(src) { this.src = src; this.i = 0; }
@@ -73,7 +76,9 @@ class Parser {
     const parts = [];
     while (this.i < this.src.length && this.peek() !== stop) {
       const atom = this.parseAtom();
-      if (atom) parts.push(atom);
+      if (!atom) continue;
+      if (parts.at(-1)?.open && /^[\p{L}\p{N}]/u.test(atom.text)) parts.push(node('', ' '));
+      parts.push(atom);
     }
     return join(parts);
   }
@@ -130,7 +135,8 @@ class Parser {
     }
     const arg = this.parseArg();
     const tag = mark === '^' ? 'sup' : 'sub';
-    return node(`<${tag}>${arg.html}</${tag}>`, script(mark === '^' ? SUP : SUB, arg.text, mark));
+    const { text, open } = script(mark === '^' ? SUP : SUB, arg.text, mark);
+    return { html: `<${tag}>${arg.html}</${tag}>`, text, open };
   }
   parseAtom(single = false) {
     const c = this.src[this.i];
@@ -187,7 +193,9 @@ class Parser {
         const num = wrapParens(this.parseArg());
         const den = wrapParens(this.parseArg());
         const frac = join([num, plain('/'), den]);
-        return this.followedByFactor() ? join([plain('('), frac, plain(')')]) : frac;
+        // 後面接乘項或上標（\frac{a}{b}^2 的指數作用在整個分數）時加括號
+        const powered = this.src.slice(this.i).trimStart().startsWith('^');
+        return powered || this.followedByFactor() ? join([plain('('), frac, plain(')')]) : frac;
       }
       case 'binom': {
         const n = this.parseArg();
@@ -198,7 +206,9 @@ class Parser {
         let index = null;
         if (this.peek() === '[') { this.i++; index = this.parseSeq(']'); this.i++; }
         const arg = this.parseArg();
-        const radical = node(`√<span class="math-radicand">${arg.html}</span>`, isSimple(arg.text) ? `√${arg.text}` : `√(${arg.text})`);
+        const simple = isSimple(arg.text);
+        const radicand = simple ? arg.html : `${srOnly('(')}${arg.html}${srOnly(')')}`;
+        const radical = node(`√<span class="math-radicand">${radicand}</span>`, simple ? `√${arg.text}` : `√(${arg.text})`);
         return index ? join([node(`<sup>${index.html}</sup>`, index.text), radical]) : radical;
       }
       case 'left': case 'right': case 'middle': {
@@ -223,8 +233,13 @@ class Parser {
   }
 }
 
+// 不含空白的短式（e^{-AD_0}、B/A）是單一記號，整段不換行；長式照常在空白處換行，320 px 也不會溢出
+const TOKEN_MAX = 20;
 export function texToHtml(tex) {
-  return `<span class="math">${new Parser(decodeEntities(tex)).parseSeq().html.trim()}</span>`;
+  const source = decodeEntities(tex);
+  const { html, text } = new Parser(source).parseSeq();
+  const token = !/\s|\\[,:; ]|\\q?quad/.test(source.trim()) && text.trim().length <= TOKEN_MAX;
+  return `<span class="math${token ? ' math-token' : ''}">${html.trim()}</span>`;
 }
 
 export function texToText(tex) {
@@ -275,8 +290,9 @@ export function inlineMathToText(text) {
   return source.includes('$') ? replaceFragments(source, texToText) : source;
 }
 
-// 不轉換的元素：程式碼、Mermaid 原始碼（靜態頁放在 <pre>）、腳本、樣式與 SVG
-const SKIP = new Set(['code', 'pre', 'script', 'style', 'textarea', 'svg', 'kbd', 'samp']);
+// 不轉換的元素：程式碼區塊與 Mermaid 原始碼（靜態頁放在 <pre>）、腳本、樣式與 SVG。
+// 行內 <code> 照常轉換（正文用它標示製程名稱，裡面也有數學式）；<pre> 裡的 <code> 仍因 <pre> 不轉換。
+const SKIP = new Set(['pre', 'script', 'style', 'textarea', 'svg', 'kbd', 'samp']);
 const TOKEN = /<!--[\s\S]*?-->|<\/?([A-Za-z][\w:-]*)\b(?:[^>"']|"[^"]*"|'[^']*')*>/g;
 
 export function renderInlineMath(html) {

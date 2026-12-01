@@ -1494,5 +1494,7 @@ body.is-chapter-sample .eng-obj-card[aria-labelledby="engObjCh20Title"] .ch20-mo
 .math { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 1.05em; }
 .math var { font-style: italic; }
 .math .math-up { font-style: normal; }
-.math :is(sub, sup) { font-size: 0.75em; line-height: 0; }
+.math :is(sub, sup) { font-size: 0.75em; line-height: 0; white-space: nowrap; }
+/* 不含空白的短式（20 字以內）整段不換行；長式仍可在空白處換行，窄螢幕不溢出 */
+.math.math-token { white-space: nowrap; }
 .math .math-radicand { border-top: 1px solid currentColor; padding-top: 1px; }
