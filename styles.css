@@ -2072,7 +2072,6 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
     text-overflow: ellipsis;
   }
   .mobile-toggle-btn,
-  .tool-btn.header-more-btn,
   .header-actions #openSearchBtn {
     min-width: 44px;
     min-height: 44px;
@@ -2091,71 +2090,6 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
     flex-wrap: nowrap;
     justify-content: flex-end;
     gap: 6px;
-  }
-  .tool-btn.header-more-btn {
-    display: inline-flex;
-  }
-  /* 行動端次要工具收進展開選單，維持頂欄單列 <= 60px 且保留全部既有功能 */
-  .header-secondary-group,
-  .header-more-popover {
-    display: none;
-    position: fixed;
-    top: calc(var(--header-height) + 6px);
-    right: 10px;
-    left: 10px;
-    max-width: 360px;
-    margin-left: auto;
-    z-index: 150;
-    padding: 12px;
-    background: var(--ds-surface, var(--bg-surface));
-    border: 1px solid var(--ds-line, var(--border-strong));
-    border-radius: 12px;
-    box-shadow: var(--shadow-popup);
-  }
-  .header-secondary-group.is-open,
-  .header-more-popover.is-open {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-  .header-secondary-group.is-open .header-nav-group,
-  .header-secondary-group.is-open .header-utility-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-  .header-secondary-group.is-open .header-utility-group {
-    padding-top: 8px;
-    border-top: 1px solid var(--ds-line-subtle, var(--border-subtle));
-  }
-  .header-secondary-group.is-open .tool-btn,
-  .header-more-popover.is-open .tool-btn {
-    min-height: 44px;
-    padding: 8px 12px;
-    gap: 8px;
-  }
-  .header-secondary-group.is-open #openAtlasBtn > span,
-  .header-secondary-group.is-open #openJargonBtn > span,
-  .header-more-popover.is-open #openAtlasBtn > span,
-  .header-more-popover.is-open #openJargonBtn > span {
-    display: inline;
-  }
-  .header-secondary-group.is-open .ext-hub-btn,
-  .header-more-popover.is-open .ext-hub-btn {
-    display: inline-flex !important;
-  }
-  .header-secondary-group.is-open .theme-btn,
-  .header-more-popover.is-open .theme-btn {
-    width: 36px;
-    height: 36px;
-  }
-  .header-secondary-group.is-open .lang-btn,
-  .header-more-popover.is-open .lang-btn {
-    min-height: 36px;
-    padding: 6px 12px;
-    font-size: 12.5px;
   }
   .lang-switch-cluster { flex-shrink: 0; white-space: nowrap; }
   .lang-switch-cluster .lang-btn {
@@ -2196,7 +2130,17 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
     flex-wrap: nowrap;
     gap: 6px;
   }
-  .header-actions .header-more-btn { display: inline-flex; }
+  .header-actions .header-more-btn {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 10px;
+    align-items: center;
+    justify-content: center;
+  }
   .header-more-btn[aria-expanded="true"] {
     background: var(--bg-surface-alt);
     color: var(--text-main);

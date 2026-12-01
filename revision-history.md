@@ -3,6 +3,18 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 2.37.1 · 2026-12-02 · 緊急修復 2.37.0 合併重複宣告 headerMoreBtn 語法錯誤並新增全站 JS 語法門禁
+
+- 需求：線上 `2.37.0`（`2bdd766`）因合併衝突未報警，導致 `app.js:372` 與 `app.js:2338` 重複宣告 `const headerMoreBtn`，觸發 `SyntaxError` 使互動版 SPA 所有路由正文空白。
+- 修改：
+  - `app.js`：移除 line 371–403 殘留的舊 `headerMoreBtn` / `headerSecondaryGroup` / `setHeaderMoreOpen` 區塊，統一使用 `#headerMorePanel` 與 `setHeaderMore()`（2.36.11）。
+  - `styles.css`：清理 `@media (max-width: 768px)` 中已廢棄的 `.header-secondary-group` / `.header-more-popover` 規則，避免 `641–768px` 誤顯 `#headerMoreBtn`，並於 `@media (max-width: 640px)` 保留 `#headerMoreBtn` `44×44px` 觸控尺寸。
+  - 新增 `scripts/verify-js-syntax.mjs` 並掛載於 `package.json` `verify` 最前端，對全站所有 git 追蹤的 `.js`/`.mjs` 執行 `node --check`，防止合併重複宣告再次流出至線上。
+  - 版本 2.37.0 → 2.37.1：`package.json`、頁尾（`index.html`、`app.js` 中英文）、`scripts/verify-extended-features.mjs`。
+- 驗證：
+  - `node scripts/verify-js-syntax.mjs`、`node scripts/test-mobile-header.mjs`、`node scripts/verify-light-theme.mjs`、`node scripts/verify-extended-features.mjs` 全數 PASS。
+  - 部署後以實機瀏覽器驗證線上 `#home`、`#explore`、`#ch04`、`#ch13`、`#glossary` 0 `pageerror`、正文非空。
+
 ## 2.37.0 · 2026-12-01 · 網頁團隊全面視覺、導覽與互動體驗改造
 
 - 需求：由網頁團隊全面審查線上版（2.36.10）並進行視覺設計系統、首頁首屏、頂部導覽與行動端 RWD 全面改造，嚴格遵守規則 0003（100% 淡色無塵室面板）與規則 0009（既有能力保全）。

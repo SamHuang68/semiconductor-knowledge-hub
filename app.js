@@ -88,7 +88,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.37.0',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.37.1',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜 (Fab Flow Atlas)',
       btn_close: '關閉 (Esc)',
       jargon_title: '晶圓廠現場行話與術語字典',
@@ -221,7 +221,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.37.0',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.37.1',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -367,40 +367,6 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       if (enabled) playSound('click');
     });
   }
-
-  // 行動端頂部「更多工具」選單控制
-  const headerMoreBtn = document.getElementById('headerMoreBtn');
-  const headerSecondaryGroup = document.getElementById('headerSecondaryGroup');
-
-  /**
-   * 設定行動端頂部次要工具選單的展開或收合狀態。
-   *
-   * @param {boolean} open 是否展開
-   */
-  function setHeaderMoreOpen(open) {
-    if (!headerMoreBtn || !headerSecondaryGroup) return;
-    headerSecondaryGroup.classList.toggle('is-open', open);
-    headerMoreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  }
-
-  if (headerMoreBtn && headerSecondaryGroup) {
-    headerMoreBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const nextOpen = !headerSecondaryGroup.classList.contains('is-open');
-      setHeaderMoreOpen(nextOpen);
-    });
-    headerSecondaryGroup.addEventListener('click', (e) => {
-      if (e.target.closest('a, #openAtlasBtn, #openJargonBtn, #openShortcutsBtn')) {
-        setHeaderMoreOpen(false);
-      }
-    });
-    document.addEventListener('click', (e) => {
-      if (!headerSecondaryGroup.classList.contains('is-open')) return;
-      if (e.target.closest('#headerMoreBtn') || e.target.closest('#headerSecondaryGroup')) return;
-      setHeaderMoreOpen(false);
-    });
-  }
-
 
   let currentLang = getPreferredLang();
   const readChapters = new Set(JSON.parse(localStorage.getItem(READ_STORAGE_KEY) || '[]'));
@@ -1802,7 +1768,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   function showRoutePanel(which) {
     if (document.body.classList.contains('is-chapter-sample') && appTocEl) mainCanvasEl.after(appTocEl);
     document.body.classList.remove('is-chapter-sample');
-    setHeaderMoreOpen(false);
+    setHeaderMore(false);
     const home = document.getElementById('route-home');
     const explore = document.getElementById('route-explore');
     const dynamic = document.getElementById('route-dynamic');
@@ -2582,7 +2548,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     new MutationObserver(syncDrawerA11y).observe(appSidebarEl, { attributes: true, attributeFilter: ['class'] });
   }
   window.addEventListener('resize', () => {
-    if (wideNavQuery.matches) setHeaderMoreOpen(false);
+    if (wideNavQuery.matches) setHeaderMore(false);
     syncHeaderOffset();
     syncDrawerA11y();
     syncTocDrawer();
