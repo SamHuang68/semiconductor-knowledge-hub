@@ -9,6 +9,7 @@
 import { CHAPTER_CATALOG, loadChapterRecord } from './data/chapters-data.js';
 import { FAB_FLOW_NODES } from './data/fab-flow.js';
 import { loadSearchIndex, searchEntries, cleanSearchText } from './data/search-index.js';
+import { renderInlineMath, inlineMathToText } from './inline-math.js';
 import { icon } from './icons.js';
 import { CHAPTER_ICONS, PART_ICONS } from './data/icon-map.js';
 
@@ -20,7 +21,7 @@ import { connectionOrigin, originQuery, LANG_STORAGE_KEY, getPreferredLang } fro
 import { scenarioForChapter, chapterReturnContext } from './data/scenario-paths.js';
 import { normalizeChapterHref, labelHeadingAnchorLinks } from './chapter-links.js';
 import { mountFabFlow } from './fab-flow-diagram.js';
-import { breadcrumbHtml, chapterNavTarget, chapterPagerHtml, notFoundHtml, previewFromSnippet, readingProgressText } from './route-chrome.js';
+import { bindScrollFade, breadcrumbHtml, chapterNavTarget, chapterPagerHtml, notFoundHtml, previewFromSnippet, readingProgressText, revealActiveTab } from './route-chrome.js';
 import { mountEngineeringObject } from './engineering-objects.js';
 import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
@@ -148,6 +149,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       toc_toggle_aria: '展開或收合本頁段落大綱',
       sound_on_aria: '音效已開啟，點擊關閉',
       sound_off_aria: '音效已關閉，點擊開啟',
+      brand_short: '半導體知識庫',
+      header_more_aria: '更多選項：語言、主題、音效與導覽',
       table_region: '可橫向捲動的表格',
       search_result_count: n => `找到 ${n} 筆結果`,
       sidebar_nav_aria: '章節樹狀導覽',
@@ -279,6 +282,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       toc_toggle_aria: 'Show or hide the on-this-page outline',
       sound_on_aria: 'Sound is on. Activate to mute.',
       sound_off_aria: 'Sound is off. Activate to turn on.',
+      brand_short: 'Semiconductor Hub',
+      header_more_aria: 'More options: language, theme, sound and navigation',
       table_region: 'Horizontally scrollable table',
       search_result_count: n => `${n} results`,
       sidebar_nav_aria: 'Chapter navigation tree',
@@ -763,7 +768,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       </header>
       ${chapter.id === 'app-glossary' ? glossaryCardsLink(currentLang === 'en') : ''}
       <div class="article-body">
-        ${cardify(insertSectionDiagrams(insertSourcedCharts(replaceFigureComments(chapter.contentHtml, chapter.id), chapter.id, currentLang), chapter.id, currentLang, diagrams.specs, diagrams.pictorials))}
+        ${renderInlineMath(cardify(insertSectionDiagrams(insertSourcedCharts(replaceFigureComments(chapter.contentHtml, chapter.id), chapter.id, currentLang), chapter.id, currentLang, diagrams.specs, diagrams.pictorials)))}
       </div>
       ${paginationHtml}
     `;
@@ -1402,8 +1407,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
             ${escapeHtml(it.term)}
             ${it.sub ? `<span style="font-size: 12px; font-weight: 500; color: var(--text-muted); margin-left: 6px;">${escapeHtml(it.sub)}</span>` : ''}
           </div>
-          <div class="jargon-meaning">${escapeHtml(it.meaning)}</div>
-          ${it.example ? `<div class="jargon-example">${escapeHtml(it.example)}</div>` : ''}
+          <div class="jargon-meaning">${renderInlineMath(escapeHtml(it.meaning))}</div>
+          ${it.example ? `<div class="jargon-example">${renderInlineMath(escapeHtml(it.example))}</div>` : ''}
         </div>
       `;
     });
@@ -1451,7 +1456,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     hits.forEach(hit => {
       const part = isEn ? (hit.partEn || hit.part) : hit.part;
       const title = isEn ? (hit.titleEn || hit.title) : hit.title;
-      const snippet = isEn ? (hit.snippetEn || hit.snippet) : hit.snippet;
+      const snippet = inlineMathToText(isEn ? (hit.snippetEn || hit.snippet) : hit.snippet);
 
       html += `
         <div class="jargon-item-card search-result-item" style="margin-bottom: 10px; padding: 12px 14px; text-align: left;">
@@ -1468,7 +1473,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
           </div>
           <button type="button" class="search-result-jump" data-search-target="${hit.chId}" data-jump-model="false">
             <span class="jargon-term">${escapeHtml(title)}</span>
-            <span class="jargon-meaning" style="font-size: 13px;">${escapeHtml(snippet)}...</span>
+            <span class="jargon-meaning" style="font-size: 13px;">${escapeHtml(snippet)}</span>
           </button>
         </div>
       `;
@@ -1930,7 +1935,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const previews = await Promise.all(group.chapters.map(async chapter => {
       try {
         const mod = await import(`./data/search/${chapter.id}.js`);
-        const snippet = cleanSearchText(isEn ? mod.entry.snippetEn : mod.entry.snippet);
+        const snippet = inlineMathToText(cleanSearchText(isEn ? mod.entry.snippetEn : mod.entry.snippet));
         const title = isEn ? (chapter.fullTitleEn || chapter.fullTitle) : chapter.fullTitle;
         return previewFromSnippet(snippet, isEn, title);
       } catch {
@@ -2246,6 +2251,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       });
       tabPill.classList.add('is-active');
       tabPill.setAttribute('aria-pressed', 'true');
+      revealActiveTab(tabPill.parentElement, tabPill);
       activeJargonTab = tabPill.getAttribute('data-tab');
       renderJargonModal(jargonSearchInput ? jargonSearchInput.value : '', activeJargonTab);
       return;
@@ -2327,6 +2333,39 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     });
   }
 
+  // 640px 以下的頁首「更多」面板（2.36.11）：開啟時焦點移到第一個控制項；Esc、點面板外、焦點移出或改成寬版時關閉，Esc 關閉後焦點回到按鈕
+  const headerEl = document.querySelector('.app-header');
+  const headerMoreBtn = document.getElementById('headerMoreBtn');
+  const headerMorePanel = document.getElementById('headerMorePanel');
+  const compactHeaderQuery = window.matchMedia('(max-width: 640px)');
+  function setHeaderMore(open, returnFocus = false) {
+    if (!headerEl || !headerMoreBtn || !headerMorePanel) return;
+    const next = open && compactHeaderQuery.matches;
+    headerEl.classList.toggle('is-more-open', next);
+    headerMoreBtn.setAttribute('aria-expanded', next ? 'true' : 'false');
+    if (next) headerMorePanel.querySelector('button, a[href]')?.focus();
+    else if (returnFocus) headerMoreBtn.focus();
+  }
+  headerMoreBtn?.addEventListener('click', () => setHeaderMore(headerMoreBtn.getAttribute('aria-expanded') !== 'true'));
+  headerMorePanel?.addEventListener('click', e => {
+    if (e.target.closest('a[href], #openAtlasBtn, #openJargonBtn')) setHeaderMore(false);
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!headerEl?.classList.contains('is-more-open')) return;
+    if (!headerMorePanel.contains(e.target) && !headerMoreBtn.contains(e.target)) setHeaderMore(false);
+  });
+  // 鍵盤 Tab 把焦點移出面板與按鈕時也關閉；relatedTarget 為 null（點空白處、面板收合後）交給 pointerdown 與 Esc 處理
+  function closeHeaderMoreOnFocusLeave(e) {
+    if (!headerEl?.classList.contains('is-more-open')) return;
+    const to = e.relatedTarget;
+    if (to && !headerMorePanel.contains(to) && !headerMoreBtn.contains(to)) setHeaderMore(false);
+  }
+  headerMorePanel?.addEventListener('focusout', closeHeaderMoreOnFocusLeave);
+  headerMoreBtn?.addEventListener('focusout', closeHeaderMoreOnFocusLeave);
+  compactHeaderQuery.addEventListener('change', () => setHeaderMore(false));
+  // 行話字典分頁列在窄螢幕會橫向捲動：顯示邊緣淡出提示（2.36.11）
+  bindScrollFade(document.querySelector('.jargon-tabs'));
+
   // 9. 全域熱鍵 (Keyboard Shortcuts)
   window.addEventListener('keydown', (e) => {
     // 忽略在輸入框中的按鍵
@@ -2347,10 +2386,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
     // Esc 關閉所有彈窗
     if (e.key === 'Escape') {
-      const moreOpen = headerSecondaryGroup?.classList.contains('is-open');
-      if (moreOpen) {
-        setHeaderMoreOpen(false);
-        headerMoreBtn?.focus();
+      if (headerEl?.classList.contains('is-more-open')) {
+        setHeaderMore(false, true);
         return;
       }
       const modalOpen = [atlasModalEl, jargonModalEl, searchModalEl, shortcutsModalEl].some(el => el?.classList.contains('is-open'));

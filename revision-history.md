@@ -21,10 +21,129 @@
   - 出版級閱讀細節與 `#glossary` A–Z 快速跳轉（`glossary-page.js`、`styles.css`、`design-system.css`、`print.css`）：
     - 全站超連結、標題 `#` 錨點與術語回連統一矽晶藍/晶圓青去藍紫，統一 `2px` `:focus-visible` 外框。
     - 收斂章節頂部閱讀工具條，為行動端寬圖與寬表增加淡色捲動邊緣提示；`#glossary` 新增 A–Z 快速跳轉膠囊列；隱藏路由面板同步設定 `aria-hidden="true"`。
-  - 版本 2.36.10 → 2.37.0：`package.json`、頁尾（`index.html`、`app.js` 中英文）、`scripts/verify-extended-features.mjs`。正文、檢索全文與術語資料未改動。
+  - 版本 2.36.14 → 2.37.0（整合 2.36.11–2.36.14）：`package.json`、頁尾（`index.html`、`app.js` 中英文）、`scripts/verify-extended-features.mjs`。正文、檢索全文與術語資料未改動。
 - 驗證（本機 Windows ＋ 真實 Chrome Headless CDP）：
   - 定向契約門禁：`verify-light-theme.mjs`、`verify-bilingual-ui.mjs`、`verify-navigation-contract.mjs`、`test-chapter-loading.mjs`、`test-ui-icons.mjs`、`test-chapter-pager.mjs`、`test-static-pages.mjs`、`verify-hub.js`、`verify-content-facts.mjs`、`verify-extended-features.mjs` 全數 PASS。
   - 同條件前後視覺對照（1440×900 與 390×844：`#home`、`#explore`、`#ch04`、`#glossary`、500nm 黃光、EN 模式）：Console 0 errors/0 warnings、Mobile 頂欄 56px 單列無溢出、`#explore-hero-wafer` 61/61 晶粒包覆、既有能力對帳全數保留或升級。
+
+## 2.36.14 · 2026-12-01 · 圖例檢視改為雙語，搜尋摘要不再出現重複刪節號
+
+- 需求：稽核發現兩處小問題。英文介面的情境探索頁，「放大檢視圖例」按鈕與圖例檢視視窗（標頭、關閉、縮放按鈕、說明、解說開關、無障礙名稱）仍寫死中文；搜尋結果摘要在截斷處已有「…」，畫面又補「...」，讀者看到「…...」。
+- 修改：
+  - `legend-viewer.js`：介面文字與 aria-label 集中到 `LEGEND_TEXT` 中英字典，依 `getPreferredLang()` 取用；視窗只建立一次，因此每次開啟都依目前語言重設文字，切換語言後不沿用舊語言。英文介面的標題、解說與閱讀限制改取 `labelEn`／`titleEn`／`detailEn`／`boundaryEn`。中文文字不變。
+  - `data/search-index.js`：新增 `withEllipsis()`，只在真的截斷、且原文截斷處沒有刪節號時補單一「…」；先清理再補，避免清掉截斷連結時把「…」一起刪掉。只命中標題時改用預存開頭摘要（全文前 260 字），全文較長就補「…」。
+  - `app.js`：搜尋結果不再在摘要後補「...」。
+  - `route-chrome.js`：分部預覽截斷處原文已有刪節號時不再重複補「…」。
+  - 測試：`scripts/verify-bilingual-ui.mjs` 檢查圖例檢視英文字典無中文、中文原文不變、字典以外不再寫死中文；`scripts/test-search-quality.mjs` 檢查所有搜尋摘要與分部預覽沒有連續刪節號，且 `app.js` 不再補「...」。
+  - 版本 2.36.13 → 2.36.14：`package.json`、頁尾（`index.html`、`app.js` 中英文）、版本門禁。
+  - 正文、檢索全文與術語資料都沒有改，雜湊基準不變。
+
+## 2.36.13 · 2026-12-01 · 第 13 章新增「嵌入式非揮發記憶體」淺白說明
+
+- 需求：搜尋 eFuse、antifuse、OTP 都找不到內容；eFlash、SONOS、MRAM、RRAM 只出現在第 13 章的條例總覽表，讀者看不到邏輯晶片為什麼也要有斷電不忘的記憶體。
+- 修改：
+  - `data/chapters/ch13.js`：在「HBM：把 DRAM 疊起來」與「3D 記憶體與新興 NVM 條例總覽」之間新增 H2「嵌入式非揮發記憶體：讓邏輯晶片記住設定」，英文「Embedded NVM: How Logic Chips Remember Settings」。
+    - 內容：邏輯晶片要記的東西、OTP（eFuse、antifuse，含反熔絲並非讀不出來）、eFlash 約在 28 奈米停止微縮、改用後段製程的 eMRAM／RRAM，以及一張五欄比較表；數值只用來源支持的 28／22 奈米與 40 奈米。
+    - 延伸閱讀中英各補 5 筆來源（eFuse 電遷移論文、反熔絲 FIB 讀出論文、反熔絲學位論文、整理 IRDS 2023 的 Eyes on Flash 文章、22 奈米 eMRAM 的 IEDM 2018 論文）。其餘正文一字未改。
+  - `data/search/ch13.js`：把新節與來源的純文字插進 keywords（與既有內容同樣經 `cleanSearchText`），搜尋 eFuse、antifuse、OTP、eMRAM 可找到第 13 章。
+  - `scripts/verify-navigation-contract.mjs`：章節正文與檢索全文基準更新並註明差異；逐章比對只有 ch13 改變，且只有插入。
+  - `scripts/test-search-quality.mjs`：新增 eFuse、antifuse、OTP、eMRAM 中英搜尋都要命中第 13 章的檢查。
+  - 版本 2.36.12 → 2.36.13：`package.json`、頁尾（`index.html`、`app.js` 中英文）、版本門禁。
+  - 術語總表沒有新增條目。
+  - 審查後用詞修正（中英同步，檢索全文跟著改）：
+    - 刪去「上一節備用電路用的熔絲就是這種」。改為：eFuse 多半修補邏輯晶片內的 SRAM，獨立 DRAM 傳統上用雷射熔絲，現在也常用電性反熔絲做封裝後修補。
+    - 表格的 eFuse 由「把細線燒斷」改為「電流造成細線電遷移，電阻變大」。eMRAM／eRRAM 改為「28 奈米及更先進製程」（28 nm and below），反熔絲用途改為「小型開機程式碼」（small boot code）。
+    - eFlash 約在 28 奈米停止微縮一句，加上 Eyes on Flash／IRDS 2023 行內來源。
+  - `scripts/test-search-quality.mjs` 另外要求：中英搜尋 eFuse、antifuse 時，第一筆都是第 13 章（目前也只命中這一章）。
+- 驗證（本機 Windows）：
+  - `npm run verify`：通過。其中 `verify-navigation-contract.mjs` 用了新的章節正文基準 `10bceba9…` 與檢索全文基準 `cfec40bb…`。逐檔和 origin/main 比對，`data/chapters`、`data/search` 各 28 個檔案，只有 `ch13.js` 不同。
+  - `test-search-quality.mjs`：通過，包含 eFuse、antifuse、OTP、eMRAM 的中英搜尋檢查。eFuse、antifuse 中英都只命中 ch13；OTP 依序命中 ch12、ch13、ch20；eMRAM 只命中 ch13。
+  - `node scripts/build-site.mjs`：通過，產出 328 個檔案（含 78 個靜態頁），2215 個相對參照全都存在。
+  - 沒有開瀏覽器實際看過頁面。
+
+## 2.36.12 · 2026-12-01 · 正文的 TeX 數學式改成可讀的數學式
+
+- 需求：線上 2.36.10 的 ch01–ch24 正文（多在收合的段落裡）、附錄 A、附錄 B 與靜態頁，把 `$R = k_1\frac{\lambda}{\text{NA}}$` 這類以單一「$」包住的 TeX 原始碼直接顯示給讀者。站內沒有數學算繪器。這次只處理數學式顯示。
+- 修改：
+  - 新增 `inline-math.js`：不依賴套件的小模組，瀏覽器與 Node 共用。
+    - 支援的 TeX 子集：上下標（含巢狀大括號）、希臘字母與常用運算子、`\text`／`\mathrm`（直立）、`\frac`（行內 a/b，複合式加括號）、`\sqrt`（根號加上劃線）、`\left`／`\right`、`\exp` 等函數名、`\hat` 等重音、間距指令，以及資料裡的 `\binom`、`\begin{cases}`／`aligned`、`\mathbf`、`\xrightarrow`。不認得的指令只去掉反斜線、保留名稱，不拋錯。
+    - 只轉 HTML 文字節點，屬性與 `<pre>`／`<script>`／`<style>`／`<svg>` 內容（含 Mermaid 原始碼）不動。行內 `<code>` 照常轉換，沿用同一套分隔規則（ch07 英文的 `ultra-low-$R_c$`、ch17 中文的 `$Y_{\text{stack}} = …$` 在 `<code>` 裡）；`<pre>` 裡的 `<code>` 不轉。原有的 `&lt;` 等實體先解碼再跳脫，不會重複跳脫。
+    - 金額不轉換：開頭「$」前不可是英數字、後不可是空白；結尾「$」前不可是空白、後不可是數字；內容須像數學式。圖表的 `US$ billion`、`1000 US$` 與 ch16 工程物件的 `$12,000` 維持原樣；`$A$ and $5 fee` 只轉 `$A$`。
+    - `\frac{a}{b}^2` 寫成 `(a/b)²`，指數作用在整個分數。
+    - `\sqrt` 的內容不是簡單式時，在上劃線內加 `.visually-hidden` 括號，讀屏念成「√(a+b)」，畫面不變。
+    - 純文字（搜尋摘要、靜態頁描述）：沒有 Unicode 下標字元的下標改寫成「_」形式，與「^」一致，後面緊接英數字時補空白（`k_BT` → `k_B T`、`E_a`），不再默默變成 `kBT`。
+  - 顯示時套用，資料不改：
+    - `app.js`：章節正文（在圖表、示意圖與卡片插入之後）、附錄行話與術語清單的說明及例句；搜尋摘要與分部預覽轉成純文字（去掉「$」、指令改成 Unicode，不含 HTML）。
+    - `glossary-page.js`：術語總表的說明。
+    - `scripts/static-pages.mjs`：靜態頁正文與頁面描述。
+  - `glossary-links.js`：數學式裡的縮寫（如 `\text{NA}`）不加術語連結。
+  - `design-system.css`：`.math` 樣式，變數斜體，數字、函數名與 `\text` 直立，顏色沿用正文。上下標內容不換行（窄表格裡 `e^{-A D_0}` 的 D₀ 不再與上標分開）；不含空白、20 字以內的短式加 `.math-token` 整段不換行；長式仍可在空白處換行，320 px 不溢出。
+  - 新增 `scripts/test-inline-math.mjs`，列入 `npm run verify`：
+    - 單元案例涵蓋各語法、金額與不轉換區塊，以及上述 `<code>`、分數指數、根號讀屏括號、底線下標與不換行。
+    - 全部章節中英照互動版組裝順序輸出，另含靜態頁、術語總表、行話卡片，文字（含行內 `<code>`）中不得殘留含反斜線或 ^／_ 的「$…$」。
+    - 轉換數：互動版章節 1350 段、靜態頁 1350 段、術語說明中英各 1 段；圖表 US$ 金額 61 處不變。
+  - 版本 2.36.11 → 2.36.12：`package.json`、頁尾（`index.html`、`app.js` 中英文）、版本門禁。
+  - 正文、檢索全文與術語資料都沒有改，雜湊基準不變。
+- 驗證（本機 Windows）：
+  - `npm run verify` 通過。
+  - `node scripts/build-site.mjs` 通過（`inline-math.js` 已在 Git 追蹤內，產物照 `git ls-files` 收錄）。
+  - 瀏覽器（headless Chrome，本機建置）：ch01–ch24、附錄 A、B 中英正文（含收合段落）掃描，殘留 TeX 片段 0；ch04、ch13、ch16、術語總表的式子截圖檢視可讀。
+- 已知限制：
+  - 搜尋摘要從中間截斷時，被切開的半段 TeX 仍照原樣顯示。
+  - 8D 模擬器（`data/eight-d-data.js`）的一句 `$\ge 1.45$` 不在章節路由內，這次沒有處理。
+
+## 2.36.11 · 2026-12-01 · 行動版頁首改為單列，可橫向捲動的分頁列加上提示
+
+- 需求：
+  - 手機上的固定頁首太高：320px 寬時 133px，390px 寬時 129px，分成三列，約占 844px 畫面的 15%。站名被截成「Semiconductor K…」。
+  - 音效按鈕顯示成空白膠囊。
+  - 章節內工程物件的視圖切換列被截斷，看不出可以捲動。
+  - 這次只處理行動版頁首與分頁列。
+- 根因：音效按鈕在 860px 以下變成空白，是因為 `styles.css` 的規則 `.header-actions .tool-btn span:not(.kbd-badge)` 把按鈕內所有 span 藏起來。這條規則原本是要藏全景圖、字典的文字標籤，但音效按鈕唯一的內容是圖示 span `#soundIcon`，也一起被藏掉了。
+- 修改：
+  - `index.html`：
+    - 新增「更多」按鈕 `#headerMoreBtn`，帶 `aria-expanded` 與 `aria-controls`。
+    - 新增面板 `#headerMorePanel`，收納語言、主題、音效、首頁、情境探索、全景圖、字典。所有控制項都沒有刪除。
+    - 頁首的外部入口「NVM Hub」「Portal」在 860px 以下本來就隱藏，面板內加上同網址、同標籤、同 `target`／`rel` 的連結 `.header-more-ext`，手機也能進入；寬版不顯示這兩個副本。
+    - 新增短站名 `.brand-title-short`：中文「半導體知識庫」，英文「Semiconductor Hub」。
+  - `styles.css`：
+    - 640px 以下：
+      - 頁首固定單列，高 56px：選單、標誌與短站名、更多、檢索。
+      - 面板展開時疊在內容上方，不推動版面。
+      - 面板底色用不透明的 `--chrome-bg`（深色）／`--bg-surface`（亮色、黃光），不沿用頁首半透明底色。
+      - 面板內全景圖、字典與外部連結恢復文字標籤。選擇器帶 `.header-actions`，才能壓過 860px 以下藏文字的規則。
+    - 寬於 640px：面板為 `display: contents`，排版與 2.36.10 相同。
+    - 藏文字標籤的規則排除 `.sound-icon`。
+    - 新增 `[data-fade-start]`／`[data-fade-end]` 邊緣淡出遮罩。遮罩只調整透明度，亮色與黃光主題通用。
+    - 行話字典分頁列加上捲動吸附。
+  - `app.js`：
+    - 面板開合時同步 `aria-expanded`。
+    - 開啟時焦點移到第一個控制項。
+    - 按 Esc 關閉並把焦點還給按鈕。點面板外、點面板內的連結或全景圖／字典、視窗變寬時也會關閉。
+    - 以 Tab 讓焦點離開面板與「更多」按鈕時（`focusout` 的 `relatedTarget` 在兩者之外）也會關閉，不搶回焦點。
+    - 新增 I18N `brand_short`、`header_more_aria`，中英各一。
+  - `route-chrome.js`：
+    - 新增 `bindScrollFade`：依捲動位置與尺寸，只在該方向還有內容時標記。
+    - 新增 `revealActiveTab`：只捲動分頁列本身，偏好減少動態時直接跳到位置。
+  - 用在兩處：
+    - 工程物件視圖切換列（`engineering-object-controls.js`，卸載時停止監聽；`engineering-objects.css` 768px 以下改為可橫向捲動與吸附）；
+    - 行話字典分頁列。
+  - 新增 `scripts/test-mobile-header.mjs`，列入 `npm run verify`。
+  - 版本 2.36.10 → 2.36.11：`package.json`、頁尾（`index.html`、`app.js` 中英文）、版本門禁。
+  - 正文、檢索全文與術語資料都沒有改，雜湊基準不變。
+- 驗證（本機 Windows，headless Edge，每個路由重新載入，與 HEAD 對照）：
+  - 頁首高度：
+    - 320px 寬：133 → 56px；
+    - 390px 寬：129 → 56px；
+    - 中英文相同，短站名沒有截斷。
+  - 700、768、1024、1280px 的頁首高度與 CLS 都和 HEAD 相同。音效圖示在 700、768px 由寬 0 恢復為可見。
+  - 首頁、ch05、情境探索、術語總表在 320、390px 都沒有橫向溢出。
+  - 章節 CLS：0.002–0.004 → 0.000。
+  - 英文情境探索 CLS 在 390px 由 0.211 變 0.228：
+    - 來源是原本就有的 `.explorer-hero` 位移 6px，HEAD 也有；
+    - 頁首變矮後這一塊占畫面比例變大，分數因此上升；
+    - 頁首本身不再位移。
+  - `npm run verify` 與 `scripts/build-site.mjs` 通過。
 
 ## 2.36.10 · 2026-12-01 · 章節產生可被搜尋引擎索引的靜態頁
 

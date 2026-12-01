@@ -553,6 +553,17 @@ h3:hover .heading-anchor,
   color: var(--semi-blue);
 }
 
+/* 窄螢幕短站名與「更多」面板（2.36.11）：寬版不顯示按鈕與面板內的外部連結副本，面板以 display: contents 讓子項照原順序排在頁首 */
+.brand-title-short,
+.header-more-panel .header-more-ext,
+.header-actions .header-more-btn {
+  display: none;
+}
+
+.header-more-panel {
+  display: contents;
+}
+
 .header-actions {
   display: flex;
   align-items: center;
@@ -1704,9 +1715,11 @@ figcaption {
   background: var(--bg-app);
   border-bottom: 1px solid var(--border-subtle);
   overflow-x: auto;
+  scroll-snap-type: x proximity;
 }
 
 .tab-pill {
+  scroll-snap-align: start;
   padding: 6px 14px;
   font-size: 12.5px;
   font-weight: 600;
@@ -1997,10 +2010,9 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
   .brand-subtitle {
     display: none;
   }
-  /* 窄螢幕保留 #soundIcon 與 SVG 圖示，僅收斂部分長文字標籤避免溢出 */
-  .header-actions #openAtlasBtn > span,
-  .header-actions #openJargonBtn > span,
-  .header-actions #openSearchBtn > span {
+  /* 在窄螢幕/手機端將工具按鈕收斂為圖示按鈕，避免雙語字串長度溢出。
+     音效按鈕唯一的內容就是圖示 span，2.36.10 以前被這條一起藏掉而成空白膠囊，故排除（2.36.11） */
+  .header-actions .tool-btn span:not(.kbd-badge):not(.sound-icon) {
     display: none;
   }
   .header-actions .tool-btn {
@@ -2150,6 +2162,83 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
     padding: 4px 8px;
     font-size: 11px;
   }
+}
+
+/* 640px 以下頁首固定為單列（2.36.11）：選單、標誌與短站名、更多、檢索。
+   語言、主題、音效、首頁、情境探索、全景圖與字典收進 #headerMorePanel，展開時疊在內容上方，不推動版面；
+   頁首高度由 CSS 固定，首次繪製後不變。 */
+@media (max-width: 640px) {
+  :root { --header-height: 56px; }
+  .app-header {
+    height: var(--header-height);
+    min-height: 0;
+    flex-wrap: nowrap;
+    padding: 0 10px;
+    gap: 8px;
+  }
+  .app-header > div:first-child {
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .brand-cluster { gap: 8px; min-width: 0; }
+  .brand-text .brand-title { display: none; }
+  .brand-text .brand-title-short {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--chrome-ink, var(--text-main));
+  }
+  .header-actions {
+    width: auto;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .header-actions .header-more-btn { display: inline-flex; }
+  .header-more-btn[aria-expanded="true"] {
+    background: var(--bg-surface-alt);
+    color: var(--text-main);
+    border-color: var(--border-strong);
+  }
+  .header-more-panel { display: none; }
+  .app-header.is-more-open .header-more-panel {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 8px;
+    width: min(320px, calc(100vw - 16px));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    /* 不透明底：深色用 --chrome-bg，亮色與黃光用 --bg-surface（皆為實色），不沿用頁首的半透明 --bg-surface-trans */
+    background: var(--chrome-bg, var(--bg-surface));
+    border: 1px solid var(--chrome-line, var(--border-strong));
+    border-radius: 12px;
+    box-shadow: var(--shadow-popup);
+  }
+  /* 面板內空間足夠，全景圖、字典與外部連結恢復文字標籤；須多帶 .header-actions 才能壓過 860px 以下藏文字的規則 */
+  .header-actions .header-more-panel .tool-btn span:not(.kbd-badge) { display: inline; }
+  .header-more-panel .tool-btn { gap: 6px; }
+  /* 頁首右側的外部入口在 860px 以下隱藏，手機改由面板內的同名連結進入 */
+  .header-more-panel .header-more-ext { display: inline-flex; }
+}
+
+/* 可橫向捲動分頁列的邊緣淡出提示（2.36.11）：data-fade-start／data-fade-end 由 route-chrome.js 的 bindScrollFade
+   依捲動位置切換，只有該方向還有內容時才出現；遮罩只調整透明度，不改顏色，亮色與黃光主題通用 */
+[data-fade-start] {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 28px);
+  mask-image: linear-gradient(to right, transparent, black 28px);
+}
+[data-fade-end] {
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+}
+[data-fade-start][data-fade-end] {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 28px, black calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, transparent, black 28px, black calc(100% - 28px), transparent);
 }
 
 /* 探索微光徽章與直達高亮 */
