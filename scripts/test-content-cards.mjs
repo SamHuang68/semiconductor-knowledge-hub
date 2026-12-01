@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { cardify } from '../content-cards.js';
-import { insertSectionDiagrams } from '../section-diagrams.js';
+import { insertSectionDiagrams, loadSectionDiagrams } from '../section-diagrams.js';
 import { ICON_NAMES } from '../icons.js';
 import { LABEL_ICONS } from '../data/icon-map.js';
 
@@ -13,8 +13,9 @@ const text = html => html.replace(/<svg\b[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>
 let cards = 0, tiles = 0, lists = 0, numbered = 0, tracks = 0;
 for (const file of readdirSync(new URL('../data/chapters/', import.meta.url)).filter(f => f.endsWith('.js'))) {
   const { chapter } = await import(new URL(`../data/chapters/${file}`, import.meta.url));
+  const { specs, pictorials } = await loadSectionDiagrams(chapter.id);
   for (const [html, lang] of [[chapter.contentHtml, 'zh'], [chapter.contentHtmlEn, 'en']]) {
-    const input = insertSectionDiagrams(html, chapter.id, lang);
+    const input = insertSectionDiagrams(html, chapter.id, lang, specs, pictorials);
     const out = cardify(input);
     assert.equal(text(out.replace(/<span class="li-num"[^>]*>\d+<\/span>/g, '')), text(input), `${chapter.id} ${lang} 卡片版文字須與原文逐字相同`);
     // 說明框內的 emoji 只能留在視覺隱藏的 span 裡（畫面改用 SVG 圖示）；正文本身提到 emoji 的句子不算

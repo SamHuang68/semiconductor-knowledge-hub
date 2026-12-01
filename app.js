@@ -9,7 +9,6 @@
 import { CHAPTER_CATALOG, loadChapterRecord } from './data/chapters-data.js';
 import { FAB_FLOW_NODES } from './data/fab-flow.js';
 import { loadSearchIndex, searchEntries, cleanSearchText } from './data/search-index.js';
-import { renderExplorer } from './scenario-explorer.js';
 import { icon } from './icons.js';
 import { CHAPTER_ICONS, PART_ICONS } from './data/icon-map.js';
 
@@ -83,7 +82,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.36.8',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.36.9',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜 (Fab Flow Atlas)',
       btn_close: '關閉 (Esc)',
       jargon_title: '晶圓廠現場行話與術語字典',
@@ -208,7 +207,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.36.8',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.36.9',
       theme_light_title: 'Light Precision Mode',
       theme_dark_title: 'Dark High-Contrast Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
@@ -627,6 +626,16 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     disposeCurrentEngineeringObject = null;
     document.body.classList.remove('is-exploring');
     showRoutePanel('chapter');
+    // 正文首輪輸出要用的模組與本章示意圖，和章節資料同時下載，不排在章節資料之後（2.36.9）
+    const renderModules = Promise.all([
+      import('./chapter-figures.js'),
+      import('./glossary-links.js'),
+      import('./sourced-charts.js'),
+      import('./section-diagrams.js'),
+      import('./content-cards.js')
+    ]);
+    const diagramsFor = id => import('./section-diagrams.js').then(mod => mod.loadSectionDiagrams(id));
+    const earlyDiagrams = CHAPTER_CATALOG.some(c => c.id === chId) ? diagramsFor(chId) : null;
     const rawChapter = await loadChapterRecord(chId);
     if (token !== chapterLoadToken) return;
     if (!rawChapter) {
@@ -688,12 +697,9 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const returnNodeTitle = returnContext ? (isEn ? (returnContext.node.titleEn || returnContext.node.title) : returnContext.node.title) : '';
     const scenarioTitle = relatedScenario ? (isEn ? (relatedScenario.titleEn || relatedScenario.title) : relatedScenario.title) : '';
 
-    const [{ replaceFigureComments }, { linkGlossaryTerms }, { insertSourcedCharts }, { insertSectionDiagrams }, { cardify }] = await Promise.all([
-      import('./chapter-figures.js'),
-      import('./glossary-links.js'),
-      import('./sourced-charts.js'),
-      import('./section-diagrams.js'),
-      import('./content-cards.js')
+    const [[{ replaceFigureComments }, { linkGlossaryTerms }, { insertSourcedCharts }, { insertSectionDiagrams }, { cardify }], diagrams] = await Promise.all([
+      renderModules,
+      earlyDiagrams || diagramsFor(chapter.id)
     ]);
     if (token !== chapterLoadToken) return;
     const routeDynamicEl = document.getElementById('route-dynamic');
@@ -724,7 +730,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       </header>
       ${chapter.id === 'app-glossary' ? glossaryCardsLink(currentLang === 'en') : ''}
       <div class="article-body">
-        ${cardify(insertSectionDiagrams(insertSourcedCharts(replaceFigureComments(chapter.contentHtml, chapter.id), chapter.id, currentLang), chapter.id, currentLang))}
+        ${cardify(insertSectionDiagrams(insertSourcedCharts(replaceFigureComments(chapter.contentHtml, chapter.id), chapter.id, currentLang), chapter.id, currentLang, diagrams.specs, diagrams.pictorials))}
       </div>
       ${paginationHtml}
     `;
@@ -2000,8 +2006,18 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       renderHome();
     } else if (hash === 'explore' || hash.startsWith('explore/')) {
       showRoutePanel('explore');
-      const slot = document.getElementById('explore-slot');
-      renderExplorer(slot, `#${hash}`, { skipHero: true });
+      // 情境探索模組（含情境圖、訊號判讀、練習題）只在本路由載入，章節頁與首頁不必下載（2.36.9）
+      const token = chapterLoadToken;
+      import('./scenario-explorer.js').then(({ renderExplorer }) => {
+        if (token !== chapterLoadToken) return;
+        renderExplorer(document.getElementById('explore-slot'), `#${hash}`, { skipHero: true });
+        updateReadingProgress();
+      }).catch(err => {
+        // 模組下載失敗（離線、部署換版）時沿用找不到頁面的提示，不留空白
+        console.error('情境探索模組載入失敗:', err);
+        if (token !== chapterLoadToken) return;
+        renderNotFound();
+      });
       if (tocListEl) tocListEl.innerHTML = '';
       appSidebarEl.classList.remove('is-open');
       sidebarBackdropEl.classList.remove('is-active');

@@ -1,0 +1,89 @@
+// 章節頁按需載入（2.36.9）：段落示意圖規格與實物示意繪製函式依章拆檔，章節頁只載入本章。
+// 檢查：每章 loader 取得的規格與繪製函式和全部彙總（data/section-diagrams.js、pictorials.js）逐筆相同、插圖結果相同；
+// 開站的靜態 import 不再帶入整包示意圖與情境探索模組；index.html 預載的檔案都存在。
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { CHAPTER_CATALOG, loadChapterRecord } from '../data/chapters-data.js';
+import { SECTION_DIAGRAMS } from '../data/section-diagrams.js';
+import { PICTORIALS } from '../pictorials.js';
+import { insertSectionDiagrams, loadSectionDiagrams, renderSectionDiagram } from '../section-diagrams.js';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+
+// 1. 每章 loader 與彙總逐筆相同，且不多帶別章的繪製函式
+// 凍結雜湊：依章節目錄順序、每章先中後英，串接按章載入的每張段落示意圖輸出（212 張規格 × 中英 = 424 張）。
+// 值於 2.36.9 計算，與拆檔前 origin/main（002414e）的 pictorials.js、data/section-diagrams.js 輸出相同；
+// 圖內容有意更動時才更新此值，並在修訂紀錄說明。
+const FROZEN_DIAGRAM_SHA256 = '3bc85bb2003a4519f854bb8b5d604923c4fa4686dd5b800c24624ad41e34ba61';
+const diagramHash = createHash('sha256');
+let renderCount = 0;
+let specCount = 0;
+for (const { id } of CHAPTER_CATALOG) {
+  const { specs, pictorials } = await loadSectionDiagrams(id);
+  const expected = SECTION_DIAGRAMS.filter(s => s.chapterId === id);
+  assert.equal(JSON.stringify(specs), JSON.stringify(expected), `${id} 本章規格須與彙總相同`);
+  const draws = [...new Set(specs.filter(s => s.type === 'pictorial').map(s => s.draw))];
+  assert.deepEqual(Object.keys(pictorials).sort(), draws.sort(), `${id} 繪製函式須剛好是本章用到的`);
+  for (const draw of draws) assert.equal(pictorials[draw], PICTORIALS[draw], `${id} ${draw} 須與彙總為同一函式`);
+  const chapter = await loadChapterRecord(id);
+  for (const [html, lang] of [[chapter.contentHtml, 'zh'], [chapter.contentHtmlEn, 'en']]) {
+    for (const spec of specs) {
+      diagramHash.update(renderSectionDiagram(spec, lang, pictorials));
+      renderCount += 1;
+    }
+    assert.equal(insertSectionDiagrams(html, id, lang, specs, pictorials), insertSectionDiagrams(html, id, lang, SECTION_DIAGRAMS, PICTORIALS), `${id} ${lang} 按章載入的插圖結果須與彙總相同`);
+  }
+  specCount += specs.length;
+}
+assert.equal(specCount, SECTION_DIAGRAMS.length, '各章規格合計須等於彙總，不可有規格不屬於任何章節');
+assert.equal(renderCount, 424, '中英段落示意圖合計須為 424 張');
+assert.equal(diagramHash.digest('hex'), FROZEN_DIAGRAM_SHA256, '按章載入的段落示意圖中英輸出須與凍結雜湊（拆檔前 origin/main）相同');
+assert.equal(Object.keys(PICTORIALS).length, new Set(SECTION_DIAGRAMS.filter(s => s.type === 'pictorial').map(s => s.draw)).size, '每個繪製函式都須有章節使用');
+
+// 2. 靜態 import 圖：開站與章節正文首輪輸出不得帶入整包示意圖或情境探索模組
+const STATIC_IMPORT = /(?:^|\n)\s*(?:import|export)\s+(?:[^'"`;]*?\s+from\s+)?['"](\.{1,2}\/[^'"]+)['"]/g;
+function staticClosure(entry) {
+  const seen = new Set();
+  const stack = [entry];
+  while (stack.length) {
+    const rel = stack.pop();
+    if (seen.has(rel)) continue;
+    seen.add(rel);
+    const source = readFileSync(path.join(ROOT, rel), 'utf8');
+    for (const m of source.matchAll(STATIC_IMPORT)) stack.push(path.posix.normalize(path.posix.join(path.posix.dirname(rel), m[1])));
+  }
+  return seen;
+}
+const heavy = f => f === 'pictorials.js' || f.startsWith('pictorials/shared') || f === 'data/section-diagrams.js' || f === 'scenario-explorer.js';
+for (const entry of ['app.js', 'section-diagrams.js']) {
+  const leaked = [...staticClosure(entry)].filter(heavy);
+  assert.deepEqual(leaked, [], `${entry} 的靜態 import 不可帶入 ${leaked.join('、')}`);
+}
+
+// 3. 章節資料與正文模組同時下載：模組請求須在等待章節資料之前發出
+const appSource = readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+const loadStart = appSource.indexOf('async function loadChapter(');
+const recordAwait = appSource.indexOf('await loadChapterRecord(chId)', loadStart);
+for (const mod of ['chapter-figures.js', 'glossary-links.js', 'sourced-charts.js', 'section-diagrams.js', 'content-cards.js']) {
+  const at = appSource.indexOf(`import('./${mod}')`, loadStart);
+  assert.ok(at > loadStart && at < recordAwait, `${mod} 須在等待章節資料前開始下載`);
+}
+
+// 4. index.html 預載清單的檔案都存在（以每個章節代入）
+const html = readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const preload = html.match(/var files = chapter\s*\?\s*\[([\s\S]+?)\]\s*:\s*\/\^#explore[^?]+\?\s*\[([^\]]*)\]/);
+assert.ok(preload, 'index.html 須有章節與情境路由的 modulepreload 清單');
+const list = text => [...text.matchAll(/'([^']*)'(?:\s*\+\s*chapter\[1\]\s*\+\s*'([^']*)')?/g)].map(m => (m[2] === undefined ? [m[1]] : [m[1], m[2]]));
+for (const { id } of CHAPTER_CATALOG) {
+  assert.match(`#${id}`, /^#(ch(?:[01]\d|2[0-4])|app-glossary|app-jargon|app-reading)$/, `預載的章節網址規則須涵蓋 ${id}`);
+  for (const parts of list(preload[1])) {
+    const file = parts.length === 1 ? parts[0] : parts[0] + id + parts[1];
+    assert.ok(existsSync(path.join(ROOT, file)), `預載檔案不存在：${file}`);
+  }
+}
+for (const [file] of list(preload[2])) assert.ok(existsSync(path.join(ROOT, file)), `預載檔案不存在：${file}`);
+
+console.log(`[PASS] ${CHAPTER_CATALOG.length} 章按需載入：${specCount} 張段落示意圖（中英 ${renderCount} 張輸出符合凍結雜湊）、${Object.keys(PICTORIALS).length} 個繪製函式與彙總逐筆相同，中英插圖結果相同；開站靜態 import 不含整包示意圖與情境探索模組；預載清單檔案皆存在`);

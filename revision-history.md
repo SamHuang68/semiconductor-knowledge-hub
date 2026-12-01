@@ -3,6 +3,43 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 2.36.9 · 2026-12-01 · 章節頁只載入本章需要的 JavaScript
+
+- 需求：手機版 Lighthouse（線上 #ch21、#ch16、#app-glossary）效能 65–73、LCP 約 3.9 秒（LCP 為 JS 輸出的章節 H1）、TBT 400–670 ms。章節頁每次都整包載入 `pictorials.js`（約 216 KB gz）與 `data/section-diagrams.js`（約 120 KB gz），本章只用到一小部分。只處理 JavaScript 載入量，畫面內容不變。
+- 修改：
+  - 段落示意圖依章拆檔，函式與規格內容未改：
+    - `data/section-diagrams/<章節>.js`（28 檔）：規格逐筆照原文字切出，原陣列本來就依章連續排列。
+    - `pictorials/<章節>.js`（27 檔）放各章繪製函式，`pictorials/shared.js` 放共用配色與工具；`pictorials/app-glossary.js` 是空的 `PICTORIALS`，讓每章兩檔都能同時下載。
+    - `data/section-diagrams.js`、`pictorials.js` 改為依原順序彙總各章，供檢查腳本使用，網頁不再載入。
+  - `section-diagrams.js`：移除對兩個大檔的靜態 import，新增 `loadSectionDiagrams(chapterId)`；`insertSectionDiagrams`／`renderSectionDiagram` 改由呼叫端傳入規格與繪製函式。
+  - `app.js`：
+    - 正文首輪輸出要用的模組與本章示意圖，改成和章節資料同時下載，不排在章節資料之後。H1 與正文仍同批輸出，閱讀進度文字與目錄就位的順序不變（2.36.7 的 CLS 門禁照舊通過）。
+    - `scenario-explorer.js`（含情境圖、訊號判讀、練習題）改在 #explore 路由才載入。
+    - 術語連結維持在首輪同步套用：它以正文為範圍、只連第一次出現的詞，延後到排版之後會改變連結位置。
+  - `index.html`：直接開啟章節或情境網址時，以 `modulepreload` 先下載該路由首輪要用的檔案；首頁不預載。
+  - 新增 `scripts/test-chapter-loading.mjs`，列入 `npm run verify`。檢查四件事：
+    - 28 章 loader 的規格與繪製函式和彙總逐筆相同，中英插圖結果相同。
+    - 開站靜態 import 不帶入整包示意圖與情境探索模組。
+    - 章節模組在等待章節資料前就開始下載。
+    - 預載清單的檔案都存在。
+  - `scripts/test-section-diagrams.mjs`、`scripts/test-content-cards.mjs`：改為傳入規格與繪製函式。
+  - 正文、檢索全文、術語資料都沒有改，雜湊基準不動。
+  - 版本 2.36.8 → 2.36.9：`package.json`、頁尾（`index.html`、`app.js` 中英文）、版本門禁。
+- 結果（靜態 import 圖估算，gzip -9，#ch21）：
+  - H1 出現前：558 KB gz → 236 KB gz。
+  - 整個路由（含工程物件、延伸閱讀）：756 KB gz → 435 KB gz。
+  - `app.js` 開站閉包：108.5 KB gz → 83.9 KB gz。
+- 驗證（本機 Windows）：
+  - `npm run verify` 全數通過。
+  - 另以改前快照逐字比對：28 章中英共 424 張段落示意圖（212 張規格 × 中英）都插入正文，輸出與改前相同；154 個繪製函式原始碼與彙總規格 JSON 相同。
+  - `scripts/test-chapter-loading.mjs` 加入凍結雜湊：424 張示意圖輸出的 sha256 與拆檔前 origin/main（`002414e`）的 `pictorials.js`、`data/section-diagrams.js` 算出的值相同。
+  - `scripts/build-site.mjs`：新檔加入追蹤前會因彙總檔參照未追蹤檔而失敗（預期行為）；在暫存複本把 58 個新檔加入追蹤後通過。
+  - 未驗：沒有做瀏覽器畫面對照與 Lighthouse 實測。
+- 未處理：
+  - `chapter-figures.js`（34 KB gz）、`glossary-data.js`（38 KB gz，雜湊鎖定）仍在首輪路徑上。
+  - 工程物件的 `quiz-data.js`、`real-photos.js`、`calculators-data.js` 在正文輸出後載入，渲染按鈕時就要用到，這版沒有拆。
+- 提交／發布狀態：以 PR 送審，合併後再記錄發布狀態。
+
 ## 2.36.8 · 2026-12-01 · 搜尋結果不再顯示連結路徑與共用詞表
 
 - 需求：搜尋摘要露出 Markdown 連結語法與上游教材路徑（例如「[目錄](../../README.md)」），還有標題「#」。另外，各章檢索資料尾端附加了一份共用術語清單，造成誤命中：搜尋 HBM 會找到 ch10／ch11，搜尋 SONOS 只看到清單片段。只處理搜尋品質。
@@ -28,7 +65,7 @@
   - 生成器在暫存目錄另跑一次，28 筆輸出都沒有連結路徑。
   - 未驗：沒有做瀏覽器畫面對照。
 - 已知限制：ch13 的 SONOS、附錄 C 的 HBM4 只出現在章節頁後來補充的內容，檢索全文沒有對應句子，摘要仍是保留的術語。
-- 提交／發布狀態：未提交。
+- 提交／發布狀態：已推送、已部署。
 
 ## 2.36.7 · 2026-12-01 · 降低章節頁版面位移（CLS）
 

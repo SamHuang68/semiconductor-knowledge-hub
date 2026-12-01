@@ -33,6 +33,20 @@
       document.documentElement.dataset.sidebar = 'rail';
       document.documentElement.dataset.toc = 'closed';
     }
+    // 直接開啟章節網址時，先預載正文首輪輸出要用的模組與本章資料，不必等 app.js 執行後才開始下載（2.36.9）
+    (function () {
+      var hash = location.hash.split('?')[0];
+      var chapter = /^#(ch(?:[01]\d|2[0-4])|app-glossary|app-jargon|app-reading)$/.exec(hash);
+      var files = chapter
+        ? ['data/chapters/' + chapter[1] + '.js', 'data/section-diagrams/' + chapter[1] + '.js', 'pictorials/' + chapter[1] + '.js', 'pictorials/shared.js', 'section-diagrams.js', 'chapter-figures.js', 'sourced-charts.js', 'content-cards.js', 'glossary-links.js', 'data/glossary-data.js']
+        : /^#explore(\/|$)/.test(hash) ? ['scenario-explorer.js'] : [];
+      files.forEach(function (href) {
+        var link = document.createElement('link');
+        link.rel = 'modulepreload';
+        link.href = href;
+        document.head.appendChild(link);
+      });
+    })();
   </script>
   <link rel="stylesheet" href="design-tokens.css">
   <link rel="stylesheet" href="styles.css">
@@ -269,7 +283,7 @@
         （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。
       </p>
       <p style="margin-top: 6px;" id="footerDescription" data-i18n="footer_desc">
-        涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.36.8
+        涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.36.9
       </p>
     </div>
   </footer>
