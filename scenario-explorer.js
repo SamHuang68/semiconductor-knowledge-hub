@@ -129,7 +129,7 @@ export function renderExplorer(container, hash, options = {}) {
         ? [{ label: isEn ? 'Next Station' : '下一站', to: s.nodes[index + 1].id }]
         : [{ label: s.kind === 'cycle' ? (isEn ? 'Cycle Again' : '再看一輪') : (isEn ? 'Back to Start' : '回到起點'), to: s.nodes[0].id }];
 
-  const art = s.id === 'pattern' ? crossSection(index) : s.id === 'packaging' ? packageArt(index) : s.id === 'quality' ? signalPreview() : s.id === 'dispatch' ? dispatchArt(s, index) : journeyArt(index);
+  const art = s.id === 'pattern' ? crossSection(index, isEn) : s.id === 'packaging' ? packageArt(index, isEn) : s.id === 'quality' ? signalPreview() : s.id === 'dispatch' ? dispatchArt(s, index, isEn) : journeyArt(index, isEn);
 
   const heroKicker = isEn ? 'Semiconductor Manufacturing · Interactive Learning Map' : '半導體製造概論 · 互動學習地圖';
   const heroH1 = isEn ? 'Understand the Flow First,<br>Deep-Dive Station by Station' : '先看懂流程<br>再深入每一站';
@@ -181,7 +181,7 @@ export function renderExplorer(container, hash, options = {}) {
     ? '<a href="#ch00">Start from Chapter 0 →</a><a href="#app-glossary">View Glossary →</a><a href="#app-reading">Further Reading & References →</a>'
     : '<a href="#ch00">從第 0 章開始 →</a><a href="#app-glossary">查看術語總表 →</a><a href="#app-reading">延伸閱讀與來源 →</a>';
 
-  const heroBlock = options.skipHero ? '' : `<header class="explorer-hero"><div class="hero-copy"><p class="explorer-kicker">${heroKicker}</p><h1>${heroH1}</h1><p>${heroP}</p><div class="hero-links"><a href="#explore/journey/wafer">${heroLink1} <span aria-hidden="true">↗</span></a><a href="#ch00">${heroLink2}</a></div><div class="hero-stats">${heroStats}</div></div><div class="hero-wafer">${waferArt()}<span>${heroWaferCaption}</span></div></header>`;
+  const heroBlock = options.skipHero ? '' : `<header class="explorer-hero"><div class="hero-copy"><p class="explorer-kicker">${heroKicker}</p><h1>${heroH1}</h1><p>${heroP}</p><div class="hero-links"><a href="#explore/journey/wafer">${heroLink1} <span aria-hidden="true">↗</span></a><a href="#ch00">${heroLink2}</a></div><div class="hero-stats">${heroStats}</div></div><div class="hero-wafer">${waferArt(isEn)}<span>${heroWaferCaption}</span></div></header>`;
   const explorerBody = `${heroBlock}
     <section class="scenario-section" aria-labelledby="scenarioHeading"><div class="section-heading"><div><p class="explorer-kicker">${scenarioKicker}</p><h2 id="scenarioHeading">${scenarioHeading}</h2></div><span class="section-index">${scenarioIndex1}</span></div><nav class="scenario-nav" aria-label="${isEn ? 'Scenarios' : '探索情境'}">${SCENARIOS.map((item, i) => `<a href="${route(item.id, item.nodes[0].id)}" class="scenario-choice ${item.id === s.id ? 'is-selected' : ''}" ${item.id === s.id ? 'aria-current="page"' : ''}><span class="scenario-number">0${i + 1} ${icon(SCENARIO_ICONS[item.id], 'scenario-icon')}</span><strong>${esc(isEn ? (item.titleEn || item.title) : item.title)}</strong><span>${esc(isEn ? (item.labelEn || item.label) : item.label)}</span></a>`).join('')}</nav></section>
     <nav class="explorer-toolbar" aria-label="${isEn ? 'Scenario Toolbar' : '情境操作'}"><label for="scenarioSelect">${toolbarLabel}<select id="scenarioSelect">${SCENARIOS.map(item => `<option value="${item.id}" ${item.id === s.id ? 'selected' : ''}>${esc(isEn ? (item.titleEn || item.title) : item.title)}</option>`).join('')}</select></label><div class="explorer-tools"><button type="button" data-explorer-view="map">${viewMapText}</button><button type="button" data-explorer-view="detail">${viewDetailText}</button>${hasPractice(s.id) ? `<button type="button" data-explorer-view="practice">${viewPracticeText}</button>` : ''}<button type="button" id="shareStep">${copyStepText}</button></div>
@@ -189,7 +189,7 @@ export function renderExplorer(container, hash, options = {}) {
     <section class="scenario-workbench" aria-labelledby="workbenchHeading"><div class="section-heading"><div><span class="scenario-type">${esc(sLabel)}</span><h2 id="workbenchHeading" tabindex="-1">${esc(sQuestion)}</h2><p>${esc(sIntro)}</p></div><span class="section-index">${scenarioIndex2}</span></div>
     <div class="map-legend"><span><i class="legend-active"></i>${legendCurrent}</span><span><i></i>${legendSelectable}</span><span>${legendArrow}</span></div>${flowMap(s, n, isEn)}
     <div class="node-detail" id="nodeDetail"><div class="detail-visual"><span class="visual-label">${visualLabel}</span>${art}<div class="material-legend">${materialLegend}</div></div><div class="detail-copy"><p class="explorer-kicker">${nodeKicker}</p><h3 id="detailTitle" tabindex="-1">${esc(nTitle)}</h3>${['pattern', 'packaging'].includes(s.id) ? `<button type="button" class="compare-toggle" aria-controls="diagramComparison" aria-expanded="${comparisonIsOpen(s.id)}">${compareToggleText} <span aria-hidden="true">↗</span></button>` : ''}${s.id === 'quality' ? `<button type="button" class="signal-toggle" aria-controls="signalLab" aria-expanded="${signalIsOpen()}">${signalToggleText} <span aria-hidden="true">↗</span></button>` : ''}<p>${esc(nDetail)}</p><dl><div><dt>${isEn ? 'Key Focus' : '看什麼'}</dt><dd>${esc(nLook)}</dd></div><div><dt>${isEn ? 'Takeaway' : '帶走什麼'}</dt><dd>${esc(nResult)}</dd></div></dl><a class="source-chapter" href="#${n.chapter}?from=${s.id}%2F${n.id}">${sourceChapterText}${esc(sourceTitle)} <span aria-hidden="true">↗</span></a><div class="step-controls">${index > 0 && s.kind !== 'branch' && s.kind !== 'compare' ? `<a class="step-back" href="${route(s.id, s.nodes[index - 1].id)}">${stepBackText}</a>` : ''}${next.map(target => `<a href="${route(s.id, target.to)}" class="step-next">${esc(target.label)} →</a>`).join('')}</div></div></div>
-    ${renderComparison(s, n)}
+    ${renderComparison(s, n, isEn)}
     ${s.id === 'quality' ? renderSignalLab() : ''}
     <p class="scenario-boundary"><strong>${boundaryLead}</strong>${esc(sBoundary)}</p><p class="explorer-status" role="status" aria-live="polite">${statusViewing}</p></section>
     ${renderConnections(s, n)}
@@ -199,7 +199,7 @@ export function renderExplorer(container, hash, options = {}) {
   container.innerHTML = options.skipHero ? explorerBody : `<div class="explorer">${explorerBody}</div>`;
   if (options.skipHero) {
     const waferFrame = document.querySelector('#explore-hero-wafer .hero-wafer-frame');
-    if (waferFrame && !waferFrame.querySelector('svg')) waferFrame.innerHTML = waferArt();
+    if (waferFrame && !waferFrame.querySelector('svg')) waferFrame.innerHTML = waferArt(isEn);
   }
   bindIllustrationSlots(container);
   container.querySelector('#detailTitle').insertAdjacentHTML('afterend', renderConnectionReturn(origin));

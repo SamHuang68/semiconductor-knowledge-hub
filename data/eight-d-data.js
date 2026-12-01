@@ -57,7 +57,7 @@ export function generate8dFromOcap(chId, lang = 'zh') {
     d3: isEn ? `[Immediate Action] ${containment}\n[Traceability] Octopus sweep on preceding/succeeding 5 lots in stocker.\n[Tool State] Tool set to DOWN; RMS checksum locked.` : `【緊急防堵】${containment}\n【批次追溯】啟動章魚防堵法，清查前後 5 批同一機台在製品 (WIP)。\n【機台處置】機台轉為 Down 狀態，MES 鎖定派工卡控。`,
     d4: isEn ? `[Root Cause Analysis]\n${rcaSteps || 'Analyzed via 5-Why and SEM physical failure analysis.'}` : `【物理肇因分析 5-Why】\n${rcaSteps || '透過雙束 FIB 切片與 SEM 電顯確認物理失效機制，追溯化學品/射頻匹配源頭。'}`,
     d5: isEn ? `[Selected PCA] Replace degraded chamber component and recalibrate flow mass controllers.` : `【永久對策評選】更換劣化之腔體零件（如 Focus Ring/Showerhead），校正質量流量控制器 (MFC) 並進行 3 批 Dummy 驗證。`,
-    d6: isEn ? `[Validation] Processed 3 monitor wafers. Cpk recovered to >1.45. ${disposition}` : `【實施驗證】投入 3 批控片進行復機確認，量測 49 點均勻度良好，Cpk 達標 $\\ge 1.45$。${disposition}`,
+    d6: isEn ? `[Validation] Processed 3 monitor wafers. Cpk recovered to >1.45. ${disposition}` : `【實施驗證】投入 3 批控片進行復機確認，量測 49 點均勻度良好，Cpk 達標 ≥ 1.45。${disposition}`,
     d7: isEn ? `[Poka-Yoke] ${prevention}\nUpdated Control Plan and FMEA severity rank.` : `【預防再發防呆】${prevention}\n同步更新製程管制計畫書 (Control Plan) 與製程 FMEA 嚴重度評級，建立 SPC Nelson 判異自動 Hold 機互鎖。`,
     d8: isEn ? 'Approved by QA Director. Lessons learned documented in Semiconductor Knowledge Base.' : 'QA 處長審查核准結案。將本案例物理機制與排除指引納入全廠工程知識庫，表彰改善小組。'
   };

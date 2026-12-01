@@ -81,3 +81,25 @@ assert.ok(!HAN.test(legendCode), `legend-viewer.js 在中文字典以外仍有�
 assert.ok(/labelEn[\s\S]*titleEn[\s\S]*detailEn[\s\S]*boundaryEn/.test(legendSrc), '圖例檢視英文標題、解說與閱讀限制須取 *En 欄位');
 assert.ok(/localizeDialog\(t\)/.test(legendSrc), '每次開啟都須依目前語言重設視窗文字，切換語言後不沿用舊語言');
 console.log(`[PASS] 圖例檢視 ${Object.keys(LEGEND_TEXT.en).length} 則介面文字與無障礙名稱英文無中文，中文原文不變，開啟時依目前語言重設`);
+
+console.log('--- 5. 檢驗 #explore 情境圖英文模式零漢字（2.37.2） ---');
+const { waferArt, crossSection, packageArt, signalArt, journeyArt, dispatchArt, renderComparison } = await import('../scenario-diagrams.js');
+const enSamples = [
+  ['waferArt', waferArt(true)],
+  ...[-1, 0, 1, 2, 3, 4, 5].map(i => [`crossSection(${i})`, crossSection(i, true)]),
+  ...[0, 1, 2].map(i => [`packageArt(${i})`, packageArt(i, true)]),
+  ...[0, 4].map(i => [`signalArt(${i})`, signalArt(i, true)]),
+  ...[0, 1, 2, 3, 4].map(i => [`journeyArt(${i})`, journeyArt(i, true)])
+];
+const dispatchScenario = SCENARIOS.find(s => s.id === 'dispatch');
+for (let i = 0; i < dispatchScenario.nodes.length; i++) {
+  enSamples.push([`dispatchArt(${i})`, dispatchArt(dispatchScenario, i, true)]);
+}
+for (const sid of ['pattern', 'packaging']) {
+  const sc = SCENARIOS.find(s => s.id === sid);
+  enSamples.push([`renderComparison(${sid})`, renderComparison(sc, sc.nodes[0], true)]);
+}
+for (const [label, html] of enSamples) {
+  assert.ok(!HAN.test(html), `scenario-diagrams.js 英文模式 ${label} 仍含漢字`);
+}
+console.log(`[PASS] scenario-diagrams.js 全部 ${enSamples.length} 組英文情境圖與對照表零漢字殘留`);

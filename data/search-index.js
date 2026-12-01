@@ -39,9 +39,31 @@ export function withEllipsis(text, { leading = false, trailing = false } = {}) {
   return `${head}${body}${tail}`;
 }
 
+function escapeRegExp(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * 查詢字串位置；對 <= 4 字元的純 ASCII 英數縮寫（如 OTP、CMP、HBM）套用詞邊界，
+ * 避免子字串誤中無關長字（例如 OTP 命中 footprint）（2.37.2）。
+ *
+ * @param {string} source 待搜尋文本
+ * @param {string} query 小寫查詢字串
+ * @returns {number} 命中索引，未命中回傳 -1
+ */
+function findQueryIndex(source, query) {
+  const text = String(source || '');
+  if (/^[a-z0-9]{1,4}$/.test(query)) {
+    const re = new RegExp(`(?<![a-z0-9])${escapeRegExp(query)}(?![a-z0-9])`, 'i');
+    const m = re.exec(text);
+    return m ? m.index : -1;
+  }
+  return text.toLowerCase().indexOf(query);
+}
+
 function snippetAround(text, query) {
   const source = String(text || '');
-  const at = source.toLowerCase().indexOf(query);
+  const at = findQueryIndex(source, query);
   if (at < 0) return withEllipsis(source.slice(0, 110), { trailing: source.length > 110 });
   const start = Math.max(0, at - 42);
   const end = Math.min(source.length, at + query.length + 68);
@@ -67,11 +89,11 @@ export function searchEntries(entries, keyword, isEn) {
     const title = isEn ? (idx.titleEn || idx.title) : idx.title;
     const primary = isEn ? enBody : zhBody;
     const secondary = isEn ? zhBody : enBody;
-    const inTitle = title.toLowerCase().includes(q);
+    const inTitle = findQueryIndex(title, q) >= 0;
     let body = primary;
-    let at = primary.toLowerCase().indexOf(q);
+    let at = findQueryIndex(primary, q);
     if (at < 0) {
-      const otherAt = secondary.toLowerCase().indexOf(q);
+      const otherAt = findQueryIndex(secondary, q);
       if (otherAt >= 0) {
         body = secondary;
         at = otherAt;

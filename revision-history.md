@@ -3,6 +3,19 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 2.37.2 · 2026-12-02 · 完成交接單五項高價值修補（641–860px 外部連結、情境圖全雙語、短詞搜尋邊界、build-data 安全閥、8D TeX 清理）
+
+- 需求：接續 Grok Bot 交接單 §4 剩餘五項高價值缺口，一次完成修補並加上對應防再發斷言。
+- 修改：
+  - `styles.css`：將 `.ext-hub-btn` 隱藏門檻由 `<=860px` 收斂至 `<=640px`（`<=640px` 由 `#headerMorePanel` 內的 `.header-more-ext` 承接），`641–860px` 區間可精簡顯示 NVM Hub／Portal 且不與面板副本重複。
+  - `scenario-diagrams.js`、`scenario-explorer.js`：為 `waferArt`、`crossSection`、`packageArt`、`signalArt`、`journeyArt`、`dispatchArt`、`renderComparison` 補齊 `isEn` 雙語參數（EN 模式零漢字殘留，ZH 模式逐字不變），並修正 `waferArt()` 晶圓圓弧 `sweep-flag`；`scripts/verify-bilingual-ui.mjs` 新增 25 組英文情境圖零漢字門禁。
+  - `data/search-index.js`、`scripts/test-search-quality.mjs`：對 `<= 4` 字元純 ASCII 查詢（如 `OTP`、`CMP`、`HBM`）套用詞邊界，消除 `OTP` 誤中 `footprint`（ch12）問題，確保 `OTP` 首位命中第 13 章。
+  - `scripts/build-data.js`：參考來源改支援環境變數 `SEMI_UPSTREAM_DIR`，預設拒絕覆寫已鎖定之手改資料（須顯式傳 `--force`）。
+  - `data/eight-d-data.js`：將殘留原始 TeX `$\ge 1.45$` 改為 `≥ 1.45`。
+  - 版本 2.37.1 → 2.37.2：`package.json`、頁尾（`index.html`、`app.js` 中英文）、`scripts/verify-extended-features.mjs`。
+- 驗證：
+  - `verify-js-syntax.mjs`、`test-mobile-header.mjs`、`verify-bilingual-ui.mjs`、`test-search-quality.mjs`、`verify-light-theme.mjs`、`verify-navigation-contract.mjs`、`verify-extended-features.mjs` 全數 PASS；`node scripts/build-data.js` 未帶 `--force` 正確中止保護資料。
+
 ## 2.37.1 · 2026-12-02 · 緊急修復 2.37.0 合併重複宣告 headerMoreBtn 語法錯誤並新增全站 JS 語法門禁
 
 - 需求：線上 `2.37.0`（`2bdd766`）因合併衝突未報警，導致 `app.js:372` 與 `app.js:2338` 重複宣告 `const headerMoreBtn`，觸發 `SyntaxError` 使互動版 SPA 所有路由正文空白。

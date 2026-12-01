@@ -8,9 +8,17 @@ import { fileURLToPath } from 'url';
 import { normalizeChapterHref, headingAnchorLabel } from '../chapter-links.js';
 import { cleanSearchText } from '../data/search-index.js';
 
-const REF_DIR_ZH = 'C:/Users/Sam/AI-Workspace/reference/Semiconductor_Manufacturing_Introduction/zh-TW';
-const REF_DIR_EN = 'C:/Users/Sam/AI-Workspace/reference/Semiconductor_Manufacturing_Introduction/en';
+const UPSTREAM_ROOT = process.env.SEMI_UPSTREAM_DIR || 'C:/Users/Sam/AI-Workspace/reference/Semiconductor_Manufacturing_Introduction';
+const REF_DIR_ZH = path.join(UPSTREAM_ROOT, 'zh-TW');
+const REF_DIR_EN = path.join(UPSTREAM_ROOT, 'en');
 const OUTPUT_DATA_DIR = fileURLToPath(new URL('../data/', import.meta.url));
+
+// 安全閥（2.37.2）：避免誤跑洗掉已鎖定之手改內容（例如 UPW 18.18 MΩ·cm、Ch13 嵌入式 NVM）；須顯式傳入 --force 才允許覆寫。
+if (!process.argv.includes('--force') && fs.existsSync(path.join(OUTPUT_DATA_DIR, 'chapters', 'ch01.js'))) {
+  console.error('[ABORT] data/chapters/* 已含鎖定之手改內容；為避免被上游參考資料覆寫，預設拒絕執行。');
+  console.error('        若確認要從上游重建並重新套用手改補丁，請加上 --force（來源目錄可由環境變數 SEMI_UPSTREAM_DIR 指定）。');
+  process.exit(1);
+}
 
 if (!fs.existsSync(OUTPUT_DATA_DIR)) {
   fs.mkdirSync(OUTPUT_DATA_DIR, { recursive: true });

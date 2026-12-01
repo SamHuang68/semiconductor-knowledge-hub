@@ -2005,7 +2005,11 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
     padding: 24px 20px;
   }
   .ext-hub-btn {
-    display: none !important;
+    padding: 6px 8px;
+    font-size: 11.5px;
+  }
+  .ext-hub-btn span {
+    display: inline !important;
   }
   .brand-subtitle {
     display: none;
@@ -2166,7 +2170,8 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
   /* 面板內空間足夠，全景圖、字典與外部連結恢復文字標籤；須多帶 .header-actions 才能壓過 860px 以下藏文字的規則 */
   .header-actions .header-more-panel .tool-btn span:not(.kbd-badge) { display: inline; }
   .header-more-panel .tool-btn { gap: 6px; }
-  /* 頁首右側的外部入口在 860px 以下隱藏，手機改由面板內的同名連結進入 */
+  /* 頁首右側的外部入口在 640px 以下改由面板內的同名連結進入，避免 641–860px 斷層且不重複（2.37.2） */
+  .ext-hub-btn { display: none !important; }
   .header-more-panel .header-more-ext { display: inline-flex; }
 }
 

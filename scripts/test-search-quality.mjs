@@ -57,10 +57,15 @@ for (const q of ['eFuse', 'antifuse', 'OTP', 'eMRAM']) {
     assert.ok(searchEntries(entries, q, isEn).some(h => h.chId === 'ch13'), `搜尋 ${q}（${isEn ? '英' : '中'}）應該找到第 13 章`);
   }
 }
-for (const q of ['eFuse', 'antifuse']) {
+for (const q of ['eFuse', 'antifuse', 'OTP']) {
   for (const isEn of [false, true]) {
     assert.equal(searchEntries(entries, q, isEn)[0]?.chId, 'ch13', `搜尋 ${q}（${isEn ? '英' : '中'}）第一筆應該是第 13 章`);
   }
+}
+// 2.37.2：短 ASCII 查詢套用詞邊界，OTP 不可誤中僅含 footprint 的 ch12
+for (const isEn of [false, true]) {
+  const otpHits = searchEntries(entries, 'OTP', isEn).map(h => h.chId);
+  assert.ok(!otpHits.includes('ch12'), `搜尋 OTP（${isEn ? '英' : '中'}）不應誤中含 footprint 的 ch12：${otpHits.join(', ')}`);
 }
 
 // 顯示前再清一次：摘要從連結中間截斷時，也不顯示路徑
