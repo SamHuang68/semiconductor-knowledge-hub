@@ -3,6 +3,25 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 2.36.5 · 2026-12-01 · 章節頁 Lighthouse 無障礙四項修正
+
+- 需求：手機版 Lighthouse 無障礙分數 #ch21／#ch16 為 91、#app-glossary 為 95，四項稽核未過。只處理這四項，正文文字不動。
+- 修改：
+  - 段落錨點「#」（aria-hidden-focus）：連結可聚焦卻帶 `aria-hidden`。改為保留鍵盤可達，拿掉 `aria-hidden`，以標題命名（中文「本段連結：標題」、英文「Link to this section: 標題」）。
+    - 章節正文（`data/chapters/*.js`）有雜湊鎖定，沒有改；由 `app.js` 渲染後呼叫 `chapter-links.js` 的 `labelHeadingAnchorLinks` 補正，28 章都走同一段渲染。
+    - 生成器 `scripts/build-data.js` 改為直接輸出具名錨點，命名函式與瀏覽器端共用（`headingAnchorLabel`）。
+  - 工程物件視圖切換鈕（aria-required-children）：點擊後整張卡重繪，是切換視圖而不是 tabs。19 個檔案共 23 組 `role="tablist"` 改為具名 `role="group"`，按鈕加 `aria-pressed`，與 ch00–ch03、ch22、三篇附錄既有寫法一致。
+  - 名稱與可見文字（label-content-name-mismatch）：
+    - 字級鈕改用獨立的 aria 字串，名稱以可見文字開頭（「A- 縮小閱讀字級」等，中英各三個）；`title` 不變。
+    - 照片熱點鈕名稱前加上可見編號（「1 標籤」）。
+  - 圖面文字閱讀區（heading-order）：分組標題由 `h4` 改為 `h3`（卡片標題是 `h2`）；樣式選擇器同步調整，字級、顏色、間距與寬度維持原樣。
+  - 門禁：`scripts/verify-navigation-contract.mjs` 檢查 28 章中英每個錨點都在補正範圍內、補正結果與生成器輸出；`scripts/test-engineering-objects.mjs` 檢查 28 章中英沒有 `tablist`、群組具名、`aria-pressed` 與 `is-active` 一致，點擊後跟著切換。
+  - 版本 2.36.4 → 2.36.5：`package.json`、頁尾（`index.html`、`app.js` 中英文）、版本門禁。
+- 驗證（本機 Windows）：
+  - `npm run verify` 結束碼 0；`scripts/build-site.mjs` 通過。
+  - 未驗：沒有實際跑 Lighthouse，也沒有做瀏覽器畫面對照（本次工作環境沒有取得瀏覽器與本機伺服器權限）。分數是否回升待實測。
+- 提交／發布狀態：未提交、未推送。
+
 ## 2.36.4 · 2026-12-01 · 修正 WSTS 與 AEC-Q100 兩個失效的外部來源連結
 
 - 需求：兩個外部來源連結打不開，只修這兩個連結。數字與其他內容不變。

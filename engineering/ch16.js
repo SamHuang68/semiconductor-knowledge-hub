@@ -341,10 +341,10 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
         </header>
 
         <div class="eng-obj-controls">
-          <div class="eng-obj-tab-group" role="tablist">
-            <button type="button" class="eng-obj-tab ${activeTab === 'wafermap' ? 'is-active' : ''}" data-tab="wafermap">${t.ch16_tab_wafermap}</button>
-            <button type="button" class="eng-obj-tab ${activeTab === 'fib' ? 'is-active' : ''}" data-tab="fib">${t.ch16_tab_fib}</button>
-            <button type="button" class="eng-obj-tab ${activeTab === 'tem' ? 'is-active' : ''}" data-tab="tem">${t.ch16_tab_tem}</button>
+          <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Engineering views' : '工程圖視圖'}">
+            <button type="button" class="eng-obj-tab ${activeTab === 'wafermap' ? 'is-active' : ''}" data-tab="wafermap" aria-pressed="${activeTab === 'wafermap'}">${t.ch16_tab_wafermap}</button>
+            <button type="button" class="eng-obj-tab ${activeTab === 'fib' ? 'is-active' : ''}" data-tab="fib" aria-pressed="${activeTab === 'fib'}">${t.ch16_tab_fib}</button>
+            <button type="button" class="eng-obj-tab ${activeTab === 'tem' ? 'is-active' : ''}" data-tab="tem" aria-pressed="${activeTab === 'tem'}">${t.ch16_tab_tem}</button>
           </div>
           ${controlsHtml}
         </div>

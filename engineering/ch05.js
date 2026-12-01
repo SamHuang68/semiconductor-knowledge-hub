@@ -321,10 +321,10 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
         </header>
 
         <div class="eng-obj-controls">
-          <div class="eng-obj-tab-group" role="tablist">
-            <button type="button" class="eng-obj-tab ${activeTab === 'pvd' ? 'is-active' : ''}" data-tab="pvd">${t.ch05_tab_pvd}</button>
-            <button type="button" class="eng-obj-tab ${activeTab === 'cvd' ? 'is-active' : ''}" data-tab="cvd">${t.ch05_tab_cvd}</button>
-            <button type="button" class="eng-obj-tab ${activeTab === 'ald' ? 'is-active' : ''}" data-tab="ald">${t.ch05_tab_ald}</button>
+          <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Engineering views' : '工程圖視圖'}">
+            <button type="button" class="eng-obj-tab ${activeTab === 'pvd' ? 'is-active' : ''}" data-tab="pvd" aria-pressed="${activeTab === 'pvd'}">${t.ch05_tab_pvd}</button>
+            <button type="button" class="eng-obj-tab ${activeTab === 'cvd' ? 'is-active' : ''}" data-tab="cvd" aria-pressed="${activeTab === 'cvd'}">${t.ch05_tab_cvd}</button>
+            <button type="button" class="eng-obj-tab ${activeTab === 'ald' ? 'is-active' : ''}" data-tab="ald" aria-pressed="${activeTab === 'ald'}">${t.ch05_tab_ald}</button>
           </div>
           ${controlsHtml}
         </div>

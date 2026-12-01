@@ -276,10 +276,10 @@ export function renderProcessControlObject(container, lang = 'zh') {
         </header>
 
         <div class="eng-obj-controls">
-          <div class="eng-obj-tab-group" role="tablist">
-            <button type="button" class="eng-obj-tab ${activeTab === 'spc' ? 'is-active' : ''}" data-tab="spc">${t.ch17_tab_spc}</button>
-            <button type="button" class="eng-obj-tab ${activeTab === 'cpk' ? 'is-active' : ''}" data-tab="cpk">${t.ch17_tab_cpk}</button>
-            <button type="button" class="eng-obj-tab ${activeTab === 'r2r' ? 'is-active' : ''}" data-tab="r2r">${t.ch17_tab_r2r}</button>
+          <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Engineering views' : '工程圖視圖'}">
+            <button type="button" class="eng-obj-tab ${activeTab === 'spc' ? 'is-active' : ''}" data-tab="spc" aria-pressed="${activeTab === 'spc'}">${t.ch17_tab_spc}</button>
+            <button type="button" class="eng-obj-tab ${activeTab === 'cpk' ? 'is-active' : ''}" data-tab="cpk" aria-pressed="${activeTab === 'cpk'}">${t.ch17_tab_cpk}</button>
+            <button type="button" class="eng-obj-tab ${activeTab === 'r2r' ? 'is-active' : ''}" data-tab="r2r" aria-pressed="${activeTab === 'r2r'}">${t.ch17_tab_r2r}</button>
           </div>
           ${controlsHtml}
         </div>

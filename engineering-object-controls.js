@@ -293,7 +293,7 @@ export function openPhotoLightbox(initialId, lang, doc) {
               ${showHotspots && hotspots.length ? `
                 <div class="lightbox-hotspots-layer">
                   ${hotspots.map((h, i) => `
-                    <button type="button" class="photo-hotspot-pin" style="left:${h.x}%; top:${h.y}%;" data-idx="${i}" aria-label="${escapeHtml(lang === 'en' ? h.labelEn : h.labelZh)}">
+                    <button type="button" class="photo-hotspot-pin" style="left:${h.x}%; top:${h.y}%;" data-idx="${i}" aria-label="${i + 1} ${escapeHtml(lang === 'en' ? h.labelEn : h.labelZh)}">
                       <span class="hotspot-pulse"></span>
                       <span class="hotspot-dot">${i + 1}</span>
                     </button>
@@ -903,7 +903,7 @@ export function renderEngineeringCard(container, markup, labels) {
           ${hotspots.length ? `
             <div class="photo-hotspots-layer" role="region" aria-label="Microscopic Hotspots">
               ${hotspots.map((h, idx) => `
-                <button type="button" class="photo-hotspot-pin" style="left:${h.x}%; top:${h.y}%;" data-idx="${idx}" aria-label="${escapeHtml(lang === 'en' ? h.labelEn : h.labelZh)}">
+                <button type="button" class="photo-hotspot-pin" style="left:${h.x}%; top:${h.y}%;" data-idx="${idx}" aria-label="${idx + 1} ${escapeHtml(lang === 'en' ? h.labelEn : h.labelZh)}">
                   <span class="hotspot-pulse"></span>
                   <span class="hotspot-dot">${idx + 1}</span>
                 </button>

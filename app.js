@@ -19,7 +19,7 @@ const glossaryCardsLink = isEn => `<a class="glossary-cards-link" href="#glossar
 const statusBadge = (cls, name, title) => `<span class="${cls}" role="img" title="${title}" aria-label="${title}">${icon(name)}</span>`;
 import { connectionOrigin, originQuery } from './extended-exploration.js';
 import { scenarioForChapter, chapterReturnContext } from './data/scenario-paths.js';
-import { normalizeChapterHref } from './chapter-links.js';
+import { normalizeChapterHref, labelHeadingAnchorLinks } from './chapter-links.js';
 import { mountFabFlow } from './fab-flow-diagram.js';
 import { breadcrumbHtml, chapterNavTarget, chapterPagerHtml, notFoundHtml, previewFromSnippet, readingProgressText } from './route-chrome.js';
 import { mountEngineeringObject } from './engineering-objects.js';
@@ -83,7 +83,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.36.4',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.36.5',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜 (Fab Flow Atlas)',
       btn_close: '關閉 (Esc)',
       jargon_title: '晶圓廠現場行話與術語字典',
@@ -134,6 +134,9 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       btn_font_dec_title: '縮小閱讀字級',
       btn_font_reset_title: '預設閱讀字級 (16.5px)',
       btn_font_inc_title: '放大閱讀字級',
+      btn_font_dec_aria: 'A- 縮小閱讀字級',
+      btn_font_reset_aria: 'A 預設閱讀字級',
+      btn_font_inc_aria: 'A+ 放大閱讀字級',
       btn_back_to_top_aria: '回到頂部',
       btn_back_to_top_title: '回到頂部',
       skip_to_content: '跳至主要內容',
@@ -205,7 +208,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.36.4',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.36.5',
       theme_light_title: 'Light Precision Mode',
       theme_dark_title: 'Dark High-Contrast Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
@@ -256,6 +259,9 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       btn_font_dec_title: 'Decrease reading type size',
       btn_font_reset_title: 'Reset reading type size (16.5px)',
       btn_font_inc_title: 'Increase reading type size',
+      btn_font_dec_aria: 'A- Decrease reading type size',
+      btn_font_reset_aria: 'A Reset reading type size',
+      btn_font_inc_aria: 'A+ Increase reading type size',
       btn_back_to_top_aria: 'Back to top',
       btn_back_to_top_title: 'Back to top',
       skip_to_content: 'Skip to main content',
@@ -722,6 +728,9 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       </div>
       ${paginationHtml}
     `;
+
+    // 段落錨點連結保留鍵盤可達，並以標題文字命名（舊資料帶 aria-hidden，可聚焦卻被隱藏會違反無障礙規則）
+    labelHeadingAnchorLinks(mainCanvasEl.querySelector('.article-body'), currentLang);
 
     // 移除重複標題並正規化連結
     const duplicateHeading = mainCanvasEl.querySelector('.article-body > h1');

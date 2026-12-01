@@ -417,6 +417,43 @@ assert.ok(classicsBtn, '必要控制項不存在：classicsBtn');
 }
 console.log('[PASS] 附錄 C 半導體工程師修煉地圖與經典著作模型正常');
 
+console.log('--- 測試 29: 視圖切換鈕群組語意（28 章中英） ---');
+// 切換鈕點擊後整張卡重繪，是切換視圖而非 tabs 模式；不可用 role="tablist"（Lighthouse aria-required-children），
+// 改為具名 role="group"，每顆按鈕以 aria-pressed 標示目前視圖，且與 is-active 一致。
+const ENGINEERING_IDS = [...Array.from({ length: 25 }, (_, i) => `ch${String(i).padStart(2, '0')}`), 'app-glossary', 'app-jargon', 'app-reading'];
+function checkTabGroups(html, label) {
+  assert.ok(!html.includes('role="tablist"'), `${label} 不可使用 role="tablist"`);
+  for (const [, open, inner] of html.matchAll(/<div class="eng-obj-tab-group"([^>]*)>([\s\S]*?)<\/div>/g)) {
+    assert.match(open, /role="group"/, `${label} 切換鈕群組須為 role="group"`);
+    assert.match(open, /aria-label="[^"]+"/, `${label} 切換鈕群組須具名`);
+    const buttons = [...inner.matchAll(/<button\b([^>]*)>/g)].map(m => m[1]);
+    assert.ok(buttons.length > 1, `${label} 群組應有多顆切換鈕`);
+    for (const attrs of buttons) {
+      const pressed = attrs.match(/aria-pressed="(true|false)"/);
+      assert.ok(pressed, `${label} 每顆切換鈕須有 aria-pressed`);
+      assert.equal(pressed[1] === 'true', /class="[^"]*\bis-active\b/.test(attrs), `${label} aria-pressed 須與 is-active 一致`);
+    }
+    assert.equal(buttons.filter(attrs => attrs.includes('aria-pressed="true"')).length, 1, `${label} 同群組只能有一顆按下`);
+  }
+}
+for (const id of ENGINEERING_IDS) {
+  for (const lang of ['zh', 'en']) {
+    const host = new MockElement();
+    await mountEngineeringObject(id, host, lang);
+    checkTabGroups(host.innerHTML, `${id}/${lang}`);
+  }
+}
+{
+  const host = new MockElement();
+  await mountEngineeringObject('ch21', host, 'en');
+  const soic = host.children.find(c => c.getAttribute('data-tab') === 'soic');
+  assert.ok(soic, '必要控制項不存在：ch21 soic');
+  soic.dispatchEvent({ type: 'click' });
+  checkTabGroups(host.innerHTML, 'ch21/en 點擊後');
+  assert.match(host.innerHTML, /data-tab="soic" aria-pressed="true"/, '點擊後 aria-pressed 須跟著目前視圖');
+}
+console.log('[PASS] 28 章中英視圖切換鈕皆為具名 group 與 aria-pressed');
+
 console.log('已完成 28 個工程物件的明列單元案例；不代表整站、瀏覽器或實體模型驗收。');
 
 

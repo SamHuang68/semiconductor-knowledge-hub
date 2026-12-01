@@ -97,7 +97,8 @@ export function prepareDiagramReading(next, previous, state, lang = 'zh') {
   svgs.forEach((svg, diagramIndex) => {
     const group = doc.createElement('section');
     group.className = 'eng-diagram-text-group';
-    const title = doc.createElement('h4');
+    // 卡片標題為 h2，閱讀區分組接 h3，避免跳級。
+    const title = doc.createElement('h3');
     title.textContent = svgs.length > 1 ? `${isEn ? 'Diagram' : '圖'} ${diagramIndex + 1}・${svg.getAttribute('aria-label') || (isEn ? 'Interactive schematic' : '互動示意')}` : (isEn ? 'Current diagram' : '目前圖面');
     group.append(title);
     const list = doc.createElement('ol');

@@ -5,7 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { normalizeChapterHref } from '../chapter-links.js';
+import { normalizeChapterHref, headingAnchorLabel } from '../chapter-links.js';
 
 const REF_DIR_ZH = 'C:/Users/Sam/AI-Workspace/reference/Semiconductor_Manufacturing_Introduction/zh-TW';
 const REF_DIR_EN = 'C:/Users/Sam/AI-Workspace/reference/Semiconductor_Manufacturing_Introduction/en';
@@ -185,7 +185,9 @@ function markdownToHtml(md, lang = 'zh') {
       let level = headerMatch[1].length;
       let text = headerMatch[2].trim();
       let anchor = createSlug(text);
-      html.push(`<h${level} id="${anchor}" class="heading-anchor">${formatInline(text)}<a class="anchor-link" href="#${anchor}" aria-hidden="true">#</a></h${level}>`);
+      let headingHtml = formatInline(text);
+      let anchorLabel = escapeHtmlAttr(headingAnchorLabel(headingHtml.replace(/<[^>]+>/g, ''), lang));
+      html.push(`<h${level} id="${anchor}" class="heading-anchor">${headingHtml}<a class="anchor-link" href="#${anchor}" aria-label="${anchorLabel}">#</a></h${level}>`);
       continue;
     }
 

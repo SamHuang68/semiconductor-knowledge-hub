@@ -189,9 +189,9 @@ export function renderInterconnectObject(container, lang = 'zh') {
 
       controlsHtml = `
         <div style="display:flex; flex-direction:column; gap:12px; width:100%;">
-          <div class="eng-obj-tab-group" role="tablist">
-            <button type="button" class="eng-obj-tab ${capTech === 'sicn' ? 'is-active' : ''}" data-cap="sicn">${t.ch10_cap_sicn}</button>
-            <button type="button" class="eng-obj-tab ${capTech === 'coru' ? 'is-active' : ''}" data-cap="coru">${t.ch10_cap_coru}</button>
+          <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Engineering views' : '工程圖視圖'}">
+            <button type="button" class="eng-obj-tab ${capTech === 'sicn' ? 'is-active' : ''}" data-cap="sicn" aria-pressed="${capTech === 'sicn'}">${t.ch10_cap_sicn}</button>
+            <button type="button" class="eng-obj-tab ${capTech === 'coru' ? 'is-active' : ''}" data-cap="coru" aria-pressed="${capTech === 'coru'}">${t.ch10_cap_coru}</button>
           </div>
           <div class="eng-obj-slider-cluster">
             <div class="eng-obj-slider-unit">
@@ -288,10 +288,10 @@ export function renderInterconnectObject(container, lang = 'zh') {
         </header>
 
         <div class="eng-obj-controls">
-          <div class="eng-obj-tab-group" role="tablist">
-            <button type="button" class="eng-obj-tab ${activeTab === 'damascene' ? 'is-active' : ''}" data-tab="damascene">${t.ch10_tab_damascene}</button>
-            <button type="button" class="eng-obj-tab ${activeTab === 'superfill' ? 'is-active' : ''}" data-tab="superfill">${t.ch10_tab_superfill}</button>
-            <button type="button" class="eng-obj-tab ${activeTab === 'em' ? 'is-active' : ''}" data-tab="em">${t.ch10_tab_em}</button>
+          <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Engineering views' : '工程圖視圖'}">
+            <button type="button" class="eng-obj-tab ${activeTab === 'damascene' ? 'is-active' : ''}" data-tab="damascene" aria-pressed="${activeTab === 'damascene'}">${t.ch10_tab_damascene}</button>
+            <button type="button" class="eng-obj-tab ${activeTab === 'superfill' ? 'is-active' : ''}" data-tab="superfill" aria-pressed="${activeTab === 'superfill'}">${t.ch10_tab_superfill}</button>
+            <button type="button" class="eng-obj-tab ${activeTab === 'em' ? 'is-active' : ''}" data-tab="em" aria-pressed="${activeTab === 'em'}">${t.ch10_tab_em}</button>
           </div>
           ${controlsHtml}
         </div>

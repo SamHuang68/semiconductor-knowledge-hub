@@ -35,10 +35,10 @@ export function renderIonImplantObject(container, lang = 'zh') {
     if (activeTab === 'beamline') {
       controlsHtml = `
         <div style="display:flex; flex-direction:column; gap:12px; width:100%;">
-          <div class="eng-obj-tab-group" role="tablist">
-            <button type="button" class="eng-obj-tab ${activeSpecies === 'b' ? 'is-active' : ''}" data-species="b">${t.ch07_species_b}</button>
-            <button type="button" class="eng-obj-tab ${activeSpecies === 'p' ? 'is-active' : ''}" data-species="p">${t.ch07_species_p}</button>
-            <button type="button" class="eng-obj-tab ${activeSpecies === 'as' ? 'is-active' : ''}" data-species="as">${t.ch07_species_as}</button>
+          <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Engineering views' : '工程圖視圖'}">
+            <button type="button" class="eng-obj-tab ${activeSpecies === 'b' ? 'is-active' : ''}" data-species="b" aria-pressed="${activeSpecies === 'b'}">${t.ch07_species_b}</button>
+            <button type="button" class="eng-obj-tab ${activeSpecies === 'p' ? 'is-active' : ''}" data-species="p" aria-pressed="${activeSpecies === 'p'}">${t.ch07_species_p}</button>
+            <button type="button" class="eng-obj-tab ${activeSpecies === 'as' ? 'is-active' : ''}" data-species="as" aria-pressed="${activeSpecies === 'as'}">${t.ch07_species_as}</button>
           </div>
           <div class="eng-obj-slider-cluster">
             <div class="eng-obj-slider-unit">
@@ -308,10 +308,10 @@ export function renderIonImplantObject(container, lang = 'zh') {
         </header>
 
         <div class="eng-obj-controls">
-          <div class="eng-obj-tab-group" role="tablist">
-            <button type="button" class="eng-obj-tab ${activeTab === 'beamline' ? 'is-active' : ''}" data-tab="beamline">${t.ch07_tab_beamline}</button>
-            <button type="button" class="eng-obj-tab ${activeTab === 'anneal' ? 'is-active' : ''}" data-tab="anneal">${t.ch07_tab_anneal}</button>
-            <button type="button" class="eng-obj-tab ${activeTab === 'channeling' ? 'is-active' : ''}" data-tab="channeling">${t.ch07_tab_channeling}</button>
+          <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Engineering views' : '工程圖視圖'}">
+            <button type="button" class="eng-obj-tab ${activeTab === 'beamline' ? 'is-active' : ''}" data-tab="beamline" aria-pressed="${activeTab === 'beamline'}">${t.ch07_tab_beamline}</button>
+            <button type="button" class="eng-obj-tab ${activeTab === 'anneal' ? 'is-active' : ''}" data-tab="anneal" aria-pressed="${activeTab === 'anneal'}">${t.ch07_tab_anneal}</button>
+            <button type="button" class="eng-obj-tab ${activeTab === 'channeling' ? 'is-active' : ''}" data-tab="channeling" aria-pressed="${activeTab === 'channeling'}">${t.ch07_tab_channeling}</button>
           </div>
           ${controlsHtml}
         </div>

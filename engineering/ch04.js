@@ -36,11 +36,11 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
 
     if (activeTab === 'path') {
       controlsHtml = `
-        <div class="eng-obj-tab-group" role="tablist">
-          <button type="button" class="eng-obj-tab ${activeOpticalMode === 'dry' ? 'is-active' : ''}" data-mode="dry">${t.ch04_mode_dry}</button>
-          <button type="button" class="eng-obj-tab ${activeOpticalMode === 'imm' ? 'is-active' : ''}" data-mode="imm">${t.ch04_mode_imm}</button>
-          <button type="button" class="eng-obj-tab ${activeOpticalMode === 'euv' ? 'is-active' : ''}" data-mode="euv">${t.ch04_mode_euv}</button>
-          <button type="button" class="eng-obj-tab ${activeOpticalMode === 'high_na' ? 'is-active' : ''}" data-mode="high_na">${t.ch04_mode_high_na}</button>
+        <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Engineering views' : '工程圖視圖'}">
+          <button type="button" class="eng-obj-tab ${activeOpticalMode === 'dry' ? 'is-active' : ''}" data-mode="dry" aria-pressed="${activeOpticalMode === 'dry'}">${t.ch04_mode_dry}</button>
+          <button type="button" class="eng-obj-tab ${activeOpticalMode === 'imm' ? 'is-active' : ''}" data-mode="imm" aria-pressed="${activeOpticalMode === 'imm'}">${t.ch04_mode_imm}</button>
+          <button type="button" class="eng-obj-tab ${activeOpticalMode === 'euv' ? 'is-active' : ''}" data-mode="euv" aria-pressed="${activeOpticalMode === 'euv'}">${t.ch04_mode_euv}</button>
+          <button type="button" class="eng-obj-tab ${activeOpticalMode === 'high_na' ? 'is-active' : ''}" data-mode="high_na" aria-pressed="${activeOpticalMode === 'high_na'}">${t.ch04_mode_high_na}</button>
         </div>
         <div class="eng-obj-slider-panel">
           <div class="eng-obj-slider-item">
@@ -213,10 +213,10 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
       footerNote = t.ch04_formula_note;
     } else if (activeTab === 'pr') {
       controlsHtml = `
-        <div class="eng-obj-tab-group" role="tablist">
-          <button type="button" class="eng-obj-tab ${activePRMode === 'pos' ? 'is-active' : ''}" data-prmode="pos">${t.ch04_pr_pos}</button>
-          <button type="button" class="eng-obj-tab ${activePRMode === 'neg' ? 'is-active' : ''}" data-prmode="neg">${t.ch04_pr_neg}</button>
-          <button type="button" class="eng-obj-tab ${activePRMode === 'car' ? 'is-active' : ''}" data-prmode="car">${t.ch04_pr_car}</button>
+        <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Engineering views' : '工程圖視圖'}">
+          <button type="button" class="eng-obj-tab ${activePRMode === 'pos' ? 'is-active' : ''}" data-prmode="pos" aria-pressed="${activePRMode === 'pos'}">${t.ch04_pr_pos}</button>
+          <button type="button" class="eng-obj-tab ${activePRMode === 'neg' ? 'is-active' : ''}" data-prmode="neg" aria-pressed="${activePRMode === 'neg'}">${t.ch04_pr_neg}</button>
+          <button type="button" class="eng-obj-tab ${activePRMode === 'car' ? 'is-active' : ''}" data-prmode="car" aria-pressed="${activePRMode === 'car'}">${t.ch04_pr_car}</button>
         </div>
       `;
 
@@ -365,10 +365,10 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
         </header>
         
         <div class="eng-obj-controls">
-          <div class="eng-obj-tab-group" role="tablist">
-            <button type="button" class="eng-obj-tab ${activeTab === 'path' ? 'is-active' : ''}" data-tab="path">${t.ch04_tab_path}</button>
-            <button type="button" class="eng-obj-tab ${activeTab === 'pr' ? 'is-active' : ''}" data-tab="pr">${t.ch04_tab_pr}</button>
-            <button type="button" class="eng-obj-tab ${activeTab === 'scan' ? 'is-active' : ''}" data-tab="scan">${t.ch04_tab_scan}</button>
+          <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Engineering views' : '工程圖視圖'}">
+            <button type="button" class="eng-obj-tab ${activeTab === 'path' ? 'is-active' : ''}" data-tab="path" aria-pressed="${activeTab === 'path'}">${t.ch04_tab_path}</button>
+            <button type="button" class="eng-obj-tab ${activeTab === 'pr' ? 'is-active' : ''}" data-tab="pr" aria-pressed="${activeTab === 'pr'}">${t.ch04_tab_pr}</button>
+            <button type="button" class="eng-obj-tab ${activeTab === 'scan' ? 'is-active' : ''}" data-tab="scan" aria-pressed="${activeTab === 'scan'}">${t.ch04_tab_scan}</button>
           </div>
           ${controlsHtml}
         </div>

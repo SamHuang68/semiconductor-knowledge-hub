@@ -318,10 +318,10 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
         </header>
 
         <div class="eng-obj-controls">
-          <div class="eng-obj-tab-group" role="tablist">
-            <button type="button" class="eng-obj-tab ${activeTab === 'rowhammer' ? 'is-active' : ''}" data-tab="rowhammer">${t.ch24_tab_rowhammer}</button>
-            <button type="button" class="eng-obj-tab ${activeTab === 'pvt' ? 'is-active' : ''}" data-tab="pvt">${t.ch24_tab_pvt}</button>
-            <button type="button" class="eng-obj-tab ${activeTab === 'irdrop' ? 'is-active' : ''}" data-tab="irdrop">${t.ch24_tab_irdrop}</button>
+          <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'Engineering views' : '工程圖視圖'}">
+            <button type="button" class="eng-obj-tab ${activeTab === 'rowhammer' ? 'is-active' : ''}" data-tab="rowhammer" aria-pressed="${activeTab === 'rowhammer'}">${t.ch24_tab_rowhammer}</button>
+            <button type="button" class="eng-obj-tab ${activeTab === 'pvt' ? 'is-active' : ''}" data-tab="pvt" aria-pressed="${activeTab === 'pvt'}">${t.ch24_tab_pvt}</button>
+            <button type="button" class="eng-obj-tab ${activeTab === 'irdrop' ? 'is-active' : ''}" data-tab="irdrop" aria-pressed="${activeTab === 'irdrop'}">${t.ch24_tab_irdrop}</button>
           </div>
         </div>
 
