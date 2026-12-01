@@ -40,8 +40,12 @@ const CONNECTIONS = {
 };
 const esc = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+// 全站唯一的語言偏好讀取點：未保存時預設英文，與 app.js 首次載入一致。
+export const LANG_STORAGE_KEY = 'semi_preferred_lang';
+export const getPreferredLang = () => localStorage.getItem(LANG_STORAGE_KEY) || 'en';
+
 export function renderConnections(scenario, node) {
-  const isEn = (localStorage.getItem('semi_preferred_lang') || 'zh') === 'en';
+  const isEn = getPreferredLang() === 'en';
   const links = (CONNECTIONS[`${scenario.id}/${node.id}`] || []).map(([destination, reasonZh, reasonEn]) => {
     const [scenarioId, nodeId] = destination.split('/');
     const targetScenario = SCENARIOS.find(item => item.id === scenarioId);
@@ -77,7 +81,7 @@ export const originQuery = origin => origin ? `?via=${encodeURIComponent(origin.
 
 export function renderConnectionReturn(origin) {
   if (!origin) return '';
-  const isEn = (localStorage.getItem('semi_preferred_lang') || 'zh') === 'en';
+  const isEn = getPreferredLang() === 'en';
   const scenTitle = isEn ? (origin.scenario.titleEn || origin.scenario.title) : origin.scenario.title;
   const nodeTitle = isEn ? (origin.node.titleEn || origin.node.title) : origin.node.title;
   const label = isEn ? `Exploration Source · ${esc(scenTitle)}` : `延伸來源 · ${esc(scenTitle)}`;

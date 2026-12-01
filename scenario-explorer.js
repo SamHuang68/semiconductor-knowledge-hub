@@ -1,5 +1,5 @@
 import { bindDiagramViewer } from './legend-viewer.js';
-import { renderConnections, bindConnections, connectionOrigin, originQuery, renderConnectionReturn, carryConnectionOrigin } from './extended-exploration.js';
+import { renderConnections, bindConnections, connectionOrigin, originQuery, renderConnectionReturn, carryConnectionOrigin, getPreferredLang } from './extended-exploration.js';
 import { SCENARIOS, getScenario } from './data/scenario-paths.js';
 import { icon } from './icons.js';
 import { CHAPTER_ICONS, SCENARIO_ICONS, SCENARIO_NODE_ICONS } from './data/icon-map.js';
@@ -50,7 +50,7 @@ function bindNavigation(container, s, n, origin) {
     url.hash = route(s.id, n.id) + originQuery(origin);
     const status = container.querySelector('#shareStatus');
     const fallback = container.querySelector('#manualShare');
-    const isEn = (localStorage.getItem('semi_preferred_lang') || 'zh') === 'en';
+    const isEn = getPreferredLang() === 'en';
     try {
       await navigator.clipboard.writeText(url.href);
       status.textContent = isEn ? 'Step link copied to clipboard.' : '已複製目前步驟的連結。';
@@ -95,7 +95,7 @@ function flowMap(s, active, isEn = false) {
 }
 
 export function renderExplorer(container, hash, options = {}) {
-  const isEn = (localStorage.getItem('semi_preferred_lang') || 'zh') === 'en';
+  const isEn = getPreferredLang() === 'en';
   const [pathname, query = ''] = hash.split('?');
   const [, scenarioId, nodeId] = pathname.split('/');
   const s = getScenario(scenarioId);
