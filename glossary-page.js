@@ -1,6 +1,7 @@
 import { GLOSSARY_DATA } from './data/glossary-data.js';
 import { CHAPTER_CATALOG } from './data/chapters-data.js';
 import { chapterIdsFromField, glossarySlug } from './glossary-links.js';
+import { renderInlineMath } from './inline-math.js';
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -29,7 +30,7 @@ export function renderGlossaryPage(lang, slug) {
     return `<article class="glossary-entry" id="glossary-${id}" data-glossary-slug="${escapeHtml(id)}" data-search="${escapeHtml(`${entry.zh} ${entry.en} ${entry.abbr} ${desc}`.toLowerCase())}">
       <h2>${escapeHtml(heading)} ${abbr}</h2>
       ${alt ? `<p class="glossary-alt" lang="${isEn ? 'zh-Hant' : 'en'}">${escapeHtml(alt)}</p>` : ''}
-      <p>${escapeHtml(desc)}</p>
+      <p>${renderInlineMath(escapeHtml(desc))}</p>
       ${links ? `<p class="glossary-back">${isEn ? 'In the chapters' : '回到章節'} ${links}</p>` : ''}
     </article>`;
   }).join('');
