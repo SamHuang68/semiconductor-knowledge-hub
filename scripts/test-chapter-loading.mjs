@@ -2,17 +2,24 @@
 // 檢查：每章 loader 取得的規格與繪製函式和全部彙總（data/section-diagrams.js、pictorials.js）逐筆相同、插圖結果相同；
 // 開站的靜態 import 不再帶入整包示意圖與情境探索模組；index.html 預載的檔案都存在。
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CHAPTER_CATALOG, loadChapterRecord } from '../data/chapters-data.js';
 import { SECTION_DIAGRAMS } from '../data/section-diagrams.js';
 import { PICTORIALS } from '../pictorials.js';
-import { insertSectionDiagrams, loadSectionDiagrams } from '../section-diagrams.js';
+import { insertSectionDiagrams, loadSectionDiagrams, renderSectionDiagram } from '../section-diagrams.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 // 1. 每章 loader 與彙總逐筆相同，且不多帶別章的繪製函式
+// 凍結雜湊：依章節目錄順序、每章先中後英，串接按章載入的每張段落示意圖輸出（212 張規格 × 中英 = 424 張）。
+// 值於 2.36.9 計算，與拆檔前 origin/main（002414e）的 pictorials.js、data/section-diagrams.js 輸出相同；
+// 圖內容有意更動時才更新此值，並在修訂紀錄說明。
+const FROZEN_DIAGRAM_SHA256 = '3bc85bb2003a4519f854bb8b5d604923c4fa4686dd5b800c24624ad41e34ba61';
+const diagramHash = createHash('sha256');
+let renderCount = 0;
 let specCount = 0;
 for (const { id } of CHAPTER_CATALOG) {
   const { specs, pictorials } = await loadSectionDiagrams(id);
@@ -23,11 +30,17 @@ for (const { id } of CHAPTER_CATALOG) {
   for (const draw of draws) assert.equal(pictorials[draw], PICTORIALS[draw], `${id} ${draw} 須與彙總為同一函式`);
   const chapter = await loadChapterRecord(id);
   for (const [html, lang] of [[chapter.contentHtml, 'zh'], [chapter.contentHtmlEn, 'en']]) {
+    for (const spec of specs) {
+      diagramHash.update(renderSectionDiagram(spec, lang, pictorials));
+      renderCount += 1;
+    }
     assert.equal(insertSectionDiagrams(html, id, lang, specs, pictorials), insertSectionDiagrams(html, id, lang, SECTION_DIAGRAMS, PICTORIALS), `${id} ${lang} 按章載入的插圖結果須與彙總相同`);
   }
   specCount += specs.length;
 }
 assert.equal(specCount, SECTION_DIAGRAMS.length, '各章規格合計須等於彙總，不可有規格不屬於任何章節');
+assert.equal(renderCount, 424, '中英段落示意圖合計須為 424 張');
+assert.equal(diagramHash.digest('hex'), FROZEN_DIAGRAM_SHA256, '按章載入的段落示意圖中英輸出須與凍結雜湊（拆檔前 origin/main）相同');
 assert.equal(Object.keys(PICTORIALS).length, new Set(SECTION_DIAGRAMS.filter(s => s.type === 'pictorial').map(s => s.draw)).size, '每個繪製函式都須有章節使用');
 
 // 2. 靜態 import 圖：開站與章節正文首輪輸出不得帶入整包示意圖或情境探索模組
@@ -73,4 +86,4 @@ for (const { id } of CHAPTER_CATALOG) {
 }
 for (const [file] of list(preload[2])) assert.ok(existsSync(path.join(ROOT, file)), `預載檔案不存在：${file}`);
 
-console.log(`[PASS] ${CHAPTER_CATALOG.length} 章按需載入：${specCount} 張段落示意圖、${Object.keys(PICTORIALS).length} 個繪製函式與彙總逐筆相同，中英插圖結果相同；開站靜態 import 不含整包示意圖與情境探索模組；預載清單檔案皆存在`);
+console.log(`[PASS] ${CHAPTER_CATALOG.length} 章按需載入：${specCount} 張段落示意圖（中英 ${renderCount} 張輸出符合凍結雜湊）、${Object.keys(PICTORIALS).length} 個繪製函式與彙總逐筆相同，中英插圖結果相同；開站靜態 import 不含整包示意圖與情境探索模組；預載清單檔案皆存在`);

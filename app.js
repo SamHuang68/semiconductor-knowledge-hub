@@ -2012,6 +2012,11 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
         if (token !== chapterLoadToken) return;
         renderExplorer(document.getElementById('explore-slot'), `#${hash}`, { skipHero: true });
         updateReadingProgress();
+      }).catch(err => {
+        // 模組下載失敗（離線、部署換版）時沿用找不到頁面的提示，不留空白
+        console.error('情境探索模組載入失敗:', err);
+        if (token !== chapterLoadToken) return;
+        renderNotFound();
       });
       if (tocListEl) tocListEl.innerHTML = '';
       appSidebarEl.classList.remove('is-open');
