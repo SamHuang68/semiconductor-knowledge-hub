@@ -1446,11 +1446,17 @@
     width: 100%;
     justify-content: space-between;
     margin-left: 0;
+    /* 放不下時橫向捲動而不是截掉，邊緣淡出由 bindScrollFade 標記（2.36.11） */
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
   }
+  .eng-obj-view-toggle::-webkit-scrollbar { display: none; }
   .view-toggle-btn {
-    flex: 1;
+    flex: 1 0 auto;
     justify-content: center;
     padding: 4px 6px;
+    scroll-snap-align: start;
   }
   .photo-img-wrap {
     min-height: 180px;

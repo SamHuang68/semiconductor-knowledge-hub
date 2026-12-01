@@ -3,6 +3,59 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 2.36.11 · 2026-12-01 · 行動版頁首改為單列，可橫向捲動的分頁列加上提示
+
+- 需求：
+  - 手機上的固定頁首太高：320px 寬時 133px，390px 寬時 129px，分成三列，約占 844px 畫面的 15%。站名被截成「Semiconductor K…」。
+  - 音效按鈕顯示成空白膠囊。
+  - 章節內工程物件的視圖切換列被截斷，看不出可以捲動。
+  - 這次只處理行動版頁首與分頁列。
+- 根因：音效按鈕在 860px 以下變成空白，是因為 `styles.css` 的規則 `.header-actions .tool-btn span:not(.kbd-badge)` 把按鈕內所有 span 藏起來。這條規則原本是要藏全景圖、字典的文字標籤，但音效按鈕唯一的內容是圖示 span `#soundIcon`，也一起被藏掉了。
+- 修改：
+  - `index.html`：
+    - 新增「更多」按鈕 `#headerMoreBtn`，帶 `aria-expanded` 與 `aria-controls`。
+    - 新增面板 `#headerMorePanel`，收納語言、主題、音效、首頁、情境探索、全景圖、字典。所有控制項都沒有刪除。
+    - 頁首的外部入口「NVM Hub」「Portal」在 860px 以下本來就隱藏，面板內加上同網址、同標籤、同 `target`／`rel` 的連結 `.header-more-ext`，手機也能進入；寬版不顯示這兩個副本。
+    - 新增短站名 `.brand-title-short`：中文「半導體知識庫」，英文「Semiconductor Hub」。
+  - `styles.css`：
+    - 640px 以下：
+      - 頁首固定單列，高 56px：選單、標誌與短站名、更多、檢索。
+      - 面板展開時疊在內容上方，不推動版面。
+      - 面板底色用不透明的 `--chrome-bg`（深色）／`--bg-surface`（亮色、黃光），不沿用頁首半透明底色。
+      - 面板內全景圖、字典與外部連結恢復文字標籤。選擇器帶 `.header-actions`，才能壓過 860px 以下藏文字的規則。
+    - 寬於 640px：面板為 `display: contents`，排版與 2.36.10 相同。
+    - 藏文字標籤的規則排除 `.sound-icon`。
+    - 新增 `[data-fade-start]`／`[data-fade-end]` 邊緣淡出遮罩。遮罩只調整透明度，亮色與黃光主題通用。
+    - 行話字典分頁列加上捲動吸附。
+  - `app.js`：
+    - 面板開合時同步 `aria-expanded`。
+    - 開啟時焦點移到第一個控制項。
+    - 按 Esc 關閉並把焦點還給按鈕。點面板外、點面板內的連結或全景圖／字典、視窗變寬時也會關閉。
+    - 以 Tab 讓焦點離開面板與「更多」按鈕時（`focusout` 的 `relatedTarget` 在兩者之外）也會關閉，不搶回焦點。
+    - 新增 I18N `brand_short`、`header_more_aria`，中英各一。
+  - `route-chrome.js`：
+    - 新增 `bindScrollFade`：依捲動位置與尺寸，只在該方向還有內容時標記。
+    - 新增 `revealActiveTab`：只捲動分頁列本身，偏好減少動態時直接跳到位置。
+  - 用在兩處：
+    - 工程物件視圖切換列（`engineering-object-controls.js`，卸載時停止監聽；`engineering-objects.css` 768px 以下改為可橫向捲動與吸附）；
+    - 行話字典分頁列。
+  - 新增 `scripts/test-mobile-header.mjs`，列入 `npm run verify`。
+  - 版本 2.36.10 → 2.36.11：`package.json`、頁尾（`index.html`、`app.js` 中英文）、版本門禁。
+  - 正文、檢索全文與術語資料都沒有改，雜湊基準不變。
+- 驗證（本機 Windows，headless Edge，每個路由重新載入，與 HEAD 對照）：
+  - 頁首高度：
+    - 320px 寬：133 → 56px；
+    - 390px 寬：129 → 56px；
+    - 中英文相同，短站名沒有截斷。
+  - 700、768、1024、1280px 的頁首高度與 CLS 都和 HEAD 相同。音效圖示在 700、768px 由寬 0 恢復為可見。
+  - 首頁、ch05、情境探索、術語總表在 320、390px 都沒有橫向溢出。
+  - 章節 CLS：0.002–0.004 → 0.000。
+  - 英文情境探索 CLS 在 390px 由 0.211 變 0.228：
+    - 來源是原本就有的 `.explorer-hero` 位移 6px，HEAD 也有；
+    - 頁首變矮後這一塊占畫面比例變大，分數因此上升；
+    - 頁首本身不再位移。
+  - `npm run verify` 與 `scripts/build-site.mjs` 通過。
+
 ## 2.36.10 · 2026-12-01 · 章節產生可被搜尋引擎索引的靜態頁
 
 - 需求：網站是 Hash 路由單頁應用。爬蟲會丟掉「#」之後的部分，所以只有首頁能被索引，各路由的 canonical 都帶「#」，`robots.txt` 與 `sitemap.xml` 也都是 404。這次只處理搜尋引擎可見性。
