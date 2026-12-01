@@ -83,13 +83,19 @@
         </div>
         <div class="brand-text">
           <span class="brand-title">Semiconductor Knowledge Hub</span>
+          <span class="brand-title-short" data-i18n="brand_short">半導體知識庫</span>
           <span class="brand-subtitle" data-i18n="brand_subtitle">半導體製造概論 · 25 章完整工程知識庫</span>
         </div>
       </a>
     </div>
 
     <div class="header-actions">
-            <!-- 語言切換按鈕群組 -->
+      <!-- 640px 以下把次要控制項收進「更多」面板；較寬時面板為 display: contents，排版與原本相同（2.36.11） -->
+      <button type="button" class="tool-btn icon-only-btn header-more-btn" id="headerMoreBtn" aria-expanded="false" aria-controls="headerMorePanel" aria-label="更多選項" title="更多選項" data-i18n-aria="header_more_aria" data-i18n-title="header_more_aria">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+      </button>
+      <div class="header-more-panel" id="headerMorePanel">
+      <!-- 語言切換按鈕群組 -->
       <div class="lang-switch-cluster" role="group" aria-label="Language Switcher">
         <button type="button" class="lang-btn" data-lang="zh" title="切換為繁體中文" aria-pressed="false" data-i18n-title="lang_btn_zh_title">中文</button>
         <button type="button" class="lang-btn is-active" data-lang="en" title="Switch to English" aria-pressed="true" data-i18n-title="lang_btn_en_title">EN</button>
@@ -104,7 +110,7 @@
 
       <!-- 無塵室音效切換按鈕 -->
       <button type="button" class="tool-btn icon-only-btn" id="soundToggleBtn" title="切換無塵室互動音效 (開/關)" aria-label="切換音效" data-i18n-title="sound_btn_title">
-        <span id="soundIcon">🔊</span>
+        <span id="soundIcon" class="sound-icon" aria-hidden="true">🔊</span>
       </button>
 
       <a href="#home" class="tool-btn explore-entry" data-route-link="home" data-i18n="nav_home">首頁</a>
@@ -118,6 +124,7 @@
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         <span data-i18n="nav_jargon">行話與術語字典</span>
       </button>
+      </div>
 
       <button type="button" class="tool-btn tool-btn-primary" id="openSearchBtn" title="全域即時檢索 (快捷鍵: / 或 Ctrl+K)" data-i18n-title="btn_search_title" data-i18n-aria="btn_search_title">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -283,7 +290,7 @@
         （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。
       </p>
       <p style="margin-top: 6px;" id="footerDescription" data-i18n="footer_desc">
-        涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.36.10
+        涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.36.11
       </p>
     </div>
   </footer>

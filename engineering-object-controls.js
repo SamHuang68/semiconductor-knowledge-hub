@@ -5,6 +5,7 @@ import { OCAP_TREES } from './data/ocap-data.js';
 import { CONCEPT_QUIZZES } from './data/quiz-data.js';
 import { renderSensitivityPlot } from './data/curve-plotter.js';
 import { prepareDiagramReading, bindDiagramReading, disposeDiagramReading, portableDiagram } from './engineering-diagram-reader.js';
+import { bindScrollFade, revealActiveTab } from './route-chrome.js';
 
 // 共用工程物件的 DOM 更新、事件綁定與全螢幕生命週期。
 const states = new WeakMap();
@@ -1039,7 +1040,16 @@ export function renderEngineeringCard(container, markup, labels) {
   bindEngineeringEvent(container.querySelector('[data-action="copy-svg"]'), 'click', () => copySvg(container));
   bindDiagramReading(container, state, bindEngineeringEvent);
 
-  // 綁定視圖模式切換事件
+  // 綁定視圖模式切換事件；窄螢幕時切換列可橫向捲動，加邊緣淡出提示並把目前模式捲入可視範圍（2.36.11）
+  const viewToggleRow = container.querySelector('.eng-obj-view-toggle');
+  if (state.scrollFadeRow !== viewToggleRow) {
+    state.stopScrollFade?.();
+    state.scrollFadeRow = viewToggleRow;
+    state.stopScrollFade = viewToggleRow ? bindScrollFade(viewToggleRow) : null;
+    revealActiveTab(viewToggleRow, viewToggleRow?.querySelector('.view-toggle-btn.is-active'), false);
+  } else {
+    state.stopScrollFade?.update(); // syncNode 會移除新卡片沒有的屬性，重新標上遮罩狀態
+  }
   container.querySelectorAll('.view-toggle-btn').forEach(btn => {
     bindEngineeringEvent(btn, 'click', () => {
       const mode = btn.dataset.viewMode;
@@ -1048,6 +1058,7 @@ export function renderEngineeringCard(container, markup, labels) {
       container.querySelectorAll('.view-toggle-btn').forEach(b => {
         b.classList.toggle('is-active', b.dataset.viewMode === mode);
       });
+      revealActiveTab(viewToggleRow, btn);
       const stage = container.querySelector('.eng-obj-stage');
       if (stage) {
         stage.className = 'eng-obj-stage is-view-' + mode;
@@ -1183,6 +1194,7 @@ export function disposeEngineeringObject(container) {
   const state = states.get(container);
   if (!state) return;
   state.cleanup?.();
+  state.stopScrollFade?.();
   disposeDiagramReading(state);
   closeFullscreen(container, false);
   states.delete(container);

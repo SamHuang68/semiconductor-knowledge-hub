@@ -103,3 +103,32 @@ export function readingProgressText({ isEn, percent, place, total, active }) {
     ? `This chapter ${percent}%. ${place} of ${total} in this book.`
     : `本章 ${percent}%。全書第 ${place} 篇，共 ${total} 篇。`;
 }
+
+// 可橫向捲動的分頁列（2.36.11）：該方向還有內容時才標上 data-fade-start／data-fade-end，由 CSS 畫出邊緣淡出遮罩；
+// 捲動與尺寸改變時更新。回傳停止監聽的函式，其 update 屬性可在外部改動 DOM 後重新計算。
+export function bindScrollFade(row) {
+  if (!row) return Object.assign(() => {}, { update() {} });
+  const update = () => {
+    const max = row.scrollWidth - row.clientWidth;
+    row.toggleAttribute('data-fade-start', max > 1 && row.scrollLeft > 1);
+    row.toggleAttribute('data-fade-end', max > 1 && row.scrollLeft < max - 1);
+  };
+  row.addEventListener('scroll', update, { passive: true });
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
+  observer?.observe(row);
+  update();
+  return Object.assign(() => {
+    row.removeEventListener('scroll', update);
+    observer?.disconnect();
+  }, { update });
+}
+
+// 把目前選取的分頁水平捲入可視範圍，只動分頁列本身、不捲動頁面；偏好減少動態時直接跳到位置。
+export function revealActiveTab(row, tab, smooth = true) {
+  if (!row || !tab || !(row.scrollWidth > row.clientWidth)) return;
+  const box = row.getBoundingClientRect();
+  const item = tab.getBoundingClientRect();
+  if (item.left >= box.left && item.right <= box.right) return;
+  const reduce = !smooth || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  row.scrollBy({ left: item.left - box.left - (box.width - item.width) / 2, behavior: reduce ? 'auto' : 'smooth' });
+}
