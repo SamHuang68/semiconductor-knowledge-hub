@@ -82,7 +82,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.36.9',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.36.10',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜 (Fab Flow Atlas)',
       btn_close: '關閉 (Esc)',
       jargon_title: '晶圓廠現場行話與術語字典',
@@ -207,7 +207,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.36.9',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.36.10',
       theme_light_title: 'Light Precision Mode',
       theme_dark_title: 'Dark High-Contrast Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
@@ -1922,6 +1922,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     let title = isEn ? 'Semiconductor Knowledge Hub · Introduction to Semiconductor Manufacturing' : 'Semiconductor Knowledge Hub · 半導體製造概論知識庫';
     let description = isEn ? t.home_lead.replace(/<[^>]+>/g, '') : t.home_lead.replace(/<[^>]+>/g, '');
     let path = '';
+    // 章節、分部與術語總表的 canonical 指向建置時產生的靜態頁（scripts/static-pages.mjs），爬蟲會丟掉 # 之後的部分
+    const langDir = isEn ? 'en' : 'zh';
     if (missing) {
       title = isEn ? 'Page not found · Semiconductor Knowledge Hub' : '找不到頁面 · Semiconductor Knowledge Hub';
       description = isEn ? 'This address does not match a chapter, a part, the glossary, or a scenario.' : '這個網址對不上任何章節、分部、術語或情境。';
@@ -1932,14 +1934,14 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     } else if (hash === '#glossary' || hash.startsWith('#glossary/')) {
       title = isEn ? 'Glossary · Semiconductor Knowledge Hub' : '術語總表 · Semiconductor Knowledge Hub';
       description = isEn ? 'Traditional Chinese terms from this book, with English names and links back to the chapters.' : '本書既有術語的台灣繁體中文與英文對照，並連回介紹該詞的章節。';
-      path = hash;
+      path = `${langDir}/glossary/`;
     } else if (hash.startsWith('#part/')) {
       const group = partGroups().find(item => item.partId === hash.slice(6));
       if (group) {
         const name = isEn ? (group.partEn || group.part) : group.part;
         title = `${name} · Semiconductor Knowledge Hub`;
         description = PART_LEADS[group.partId]?.[isEn ? 1 : 0] || description;
-        path = hash;
+        path = `${langDir}/${group.partId}/`;
       }
     } else if (hash.startsWith('#ch') || hash.startsWith('#app-')) {
       const id = hash.slice(1).split('?')[0];
@@ -1948,7 +1950,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
         const name = isEn ? (chapter.fullTitleEn || chapter.fullTitle) : chapter.fullTitle;
         title = `${name} · Semiconductor Knowledge Hub`;
         description = isEn ? `${chapter.partEn || chapter.part}. ${name}` : `${chapter.part}。${name}`;
-        path = `#${id}`;
+        path = `${langDir}/${id}/`;
       }
     }
     document.title = title;

@@ -559,6 +559,48 @@ body.is-chapter:not(.is-chapter-sample) .app-toc {
 .site-404 .home-action { gap: 0.45em; justify-content: center; flex-wrap: wrap; }
 .site-404 .home-action [lang="en"]::before { content: "· "; font-weight: 550; }
 
+/* 靜態閱讀頁（scripts/static-pages.mjs 產生的 body.static-page）。
+   styles.css 的 body 是直向 flex 欄：<main> 以 margin:auto 置中時會改用內容寬度，被不換行的表格標題撐到整頁溢出。
+   這裡改回一般區塊流，寬表格、程式碼與圖片只在自己的容器內捲動或縮放；標頭不 sticky、不保留互動版按鈕列的高度。 */
+body.static-page { display: block; }
+.static-page .app-header { position: static; height: auto; min-height: 0; padding: 10px 16px; }
+.static-page .brand-title { white-space: normal; overflow-wrap: anywhere; }
+.static-page .main-canvas {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 48rem; /* 桌面閱讀行長：英文約 80 字元、中文約 45 字 */
+  min-width: 0;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  border-right: 0;
+}
+.static-page article,
+.static-page .article-body,
+.static-page .callout,
+.static-page .callout-body { min-width: 0; overflow-wrap: break-word; }
+.static-page .route-crumb > * { min-width: 0; overflow-wrap: anywhere; }
+.static-page .home-actions { margin: 0 0 24px; gap: 8px 12px; }
+.static-page .home-action { max-width: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.static-page h1,
+.static-page h2,
+.static-page h3 { overflow-wrap: break-word; }
+.static-page :not(pre) > code { overflow-wrap: anywhere; }
+.static-page a { overflow-wrap: anywhere; }
+.static-page img,
+.static-page svg,
+.static-page video { max-width: 100%; height: auto; }
+.static-page .table-container,
+.static-page pre { max-width: 100%; overflow-x: auto; }
+.static-page .chapter-pagination { flex-wrap: wrap; }
+.static-page .page-nav-card { flex: 1 1 14rem; }
+.static-page .static-diagram { margin: 24px 0; }
+.static-page .static-diagram pre { margin: 0; }
+.static-page .static-diagram figcaption { margin-top: 8px; font-size: 14px; color: var(--text-secondary); }
+@media (min-width: 768px) {
+  .static-page .main-canvas { padding: 32px 32px 64px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reading-progress-bar { transition: none; }
 }
