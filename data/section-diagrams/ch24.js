@@ -129,6 +129,16 @@ export const SECTION_DIAGRAMS = [
         "from": "figure"
       },
       {
+        "key": "xq",
+        "zh": "電荷",
+        "en": "Charge"
+      },
+      {
+        "key": "yc",
+        "zh": "單元",
+        "en": "Cells"
+      },
+      {
         "key": "slc",
         "zh": "SLC",
         "en": "SLC"

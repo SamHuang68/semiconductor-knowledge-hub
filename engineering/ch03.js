@@ -176,8 +176,9 @@ export function renderIngotWaferObject(container, lang = 'zh') {
             <text x="78" y="70" fill="#f8fafc" font-size="12" font-weight="750">${tx("300 mm CZ 晶棒示意", "300 mm CZ ingot schematic")}</text>
             <text x="78" y="86" fill="#f8fafc" font-size="10.5">${tx("&lt;100&gt; 晶向 · 逆時針旋轉 ↺", "&lt;100&gt; orientation · rotation ↺")}</text>
             <text x="78" y="101" fill="${regimeColor}" font-size="10" font-weight="700" data-ink="halo">${tx("提拉 V", "Pull V")} = ${pullSpeed.toFixed(2)} mm/min · G = ${tempGrad.toFixed(1)} °C/mm</text>
-            <line x1="44" y1="150" x2="74" y2="113" stroke="#fbbf24" stroke-width="1"/>
-            <text x="78" y="116" fill="#fbbf24" font-size="10">${tx("熔湯彎月面（生長界面）", "Meniscus (growth interface)")}</text>
+            <!-- 2.37.4：引線從彎月面右端點往外拉，折線全程在晶棒外側（x > 62），不穿過、不擦過晶棒 -->
+            <path d="M 69,149 H 84 V 121 H 90" fill="none" stroke="#fbbf24" stroke-width="1"/>
+            <text x="93" y="124" fill="#fbbf24" font-size="10">${tx("熔湯彎月面（生長界面）", "Meniscus (growth interface)")}</text>
           </g>
         </svg>
       `;

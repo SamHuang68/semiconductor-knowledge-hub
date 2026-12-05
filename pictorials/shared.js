@@ -19,7 +19,7 @@ const AMBER_XL = '#fef3c7';
 const PINK = '#9d174d';
 const PINK_L = '#fce7f3';
 const RED = '#9a3412';
-const SI = '#a6bdcb';
+const SI = '#c7d2dc'; // 2.37.4 對齊 --ds-mat-si-fill
 const LIGHT = '#f8fafc';
 const RESIST = '#e1ad70';
 
@@ -95,7 +95,7 @@ function latticeIn(poly, angle, step, color) {
 }
 
 // ── B 批（2.19.0，ch04–ch10 製程模組）──
-const COPPER = '#d9ac73';
+const COPPER = '#f4b183'; // 2.37.4 對齊 --ds-mat-cu-fill
 const AL = '#cbd5e1';
 const PLASMA = '#ede9fe';
 const VIOLET = '#5b21b6';

@@ -150,46 +150,55 @@ export function renderTransistor3DObject(container, lang = 'zh') {
       `;
       footerNote = t.ch12_planar_desc;
     } else if (activeGen === 'finfet') {
-      const finScaleH = (finHeight / 45);
-      const finVisualH = Math.round(50 * finScaleH);
-      const finVisualW = Math.max(4, Math.round(finWidth * 1.2));
-
+      // 2.37.4：依 H_fin、W_fin 等比例（同一 nm→px 比例）畫出高窄鰭片，沿源極→汲極方向延伸；閘極跨過鰭片中段，
+      // 包覆頂面與兩側面（Tri-Gate），閘極端面畫出鰭片截面外的 high-k 倒 U 形。等角投影，視點在 +x、+y、+z 方向。
+      const k = 2.2; // px / nm（高與寬同一比例）
+      const H = finHeight * k, W = finWidth * k, g = 12, hk = 3.5, base = 22;
+      const ox = 250, oy = 262;
+      // 二等角投影：x（源極→汲極）往右下、y（鰭寬方向）往左下、z 往上
+      const Q = (x, y, z) => [ox + x * 0.94 - y * 0.6, oy + x * 0.25 + y * 0.45 - z];
+      const P = (x, y, z) => Q(x, y, z).map(v => v.toFixed(1)).join(',');
+      const poly = (pts, fill, stroke, extra = '') => `<polygon points="${pts.join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"${extra}/>`;
+      const box = (x0, x1, y0, y1, z0, z1, c) => poly([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], c.front, c.line)
+        + poly([P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], c.side, c.line)
+        + poly([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], c.top, c.line);
+      const SI = { top: '#dbe3ea', front: '#c7d2dc', side: '#b4c1cd', line: '#475569' };
+      const EPI = { top: '#c2d6e8', front: '#a7c4dd', side: '#90b2cf', line: '#1e3a5f' };
+      const OX = { top: '#eaf2fe', front: '#dbeafe', side: '#c8dcf8', line: '#3b82f6' };
+      const MG = { top: '#b4bfcd', front: '#94a3b8', side: '#8392a7', line: '#1e293b' };
+      const L = 300, g0 = 120, g1 = 180;
+      const zTop = base + H;
+      const lab = (pt, dx, dy, text, fill, anchor = 'start', end = null) => {
+        const [x, y] = Q(...pt);
+        return `<path d="M${x.toFixed(1)},${y.toFixed(1)} L${(x + dx).toFixed(1)},${(y + dy).toFixed(1)}" stroke="#64748b" stroke-width="1" stroke-dasharray="3 3"/><text x="${(x + dx + (anchor === 'end' ? -4 : 4)).toFixed(1)}" y="${(y + dy + 4).toFixed(1)}" text-anchor="${anchor}" fill="${fill}" font-size="12" font-weight="700">${text}</text>`;
+      };
       viewportHtml = `
-        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? `FinFET isometric cutaway schematic; not to scale` : `FinFET 等角剖面示意；非按比例`}">
-          <g transform="translate(180, 80)">
-            <!-- 3D 矽基底 (Substrate) -->
-            <polygon points="220,50 380,130 180,230 20,150" fill="#334155" stroke="#475569" stroke-width="1.2"/>
-            <polygon points="20,150 180,230 180,270 20,190" fill="#1e293b" stroke="#334155"/>
-            <polygon points="180,230 380,130 380,170 180,270" fill="#0f172a" stroke="#334155"/>
-
-            <!-- 垂直立起的立體矽鰭片 (Vertical Silicon Fin) 依 H_fin 與 W_fin 連續變化 -->
-            <polygon points="80,${150 - finVisualH} 320,${120 - finVisualH} 320,150 80,180" fill="#0284c7" opacity="0.6"/>
-            <polygon points="80,${150 - finVisualH} ${80 + finVisualW * 4},${135 - finVisualH} 320,${120 - finVisualH} ${320 - finVisualW * 4},${135 - finVisualH}" fill="#38bdf8"/>
-            <polygon points="80,${150 - finVisualH} 80,180 ${80 + finVisualW * 4},165 ${80 + finVisualW * 4},${135 - finVisualH}" fill="#0369a1"/>
-
-            <!-- 閘極立體三面包覆 (Tri-Gate: 跨坐包覆頂面、左側面、右側面) -->
-            <polygon points="180,${70 - finVisualH} 240,${100 - finVisualH} 240,170 180,140" fill="#64748b" opacity="0.9" stroke="#94a3b8"/>
-            <polygon points="180,${70 - finVisualH} 200,${60 - finVisualH} 260,${90 - finVisualH} 240,${100 - finVisualH}" fill="#94a3b8"/>
-            <polygon points="240,${100 - finVisualH} 260,${90 - finVisualH} 260,160 240,170" fill="#475569"/>
-
-            <!-- 標註立體三面包覆 -->
-            <text x="210" y="${55 - finVisualH}" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">
-              ${lang === 'en' ? `Tri-Gate wrap (H_fin=${finHeight}nm, W_fin=${finWidth}nm)` : `Tri-Gate 三面包覆（H_fin=${finHeight}nm，W_fin=${finWidth}nm）`}
-            </text>
-            <path d="M 210,${62 - finVisualH} L 210,${90 - finVisualH}" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="2 2"/>
-
-            <!-- 源極與汲極磊晶塊 (Raised Epitaxial S/D) -->
-            <polygon points="90,110 130,90 140,140 100,160" fill="#f59e0b"/>
-            <text x="75" y="165" fill="#f59e0b" font-size="11" font-weight="700" data-ink="halo">Source</text>
-
-            <polygon points="270,75 310,55 320,105 280,125" fill="#f59e0b"/>
-            <text x="325" y="70" fill="#f59e0b" font-size="11" font-weight="700">Drain</text>
-
-            <!-- 物理公式標籤 -->
-            <text x="200" y="215" text-anchor="middle" fill="#71ece3" font-size="11.5" font-weight="750">
-              ${lang === 'en' ? `W_eff = 2·H_fin + W_fin = 2×${finHeight} + ${finWidth} = ${weffNm} nm (${ionRatio.toFixed(2)}x model current)` : `W_eff = 2·H_fin + W_fin = 2×${finHeight} + ${finWidth} = ${weffNm} nm（${ionRatio.toFixed(2)}x 模型電流）`}
-            </text>
-          </g>
+        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? `FinFET (Tri-Gate) isometric schematic: tall narrow fin from source to drain, gate wrapping top and both sidewalls; fin height and width drawn to the same scale` : `FinFET（Tri-Gate）等角示意：高窄鰭片由源極延伸到汲極，閘極包覆頂面與兩側壁；鰭高與鰭寬同比例繪製`}">
+          <text x="24" y="28" fill="#0f172a" font-size="13" font-weight="700">${lang === 'en' ? `Tri-Gate wrap (H_fin=${finHeight}nm, W_fin=${finWidth}nm, H:W = ${(finHeight / finWidth).toFixed(1)} : 1)` : `Tri-Gate 三面包覆（H_fin=${finHeight}nm，W_fin=${finWidth}nm，高寬比 ${(finHeight / finWidth).toFixed(1)} : 1）`}</text>
+          <text x="24" y="46" fill="#475569" font-size="11.5">${lang === 'en' ? 'Fin height and width share one scale; gate length and substrate are schematic' : '鰭高與鰭寬同一比例；閘極長度與基底為示意'}</text>
+          <!-- 基底與 STI 氧化層（鰭片下段埋在 STI 內，只露出 H_fin） -->
+          ${box(-30, L + 30, -80, 80, -26, 0, SI)}
+          ${box(-30, L + 30, -80, 80, 0, base, OX)}
+          <!-- 源極端鰭片（磊晶 S） -->
+          ${box(0, 70, -W / 2, W / 2, base, zTop, EPI)}
+          ${box(70, g0, -W / 2, W / 2, base, zTop, SI)}
+          <!-- 閘極：跨過鰭片，包覆頂面與兩側 -->
+          ${box(g0, g1, -W / 2 - g, W / 2 + g, base, zTop + g, MG)}
+          <!-- 閘極 +x 端面上的 high-k 倒 U 形（鰭片截面外圍） -->
+          ${poly([P(g1, -W / 2 - hk, base), P(g1, -W / 2 - hk, zTop + hk), P(g1, W / 2 + hk, zTop + hk), P(g1, W / 2 + hk, base), P(g1, W / 2, base), P(g1, W / 2, zTop), P(g1, -W / 2, zTop), P(g1, -W / 2, base)], '#c4b5fd', '#6d28d9')}
+          <!-- 汲極端鰭片 -->
+          ${box(g1, 230, -W / 2, W / 2, base, zTop, SI)}
+          ${box(230, L, -W / 2, W / 2, base, zTop, EPI)}
+          <!-- 標籤 -->
+          ${lab([0, W / 2, zTop - 20], -46, -10, lang === 'en' ? 'Source (epi)' : '源極（磊晶）', '#1e3a5f', 'end')}
+          ${lab([L, 0, zTop], 30, -26, lang === 'en' ? 'Drain (epi)' : '汲極（磊晶）', '#1e3a5f')}
+          ${lab([150, -W / 2 - g, zTop + g], -30, -36, lang === 'en' ? 'Gate (metal) wraps top + 2 sidewalls' : '閘極（金屬）包覆頂面與兩側壁', '#0f172a', 'end')}
+          ${lab([g1, 0, zTop + hk / 2], 46, -44, lang === 'en' ? 'High-k dielectric' : 'High-k 介電層', '#6d28d9')}
+          ${lab([L + 20, -60, base], 26, -14, 'STI (SiO₂)', '#1d4ed8')}
+          ${lab([L + 20, 60, -13], 26, 18, lang === 'en' ? 'Si substrate' : '矽基底', '#334155')}
+          <text x="400" y="420" text-anchor="middle" fill="#0f766e" font-size="11.5" font-weight="750">
+            ${lang === 'en' ? `W_eff = 2·H_fin + W_fin = 2×${finHeight} + ${finWidth} = ${weffNm} nm (${ionRatio.toFixed(2)}x model current)` : `W_eff = 2·H_fin + W_fin = 2×${finHeight} + ${finWidth} = ${weffNm} nm（${ionRatio.toFixed(2)}x 模型電流）`}
+          </text>
         </svg>
       `;
       dashboardHtml = `

@@ -157,32 +157,66 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
       if (isEUV) {
         const en = lang === 'en';
         const scaleLabel = activeOpticalMode === 'high_na' ? '4× / 8×' : '4× / 4×';
+        // 2.37.4：EUV 全反射光路。Sn 液滴＋CO₂ 驅動雷射產生電漿 → 收集鏡 → 中間焦點 → 照明反射鏡 → 反射式光罩（主光線約 6° 斜入射）
+        // → 投影反射鏡 → 晶圓。鏡面方向由入射、出射光線的角平分線計算，確保畫出的反射幾何正確；沒有透射式透鏡或透射式光罩。
+        const mirror = (P, A, B, len = 46) => {
+          const u = (Q) => { const dx = Q[0] - P[0], dy = Q[1] - P[1], d = Math.hypot(dx, dy); return [dx / d, dy / d]; };
+          const a = u(A), b = u(B);
+          let nx = a[0] + b[0], ny = a[1] + b[1];
+          const nd = Math.hypot(nx, ny); nx /= nd; ny /= nd;
+          const tx = -ny, ty = nx, h = len / 2;
+          const seg = (off, w, c) => `<path d="M${(P[0] - tx * h - nx * off).toFixed(1)},${(P[1] - ty * h - ny * off).toFixed(1)} L${(P[0] + tx * h - nx * off).toFixed(1)},${(P[1] + ty * h - ny * off).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+          return seg(5, 7, '#94a3b8') + seg(1.2, 2.4, '#0369a1');
+        };
+        const ray = (pts) => `<path d="M${pts.map(q => q.join(',')).join(' L')}" fill="none" stroke="#0f766e" stroke-width="2.4" stroke-linejoin="round"/>`;
+        const arrowAt = (A, B) => { const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2; return `<path d="M${A[0]},${A[1]} L${mx.toFixed(1)},${my.toFixed(1)}" fill="none" stroke="#0f766e" stroke-width="2.4" marker-end="url(#ch04EuvArrow)"/>`; };
+        const PL = [118, 300], IF = [240, 300], I1 = [330, 388], I2 = [430, 252], MK = [446, 92], P1 = [463, 262], P2 = [566, 186], P3 = [548, 330], P4 = [664, 246], WF = [642, 386];
+        const path = [IF, I1, I2, MK, P1, P2, P3, P4, WF];
         viewportHtml = `
-          <svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${en ? 'Reflective EUV optical principle diagram' : 'EUV 反射式光路原理示意'}" data-optics="reflective">
-            <defs><marker id="ch04EuvArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0f766e"/></marker></defs>
+          <svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${en ? 'Reflective EUV optical path: tin plasma source, collector, illuminator mirrors, reflective mask at about 6 degrees, projection mirrors, wafer' : 'EUV 反射式光路：錫電漿光源、收集鏡、照明反射鏡、約 6° 斜入射的反射式光罩、投影反射鏡、晶圓'}" data-optics="reflective">
+            <defs><marker id="ch04EuvArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0f766e"/></marker><marker id="ch04LaserArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#b45309"/></marker></defs>
             <rect x="24" y="24" width="752" height="412" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 5"/>
-            <text x="45" y="49" fill="#0f172a" font-size="14" font-weight="700">${en ? 'Vacuum · reflective optics' : '真空環境・反射式光學'}</text>
-            <text x="45" y="71" fill="#475569" font-size="12">${en ? 'Simplified path; mirror count and geometry are not to scale' : '簡化光路；鏡面數量與幾何非按比例'}</text>
-            <rect x="50" y="110" width="180" height="54" rx="6" fill="#e2e8f0" stroke="#0f766e"/>
-            <text x="140" y="132" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">${en ? 'EUV illumination' : 'EUV 照明系統'}</text>
-            <text x="140" y="151" text-anchor="middle" fill="#0f766e" font-size="12">λ = ${cur.lambda} nm</text>
-            <path d="M230,137 L370,196 L550,116 L390,278 L555,349" fill="none" stroke="#0f766e" stroke-width="3" marker-end="url(#ch04EuvArrow)"/>
-            <path d="M275,156 L320,175" fill="none" stroke="#0f766e" stroke-width="3" marker-end="url(#ch04EuvArrow)"/><path d="M420,174 L480,147" fill="none" stroke="#0f766e" stroke-width="3" marker-end="url(#ch04EuvArrow)"/><path d="M510,156 L450,217" fill="none" stroke="#0f766e" stroke-width="3" marker-end="url(#ch04EuvArrow)"/><path d="M440,299 L490,321" fill="none" stroke="#0f766e" stroke-width="3" marker-end="url(#ch04EuvArrow)"/>
-            <path d="M315,205 L423,205" stroke="#64748b" stroke-width="12"/>
-            <path d="M315,198 L423,198" stroke="#b45309" stroke-width="4"/>
-            <text x="350" y="234" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">${en ? 'Reflective mask' : '反射式光罩'}</text>
-            <path d="M512,126 Q550,106 587,126" fill="none" stroke="#0369a1" stroke-width="9"/>
-            <path d="M354,288 Q390,268 426,288" fill="none" stroke="#0369a1" stroke-width="9"/>
-            <text x="603" y="168" fill="#0f172a" font-size="13" font-weight="700">${en ? 'Projection mirrors' : '投影反射鏡組'}</text>
-            <text x="603" y="191" fill="#475569" font-size="12">NA = ${customNA.toFixed(2)}</text>
-            <text x="603" y="214" fill="#0f766e" font-size="13" font-weight="700">${scaleLabel}</text>
-            <text x="603" y="235" fill="#475569" font-size="11">${en ? 'Two-axis demagnification' : '兩軸縮小倍率'}</text>
-            <rect x="480" y="350" width="220" height="12" fill="#f59e0b"/>
-            <rect x="465" y="362" width="250" height="35" rx="4" fill="#e2e8f0" stroke="#64748b"/>
-            <text x="590" y="384" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">${en ? 'Resist / wafer stage' : '光阻／晶圓載台'}</text>
-            <text x="50" y="345" fill="#0f172a" font-size="13">R = ${calcR} nm</text>
-            <text x="50" y="369" fill="#0f172a" font-size="13">DOF = ${calcDOF} nm</text>
-            <text x="50" y="409" fill="#475569" font-size="12">${en ? 'No transmissive lens or immersion-water layer in this EUV path' : '此 EUV 光路不使用透射式透鏡或浸潤水層'}</text>
+            <text x="45" y="49" fill="#0f172a" font-size="14" font-weight="700">${en ? 'Vacuum · all-reflective optics' : '真空環境・全反射式光學'}</text>
+            <text x="45" y="69" fill="#475569" font-size="12">${en ? 'Simplified path; mirror count, angles and sizes are not to scale' : '簡化光路；鏡面數量、角度與尺寸非按比例'}</text>
+            <!-- 光源：Sn 液滴產生器、CO₂ 驅動雷射、電漿、收集鏡 -->
+            <rect x="104" y="150" width="28" height="22" rx="3" fill="#e2e8f0" stroke="#64748b"/>
+            <text x="140" y="162" fill="#0f172a" font-size="12" font-weight="700">${en ? 'Sn droplets' : 'Sn 液滴'}</text>
+            ${[190, 214, 238, 262].map(y => `<circle cx="118" cy="${y}" r="2.6" fill="#64748b"/>`).join('')}
+            <path d="M30,300 L106,300" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#ch04LaserArrow)"/>
+            <path d="M36,304 L36,384" stroke="#b45309" stroke-width="1" stroke-dasharray="3 3"/>
+            <text x="30" y="398" fill="#b45309" font-size="12" font-weight="700" text-anchor="start">${en ? 'CO₂ drive laser (through collector center)' : 'CO₂ 驅動雷射（穿過收集鏡中心）'}</text>
+            <path d="M84,236 Q40,300 84,364" fill="none" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+            <path d="M88,236 Q45,300 88,364" fill="none" stroke="#0369a1" stroke-width="2.4"/>
+            ${ray([PL, [64, 262], IF])}${ray([PL, [64, 338], IF])}
+            <circle cx="${PL[0]}" cy="${PL[1]}" r="9" fill="#f59e0b" opacity="0.35"/><circle cx="${PL[0]}" cy="${PL[1]}" r="5" fill="#f59e0b"/>
+            <text x="112" y="350" fill="#0f172a" font-size="12" font-weight="700">${en ? 'Sn plasma' : 'Sn 電漿'}</text>
+            <text x="112" y="366" fill="#0f766e" font-size="12">λ = ${cur.lambda} nm</text>
+            <text x="40" y="226" fill="#0f172a" font-size="12" font-weight="700">${en ? 'Collector mirror' : '收集鏡'}</text>
+            <circle cx="${IF[0]}" cy="${IF[1]}" r="3.5" fill="#0f172a"/>
+            <text x="${IF[0] + 10}" y="${IF[1] - 10}" text-anchor="start" fill="#0f172a" font-size="12">${en ? 'Intermediate focus' : '中間焦點'}</text>
+            <!-- 照明、光罩、投影、晶圓 -->
+            ${ray(path)}
+            ${arrowAt(IF, I1)}${arrowAt(I1, I2)}${arrowAt(I2, MK)}${arrowAt(MK, P1)}${arrowAt(P1, P2)}${arrowAt(P2, P3)}${arrowAt(P3, P4)}${arrowAt(P4, WF)}
+            ${mirror(I1, IF, I2)}${mirror(I2, I1, MK)}
+            <text x="${I1[0] + 24}" y="${I1[1] + 20}" fill="#0f172a" font-size="12" font-weight="700">${en ? 'Illuminator mirrors' : '照明反射鏡'}</text>
+            <rect x="392" y="62" width="112" height="18" fill="#e2e8f0" stroke="#64748b"/>
+            <path d="M392,82 L504,82 M392,85 L504,85 M392,88 L504,88" stroke="#0369a1" stroke-width="1.6"/>
+            ${[402, 420, 470, 488].map(x => `<rect x="${x}" y="89" width="8" height="4" fill="#0f172a"/>`).join('')}
+            <path d="M${MK[0]},${MK[1]} L${MK[0]},${MK[1] + 60}" stroke="#64748b" stroke-width="1" stroke-dasharray="3 3"/>
+            <text x="${MK[0] - 14}" y="${MK[1] + 42}" text-anchor="end" fill="#b45309" font-size="12" font-weight="700">≈6°</text>
+            <text x="516" y="70" fill="#0f172a" font-size="12.5" font-weight="700">${en ? 'Reflective mask' : '反射式光罩'}</text>
+            <text x="516" y="86" fill="#475569" font-size="11">${en ? 'Mo/Si multilayer + absorber' : 'Mo/Si 多層膜＋吸收層'}</text>
+            <text x="516" y="101" fill="#475569" font-size="11">${en ? 'oblique incidence, chief ray ≈6°' : '斜入射，主光線約 6°'}</text>
+            ${mirror(P1, MK, P2)}${mirror(P2, P1, P3)}${mirror(P3, P2, P4)}${mirror(P4, P3, WF)}
+            <text x="606" y="158" fill="#0f172a" font-size="12.5" font-weight="700">${en ? 'Projection mirrors' : '投影反射鏡組'}</text>
+            <text x="690" y="236" fill="#475569" font-size="12">NA = ${customNA.toFixed(2)}</text>
+            <text x="690" y="256" fill="#0f766e" font-size="12.5" font-weight="700">${scaleLabel}</text>
+            <text x="690" y="274" fill="#475569" font-size="11">${en ? 'demag. (x / y)' : '縮小倍率 (x / y)'}</text>
+            <rect x="560" y="386" width="170" height="8" fill="#f59e0b"/>
+            <rect x="550" y="394" width="190" height="26" rx="4" fill="#e2e8f0" stroke="#64748b"/>
+            <text x="645" y="412" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">${en ? 'Resist / wafer stage' : '光阻／晶圓載台'}</text>
+            <text x="45" y="92" fill="#0f172a" font-size="12">R = ${calcR} nm · DOF = ${calcDOF} nm</text>
+            <text x="45" y="110" fill="#475569" font-size="11.5">${en ? 'No transmissive lens, transmissive mask or immersion water' : '無透射式透鏡、無透射式光罩、無浸潤水層'}</text>
           </svg>`;
       }
 

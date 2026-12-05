@@ -3,6 +3,28 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 2.37.4 · 2026-12-05 · 第二輪圖面技術修正：EUV 全反射光路、Tri-Gate 等比例重繪、STI 溝槽、CoWoS 凸塊與 HBM 堆疊、圖號與材料色
+
+- 需求：Sam 指示繼續（第二輪）：首頁圖說改為正面描述、良率晶圓圖加邊緣排除、EUV 改為反射式光路、CZ 引線不碰晶棒，並稽核 ch09／11／12／15／17／18／21／22／23／24 的圖面技術錯誤；全站圖說加圖號、材料色對齊色票；順手修對比與計數用語。
+- 修改：
+  - 首頁圖說（`index.html`、`app.js` 中英、`hub-visuals.js` 圖 E.1）：改為正面描述照片內容（黃光區、穿全身無塵衣的操作員、不鏽鋼晶圓製程機台、高架穿孔地板、研究實驗室），保留作者與 CC BY-SA 3.0 授權。
+  - `engineering/ch16.js`：畫出 3 mm 邊緣排除虛線；缺口周圍同樣留 3 mm，晶粒不壓缺口（160 mm² 時 374 顆完整晶粒；GDPW 公式估算 372）；圖說分兩行並註明虛線意義。
+  - `engineering/ch04.js`：EUV／High-NA 改畫全反射光路：Sn 液滴＋CO₂ 驅動雷射（穿過收集鏡中心）→ 收集鏡 → 中間焦點 → 照明反射鏡 → 反射式光罩（Mo/Si 多層膜＋吸收層，主光線約 6° 斜入射）→ 投影反射鏡 → 晶圓；鏡面方向由入射／出射光線角平分線計算。193 nm 乾式／浸潤式維持 ArF、折射透鏡與透射式光罩。
+  - `engineering/ch03.js`：彎月面引線改為從彎月面右端往外拉的折線，全程在晶棒外側。
+  - `engineering/ch11.js`：STI 改為蝕入矽基底的溝槽（頂面與矽表面齊平），井區從矽表面開始；MOL 的 ILD0 覆蓋閘極，源汲極插塞落在磊晶上、閘極插塞落在閘極頂（原本插塞懸空）。
+  - `engineering/ch12.js`：FinFET 依 H_fin、W_fin 同比例重繪（預設 45：6＝7.5：1），高窄鰭片沿源極→汲極延伸、埋在 STI 中，金屬閘極跨過鰭片包覆頂面與兩側壁，閘極端面畫出 high-k 倒 U 形；原圖鰭片畫成扁平寬板、閘極像一片薄板。
+  - `engineering/ch09.js`：SC-2 改為 Fe³⁺＋6Cl⁻→[FeCl₆]³⁻、Cu²⁺＋4Cl⁻→[CuCl₄]²⁻ 兩式（原圖一條線把 Fe³⁺ 連到 Cu²⁺）；SC-1 靜電排斥箭頭改為朝上遠離表面。
+  - `engineering/ch21.js`：2.5D 圖的 HBM 改為 DRAM 堆疊＋base die，微凸塊只在晶片下方，層名移到右側欄，不再壓在凸塊與錫球上。`chapter-figures.js` 的 CoWoS 示意：HBM 四層同為藍色並坐在 base die 上，補上微凸塊、TSV、C4 與錫球（原圖 HBM 青藍交錯、晶片懸空）。
+  - `engineering/ch23.js`：Q-time 圓環長度依剩餘時間佔 4 h 示例的比例計算（原本固定，3h42m 只畫 75%、18m 畫 28%）；矽基板改用材料色票的灰色。
+  - `engineering/ch24.js`：RowHammer 的「Charge: 100%」與「Bit 1」不再重疊。`pictorials/ch24.js`＋`data/section-diagrams/ch24.js`：NAND 分布圖補上橫軸（電荷）與縱軸（單元）名稱。
+  - 材料色：`pictorials/shared.js` 的 SI、COPPER，以及 `chapter-figures.js`、`scenario-diagrams.js`、`scenario-explorer.css` 的矽／銅色，對齊 `--ds-mat-si-fill`（#c7d2dc）與 `--ds-mat-cu-fill`（#f4b183）。光阻維持原色與斜線畫法：色票的光阻琥珀與圖中常用的強調色 AMBER_L 相同，直接替換會混淆。
+  - 圖號：章節頁每張圖說前加「圖 n.m」（Figure n.m；附錄為 A／B／C），由 `app.js` 的 `--ds-fig-prefix` 與 `design-system.css` 的 CSS counter 產生，不寫進 DOM 文字。
+  - 對比：本章重點的 h2 帶有 `.heading-anchor` class，被降到 0.62 透明度（2.94：1），改回正常字色；分頁「上一章／下一章」、字級標籤、未選語言鈕由 #64748b 加深為 #475569。
+  - 用語：閱讀進度改為「全書第 n 篇，共 28 篇（第 0 章起 25 章＋3 篇附錄）」；探索頁節點改為「第 n／m 個節點」（Station n of m），避免與章節編號混淆。
+  - `scripts/test-chapter-loading.mjs`：凍結雜湊有意更新（只因 SI／COPPER 色與 ch24 軸名；已確認還原這三檔時雜湊回到原值）。
+  - 版本 2.37.3 → 2.37.4：`package.json`、頁尾（`index.html`、`app.js` 中英文）、`scripts/verify-extended-features.mjs`。
+- 驗證：`npm run verify`（含 `verify-js-syntax`）與 `scripts/build-site.mjs` 全數 PASS；本機 headless Chrome 掃描 ch00–24、首頁、探索、術語、三篇附錄中英共 62 頁，0 pageerror、0 console error；修改的圖逐張截圖目視複查。
+
 ## 2.37.3 · 2026-12-05 · AI 示意圖改為授權實拍照片、修正六張技術錯誤圖面、移除裝飾疊層並建立圖面設計系統
 
 - 需求：Sam 審閱後指出首頁與探索頁的 AI 示意圖技術錯誤（工字樑吊車吊 2 m 圓筒、OHT 垂太低、約 1 m 的「FOUP」、曝光區起霧），決定以有授權的真實照片取代；同時修正稽核確認的 SVG 技術錯誤。

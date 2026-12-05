@@ -46,7 +46,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       sidebar_glossary: '術語總表',
       home_parts_title: '依部進入',
       home_parts_lead: '每一部是一組章節的入口。章節數來自目錄，不是產能或市場數字。',
-      home_figure_caption: '無塵室黃光區的真實照片（實驗室），不是 300 mm 量產晶圓廠，畫面中也沒有天車（OHT）。<span class="ds-fig-credit">照片：Tvien · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · <a href="https://commons.wikimedia.org/wiki/File:AMIS.JPG" target="_blank" rel="noopener noreferrer">來源 Wikimedia Commons</a></span>',
+      home_figure_caption: '無塵室黃光區實景：一名穿全身無塵衣的操作員在不鏽鋼晶圓製程機台前作業，地面為高架穿孔地板（研究實驗室）。<span class="ds-fig-credit">照片：Tvien · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · <a href="https://commons.wikimedia.org/wiki/File:AMIS.JPG" target="_blank" rel="noopener noreferrer">來源 Wikimedia Commons</a></span>',
       explore_hero_kicker: '半導體製造概論 · 互動學習地圖',
       explore_hero_h1: '先看懂流程<br>再深入每一站',
       explore_hero_lead: '跟著一片晶圓，串起製程、品質與封裝。<br class="desktop-break">選一個問題，從圖中找到答案。',
@@ -88,7 +88,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.37.3',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.37.4',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜 (Fab Flow Atlas)',
       btn_close: '關閉 (Esc)',
       jargon_title: '晶圓廠現場行話與術語字典',
@@ -179,7 +179,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       sidebar_glossary: 'Glossary',
       home_parts_title: 'Enter by part',
       home_parts_lead: 'Each part is an entrance to a group of chapters. Counts come from the catalog, not from capacity or market data.',
-      home_figure_caption: 'Real photo of a cleanroom yellow-light area (laboratory). It is not a 300 mm volume fab, and no overhead transport (OHT) is shown.<span class="ds-fig-credit">Photo: Tvien · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · <a href="https://commons.wikimedia.org/wiki/File:AMIS.JPG" target="_blank" rel="noopener noreferrer">via Wikimedia Commons</a></span>',
+      home_figure_caption: 'Cleanroom yellow-light area: a fully gowned operator works at a stainless-steel wafer-processing tool on a raised perforated floor (research laboratory).<span class="ds-fig-credit">Photo: Tvien · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · <a href="https://commons.wikimedia.org/wiki/File:AMIS.JPG" target="_blank" rel="noopener noreferrer">via Wikimedia Commons</a></span>',
       explore_hero_kicker: 'Semiconductor Manufacturing · Interactive Learning Map',
       explore_hero_h1: 'Understand the Flow First,<br>Deep-Dive Station by Station',
       explore_hero_lead: 'Follow a silicon wafer to connect fabrication, quality, and packaging.<br class="desktop-break">Choose a question and discover the answers in the map.',
@@ -221,7 +221,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.37.3',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.37.4',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -733,7 +733,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
         <h1 class="article-headline">${icon(CHAPTER_ICONS[chapter.id], 'headline-icon')}<span>${escapeHtml(chapter.fullTitle)}</span></h1>
       </header>
       ${chapter.id === 'app-glossary' ? glossaryCardsLink(currentLang === 'en') : ''}
-      <div class="article-body">
+      <div class="article-body" style="--ds-fig-prefix: '${figurePrefix(chapter.id, isEn)}'">
         ${renderInlineMath(cardify(insertSectionDiagrams(insertSourcedCharts(replaceFigureComments(chapter.contentHtml, chapter.id), chapter.id, currentLang), chapter.id, currentLang, diagrams.specs, diagrams.pictorials)))}
       </div>
       ${paginationHtml}
@@ -1603,6 +1603,15 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       });
       pre.appendChild(copyBtn);
     });
+  }
+
+  // 章節圖號前綴（2.37.4 圖面設計系統）：第 n 章為「圖 n.」，附錄 A/B/C 為「圖 A.」；序號由 CSS counter 依圖出現順序遞增，
+  // 不寫進 DOM 文字，正文數字與既有凍結雜湊不受影響
+  function figurePrefix(id, isEn) {
+    const app = { 'app-glossary': 'A', 'app-jargon': 'B', 'app-reading': 'C' }[id];
+    const num = app || (/^ch\d\d$/.test(id) ? String(Number(id.slice(2))) : '');
+    if (!num) return '';
+    return `${isEn ? 'Figure' : '圖'} ${num}.`;
   }
 
   function escapeHtml(str) {

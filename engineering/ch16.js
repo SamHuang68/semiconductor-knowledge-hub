@@ -68,6 +68,9 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
           const x0 = i * pitch, y0 = j * pitch;
           const corners = [[x0, y0], [x0 + pitch, y0], [x0, y0 + pitch], [x0 + pitch, y0 + pitch]];
           if (!corners.every(([cx, cy]) => Math.hypot(cx, cy) <= rLimit)) continue;
+          // 2.37.4：缺口周圍同樣留 3 mm 排除區，晶粒不得壓到缺口
+          const notchKeepX = (6 + 3 * pxPerMm), notchKeepY = 170 - 9 - 3 * pxPerMm;
+          if (x0 < notchKeepX && x0 + pitch > -notchKeepX && y0 + pitch > notchKeepY) continue;
           const x = x0 + pitch / 2, y = y0 + pitch / 2;
           const dist = Math.sqrt(x * x + y * y);
           let isDefect = false;
@@ -129,7 +132,10 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
           <g transform="translate(60, 30)">
             <!-- 晶圓邊界圓形 (Notch 缺口位於下方) -->
             <path d="${waferPath}" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
-            <text x="180" y="372" text-anchor="middle" fill="#64748b" font-size="10">${lang === 'en' ? `300 mm wafer, notch at bottom · die ${dieArea} mm² · ${dies.length} dies drawn to scale` : `300 mm 晶圓，缺口朝下 · 晶粒 ${dieArea} mm² · 按比例畫出 ${dies.length} 顆`}</text>
+            <!-- 2.37.4：3 mm 邊緣排除線（虛線）；所有晶粒都在線內 -->
+            <circle cx="180" cy="180" r="${rLimit.toFixed(2)}" fill="none" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4 3"/>
+            <text x="180" y="370" text-anchor="middle" fill="#64748b" font-size="10">${lang === 'en' ? '300 mm wafer, notch at bottom · dashed line = 3 mm edge exclusion' : '300 mm 晶圓，缺口朝下 · 虛線為 3 mm 邊緣排除'}</text>
+            <text x="180" y="384" text-anchor="middle" fill="#64748b" font-size="10">${lang === 'en' ? `die ${dieArea} mm² · ${dies.length} whole dies drawn to scale` : `晶粒 ${dieArea} mm² · 按比例畫出 ${dies.length} 顆完整晶粒`}</text>
 
             <!-- 動態晶粒陣列 (Die Grid) -->
             ${dies.map(d => `

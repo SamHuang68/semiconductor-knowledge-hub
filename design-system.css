@@ -1829,3 +1829,21 @@ body.is-home .home-hero-media .ds-fig-credit { font-size: 12px; }
   .finfet-figure .ds-figure-svg { min-width: 600px; }
   .finfet-figure figcaption { position: sticky; left: 0; }
 }
+
+/* 2.37.4 圖號：章節頁每張圖說前加「圖 n.m」（Figure n.m），序號由 counter 依出現順序產生，前綴由 app.js 的 --ds-fig-prefix 指定 */
+.article-body { counter-reset: ds-fig; }
+.article-body .chapter-figure { counter-increment: ds-fig; }
+.article-body .chapter-figure > figcaption::before {
+  content: var(--ds-fig-prefix, "") counter(ds-fig);
+  margin-right: 0.5em;
+  font-weight: 700;
+  color: var(--ds-silicon-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2.37.4 對比：.heading-anchor 本是段落錨點「#」的淡色樣式，但本章重點的 h2 自己也帶這個 class，整個標題被降到 0.62 透明度
+   （#8795a0 對 #f0fdfa 只有 2.94:1）。標題本身恢復正常字色；其他 11px 小字由 #64748b 加深到 #475569（皆 ≥ 4.5:1） */
+:is(h1, h2, h3, h4, h5, h6).heading-anchor { opacity: 1; color: #0f172a; font-family: inherit; }
+.nav-direction,
+.controls-label,
+.lang-btn:not(.is-active) { color: #475569; }

@@ -244,6 +244,10 @@ function nandStates(spec, en, kit) {
     svg += `<rect x="${ex}" y="${base - 20}" width="22" height="12" rx="2" fill="${TEAL_L}" stroke="${TEAL}"/>` + Array.from({ length: e }, (_, j) => `<rect x="${ex + 25 + j * 8}" y="${base - 20}" width="6" height="12" rx="1" fill="${AMBER_L}" stroke="${AMBER}" stroke-width=".8"/>`).join('');
     if (i === 3) gapQ = [(c0 + c1) / 2, base - 30];
   });
+  // 2.37.4：補上座標軸：橫軸是電荷（越往右存的電荷越多），縱軸是單元數；只標名稱，不放刻度數字
+  const lastBase = r0 + 3 * rh + 38;
+  svg += arrow(px1 - 10, lastBase + 9, px1 + 2, lastBase + 9, MUTED, 1.1) + t(px1 - 14, lastBase + 13, L('xq'), 10, MUTED, 'end', 700);
+  svg += arrow(px0, r0 + 38, px0, r0 + 4, MUTED, 1.1) + t(px0 + 5, r0 + 8, L('yc'), 10, MUTED, 'start', 700);
   const yb = r0 + 4 * rh + 6, gp = para(0, 0, L('s2'), 200, 10.5, AMBER, 'start', 700);
   svg += `<path d="M${gapQ[0]} ${gapQ[1] + 30} L${gapQ[0] + 30} ${yb + 4}" stroke="${AMBER}" stroke-dasharray="2 2"/>` + para(gapQ[0] + 34, yb + 12, L('s2'), 200, 10.5, AMBER, 'start', 700).svg;
   return { svg, height: yb + 12 + gp.height + 6 };
