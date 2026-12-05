@@ -19,7 +19,8 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // 圖內容有意更動時才更新此值，並在修訂紀錄說明。
 // 2.37.3：ch05 ALD 循環補上第二次吹淨（A、吹淨、B、吹淨四步），有意更新此值。
 // 2.37.4：pictorials/shared.js 的 SI、COPPER 對齊 --ds-mat-si-fill／--ds-mat-cu-fill，ch24 NAND 分布圖補上橫軸（電荷）與縱軸（單元）名稱，有意更新此值。
-const FROZEN_DIAGRAM_SHA256 = '08ecd49865463d09c215ccb4b20f31afe7b9ac14adee77b0f9e81711e7c20765';
+// 2.37.7：ch00 前段卡片高度隨文字、ch02 光阻箭頭停在光阻頂面、RESIST／AL／OXIDE 對齊 --ds-mat-*、ch08 太凸銅墊空格改虛線預留、ch14「per node」小寫、ch19 ULK 標籤底色、ch13 NAND 氧化／氮化層色、ch02 閘極氧化層與 ch00 BEOL 銅線材料色、ch14 DTCO 說明斷行，有意更新此值。
+const FROZEN_DIAGRAM_SHA256 = 'bf263a68ece256f8052c8d9f7ee7832acd7669f30939b0f9a602b0165134ebba';
 const diagramHash = createHash('sha256');
 let renderCount = 0;
 let specCount = 0;

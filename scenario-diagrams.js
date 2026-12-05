@@ -67,8 +67,8 @@ export function crossSection(index, isEn = false) {
   layers += `<text x="216" y="200" text-anchor="middle" fill="#0f172a" font-size="14">${isEn ? 'Silicon Substrate' : '矽基板'}</text>`;
   if (filmFull) layers += '<rect x="36" y="132" width="360" height="36" fill="#57bdb3" stroke="#0f766e"/>';
   if (filmPattern) layers += windows.map(x => `<rect x="${x}" y="132" width="72" height="36" fill="#57bdb3" stroke="#0f766e"/>`).join('');
-  if (resistFull) layers += '<rect x="36" y="96" width="360" height="36" fill="#e1ad70" stroke="#92400e"/>';
-  if (resistOpen) layers += windows.map(x => `<rect x="${x}" y="96" width="72" height="36" fill="#e1ad70" stroke="#92400e"/>`).join('');
+  if (resistFull) layers += '<rect x="36" y="96" width="360" height="36" fill="#fde68a" stroke="#92400e"/>';
+  if (resistOpen) layers += windows.map(x => `<rect x="${x}" y="96" width="72" height="36" fill="#fde68a" stroke="#92400e"/>`).join('');
   if (index === 3) layers += windows.map(x => `<path d="M${x + 36} 78 v58" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="3 3"/>`).join('');
   if (index === 5) layers += '<path d="M48 120 h72 M48 120 v12 M120 120 v12" fill="none" stroke="#0f172a" stroke-width="1.5"/><text x="84" y="112" text-anchor="middle" fill="#0f172a" font-size="12">CD</text>';
   const callout = index < 0

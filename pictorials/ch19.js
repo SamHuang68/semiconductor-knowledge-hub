@@ -318,7 +318,7 @@ function overdriveLaw(spec, en, kit) {
   // 疊層名稱寫在第一格各層的右端；Low-k 的名稱加白底，寬度依字寬
   const fx = x0 + cw - 20, lw = textW(L('lowk'), 9.5) + 6;
   band += t(fx, L00 - 3, L('oxide'), 9.5, BAD_S, 'end', 700) + t(fx, L00 + 13.5, L('pad'), 9.5, INK, 'end', 700)
-    + `<rect x="${fx - lw + 2}" y="${L00 + 21}" width="${lw}" height="14" rx="2" fill="#ffffff" opacity=".9"/>` + t(fx, L00 + 31.5, L('lowk'), 9.5, VIOLET, 'end', 700);
+    + `<rect x="${fx - lw + 2}" y="${L00 + 21}" width="${lw}" height="14" rx="2" fill="${PLASMA}" opacity=".95"/>` + t(fx, L00 + 31.5, L('lowk'), 9.5, VIOLET, 'end', 700);
   const labelsY = R + 62;
   const cup = para(x0 + 2 * (cw + 11) + 40, labelsY, L('cup'), cw - 50, 10, RED, 'start', 700);
   band += cup.svg;

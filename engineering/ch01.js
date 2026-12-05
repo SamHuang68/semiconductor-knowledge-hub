@@ -137,14 +137,14 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
               <text x="80" y="35" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">${lang === 'en' ? "Lithography / Etch Tool" : "微影 / 蝕刻機台"}</text>
               <rect x="25" y="55" width="110" height="55" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
               <text x="80" y="80" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">${lang === 'en' ? "Load Port" : "Load Port 裝載口"}</text>
-              <text x="80" y="98" text-anchor="middle" fill="#94a3b8" font-size="9.5">${lang === 'en' ? "Positive-pressure N₂ curtain" : "微正壓 N₂ 氣幕保護"}</text>
+              <text x="80" y="94" text-anchor="middle" fill="#94a3b8" font-size="9.5">${lang === 'en' ? svgTextLines("Positive-pressure\nN₂ curtain", 80, 94, 11) : "微正壓 N₂ 氣幕保護"}</text>
             </g>
 
             <!-- 無塵衣工程師與微粒下壓軌跡 -->
             <g transform="translate(420, 90)">
               <circle cx="20" cy="20" r="14" fill="#cbd5e1"/>
               <rect x="5" y="34" width="30" height="76" rx="4" fill="#cbd5e1"/>
-              <text x="20" y="70" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">${lang === 'en' ? "Cleanroom suit" : "無塵衣"}</text>
+              <text x="20" y="-2" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">${lang === 'en' ? "Cleanroom suit" : "無塵衣"}</text>
               <text x="20" y="130" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? "Operator" : "操作人員"}</text>
 
               <!-- 人體發塵微粒瞬間被垂直層流壓制向下 -->
@@ -227,8 +227,9 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
               ${Array.from({ length: 9 }, (_, i) => `
                 <line x1="20" y1="${i * 10 + 20}" x2="130" y2="${i * 10 + 20}" stroke="#38bdf8" stroke-width="1.5"/>
               `).join('')}
-              <text x="75" y="80" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="750">300mm FOUP</text>
-              <text x="75" y="96" text-anchor="middle" fill="#ffffff" font-size="9.5">${lang === 'en' ? "N₂-Purged Pod (25 Wafers)" : "充氮 N₂ 氣密盒 (25片裝)"}</text>
+              <rect x="14" y="66" width="122" height="38" rx="3" fill="#1e293b"/>
+              <text x="75" y="82" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="750">300mm FOUP</text>
+              <text x="75" y="97" text-anchor="middle" fill="#ffffff" font-size="9.5">${lang === 'en' ? "N₂-Purged Pod (25 Wafers)" : "充氮 N₂ 氣密盒 (25片裝)"}</text>
             </g>
           </g>
 

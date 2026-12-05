@@ -9,9 +9,9 @@ export function renderIonImplantObject(container, lang = 'zh') {
   let doseExponent = 15.0; // 13.0 ~ 16.0 (Φ = 10^doseExponent cm^-2)
 
   const SPECIES_CONFIG = {
-    b: { name: (lang === 'en' ? "¹¹B⁺ (Boron)" : "¹¹B⁺ (硼)"), mass: 11, color: '#38bdf8', rpCoeff: 3.2, dRpCoeff: 0.38, dRpBase: 12 },
-    p: { name: (lang === 'en' ? "³¹P⁺ (Phosphorus)" : "³¹P⁺ (磷)"), mass: 31, color: '#f59e0b', rpCoeff: 1.35, dRpCoeff: 0.35, dRpBase: 6 },
-    as: { name: (lang === 'en' ? "⁷⁵As⁺ (Arsenic)" : "⁷⁵As⁺ (砷)"), mass: 75, color: '#10b981', rpCoeff: 0.75, dRpCoeff: 0.32, dRpBase: 4 }
+    b: { name: (lang === 'en' ? "¹¹B⁺ (Boron)" : "¹¹B⁺ (硼)"), mass: 11, color: '#38bdf8', rpCoeff: 3.9, dRpCoeff: 0.2, dRpBase: 12 },
+    p: { name: (lang === 'en' ? "³¹P⁺ (Phosphorus)" : "³¹P⁺ (磷)"), mass: 31, color: '#f59e0b', rpCoeff: 1.65, dRpCoeff: 0.35, dRpBase: 4 },
+    as: { name: (lang === 'en' ? "⁷⁵As⁺ (Arsenic)" : "⁷⁵As⁺ (砷)"), mass: 75, color: '#10b981', rpCoeff: 0.88, dRpCoeff: 0.37, dRpBase: 2 }
   };
 
   function update() {
@@ -21,7 +21,7 @@ export function renderIonImplantObject(container, lang = 'zh') {
     let footerNote = '';
     const cur = SPECIES_CONFIG[activeSpecies];
 
-    // LSS 理論動態計算
+    // LSS 理論動態計算；係數以 Rp ≈ a·E^0.95 擬合 LSS 射程表（B 40 keV ≈ 130 nm、P ≈ 55 nm、As ≈ 29 nm），教學估算
     const rp = Math.round(cur.rpCoeff * Math.pow(energyKeV, 0.95)); // nm
     const deltaRp = Math.round(cur.dRpCoeff * rp + cur.dRpBase);   // nm
     const doseVal = Math.pow(10, doseExponent); // cm^-2
@@ -62,9 +62,9 @@ export function renderIonImplantObject(container, lang = 'zh') {
       // 產生 LSS 高斯曲線 Path 數據 (深度 0 ~ 300 nm 對應 x 軸 0 ~ 130 px)
       const graphWidth = 120;
       const graphHeight = 85;
-      const maxDepth = 320; // nm
+      const maxDepth = Math.max(320, Math.ceil((rp + 3 * deltaRp) / 40) * 40); // nm；高能量的硼射程超過 320 nm 時放寬座標軸
       const samplePoints = [];
-      for (let depth = 0; depth <= maxDepth; depth += 8) {
+      for (let depth = 0; depth <= maxDepth; depth += maxDepth / 40) {
         const xPos = (depth / maxDepth) * graphWidth;
         const normDist = (depth - rp) / deltaRp;
         const concRelative = Math.exp(-0.5 * normDist * normDist);
@@ -77,8 +77,8 @@ export function renderIonImplantObject(container, lang = 'zh') {
         <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? "Ion Implanter Beamline Live Engine" : "離子佈植束流路徑教學模型"}">
           <!-- 1. 離子源 (Ion Source) -->
           <rect x="35" y="45" width="115" height="70" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
-          <circle cx="92" cy="80" r="16" fill="rgba(56, 189, 248, 0.4)" filter="drop-shadow(0 0 8px #38bdf8)" class="anim-plasma"/>
-          <text x="92" y="65" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Ion source" : "離子源室"}</text>
+          <circle cx="92" cy="84" r="12" fill="rgba(56, 189, 248, 0.4)" filter="drop-shadow(0 0 6px #38bdf8)" class="anim-plasma"/>
+          <text x="92" y="62" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Ion source" : "離子源室"}</text>
           <text x="92" y="105" text-anchor="middle" fill="#94a3b8" font-size="9.5">${lang === 'en' ? "Arc-discharge plasma" : "電弧放電電漿"}</text>
 
           <!-- 取出電極與初始離子束 -->
@@ -86,8 +86,8 @@ export function renderIonImplantObject(container, lang = 'zh') {
 
           <!-- 2. 90° 質量分析磁鐵 (Mass Analyzer Magnet) -->
           <path d="M 215,35 L 340,35 A 150 150 0 0 1 340,245 L 215,245 Z" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5" opacity="0.85"/>
-          <text x="270" y="130" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="700">${lang === 'en' ? "90° analyzer magnet" : "90° 分析磁鐵"}</text>
-          <text x="270" y="148" text-anchor="middle" fill="#94a3b8" font-size="10">r = mv / qB</text>
+          <text x="278" y="56" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="700">${lang === 'en' ? "90° analyzer magnet" : "90° 分析磁鐵"}</text>
+          <text x="278" y="71" text-anchor="middle" fill="#94a3b8" font-size="10">r = mv / qB</text>
 
           <!-- 磁場內偏轉離子軌跡 (B vs P vs As) -->
           <path d="M 215,80 Q 275,80 275,215" fill="none" stroke="#38bdf8" stroke-width="${activeSpecies === 'b' ? 3.5 : 1.2}" stroke-dasharray="${activeSpecies === 'b' ? 'none' : '3 3'}" opacity="${activeSpecies === 'b' ? 1 : 0.35}"/>
@@ -136,7 +136,7 @@ export function renderIonImplantObject(container, lang = 'zh') {
               <!-- 刻度文字 -->
               <text x="0" y="${graphHeight + 12}" fill="#94a3b8" font-size="9">${lang === 'en' ? "Surface 0" : "表面 0"}</text>
               <text x="${graphWidth}" y="${graphHeight + 12}" text-anchor="end" fill="#94a3b8" font-size="9">${maxDepth}nm</text>
-              <text x="${(rp / maxDepth) * graphWidth}" y="${graphHeight - 60}" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">Rp:${rp}nm</text>
+              <text x="${Math.min(graphWidth - 26, Math.max(26, (rp / maxDepth) * graphWidth))}" y="-6" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">Rp: ${rp} nm</text>
             </g>
 
             <text x="97" y="160" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="700">${lang === 'en' ? "7° tilt: teaching example" : "7° 傾角：教學示例"}</text>
@@ -178,12 +178,12 @@ export function renderIonImplantObject(container, lang = 'zh') {
 
             <!-- 亂七八糟的原子點陣 -->
             <g fill="#94a3b8">
-              <circle cx="50" cy="85" r="3"/><circle cx="90" cy="120" r="3"/><circle cx="140" cy="90" r="3"/>
-              <circle cx="190" cy="125" r="3"/><circle cx="240" cy="85" r="3"/>
+              <circle cx="42" cy="92" r="3"/><circle cx="40" cy="126" r="3"/><circle cx="110" cy="83" r="3"/>
+              <circle cx="200" cy="138" r="3"/><circle cx="270" cy="95" r="3"/><circle cx="268" cy="128" r="3"/>
             </g>
             <!-- 未活化摻質 (紅點不在格位) -->
             <g fill="#f59e0b">
-              <circle cx="80" cy="95" r="4"/><circle cx="170" cy="105" r="4"/><circle cx="220" cy="95" r="4"/>
+              <circle cx="62" cy="82" r="4"/><circle cx="120" cy="138" r="4"/><circle cx="215" cy="82" r="4"/>
             </g>
 
             <!-- 底層完整單晶矽 (Crystalline Si) -->
@@ -217,7 +217,7 @@ export function renderIonImplantObject(container, lang = 'zh') {
             <g fill="#10b981">
               <circle cx="90" cy="95" r="4.5"/><circle cx="170" cy="95" r="4.5"/><circle cx="130" cy="130" r="4.5"/><circle cx="210" cy="130" r="4.5"/>
             </g>
-            <text x="155" y="115" text-anchor="middle" fill="#10b981" font-size="11.5" font-weight="700">${lang === 'en' ? svgTextLines("Substitutional dopants\nprovide free carriers", 155, 115, 15) : "摻質進入矽晶格格位提供自由載子"}</text>
+            <text x="155" y="257" text-anchor="middle" fill="#10b981" font-size="11.5" font-weight="700">${lang === 'en' ? svgTextLines("Substitutional dopants\nprovide free carriers", 155, 257, 15) : "摻質進入矽晶格格位提供自由載子"}</text>
           </g>
         </svg>
       `;
@@ -251,8 +251,8 @@ export function renderIonImplantObject(container, lang = 'zh') {
             <rect x="0" y="0" width="280" height="260" rx="4" fill="#131e2b" stroke="#ef4444"/>
             <text x="140" y="26" text-anchor="middle" fill="#ef4444" font-size="12.5" font-weight="700">${lang === 'en' ? "0° incidence: channeling example" : "0° 垂直入射：通道效應示例"}</text>
             <!-- 直穿原子間隙光束 -->
-            <line x1="140" y1="45" x2="140" y2="230" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 2"/>
-            <text x="140" y="245" text-anchor="middle" fill="#ef4444" font-size="11">${lang === 'en' ? svgTextLines("Reduced nuclear scattering\ncan produce deeper tails", 140, 235, 14) : "核散射減少可能造成較深尾端"}</text>
+            <line x1="140" y1="45" x2="140" y2="212" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 2"/>
+            <text x="140" y="236" text-anchor="middle" fill="#ef4444" font-size="11">${lang === 'en' ? svgTextLines("Reduced nuclear scattering\ncan produce deeper tails", 140, 236, 14) : "核散射減少可能造成較深尾端"}</text>
             <!-- 兩側原子牆 -->
             <g fill="#64748b">
               <circle cx="100" cy="80" r="4"/><circle cx="100" cy="130" r="4"/><circle cx="100" cy="180" r="4"/>

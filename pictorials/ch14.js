@@ -153,7 +153,11 @@ function cppScale(spec, en, kit) {
   // 密度待正文與工程物件統一後再放）。英文正文的 858 mm² 包在 code 標記裡，所以數字單獨成一個標籤，接在說明後面
   const noteText = k => (k === 'stcoNote' ? (en ? `${L(k)} (${L('reticleV')})` : `${L(k)}（${L('reticleV')}）`) : L(k));
   const note = (x, yy, k) => { const s = noteText(k), i = en ? s.indexOf(' via ') : -1; return i > 0 ? lines(x, yy, [s.slice(0, i), s.slice(i + 1)], 10, TEAL, 'start', 600) : para(x, yy, s, cw - 72, 10, TEAL, 'start', 600); };
-  const gain = (x, yy) => para(x, yy, en ? `${L('dtcoGain')} ${L('perNode')}` : `${L('perNode')}${L('dtcoGain')}`, cw - 72, 10, AMBER, 'start', 700);
+  // 英文在「15–25%」前斷行，不讓數字範圍被拆成「15」與「–25%」兩行（2.37.7）
+  const gain = (x, yy) => {
+    const s = en ? `${L('dtcoGain')} ${L('perNode')}` : `${L('perNode')}${L('dtcoGain')}`, i = en ? s.indexOf('15–25%') : -1;
+    return i > 0 ? lines(x, yy, [s.slice(0, i).trim(), s.slice(i)], 10, AMBER, 'start', 700) : para(x, yy, s, cw - 72, 10, AMBER, 'start', 700);
+  };
   const cards = [['dtco', 'dtcoItem', 'dtcoNote'], ['stco', 'stcoItem', 'stcoNote']].map(([k, it, nt]) => [k, para(0, 0, L(it), cw - 72, 10), note(0, 0, nt), it, nt]);
   const ch = Math.max(...cards.map(([k, a, b]) => 24 + a.height + b.height + (k === 'dtco' ? gain(0, 0).height + 2 : 0) + 8), 46);
   cards.forEach(([k, a, b, it, nt], i) => {

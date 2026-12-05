@@ -310,7 +310,7 @@ const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
 const appJs = fs.readFileSync(path.join(ROOT_DIR, 'app.js'), 'utf8');
 const pkgJson = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
 
-assert.equal(pkgJson.version, '2.37.6', 'package.json 版本號必須為 2.37.6');
+assert.equal(pkgJson.version, '2.37.7', 'package.json 版本號必須為 2.37.7');
 // 2.37.6 起 index.html 靜態文字預設為英文（與 I18N.en 同步），頁尾版本以英文格式出現
 assert.ok(indexHtml.includes(`· v${pkgJson.version}<`), 'index.html 頁尾版本必須與 package.json 一致');
 assert.ok(appJs.includes(`版本 ${pkgJson.version}`), 'app.js 中文頁尾版本必須與 package.json 一致');
