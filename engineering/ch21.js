@@ -55,7 +55,9 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
             ${Array.from({ length: 10 }, (_, i) => `
               <line x1="${i * 52 + 36}" y1="15" x2="${i * 52 + 36}" y2="55" stroke="#f59e0b" stroke-width="3"/>
             `).join('')}
-            <text x="270" y="40" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="750">${lang === 'en' ? "2.5D silicon interposer with TSVs" : "2.5D 矽中介層（含 TSV）"}</text>
+            <!-- 2.37.6：標籤加底色並畫在 TSV 之上，橘色 TSV 線不再穿過文字 -->
+            <rect x="${lang === 'en' ? 150 : 175}" y="27" width="${lang === 'en' ? 240 : 190}" height="26" rx="5" fill="#1e293b"/>
+            <text x="270" y="44" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="750">${lang === 'en' ? "2.5D silicon interposer with TSVs" : "2.5D 矽中介層（含 TSV）"}</text>
           </g>
 
           <!-- C4 凸塊層 -->

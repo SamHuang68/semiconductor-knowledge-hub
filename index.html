@@ -3,26 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Semiconductor Knowledge Hub · 半導體製造概論知識庫</title>
-  <meta name="description" content="從沙子到晶片的半導體製造教材。25 章、5 個互動情境、12 個製程模組，中英對照，不收錄未標出處的數字。">
+  <title>Semiconductor Knowledge Hub · Introduction to Semiconductor Manufacturing</title>
+  <meta name="description" content="A bilingual textbook that follows a wafer from sand to chip: 25 chapters, 5 interactive scenarios and 12 process modules. Every number cites a source.">
   <meta name="robots" id="robotsMeta" content="index,follow">
+  <link rel="sitemap" type="application/xml" href="sitemap.xml">
   <link rel="canonical" id="canonicalLink" href="https://samhuang68.github.io/semiconductor-knowledge-hub/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Semiconductor Knowledge Hub">
-  <meta property="og:locale" content="zh_TW">
-  <meta property="og:title" id="ogTitle" content="Semiconductor Knowledge Hub · 半導體製造概論知識庫">
-  <meta property="og:description" id="ogDescription" content="從沙子到晶片的半導體製造教材。25 章、5 個互動情境、12 個製程模組，中英對照。">
+  <meta property="og:locale" id="ogLocale" content="en_US">
+  <meta property="og:locale:alternate" id="ogLocaleAlt" content="zh_TW">
+  <meta property="og:title" id="ogTitle" content="Semiconductor Knowledge Hub · Introduction to Semiconductor Manufacturing">
+  <meta property="og:description" id="ogDescription" content="A bilingual textbook that follows a wafer from sand to chip: 25 chapters, 5 interactive scenarios and 12 process modules. Every number cites a source.">
   <meta property="og:url" id="ogUrl" content="https://samhuang68.github.io/semiconductor-knowledge-hub/">
   <meta property="og:image" content="https://samhuang68.github.io/semiconductor-knowledge-hub/assets/photos/og-amis-cleanroom-1200x630.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="無塵室黃光區的真實照片：穿無塵衣的操作員與晶圓製程機台（Tvien，CC BY-SA 3.0，Wikimedia Commons）。">
+  <meta property="og:image:alt" id="ogImageAlt" content="Real cleanroom photo: an operator in a full cleanroom suit at a wafer-processing tool under yellow lighting (Tvien, CC BY-SA 3.0, Wikimedia Commons).">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" id="twitterTitle" content="Semiconductor Knowledge Hub · 半導體製造概論知識庫">
-  <meta name="twitter:description" id="twitterDescription" content="從沙子到晶片的半導體製造教材。25 章、5 個互動情境、12 個製程模組，中英對照。">
+  <meta name="twitter:title" id="twitterTitle" content="Semiconductor Knowledge Hub · Introduction to Semiconductor Manufacturing">
+  <meta name="twitter:description" id="twitterDescription" content="A bilingual textbook that follows a wafer from sand to chip: 25 chapters, 5 interactive scenarios and 12 process modules. Every number cites a source.">
   <meta name="twitter:image" content="https://samhuang68.github.io/semiconductor-knowledge-hub/assets/photos/og-amis-cleanroom-1200x630.jpg">
-  <meta name="twitter:image:alt" content="無塵室黃光區的真實照片：穿無塵衣的操作員與晶圓製程機台（Tvien，CC BY-SA 3.0，Wikimedia Commons）。">
-  <script type="application/ld+json" id="siteJsonLd">{"@context":"https://schema.org","@type":"LearningResource","name":"Semiconductor Knowledge Hub","description":"從沙子到晶片的半導體製造教材。25 章、5 個互動情境、12 個製程模組，中英對照。","inLanguage":["zh-Hant","en"],"url":"https://samhuang68.github.io/semiconductor-knowledge-hub/","image":"https://samhuang68.github.io/semiconductor-knowledge-hub/assets/photos/og-amis-cleanroom-1200x630.jpg","isAccessibleForFree":true,"learningResourceType":"curriculum","provider":{"@type":"Organization","name":"Semiconductor Knowledge Hub","url":"https://samhuang68.github.io/semiconductor-knowledge-hub/"}}</script>
+  <meta name="twitter:image:alt" id="twitterImageAlt" content="Real cleanroom photo: an operator in a full cleanroom suit at a wafer-processing tool under yellow lighting (Tvien, CC BY-SA 3.0, Wikimedia Commons).">
+  <script type="application/ld+json" id="siteJsonLd">{"@context":"https://schema.org","@type":"LearningResource","name":"Semiconductor Knowledge Hub · Introduction to Semiconductor Manufacturing","description":"A bilingual textbook that follows a wafer from sand to chip: 25 chapters, 5 interactive scenarios and 12 process modules. Every number cites a source.","inLanguage":["zh-Hant","en"],"url":"https://samhuang68.github.io/semiconductor-knowledge-hub/","image":"https://samhuang68.github.io/semiconductor-knowledge-hub/assets/photos/og-amis-cleanroom-1200x630.jpg","isAccessibleForFree":true,"learningResourceType":"curriculum","provider":{"@type":"Organization","name":"Semiconductor Knowledge Hub","url":"https://samhuang68.github.io/semiconductor-knowledge-hub/"}}</script>
   <script>
     try {
       var sidePref = localStorage.getItem('skh-sidebar');
@@ -40,6 +42,16 @@
       var files = chapter
         ? ['data/chapters/' + chapter[1] + '.js', 'data/section-diagrams/' + chapter[1] + '.js', 'pictorials/' + chapter[1] + '.js', 'pictorials/shared.js', 'section-diagrams.js', 'chapter-figures.js', 'sourced-charts.js', 'content-cards.js', 'glossary-links.js', 'data/glossary-data.js']
         : /^#explore(\/|$)/.test(hash) ? ['scenario-explorer.js'] : [];
+      // 首頁首圖只在首頁載入：章節與其他路由不再下載 143 KB 的隱藏圖，頻寬留給正文模組（2.37.6）
+      if (!hash || hash === '#home') {
+        var heroPreload = document.createElement('link');
+        heroPreload.rel = 'preload';
+        heroPreload.as = 'image';
+        heroPreload.type = 'image/webp';
+        heroPreload.href = 'assets/photos/hero-amis-cleanroom.webp';
+        heroPreload.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(heroPreload);
+      }
       files.forEach(function (href) {
         var link = document.createElement('link');
         link.rel = 'modulepreload';
@@ -220,7 +232,7 @@
             </div>
           </div>
           <figure class="home-hero-media illus-slot photo-slot">
-            <img id="homeHeroImg" src="assets/photos/hero-amis-cleanroom.webp" alt="穿無塵衣的操作員在黃光照明下操作晶圓製程機台，地面為高架穿孔地板。" data-i18n-alt="home_hero_img_alt" width="1600" height="900" loading="eager" fetchpriority="high">
+            <img id="homeHeroImg" data-src="assets/photos/hero-amis-cleanroom.webp" alt="穿無塵衣的操作員在黃光照明下操作晶圓製程機台，地面為高架穿孔地板。" data-i18n-alt="home_hero_img_alt" width="1600" height="900" loading="eager" fetchpriority="high">
             <figcaption><span class="illus-badge" data-i18n="illus_badge">實拍</span><span data-i18n="home_figure_caption">無塵室黃光區實景：一名穿全身無塵衣的操作員在不鏽鋼晶圓製程機台前作業，地面為高架穿孔地板（研究實驗室）。<span class="ds-fig-credit">照片：Tvien · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · <a href="https://commons.wikimedia.org/wiki/File:AMIS.JPG" target="_blank" rel="noopener noreferrer">來源 Wikimedia Commons</a></span></span></figcaption>
           </figure>
         </header>
@@ -273,6 +285,10 @@
         setPanel(explore, mode === 'explore');
         setPanel(dynamic, mode === 'dynamic');
         document.documentElement.classList.add(mode === 'explore' ? 'boot-explore' : mode === 'home' ? 'boot-home' : 'boot-dynamic');
+        // 首頁雙欄排版的樣式掛在 body.is-home；等 app.js 才加類別會讓首圖與標題在首次繪製後跳位（CLS 0.43），所以開機時就先加。
+        document.body.classList.toggle('is-home', mode === 'home');
+        var heroImg = document.getElementById('homeHeroImg');
+        if (mode === 'home' && heroImg && !heroImg.getAttribute('src')) heroImg.setAttribute('src', heroImg.getAttribute('data-src'));
       })();
     </script>
 
@@ -312,7 +328,7 @@
         （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。
       </p>
       <p style="margin-top: 6px;" id="footerDescription" data-i18n="footer_desc">
-        涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.37.5
+        涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.37.6
       </p>
     </div>
   </footer>
