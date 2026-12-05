@@ -52,7 +52,6 @@ export function renderReliabilityTestingObject(container, lang = 'zh') {
           </g>
 
           <text x="400" y="375" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="750">${l(`預燒可篩出部分早期缺陷；效果取決於失效機制與應力條件，不保證零失效。`, `Burn-in can screen early defects; effectiveness depends on mechanism and stress, not a zero-failure guarantee.`)}</text>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="205" r="72" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 130,65 Q 400,35 670,65" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -141,7 +140,6 @@ export function renderReliabilityTestingObject(container, lang = 'zh') {
               <text x="14" y="118" fill="#38bdf8" font-size="10.5">${l(`48 小時 → 模型 ${equivDays.toLocaleString()} 天（${equivYears} 年）`, `48 h → modeled ${equivDays.toLocaleString()} days (${equivYears} y)`)}</text>
             </g>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -206,7 +204,6 @@ export function renderReliabilityTestingObject(container, lang = 'zh') {
               <text x="70" y="115" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${l(`&lt; 5 V：示例，非保證`, `&lt; 5 V: example only`)}</text>
             </g>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

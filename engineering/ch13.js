@@ -131,7 +131,6 @@ export function renderMemoryTechObject(container, lang = 'zh') {
             <text x="515" y="61" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">${lang === 'en' ? `Vertical bit-line (BL)` : `垂直位元線 (Bit-Line BL)`}</text>
             <text x="350" y="98" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? svgTextLines('The word-line controls the access transistor, connecting the cell capacitor to the bit-line.\nThe sense amplifier reads the small voltage difference.', 350, 90, 13) : svgTextLines('字元線控制存取電晶體，使儲存電容與位元線連接。\n感測放大器讀取微小電壓差。', 350, 90, 13)}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="205" r="72" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 130,65 Q 400,35 670,65" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g><g class="eng-kinetic-overlay" pointer-events="none"><path d="M 150,200 L 650,200" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 6" class="anim-data-flow" opacity="0.6"/><path d="M 400,70 L 400,340" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 6" class="anim-beam" opacity="0.65"/></g>
         </svg>
       `;
 
@@ -219,8 +218,6 @@ export function renderMemoryTechObject(container, lang = 'zh') {
             <text x="165" y="338" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="750">${lang === 'en' ? `Lithographic trimming forms the staircase` : `微影「修切 (Trim)」工藝製成微型階梯`}</text>
             <text x="165" y="352" text-anchor="middle" fill="#94a3b8" font-size="9">${lang === 'en' ? `TLC die capacity: ${(dieCapacity / 1000).toFixed(2)} Tb (${dieCapacity} Gb)` : `單顆晶粒 TLC 裸晶容量: ${(dieCapacity / 1000).toFixed(2)} Tb (${dieCapacity} Gb)`}</text>
           </g>
-          <g class="eng-kinetic-overlay" pointer-events="none"><path d="M 150,200 L 650,200" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 6" class="anim-data-flow" opacity="0.6"/><path d="M 400,70 L 400,340" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 6" class="anim-beam" opacity="0.65"/></g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -274,8 +271,6 @@ export function renderMemoryTechObject(container, lang = 'zh') {
             <text x="50" y="136" fill="#38bdf8" font-size="10">${lang === 'en' ? `Ultra-wide parallel bus` : `超寬並行總線`}</text>
             <text x="50" y="152" fill="#34d399" font-size="11" font-weight="700">&gt; 1.2 TB/s</text>
           </g>
-          <g class="eng-kinetic-overlay" pointer-events="none"><path d="M 150,200 L 650,200" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 6" class="anim-data-flow" opacity="0.6"/><path d="M 400,70 L 400,340" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 6" class="anim-beam" opacity="0.65"/></g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

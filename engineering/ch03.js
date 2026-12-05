@@ -63,32 +63,32 @@ export function renderIngotWaferObject(container, lang = 'zh') {
           <g opacity="0.95">
             ${Array.from({ length: 14 }, (_, i) => {
               const x = ((i * 37) % 40) - 20;
-              const y = 155 + ((i * 23) % 95);
+              const y = 86 + ((i * 23) % 56);
               return `
                 <polygon points="${x},${y - 4} ${x + 4},${y} ${x},${y + 4} ${x - 4},${y}" fill="#ef4444" stroke="#ffffff" stroke-width="0.8"/>
               `;
             }).join('')}
-            <text x="0" y="268" text-anchor="middle" fill="#f87171" font-size="9.5" font-weight="700" data-ink="halo">${tx("COP／D-defect 聚集示意", "COP / D-defect schematic")}</text>
+            <line x1="-62" y1="114" x2="-82" y2="114" stroke="#f87171" stroke-width="1"/><text x="-86" y="118" text-anchor="end" fill="#f87171" font-size="10" font-weight="700" data-ink="halo">${tx("COP／D-defect 聚集示意", "COP / D-defect schematic")}</text>
           </g>
         `;
       } else if (regime === 'interstitial') {
         defectVisual = `
           <g opacity="0.95">
             ${Array.from({ length: 5 }, (_, i) => {
-              const y = 160 + i * 20;
+              const y = 88 + i * 11;
               return `
                 <path d="M -52,${y} Q -35,${y - 8} -50,${y + 12}" fill="none" stroke="#f59e0b" stroke-width="2"/>
                 <path d="M 52,${y} Q 35,${y - 8} 50,${y + 12}" fill="none" stroke="#f59e0b" stroke-width="2"/>
               `;
             }).join('')}
-            <text x="0" y="268" text-anchor="middle" fill="#fbbf24" font-size="9.5" font-weight="700" data-ink="halo">${tx("自間隙缺陷環示意", "Interstitial loops schematic")}</text>
+            <line x1="-62" y1="114" x2="-82" y2="114" stroke="#fbbf24" stroke-width="1"/><text x="-86" y="118" text-anchor="end" fill="#fbbf24" font-size="10" font-weight="700" data-ink="halo">${tx("自間隙缺陷環示意", "Interstitial loops schematic")}</text>
           </g>
         `;
       } else {
         defectVisual = `
           <g opacity="0.95">
-            <rect x="-56" y="144" width="112" height="124" rx="4" fill="rgba(16, 185, 129, 0.12)" stroke="#10b981" stroke-dasharray="4 2"/>
-            <text x="0" y="268" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="700" data-ink="halo">${tx("低缺陷風險教學區間", "Low-defect-risk teaching regime")}</text>
+            <rect x="-56" y="82" width="112" height="64" rx="4" fill="rgba(16, 185, 129, 0.12)" stroke="#10b981" stroke-dasharray="4 2"/>
+            <line x1="-62" y1="114" x2="-82" y2="114" stroke="#34d399" stroke-width="1"/><text x="-86" y="118" text-anchor="end" fill="#34d399" font-size="10" font-weight="700" data-ink="halo">${tx("低缺陷風險教學區間", "Low-defect-risk teaching regime")}</text>
           </g>
         `;
       }
@@ -114,7 +114,7 @@ export function renderIngotWaferObject(container, lang = 'zh') {
 
           <!-- 爐體外壁 (Water-Cooled Double Chamber Wall) -->
           <rect x="120" y="20" width="560" height="380" rx="16" fill="#0f172a" stroke="#334155" stroke-width="2"/>
-          <text x="140" y="48" fill="#64748b" font-size="11" font-family="monospace">CZ FURNACE VACUUM CHAMBER · Ar PURGE 10-30 Torr · VORONKOV ENGINE</text>
+          <text x="140" y="42" fill="#64748b" font-size="11" font-family="monospace">CZ FURNACE VACUUM CHAMBER · Ar PURGE 10-30 Torr · VORONKOV ENGINE</text>
 
           <!-- 外圍超導磁體線圈 (MCZ Coils: 產生水平/尖峰磁場抑制對流) -->
           <g transform="translate(60, 160)">
@@ -149,34 +149,36 @@ export function renderIngotWaferObject(container, lang = 'zh') {
             <text x="160" y="200" text-anchor="middle" fill="#38bdf8" font-size="11">${tx("坩堝順轉 ↻（5–15 RPM 示例）", "Crucible ↻ (5–15 RPM example)")}</text>
           </g>
 
-          <!-- 頂部提拉纜繩、夾頭與單晶晶棒 (Ingot with Dash Necking & Pull Motion) -->
-          <g transform="translate(400, 30)">
-          <g class="anim-crystal-pull">
-            <!-- 提拉鉬軸纜繩 (Pull Cable) -->
-            <line x1="0" y1="0" x2="0" y2="40" stroke="#e2e8f0" stroke-width="3"/>
+          <!-- 頂部提拉纜繩、夾頭與單晶晶棒：晶棒在熔湯上方，只有底部生長界面接觸熔湯彎月面（2.37.3 修正） -->
+          <g transform="translate(400, 52)">
+            <!-- 提拉纜繩 (Pull Cable) -->
+            <line x1="0" y1="0" x2="0" y2="12" stroke="#e2e8f0" stroke-width="3"/>
             <!-- 籽晶夾頭 (Seed Holder) -->
-            <rect x="-12" y="40" width="24" height="15" rx="2" fill="#475569" stroke="#94a3b8" stroke-width="1"/>
+            <rect x="-12" y="12" width="24" height="10" rx="2" fill="#475569" stroke="#94a3b8" stroke-width="1"/>
             <!-- <100> 單晶籽晶 (Seed Crystal) -->
-            <rect x="-4" y="55" width="8" height="18" fill="#e2e8f0"/>
-            <!-- 消除差排之細頸 (Dash Necking: 直徑 3-4mm, 長度 > 50mm) -->
-            <path d="M -4,73 C -2,85 -2,95 -2,105 L 2,105 C 2,95 2,85 4,73 Z" fill="#94a3b8"/>
-            <text x="15" y="92" fill="#38bdf8" font-size="10.5">${tx("Dash 細頸（減少差排）", "Dash necking (dislocation reduction)")}</text>
-
+            <rect x="-4" y="22" width="8" height="10" fill="#e2e8f0"/>
+            <!-- 消除差排之細頸 (Dash Necking) -->
+            <path d="M -4,32 C -2,38 -2,44 -2,50 L 2,50 C 2,44 2,38 4,32 Z" fill="#94a3b8"/>
+            <line x1="6" y1="41" x2="74" y2="41" stroke="#38bdf8" stroke-width="1"/>
+            <text x="78" y="45" fill="#38bdf8" font-size="10.5">${tx("Dash 細頸（減少差排）", "Dash necking (dislocation reduction)")}</text>
+            <!-- 熔湯彎月面：晶棒底部與熔湯接觸處 (Meniscus at the growth interface) -->
+            <ellipse cx="0" cy="149" rx="68" ry="6" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.2"/>
             <!-- 放肩錐形 (Shoulder / Crown) -->
-            <path d="M -2,105 L -60,140 L 60,140 L 2,105 Z" fill="url(#czIngotGrad)" stroke="#cbd5e1" stroke-width="1"/>
-            <!-- 300mm 單晶矽棒主體 (Crystal Ingot Body) -->
-            <rect x="-60" y="140" width="120" height="140" fill="url(#czIngotGrad)" stroke="${regimeColor}" stroke-width="${regime === 'pure' ? '2.5' : '1.5'}"/>
-            
+            <path d="M -2,50 L -60,78 L 60,78 L 2,50 Z" fill="url(#czIngotGrad)" stroke="#cbd5e1" stroke-width="1"/>
+            <!-- 300mm 單晶矽棒主體 (Crystal Ingot Body)，底部略凸的生長界面停在熔湯面 -->
+            <path d="M -60,78 L 60,78 L 60,146 Q 0,154 -60,146 Z" fill="url(#czIngotGrad)" stroke="${regimeColor}" stroke-width="${regime === 'pure' ? '2.5' : '1.5'}"/>
+
             <!-- 動態微缺陷渲染層 -->
             ${defectVisual}
 
-            <!-- 晶棒反向旋轉標示 (Ingot Counter-Rotation CCW) -->
-            <text x="0" y="195" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="750">${tx("300 mm CZ 晶棒示意", "300 mm CZ ingot schematic")}</text>
-            <text x="0" y="212" text-anchor="middle" fill="#f8fafc" font-size="10.5">${tx("&lt;100&gt; 晶向 · 逆時針旋轉 ↺", "&lt;100&gt; orientation · rotation ↺")}</text>
-            <text x="0" y="228" text-anchor="middle" fill="${regimeColor}" font-size="10" font-weight="700" data-ink="halo">${tx("提拉 V", "Pull V")} = ${pullSpeed.toFixed(2)} mm/min · G = ${tempGrad.toFixed(1)} °C/mm</text>
+            <!-- 標籤移出晶棒，以引線指向 -->
+            <line x1="62" y1="84" x2="74" y2="84" stroke="#cbd5e1" stroke-width="1"/>
+            <text x="78" y="70" fill="#f8fafc" font-size="12" font-weight="750">${tx("300 mm CZ 晶棒示意", "300 mm CZ ingot schematic")}</text>
+            <text x="78" y="86" fill="#f8fafc" font-size="10.5">${tx("&lt;100&gt; 晶向 · 逆時針旋轉 ↺", "&lt;100&gt; orientation · rotation ↺")}</text>
+            <text x="78" y="101" fill="${regimeColor}" font-size="10" font-weight="700" data-ink="halo">${tx("提拉 V", "Pull V")} = ${pullSpeed.toFixed(2)} mm/min · G = ${tempGrad.toFixed(1)} °C/mm</text>
+            <line x1="44" y1="150" x2="74" y2="113" stroke="#fbbf24" stroke-width="1"/>
+            <text x="78" y="116" fill="#fbbf24" font-size="10">${tx("熔湯彎月面（生長界面）", "Meniscus (growth interface)")}</text>
           </g>
-          </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -243,7 +245,6 @@ export function renderIngotWaferObject(container, lang = 'zh') {
             <text x="200" y="48" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">${tx("一次切出 400+ 片（示例）", "400+ wafers per pass (example)")}</text>
             <text x="200" y="66" text-anchor="middle" fill="#38bdf8" font-size="11">${tx("厚度約 775 µm · 切縫約 110 µm（示例）", "Thickness ~775 µm · kerf ~110 µm (example)")}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -322,7 +323,6 @@ export function renderIngotWaferObject(container, lang = 'zh') {
               </g>
             </g>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

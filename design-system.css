@@ -1778,7 +1778,7 @@ body.is-chapter-sample .eng-obj-card[aria-labelledby="engObjCh20Title"] .ch20-mo
 }
 
 /* Remaining chapters: remove nonsemantic decoration that crosses labels; retain all model graphics and controls. */
-.eng-obj-card:is([aria-labelledby="engObjCh02Title"], [aria-labelledby="engObjCh03Title"], [aria-labelledby="engObjCh22Title"], [aria-labelledby="engObjCh23Title"], [aria-labelledby="engObjCh24Title"], [aria-labelledby="engObjGlossaryTitle"], [aria-labelledby="engObjJargonTitle"], [aria-labelledby="engObjReadingTitle"]) :is(.eng-kinetic-overlay, .eng-kinetic-wave) { display: none; }
+/* 2.37.3：裝飾性 eng-kinetic-overlay／eng-kinetic-wave 疊層已自所有互動圖移除 */
 
 /* 2.36.12 行內數學式（inline-math.js）：變數斜體，數字、函數名與 \text 直立；上下標不撐高行距；根號以上劃線標出範圍。顏色沿用正文。 */
 .math { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 1.05em; }
@@ -1788,3 +1788,44 @@ body.is-chapter-sample .eng-obj-card[aria-labelledby="engObjCh20Title"] .ch20-mo
 /* 不含空白的短式（20 字以內）整段不換行；長式仍可在空白處換行，窄螢幕不溢出 */
 .math.math-token { white-space: nowrap; }
 .math .math-radicand { border-top: 1px solid currentColor; padding-top: 1px; }
+
+/* 2.37.3 Figure design system: caption "Figure n.m Title. Body. Source/credit", photo slots keep native aspect ratio */
+.ds-figcap {
+  margin: var(--ds-space-3) 0 0;
+  font-size: var(--ds-size-2);
+  line-height: 1.55;
+  color: var(--ds-ink);
+}
+.ds-fig-num { font-weight: 700; color: var(--ds-silicon-ink); font-variant-numeric: tabular-nums; }
+.ds-fig-title { font-weight: 650; }
+.ds-fig-credit {
+  display: block;
+  margin-top: var(--ds-space-1);
+  font-size: var(--ds-size-1);
+  color: var(--ds-muted);
+}
+.ds-fig-credit a { color: var(--ds-link); }
+.photo-slot { position: relative; }
+.illus-slot.photo-slot img {
+  aspect-ratio: auto;
+  object-fit: contain;
+  background: var(--ds-surface-2);
+}
+.photo-badge {
+  position: absolute;
+  top: calc(var(--ds-space-4) + 8px);
+  left: calc(var(--ds-space-4) + 8px);
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  font-size: var(--ds-size-1);
+  font-weight: 700;
+}
+.finfet-figure .ds-figure-svg { display: block; width: 100%; height: auto; border-radius: 4px; }
+body.is-home .home-hero-media .ds-fig-credit { font-size: 12px; }
+@media screen and (max-width: 640px) {
+  .finfet-figure { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .finfet-figure .ds-figure-svg { min-width: 600px; }
+  .finfet-figure figcaption { position: sticky; left: 0; }
+}

@@ -39,6 +39,33 @@
   --ds-focus: #075985;
   --ds-grid-line: rgba(148, 163, 184, 0.14);
 
+  /* 2.37.3 Figure design system: material colors (semantic; identical in every theme).
+     Fill = *-fill, outline = *-line. Use with stroke tokens below and the .ds-figure caption pattern. */
+  --ds-mat-si-fill: #c7d2dc;        /* crystalline Si substrate / fin: gray */
+  --ds-mat-si-line: #475569;
+  --ds-mat-oxide-fill: #dbeafe;     /* SiO2 / STI: light blue */
+  --ds-mat-oxide-line: #3b82f6;
+  --ds-mat-nitride-fill: #bbf7d0;   /* Si3N4 / spacer: green */
+  --ds-mat-nitride-line: #15803d;
+  --ds-mat-poly-fill: #fbcfe8;      /* poly-Si: pink */
+  --ds-mat-poly-line: #be185d;
+  --ds-mat-highk-fill: #c4b5fd;     /* high-k gate dielectric (HfO2): violet */
+  --ds-mat-highk-line: #6d28d9;
+  --ds-mat-metal-gate-fill: #94a3b8; /* metal gate (TiN / W stack): dark slate */
+  --ds-mat-metal-gate-line: #1e293b;
+  --ds-mat-cu-fill: #f4b183;        /* copper: orange */
+  --ds-mat-cu-line: #c2410c;
+  --ds-mat-al-fill: #e5e7eb;        /* aluminum: silver */
+  --ds-mat-al-line: #6b7280;
+  --ds-mat-resist-fill: #fde68a;    /* photoresist: amber */
+  --ds-mat-resist-line: #b45309;
+  --ds-mat-epi-fill: #a7c4dd;       /* raised S/D epitaxy (SiGe / Si:P): blue-gray */
+  --ds-mat-epi-line: #1e3a5f;
+  --ds-fig-stroke-thin: 1px;        /* dimension and leader lines */
+  --ds-fig-stroke: 1.5px;           /* material outlines */
+  --ds-fig-stroke-strong: 2.5px;    /* emphasis / signal path */
+  --ds-fig-text-min: 11px;
+
   /* Cleanroom Elevation & Radii */
   --ds-radius: 8px;
   --ds-radius-lg: 14px;

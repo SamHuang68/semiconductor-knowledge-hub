@@ -129,7 +129,6 @@ export function renderTransistor3DObject(container, lang = 'zh') {
             <text x="320" y="38" text-anchor="middle" fill="#f87171" font-size="10.5" font-weight="750">SS = ln(10)·(kT/q)·(1+Cd/Cox)</text>
             <text x="320" y="52" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${lang === 'en' ? `SS ≈ ${ssMvDec.toFixed(1)} mV/dec (teaching value)` : `SS ≈ ${ssMvDec.toFixed(1)} mV/dec（教學例值）`}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
       dashboardHtml = `
@@ -191,7 +190,6 @@ export function renderTransistor3DObject(container, lang = 'zh') {
               ${lang === 'en' ? `W_eff = 2·H_fin + W_fin = 2×${finHeight} + ${finWidth} = ${weffNm} nm (${ionRatio.toFixed(2)}x model current)` : `W_eff = 2·H_fin + W_fin = 2×${finHeight} + ${finWidth} = ${weffNm} nm（${ionRatio.toFixed(2)}x 模型電流）`}
             </text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
       dashboardHtml = `
@@ -261,7 +259,6 @@ export function renderTransistor3DObject(container, lang = 'zh') {
             <text x="180" y="260" text-anchor="middle" fill="#f59e0b" font-size="11.5" font-weight="700">${lang === 'en' ? `Backside power concept (BSPDN / SuperPower Rail)` : `背面供電概念（BSPDN / SuperPower Rail）`}</text>
             <text x="180" y="278" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? `Backside power can free frontside routing; implementation varies` : `背面供電可釋放正面繞線資源；實際架構依製程而異`}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
       dashboardHtml = `

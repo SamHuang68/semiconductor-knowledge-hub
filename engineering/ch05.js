@@ -93,7 +93,6 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
             <text x="150" y="140" text-anchor="middle" fill="#ef4444" font-size="12" font-weight="700">${lang === 'en' ? "Void risk" : "空洞風險 (Void)"}</text>
             <text x="320" y="200" fill="#94a3b8" font-size="11.5">${lang === 'en' ? "Bottom coverage: only 15-20%" : "孔底覆蓋率僅 15-20%"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
       dashboardHtml = `
@@ -180,7 +179,6 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
               <text x="150" y="130" text-anchor="middle" fill="#ef4444" font-size="10.5" font-weight="700">${lang === 'en' ? "⚠️ Early pinch-off: void risk" : "⚠️ 孔口早閉空洞 (Void Risk)"}</text>
             ` : ''}
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
       dashboardHtml = `
@@ -269,7 +267,6 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
 
             <text x="150" y="160" text-anchor="middle" fill="#14b8a6" font-size="12" font-weight="700">${lang === 'en' ? "100% conformal step coverage" : "100% 完美保形階梯覆蓋"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

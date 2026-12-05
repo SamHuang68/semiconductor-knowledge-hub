@@ -155,7 +155,6 @@ export function renderWetCleanObject(container, lang = 'zh') {
             </g>
             <text x="110" y="320" text-anchor="middle" fill="#f59e0b" font-size="10.5">${lang === 'en' ? "Metal residue &lt; 1E10 atoms/cm²" : "金屬離子殘留 &lt; 1E10 atoms/cm²"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -262,7 +261,6 @@ export function renderWetCleanObject(container, lang = 'zh') {
             <text x="120" y="32" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">δ_ac = √(ν / πf)</text>
             <text x="120" y="47" text-anchor="middle" fill="#cbd5e1" font-size="9.5">F_vdw = (A_H · d_p) / (12 z_0²)</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -329,7 +327,6 @@ export function renderWetCleanObject(container, lang = 'zh') {
             <text x="75" y="48" fill="#34d399" font-size="11.5" font-weight="750">${lang === 'en' ? "⇓ Marangoni surface-tension-gradient force" : "⇓ Marangoni 表面張力梯度拉回力"}</text>
             <text x="75" y="95" fill="#cbd5e1" font-size="10">${lang === 'en' ? svgTextLines("Water film returns down to the bath;\nno droplets remain to evaporate", 75, 95, 17) : "水膜自發被向下吸回水槽，無水滴殘留蒸發"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

@@ -16,7 +16,7 @@ import { renderInlineMath, inlineMathToText } from '../inline-math.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const SITE_ORIGIN = 'https://samhuang68.github.io/semiconductor-knowledge-hub/';
-const HERO_IMAGE = `${SITE_ORIGIN}assets/generated/hero-cleanroom-aisle.webp`;
+const HERO_IMAGE = `${SITE_ORIGIN}assets/photos/og-amis-cleanroom-1200x630.jpg`;
 const SITE_NAME = 'Semiconductor Knowledge Hub';
 export const LANGS = ['zh', 'en'];
 const HTML_LANG = { zh: 'zh-Hant', en: 'en' };
@@ -158,6 +158,8 @@ function page({ lang, slug, title, description, h1, crumbs, body, interactiveHas
   <meta property="og:description" content="${escapeHtml(description)}">
   <meta property="og:url" content="${canonical}">
   <meta property="og:image" content="${HERO_IMAGE}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="${root}assets/cover.svg">
   <link rel="stylesheet" href="${root}design-tokens.css">
