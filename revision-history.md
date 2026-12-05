@@ -7,10 +7,11 @@
 
 - 需求：Sam 指示繼續。上一輪 Lighthouse 發現首頁桌機 CLS 0.43（手機 0.175）、ch05 手機 LCP 4.2 s、靜態 meta 只有中文；另有兩張圖面問題：ch09 SC-1 的排斥箭頭與文字疊在一起且標籤同時寫上下箭頭，ch21 CoWoS 的橘色 TSV 線穿過「2.5D silicon interposer with TSVs」標籤。
 - 根因與修改：
-  - 首頁 CLS：首頁雙欄排版的樣式掛在 `body.is-home`，這個類別原本要等 `app.js` 載入執行才加上；首次繪製時首圖與標題還是單欄堆疊，載入後整塊跳到右側。`index.html` 的開機腳本現在在首次繪製前就加上 `is-home`。本機以 PerformanceObserver 量，桌機位移從 0.434 降到 0.004（剩下是 zh→en 靜態文字換成英文造成的按鈕寬度微調）。
+  - 首頁 CLS：首頁雙欄排版的樣式掛在 `body.is-home`，這個類別原本要等 `app.js` 載入執行才加上；首次繪製時首圖與標題還是單欄堆疊，載入後整塊跳到右側。`index.html` 的開機腳本現在在首次繪製前就加上 `is-home`。在模擬網路延遲下以 PerformanceObserver 量，桌機位移 0.434 → 0.000（英文）／0.004（中文）。
   - 章節頁 LCP：首頁首圖（143 KB webp）原本在每個路由都會下載（隱藏中的面板仍會載入）。改為 `data-src`，只在首頁由開機腳本設定 `src`，並在 `<head>` 只對首頁加 `preload`（`fetchpriority=high`）；從章節回首頁時 `showRoutePanel('home')` 補上 `src`。章節頁的 LCP 是標題文字，少一張 143 KB 圖後頻寬留給正文模組。
   - 英文 meta：`index.html` 的 `<title>`、description、`og:*`、`twitter:*`、JSON-LD 與圖片替代文字改為英文預設（站台預設語言本來就是 en，`<html lang="en">`）；新增 `og:locale`（en_US）與 `og:locale:alternate`（zh_TW）。`app.js` 的 `syncRouteMeta` 在語言切換時一併更新 `og:locale`、`og:locale:alternate`、`og:image:alt`、`twitter:image:alt`，首頁 description 中英文各用同一句固定文字（原本是頁面內的導言）。`<html lang>`、`document.title`、description、canonical 原本就會隨語言更新。
   - SEO：章節、分部、術語總表的靜態頁、hreflang、BreadcrumbList、sitemap、robots 早在 2.36.10 就已建置（見 `docs/seo-static-pages-design.md`），本版沒有重做路由。新增：`sitemap.xml` 每個網址加 `<lastmod>`（取最近提交日期，取不到就省略）；`index.html` 加 `<link rel="sitemap">`。首頁不加 hreflang（兩種語言共用 `/`，且 `/en/`、`/zh/` 是目錄頁，互相指回不成對）。
+  - 首頁靜態文字改英文預設：`index.html` 帶 `data-i18n*` 的元素原本寫中文，載入後 `app.js` 才換成英文，導言與按鈕寬度改變會把首頁首圖推位（手機 CLS 約 0.15）。新增 `scripts/sync-static-shell.mjs`，以 `app.js` 的 `I18N.en` 為唯一來源改寫 `index.html`（`--write`），並在 `npm run verify` 以 `--check` 防止兩邊分歧；`scripts/verify-extended-features.mjs` 的頁尾版本檢查改認英文格式。代價：偏好中文的訪客在載入瞬間會先看到英文再換成中文（原本預設英文的訪客先看到中文）。
   - `engineering/ch09.js`（SC-1 面板）：箭頭只朝上（遠離表面），標籤改放箭頭右側並分兩行，不再寫「⇡ … ⇣」；氧化層說明移進淡藍色氧化層色帶內，不再和箭頭重疊；表面加一排負電荷「−」，說明與微粒同號才相斥；微粒圓心上移。
   - `engineering/ch21.js`（CoWoS）：中介層標籤加底色圓角框並畫在 TSV 之上，橘色 TSV 線停在標籤兩側，不穿過文字（中英文框寬各自調整）。
   - 版本 2.37.5 → 2.37.6：`package.json`、頁尾（`index.html`、`app.js` 中英文）、`scripts/verify-extended-features.mjs`。
