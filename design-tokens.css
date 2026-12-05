@@ -61,6 +61,12 @@
   --ds-mat-resist-line: #b45309;
   --ds-mat-epi-fill: #a7c4dd;       /* raised S/D epitaxy (SiGe / Si:P): blue-gray */
   --ds-mat-epi-line: #1e3a5f;
+  --ds-mat-doped-n-fill: #84919e;   /* n+ S/D in Si: cooler darker gray than substrate, not oxide-blue */
+  --ds-mat-doped-n-line: #334155;
+  --ds-mat-doped-p-fill: #b7ada6;   /* p+ S/D: warm taupe, distinct from n+ and from poly pink */
+  --ds-mat-doped-p-line: #57534e;
+  --ds-mat-w-fill: #6e879c;         /* tungsten contact / plug: gray-blue, distinct from metal-gate and Al */
+  --ds-mat-w-line: #1e3a4f;
   --ds-fig-stroke-thin: 1px;        /* dimension and leader lines */
   --ds-fig-stroke: 1.5px;           /* material outlines */
   --ds-fig-stroke-strong: 2.5px;    /* emphasis / signal path */

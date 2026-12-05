@@ -35,15 +35,15 @@ export function renderInterconnectObject(container, lang = 'zh') {
           <!-- 雙鑲嵌微觀剖面演進 -->
           <g transform="translate(260, 120)">
             <!-- 下層金屬層 M(n-1) -->
-            <rect x="0" y="180" width="280" height="50" fill="#b45309"/>
-            <text x="140" y="210" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">${lang === 'en' ? "Lower Cu line M(n-1)" : "下層金屬線 M(n-1) 銅導線"}</text>
+            <rect x="0" y="180" width="280" height="50" fill="#f4b183"/>
+            <text x="140" y="210" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">${lang === 'en' ? "Lower Cu line M(n-1)" : "下層金屬線 M(n-1) 銅導線"}</text>
 
             <!-- 介電層 (Low-k SiCOH) -->
-            <rect x="0" y="0" width="280" height="180" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+            <rect x="0" y="0" width="280" height="180" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
 
             <!-- 步驟 1: 介電層實體 -->
             ${damaStep === 1 ? `
-              <text x="140" y="90" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? "Low-k dielectric (SiCOH, k=2.5)" : "Low-k 介電層 (SiCOH, k=2.5)"}</text>
+              <text x="140" y="90" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="700">${lang === 'en' ? "Low-k dielectric (SiCOH, k=2.5)" : "Low-k 介電層 (SiCOH, k=2.5)"}</text>
             ` : ''}
 
             <!-- 步驟 2 以上：挖出通孔 (Via) 與上方金屬溝槽 (Trench) -->
@@ -61,24 +61,24 @@ export function renderInterconnectObject(container, lang = 'zh') {
 
             <!-- 步驟 4: 沉積 Cu Seed 晶種層 (薄橘線) -->
             ${damaStep >= 4 ? `
-              <path d="M 63,0 L 63,67 L 113,67 L 113,177 L 167,177 L 167,67 L 217,67 L 217,0" fill="none" stroke="#f59e0b" stroke-width="2"/>
+              <path d="M 63,0 L 63,67 L 113,67 L 113,177 L 167,177 L 167,67 L 217,67 L 217,0" fill="none" stroke="#c2410c" stroke-width="2"/>
             ` : ''}
 
             <!-- 步驟 5: 電化學電鍍填滿銅 (ECD Cu) -->
             ${damaStep === 5 ? `
-              <rect x="60" y="0" width="160" height="70" fill="#f59e0b" opacity="0.95"/>
-              <rect x="110" y="70" width="60" height="110" fill="#f59e0b" opacity="0.95"/>
+              <rect x="60" y="0" width="160" height="70" fill="#f4b183" opacity="0.95"/>
+              <rect x="110" y="70" width="60" height="110" fill="#f4b183" opacity="0.95"/>
               <!-- 頂部過載鍍銅層 (Overburden) -->
-              <rect x="0" y="-15" width="280" height="15" fill="#f59e0b"/>
+              <rect x="0" y="-15" width="280" height="15" fill="#f4b183"/>
               <text x="140" y="-3" text-anchor="middle" fill="#09131b" font-size="10" font-weight="700">${lang === 'en' ? "Plated Cu overburden" : "電鍍過載銅層 (Overburden)"}</text>
             ` : ''}
 
             <!-- 步驟 6: CMP 磨平與覆蓋頂部帽層 (SiCN Cap) -->
             ${damaStep === 6 ? `
-              <rect x="60" y="0" width="160" height="70" fill="#f59e0b"/>
-              <rect x="110" y="70" width="60" height="110" fill="#f59e0b"/>
+              <rect x="60" y="0" width="160" height="70" fill="#f4b183"/>
+              <rect x="110" y="70" width="60" height="110" fill="#f4b183"/>
               <!-- 頂部 SiCN 介電遮罩帽層 -->
-              <rect x="0" y="-6" width="280" height="6" fill="#0f766e"/>
+              <rect x="0" y="-6" width="280" height="6" fill="#bbf7d0" stroke="#15803d"/>
               <text x="140" y="40" text-anchor="middle" fill="#09131b" font-size="12" font-weight="700">${lang === 'en' ? "Metal trench (Mn)" : "金屬溝槽 Trench (Mn)"}</text>
               <text x="140" y="125" text-anchor="middle" fill="#09131b" font-size="11" font-weight="700">${lang === 'en' ? "Via (Vn)" : "導通孔 Via (Vn)"}</text>
             ` : ''}
@@ -121,13 +121,13 @@ export function renderInterconnectObject(container, lang = 'zh') {
       viewportHtml = `
         <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? "ECD Superfilling" : "電鍍超填示意"}">
           <g transform="translate(250, 40)">
-            <rect x="0" y="0" width="300" height="280" rx="4" fill="#131e2b" stroke="#334155" stroke-width="2"/>
+            <rect x="0" y="0" width="300" height="280" rx="4" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
             
             <!-- 挖空的深孔 (HAR Via) -->
             <rect x="90" y="0" width="120" height="230" fill="#09131b"/>
             
             <!-- 底部銅自底向上噴泉生長 -->
-            <path d="M 90,160 Q 150,110 210,160 L 210,230 L 90,230 Z" fill="#f59e0b"/>
+            <path d="M 90,160 Q 150,110 210,160 L 210,230 L 90,230 Z" fill="#f4b183"/>
             <text x="150" y="195" text-anchor="middle" fill="#09131b" font-size="12" font-weight="700">${lang === 'en' ? "Bottom-up plating" : "自底向上電鍍生長"}</text>
 
             <!-- 抑制劑 Suppressor 在孔口邊角 -->
@@ -218,14 +218,14 @@ export function renderInterconnectObject(container, lang = 'zh') {
       viewportHtml = `
         <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? "Electromigration Live Engine" : "電遷移教學模型"}">
           <g transform="translate(130, 45)">
-            <rect x="0" y="0" width="540" height="200" rx="4" fill="#131e2b" stroke="#334155" stroke-width="2"/>
+            <rect x="0" y="0" width="540" height="200" rx="4" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
             
             <!-- 銅導線實體 (Copper Line) -->
-            <rect x="40" y="55" width="460" height="70" fill="#b45309" stroke="#f59e0b" stroke-width="1.5"/>
+            <rect x="40" y="55" width="460" height="70" fill="#f4b183" stroke="#c2410c" stroke-width="1.5"/>
 
             <!-- 頂部帽層 (SiCN vs Co/Ru) -->
-            <rect x="40" y="47" width="460" height="8" fill="${capTech === 'coru' ? '#10b981' : '#0f766e'}" filter="${capTech === 'coru' ? 'drop-shadow(0 0 6px #10b981)' : 'none'}"/>
-            <text x="270" y="42" text-anchor="middle" fill="${capTech === 'coru' ? '#10b981' : '#94a3b8'}" font-size="11" font-weight="700">
+            <rect x="40" y="47" width="460" height="8" fill="${capTech === 'coru' ? '#10b981' : '#bbf7d0'}" filter="${capTech === 'coru' ? 'drop-shadow(0 0 6px #10b981)' : 'none'}"/>
+            <text x="270" y="42" text-anchor="middle" fill="${capTech === 'coru' ? '#10b981' : '#15803d'}" font-size="11" font-weight="700">
               ${capTech === 'coru' ? (lang === 'en' ? 'Co/Ru cap: assumed Ea = 1.25 eV' : 'Co/Ru 金屬帽層：假設 Ea = 1.25 eV') : (lang === 'en' ? 'SiCN cap: assumed Ea = 0.85 eV' : 'SiCN 介電帽層：假設 Ea = 0.85 eV')}
             </text>
 
@@ -235,17 +235,17 @@ export function renderInterconnectObject(container, lang = 'zh') {
               <line x1="200" y1="90" x2="280" y2="90"/>
               <line x1="320" y1="90" x2="400" y2="90"/>
             </g>
-            <text x="270" y="105" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750" data-ink="light">${lang === 'en' ? `Electron wind; J = ${currentDensityMA.toFixed(1)} MA/cm²` : `電子風；J = ${currentDensityMA.toFixed(1)} MA/cm²`}</text>
+            <text x="270" y="105" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="750">${lang === 'en' ? `Electron wind; J = ${currentDensityMA.toFixed(1)} MA/cm²` : `電子風；J = ${currentDensityMA.toFixed(1)} MA/cm²`}</text>
 
             <!-- 上游形成空洞 (Void - 斷路風險) -->
             <path d="M 80,55 Q ${80 + voidWidth},90 80,125 Z" fill="#09131b" stroke="#ef4444" stroke-width="1.5"/>
             <text x="80" y="145" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="700">${lang === 'en' ? "Void" : "空洞 (Void)"}</text>
 
             <!-- 下游擠出金屬丘陵 (Hillock - 短路風險) -->
-            <path d="M 430,55 Q ${445},${55 - hillockHeight} 460,55 Z" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.5"/>
-            <text x="445" y="${Math.min(35, 50 - hillockHeight)}" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="700">${lang === 'en' ? "Hillock" : "丘陵 (Hillock)"}</text>
+            <path d="M 430,55 Q ${445},${55 - hillockHeight} 460,55 Z" fill="#f4b183" stroke="#c2410c" stroke-width="1.5"/>
+            <text x="445" y="${Math.min(35, 50 - hillockHeight)}" text-anchor="middle" fill="#c2410c" font-size="11" font-weight="700">${lang === 'en' ? "Hillock" : "丘陵 (Hillock)"}</text>
 
-            <text x="270" y="175" text-anchor="middle" fill="#cbd5e1" font-size="11">${lang === 'en' ? `Black model: MTTF ∝ J⁻² · exp(Ea / kT) | T: ${tempC}°C (${(tempC + 273.15).toFixed(1)} K)` : `Black 方程：MTTF ∝ J⁻² · exp(Ea / kT) | 當前溫度: ${tempC}°C (${(tempC + 273.15).toFixed(1)} K)`}</text>
+            <text x="270" y="175" text-anchor="middle" fill="#334155" font-size="11">${lang === 'en' ? `Black model: MTTF ∝ J⁻² · exp(Ea / kT) | T: ${tempC}°C (${(tempC + 273.15).toFixed(1)} K)` : `Black 方程：MTTF ∝ J⁻² · exp(Ea / kT) | 當前溫度: ${tempC}°C (${(tempC + 273.15).toFixed(1)} K)`}</text>
           </g>
         </svg>
       `;

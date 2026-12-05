@@ -120,7 +120,14 @@ const curve = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y.toFixed(1)
 // ── C 批（2.20.0，ch11–ch14 整合與先進元件）──
 const SI_CH = '#e2e8f0';
 const METAL_GATE = '#475569';
-const W_PLUG = '#94a3b8';
+const METAL_GATE_LINE = '#1e293b';
+const HIGHK = '#c4b5fd', HIGHK_LINE = '#6d28d9'; // 2.37.9 對齊 --ds-mat-highk-*
+const POLY = '#fbcfe8', POLY_LINE = '#be185d'; // 2.37.9 對齊 --ds-mat-poly-*
+const EPI = '#a7c4dd', EPI_LINE = '#1e3a5f'; // 2.37.9 對齊 --ds-mat-epi-*
+const DOPED_N = '#84919e', DOPED_N_LINE = '#334155'; // 2.37.9 n+ S/D：比基板深的灰，不用氧化層藍
+const DOPED_P = '#b7ada6', DOPED_P_LINE = '#57534e'; // 2.37.9 p+ S/D：暖灰，區隔 n+ 與多晶矽粉
+const W = '#6e879c', W_LINE = '#1e3a4f'; // 2.37.9 鎢插塞：灰藍，與 metal-gate #94a3b8、鋁分開
+const W_PLUG = W; // 2.37.9 由 metal-gate 色改為鎢 token
 
 // ── D 批（ch15–ch21）：量測與檢測、製程控制、異常處理、晶圓測試、封裝與先進封裝 ──
 const DIE_C = '#cbd5e1';
@@ -409,6 +416,19 @@ export {
   curve,
   SI_CH,
   METAL_GATE,
+  METAL_GATE_LINE,
+  HIGHK,
+  HIGHK_LINE,
+  POLY,
+  POLY_LINE,
+  EPI,
+  EPI_LINE,
+  DOPED_N,
+  DOPED_N_LINE,
+  DOPED_P,
+  DOPED_P_LINE,
+  W,
+  W_LINE,
   W_PLUG,
   DIE_C,
   ORANGE_L,

@@ -132,14 +132,14 @@ function oht(en) {
 
 function mosfet(en) {
   // 主剖面：源汲極自對準閘極，邊緣到閘極下方；閘極氧化層是閘極與矽之間的薄層；通道在閘極下方、源極與汲極之間的矽表面
-  const main = `<rect x="30" y="140" width="340" height="70" fill="#c7d2dc" stroke="#334155"/><rect x="50" y="140" width="90" height="26" fill="#57bdb3" stroke="#0f766e"/><rect x="260" y="140" width="90" height="26" fill="#57bdb3" stroke="#0f766e"/><rect x="140" y="141" width="120" height="11" fill="none" stroke="#075985" stroke-dasharray="3 2"/><rect x="140" y="88" width="120" height="44" fill="#94a3b8" stroke="#1e293b"/><rect x="140" y="132" width="120" height="8" fill="#dbeafe" stroke="#3b82f6"/>`
+  const main = `<rect x="30" y="140" width="340" height="70" fill="#c7d2dc" stroke="#334155"/><rect x="50" y="140" width="90" height="26" fill="#84919e" stroke="#334155"/><rect x="260" y="140" width="90" height="26" fill="#84919e" stroke="#334155"/><rect x="140" y="141" width="120" height="11" fill="none" stroke="#075985" stroke-dasharray="3 2"/><rect x="140" y="88" width="120" height="44" fill="#94a3b8" stroke="#1e293b"/><rect x="140" y="132" width="120" height="8" fill="#dbeafe" stroke="#3b82f6"/>`
     + tx(200, 115, L(en, '③ 閘極', '③ Gate'), 13)
     + tx(330, 196, L(en, '矽', 'Silicon'), 12, '#334155')
     + `<path d="M262 136 L300 112" stroke="#92400e"/>` + tx(304, 110, L(en, '④ 閘極氧化層', '④ Gate oxide'), 12, '#92400e', 'start')
     + `<path d="M200 152 V222" stroke="#075985"/>` + tx(200, 238, L(en, '⑤ 通道', '⑤ Channel'), 12, '#075985')
     + tx(90, 238, L(en, '① 源極', '① Source'), 12) + tx(310, 238, L(en, '② 汲極', '② Drain'), 12);
   // 右側兩個小剖面：拿掉電壓時閘門關閉；閘極電壓超過臨界電壓，通道打開，載子由源極流向汲極
-  const mini = (top, on) => `<rect x="478" y="${top}" width="74" height="22" fill="${on ? '#94a3b8' : '#94a3b8'}" stroke="#075985"/><rect x="478" y="${top + 22}" width="74" height="4" fill="#dbeafe" stroke="#3b82f6"/><rect x="410" y="${top + 26}" width="210" height="40" fill="#c7d2dc" stroke="#334155"/><rect x="420" y="${top + 26}" width="58" height="14" fill="#57bdb3" stroke="#0f766e"/><rect x="552" y="${top + 26}" width="58" height="14" fill="#57bdb3" stroke="#0f766e"/>`
+  const mini = (top, on) => `<rect x="478" y="${top}" width="74" height="22" fill="${on ? '#94a3b8' : '#94a3b8'}" stroke="#075985"/><rect x="478" y="${top + 22}" width="74" height="4" fill="#dbeafe" stroke="#3b82f6"/><rect x="410" y="${top + 26}" width="210" height="40" fill="#c7d2dc" stroke="#334155"/><rect x="420" y="${top + 26}" width="58" height="14" fill="#84919e" stroke="#334155"/><rect x="552" y="${top + 26}" width="58" height="14" fill="#84919e" stroke="#334155"/>`
     + (on ? `<rect x="478" y="${top + 27}" width="74" height="8" fill="#0f766e" opacity="0.35"/>${arrow(446, top + 31, 584, top + 31, '#0f172a', 1.5)}` + tx(515, top + 54, L(en, '載子', 'Carriers'), 11, '#0f172a') : '');
   return main
     + tx(515, 22, L(en, '關 · 拿掉電壓，閘門關閉', 'Off · voltage removed'), 12, '#334155') + mini(34, false)
@@ -452,7 +452,7 @@ function clean(en) {
 // 每兩列相鄰金屬之間都有導通孔，粗細跟著層放大，兩端都落在金屬上。右側大括號：帶名、描述詞、比喻（圖示內無字）與功能句。
 // 「下層細密」「上層粗寬 · 導通孔相連」改用正文原句與「導通孔」標籤（技術審查修正）。圖說來自正文註解，沒有改
 function metalStack(en) {
-  const CU = '#f4b183', CU_LINE = '#9a3412', INK2 = '#334155', MUTED = '#64748b', AMBER = '#92400e', TEAL = '#0f766e';
+  const CU = '#f4b183', CU_LINE = '#c2410c', INK2 = '#334155', MUTED = '#64748b', AMBER = '#92400e', TEAL = '#0f766e';
   const X0 = 70, X1 = 400;
   const k = (n, a, p) => Array.from({ length: n }, (_, i) => a + i * p);
   // 由下往上六列：[頂邊 y, 高, 寬, 左緣位置]
@@ -475,14 +475,14 @@ function metalStack(en) {
   });
   // 相鄰兩列至少要有一根導通孔（審查發現原本只找下排中心，邊緣剛好對齊時整排都被略過）
   for (let i = 1; i < rows.length; i++) if (!viaAt.some(([r]) => r === i)) throw new Error(`metalStack 第 ${i} 與第 ${i + 1} 列之間沒有導通孔`);
-  let svg = `<rect x="${X0}" y="54" width="${X1 - X0}" height="208" fill="#f1f5f9"/>` + vias + wires;
+  let svg = `<rect x="${X0}" y="54" width="${X1 - X0}" height="208" fill="#dbeafe"/>` + vias + wires;
   // 中層中段的斷開記號：上下兩條波浪線之間留白，表示中間還有省略的層
   const wave = y => `M${X0 - 6} ${y} ` + 'q6 -4 12 0 t12 0 '.repeat(14).trim();
   svg += `<rect x="${X0 - 6}" y="167" width="${X1 - X0 + 6}" height="10" fill="#ffffff"/><path d="${wave(166)}" fill="none" stroke="${MUTED}"/><path d="${wave(178)}" fill="none" stroke="${MUTED}"/>`;
   // 矽基板與電晶體：每個閘極兩側各一根鎢灰細柱，接到第一列金屬（不標字）
   svg += `<rect x="${X0}" y="262" width="${X1 - X0}" height="18" fill="#c7d2dc" stroke="${INK2}"/>`
-    + k(20, 80, 16).map(c => `<rect x="${c - 1.5}" y="247" width="3" height="15" fill="#94a3b8" stroke="${INK2}" stroke-width=".4"/>`).join('')
-    + k(10, 88, 32).map(c => `<rect x="${c - 4}" y="255" width="8" height="7" fill="#fde68a" stroke="${AMBER}" stroke-width=".7"/>`).join('');
+    + k(20, 80, 16).map(c => `<rect x="${c - 1.5}" y="247" width="3" height="15" fill="#6e879c" stroke="${INK2}" stroke-width=".4"/>`).join('')
+    + k(10, 88, 32).map(c => `<rect x="${c - 4}" y="255" width="8" height="7" fill="#94a3b8" stroke="#1e293b" stroke-width=".7"/>`).join('');
   // 左側標籤：電晶體、導通孔（只指金屬層之間的柱子）
   const v4 = viaAt.find(([i]) => i === 5);
   svg += tx(62, 262, L(en, '電晶體', 'Transistors'), 10.5, INK2, 'end') + `<path d="M64 258 L84 258" stroke="${MUTED}" stroke-dasharray="2 2"/>`
@@ -515,7 +515,7 @@ function metalStack(en) {
 // 雙大馬士革七步剖面（2.19.0 改畫，B 批）：每格底部都是下層銅導線與其上的薄覆蓋層；②的導通孔打穿覆蓋層、露出下層銅；
 // ③的阻障層與晶種層包覆孔與溝的側壁及底部；⑥之後阻障層只留在開口內，表面只剩絕緣層與銅。導通孔在下、溝槽在上（技術審查修正）
 function damascene(en) {
-  const CU = '#f4b183', CU_LINE = '#9a3412', DIEL = '#f0fdfa', DIEL_LINE = '#0f766e', CAP = '#bae6fd', CAP_LINE = '#075985', LINER = '#9d174d', SEED = '#b45309';
+  const CU = '#f4b183', CU_LINE = '#c2410c', DIEL = '#dbeafe', DIEL_LINE = '#3b82f6', CAP = '#bbf7d0', CAP_LINE = '#15803d', LINER = '#9d174d', SEED = '#b45309';
   const steps = [
     [L(en, '① 鋪絕緣層', '① Deposit'), L(en, '', 'dielectric')],
     [L(en, '② 挖出導通孔', '② Etch vias'), L(en, '和溝槽', 'and trenches')],
@@ -569,7 +569,7 @@ function damascene(en) {
 // 平面 CMOS 的 FEOL 七步剖面（2.20.0 改畫，C 批）：左邊 NMOS（P 井、N 型源汲極）、右邊 PMOS（N 井、P 型源汲極），與第 2 章圖的左右配置相同。
 // 深度固定：淺摻雜 < 源汲極接面 < STI < 井；④⑥ 以光阻遮住 PMOS 區、只佈植 NMOS 區，PMOS 區另做一次；矽化物只在源汲極與閘極頂面（技術審查修正）
 function feol(en) {
-  const N = '#bae6fd', N_LINE = '#075985', P = '#fce7f3', P_LINE = '#9d174d', OX = '#f0fdfa', OX_LINE = '#0f766e', GATE = '#fde68a', GATE_LINE = '#92400e', SPACER = '#cbd5e1', SIL = '#334155', SI = '#e2e8f0';
+  const N = '#bae6fd', N_LINE = '#075985', P = '#fce7f3', P_LINE = '#9d174d', OX = '#dbeafe', OX_LINE = '#3b82f6', GATE = '#94a3b8', GATE_LINE = '#1e293b', SPACER = '#bbf7d0', SPACER_LINE = '#15803d', SIL = '#334155', SI = '#c7d2dc', SDN = '#84919e', SDN_LINE = '#334155', SDP = '#b7ada6', SDP_LINE = '#57534e';
   const steps = [
     L(en, '① 隔離', '① Isolation'), L(en, '② 做出井', '② Wells'), L(en, '③ 做閘極', '③ Gate'), L(en, '④ 淺摻雜', '④ Light doping'),
     L(en, '⑤ 側壁間隔物', '⑤ Sidewall spacers'), L(en, '⑥ 源極與汲極', '⑥ Source and drain'), L(en, '⑦ 金屬矽化物', '⑦ Silicide')
@@ -586,18 +586,18 @@ function feol(en) {
     if (i >= 1) out += `<rect x="${x + 10}" y="${s}" width="61" height="44" fill="${P}" stroke="${P_LINE}" stroke-width=".8"/><rect x="${x + 71}" y="${s}" width="59" height="44" fill="${N}" stroke="${N_LINE}" stroke-width=".8"/>`;
     // ④ 起：淺摻雜（只延伸到閘極邊緣）；④ 當下只有 NMOS 區做了，PMOS 區被光阻遮住
     const ldd = (g, f, l) => `<rect x="${g - 19}" y="${s}" width="9" height="4" fill="${f}" stroke="${l}" stroke-width=".6"/><rect x="${g + 10}" y="${s}" width="9" height="4" fill="${f}" stroke="${l}" stroke-width=".6"/>`;
-    if (i >= 3) out += ldd(gl, N, N_LINE);
-    if (i >= 4) out += ldd(gr, P, P_LINE);
+    if (i >= 3) out += ldd(gl, SDN, SDN_LINE);
+    if (i >= 4) out += ldd(gr, SDP, SDP_LINE);
     // ⑥ 起：源汲極（較深），從 STI 到側壁間隔物外緣
     const sd = (g, f, l) => `<rect x="${g - 24}" y="${s}" width="10" height="10" fill="${f}" stroke="${l}" stroke-width=".7"/><rect x="${g + 14}" y="${s}" width="10" height="10" fill="${f}" stroke="${l}" stroke-width=".7"/>`;
-    if (i >= 5) out += sd(gl, N, N_LINE);
-    if (i >= 6) out += sd(gr, P, P_LINE);
+    if (i >= 5) out += sd(gl, SDN, SDN_LINE);
+    if (i >= 6) out += sd(gr, SDP, SDP_LINE);
     // STI：三道淺溝槽填氧化矽，表面磨平
     out += [x + 10, x + 66, x + 122].map(sx => `<rect x="${sx}" y="${s}" width="8" height="22" fill="${OX}" stroke="${OX_LINE}"/>`).join('');
     // ③ 起：閘極絕緣層與閘極
     if (i >= 2) out += [gl, gr].map(g => `<rect x="${g - 10}" y="${s - 2}" width="20" height="2" fill="${OX}" stroke="${OX_LINE}" stroke-width=".5"/><rect x="${g - 10}" y="${s - 16}" width="20" height="14" fill="${GATE}" stroke="${GATE_LINE}"/>`).join('');
     // ⑤ 起：側壁間隔物
-    if (i >= 4) out += [gl, gr].map(g => `<rect x="${g - 14}" y="${s - 16}" width="4" height="16" fill="${SPACER}" stroke="#334155" stroke-width=".6"/><rect x="${g + 10}" y="${s - 16}" width="4" height="16" fill="${SPACER}" stroke="#334155" stroke-width=".6"/>`).join('');
+    if (i >= 4) out += [gl, gr].map(g => `<rect x="${g - 14}" y="${s - 16}" width="4" height="16" fill="${SPACER}" stroke="${SPACER_LINE}" stroke-width=".6"/><rect x="${g + 10}" y="${s - 16}" width="4" height="16" fill="${SPACER}" stroke="${SPACER_LINE}" stroke-width=".6"/>`).join('');
     // ⑦：矽化物只在源汲極與閘極頂面
     if (i === 6) out += [gl, gr].map(g => `<rect x="${g - 24}" y="${s - 2}" width="10" height="2" fill="${SIL}"/><rect x="${g + 14}" y="${s - 2}" width="10" height="2" fill="${SIL}"/><rect x="${g - 10}" y="${s - 18}" width="20" height="2" fill="${SIL}"/>`).join('');
     // ④⑥：光阻遮住 PMOS 區，箭頭只打進 NMOS 區
@@ -625,7 +625,7 @@ function feol(en) {
 // FinFET 的鰭由基板穿過淺溝槽隔離長出，閘極兩腳落在隔離層上；GAA 三片奈米片懸空，閘極填滿片間與最下片下方，
 // 整塊落在隔離層上；基板凸起的矽墩頂面低於隔離層頂面，閘極底下全是隔離層（技術審查修正：舊圖的閘極直接壓在基板上；畫完後審查又指出矽墩頂與隔離層齊平）
 function devices(en) {
-  const SUB = '#c7d2dc', SUB_S = '#334155', STI = '#f1f5f9', STI_S = '#94a3b8', GATE = '#bae6fd', GATE_S = '#075985', CH = '#99f6e4', CH_S = '#0f766e', HL = '#ea580c';
+  const SUB = '#c7d2dc', SUB_S = '#334155', STI = '#dbeafe', STI_S = '#3b82f6', GATE = '#94a3b8', GATE_S = '#1e293b', CH = '#99f6e4', CH_S = '#0f766e', HL = '#ea580c';
   const sub = (x, y, h) => `<rect x="${x}" y="${y}" width="140" height="${h}" fill="${SUB}" stroke="${SUB_S}"/>`;
   const sti = (x, y, h) => `<rect x="${x}" y="${y}" width="140" height="${h}" fill="${STI}" stroke="${STI_S}"/>`;
   const planar = tx(110, 30, L(en, '平面 · 上方', 'Planar · from above'), 13)
@@ -650,7 +650,7 @@ function devices(en) {
 function dram(en) {
   // 只畫一個單元：字元線埋在矽表面以下的溝槽裡（上有絕緣蓋），兩側摻雜區；
   // 一側經接觸接到較低的位元線，另一側經接觸窗越過位元線高度，接到上方又細又高的圓柱電容
-  const cell = `<rect x="40" y="150" width="340" height="76" fill="#c7d2dc" stroke="#334155"/><rect x="110" y="150" width="58" height="16" fill="#57bdb3" stroke="#0f766e"/><rect x="212" y="150" width="58" height="16" fill="#57bdb3" stroke="#0f766e"/><rect x="170" y="150" width="40" height="62" fill="#fde68a" stroke="#92400e"/><rect x="176" y="172" width="28" height="34" fill="#bae6fd" stroke="#075985"/><rect x="176" y="153" width="28" height="19" fill="#e2e8f0" stroke="#64748b"/>`
+  const cell = `<rect x="40" y="150" width="340" height="76" fill="#c7d2dc" stroke="#334155"/><rect x="110" y="150" width="58" height="16" fill="#84919e" stroke="#334155"/><rect x="212" y="150" width="58" height="16" fill="#84919e" stroke="#334155"/><rect x="170" y="150" width="40" height="62" fill="#fde68a" stroke="#92400e"/><rect x="176" y="172" width="28" height="34" fill="#bae6fd" stroke="#075985"/><rect x="176" y="153" width="28" height="19" fill="#e2e8f0" stroke="#64748b"/>`
     + `<rect x="128" y="118" width="20" height="32" fill="#f4b183" stroke="#92400e"/><rect x="50" y="106" width="150" height="12" fill="#f4b183" stroke="#92400e"/><rect x="232" y="78" width="18" height="72" fill="#f4b183" stroke="#92400e"/>`
     + `<rect x="225" y="14" width="32" height="64" rx="3" fill="#e0f2fe" stroke="#075985"/><path d="M221 40 l8 -5 l8 5 l8 -5 l8 5 l8 -5 M221 47 l8 -5 l8 5 l8 -5 l8 5 l8 -5" fill="none" stroke="#475569"/>`;
   const labels = tx(50, 98, L(en, '位元線', 'Bit line'), 12, '#92400e', 'start')
@@ -699,7 +699,7 @@ function nand(en) {
 // 金屬中心到中心是最小金屬間距（MMP），約為閘極間距的五到七成；右邊放大一對金屬線：線寬加間隔是 Pitch，Pitch 的一半是半間距。
 // 舊圖的「金屬間距」改用正文的「最小金屬間距（MMP）」；不放數字，也不畫 CD、密度與 SRAM（技術審查修正）
 function pitch(en) {
-  const GATE = '#bae6fd', GATE_S = '#075985', CU = '#f4b183', CU_S = '#92400e', INK = '#0f172a', INK_2 = '#334155', MUTED = '#64748b', TEAL = '#0f766e';
+  const GATE = '#94a3b8', GATE_S = '#1e293b', CU = '#f4b183', CU_S = '#c2410c', INK = '#0f172a', INK_2 = '#334155', MUTED = '#64748b', TEAL = '#0f766e';
   const gx = [52, 107, 162, 217, 272], gw = 18, my = [74, 104, 134, 164], mh = 13;
   const dim = (x1, y1, x2, y2, c = INK_2) => arrow((x1 + x2) / 2, (y1 + y2) / 2, x1, y1, c, 1.1) + arrow((x1 + x2) / 2, (y1 + y2) / 2, x2, y2, c, 1.1);
   const bold = (x, y, s, size = 12, fill = INK, anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${size}" font-weight="700">${esc(s)}</text>`;

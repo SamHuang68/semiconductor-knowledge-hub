@@ -126,12 +126,12 @@ export function renderCMPObject(container, lang = 'zh') {
           <!-- 下方晶圓表面微觀輪廓：突出高點 vs 低窪處 -->
           <g transform="translate(100, 180)">
             <!-- 矽基底 -->
-            <path d="M 0,140 L 0,80 L 150,80 L 150,40 L 300,40 L 300,80 L 450,80 L 450,40 L 600,40 L 600,140 Z" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+            <path d="M 0,140 L 0,80 L 150,80 L 150,40 L 300,40 L 300,80 L 450,80 L 450,40 L 600,40 L 600,140 Z" fill="#c7d2dc" stroke="#475569" stroke-width="2"/>
             
             <!-- 表面水合鈍化層 (Chemical Passivation Layer ~3nm) -->
             <!-- 高點：鈍化層被磨粒強烈磨除 (露出純銅繼續氧化) -->
-            <rect x="150" y="36" width="150" height="6" fill="#f59e0b" opacity="0.6"/>
-            <rect x="450" y="36" width="150" height="6" fill="#f59e0b" opacity="0.6"/>
+            <rect x="150" y="36" width="150" height="6" fill="#f4b183" opacity="0.6"/>
+            <rect x="450" y="36" width="150" height="6" fill="#f4b183" opacity="0.6"/>
             <!-- 低窪處：鈍化層完好無損，阻擋化學溶蝕 -->
             <rect x="0" y="76" width="150" height="6" fill="#10b981"/>
             <rect x="300" y="76" width="150" height="6" fill="#10b981"/>
@@ -171,10 +171,10 @@ export function renderCMPObject(container, lang = 'zh') {
             <rect x="0" y="0" width="310" height="260" rx="4" fill="#131e2b" stroke="#ef4444"/>
             <text x="155" y="26" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? "Wide-line dishing" : "寬導線碟化 (Dishing)"}</text>
             <!-- 介電層 -->
-            <rect x="25" y="80" width="70" height="140" fill="#334155"/>
-            <rect x="215" y="80" width="70" height="140" fill="#334155"/>
+            <rect x="25" y="80" width="70" height="140" fill="#dbeafe"/>
+            <rect x="215" y="80" width="70" height="140" fill="#dbeafe"/>
             <!-- 寬銅導線中央下陷 -->
-            <path d="M 95,80 Q 155,105 215,80 L 215,220 L 95,220 Z" fill="#f59e0b"/>
+            <path d="M 95,80 Q 155,105 215,80 L 215,220 L 95,220 Z" fill="#f4b183"/>
             <text x="155" y="125" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="700" data-ink="halo">${lang === 'en' ? svgTextLines("Elastic pad bends down,\ndepressing the center", 155, 125, 17) : "研磨墊彈性下彎造成中央凹陷"}</text>
           </g>
 
@@ -183,7 +183,7 @@ export function renderCMPObject(container, lang = 'zh') {
             <rect x="0" y="0" width="310" height="260" rx="4" fill="#131e2b" stroke="#10b981"/>
             <text x="155" y="26" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "Dummy metal fill" : "假圖形填補 (Dummy Metal Fill)"}</text>
             <!-- 均勻平整表面 -->
-            <rect x="25" y="80" width="260" height="140" fill="#334155"/>
+            <rect x="25" y="80" width="260" height="140" fill="#dbeafe"/>
             <!-- 均勻分佈之虛擬金屬方塊 -->
             <g fill="#10b981">
               <rect x="45" y="80" width="25" height="140"/><rect x="85" y="80" width="25" height="140"/>

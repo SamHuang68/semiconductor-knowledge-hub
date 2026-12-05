@@ -143,7 +143,7 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
 
           <!-- 6. 晶圓載台與 1x 光阻成像層 (Wafer Stage) -->
           <rect x="260" y="376" width="280" height="32" rx="3" fill="#1e293b" stroke="#0284c7" stroke-width="1.5"/>
-          <rect x="280" y="376" width="240" height="6" fill="#f59e0b"/>
+          <rect x="280" y="376" width="240" height="6" fill="#fde68a"/>
           <!-- 縮小成像圖案 1x (隨解析度動態計算) -->
           <g fill="#38bdf8">
             <rect x="${395 - calcR / 10}" y="376" width="${Math.max(3, calcR / 10)}" height="6"/>
@@ -212,7 +212,7 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
             <text x="690" y="236" fill="#475569" font-size="12">NA = ${customNA.toFixed(2)}</text>
             <text x="690" y="256" fill="#0f766e" font-size="12.5" font-weight="700">${scaleLabel}</text>
             <text x="690" y="274" fill="#475569" font-size="11">${en ? 'demag. (x / y)' : '縮小倍率 (x / y)'}</text>
-            <rect x="560" y="386" width="170" height="8" fill="#f59e0b"/>
+            <rect x="560" y="386" width="170" height="8" fill="#fde68a"/>
             <rect x="550" y="394" width="190" height="26" rx="4" fill="#e2e8f0" stroke="#64748b"/>
             <text x="645" y="412" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">${en ? 'Resist / wafer stage' : '光阻／晶圓載台'}</text>
             <text x="45" y="92" fill="#0f172a" font-size="12">R = ${calcR} nm · DOF = ${calcDOF} nm</text>
@@ -273,13 +273,13 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
               <line x1="125" y1="65" x2="125" y2="150"/>
             </g>
             <!-- 光阻層 -->
-            <rect x="15" y="150" width="180" height="60" fill="#f59e0b" opacity="0.85"/>
+            <rect x="15" y="150" width="180" height="60" fill="#fde68a" opacity="0.85"/>
             <!-- 照光感光區 -->
             <rect x="75" y="150" width="60" height="60" fill="${isPos ? '#38bdf8' : '#059669'}" opacity="0.9"/>
             <text x="105" y="185" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? (isCar ? 'PAG generates H⁺' : (isPos ? 'Photolytic deprotection' : 'Cross-linking')) : (isCar ? 'PAG 產酸 H⁺' : (isPos ? '光解去保護' : '交聯聚合'))}</text>
             <!-- 矽基板 -->
-            <rect x="15" y="210" width="180" height="40" fill="#334155"/>
-            <text x="105" y="235" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Si substrate" : "矽基板 (Si Substrate)"}</text>
+            <rect x="15" y="210" width="180" height="40" fill="#c7d2dc"/>
+            <text x="105" y="235" text-anchor="middle" fill="#334155" font-size="11">${lang === 'en' ? "Si substrate" : "矽基板 (Si Substrate)"}</text>
           </g>
 
           <!-- 步驟 2: 後烘烤 (PEB) -->
@@ -290,11 +290,11 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
             <!-- 熱波指示 -->
             <path d="M 60,95 Q 75,80 90,95 T 120,95 T 150,95" fill="none" stroke="#f59e0b" stroke-width="2"/>
             <!-- 光阻層與擴散 -->
-            <rect x="15" y="150" width="180" height="60" fill="#f59e0b" opacity="0.85"/>
+            <rect x="15" y="150" width="180" height="60" fill="#fde68a" opacity="0.85"/>
             <rect x="73" y="150" width="64" height="60" fill="${isPos ? '#0284c7' : '#047857'}" opacity="0.95"/>
             <text x="105" y="185" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? (isCar ? '1 H⁺ catalyzes 100+ bonds' : (isPos ? 'Solubility-multiplied region' : 'Insoluble cross-linked region')) : (isCar ? '1 個 H⁺ 催化 100+ 鍵' : (isPos ? '溶解度倍增區' : '耐溶交聯區'))}</text>
-            <rect x="15" y="210" width="180" height="40" fill="#334155"/>
-            <text x="105" y="235" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Si substrate" : "矽基板 (Si Substrate)"}</text>
+            <rect x="15" y="210" width="180" height="40" fill="#c7d2dc"/>
+            <text x="105" y="235" text-anchor="middle" fill="#334155" font-size="11">${lang === 'en' ? "Si substrate" : "矽基板 (Si Substrate)"}</text>
           </g>
 
           <!-- 步驟 3: 顯影洗淨 (Development) -->
@@ -306,16 +306,16 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
             <!-- 顯影後光阻殘留圖形 -->
             ${isPos ? `
               <!-- 正光阻：中間照光區被溶掉形成開口 -->
-              <rect x="15" y="150" width="60" height="60" fill="#f59e0b"/>
-              <rect x="135" y="150" width="60" height="60" fill="#f59e0b"/>
+              <rect x="15" y="150" width="60" height="60" fill="#fde68a"/>
+              <rect x="135" y="150" width="60" height="60" fill="#fde68a"/>
               <text x="105" y="185" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">${lang === 'en' ? "Opening" : "開口 (Opening)"}</text>
             ` : `
               <!-- 負光阻：中間照光區留存，兩側溶掉 -->
               <rect x="75" y="150" width="60" height="60" fill="#047857"/>
               <text x="105" y="185" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">${lang === 'en' ? "Island" : "立柱 (Island)"}</text>
             `}
-            <rect x="15" y="210" width="180" height="40" fill="#334155"/>
-            <text x="105" y="235" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Si substrate" : "矽基板 (Si Substrate)"}</text>
+            <rect x="15" y="210" width="180" height="40" fill="#c7d2dc"/>
+            <text x="105" y="235" text-anchor="middle" fill="#334155" font-size="11">${lang === 'en' ? "Si substrate" : "矽基板 (Si Substrate)"}</text>
           </g>
         </svg>
       `;
