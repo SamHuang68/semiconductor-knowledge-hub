@@ -19,6 +19,8 @@ import {
   SI,
   LIGHT,
   RESIST,
+  OXIDE,
+  OXIDE_LINE,
   tools,
   COPPER,
   METAL_GATE,
@@ -98,7 +100,7 @@ function cmosWells(spec, en, kit) {
   svg += well(64, P_FILL, P_LINE) + well(346, N_FILL, N_LINE);
   // 電晶體：源汲極顏色與 N／P 圖例一致（P 井內是 N 型、N 井內是 P 型）
   const device = (cx, sdFill, sdLine) => `<rect x="${cx - 70}" y="62" width="44" height="18" rx="3" fill="${sdFill}" stroke="${sdLine}"/><rect x="${cx + 26}" y="62" width="44" height="18" rx="3" fill="${sdFill}" stroke="${sdLine}"/>`
-    + `<rect x="${cx - 26}" y="57" width="52" height="5" fill="${AMBER_L}" stroke="${AMBER}" stroke-width=".8"/><rect x="${cx - 26}" y="36" width="52" height="21" rx="2" fill="#cbd5e1" stroke="${INK_2}"/>`;
+    + `<rect x="${cx - 26}" y="57" width="52" height="5" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".8"/><rect x="${cx - 26}" y="36" width="52" height="21" rx="2" fill="#cbd5e1" stroke="${INK_2}"/>`;
   svg += device(184, N_FILL, N_LINE) + device(466, P_FILL, P_LINE);
   // 元件名稱放在閘極上方，不寫在閘極方塊裡（審查意見：像在說閘極就是 NMOS）
   svg += t(184, 31, L('nmos'), 12, INK, 'middle', 700) + t(466, 31, L('pmos'), 12, INK, 'middle', 700);
@@ -127,7 +129,7 @@ function cmosWells(spec, en, kit) {
     for (let i = 0; i < 9; i++) {
       const ax = x + 20 + i * 28;
       const covered = coverRight ? ax > x + 125 : ax < x + 125;
-      out += arrow(ax, top + 14, ax, covered ? sil - 9 : sil + 12, RED, 1.2);
+      out += arrow(ax, top + 14, ax, covered ? sil - 19 : sil + 12, RED, 1.2); // 被光阻擋住的離子停在光阻頂面，不穿過「光阻」標字
     }
     return out;
   };
@@ -258,7 +260,7 @@ function shrinkWhy(spec, en, kit) {
   svg += card(xA, r2, cw, h2, '#ffffff', LINE) + t(xA + 12, r2 + 20, L('past'), 12, RED, 'start', 800) + para(xA + 12, r2 + 38, L('control'), cw - 24, 10.5, INK_2, 'start').svg;
   const sx = xA + 16;
   svg += `<rect x="${sx}" y="${S}" width="170" height="36" fill="${SI}" stroke="${INK_2}"/><rect x="${sx + 12}" y="${S}" width="46" height="12" fill="${TEAL_L}" stroke="${TEAL}"/><rect x="${sx + 112}" y="${S}" width="46" height="12" fill="${TEAL_L}" stroke="${TEAL}"/>`
-    + `<rect x="${sx + 60}" y="${S - 4}" width="50" height="4" fill="${AMBER_L}" stroke="${AMBER}" stroke-width=".6"/><rect x="${sx + 60}" y="${S - 22}" width="50" height="18" fill="${METAL_GATE}"/>`
+    + `<rect x="${sx + 60}" y="${S - 4}" width="50" height="4" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".6"/><rect x="${sx + 60}" y="${S - 22}" width="50" height="18" fill="${METAL_GATE}"/>`
     + `<path d="M${sx + 50} ${S + 7} Q ${sx + 85} ${S + 15} ${sx + 118} ${S + 7}" fill="none" stroke="${RED}" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M${sx + 120} ${S + 6.5} l-7 -2 l1.5 6 z" fill="${RED}"/>`
     + para(sx + 85, S + 52, L('leak'), 170, 10.5, RED, 'middle', 600).svg;
   // 水龍頭：把手、出水口與水滴
@@ -273,7 +275,7 @@ function shrinkWhy(spec, en, kit) {
   // F2 審查修正：兩種結構都畫閘極介電層（琥珀色，與左格相同）；立體結構的閘極兩腳停在隔離氧化層上，不碰矽基板；
   // 通道改用藍色，與左格的源極、汲極區分
   svg += `<rect x="${px}" y="${S}" width="100" height="36" fill="${SI}" stroke="${INK_2}"/><rect x="${px + 20}" y="${S}" width="60" height="5" fill="${BLUE_L}" stroke="${BLUE}" stroke-width=".8"/>`
-    + `<rect x="${px + 20}" y="${S - 3}" width="60" height="3" fill="${AMBER_L}" stroke="${AMBER}" stroke-width=".6"/><rect x="${px + 20}" y="${S - 19}" width="60" height="16" fill="${METAL_GATE}"/>`
+    + `<rect x="${px + 20}" y="${S - 3}" width="60" height="3" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".6"/><rect x="${px + 20}" y="${S - 19}" width="60" height="16" fill="${METAL_GATE}"/>`
     + [px + 34, px + 50, px + 66].map(x => arrow(x, S - 16, x, S - 5, '#ffffff', 1.2)).join('')
     + `<rect x="${qx}" y="${S + 16}" width="100" height="20" fill="${SI}" stroke="${INK_2}"/><rect x="${qx}" y="${S + 8}" width="100" height="8" fill="#f1f5f9" stroke="${MUTED}" stroke-width=".8"/>`
     + `<rect x="${qx + 38}" y="${S - 16}" width="24" height="24" fill="${AMBER_L}" stroke="${AMBER}" stroke-width=".6"/><rect x="${qx + 40}" y="${S - 14}" width="20" height="30" fill="${BLUE_L}" stroke="${BLUE}"/>`

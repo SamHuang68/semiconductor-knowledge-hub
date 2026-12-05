@@ -23,6 +23,7 @@ import {
   factory,
   waferTop,
   METAL_GATE,
+  COPPER,
   DIE_C,
   card,
   fullDies,
@@ -109,16 +110,19 @@ function scaleTiles(spec, en, kit) {
 // 焊上電路板不算後段的一步；接觸窗畫成細柱但不標、不畫 MOL；不寫章號。取代原本的兩欄方框圖，八項資訊都保留
 function frontBack(spec, en, kit) {
   const { L, t, para, arrow, icon } = tools(spec, en, kit);
-  const y0 = 12, y1 = y0 + 18, ph = 132;
+  const y0 = 12, y1 = y0 + 18;
+  const fn = para(114, y1 + 50, L('feNote'), 176, 10.5, INK, 'start', 600);
+  const mt = para(114, y1 + 56 + fn.height, L('most'), 176, 10.5, TEAL, 'start', 700);
+  const mo = para(134, y1 + 64 + fn.height + mt.height, L('months'), 156, 10.5, TEAL, 'start', 600);
+  // 卡片高度跟著左欄文字走，英文換行變多時不會讓最後一行壓到框線
+  const ph = Math.max(132, 64 + fn.height + mt.height + mo.height + 14);
   const head = (x, y, k, sub, c) => headline(kit, x, y, L(k), L(sub), c);
   let svg = t(16, y0 + 8, L('common'), 10.5, MUTED, 'start', 700);
   // 左：前段，一片晶圓與花費的時間
   const wx = 66, wy = y1 + 82;
   svg += card(16, y1, 284, ph, '#ffffff', BLUE) + head(30, y1 + 22, 'fe', 'feSub', BLUE)
     + waferTop(wx, wy, 34, '#f8fafc') + fullDies(wx, wy, 30, 6).map(c => `<rect x="${c.x + 0.8}" y="${c.y + 0.8}" width="${c.s - 1.6}" height="${c.s - 1.6}" fill="${BLUE_L}" stroke="${BLUE}" stroke-width=".5"/>`).join('');
-  const fn = para(114, y1 + 50, L('feNote'), 176, 10.5, INK, 'start', 600);
-  const mt = para(114, y1 + 56 + fn.height, L('most'), 176, 10.5, TEAL, 'start', 700);
-  svg += fn.svg + mt.svg + icon('clock', 114, y1 + 52 + fn.height + mt.height, 16, TEAL) + para(134, y1 + 64 + fn.height + mt.height, L('months'), 156, 10.5, TEAL, 'start', 600).svg;
+  svg += fn.svg + mt.svg + icon('clock', 114, y1 + 52 + fn.height + mt.height, 16, TEAL) + mo.svg;
   // 右：後段，測試 → 切割 → 封裝 → 可以焊到電路板上的晶片
   const rx = 316, sy = y1 + 46;
   svg += card(rx, y1, 308, ph, '#ffffff', AMBER) + head(rx + 14, y1 + 22, 'be', 'beSub', AMBER);
@@ -139,7 +143,7 @@ function frontBack(spec, en, kit) {
   const gates = [70, 130, 190, 250, 310];
   svg += gates.map(g => `<rect x="${g - 14}" y="${sb - 18}" width="8" height="5" fill="${TEAL_L}"/><rect x="${g + 6}" y="${sb - 18}" width="8" height="5" fill="${TEAL_L}"/><rect x="${g - 6}" y="${sb - 30}" width="12" height="12" fill="${METAL_GATE}"/>`).join('');
   svg += gates.map(g => `<path d="M${g - 10} ${sb - 18} V${sb - 42} M${g} ${sb - 30} V${sb - 42} M${g + 10} ${sb - 18} V${sb - 42}" stroke="${INK_2}" stroke-width="1.2"/>`).join('');
-  const metal = (y, h, segs) => segs.map(([a, b]) => `<rect x="${a}" y="${y}" width="${b - a}" height="${h}" fill="${AMBER_L}" stroke="${AMBER}" stroke-width=".6"/>`).join('');
+  const metal = (y, h, segs) => segs.map(([a, b]) => `<rect x="${a}" y="${y}" width="${b - a}" height="${h}" fill="${COPPER}" stroke="${RED}" stroke-width=".6"/>`).join('');
   // 第一層金屬：每顆電晶體的源極、閘極、汲極各接一小段，彼此分開；第二、三層才把不同電晶體的節點連起來（F1 審查修正：原本三根接觸連在同一段，等於短路）
   svg += metal(sb - 46, 4, gates.flatMap(g => [[g - 13, g - 7], [g - 3, g + 3], [g + 7, g + 13]])) + metal(sb - 60, 6, [[74, 136], [194, 256], [294, 372]]) + metal(sb - 80, 9, [[52, 210], [222, 376]]);
   svg += [[78, sb - 54, 8], [128, sb - 54, 8], [198, sb - 54, 8], [248, sb - 54, 8], [298, sb - 54, 8], [102, sb - 71, 11], [224, sb - 71, 11], [338, sb - 71, 11]].map(([x, y, h]) => `<rect x="${x}" y="${y}" width="4" height="${h}" fill="${AMBER}"/>`).join('');

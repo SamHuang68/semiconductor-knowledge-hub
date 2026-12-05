@@ -21,7 +21,7 @@ const PINK_L = '#fce7f3';
 const RED = '#9a3412';
 const SI = '#c7d2dc'; // 2.37.4 對齊 --ds-mat-si-fill
 const LIGHT = '#f8fafc';
-const RESIST = '#e1ad70';
+const RESIST = '#fde68a'; // 2.37.7 對齊 --ds-mat-resist-fill（琥珀色，與銅的橘色分開）
 
 // 共用工具：標籤取用、單行與多行文字、箭頭
 function tools(spec, en, kit) {
@@ -96,7 +96,7 @@ function latticeIn(poly, angle, step, color) {
 
 // ── B 批（2.19.0，ch04–ch10 製程模組）──
 const COPPER = '#f4b183'; // 2.37.4 對齊 --ds-mat-cu-fill
-const AL = '#cbd5e1';
+const AL = '#e5e7eb'; // 2.37.7 對齊 --ds-mat-al-fill（銀灰）
 const PLASMA = '#ede9fe';
 const VIOLET = '#5b21b6';
 const GREEN = '#15803d';
@@ -239,7 +239,7 @@ const mixColor = (a, b, f) => {
 const COLD = '#e0f2fe', HOT = '#f97316';
 
 // ── H1 批（2.28.0，第 3 階段 ch08–ch09）──
-const DIEL_C = '#dbe4ee', BARRIER = '#9d174d', OXIDE = AMBER_XL;
+const DIEL_C = '#dbe4ee', BARRIER = '#9d174d', OXIDE = '#dbeafe', OXIDE_LINE = '#3b82f6'; // 2.37.7 氧化層對齊 --ds-mat-oxide-*（淺藍）
 // 要被磨掉的多餘部分：同一種紅色斜線（四欄、各圖共用）
 const excessHatch = (x, y, w, h) => {
   let d = '';
@@ -435,6 +435,7 @@ export {
   DIEL_C,
   BARRIER,
   OXIDE,
+  OXIDE_LINE,
   excessHatch,
   PASSIV,
   SPACER_C,

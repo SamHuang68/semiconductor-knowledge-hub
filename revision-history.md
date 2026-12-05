@@ -3,6 +3,24 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 2.37.7 · 2026-12-05 · 中文訪客不閃英文、ch05 手機 LCP 延後非首屏模組、技術圖面稽核與材料色統一
+
+- 需求：Sam 授權自動續行。第 4 輪四項：中文訪客首次繪製不閃英文且 CLS 維持 < 0.05；ch05 手機 LCP 3.2 s 找出延遲來源；ch00／01／02／06／07／08／10／13／14／19／20 與附錄的技術圖面稽核；剖面圖材料色改用 `--ds-mat-*`。
+- 中文閃英文：`index.html` 靜態殼層是英文（2.37.6 起）。`<head>` 的開機腳本只讀 `localStorage.semi_preferred_lang`（與 `getPreferredLang` 同鍵），偏好中文時設 `html.skh-zh-pending`（`visibility:hidden`，版面高度保留），頁尾內嵌腳本在首次繪製前用 `I18N.zh` 換字後解除；3 秒保險。換字表由 `scripts/sync-static-shell.mjs --write` 產生，`--check` 進 `npm run verify`。**沒有**改用 `navigator.language` 當預設：既有契約與測試規定第一次造訪是英文（`getPreferredLang`），語言切換鈕寫入偏好後才會是中文。把 `app.js` 延遲 2.5 s 的測試中，中文偏好在 1.2 s 時已是中文標題，位移 0。
+- ch05 手機 LCP：主因是首屏外的工程物件模組與資料在載入期間佔滿主執行緒。`app.js` 新增 `whenNearViewport`（IntersectionObserver），工程物件模組改到接近視窗才載入。本機 gzip 伺服器、Lighthouse 手機預設：LCP 4.7／4.9 s → 3.2／3.2 s，TBT 330／550 ms → 500／260 ms，CLS 0。CSS media-swap 試過未採用（收益小、有 FOUC 風險）。
+- 圖面技術修正（逐張截圖核對）：
+  - ch13 3D NAND 階梯（邏輯錯誤）：階梯方向相反，改成頂層最短、底層最長，接點跟著移動；「Deck joint」與 HBM 晶粒標籤放到底板上。
+  - ch20 底部填充：應變與壽命不一致（應變降到 12% 卻配 62 倍壽命）。改為同一組關係：壽命增益 16.5 倍、Coffin-Manson 指數 1.95，對應應變比約 0.239（27.3% → 6.5%），改善百分比寫「約 76%」。
+  - ch19 探針：針尖原本懸在凸塊上方約 46 px，改為落在凸塊頂；超行程文字移到底部。
+  - ch02 MOSFET：通道原本畫在矽表面之上，改為在矽內（S/D、通道、基底共用表面），夾止標籤移到通道下方。
+  - ch07 離子佈植：Rp 係數依 LSS 表修正（B 的 Rp 由 106 nm 修為 130 nm（預設條件），P、As 同步調整），ΔRp 重新校準；深度軸依 Rp+3ΔRp 動態縮放；離子源與磁鐵標籤、退火與通道效應分頁的文字互蓋已清除。
+  - 附錄詞彙：SPC 節點副標題「/」與輻條穿過中心標籤，改為輻條從中心圓邊緣到節點邊緣、先畫輻條再畫中心；「Trillions of transistors per 300mm wafer」（原「數十億」）。
+  - ch00 前後段（「Two to three months or longer」被裁切）、ch01（無塵衣、Load Port、FOUP 標籤壓線）、ch02（Ed/Ea 標籤、PN 接面標籤、離子被光阻擋住的箭頭停在光阻頂）、ch06（CFx／鈍化／離子標籤、ARDE 標籤）、ch08（假填、晶圓、墊、漿料、修整器標籤）、ch14 說明斷行（「15–25%」不在數字範圍中間斷行；「per node」）、ch19 Porous ULK 標籤底板、ch09 氧化層邊線。
+- 材料色：新增 `OXIDE`／`OXIDE_LINE`；`RESIST` 統一為 `#fde68a`（琥珀，與氧化層淺藍、氮化物綠、多晶矽粉、Cu 橘、Al 銀灰區分）；`AL` `#e5e7eb`。`chapter-figures.js` 的 MOSFET 閘極改金屬閘 token、閘氧改氧化層淺藍，NAND 氧化／氮化改 token 色；ch00 BEOL 金屬改 Cu 橘；`#e1ad70` 舊光阻色全站改 `#fde68a`。
+- 版本 2.37.6 → 2.37.7：`package.json`、頁尾、`scripts/verify-extended-features.mjs`；`FROZEN_DIAGRAM_SHA256` 因段落示意圖輸出有意改動而更新。
+- 未做（留待下輪）：ch06「After etching」標籤壓輪廓線、ch06 電荷與 Resist 標籤重疊、ch14 黃色虛線閘極框碰箭頭、ch14 BSPDN 標籤碰軌線、ch08 「The previous lots」壓面板邊框；ch08 凸出墊的「After anneal」面板刻意留空（原文沒寫）；工程物件深色配色的剖面（多晶矽粉紅等）與 ch06／ch10 泛用青綠膜層未套材料色。ch20「all pass AEC-Q100」「Grade 0」說法未經查證，ch14 tab01 的功耗數字是教學模型。
+- 驗證：見 PR 說明。
+
 ## 2.37.6 · 2026-12-05 · 首頁版面位移（CLS）、章節頁不再下載首頁首圖、英文 meta、sitemap、ch09／ch21 圖面
 
 - 需求：Sam 指示繼續。上一輪 Lighthouse 發現首頁桌機 CLS 0.43（手機 0.175）、ch05 手機 LCP 4.2 s、靜態 meta 只有中文；另有兩張圖面問題：ch09 SC-1 的排斥箭頭與文字疊在一起且標籤同時寫上下箭頭，ch21 CoWoS 的橘色 TSV 線穿過「2.5D silicon interposer with TSVs」標籤。

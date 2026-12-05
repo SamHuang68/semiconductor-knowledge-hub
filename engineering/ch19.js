@@ -217,19 +217,20 @@ export function renderWaferTestObject(container, lang = 'zh') {
           <!-- 微彈簧垂直探針束 (動態下壓與滑移 Scrubbing) -->
           <g transform="translate(110, 67)">
             ${Array.from({ length: 16 }, (_, i) => {
-              const baseY = 80;
-              const currentTipY = baseY + tipDy;
+              // 針尖落在凸塊頂面（凸塊中心 y=215、半徑 8），下壓行程只改變針身彎曲與刮動量，不讓針尖懸空
+              const currentTipY = 136;
+              const bow = Math.round(tipDy * 0.25);
               const currentTipX = tipDx;
               return `
                 <g transform="translate(${i * 36 + 15}, 0)">
                   <!-- 彈簧針主體 (隨 Overdrive 彎曲) -->
-                  <path d="M 0,0 C 8,${Math.round(currentTipY * 0.4)} -12,${Math.round(currentTipY * 0.7)} ${currentTipX},${currentTipY}" fill="none" stroke="#cbd5e1" stroke-width="2.5"/>
+                  <path d="M 0,0 C ${8 + bow},${Math.round(currentTipY * 0.4)} ${-12 - bow},${Math.round(currentTipY * 0.7)} ${currentTipX},${currentTipY}" fill="none" stroke="#cbd5e1" stroke-width="2.5"/>
                   <!-- 探針針尖 (Touchdown Scrub Point) -->
                   <circle cx="${currentTipX}" cy="${currentTipY}" r="3.5" fill="${cpStatus === 'pass' ? '#10b981' : (cpStatus === 'false_open' ? '#ef4444' : '#f59e0b')}"/>
                 </g>
               `;
             }).join('')}
-            <text x="290" y="65" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Overdrive " : "下壓行程 "}${probeOD} µm${lang === 'en' ? " · Contact force " : " · 觸地接觸壓力 "}${contactForce} gf/pin${lang === 'en' ? " · Tip scrub to break oxide " : " · 針尖水平滑移破膜 "}${tipDx} µm</text>
+            <text x="290" y="325" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Overdrive " : "下壓行程 "}${probeOD} µm${lang === 'en' ? " · Contact force " : " · 觸地接觸壓力 "}${contactForce} gf/pin${lang === 'en' ? " · Tip scrub to break oxide " : " · 針尖水平滑移破膜 "}${tipDx} µm</text>
           </g>
 
           <!-- 下方被測晶粒微凸塊 (Die Micro-Bumps) 與晶圓 -->

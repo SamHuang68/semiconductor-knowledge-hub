@@ -30,8 +30,12 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
     // Coffin-Manson 焊錫熱疲勞壽命 N_f = C · (Δγ)^(-m) (m ≈ 1.95)
     // 裸焊球基準
     const nfBare = Math.max(120, Math.round(115 * Math.pow(Math.max(0.08, shearStrain), -1.95)));
-    // Underfill 底部填膠應變衰減至 12%，壽命倍增
-    const nfUnderfill = Math.round(nfBare * 16.5);
+    // Underfill 底部填膠壽命固定為 16.5 倍；依 Coffin-Manson（N ∝ γ^-1.95）反推的應變比 = 16.5^(-1/1.95) ≈ 0.239，
+    // 讓畫面上的應變下降、壽命倍數與公式三者一致（2.37.7：原本應變乘 12% 對應約 62 倍壽命，與 16.5 倍不一致）
+    const UF_LIFE_GAIN = 16.5;
+    const UF_STRAIN_RATIO = Math.pow(UF_LIFE_GAIN, -1 / 1.95);
+    const stressDropPct = Math.round((1 - UF_STRAIN_RATIO) * 100);
+    const nfUnderfill = Math.round(nfBare * UF_LIFE_GAIN);
 
     // 車規可靠度評級 (AEC-Q100 規範通常要求 1000~3000 次熱循環)
     const isAutoGradeBare = nfBare >= 1000;
@@ -104,7 +108,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
           <g transform="translate(500, 40)">
             <polygon points="0,0 30,0 20,120 10,120" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
             <text x="50" y="50" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Ceramic capillary" : "陶瓷劈刀 (Capillary)"}</text>
-            <text x="50" y="68" fill="#94a3b8" font-size="9.5">${lang === 'en' ? "Ultrasonic vibration (120 kHz) + 200°C thermocompression" : "超音波震盪 (120 kHz) + 200°C 熱壓"}</text>
+            <text x="50" y="68" fill="#94a3b8" font-size="9.5">${lang === 'en' ? svgTextLines("Ultrasonic vibration (120 kHz)\n+ 200°C thermocompression", 50, 68, 12) : "超音波震盪 (120 kHz) + 200°C 熱壓"}</text>
             <line x1="15" y1="0" x2="15" y2="155" stroke="#fbbf24" stroke-width="2.5"/>
             <circle cx="15" cy="155" r="7" fill="#f59e0b"/>
             <text x="35" y="155" fill="#f59e0b" font-size="10" font-weight="700">${lang === 'en' ? "Free-air ball (FAB)" : "打火球 (FAB)"}</text>
@@ -252,7 +256,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
               ${lang === 'en' ? "Silicon die (DNP radius L =" : "矽晶片 (Silicon Die: DNP 半徑 L ="} ${dnpRadiusMm.toFixed(1)} mm)
             </text>
             <text x="300" y="54" text-anchor="middle" fill="#34d399" font-size="10.5">
-              ${lang === 'en' ? "Cured underfill locks the structure · Bump shear strain drops from " : "底部填膠硬化鎖死結構 · 焊球剪切應變由 "}${shearStrainPct}${lang === 'en' ? "% to " : "% 驟降至 "}${(shearStrain * 12).toFixed(1)}%
+              ${lang === 'en' ? "Cured underfill locks the structure · Bump shear strain drops from " : "底部填膠硬化鎖死結構 · 焊球剪切應變由 "}${shearStrainPct}${lang === 'en' ? "% to " : "% 驟降至 "}${(shearStrain * UF_STRAIN_RATIO * 100).toFixed(1)}%
             </text>
 
             <!-- C4 焊錫球陣列 -->
@@ -262,8 +266,8 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
 
             <!-- 毛細作用充填完畢之綠色環氧樹脂膠體 (Fully Wetted Underfill Matrix) -->
             <rect x="60" y="70" width="480" height="60" fill="#10b981" opacity="0.45"/>
-            <path d="M 65,82 L 535,82 M 65,118 L 535,118" stroke="#6ee7b7" stroke-width="1.8" stroke-dasharray="8 6" class="anim-data-flow"/>
-            <text x="300" y="105" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="800">
+            <path d="M 65,77 L 535,77" stroke="#6ee7b7" stroke-width="1.8" stroke-dasharray="8 6" class="anim-data-flow"/>
+            <text x="300" y="125" text-anchor="middle" fill="#34d399" font-size="11" font-weight="800">
               ${lang === 'en' ? "100% cured epoxy fill · Stress redistribution through the structure" : "環氧樹脂 100% 固化充填 · 應力分散至整體結構 (Stress Redistribution)"}
             </text>
 
@@ -299,9 +303,9 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? "Strain before vs after underfill" : "充填前 vs 充填後應變"}</div>
           <div class="eng-obj-metric-value" style="color: var(--semi-teal); font-family: monospace;">
-            ${shearStrainPct}% ⇨ ${(shearStrain * 12).toFixed(1)}%
+            ${shearStrainPct}% ⇨ ${(shearStrain * UF_STRAIN_RATIO * 100).toFixed(1)}%
           </div>
-          <div class="eng-obj-metric-note">${lang === 'en' ? "Local shear stress decreases 88%" : "局部剪切應力下降 88%"}</div>
+          <div class="eng-obj-metric-note">${lang === 'en' ? `Local shear strain decreases about ${stressDropPct}%` : `局部剪切應變下降約 ${stressDropPct}%`}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch20_fatigue_label} (Underfill)</div>

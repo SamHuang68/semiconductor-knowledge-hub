@@ -28,6 +28,7 @@ import {
   DIEL_C,
   BARRIER,
   OXIDE,
+  OXIDE_LINE,
   excessHatch
 } from './shared.js';
 
@@ -137,8 +138,8 @@ function cmpUses(spec, en, kit) {
     const a = x + 14, b = x + w - 14, tr = [[x + 44, 20], [x + 86, 20]];
     let o = `<rect x="${a}" y="${y + 18}" width="${b - a}" height="32" fill="${SI}" stroke="${INK_2}"/>`;
     o += [[a, x + 44], [x + 64, x + 86], [x + 106, b]].map(([p, q]) => `<rect x="${p}" y="${y + 14}" width="${q - p}" height="4" fill="#94a3b8" stroke="${INK_2}" stroke-width=".6"/>`).join('');
-    o += tr.map(([p, tw]) => `<rect x="${p}" y="${y + 14}" width="${tw}" height="24" fill="${OXIDE}" stroke="${AMBER}"/>`).join('');
-    if (!after) o += `<rect x="${a}" y="${y + 4}" width="${b - a}" height="10" fill="${OXIDE}" stroke="${AMBER}"/>` + excessHatch(a, y + 4, b - a, 10);
+    o += tr.map(([p, tw]) => `<rect x="${p}" y="${y + 14}" width="${tw}" height="24" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>`).join('');
+    if (!after) o += `<rect x="${a}" y="${y + 4}" width="${b - a}" height="10" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>` + excessHatch(a, y + 4, b - a, 10);
     return o;
   };
   const diel = (x, y, after) => {
@@ -336,7 +337,7 @@ function bondRecess(spec, en, kit) {
     svg += `<path d="M320 ${12 + rh} V${hy - 10} H${x + cw / 2} V${hy}" fill="none" stroke="${TEAL}" stroke-width="1.3"/>`
       + card(x, hy, cw, ch, '#ffffff', LINE) + `<path d="M${x + 1} ${hy + hh} H${x + cw - 1}" stroke="${LINE}"/>` + para(x + cw / 2, midY(hy + hh / 2, heads[i].height, 11.5), L(`b${i + 1}`), cw - 20, 11.5, AMBER, 'middle', 700).svg
       + cell(x, r1, cases[i][0], 0, i === 0);
-    if (i === 0) svg += `<rect x="${x + 18}" y="${r2 + 6}" width="${cw - 36}" height="74" rx="4" fill="#f1f5f9"/>`;
+    if (i === 0) svg += `<rect x="${x + 18}" y="${r2 + 6}" width="${cw - 36}" height="74" rx="4" fill="#f8fafc" stroke="${LINE}" stroke-dasharray="4 3"/>` + t(x + cw / 2, r2 + 49, '\u2014', 16, MUTED, 'middle', 700); // 正文沒寫太凸的晶圓退火後的結果，維持留空，畫成虛線預留格而不是破圖
     else svg += cell(x, r2, cases[i][0], 3, i === 1 ? 'up' : false);
     svg += `<rect x="${x + 1}" y="${hy + ch - rhh}" width="${cw - 2}" height="${rhh - 1}" rx="7" fill="${LIGHT}"/>` + para(x + cw / 2, midY(hy + ch - rhh / 2, res[i].height, 10.5), L(`l${i + 1}`), cw - 20, 10.5, i ? INK_2 : INK_2).svg;
   });

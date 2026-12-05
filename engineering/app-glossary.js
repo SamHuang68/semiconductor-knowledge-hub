@@ -109,6 +109,30 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
 
       footerNote = t.app_glossary_radar_desc;
     } else if (activeTab === 'galaxy') {
+      const galaxySats = [
+        { name: tx("微影 Litho", "Lithography"), color: '#38bdf8', angle: 0, r: 150 },
+        { name: tx("薄膜 CVD/ALD", "Films CVD/ALD"), color: '#10b981', angle: 60, r: 155 },
+        { name: tx("電漿蝕刻 Etch", "Plasma Etch"), color: '#f59e0b', angle: 120, r: 145 },
+        { name: tx("離子佈植 Implant", "Implantation"), color: '#c084fc', angle: 180, r: 155 },
+        { name: tx("SPC 良率控制", "SPC Yield"), color: '#34d399', angle: 240, r: 150 },
+        { name: tx("3D 異質封裝", "3D Packaging"), color: '#ec4899', angle: 300, r: 160 }
+      ].map(sat => ({ ...sat, cos: Math.cos(sat.angle * Math.PI / 180), sin: Math.sin(sat.angle * Math.PI / 180) }));
+      // 輻條只畫在中心圓邊緣與衛星圓邊緣之間，不穿過中心標字（2.37.7）
+      const galaxySpokes = galaxySats.map(sat => `<line x1="${(42 * sat.cos).toFixed(1)}" y1="${(42 * sat.sin).toFixed(1)}" x2="${((sat.r - 28) * sat.cos).toFixed(1)}" y2="${((sat.r - 28) * sat.sin).toFixed(1)}" stroke="${sat.color}" stroke-width="1.5" opacity="0.4"/>`).join('');
+      const galaxyNodes = galaxySats.map(sat => {
+        const x = sat.r * sat.cos;
+        const y = sat.r * sat.sin;
+        const sp = sat.name.indexOf(' ');
+        const head = sp < 0 ? sat.name : sat.name.slice(0, sp);
+        const sub = sp < 0 ? '' : sat.name.slice(sp + 1);
+        return `
+                <g transform="translate(${x.toFixed(1)}, ${y.toFixed(1)})">
+                  <circle cx="0" cy="0" r="28" fill="#09131b" stroke="${sat.color}" stroke-width="2"/>
+                  <text x="0" y="${sub ? 4 : 8}" text-anchor="middle" fill="${sat.color}" font-size="9.5" font-weight="750">${head}</text>
+                  ${sub ? `<text x="0" y="16" text-anchor="middle" fill="#cbd5e1" font-size="8.5">${sub}</text>` : ''}
+                </g>
+              `;
+      }).join('');
       viewportHtml = `
         <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Knowledge Galaxy Topological Network">
           <g transform="translate(400, 210)">
@@ -116,32 +140,15 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
             <circle cx="0" cy="0" r="160" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="6,6"/>
             <circle cx="0" cy="0" r="90" fill="none" stroke="#1e293b" stroke-width="1.5"/>
 
+            ${galaxySpokes}
+
             <!-- 中心太陽：300mm 晶圓實體 -->
             <circle cx="0" cy="0" r="42" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
             <text x="0" y="5" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="800">${tx("300mm 晶圓", "300mm wafer")}</text>
             <text x="0" y="20" text-anchor="middle" fill="#94a3b8" font-size="9">${tx("全域拓撲核心", "Network hub")}</text>
 
             <!-- 環繞衛星節點 (6大星系群) -->
-            ${[
-              { name: tx("微影 Litho", "Lithography"), color: '#38bdf8', angle: 0, r: 150 },
-              { name: tx("薄膜 CVD/ALD", "Films CVD/ALD"), color: '#10b981', angle: 60, r: 155 },
-              { name: tx("電漿蝕刻 Etch", "Plasma Etch"), color: '#f59e0b', angle: 120, r: 145 },
-              { name: tx("離子佈植 Implant", "Implantation"), color: '#c084fc', angle: 180, r: 155 },
-              { name: tx("SPC 良率控制", "SPC / Yield"), color: '#34d399', angle: 240, r: 150 },
-              { name: tx("3D 異質封裝", "3D Packaging"), color: '#ec4899', angle: 300, r: 160 }
-            ].map(sat => {
-              const rad = sat.angle * Math.PI / 180;
-              const x = sat.r * Math.cos(rad);
-              const y = sat.r * Math.sin(rad);
-              return `
-                <line x1="0" y1="0" x2="${x}" y2="${y}" stroke="${sat.color}" stroke-width="1.5" opacity="0.4"/>
-                <g transform="translate(${x}, ${y})">
-                  <circle cx="0" cy="0" r="28" fill="#09131b" stroke="${sat.color}" stroke-width="2"/>
-                  <text x="0" y="4" text-anchor="middle" fill="${sat.color}" font-size="9.5" font-weight="750">${sat.name.split(' ')[0]}</text>
-                  <text x="0" y="16" text-anchor="middle" fill="#cbd5e1" font-size="8.5">${sat.name.split(' ')[1] || ''}</text>
-                </g>
-              `;
-            }).join('')}
+            ${galaxyNodes}
           </g>
         </svg>
       `;

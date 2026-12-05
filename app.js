@@ -88,7 +88,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.37.6',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.37.7',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜 (Fab Flow Atlas)',
       btn_close: '關閉 (Esc)',
       jargon_title: '晶圓廠現場行話與術語字典',
@@ -221,7 +221,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.37.6',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.37.7',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -775,8 +775,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     attachCodeCopyButtons();
 
     // 掛載全站專屬精細互動工程物件模型 (覆蓋全站 25 正式章 + 3 附錄 = 28 全模組 100% 滿貫)
-    await attachEngineeringObjectModel(chapter.id, currentLang, token);
-    if (token !== chapterLoadToken) return;
+    // 容器在這裡同步插入；物件本體在接近視窗時才載入，不阻擋後面的延伸閱讀與捲動歸位
+    attachEngineeringObjectModel(chapter.id, currentLang, token).catch(err => console.error('engineering object', err));
     const { renderFurtherReading } = await import('./further-reading.js');
     if (token !== chapterLoadToken || !document.body.classList.contains('is-chapter')) return;
     const readingHtml = renderFurtherReading(chapter.id, currentLang);
@@ -1486,6 +1486,16 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     }
   }
 
+  function whenNearViewport(el, marginPx) {
+    if (!('IntersectionObserver' in window)) return Promise.resolve();
+    return new Promise(resolve => {
+      const io = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) { io.disconnect(); resolve(); }
+      }, { rootMargin: `${marginPx}px 0px` });
+      io.observe(el);
+    });
+  }
+
   /**
    * 8.5 掛載重點製程章節之互動工程物件模型
    */
@@ -1564,6 +1574,10 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       articleBody.prepend(container);
     }
 
+    // 2.37.7：互動工程物件（含數十 KB 的資料模組）延到容器接近視窗才載入，首屏標題不必和它搶頻寬與主執行緒；
+    // 容器離視窗 1500px 內就開始載入，一般捲動前已掛好。沒有 IntersectionObserver 時照舊立即載入。
+    await whenNearViewport(container, 1500);
+    if (token !== chapterLoadToken) return;
     const dispose = await mountEngineeringObject(chId, container, lang);
     if (token !== chapterLoadToken) {
       dispose?.();

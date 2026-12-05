@@ -116,8 +116,8 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
             <circle cx="135" cy="0" r="10" fill="#ef4444"/>
             <text x="155" y="5" text-anchor="start" fill="#ef4444" font-size="11" font-weight="800">${tx("19:30 晚交接", "19:30 Handover")}</text>
 
-            <circle cx="0" cy="0" r="15" fill="#38bdf8"/>
-            <text x="0" y="4" text-anchor="middle" fill="#09131b" font-size="9" font-weight="800">${tx("365天", "365 days")}</text>
+            <circle cx="0" cy="0" r="24" fill="#38bdf8"/>
+            <text x="0" y="4" text-anchor="middle" fill="#09131b" font-size="9.5" font-weight="800">${tx("365天", "365 days")}</text>
           </g>
         </svg>
       `;

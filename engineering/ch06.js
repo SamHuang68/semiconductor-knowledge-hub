@@ -180,9 +180,9 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
             ${anisotropy > 0.65 ? `
               <path d="M ${leftMaskEdge},${trenchTopY} C ${leftMaskEdge - undercutOffset},${trenchTopY + 30} ${leftMaskEdge + botOffset},${trenchBottomY - 40} ${leftMaskEdge + botOffset},${trenchBottomY}" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
               <path d="M ${rightMaskEdge},${trenchTopY} C ${rightMaskEdge + undercutOffset},${trenchTopY + 30} ${rightMaskEdge - botOffset},${trenchBottomY - 40} ${rightMaskEdge - botOffset},${trenchBottomY}" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
-              <text x="135" y="160" fill="#10b981" font-size="11" font-weight="700">${lang === 'en' ? "CFx sidewall passivation" : "側壁 CFx 鈍化膜"}</text>
+              <text x="${leftMaskEdge - 34}" y="150" text-anchor="end" fill="#10b981" font-size="11" font-weight="700">${lang === 'en' ? svgTextLines("CFx sidewall\npassivation", leftMaskEdge - 34, 150, 14) : "側壁 CFx 鈍化膜"}</text>
             ` : `
-              <text x="135" y="160" fill="#ef4444" font-size="11" font-weight="700">${lang === 'en' ? "Weak passivation: undercut" : "鈍化不足 (底切)"}</text>
+              <text x="${leftMaskEdge - 34}" y="144" text-anchor="end" fill="#ef4444" font-size="11" font-weight="700">${lang === 'en' ? svgTextLines("Weak\npassivation:\nundercut", leftMaskEdge - 34, 144, 14) : "鈍化不足 (底切)"}</text>
             `}
 
             <!-- 垂直高能離子轟擊 (打擊底部) -->
@@ -191,13 +191,13 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
               <line x1="240" y1="10" x2="240" y2="255" stroke-dasharray="5 3"/>
               <line x1="270" y1="10" x2="270" y2="255" stroke-dasharray="5 3"/>
             </g>
-            <text x="240" y="100" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">${lang === 'en' ? "Vertical ion impact (Ar⁺, CF₃⁺)" : "垂直離子轟擊 (Ar⁺, CF₃⁺)"}</text>
+            <text x="${rightMaskEdge + 32}" y="96" text-anchor="start" fill="#38bdf8" font-size="11.5" font-weight="700">${lang === 'en' ? svgTextLines("Vertical ion\nimpact\n(Ar⁺, CF₃⁺)", rightMaskEdge + 32, 96, 14) : "垂直離子轟擊 (Ar⁺, CF₃⁺)"}</text>
 
             <!-- 底部化學揮發反應 (SiF4) -->
-            <text x="240" y="265" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Product desorption (SiF₄ ↑)" : "反應脫附 (SiF₄ ↑)"}</text>
+            <text x="240" y="${trenchBottomY + 22}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Product desorption (SiF₄ ↑)" : "反應脫附 (SiF₄ ↑)"}</text>
             
             <!-- 垂直度與角度標註 -->
-            <text x="${rightMaskEdge - botOffset - 15}" y="${trenchBottomY - 15}" fill="${anisotropy > 0.85 ? '#10b981' : '#f59e0b'}" font-size="13" font-weight="750">
+            <text x="${rightMaskEdge + 12}" y="${trenchBottomY - 12}" fill="${anisotropy > 0.85 ? '#10b981' : '#f59e0b'}" font-size="13" font-weight="750">
               ${profileAngle}°
             </text>
           </g>
@@ -256,8 +256,8 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
             <text text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">${svgTextLines(t.ch06_profile_lag.replace(' / ', '\n/ ').replace(' (', '\n('), 70, -35)}</text>
             <!-- 寬槽 (深) -->
             <path d="M 10,40 L 30,40 L 30,220 L 70,220 L 70,40 L 85,40 L 85,150 L 105,150 L 105,40 L 130,40 L 130,240 L 10,240 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="50" y="235" text-anchor="middle" fill="#38bdf8" font-size="10">${lang === 'en' ? "Wide: deep" : "寬槽深"}</text>
-            <text x="95" y="165" text-anchor="middle" fill="#ef4444" font-size="10">${lang === 'en' ? "Narrow: shallow" : "窄孔淺"}</text>
+            <text x="10" y="258" text-anchor="start" fill="#38bdf8" font-size="10">${lang === 'en' ? "Wide trench: deep" : "寬槽深"}</text>
+            <text x="10" y="273" text-anchor="start" fill="#ef4444" font-size="10">${lang === 'en' ? "Narrow trench: shallow" : "窄孔淺"}</text>
           </g>
         </svg>
       `;

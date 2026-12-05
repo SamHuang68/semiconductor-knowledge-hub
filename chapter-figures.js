@@ -132,14 +132,14 @@ function oht(en) {
 
 function mosfet(en) {
   // 主剖面：源汲極自對準閘極，邊緣到閘極下方；閘極氧化層是閘極與矽之間的薄層；通道在閘極下方、源極與汲極之間的矽表面
-  const main = `<rect x="30" y="140" width="340" height="70" fill="#c7d2dc" stroke="#334155"/><rect x="50" y="140" width="90" height="26" fill="#57bdb3" stroke="#0f766e"/><rect x="260" y="140" width="90" height="26" fill="#57bdb3" stroke="#0f766e"/><rect x="140" y="141" width="120" height="11" fill="none" stroke="#075985" stroke-dasharray="3 2"/><rect x="140" y="88" width="120" height="44" fill="#bae6fd" stroke="#075985"/><rect x="140" y="132" width="120" height="8" fill="#fde68a" stroke="#92400e"/>`
+  const main = `<rect x="30" y="140" width="340" height="70" fill="#c7d2dc" stroke="#334155"/><rect x="50" y="140" width="90" height="26" fill="#57bdb3" stroke="#0f766e"/><rect x="260" y="140" width="90" height="26" fill="#57bdb3" stroke="#0f766e"/><rect x="140" y="141" width="120" height="11" fill="none" stroke="#075985" stroke-dasharray="3 2"/><rect x="140" y="88" width="120" height="44" fill="#94a3b8" stroke="#1e293b"/><rect x="140" y="132" width="120" height="8" fill="#dbeafe" stroke="#3b82f6"/>`
     + tx(200, 115, L(en, '③ 閘極', '③ Gate'), 13)
     + tx(330, 196, L(en, '矽', 'Silicon'), 12, '#334155')
     + `<path d="M262 136 L300 112" stroke="#92400e"/>` + tx(304, 110, L(en, '④ 閘極氧化層', '④ Gate oxide'), 12, '#92400e', 'start')
     + `<path d="M200 152 V222" stroke="#075985"/>` + tx(200, 238, L(en, '⑤ 通道', '⑤ Channel'), 12, '#075985')
     + tx(90, 238, L(en, '① 源極', '① Source'), 12) + tx(310, 238, L(en, '② 汲極', '② Drain'), 12);
   // 右側兩個小剖面：拿掉電壓時閘門關閉；閘極電壓超過臨界電壓，通道打開，載子由源極流向汲極
-  const mini = (top, on) => `<rect x="478" y="${top}" width="74" height="22" fill="${on ? '#7dd3fc' : '#bae6fd'}" stroke="#075985"/><rect x="478" y="${top + 22}" width="74" height="4" fill="#fde68a" stroke="#92400e"/><rect x="410" y="${top + 26}" width="210" height="40" fill="#c7d2dc" stroke="#334155"/><rect x="420" y="${top + 26}" width="58" height="14" fill="#57bdb3" stroke="#0f766e"/><rect x="552" y="${top + 26}" width="58" height="14" fill="#57bdb3" stroke="#0f766e"/>`
+  const mini = (top, on) => `<rect x="478" y="${top}" width="74" height="22" fill="${on ? '#94a3b8' : '#94a3b8'}" stroke="#075985"/><rect x="478" y="${top + 22}" width="74" height="4" fill="#dbeafe" stroke="#3b82f6"/><rect x="410" y="${top + 26}" width="210" height="40" fill="#c7d2dc" stroke="#334155"/><rect x="420" y="${top + 26}" width="58" height="14" fill="#57bdb3" stroke="#0f766e"/><rect x="552" y="${top + 26}" width="58" height="14" fill="#57bdb3" stroke="#0f766e"/>`
     + (on ? `<rect x="478" y="${top + 27}" width="74" height="8" fill="#0f766e" opacity="0.35"/>${arrow(446, top + 31, 584, top + 31, '#0f172a', 1.5)}` + tx(515, top + 54, L(en, '載子', 'Carriers'), 11, '#0f172a') : '');
   return main
     + tx(515, 22, L(en, '關 · 拿掉電壓，閘門關閉', 'Off · voltage removed'), 12, '#334155') + mini(34, false)
@@ -206,7 +206,7 @@ function photoVsLitho(en) {
   // 下列：微影；鏡頭之後光束收斂，光阻上的圖形比光罩上的小
   svg += sun(cx[0], y2) + `<rect x="${cx[1] - 22}" y="${y2 - 22}" width="44" height="44" rx="2" fill="#f1f5f9" stroke="#334155"/>` + bars(cx[1] - 16, y2 - 16, 32, 32, '#334155') + lens(cx[2], y2)
     + `<path d="M${cx[2] + 6} ${y2 - 20} L${cx[3] - 6} ${y2 - 9} V${y2 + 9} L${cx[2] + 6} ${y2 + 20} Z" fill="#fde68a" fill-opacity=".45"/>`
-    + `<rect x="${cx[3] - 6}" y="${y2 - 30}" width="6" height="60" fill="#e1ad70" stroke="#92400e"/><rect x="${cx[3]}" y="${y2 - 30}" width="12" height="60" fill="#c7d2dc" stroke="#334155"/>` + `<g transform="rotate(90 ${cx[3] - 3} ${y2})">${bars(cx[3] - 12, y2 - 2, 18, 4, '#92400e')}</g>`
+    + `<rect x="${cx[3] - 6}" y="${y2 - 30}" width="6" height="60" fill="#fde68a" stroke="#92400e"/><rect x="${cx[3]}" y="${y2 - 30}" width="12" height="60" fill="#c7d2dc" stroke="#334155"/>` + `<g transform="rotate(90 ${cx[3] - 3} ${y2})">${bars(cx[3] - 12, y2 - 2, 18, 4, '#92400e')}</g>`
     + [0, 1].map(i => arrow(cx[i] + 26, y2, cx[i + 1] - 28, y2, '#0f766e', 1.3)).join('')
     + [L(en, '光源', 'Light'), L(en, '光罩', 'Mask'), L(en, '鏡頭', 'Lens'), L(en, '光阻', 'Photoresist')].map((s, i) => tx(cx[i], y2 + 46, s, 11.5, '#0f172a')).join('')
     + tx(cx[3] + 18, y2 + 4, L(en, '晶圓', 'Wafer'), 10, '#334155', 'start');
@@ -235,9 +235,9 @@ function lithoFlow(en) {
   const heat = (x, y) => `<rect x="${x - 20}" y="${y + 5}" width="40" height="4" fill="#9a3412"/>` + [-10, 0, 10].map(d => `<path d="M${x + d} ${y - 2} q-2 -3 0 -6 q2 -3 0 -6" fill="none" stroke="#9a3412" stroke-width=".9"/>`).join('');
   const icons = [
     (x, y) => wafer(x, y + 16) + [-12, -4, 4, 12, -8, 8].map((d, k) => `<circle cx="${x + d}" cy="${y + (k > 3 ? 4 : 10)}" r="1.4" fill="#64748b"/>`).join(''),
-    (x, y) => wafer(x, y + 16) + `<rect x="${x - 18}" y="${y + 13}" width="36" height="3" fill="#e1ad70"/><path d="M${x} ${y} c-3 4 -3 7 0 7 s3 -3 0 -7" fill="#e1ad70" stroke="#92400e" stroke-width=".8"/><path d="M${x - 14} ${y + 24} a14 4 0 0 0 28 0" fill="none" stroke="#0f766e"/>`,
+    (x, y) => wafer(x, y + 16) + `<rect x="${x - 18}" y="${y + 13}" width="36" height="3" fill="#fde68a"/><path d="M${x} ${y} c-3 4 -3 7 0 7 s3 -3 0 -7" fill="#fde68a" stroke="#92400e" stroke-width=".8"/><path d="M${x - 14} ${y + 24} a14 4 0 0 0 28 0" fill="none" stroke="#0f766e"/>`,
     (x, y) => wafer(x, y + 10) + heat(x, y + 10),
-    (x, y) => wafer(x, y + 16) + `<rect x="${x - 18}" y="${y + 13}" width="36" height="3" fill="#e1ad70"/>` + [-6, 0, 6].map(d => arrow(x + d, y, x + d, y + 11, '#d97706', 1.2)).join(''),
+    (x, y) => wafer(x, y + 16) + `<rect x="${x - 18}" y="${y + 13}" width="36" height="3" fill="#fde68a"/>` + [-6, 0, 6].map(d => arrow(x + d, y, x + d, y + 11, '#d97706', 1.2)).join(''),
     (x, y) => wafer(x, y + 10) + heat(x, y + 10),
     (x, y) => wafer(x, y + 16) + `<rect x="${x - 6}" y="${y}" width="12" height="5" fill="#334155"/>` + [-6, 0, 6].map(d => `<circle cx="${x + d}" cy="${y + 10}" r="1.3" fill="#075985"/>`).join(''),
     (x, y) => wafer(x, y + 16) + `<circle cx="${x + 2}" cy="${y + 6}" r="6" fill="none" stroke="#0f766e" stroke-width="1.6"/><path d="M${x + 6} ${y + 10} l5 5" stroke="#0f766e" stroke-width="2"/>`
@@ -266,8 +266,8 @@ function lithoFlow(en) {
   const panel = (i, stage, letter) => {
     const x = c(i) - pw / 2;
     let out = `<rect x="${x}" y="${sy + 26}" width="${pw}" height="26" fill="#c7d2dc" stroke="#334155"/>` + mk(x - 2, sy - 8, letter);
-    if (stage === 'develop') out += `<rect x="${x}" y="${sy}" width="56" height="26" fill="#e1ad70" stroke="#92400e"/><rect x="${x + 94}" y="${sy}" width="56" height="26" fill="#e1ad70" stroke="#92400e"/>`;
-    else out += `<rect x="${x}" y="${sy}" width="${pw}" height="26" fill="#e1ad70" stroke="#92400e"/>`;
+    if (stage === 'develop') out += `<rect x="${x}" y="${sy}" width="56" height="26" fill="#fde68a" stroke="#92400e"/><rect x="${x + 94}" y="${sy}" width="56" height="26" fill="#fde68a" stroke="#92400e"/>`;
+    else out += `<rect x="${x}" y="${sy}" width="${pw}" height="26" fill="#fde68a" stroke="#92400e"/>`;
     if (stage === 'coat') out += tx(x + 75, sy + 17, L(en, '光阻', 'Resist'), 11) + tx(x + 75, sy + 44, L(en, '底下的材料', 'Material underneath'), 11);
     if (stage === 'expose') out += `<rect x="${x + 56}" y="${sy}" width="38" height="26" fill="#fef3c7" stroke="#92400e" stroke-dasharray="3 2"/><path d="M${x + 40} ${sy - 24} L${x + 56} ${sy} H${x + 94} L${x + 110} ${sy - 24} Z" fill="#fde68a" fill-opacity=".5"/>`
       + `<ellipse cx="${x + 75}" cy="${sy - 26}" rx="36" ry="5" fill="#e0f2fe" stroke="#075985"/>` + rowsAt(x + 75, sy + 68, en ? ['Exposed areas', 'change chemically'] : ['照到光的地方', '會起化學變化'], 10, '#92400e', 'middle', 12);
@@ -295,7 +295,7 @@ function etch(en) {
   // 光阻兩塊中間留一個開口；只有開口下方的材料被蝕刻，兩邊都蝕到底層。
   // 等向：往各方向速度差不多，側向也蝕掉約一個深度，延伸到光阻底下；非等向：直壁、寬度等於開口
   const stack = x => `<rect x="${x}" y="170" width="260" height="24" fill="#c7d2dc" stroke="#334155"/><rect x="${x}" y="130" width="260" height="40" fill="#57bdb3" stroke="#0f766e"/>`;
-  const resist = x => `<rect x="${x}" y="108" width="105" height="22" fill="#e1ad70" stroke="#92400e"/><rect x="${x + 155}" y="108" width="105" height="22" fill="#e1ad70" stroke="#92400e"/>`;
+  const resist = x => `<rect x="${x}" y="108" width="105" height="22" fill="#fde68a" stroke="#92400e"/><rect x="${x + 155}" y="108" width="105" height="22" fill="#fde68a" stroke="#92400e"/>`;
   const wet = 20, dry = 360;
   return tx(wet + 130, 26, L(en, '濕蝕刻 · 等向', 'Wet etching · isotropic'), 14)
     + `<rect x="${wet}" y="46" width="260" height="62" fill="#e0f2fe"/><rect x="${wet + 105}" y="108" width="50" height="22" fill="#e0f2fe"/>` + tx(wet + 130, 70, L(en, '化學溶液', 'Chemical solution'), 12, '#075985')
@@ -356,7 +356,7 @@ function implanter(en) {
   const zc = [580, by - 10], zr = 36;
   svg += `<path d="M523 ${by - 30} L${zc[0] - zr + 2} ${zc[1] - 14} M523 ${by - 12} L${zc[0] - zr + 2} ${zc[1] + 14}" stroke="${MUTED}" stroke-dasharray="2 2"/>`
     + `<circle cx="${zc[0]}" cy="${zc[1]}" r="${zr}" fill="#ffffff" stroke="${MUTED}"/>`
-    + `<rect x="${zc[0] + 10}" y="${zc[1] - 24}" width="16" height="48" fill="#c7d2dc"/><rect x="${zc[0]}" y="${zc[1] - 24}" width="10" height="18" fill="#e1ad70" stroke="#92400e"/><rect x="${zc[0]}" y="${zc[1] + 6}" width="10" height="18" fill="#e1ad70" stroke="#92400e"/>`
+    + `<rect x="${zc[0] + 10}" y="${zc[1] - 24}" width="16" height="48" fill="#c7d2dc"/><rect x="${zc[0]}" y="${zc[1] - 24}" width="10" height="18" fill="#fde68a" stroke="#92400e"/><rect x="${zc[0]}" y="${zc[1] + 6}" width="10" height="18" fill="#fde68a" stroke="#92400e"/>`
     + `<rect x="${zc[0] + 10}" y="${zc[1] - 6}" width="9" height="12" fill="${PINK}" fill-opacity=".45"/>`
     + [-18, -11, 0, 12, 19].map(d => arrow(zc[0] - 26, zc[1] + d, Math.abs(d) < 6 ? zc[0] + 16 : zc[0] + 5, zc[1] + d, PINK, 1.1)).join('');
   // 文字：各段名稱與正文的說明
@@ -602,7 +602,7 @@ function feol(en) {
     if (i === 6) out += [gl, gr].map(g => `<rect x="${g - 24}" y="${s - 2}" width="10" height="2" fill="${SIL}"/><rect x="${g + 14}" y="${s - 2}" width="10" height="2" fill="${SIL}"/><rect x="${g - 10}" y="${s - 18}" width="20" height="2" fill="${SIL}"/>`).join('');
     // ④⑥：光阻遮住 PMOS 區，箭頭只打進 NMOS 區
     if (i === 3 || i === 5) {
-      out += `<rect x="${x + 71}" y="${s - 24}" width="59" height="24" fill="#e1ad70" stroke="${GATE_LINE}"/>` + tx(x + 100, s - 9, L(en, '光阻', 'Resist'), 9, '#0f172a');
+      out += `<rect x="${x + 71}" y="${s - 24}" width="59" height="24" fill="#fde68a" stroke="${GATE_LINE}"/>` + tx(x + 100, s - 9, L(en, '光阻', 'Resist'), 9, '#0f172a');
       out += [24, 36, 48, 60].map(dx => arrow(x + dx, s - 27, x + dx, s - (dx > 30 && dx < 54 ? 18 : 2), '#9a3412', i === 3 ? 1 : 1.8)).join('');
     }
     // ⑥ 佈植後整片晶圓退火活化：記號與「退火」放在剖面下方，橫跨整格
@@ -673,7 +673,7 @@ function nand(en) {
       const pair = Math.floor((layers - 1 - k) / 2); // 由下往上第幾對
       const right = opts.stair ? x + W - pair * 6 : x + W;
       const nitride = k % 2 === 1; // 最上層是氧化層
-      const fill = nitride ? (opts.metal ? '#f4b183' : '#94a3b8') : '#f1f5f9';
+      const fill = nitride ? (opts.metal ? '#f4b183' : '#bbf7d0') : '#dbeafe';
       out += `<rect x="${x}" y="${y}" width="${right - x}" height="${lh}" fill="${fill}" stroke="#64748b" stroke-width="0.5"/>`;
     }
     out += `<path d="M${x + 4} ${top - 8} l6 -4 l6 4 l6 -4 M${x + 4} ${top - 4} l6 -4 l6 4 l6 -4" fill="none" stroke="#475569"/>`;
@@ -690,7 +690,7 @@ function nand(en) {
     + panel(2, L(en, '③ 儲存層與通道', '③ Storage & channel'), { hole: true, fill: true })
     + panel(3, L(en, '④ 階梯', '④ Staircase'), { hole: true, fill: true, stair: true })
     + panel(4, L(en, '⑤ 字元線置換', '⑤ Word line replacement'), { hole: true, fill: true, stair: true, metal: true, contacts: true })
-    + swatch(8, '#f1f5f9', L(en, '氧化層', 'Oxide')) + swatch(64, '#94a3b8', L(en, '氮化層', 'Nitride')) + tx(65, 222, L(en, '數百層', 'Hundreds of layers'), 10.5, '#334155')
+    + swatch(8, '#dbeafe', L(en, '氧化層', 'Oxide')) + swatch(64, '#bbf7d0', L(en, '氮化層', 'Nitride')) + tx(65, 222, L(en, '數百層', 'Hundreds of layers'), 10.5, '#334155')
     + tx(317, 206, L(en, '儲存層 · 通道', 'Storage layer · channel'), 10.5, '#334155')
     + tx(569, 206, L(en, '金屬字元線', 'Metal word lines'), 10.5, '#9a3412') + tx(569, 220, L(en, '每一階接上接觸窗', 'Contacts on each step'), 10.5, '#9a3412');
 }
