@@ -88,7 +88,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.37.5',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.37.6',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜 (Fab Flow Atlas)',
       btn_close: '關閉 (Esc)',
       jargon_title: '晶圓廠現場行話與術語字典',
@@ -221,7 +221,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.37.5',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.37.6',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -1792,6 +1792,11 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     setPanelState(explore, panel === 'explore');
     setPanelState(dynamic, panel === 'dynamic');
     document.body.classList.toggle('is-home', which === 'home');
+    // 首頁首圖延後到進入首頁才載入（index.html 只放 data-src），從章節回首頁時在這裡補上 src
+    if (which === 'home') {
+      const heroImg = document.getElementById('homeHeroImg');
+      if (heroImg && !heroImg.getAttribute('src') && heroImg.dataset.src) heroImg.setAttribute('src', heroImg.dataset.src);
+    }
     document.body.classList.toggle('is-glossary', which === 'glossary');
     document.body.classList.toggle('is-part', which === 'part');
     document.body.classList.toggle('is-chapter', which === 'chapter');
@@ -1947,7 +1952,10 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const hash = window.location.hash || '#home';
     const missing = document.body.classList.contains('is-missing');
     let title = isEn ? 'Semiconductor Knowledge Hub · Introduction to Semiconductor Manufacturing' : 'Semiconductor Knowledge Hub · 半導體製造概論知識庫';
-    let description = isEn ? t.home_lead.replace(/<[^>]+>/g, '') : t.home_lead.replace(/<[^>]+>/g, '');
+    // 首頁 meta 描述與 index.html 的靜態描述同一句，語言切換後只換語言，不換內容
+    let description = isEn
+      ? 'A bilingual textbook that follows a wafer from sand to chip: 25 chapters, 5 interactive scenarios and 12 process modules. Every number cites a source.'
+      : '從沙子到晶片的半導體製造教材：25 章、5 個互動情境、12 個製程模組，中英對照，每個數字都標出處。';
     let path = '';
     // 章節、分部與術語總表的 canonical 指向建置時產生的靜態頁（scripts/static-pages.mjs），爬蟲會丟掉 # 之後的部分
     const langDir = isEn ? 'en' : 'zh';
@@ -1989,6 +1997,14 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     set('ogDescription', description);
     set('twitterTitle', title);
     set('twitterDescription', description);
+    // 語言切換時一併更新 og:locale / og:locale:alternate 與圖片替代文字，社群預覽與搜尋引擎看到的語言和畫面一致
+    set('ogLocale', isEn ? 'en_US' : 'zh_TW');
+    set('ogLocaleAlt', isEn ? 'zh_TW' : 'en_US');
+    const imageAlt = isEn
+      ? 'Real cleanroom photo: an operator in a full cleanroom suit at a wafer-processing tool under yellow lighting (Tvien, CC BY-SA 3.0, Wikimedia Commons).'
+      : '無塵室黃光區的真實照片：穿無塵衣的操作員與晶圓製程機台（Tvien，CC BY-SA 3.0，Wikimedia Commons）。';
+    set('ogImageAlt', imageAlt);
+    set('twitterImageAlt', imageAlt);
     const ogUrl = document.getElementById('ogUrl');
     if (ogUrl) ogUrl.setAttribute('content', canonical);
     const canonicalLink = document.getElementById('canonicalLink');

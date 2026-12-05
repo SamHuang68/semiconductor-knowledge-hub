@@ -100,17 +100,18 @@ export function renderWetCleanObject(container, lang = 'zh') {
             <rect x="10" y="230" width="200" height="40" fill="#334155" rx="3"/>
             <text x="110" y="255" text-anchor="middle" fill="#cbd5e1" font-size="11">${lang === 'en' ? svgTextLines("Si substrate\nNegative charge: ζ ≈ -40mV", 110, 248, 14) : "Si 基底 (帶負電 ζ ≈ -40mV)"}</text>
 
-            <!-- 表面微蝕刻氧化層與 Zeta 電位排斥機制 -->
+            <!-- 表面微蝕刻氧化層與 Zeta 電位排斥機制（2.37.6：氧化層說明移進色帶內，箭頭與文字分開不重疊） -->
             <rect x="10" y="215" width="200" height="15" fill="#38bdf8" opacity="0.3"/>
-            <text x="110" y="205" text-anchor="middle" fill="#38bdf8" font-size="10">${lang === 'en' ? "Micro-etch removes oxide (~0.5 nm)" : "微蝕刻脫落氧化層 (~0.5 nm)"}</text>
+            <text x="110" y="226" text-anchor="middle" fill="#38bdf8" font-size="10">${lang === 'en' ? "Micro-etch removes oxide (~0.5 nm)" : "微蝕刻脫落氧化層 (~0.5 nm)"}</text>
+            <!-- 表面負電荷（與微粒同號，所以相斥） -->
+            <text x="110" y="211" text-anchor="middle" fill="#f87171" font-size="11" font-weight="700" letter-spacing="9">− − − − − −</text>
 
             <!-- 漂浮顆粒與排斥電場 -->
-            <circle cx="110" cy="120" r="24" fill="#f87171" stroke="#ffffff" stroke-width="1.5"/>
-            <text x="110" y="125" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">${lang === 'en' ? svgTextLines("Particle\n(-)", 110, 120, 12) : "微粒 (-)"}</text>
-            <!-- 負電排斥箭頭 (Repulsion) -->
-            <!-- 2.37.4：同為負電的表面把微粒推離，箭頭改為朝上（遠離表面） -->
-            <path d="M 110,198 L 110,152" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrow)"/>
-            <text x="110" y="175" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">${lang === 'en' ? "⇡ Electrostatic repulsion ⇣" : "⇡ 靜電排斥力 ⇣"}</text>
+            <circle cx="110" cy="105" r="24" fill="#f87171" stroke="#ffffff" stroke-width="1.5"/>
+            <text x="110" y="110" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">${lang === 'en' ? svgTextLines("Particle\n(-)", 110, 101, 12) : "微粒 (-)"}</text>
+            <!-- 負電排斥箭頭 (Repulsion)：同號電荷把微粒推離表面，箭頭只朝上，標籤放在箭頭右側 -->
+            <path d="M 110,200 L 110,140" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrow)"/>
+            <text x="122" y="168" text-anchor="start" fill="#fbbf24" font-size="11" font-weight="700">${lang === 'en' ? svgTextLines("Electrostatic\nrepulsion", 122, 168, 13) : "靜電排斥力"}</text>
             <text x="110" y="320" text-anchor="middle" fill="#38bdf8" font-size="10.5">${lang === 'en' ? "Removes organics and submicron particles" : "去除有機物與次微米微粒"}</text>
           </g>
 
