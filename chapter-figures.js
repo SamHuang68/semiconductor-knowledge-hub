@@ -64,7 +64,7 @@ function waferDieChip(en) {
     + `<path d="M342 ${cy} h22" stroke="#0f766e" stroke-width="1.5"/><path d="M364 ${cy} l-6 -4 v8 z" fill="#0f766e"/>`
     + `<rect x="376" y="${cy - 30}" width="60" height="60" fill="#57bdb3" stroke="#0f766e"/>` + tx(406, cy + 48, L(en, '晶粒（Die）', 'Die'), 12, '#0f172a')
     + `<path d="M448 ${cy} h22" stroke="#0f766e" stroke-width="1.5"/><path d="M470 ${cy} l-6 -4 v8 z" fill="#0f766e"/>`
-    + `<rect x="482" y="${cy - 2}" width="140" height="34" fill="#a6bdcb" stroke="#334155"/><rect x="516" y="${cy - 22}" width="72" height="20" fill="#57bdb3" stroke="#0f766e"/>`
+    + `<rect x="482" y="${cy - 2}" width="140" height="34" fill="#c7d2dc" stroke="#334155"/><rect x="516" y="${cy - 22}" width="72" height="20" fill="#57bdb3" stroke="#0f766e"/>`
     + tx(552, cy + 48, L(en, '封裝後的晶片', 'Packaged chip'), 12, '#0f172a');
 }
 
@@ -132,14 +132,14 @@ function oht(en) {
 
 function mosfet(en) {
   // 主剖面：源汲極自對準閘極，邊緣到閘極下方；閘極氧化層是閘極與矽之間的薄層；通道在閘極下方、源極與汲極之間的矽表面
-  const main = `<rect x="30" y="140" width="340" height="70" fill="#a6bdcb" stroke="#334155"/><rect x="50" y="140" width="90" height="26" fill="#57bdb3" stroke="#0f766e"/><rect x="260" y="140" width="90" height="26" fill="#57bdb3" stroke="#0f766e"/><rect x="140" y="141" width="120" height="11" fill="none" stroke="#075985" stroke-dasharray="3 2"/><rect x="140" y="88" width="120" height="44" fill="#bae6fd" stroke="#075985"/><rect x="140" y="132" width="120" height="8" fill="#fde68a" stroke="#92400e"/>`
+  const main = `<rect x="30" y="140" width="340" height="70" fill="#c7d2dc" stroke="#334155"/><rect x="50" y="140" width="90" height="26" fill="#57bdb3" stroke="#0f766e"/><rect x="260" y="140" width="90" height="26" fill="#57bdb3" stroke="#0f766e"/><rect x="140" y="141" width="120" height="11" fill="none" stroke="#075985" stroke-dasharray="3 2"/><rect x="140" y="88" width="120" height="44" fill="#bae6fd" stroke="#075985"/><rect x="140" y="132" width="120" height="8" fill="#fde68a" stroke="#92400e"/>`
     + tx(200, 115, L(en, '③ 閘極', '③ Gate'), 13)
     + tx(330, 196, L(en, '矽', 'Silicon'), 12, '#334155')
     + `<path d="M262 136 L300 112" stroke="#92400e"/>` + tx(304, 110, L(en, '④ 閘極氧化層', '④ Gate oxide'), 12, '#92400e', 'start')
     + `<path d="M200 152 V222" stroke="#075985"/>` + tx(200, 238, L(en, '⑤ 通道', '⑤ Channel'), 12, '#075985')
     + tx(90, 238, L(en, '① 源極', '① Source'), 12) + tx(310, 238, L(en, '② 汲極', '② Drain'), 12);
   // 右側兩個小剖面：拿掉電壓時閘門關閉；閘極電壓超過臨界電壓，通道打開，載子由源極流向汲極
-  const mini = (top, on) => `<rect x="478" y="${top}" width="74" height="22" fill="${on ? '#7dd3fc' : '#bae6fd'}" stroke="#075985"/><rect x="478" y="${top + 22}" width="74" height="4" fill="#fde68a" stroke="#92400e"/><rect x="410" y="${top + 26}" width="210" height="40" fill="#a6bdcb" stroke="#334155"/><rect x="420" y="${top + 26}" width="58" height="14" fill="#57bdb3" stroke="#0f766e"/><rect x="552" y="${top + 26}" width="58" height="14" fill="#57bdb3" stroke="#0f766e"/>`
+  const mini = (top, on) => `<rect x="478" y="${top}" width="74" height="22" fill="${on ? '#7dd3fc' : '#bae6fd'}" stroke="#075985"/><rect x="478" y="${top + 22}" width="74" height="4" fill="#fde68a" stroke="#92400e"/><rect x="410" y="${top + 26}" width="210" height="40" fill="#c7d2dc" stroke="#334155"/><rect x="420" y="${top + 26}" width="58" height="14" fill="#57bdb3" stroke="#0f766e"/><rect x="552" y="${top + 26}" width="58" height="14" fill="#57bdb3" stroke="#0f766e"/>`
     + (on ? `<rect x="478" y="${top + 27}" width="74" height="8" fill="#0f766e" opacity="0.35"/>${arrow(446, top + 31, 584, top + 31, '#0f172a', 1.5)}` + tx(515, top + 54, L(en, '載子', 'Carriers'), 11, '#0f172a') : '');
   return main
     + tx(515, 22, L(en, '關 · 拿掉電壓，閘門關閉', 'Off · voltage removed'), 12, '#334155') + mini(34, false)
@@ -206,7 +206,7 @@ function photoVsLitho(en) {
   // 下列：微影；鏡頭之後光束收斂，光阻上的圖形比光罩上的小
   svg += sun(cx[0], y2) + `<rect x="${cx[1] - 22}" y="${y2 - 22}" width="44" height="44" rx="2" fill="#f1f5f9" stroke="#334155"/>` + bars(cx[1] - 16, y2 - 16, 32, 32, '#334155') + lens(cx[2], y2)
     + `<path d="M${cx[2] + 6} ${y2 - 20} L${cx[3] - 6} ${y2 - 9} V${y2 + 9} L${cx[2] + 6} ${y2 + 20} Z" fill="#fde68a" fill-opacity=".45"/>`
-    + `<rect x="${cx[3] - 6}" y="${y2 - 30}" width="6" height="60" fill="#e1ad70" stroke="#92400e"/><rect x="${cx[3]}" y="${y2 - 30}" width="12" height="60" fill="#a6bdcb" stroke="#334155"/>` + `<g transform="rotate(90 ${cx[3] - 3} ${y2})">${bars(cx[3] - 12, y2 - 2, 18, 4, '#92400e')}</g>`
+    + `<rect x="${cx[3] - 6}" y="${y2 - 30}" width="6" height="60" fill="#e1ad70" stroke="#92400e"/><rect x="${cx[3]}" y="${y2 - 30}" width="12" height="60" fill="#c7d2dc" stroke="#334155"/>` + `<g transform="rotate(90 ${cx[3] - 3} ${y2})">${bars(cx[3] - 12, y2 - 2, 18, 4, '#92400e')}</g>`
     + [0, 1].map(i => arrow(cx[i] + 26, y2, cx[i + 1] - 28, y2, '#0f766e', 1.3)).join('')
     + [L(en, '光源', 'Light'), L(en, '光罩', 'Mask'), L(en, '鏡頭', 'Lens'), L(en, '光阻', 'Photoresist')].map((s, i) => tx(cx[i], y2 + 46, s, 11.5, '#0f172a')).join('')
     + tx(cx[3] + 18, y2 + 4, L(en, '晶圓', 'Wafer'), 10, '#334155', 'start');
@@ -231,7 +231,7 @@ function photoVsLitho(en) {
 function lithoFlow(en) {
   const w = 80, gap = 8, xs = Array.from({ length: 7 }, (_, i) => 16 + i * (w + gap)), c = i => xs[i] + w / 2, top = 40;
   const names = en ? [['Surface prep'], ['Resist coat'], ['Soft bake'], ['Align and', 'expose'], ['Post-exposure', 'bake'], ['Develop'], ['Inspect (ADI)']] : [['表面處理'], ['塗佈光阻'], ['軟烤'], ['對準與曝光'], ['曝後烤'], ['顯影'], ['檢查（ADI）']];
-  const wafer = (x, y) => `<rect x="${x - 18}" y="${y}" width="36" height="5" rx="1" fill="#a6bdcb" stroke="#334155" stroke-width=".8"/>`;
+  const wafer = (x, y) => `<rect x="${x - 18}" y="${y}" width="36" height="5" rx="1" fill="#c7d2dc" stroke="#334155" stroke-width=".8"/>`;
   const heat = (x, y) => `<rect x="${x - 20}" y="${y + 5}" width="40" height="4" fill="#9a3412"/>` + [-10, 0, 10].map(d => `<path d="M${x + d} ${y - 2} q-2 -3 0 -6 q2 -3 0 -6" fill="none" stroke="#9a3412" stroke-width=".9"/>`).join('');
   const icons = [
     (x, y) => wafer(x, y + 16) + [-12, -4, 4, 12, -8, 8].map((d, k) => `<circle cx="${x + d}" cy="${y + (k > 3 ? 4 : 10)}" r="1.4" fill="#64748b"/>`).join(''),
@@ -265,7 +265,7 @@ function lithoFlow(en) {
   const sy = top + 172, pw = 150;
   const panel = (i, stage, letter) => {
     const x = c(i) - pw / 2;
-    let out = `<rect x="${x}" y="${sy + 26}" width="${pw}" height="26" fill="#a6bdcb" stroke="#334155"/>` + mk(x - 2, sy - 8, letter);
+    let out = `<rect x="${x}" y="${sy + 26}" width="${pw}" height="26" fill="#c7d2dc" stroke="#334155"/>` + mk(x - 2, sy - 8, letter);
     if (stage === 'develop') out += `<rect x="${x}" y="${sy}" width="56" height="26" fill="#e1ad70" stroke="#92400e"/><rect x="${x + 94}" y="${sy}" width="56" height="26" fill="#e1ad70" stroke="#92400e"/>`;
     else out += `<rect x="${x}" y="${sy}" width="${pw}" height="26" fill="#e1ad70" stroke="#92400e"/>`;
     if (stage === 'coat') out += tx(x + 75, sy + 17, L(en, '光阻', 'Resist'), 11) + tx(x + 75, sy + 44, L(en, '底下的材料', 'Material underneath'), 11);
@@ -282,19 +282,19 @@ function lithoFlow(en) {
 function deposition(en) {
   // 四種方法是並列的選項，不是先後步驟：各自一張小卡，不畫連接線
   const card = (x, name, note, art) => `<rect x="${x}" y="28" width="140" height="150" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>${tx(x + 70, 50, name, 14)}${art(x)}${tx(x + 70, 200, note, 12, '#334155')}`;
-  const base = x => `<rect x="${x + 20}" y="130" width="100" height="26" fill="#a6bdcb" stroke="#334155"/>`;
+  const base = x => `<rect x="${x + 20}" y="130" width="100" height="26" fill="#c7d2dc" stroke="#334155"/>`;
   const dots = (x, y, n, color) => Array.from({ length: n }, (_, i) => `<circle cx="${x + 30 + i * 20}" cy="${y + (i % 2) * 10}" r="4" fill="${color}"/>`).join('');
   // 熱氧化：虛線是原本的矽表面，氧化層有一部分往下長
   return card(20, L(en, '熱氧化', 'Thermal oxidation'), L(en, '吃掉一部分矽', 'Consumes some silicon'), x => `${base(x)}<rect x="${x + 20}" y="118" width="100" height="16" fill="#fde68a" stroke="#92400e"/><path d="M${x + 20} 126 h100" stroke="#92400e" stroke-dasharray="4 3"/>${dots(x, 80, 5, '#ef4444')}`)
     + card(170, 'CVD', L(en, '氣體反應', 'Gas reaction'), x => `${base(x)}<rect x="${x + 20}" y="122" width="100" height="8" fill="#99f6e4" stroke="#0f766e"/>${dots(x, 74, 5, '#0f766e')}${dots(x, 96, 5, '#075985')}`)
-    + card(320, 'PVD', L(en, '靶材濺出', 'Target atoms'), x => `${base(x)}<rect x="${x + 20}" y="122" width="100" height="8" fill="#d9ac73" stroke="#92400e"/><rect x="${x + 20}" y="62" width="100" height="12" fill="#9a3412"/>${[40, 70, 100].map(dx => arrow(x + dx, 78, x + dx + (dx - 70) / 4, 116, '#9a3412')).join('')}`)
+    + card(320, 'PVD', L(en, '靶材濺出', 'Target atoms'), x => `${base(x)}<rect x="${x + 20}" y="122" width="100" height="8" fill="#f4b183" stroke="#92400e"/><rect x="${x + 20}" y="62" width="100" height="12" fill="#9a3412"/>${[40, 70, 100].map(dx => arrow(x + dx, 78, x + dx + (dx - 70) / 4, 116, '#9a3412')).join('')}`)
     + card(470, 'ALD', L(en, '一層一層', 'One layer at a time'), x => `${base(x)}${Array.from({ length: 10 }, (_, i) => `<circle cx="${x + 25 + i * 10}" cy="126" r="4" fill="#0f766e"/>`).join('')}<path d="M${x + 50} 96 a20 14 0 1 1 40 0" fill="none" stroke="#0f766e" stroke-width="1.5"/><path d="M${x + 90} 96 l-5 -6 l8 0 z" fill="#0f766e"/>`);
 }
 
 function etch(en) {
   // 光阻兩塊中間留一個開口；只有開口下方的材料被蝕刻，兩邊都蝕到底層。
   // 等向：往各方向速度差不多，側向也蝕掉約一個深度，延伸到光阻底下；非等向：直壁、寬度等於開口
-  const stack = x => `<rect x="${x}" y="170" width="260" height="24" fill="#a6bdcb" stroke="#334155"/><rect x="${x}" y="130" width="260" height="40" fill="#57bdb3" stroke="#0f766e"/>`;
+  const stack = x => `<rect x="${x}" y="170" width="260" height="24" fill="#c7d2dc" stroke="#334155"/><rect x="${x}" y="130" width="260" height="40" fill="#57bdb3" stroke="#0f766e"/>`;
   const resist = x => `<rect x="${x}" y="108" width="105" height="22" fill="#e1ad70" stroke="#92400e"/><rect x="${x + 155}" y="108" width="105" height="22" fill="#e1ad70" stroke="#92400e"/>`;
   const wet = 20, dry = 360;
   return tx(wet + 130, 26, L(en, '濕蝕刻 · 等向', 'Wet etching · isotropic'), 14)
@@ -351,12 +351,12 @@ function implanter(en) {
     + arrow(258, by - 26, 330, by - 26, BLUE, 1.2)
     + `<rect x="372" y="${by - 16}" width="26" height="5" fill="#475569"/><rect x="372" y="${by + 11}" width="26" height="5" fill="#475569"/>`
     + `<path d="M398 ${by} L516 ${by - 70} V${by + 70} Z" fill="${PINK}" fill-opacity=".1"/>` + [-70, -35, 0, 35, 70].map(d => `<path d="M398 ${by} L516 ${by + d}" stroke="${PINK}" stroke-width="1" stroke-dasharray="3 3"/>`).join('')
-    + `<rect x="516" y="${by - 72}" width="7" height="144" fill="#a6bdcb" stroke="${INK2}"/>`;
+    + `<rect x="516" y="${by - 72}" width="7" height="144" fill="#c7d2dc" stroke="${INK2}"/>`;
   // 放大圈：光阻擋住離子，只有開口內的離子進到矽裡（離子由左往右，與上面的離子束同方向）
   const zc = [580, by - 10], zr = 36;
   svg += `<path d="M523 ${by - 30} L${zc[0] - zr + 2} ${zc[1] - 14} M523 ${by - 12} L${zc[0] - zr + 2} ${zc[1] + 14}" stroke="${MUTED}" stroke-dasharray="2 2"/>`
     + `<circle cx="${zc[0]}" cy="${zc[1]}" r="${zr}" fill="#ffffff" stroke="${MUTED}"/>`
-    + `<rect x="${zc[0] + 10}" y="${zc[1] - 24}" width="16" height="48" fill="#a6bdcb"/><rect x="${zc[0]}" y="${zc[1] - 24}" width="10" height="18" fill="#e1ad70" stroke="#92400e"/><rect x="${zc[0]}" y="${zc[1] + 6}" width="10" height="18" fill="#e1ad70" stroke="#92400e"/>`
+    + `<rect x="${zc[0] + 10}" y="${zc[1] - 24}" width="16" height="48" fill="#c7d2dc"/><rect x="${zc[0]}" y="${zc[1] - 24}" width="10" height="18" fill="#e1ad70" stroke="#92400e"/><rect x="${zc[0]}" y="${zc[1] + 6}" width="10" height="18" fill="#e1ad70" stroke="#92400e"/>`
     + `<rect x="${zc[0] + 10}" y="${zc[1] - 6}" width="9" height="12" fill="${PINK}" fill-opacity=".45"/>`
     + [-18, -11, 0, 12, 19].map(d => arrow(zc[0] - 26, zc[1] + d, Math.abs(d) < 6 ? zc[0] + 16 : zc[0] + 5, zc[1] + d, PINK, 1.1)).join('');
   // 文字：各段名稱與正文的說明
@@ -391,7 +391,7 @@ function cmpTool(en) {
     + `<path d="M300 139 H384" stroke="#7dd3fc" stroke-width="2.5"/>` + arrow(350, 132, 306, 132, BLUE, 1.2)
     // 研磨頭：偏離平台轉軸，在轉軸與墊緣之間；晶圓正面朝下，壓在墊上
     + `<rect x="232" y="48" width="16" height="40" fill="#cbd5e1" stroke="${INK2}"/><rect x="186" y="88" width="108" height="44" rx="6" fill="#bae6fd" stroke="${BLUE}"/>`
-    + `<rect x="194" y="132" width="92" height="7" fill="#a6bdcb" stroke="${INK2}"/>` + Array.from({ length: 11 }, (_, i) => `<path d="M${198 + i * 8} 139 v-2" stroke="#0f766e" stroke-width="1.4"/>`).join('')
+    + `<rect x="194" y="132" width="92" height="7" fill="#c7d2dc" stroke="${INK2}"/>` + Array.from({ length: 11 }, (_, i) => `<path d="M${198 + i * 8} 139 v-2" stroke="#0f766e" stroke-width="1.4"/>`).join('')
     + [[204, 18], [222, 26], [240, 32], [258, 26], [276, 18]].map(([x, l]) => arrow(x, 96, x, 96 + l, BLUE, 1.6)).join('')
     // 修整器：較小的圓盤，另一側壓在墊上，底面是鑽石顆粒
     + `<path d="M500 52 H458 V118" fill="none" stroke="${INK2}" stroke-width="4"/><rect x="430" y="118" width="56" height="14" rx="3" fill="#e2e8f0" stroke="${INK2}"/>`
@@ -410,12 +410,12 @@ function cmpTool(en) {
 function dishing(en) {
   // 虛線是周圍表面的高度。碟化：一條較寬的金屬導線中間被磨得凹下去；侵蝕：導線密集的整個區域一起比周圍低
   const d = 20, e = 360;
-  const dish = `<rect x="${d}" y="100" width="260" height="70" fill="#a6bdcb" stroke="#334155"/><rect x="${d + 70}" y="100" width="120" height="50" fill="#f8fafc"/><path d="M${d + 70} 100 Q${d + 130} 124 ${d + 190} 100 L${d + 190} 150 L${d + 70} 150 Z" fill="#d9ac73" stroke="#92400e"/><path d="M${d - 6} 100 H${d + 266}" stroke="#0f172a" stroke-dasharray="5 4"/>`
+  const dish = `<rect x="${d}" y="100" width="260" height="70" fill="#c7d2dc" stroke="#334155"/><rect x="${d + 70}" y="100" width="120" height="50" fill="#f8fafc"/><path d="M${d + 70} 100 Q${d + 130} 124 ${d + 190} 100 L${d + 190} 150 L${d + 70} 150 Z" fill="#f4b183" stroke="#92400e"/><path d="M${d - 6} 100 H${d + 266}" stroke="#0f172a" stroke-dasharray="5 4"/>`
     + tx(d + 130, 36, L(en, '碟化 Dishing', 'Dishing'), 14)
     + `<path d="M${d + 130} 110 L${d + 130} 70" stroke="#334155"/>` + tx(d + 130, 62, L(en, '像一個盤子', 'Like a dish'), 12)
     + tx(d + 130, 192, L(en, '較寬的金屬導線', 'A wide metal line'), 12, '#92400e');
-  const lines = Array.from({ length: 6 }, (_, i) => `<rect x="${e + 80 + i * 20}" y="114" width="10" height="36" fill="#d9ac73" stroke="#92400e"/>`).join('');
-  const erosion = `<path d="M${e} 100 H${e + 70} V114 H${e + 200} V100 H${e + 260} V170 H${e} Z" fill="#a6bdcb" stroke="#334155"/>${lines}<path d="M${e - 6} 100 H${e + 266}" stroke="#0f172a" stroke-dasharray="5 4"/>`
+  const lines = Array.from({ length: 6 }, (_, i) => `<rect x="${e + 80 + i * 20}" y="114" width="10" height="36" fill="#f4b183" stroke="#92400e"/>`).join('');
+  const erosion = `<path d="M${e} 100 H${e + 70} V114 H${e + 200} V100 H${e + 260} V170 H${e} Z" fill="#c7d2dc" stroke="#334155"/>${lines}<path d="M${e - 6} 100 H${e + 266}" stroke="#0f172a" stroke-dasharray="5 4"/>`
     + tx(e + 130, 36, L(en, '侵蝕 Erosion', 'Erosion'), 14)
     + `<path d="M${e + 70} 88 q0 -8 10 -8 H${e + 125} l5 -6 l5 6 H${e + 190} q10 0 10 8" fill="none" stroke="#334155"/>` + tx(e + 130, 64, L(en, '導線密集的整個區域', 'A whole area of dense lines'), 12)
     + tx(e + 130, 192, L(en, '比周圍低', 'Lower than its surroundings'), 12, '#92400e');
@@ -438,7 +438,7 @@ function clean(en) {
   // 單片式：旋轉夾頭、轉軸與旋轉箭頭，噴嘴的扇形噴灑，外圍防濺杯
   svg += tb(500, 26, L(en, '單片式清洗機', 'Single-wafer cleaners'), 12.5, '#0f172a')
     + `<path d="M412 118 V160 H588 V118" fill="none" stroke="#94a3b8" stroke-width="3"/>`
-    + `<rect x="430" y="128" width="140" height="5" fill="#a6bdcb" stroke="${INK2}"/><rect x="484" y="133" width="32" height="8" fill="#cbd5e1" stroke="${INK2}"/><rect x="494" y="141" width="12" height="38" fill="#94a3b8" stroke="${INK2}"/>`
+    + `<rect x="430" y="128" width="140" height="5" fill="#c7d2dc" stroke="${INK2}"/><rect x="484" y="133" width="32" height="8" fill="#cbd5e1" stroke="${INK2}"/><rect x="494" y="141" width="12" height="38" fill="#94a3b8" stroke="${INK2}"/>`
     + `<path d="M470 168 A30 6 0 1 0 530 168" fill="none" stroke="${TEAL}" stroke-width="1.5"/>` + arrow(524, 172, 530, 168, TEAL, 1.5)
     + `<path d="M486 54 h28 v14 h-28 z" fill="#cbd5e1" stroke="${INK2}"/><path d="M500 68 L456 126 H544 Z" fill="#bae6fd" fill-opacity=".55"/>`
     + rowsAt(500, 196, en ? ['one wafer at a time'] : ['一次處理一片晶圓'], 10.5, INK2)
@@ -452,7 +452,7 @@ function clean(en) {
 // 每兩列相鄰金屬之間都有導通孔，粗細跟著層放大，兩端都落在金屬上。右側大括號：帶名、描述詞、比喻（圖示內無字）與功能句。
 // 「下層細密」「上層粗寬 · 導通孔相連」改用正文原句與「導通孔」標籤（技術審查修正）。圖說來自正文註解，沒有改
 function metalStack(en) {
-  const CU = '#d9ac73', CU_LINE = '#9a3412', INK2 = '#334155', MUTED = '#64748b', AMBER = '#92400e', TEAL = '#0f766e';
+  const CU = '#f4b183', CU_LINE = '#9a3412', INK2 = '#334155', MUTED = '#64748b', AMBER = '#92400e', TEAL = '#0f766e';
   const X0 = 70, X1 = 400;
   const k = (n, a, p) => Array.from({ length: n }, (_, i) => a + i * p);
   // 由下往上六列：[頂邊 y, 高, 寬, 左緣位置]
@@ -480,7 +480,7 @@ function metalStack(en) {
   const wave = y => `M${X0 - 6} ${y} ` + 'q6 -4 12 0 t12 0 '.repeat(14).trim();
   svg += `<rect x="${X0 - 6}" y="167" width="${X1 - X0 + 6}" height="10" fill="#ffffff"/><path d="${wave(166)}" fill="none" stroke="${MUTED}"/><path d="${wave(178)}" fill="none" stroke="${MUTED}"/>`;
   // 矽基板與電晶體：每個閘極兩側各一根鎢灰細柱，接到第一列金屬（不標字）
-  svg += `<rect x="${X0}" y="262" width="${X1 - X0}" height="18" fill="#a6bdcb" stroke="${INK2}"/>`
+  svg += `<rect x="${X0}" y="262" width="${X1 - X0}" height="18" fill="#c7d2dc" stroke="${INK2}"/>`
     + k(20, 80, 16).map(c => `<rect x="${c - 1.5}" y="247" width="3" height="15" fill="#94a3b8" stroke="${INK2}" stroke-width=".4"/>`).join('')
     + k(10, 88, 32).map(c => `<rect x="${c - 4}" y="255" width="8" height="7" fill="#fde68a" stroke="${AMBER}" stroke-width=".7"/>`).join('');
   // 左側標籤：電晶體、導通孔（只指金屬層之間的柱子）
@@ -515,7 +515,7 @@ function metalStack(en) {
 // 雙大馬士革七步剖面（2.19.0 改畫，B 批）：每格底部都是下層銅導線與其上的薄覆蓋層；②的導通孔打穿覆蓋層、露出下層銅；
 // ③的阻障層與晶種層包覆孔與溝的側壁及底部；⑥之後阻障層只留在開口內，表面只剩絕緣層與銅。導通孔在下、溝槽在上（技術審查修正）
 function damascene(en) {
-  const CU = '#d9ac73', CU_LINE = '#9a3412', DIEL = '#f0fdfa', DIEL_LINE = '#0f766e', CAP = '#bae6fd', CAP_LINE = '#075985', LINER = '#9d174d', SEED = '#b45309';
+  const CU = '#f4b183', CU_LINE = '#9a3412', DIEL = '#f0fdfa', DIEL_LINE = '#0f766e', CAP = '#bae6fd', CAP_LINE = '#075985', LINER = '#9d174d', SEED = '#b45309';
   const steps = [
     [L(en, '① 鋪絕緣層', '① Deposit'), L(en, '', 'dielectric')],
     [L(en, '② 挖出導通孔', '② Etch vias'), L(en, '和溝槽', 'and trenches')],
@@ -625,7 +625,7 @@ function feol(en) {
 // FinFET 的鰭由基板穿過淺溝槽隔離長出，閘極兩腳落在隔離層上；GAA 三片奈米片懸空，閘極填滿片間與最下片下方，
 // 整塊落在隔離層上；基板凸起的矽墩頂面低於隔離層頂面，閘極底下全是隔離層（技術審查修正：舊圖的閘極直接壓在基板上；畫完後審查又指出矽墩頂與隔離層齊平）
 function devices(en) {
-  const SUB = '#a6bdcb', SUB_S = '#334155', STI = '#f1f5f9', STI_S = '#94a3b8', GATE = '#bae6fd', GATE_S = '#075985', CH = '#99f6e4', CH_S = '#0f766e', HL = '#ea580c';
+  const SUB = '#c7d2dc', SUB_S = '#334155', STI = '#f1f5f9', STI_S = '#94a3b8', GATE = '#bae6fd', GATE_S = '#075985', CH = '#99f6e4', CH_S = '#0f766e', HL = '#ea580c';
   const sub = (x, y, h) => `<rect x="${x}" y="${y}" width="140" height="${h}" fill="${SUB}" stroke="${SUB_S}"/>`;
   const sti = (x, y, h) => `<rect x="${x}" y="${y}" width="140" height="${h}" fill="${STI}" stroke="${STI_S}"/>`;
   const planar = tx(110, 30, L(en, '平面 · 上方', 'Planar · from above'), 13)
@@ -650,8 +650,8 @@ function devices(en) {
 function dram(en) {
   // 只畫一個單元：字元線埋在矽表面以下的溝槽裡（上有絕緣蓋），兩側摻雜區；
   // 一側經接觸接到較低的位元線，另一側經接觸窗越過位元線高度，接到上方又細又高的圓柱電容
-  const cell = `<rect x="40" y="150" width="340" height="76" fill="#a6bdcb" stroke="#334155"/><rect x="110" y="150" width="58" height="16" fill="#57bdb3" stroke="#0f766e"/><rect x="212" y="150" width="58" height="16" fill="#57bdb3" stroke="#0f766e"/><rect x="170" y="150" width="40" height="62" fill="#fde68a" stroke="#92400e"/><rect x="176" y="172" width="28" height="34" fill="#bae6fd" stroke="#075985"/><rect x="176" y="153" width="28" height="19" fill="#e2e8f0" stroke="#64748b"/>`
-    + `<rect x="128" y="118" width="20" height="32" fill="#d9ac73" stroke="#92400e"/><rect x="50" y="106" width="150" height="12" fill="#d9ac73" stroke="#92400e"/><rect x="232" y="78" width="18" height="72" fill="#d9ac73" stroke="#92400e"/>`
+  const cell = `<rect x="40" y="150" width="340" height="76" fill="#c7d2dc" stroke="#334155"/><rect x="110" y="150" width="58" height="16" fill="#57bdb3" stroke="#0f766e"/><rect x="212" y="150" width="58" height="16" fill="#57bdb3" stroke="#0f766e"/><rect x="170" y="150" width="40" height="62" fill="#fde68a" stroke="#92400e"/><rect x="176" y="172" width="28" height="34" fill="#bae6fd" stroke="#075985"/><rect x="176" y="153" width="28" height="19" fill="#e2e8f0" stroke="#64748b"/>`
+    + `<rect x="128" y="118" width="20" height="32" fill="#f4b183" stroke="#92400e"/><rect x="50" y="106" width="150" height="12" fill="#f4b183" stroke="#92400e"/><rect x="232" y="78" width="18" height="72" fill="#f4b183" stroke="#92400e"/>`
     + `<rect x="225" y="14" width="32" height="64" rx="3" fill="#e0f2fe" stroke="#075985"/><path d="M221 40 l8 -5 l8 5 l8 -5 l8 5 l8 -5 M221 47 l8 -5 l8 5 l8 -5 l8 5 l8 -5" fill="none" stroke="#475569"/>`;
   const labels = tx(50, 98, L(en, '位元線', 'Bit line'), 12, '#92400e', 'start')
     + `<path d="M204 190 L300 200" stroke="#075985"/>` + tx(304, 204, L(en, '埋入式字元線', 'Buried word line'), 12, '#075985', 'start')
@@ -673,7 +673,7 @@ function nand(en) {
       const pair = Math.floor((layers - 1 - k) / 2); // 由下往上第幾對
       const right = opts.stair ? x + W - pair * 6 : x + W;
       const nitride = k % 2 === 1; // 最上層是氧化層
-      const fill = nitride ? (opts.metal ? '#d9ac73' : '#94a3b8') : '#f1f5f9';
+      const fill = nitride ? (opts.metal ? '#f4b183' : '#94a3b8') : '#f1f5f9';
       out += `<rect x="${x}" y="${y}" width="${right - x}" height="${lh}" fill="${fill}" stroke="#64748b" stroke-width="0.5"/>`;
     }
     out += `<path d="M${x + 4} ${top - 8} l6 -4 l6 4 l6 -4 M${x + 4} ${top - 4} l6 -4 l6 4 l6 -4" fill="none" stroke="#475569"/>`;
@@ -699,7 +699,7 @@ function nand(en) {
 // 金屬中心到中心是最小金屬間距（MMP），約為閘極間距的五到七成；右邊放大一對金屬線：線寬加間隔是 Pitch，Pitch 的一半是半間距。
 // 舊圖的「金屬間距」改用正文的「最小金屬間距（MMP）」；不放數字，也不畫 CD、密度與 SRAM（技術審查修正）
 function pitch(en) {
-  const GATE = '#bae6fd', GATE_S = '#075985', CU = '#d9ac73', CU_S = '#92400e', INK = '#0f172a', INK_2 = '#334155', MUTED = '#64748b', TEAL = '#0f766e';
+  const GATE = '#bae6fd', GATE_S = '#075985', CU = '#f4b183', CU_S = '#92400e', INK = '#0f172a', INK_2 = '#334155', MUTED = '#64748b', TEAL = '#0f766e';
   const gx = [52, 107, 162, 217, 272], gw = 18, my = [74, 104, 134, 164], mh = 13;
   const dim = (x1, y1, x2, y2, c = INK_2) => arrow((x1 + x2) / 2, (y1 + y2) / 2, x1, y1, c, 1.1) + arrow((x1 + x2) / 2, (y1 + y2) / 2, x2, y2, c, 1.1);
   const bold = (x, y, s, size = 12, fill = INK, anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${size}" font-weight="700">${esc(s)}</text>`;
@@ -796,24 +796,41 @@ function cp(en) {
     + `<rect x="200" y="110" width="240" height="6" fill="#57bdb3" stroke="#0f766e"/>${tx(446, 122, L(en, '晶圓', 'Wafer'), 12, '#0f172a', 'start')}`
     + `<rect x="230" y="116" width="180" height="26" fill="#cbd5e1" stroke="#64748b"/><rect x="160" y="142" width="320" height="50" fill="#f1f5f9" stroke="#64748b"/>${tx(320, 174, L(en, '針測機', 'Prober'), 13)}`
     + arrow(186, 160, 222, 160, '#334155') + arrow(222, 160, 186, 160, '#334155') + arrow(452, 176, 452, 150, '#334155') + tx(320, 214, L(en, '移動晶圓，讓探針落在焊墊上', 'Moves the wafer so the probes land on the pads'), 11, '#334155')
-    + `<circle cx="566" cy="104" r="50" fill="#ffffff" stroke="#94a3b8"/><path d="M520 120 H612" stroke="#0f766e"/>` + [540, 566, 592].map(x => `<rect x="${x - 7}" y="114" width="14" height="6" fill="#d9ac73" stroke="#92400e"/><path d="M${x - 10} 70 L${x} 113" stroke="#475569" stroke-width="1.5"/>`).join('')
+    + `<circle cx="566" cy="104" r="50" fill="#ffffff" stroke="#94a3b8"/><path d="M520 120 H612" stroke="#0f766e"/>` + [540, 566, 592].map(x => `<rect x="${x - 7}" y="114" width="14" height="6" fill="#f4b183" stroke="#92400e"/><path d="M${x - 10} 70 L${x} 113" stroke="#475569" stroke-width="1.5"/>`).join('')
     + `<path d="M350 106 L517 96" stroke="#94a3b8" stroke-dasharray="3 3"/>${tx(566, 172, L(en, '焊墊', 'Pads'), 11, '#92400e')}`;
 }
 
 function wirebond(en) {
   // 晶粒經黏晶貼在導線架或基板上，金屬線從晶粒焊墊接到導線架或基板，最後封膠
-  return `<rect x="70" y="146" width="360" height="28" fill="#a6bdcb" stroke="#334155"/><text x="250" y="164" text-anchor="middle" fill="#0f172a" font-size="12">${L(en, '導線架或基板', 'Lead frame or substrate')}</text><rect x="176" y="140" width="128" height="6" fill="#cbd5e1" stroke="#64748b"/><rect x="180" y="100" width="120" height="40" fill="#57bdb3" stroke="#0f766e"/><text x="240" y="124" text-anchor="middle" fill="#0f172a" font-size="13">${L(en, '晶粒', 'Die')}</text><path d="M196 100 q-40 -36 -84 46 M284 100 q40 -36 84 46" fill="none" stroke="#9a3412" stroke-width="2"/><path d="M90 70 h320 v110 h-320 z" fill="none" stroke="#64748b" stroke-dasharray="4 3"/><text x="250" y="88" text-anchor="middle" fill="#334155" font-size="12">${L(en, '封膠', 'Mold')}</text>`
+  return `<rect x="70" y="146" width="360" height="28" fill="#c7d2dc" stroke="#334155"/><text x="250" y="164" text-anchor="middle" fill="#0f172a" font-size="12">${L(en, '導線架或基板', 'Lead frame or substrate')}</text><rect x="176" y="140" width="128" height="6" fill="#cbd5e1" stroke="#64748b"/><rect x="180" y="100" width="120" height="40" fill="#57bdb3" stroke="#0f766e"/><text x="240" y="124" text-anchor="middle" fill="#0f172a" font-size="13">${L(en, '晶粒', 'Die')}</text><path d="M196 100 q-40 -36 -84 46 M284 100 q40 -36 84 46" fill="none" stroke="#9a3412" stroke-width="2"/><path d="M90 70 h320 v110 h-320 z" fill="none" stroke="#64748b" stroke-dasharray="4 3"/><text x="250" y="88" text-anchor="middle" fill="#334155" font-size="12">${L(en, '封膠', 'Mold')}</text>`
     + `<path d="M351 117 L440 98" stroke="#92400e"/>` + tx(446, 102, L(en, '金屬線', 'Wires'), 13, '#92400e', 'start');
 }
 
 function flipchip(en) {
   // 晶粒正面朝下，凸塊直接焊在基板上；底部填充填滿晶粒與基板之間的空隙；錫球焊在基板底面
-  return `<rect x="80" y="124" width="400" height="26" fill="#a6bdcb" stroke="#334155"/><text x="280" y="142" text-anchor="middle" fill="#0f172a" font-size="12">${L(en, '基板', 'Substrate')}</text>${Array.from({ length: 8 }, (_, i) => `<circle cx="${120 + i * 42}" cy="157" r="7" fill="#d9ac73" stroke="#92400e"/>`).join('')}<text x="500" y="161" fill="#92400e" font-size="12">${L(en, '錫球', 'Solder balls')}</text><rect x="170" y="100" width="220" height="24" fill="#fde68a" stroke="#92400e"/><text x="404" y="116" fill="#92400e" font-size="12">${L(en, '底部填充', 'Underfill')}</text><rect x="180" y="64" width="200" height="36" fill="#57bdb3" stroke="#0f766e"/><text x="280" y="86" text-anchor="middle" fill="#0f172a" font-size="13">${L(en, '翻轉的晶粒', 'Flipped die')}</text>${Array.from({ length: 5 }, (_, i) => `<rect x="${204 + i * 32}" y="100" width="12" height="24" rx="5" fill="#bae6fd" stroke="#075985"/>`).join('')}`
+  return `<rect x="80" y="124" width="400" height="26" fill="#c7d2dc" stroke="#334155"/><text x="280" y="142" text-anchor="middle" fill="#0f172a" font-size="12">${L(en, '基板', 'Substrate')}</text>${Array.from({ length: 8 }, (_, i) => `<circle cx="${120 + i * 42}" cy="157" r="7" fill="#f4b183" stroke="#92400e"/>`).join('')}<text x="500" y="161" fill="#92400e" font-size="12">${L(en, '錫球', 'Solder balls')}</text><rect x="170" y="100" width="220" height="24" fill="#fde68a" stroke="#92400e"/><text x="404" y="116" fill="#92400e" font-size="12">${L(en, '底部填充', 'Underfill')}</text><rect x="180" y="64" width="200" height="36" fill="#57bdb3" stroke="#0f766e"/><text x="280" y="86" text-anchor="middle" fill="#0f172a" font-size="13">${L(en, '翻轉的晶粒', 'Flipped die')}</text>${Array.from({ length: 5 }, (_, i) => `<rect x="${204 + i * 32}" y="100" width="12" height="24" rx="5" fill="#bae6fd" stroke="#075985"/>`).join('')}`
     + `<path d="M146 112 L203 112" stroke="#075985"/>` + tx(140, 116, L(en, '凸塊', 'Bumps'), 12, '#075985', 'end');
 }
 
+// 2.37.4：HBM 畫成 DRAM 晶粒堆疊（同一藍色）坐在底部邏輯晶粒上，處理器與 HBM 以微凸塊接到矽中介層，
+// 中介層以 TSV 與 C4 凸塊接到基板，基板底面是錫球；原圖 HBM 三層顏色不一致、晶片懸空沒有凸塊
 function cowos(en) {
-  return `<rect x="70" y="160" width="500" height="24" fill="#a6bdcb" stroke="#334155"/><text x="320" y="176" text-anchor="middle" fill="#0f172a" font-size="12">${L(en, '基板', 'Substrate')}</text><rect x="110" y="128" width="420" height="24" fill="#fde68a" stroke="#92400e"/><text x="320" y="144" text-anchor="middle" fill="#0f172a" font-size="12">${L(en, '中介層', 'Interposer')}</text><rect x="140" y="72" width="160" height="46" fill="#57bdb3" stroke="#0f766e"/><text x="220" y="100" text-anchor="middle" fill="#0f172a" font-size="13">${L(en, '處理器', 'Processor')}</text><rect x="340" y="56" width="70" height="20" fill="#99f6e4" stroke="#0f766e"/><rect x="340" y="78" width="70" height="20" fill="#bae6fd" stroke="#075985"/><rect x="340" y="100" width="70" height="20" fill="#99f6e4" stroke="#0f766e"/><text x="450" y="96" fill="#0f172a" font-size="13">HBM</text>`;
+  const row = (n, x0, dx, y, r, fill, stroke) => Array.from({ length: n }, (_, i) => `<circle cx="${x0 + i * dx}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width=".8"/>`).join('');
+  return `<rect x="70" y="160" width="500" height="22" fill="#fef3c7" stroke="#92400e"/><text x="320" y="175" text-anchor="middle" fill="#0f172a" font-size="12">${L(en, '基板', 'Substrate')}</text>`
+    + row(12, 92, 41.5, 188, 5.5, '#e5e7eb', '#475569')
+    + `<rect x="110" y="128" width="420" height="24" fill="#c7d2dc" stroke="#475569"/><text x="250" y="144" text-anchor="middle" fill="#0f172a" font-size="12">${L(en, '中介層', 'Interposer')}</text>`
+    + [140, 330, 380, 455, 500].map(x => `<rect x="${x}" y="128" width="3" height="24" fill="#c2410c"/>`).join('')
+    + row(16, 124, 26.5, 156, 3, '#e5e7eb', '#475569')
+    + `<rect x="140" y="76" width="160" height="46" fill="#57bdb3" stroke="#0f766e"/><text x="220" y="104" text-anchor="middle" fill="#0f172a" font-size="13">${L(en, '處理器', 'Processor')}</text>`
+    + `<rect x="340" y="110" width="76" height="12" fill="#cbd5e1" stroke="#334155"/>`
+    + [0, 1, 2, 3].map(k => `<rect x="343" y="${64 + k * 11}" width="70" height="10" fill="#bae6fd" stroke="#075985"/>`).join('')
+    + `<path d="M365 64 V122 M391 64 V122" stroke="#c2410c" stroke-width="1.2"/>`
+    + row(12, 146, 13.4, 125, 1.8, '#e5e7eb', '#475569') + row(5, 348, 16, 125, 1.8, '#e5e7eb', '#475569')
+    + `<text x="426" y="80" fill="#075985" font-size="13" font-weight="700">HBM</text><text x="426" y="96" fill="#334155" font-size="11">${L(en, 'DRAM 堆疊＋base die', 'DRAM stack + base die')}</text>`
+    + `<path d="M418 125 L548 125" stroke="#475569" stroke-dasharray="2 2"/><text x="552" y="129" fill="#334155" font-size="11">${L(en, '微凸塊', 'Micro-bumps')}</text>`
+    + `<path d="M503 140 L548 140" stroke="#475569" stroke-dasharray="2 2"/><text x="552" y="144" fill="#334155" font-size="11">TSV</text>`
+    + `<path d="M532 156 L578 156" stroke="#475569" stroke-dasharray="2 2"/><text x="582" y="160" fill="#334155" font-size="11">C4</text>`
+    + `<text x="320" y="214" text-anchor="middle" fill="#334155" font-size="11">${L(en, '基板底面：錫球', 'Substrate underside: solder balls')}</text>`;
 }
 
 function bathtub(en) {

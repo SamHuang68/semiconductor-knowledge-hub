@@ -41,10 +41,10 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
               <rect x="0" y="0" width="340" height="65" rx="4" fill="#0f172a" stroke="${isFlipped ? '#ef4444' : '#334155'}" stroke-width="${isFlipped ? 2 : 1}"/>
               <text x="20" y="25" fill="${isFlipped ? '#ef4444' : '#38bdf8'}" font-size="11" font-weight="750">${L("受害行 N−1 儲存電容", "Victim row N−1 capacitors")}</text>
               <!-- 電荷狀態條 -->
-              <rect x="20" y="35" width="220" height="16" rx="3" fill="#1e293b"/>
-              <rect x="20" y="35" width="${(chargeLevel / 100) * 220}" height="16" rx="3" fill="${isFlipped ? '#ef4444' : '#10b981'}"/>
-              <text x="250" y="48" fill="${isFlipped ? '#ef4444' : '#cbd5e1'}" font-size="10.5" font-weight="700">${L("電荷", "Charge")}: ${chargeLevel}%</text>
-              <text x="310" y="48" fill="${isFlipped ? '#ef4444' : '#34d399'}" font-size="12" font-weight="800">${isFlipped ? L("Bit 0（翻轉）", "Bit 0 (flipped)") : 'Bit 1'}</text>
+              <rect x="20" y="35" width="190" height="16" rx="3" fill="#1e293b"/>
+              <rect x="20" y="35" width="${(chargeLevel / 100) * 190}" height="16" rx="3" fill="${isFlipped ? '#ef4444' : '#10b981'}"/>
+              <text x="220" y="48" fill="${isFlipped ? '#ef4444' : '#cbd5e1'}" font-size="10.5" font-weight="700">${L("電荷", "Charge")}: ${chargeLevel}%</text>
+              <text x="325" y="25" text-anchor="end" fill="${isFlipped ? '#ef4444' : '#34d399'}" font-size="12" font-weight="800">${isFlipped ? L("Bit 0（翻轉）", "Bit 0 (flipped)") : 'Bit 1'}</text>
             </g>
 
             <!-- 2. 中間攻擊行 (Aggressor Row N - 被高頻頻繁開關) -->
@@ -62,10 +62,10 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
               <rect x="0" y="0" width="340" height="65" rx="4" fill="#0f172a" stroke="${isFlipped ? '#ef4444' : '#334155'}" stroke-width="${isFlipped ? 2 : 1}"/>
               <text x="20" y="25" fill="${isFlipped ? '#ef4444' : '#38bdf8'}" font-size="11" font-weight="750">${L("受害行 N+1 儲存電容", "Victim row N+1 capacitors")}</text>
               <!-- 電荷狀態條 -->
-              <rect x="20" y="35" width="220" height="16" rx="3" fill="#1e293b"/>
-              <rect x="20" y="35" width="${(chargeLevel / 100) * 220}" height="16" rx="3" fill="${isFlipped ? '#ef4444' : '#10b981'}"/>
-              <text x="250" y="48" fill="${isFlipped ? '#ef4444' : '#cbd5e1'}" font-size="10.5" font-weight="700">${L("電荷", "Charge")}: ${chargeLevel}%</text>
-              <text x="310" y="48" fill="${isFlipped ? '#ef4444' : '#34d399'}" font-size="12" font-weight="800">${isFlipped ? L("Bit 0（翻轉）", "Bit 0 (flipped)") : 'Bit 1'}</text>
+              <rect x="20" y="35" width="190" height="16" rx="3" fill="#1e293b"/>
+              <rect x="20" y="35" width="${(chargeLevel / 100) * 190}" height="16" rx="3" fill="${isFlipped ? '#ef4444' : '#10b981'}"/>
+              <text x="220" y="48" fill="${isFlipped ? '#ef4444' : '#cbd5e1'}" font-size="10.5" font-weight="700">${L("電荷", "Charge")}: ${chargeLevel}%</text>
+              <text x="325" y="25" text-anchor="end" fill="${isFlipped ? '#ef4444' : '#34d399'}" font-size="12" font-weight="800">${isFlipped ? L("Bit 0（翻轉）", "Bit 0 (flipped)") : 'Bit 1'}</text>
             </g>
 
             <!-- 右側：物理原理與資安警示看板 -->

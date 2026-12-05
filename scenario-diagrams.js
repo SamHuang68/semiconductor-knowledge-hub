@@ -63,7 +63,7 @@ export function crossSection(index, isEn = false) {
   const filmPattern = index >= 3;
   const resistFull = index === 1;
   const resistOpen = index === 2 || index === 3;
-  let layers = '<rect x="36" y="168" width="360" height="52" fill="#a6bdcb" stroke="#334155"/>';
+  let layers = '<rect x="36" y="168" width="360" height="52" fill="#c7d2dc" stroke="#334155"/>';
   layers += `<text x="216" y="200" text-anchor="middle" fill="#0f172a" font-size="14">${isEn ? 'Silicon Substrate' : '矽基板'}</text>`;
   if (filmFull) layers += '<rect x="36" y="132" width="360" height="36" fill="#57bdb3" stroke="#0f766e"/>';
   if (filmPattern) layers += windows.map(x => `<rect x="${x}" y="132" width="72" height="36" fill="#57bdb3" stroke="#0f766e"/>`).join('');
@@ -104,14 +104,14 @@ export function packageArt(index, isEn = false) {
         'Vertically stacked dies interconnected directly'
       ]
     : ['單晶粒位於封裝基板上方', '晶粒並排，透過中介結構連接', '晶粒垂直堆疊並相互連接'])[index];
-  const balls = Array.from({ length: 8 }, (_, i) => `<circle cx="${64 + i * 36}" cy="214" r="6" fill="#d9ac73" stroke="#92400e"/>`).join('');
+  const balls = Array.from({ length: 8 }, (_, i) => `<circle cx="${64 + i * 36}" cy="214" r="6" fill="#f4b183" stroke="#92400e"/>`).join('');
   const substrateLabel = isEn ? 'Package Substrate' : '封裝基板';
   const dieLabel = isEn ? 'Die' : '晶粒';
   const interposerLabel = isEn ? 'Interposer' : '中介層';
   const lowerDieLabel = isEn ? 'Lower Die' : '下層晶粒';
   const upperDieLabel = isEn ? 'Upper Die' : '上層晶粒';
   const scaleNote = isEn ? 'Not to scale · Parallel architectures, no sequence' : '未按比例 · 並列結構，沒有先後';
-  const substrate = `<rect x="28" y="168" width="360" height="28" fill="#a6bdcb" stroke="#334155"/><text x="208" y="187" text-anchor="middle" fill="#0f172a" font-size="13">${substrateLabel}</text>`;
+  const substrate = `<rect x="28" y="168" width="360" height="28" fill="#c7d2dc" stroke="#334155"/><text x="208" y="187" text-anchor="middle" fill="#0f172a" font-size="13">${substrateLabel}</text>`;
   let body = '';
   if (index === 0) {
     body = `<rect x="132" y="96" width="152" height="56" fill="#57bdb3" stroke="#0f766e"/><text x="208" y="128" text-anchor="middle" fill="#0f172a" font-size="14">${dieLabel}</text><path d="M156 152 v16 M208 152 v16 M260 152 v16" stroke="#92400e" stroke-width="3"/>`;
@@ -162,10 +162,10 @@ export function journeyArt(index, isEn = false) {
     drawing = `<circle cx="180" cy="120" r="78" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><circle cx="180" cy="120" r="70" fill="#f8fafc" stroke="#64748b"/><path d="M166 196 l14 -10 14 10" fill="#f8fafc" stroke="#334155"/><text x="180" y="124" text-anchor="middle" fill="#0f172a" font-size="14">${isEn ? 'Si Wafer' : '矽晶圓'}</text>`;
   }
   if (index === 1) {
-    drawing = `<rect x="40" y="132" width="320" height="64" fill="#a6bdcb" stroke="#334155"/><rect x="70" y="132" width="70" height="28" fill="#57bdb3" stroke="#0f766e"/><rect x="250" y="132" width="70" height="28" fill="#57bdb3" stroke="#0f766e"/><rect x="150" y="112" width="80" height="20" fill="#fde68a" stroke="#92400e"/><rect x="150" y="68" width="80" height="44" fill="#bae6fd" stroke="#075985"/><text x="190" y="94" text-anchor="middle" fill="#0f172a" font-size="14">${isEn ? 'Gate' : '閘極'}</text><text x="105" y="176" text-anchor="middle" fill="#0f172a" font-size="13">${isEn ? 'Source' : '源極'}</text><text x="285" y="176" text-anchor="middle" fill="#0f172a" font-size="13">${isEn ? 'Drain' : '汲極'}</text>`;
+    drawing = `<rect x="40" y="132" width="320" height="64" fill="#c7d2dc" stroke="#334155"/><rect x="70" y="132" width="70" height="28" fill="#57bdb3" stroke="#0f766e"/><rect x="250" y="132" width="70" height="28" fill="#57bdb3" stroke="#0f766e"/><rect x="150" y="112" width="80" height="20" fill="#fde68a" stroke="#92400e"/><rect x="150" y="68" width="80" height="44" fill="#bae6fd" stroke="#075985"/><text x="190" y="94" text-anchor="middle" fill="#0f172a" font-size="14">${isEn ? 'Gate' : '閘極'}</text><text x="105" y="176" text-anchor="middle" fill="#0f172a" font-size="13">${isEn ? 'Source' : '源極'}</text><text x="285" y="176" text-anchor="middle" fill="#0f172a" font-size="13">${isEn ? 'Drain' : '汲極'}</text>`;
   }
   if (index === 2) {
-    drawing = `<rect x="40" y="150" width="320" height="36" fill="#a6bdcb" stroke="#334155"/><text x="200" y="172" text-anchor="middle" fill="#0f172a" font-size="13">${isEn ? 'Device Region' : '元件區'}</text><rect x="40" y="78" width="320" height="72" fill="#f8fafc" stroke="#64748b"/><path d="M70 132 h90 M190 132 h70 M110 100 h80 M210 100 h80" stroke="#d97706" stroke-width="8" stroke-linecap="square"/><path d="M100 150 v-18 M230 150 v-50" stroke="#d97706" stroke-width="6"/><text x="56" y="70" fill="#0f172a" font-size="13">${isEn ? 'Dielectric' : '介電層'}</text><text x="300" y="96" fill="#92400e" font-size="12">${isEn ? 'Metal' : '金屬'}</text>`;
+    drawing = `<rect x="40" y="150" width="320" height="36" fill="#c7d2dc" stroke="#334155"/><text x="200" y="172" text-anchor="middle" fill="#0f172a" font-size="13">${isEn ? 'Device Region' : '元件區'}</text><rect x="40" y="78" width="320" height="72" fill="#f8fafc" stroke="#64748b"/><path d="M70 132 h90 M190 132 h70 M110 100 h80 M210 100 h80" stroke="#d97706" stroke-width="8" stroke-linecap="square"/><path d="M100 150 v-18 M230 150 v-50" stroke="#d97706" stroke-width="6"/><text x="56" y="70" fill="#0f172a" font-size="13">${isEn ? 'Dielectric' : '介電層'}</text><text x="300" y="96" fill="#92400e" font-size="12">${isEn ? 'Metal' : '金屬'}</text>`;
   }
   if (index === 3) {
     const dies = Array.from({ length: 25 }, (_, i) => `<rect x="${210 + (i % 5) * 22}" y="${58 + Math.floor(i / 5) * 22}" width="18" height="18" fill="${i % 7 === 0 ? '#fde68a' : '#99f6e4'}" stroke="#0f766e"/>`).join('');

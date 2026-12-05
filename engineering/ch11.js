@@ -47,21 +47,22 @@ export function renderCMOSFlowObject(container, lang = 'zh') {
         <!-- 矽基底本體 (P-Substrate @ 底部) -->
         <g transform="translate(60, 60)">
           <!-- 矽基板 -->
-          <rect x="0" y="240" width="680" height="90" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+          <rect x="0" y="200" width="680" height="130" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
           <text x="340" y="295" text-anchor="middle" fill="#94a3b8" font-size="12">${lang === 'en' ? `P-type silicon substrate (&lt;100&gt;)` : `P 型矽基底 (&lt;100&gt;)`}</text>
 
           <!-- 步驟 1+: STI 隔離槽 (中間與兩側) -->
-          <rect x="0" y="200" width="80" height="40" fill="#0284c7" opacity="0.7"/>
-          <rect x="300" y="200" width="80" height="40" fill="#0284c7" opacity="0.7"/>
-          <rect x="600" y="200" width="80" height="40" fill="#0284c7" opacity="0.7"/>
+          <!-- 2.37.4：STI 是蝕入矽基底的溝槽再填 SiO₂（頂面與矽表面齊平，y=200 為矽表面），不是放在基底上的方塊 -->
+          <path d="M0,200 H74 L66,250 H0 Z" fill="#0284c7" opacity="0.7" stroke="#38bdf8" stroke-width="1"/>
+          <path d="M300,200 H380 L372,250 H308 Z" fill="#0284c7" opacity="0.7" stroke="#38bdf8" stroke-width="1"/>
+          <path d="M606,200 H680 V250 H614 Z" fill="#0284c7" opacity="0.7" stroke="#38bdf8" stroke-width="1"/>
           <text x="340" y="225" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">STI (SiO₂)</text>
 
           <!-- 步驟 2+: 雙井區 (N-Well 左側 PMOS, P-Well 右側 NMOS) -->
           ${activeStep >= 2 ? `
-            <rect x="80" y="190" width="220" height="90" fill="#f59e0b" opacity="0.25" stroke="#f59e0b" stroke-dasharray="2 2"/>
+            <rect x="80" y="200" width="220" height="80" fill="#f59e0b" opacity="0.25" stroke="#f59e0b" stroke-dasharray="2 2"/>
             <text x="190" y="260" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">${lang === 'en' ? `N-well (PMOS region)` : `N-Well（PMOS 區域）`}</text>
 
-            <rect x="380" y="190" width="220" height="90" fill="#10b981" opacity="0.25" stroke="#10b981" stroke-dasharray="2 2"/>
+            <rect x="380" y="200" width="220" height="80" fill="#10b981" opacity="0.25" stroke="#10b981" stroke-dasharray="2 2"/>
             <text x="490" y="260" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">${lang === 'en' ? `P-well (NMOS region)` : `P-Well（NMOS 區域）`}</text>
           ` : `
             <text x="190" y="225" text-anchor="middle" fill="#64748b" font-size="11">${lang === 'en' ? `Active region 1 (PMOS)` : `活性區 1（PMOS）`}</text>
@@ -108,10 +109,10 @@ export function renderCMOSFlowObject(container, lang = 'zh') {
           <!-- 步驟 5+: MOL 接觸孔與鎢插塞 (W-Plugs) -->
           ${activeStep >= 5 ? `
             <!-- ILD0 介電層 -->
-            <rect x="0" y="80" width="680" height="80" fill="#0f172a" opacity="0.5" stroke="#334155" stroke-dasharray="2 2"/>
-            <!-- 垂直金屬鎢插塞 (Tungsten Plugs) -->
-            ${[117, 190, 262, 417, 490, 562].map(x => `
-              <rect x="${x - 5}" y="80" width="10" height="80" fill="#cbd5e1" stroke="#f59e0b" stroke-width="1"/>
+            <!-- 2.37.4：ILD0 覆蓋閘極到矽表面；源汲極插塞落在磊晶上（y=190），閘極插塞落在閘極頂（y=160） -->
+            <rect x="0" y="80" width="680" height="110" fill="#0f172a" opacity="0.5" stroke="#334155" stroke-dasharray="2 2"/>
+            ${[[117, 190], [190, 160], [262, 190], [417, 190], [490, 160], [562, 190]].map(([x, y]) => `
+              <rect x="${x - 5}" y="80" width="10" height="${y - 80}" fill="#cbd5e1" stroke="#f59e0b" stroke-width="1"/>
             `).join('')}
             <text x="340" y="115" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="750">${lang === 'en' ? `MOL contacts: W plugs` : `MOL 接觸：鎢插塞`}</text>
           ` : ''}

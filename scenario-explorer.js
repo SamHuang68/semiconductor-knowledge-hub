@@ -162,8 +162,9 @@ export function renderExplorer(container, hash, options = {}) {
     ? (s.id === 'pattern' ? '<span>■ Silicon Substrate</span><span>■ Target Film</span><span>■ Photoresist</span>' : s.id === 'dispatch' ? '<span>Dashed: Info Query/Log</span><span>Solid: FOUP Transport</span>' : '<span>Schematics not to scale, non-commercial structure</span>')
     : (s.id === 'pattern' ? '<span>■ 矽基板</span><span>■ 目標薄膜</span><span>■ 光阻</span>' : s.id === 'dispatch' ? '<span>虛線：資訊核對與回寫</span><span>實線：晶圓盒搬運</span>' : '<span>示意未按比例，非特定產品結構</span>');
   const nodeKicker = isEn
-    ? `${esc(nTag)} · ${s.kind === 'compare' ? 'Option' : 'Station'} #${index + 1}`
-    : `${esc(nTag)} · 第 ${index + 1} 個${s.kind === 'compare' ? '選項' : '節點'}`;
+    // 2.37.4：寫成「第 n／共 m」，避免「Station #5」被誤讀成第 5 章（下方另有教材依據的章節連結）
+    ? `${esc(nTag)} · ${s.kind === 'compare' ? 'Option' : 'Station'} ${index + 1} of ${s.nodes.length}`
+    : `${esc(nTag)} · 第 ${index + 1}／${s.nodes.length} 個${s.kind === 'compare' ? '選項' : '節點'}`;
   const compareToggleText = isEn
     ? (s.id === 'pattern' ? 'Cross-Section Comparison' : 'Three Architectures Side-by-Side')
     : (s.id === 'pattern' ? '前後剖面對照' : '三種結構並排比較');

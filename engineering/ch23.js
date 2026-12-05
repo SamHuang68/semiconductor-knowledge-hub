@@ -15,7 +15,10 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
     if (activeTab === 'qtime') {
       let timeRemaining = qtimeState === 'safe' ? '3h 42m' : qtimeState === 'warning' ? '0h 18m' : L("逾時 12m", "12m overdue");
       let circleStroke = qtimeState === 'safe' ? '#10b981' : qtimeState === 'warning' ? '#f59e0b' : '#ef4444';
-      let strokeDash = qtimeState === 'safe' ? '400, 500' : qtimeState === 'warning' ? '150, 500' : '0, 500';
+      // 2.37.4：圓環長度依剩餘時間佔 4 h 示例的比例計算（3h42m＝92.5%、18m＝7.5%），原本固定 400／150 與文字不符
+      const ringC = 2 * Math.PI * 85;
+      const remainMin = qtimeState === 'safe' ? 222 : qtimeState === 'warning' ? 18 : 0;
+      let strokeDash = `${(ringC * remainMin / 240).toFixed(1)}, ${ringC.toFixed(1)}`;
 
       viewportHtml = `
         <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Q-Time Excursion Countdown and Alarm Model">
@@ -55,7 +58,8 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
                 <text x="0" y="15" fill="#cbd5e1" font-size="11" font-weight="700">${L("矽表面自然氧化層（示意）：", "Native oxide (schematic):")}</text>
                 <rect x="0" y="25" width="280" height="40" rx="3" fill="#1e293b"/>
                 <!-- 矽基底 -->
-                <rect x="0" y="45" width="280" height="20" fill="#38bdf8" opacity="0.7"/>
+                <!-- 2.37.4：矽用材料色票的灰色（--ds-mat-si-fill），不再用氧化層慣用的淺藍 -->
+                <rect x="0" y="45" width="280" height="20" fill="#c7d2dc" stroke="#475569" stroke-width="1"/>
                 <text x="140" y="60" text-anchor="middle" fill="#09131b" font-size="10" font-weight="700">${L("單晶矽基板", "Silicon substrate")}</text>
                 <!-- 氧化層根據狀態變厚 -->
                 <rect x="0" y="${qtimeState === 'safe' ? 40 : qtimeState === 'warning' ? 34 : 26}" width="280" height="${qtimeState === 'safe' ? 5 : qtimeState === 'warning' ? 11 : 19}" fill="${circleStroke}"/>

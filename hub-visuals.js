@@ -161,7 +161,7 @@ function imageGallery(isEn) {
       num: 'Figure E.1',
       title: isEn ? 'Cleanroom yellow-light area' : '無塵室黃光區',
       alt: isEn ? 'Operator in a cleanroom suit at a wafer-processing tool under yellow lighting, raised perforated floor' : '穿無塵衣的操作員在黃光照明下操作晶圓製程機台，地面為高架穿孔地板',
-      body: isEn ? 'Real photo of a laboratory cleanroom. It is not a 300 mm volume fab, and no overhead transport (OHT) is shown.' : '實驗室無塵室的真實照片；不是 300 mm 量產晶圓廠，畫面中也沒有天車（OHT）。'
+      body: isEn ? 'A fully gowned operator works at a stainless-steel wafer-processing tool under yellow (UV-filtered) lighting, on a raised perforated floor that returns airflow; photographed in a research laboratory cleanroom.' : '穿全身無塵衣的操作員在黃光（濾除紫外光）照明下操作不鏽鋼晶圓製程機台，腳下是讓氣流回風的高架穿孔地板；攝於研究實驗室無塵室。'
     }),
     photoSlot({
       src: 'assets/photos/wafer-notch-and-flat.webp', width: 1200, height: 877, isEn, credit: P.notch,

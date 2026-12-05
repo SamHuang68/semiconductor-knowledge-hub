@@ -16,77 +16,72 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
     if (activeTab === 'cowos') {
       viewportHtml = `
         <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2.5D CoWoS Architecture">
-          <!-- 頂層晶片群組 (Top Die Tier) -->
-          <!-- 左側 HBM 堆疊 (4-16 層 DRAM) -->
-          <g transform="translate(100, 50)">
-            <rect x="0" y="0" width="140" height="90" rx="3" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
-            <!-- 內部 TSV 穿孔指示 -->
-            <line x1="30" y1="10" x2="30" y2="80" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2 2"/>
-            <line x1="70" y1="10" x2="70" y2="80" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2 2"/>
-            <line x1="110" y1="10" x2="110" y2="80" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2 2"/>
-            <text x="70" y="42" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">${lang === 'en' ? "HBM3e memory" : "HBM3e 記憶體"}</text>
-            <text x="70" y="58" text-anchor="middle" fill="#f59e0b" font-size="10">${lang === 'en' ? "8-16 DRAM layers / TSVs" : "8-16 層 3D TSV 堆疊"}</text>
+          <!-- 頂層晶片群組 (Top Die Tier)；2.37.4 版面收窄，層名改放右側欄，不再壓在凸塊與錫球上 -->
+          <g transform="translate(44, 50)">
+            <!-- 2.37.4：HBM 畫成 DRAM 晶粒堆疊坐在底部 base die 上（原圖是一個方塊，標籤壓在 TSV 上） -->
+            ${Array.from({ length: 8 }, (_, k) => `<rect x="4" y="${4 + k * 9}" width="112" height="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1"/>`).join('')}
+            <rect x="0" y="76" width="120" height="14" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>
+            <line x1="34" y1="4" x2="34" y2="90" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="2 2"/>
+            <line x1="86" y1="4" x2="86" y2="90" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="2 2"/>
+            <text x="60" y="-22" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">${lang === 'en' ? "HBM3e stack" : "HBM3e 堆疊"}</text>
+            <text x="60" y="-8" text-anchor="middle" fill="#f59e0b" font-size="10">${lang === 'en' ? "8–16 DRAM dies + base die" : "8–16 層 DRAM＋base die"}</text>
           </g>
 
           <!-- 中央高效能運算邏輯晶片 (SoC / GPU Die) -->
-          <g transform="translate(280, 40)">
-            <rect x="0" y="0" width="240" height="100" rx="3" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
-            <text x="120" y="45" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="750">${lang === 'en' ? "Compute die (SoC / GPU)" : "先進運算核心 (SoC / GPU)"}</text>
-            <text x="120" y="65" text-anchor="middle" fill="#38bdf8" font-size="11">${lang === 'en' ? "3nm / 4nm logic die" : "3nm / 4nm 邏輯晶片"}</text>
+          <g transform="translate(184, 40)">
+            <rect x="0" y="0" width="232" height="100" rx="3" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
+            <text x="116" y="45" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="750">${lang === 'en' ? "Compute die (SoC / GPU)" : "先進運算核心 (SoC / GPU)"}</text>
+            <text x="116" y="65" text-anchor="middle" fill="#38bdf8" font-size="11">${lang === 'en' ? "3nm / 4nm logic die" : "3nm / 4nm 邏輯晶片"}</text>
+          </g>
+          <g transform="translate(436, 50)">
+            <!-- 2.37.4：HBM 畫成 DRAM 晶粒堆疊坐在底部 base die 上（原圖是一個方塊，標籤壓在 TSV 上） -->
+            ${Array.from({ length: 8 }, (_, k) => `<rect x="4" y="${4 + k * 9}" width="112" height="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1"/>`).join('')}
+            <rect x="0" y="76" width="120" height="14" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>
+            <line x1="34" y1="4" x2="34" y2="90" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="2 2"/>
+            <line x1="86" y1="4" x2="86" y2="90" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="2 2"/>
+            <text x="60" y="-22" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">${lang === 'en' ? "HBM3e stack" : "HBM3e 堆疊"}</text>
+            <text x="60" y="-8" text-anchor="middle" fill="#f59e0b" font-size="10">${lang === 'en' ? "8–16 DRAM dies + base die" : "8–16 層 DRAM＋base die"}</text>
           </g>
 
-          <!-- 右側 HBM 堆疊 -->
-          <g transform="translate(560, 50)">
-            <rect x="0" y="0" width="140" height="90" rx="3" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
-            <line x1="30" y1="10" x2="30" y2="80" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2 2"/>
-            <line x1="70" y1="10" x2="70" y2="80" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2 2"/>
-            <line x1="110" y1="10" x2="110" y2="80" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2 2"/>
-            <text x="70" y="42" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">${lang === 'en' ? "HBM3e memory" : "HBM3e 記憶體"}</text>
-            <text x="70" y="58" text-anchor="middle" fill="#f59e0b" font-size="10">${lang === 'en' ? "8-16 DRAM layers / TSVs" : "8-16 層 3D TSV 堆疊"}</text>
-          </g>
-
-          <!-- 微凸塊層 (Micro-Bumps: 間距 35µm) -->
-          <g transform="translate(80, 140)">
-            ${Array.from({ length: 28 }, (_, i) => `
-              <circle cx="${i * 23 + 10}" cy="8" r="3.5" fill="#e2e8f0"/>
-            `).join('')}
-            <text x="320" y="12" data-ink="halo" fill="#94a3b8" font-size="10.5">${lang === 'en' ? "Micro-bumps (Pitch 35µm)" : "微凸塊 Micro-Bumps (Pitch 35µm)"}</text>
-          </g>
+          <!-- 微凸塊層 (Micro-Bumps)：只在晶片下方 -->
+          ${[[48, 160], [188, 412], [440, 552]].map(([a, b]) => Array.from({ length: Math.floor((b - a) / 16) + 1 }, (_, i) => `<circle cx="${a + i * 16}" cy="148" r="3.5" fill="#e2e8f0"/>`).join('')).join('')}
 
           <!-- 中層：大面積矽中介層 (Silicon Interposer, 內含超密 RDL 導線與 TSV) -->
-          <g transform="translate(60, 160)">
-            <rect x="0" y="0" width="680" height="60" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-            <!-- 表面高密 RDL 金屬線與高速平行訊號脈衝 -->
-            <path d="M 40,8 L 640,8" stroke="#10b981" stroke-width="2"/>
-            <path d="M 40,14 L 640,14" stroke="#10b981" stroke-width="2"/>
-            <path d="M 80,8 L 320,8 M 580,14 L 360,14" stroke="#6ee7b7" stroke-width="2.2" stroke-dasharray="6 6" class="anim-data-flow"/>
-            <!-- 垂直 TSV 穿孔貫穿中介層 -->
-            ${Array.from({ length: 12 }, (_, i) => `
-              <line x1="${i * 55 + 40}" y1="15" x2="${i * 55 + 40}" y2="55" stroke="#f59e0b" stroke-width="3"/>
+          <g transform="translate(30, 160)">
+            <rect x="0" y="0" width="540" height="60" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <path d="M 30,8 L 510,8" stroke="#10b981" stroke-width="2"/>
+            <path d="M 30,14 L 510,14" stroke="#10b981" stroke-width="2"/>
+            <path d="M 70,8 L 250,8 M 470,14 L 290,14" stroke="#6ee7b7" stroke-width="2.2" stroke-dasharray="6 6" class="anim-data-flow"/>
+            ${Array.from({ length: 10 }, (_, i) => `
+              <line x1="${i * 52 + 36}" y1="15" x2="${i * 52 + 36}" y2="55" stroke="#f59e0b" stroke-width="3"/>
             `).join('')}
-            <text x="340" y="38" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="750">${lang === 'en' ? "2.5D silicon interposer with TSVs" : "2.5D 矽中介層 (Silicon Interposer with TSVs)"}</text>
+            <text x="270" y="40" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="750">${lang === 'en' ? "2.5D silicon interposer with TSVs" : "2.5D 矽中介層（含 TSV）"}</text>
           </g>
 
-          <!-- C4 凸塊層 (C4 Bumps: 間距 150µm) -->
-          <g transform="translate(80, 220)">
-            ${Array.from({ length: 14 }, (_, i) => `
-              <circle cx="${i * 48 + 15}" cy="10" r="6" fill="#f59e0b"/>
-            `).join('')}
-            <text x="320" y="15" data-ink="halo" fill="#f59e0b" font-size="11">C4 Bumps (Pitch 150µm)</text>
-          </g>
+          <!-- C4 凸塊層 -->
+          ${Array.from({ length: 12 }, (_, i) => `<circle cx="${i * 46 + 46}" cy="232" r="6" fill="#f59e0b"/>`).join('')}
 
           <!-- 底層：大型 ABF 封裝基板 (Organic Substrate) -->
-          <g transform="translate(40, 245)">
-            <rect x="0" y="0" width="720" height="50" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
-            <text x="360" y="30" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">${lang === 'en' ? "ABF package substrate" : "ABF 封裝基板 (Package Substrate)"}</text>
+          <g transform="translate(14, 245)">
+            <rect x="0" y="0" width="572" height="50" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+            <text x="286" y="30" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">${lang === 'en' ? "ABF package substrate" : "ABF 封裝基板 (Package Substrate)"}</text>
           </g>
 
           <!-- BGA 錫球 (Ball Grid Array 連接至 PCB 主機板) -->
-          <g transform="translate(60, 295)">
-            ${Array.from({ length: 12 }, (_, i) => `
-              <circle cx="${i * 58 + 25}" cy="16" r="10" fill="#94a3b8"/>
-            `).join('')}
-            <text x="340" y="22" text-anchor="middle" data-ink="halo" fill="#ffffff" font-size="11.5" font-weight="700">${lang === 'en' ? "BGA balls (Pitch 1.0 mm → PCB)" : "BGA 錫球 (Pitch 1.0 mm → PCB 主機板)"}</text>
+          ${Array.from({ length: 10 }, (_, i) => `<circle cx="${i * 58 + 39}" cy="311" r="10" fill="#94a3b8"/>`).join('')}
+
+          <!-- 右側層名欄 -->
+          <g font-size="11">
+            <path d="M 556,148 L 604,148" stroke="#94a3b8" stroke-dasharray="2 2"/>
+            <text x="608" y="152" fill="#94a3b8" font-weight="700">${lang === 'en' ? "Micro-bumps (pitch 35µm)" : "微凸塊（間距 35µm）"}</text>
+            <path d="M 572,190 L 604,190" stroke="#94a3b8" stroke-dasharray="2 2"/>
+            <text x="608" y="194" fill="#94a3b8" font-weight="700">${lang === 'en' ? "Si interposer: RDL + TSV" : "矽中介層：RDL＋TSV"}</text>
+            <path d="M 558,232 L 604,232" stroke="#94a3b8" stroke-dasharray="2 2"/>
+            <text x="608" y="236" fill="#f59e0b" font-weight="700">${lang === 'en' ? "C4 bumps (pitch 150µm)" : "C4 凸塊（間距 150µm）"}</text>
+            <path d="M 588,270 L 604,270" stroke="#94a3b8" stroke-dasharray="2 2"/>
+            <text x="608" y="274" fill="#cbd5e1" font-weight="700">${lang === 'en' ? "Organic (ABF) substrate" : "有機 ABF 基板"}</text>
+            <path d="M 572,311 L 604,311" stroke="#94a3b8" stroke-dasharray="2 2"/>
+            <text x="608" y="315" fill="#94a3b8" font-weight="700">${lang === 'en' ? "BGA balls (pitch 1.0 mm → PCB)" : "BGA 錫球（間距 1.0 mm → PCB）"}</text>
           </g>
         </svg>
       `;
