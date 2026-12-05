@@ -150,6 +150,7 @@ export function renderTransistor3DObject(container, lang = 'zh') {
       `;
       footerNote = t.ch12_planar_desc;
     } else if (activeGen === 'finfet') {
+      // 2.37.5：鰭片與矽基底同一材料、連續一體，穿過 STI，只有上部 H_fin 露出 STI 表面；閘極與 high-k 只包覆露出段。
       // 2.37.4：依 H_fin、W_fin 等比例（同一 nm→px 比例）畫出高窄鰭片，沿源極→汲極方向延伸；閘極跨過鰭片中段，
       // 包覆頂面與兩側面（Tri-Gate），閘極端面畫出鰭片截面外的 high-k 倒 U 形。等角投影，視點在 +x、+y、+z 方向。
       const k = 2.2; // px / nm（高與寬同一比例）
@@ -175,20 +176,23 @@ export function renderTransistor3DObject(container, lang = 'zh') {
       viewportHtml = `
         <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? `FinFET (Tri-Gate) isometric schematic: tall narrow fin from source to drain, gate wrapping top and both sidewalls; fin height and width drawn to the same scale` : `FinFET（Tri-Gate）等角示意：高窄鰭片由源極延伸到汲極，閘極包覆頂面與兩側壁；鰭高與鰭寬同比例繪製`}">
           <text x="24" y="28" fill="#0f172a" font-size="13" font-weight="700">${lang === 'en' ? `Tri-Gate wrap (H_fin=${finHeight}nm, W_fin=${finWidth}nm, H:W = ${(finHeight / finWidth).toFixed(1)} : 1)` : `Tri-Gate 三面包覆（H_fin=${finHeight}nm，W_fin=${finWidth}nm，高寬比 ${(finHeight / finWidth).toFixed(1)} : 1）`}</text>
-          <text x="24" y="46" fill="#475569" font-size="11.5">${lang === 'en' ? 'Fin height and width share one scale; gate length and substrate are schematic' : '鰭高與鰭寬同一比例；閘極長度與基底為示意'}</text>
-          <!-- 基底與 STI 氧化層（鰭片下段埋在 STI 內，只露出 H_fin） -->
+          <text x="24" y="46" fill="#475569" font-size="11.5">${lang === 'en' ? 'The Si fin is continuous with the substrate and passes through STI; only H_fin protrudes. Gate length is schematic.' : '鰭片與矽基底連續一體，穿過 STI，只有 H_fin 露出表面；閘極長度為示意。'}</text>
+          <!-- 矽基底：寬板在 STI 底部；鰭片同色、從基底頂面連續向上穿過 STI -->
           ${box(-30, L + 30, -80, 80, -26, 0, SI)}
-          ${box(-30, L + 30, -80, 80, 0, base, OX)}
-          <!-- 源極端鰭片（磊晶 S） -->
+          <!-- 遠側 STI（鰭片槽的遠壁） -->
+          ${box(-30, L + 30, -80, -W / 2, 0, base, OX)}
+          <!-- 穿過 STI 的連續矽鰭（z = 0 → STI 表面），兩側由 STI 填滿 -->
+          ${box(0, L, -W / 2, W / 2, 0, base, SI)}
+          <!-- 近側 STI -->
+          ${box(-30, L + 30, W / 2, 80, 0, base, OX)}
+          <!-- 露出段：源極磊晶、通道矽、汲極磊晶（皆在 STI 表面之上） -->
           ${box(0, 70, -W / 2, W / 2, base, zTop, EPI)}
           ${box(70, g0, -W / 2, W / 2, base, zTop, SI)}
-          <!-- 閘極：跨過鰭片，包覆頂面與兩側 -->
-          ${box(g0, g1, -W / 2 - g, W / 2 + g, base, zTop + g, MG)}
-          <!-- 閘極 +x 端面上的 high-k 倒 U 形（鰭片截面外圍） -->
-          ${poly([P(g1, -W / 2 - hk, base), P(g1, -W / 2 - hk, zTop + hk), P(g1, W / 2 + hk, zTop + hk), P(g1, W / 2 + hk, base), P(g1, W / 2, base), P(g1, W / 2, zTop), P(g1, -W / 2, zTop), P(g1, -W / 2, base)], '#c4b5fd', '#6d28d9')}
-          <!-- 汲極端鰭片 -->
           ${box(g1, 230, -W / 2, W / 2, base, zTop, SI)}
           ${box(230, L, -W / 2, W / 2, base, zTop, EPI)}
+          <!-- 閘極與 high-k 只包覆露出段（從 STI 表面起算） -->
+          ${box(g0, g1, -W / 2 - g, W / 2 + g, base, zTop + g, MG)}
+          ${poly([P(g1, -W / 2 - hk, base), P(g1, -W / 2 - hk, zTop + hk), P(g1, W / 2 + hk, zTop + hk), P(g1, W / 2 + hk, base), P(g1, W / 2, base), P(g1, W / 2, zTop), P(g1, -W / 2, zTop), P(g1, -W / 2, base)], '#c4b5fd', '#6d28d9')}
           <!-- 標籤 -->
           ${lab([0, W / 2, zTop - 20], -46, -10, lang === 'en' ? 'Source (epi)' : '源極（磊晶）', '#1e3a5f', 'end')}
           ${lab([L, 0, zTop], 30, -26, lang === 'en' ? 'Drain (epi)' : '汲極（磊晶）', '#1e3a5f')}
@@ -197,7 +201,7 @@ export function renderTransistor3DObject(container, lang = 'zh') {
           ${lab([L + 20, -60, base], 26, -14, 'STI (SiO₂)', '#1d4ed8')}
           ${lab([L + 20, 60, -13], 26, 18, lang === 'en' ? 'Si substrate' : '矽基底', '#334155')}
           <text x="400" y="420" text-anchor="middle" fill="#0f766e" font-size="11.5" font-weight="750">
-            ${lang === 'en' ? `W_eff = 2·H_fin + W_fin = 2×${finHeight} + ${finWidth} = ${weffNm} nm (${ionRatio.toFixed(2)}x model current)` : `W_eff = 2·H_fin + W_fin = 2×${finHeight} + ${finWidth} = ${weffNm} nm（${ionRatio.toFixed(2)}x 模型電流）`}
+            ${lang === 'en' ? `Effective gate width W_eff = 2·H_fin + W_fin = 2×${finHeight} + ${finWidth} = ${weffNm} nm` : `有效閘極寬度 W_eff = 2·H_fin + W_fin = 2×${finHeight} + ${finWidth} = ${weffNm} nm`}
           </text>
         </svg>
       `;

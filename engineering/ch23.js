@@ -42,9 +42,11 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
             <g transform="translate(80, 50)">
               <circle cx="100" cy="100" r="85" fill="#0f172a" stroke="#334155" stroke-width="12"/>
               <circle cx="100" cy="100" r="85" fill="none" stroke="${circleStroke}" stroke-width="12" stroke-dasharray="${strokeDash}" stroke-linecap="round" transform="rotate(-90 100 100)"/>
-              <text x="100" y="85" text-anchor="middle" fill="#94a3b8" font-size="12">${L("Q-Time 剩餘時間", "Q-time remaining")}</text>
-              <text x="100" y="115" text-anchor="middle" fill="${circleStroke}" font-size="20" font-weight="800">${timeRemaining}</text>
-              <text x="100" y="140" text-anchor="middle" fill="#64748b" font-size="10.5">${L("清洗 → 進爐（示例上限 4h）", "Clean → furnace (example: 4h)")}</text>
+              <text x="100" y="80" text-anchor="middle" fill="#94a3b8" font-size="11">${L("Q-Time 剩餘時間", "Q-time remaining")}</text>
+              <text x="100" y="108" text-anchor="middle" fill="${circleStroke}" font-size="18" font-weight="800">${timeRemaining}</text>
+              <!-- 2.37.5：步驟說明改兩行、縮小字級，三種狀態與中英文都留在圓環內緣之內 -->
+              <text x="100" y="132" text-anchor="middle" fill="#64748b" font-size="10">${L("清洗 → 進爐", "Clean → furnace")}</text>
+              <text x="100" y="146" text-anchor="middle" fill="#64748b" font-size="10">${L("（示例上限 4h）", "(example: 4h)")}</text>
             </g>
 
             <!-- 右側：氧化層物理厚度與系統處置動作 -->
