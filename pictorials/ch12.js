@@ -19,6 +19,18 @@ import {
   hatched,
   SI_CH,
   METAL_GATE,
+  OXIDE,
+  OXIDE_LINE,
+  HIGHK,
+  HIGHK_LINE,
+  POLY,
+  POLY_LINE,
+  EPI,
+  EPI_LINE,
+  NITRIDE,
+  NITRIDE_LINE,
+  DOPED_N,
+  DOPED_N_LINE,
   card,
   textW,
   thinArrow,
@@ -37,10 +49,10 @@ function planarLeak(spec, en, kit) {
   // 剖面：閘極、薄絕緣層、通道、靠得很近的源極與汲極
   const gy = g + 6, iy = gy + 30, sy = iy + 4;
   svg += `<rect x="40" y="${sy}" width="320" height="110" fill="${SI_CH}" stroke="${INK_2}"/>`
-    + `<rect x="70" y="${sy}" width="84" height="32" rx="4" fill="${BLUE_L}" stroke="${BLUE}"/><rect x="246" y="${sy}" width="84" height="32" rx="4" fill="${BLUE_L}" stroke="${BLUE}"/>`
-    + `<rect x="150" y="${iy}" width="100" height="4" fill="${TEAL_L}" stroke="${TEAL}" stroke-width=".8"/><rect x="150" y="${gy}" width="100" height="30" rx="2" fill="${AMBER_L}" stroke="${AMBER}"/>`;
+    + `<rect x="70" y="${sy}" width="84" height="32" rx="4" fill="${DOPED_N}" stroke="${DOPED_N_LINE}"/><rect x="246" y="${sy}" width="84" height="32" rx="4" fill="${DOPED_N}" stroke="${DOPED_N_LINE}"/>`
+    + `<rect x="150" y="${iy}" width="100" height="4" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".8"/><rect x="150" y="${gy}" width="100" height="30" rx="2" fill="${METAL_GATE}" stroke="${INK}"/>`;
   // 閘極字樣放左半，右半留給往上穿的電子
-  svg += t(178, gy + 19, L('gate'), 11.5, INK, 'middle', 600) + t(112, sy + 21, L('source'), 11, BLUE, 'middle', 600) + t(288, sy + 21, L('drain'), 11, BLUE, 'middle', 600) + `<rect x="154" y="${sy}" width="92" height="3" fill="${BLUE_L}" fill-opacity=".7"/>` + t(184, sy + 12, L('channel'), 10, INK_2);
+  svg += t(178, gy + 19, L('gate'), 11.5, INK, 'middle', 600) + t(112, sy + 21, L('source'), 11, DOPED_N_LINE, 'middle', 600) + t(288, sy + 21, L('drain'), 11, DOPED_N_LINE, 'middle', 600) + `<rect x="154" y="${sy}" width="92" height="3" fill="${BLUE_L}" fill-opacity=".7"/>` + t(184, sy + 12, L('channel'), 10, INK_2);
   svg += lead(250, iy + 2, 270, iy - 14) + t(274, iy - 12, L('insulator'), 10.5, TEAL, 'start', 600);
   // 路徑一：通道下方較深處，電子由源極移到汲極
   const p1 = [[154, sy + 30], [176, sy + 56], [200, sy + 64], [224, sy + 56], [246, sy + 30]];
@@ -79,7 +91,7 @@ function gaaFlow(spec, en, kit) {
   const w = 192, xs = [16, 224, 432];
   const steps = ['epi', 'fin', 'dummy', 'inner', 'release', 'fill'];
   const titleH = Math.max(...steps.map(k => para(0, 0, L(k), w - 28, 11.5, INK, 'middle', 700).height));
-  const layer = (x, y, wd, i) => i % 2 ? `<rect x="${x}" y="${y}" width="${wd}" height="8" fill="${SI_CH}" stroke="${INK_2}" stroke-width=".8"/>` : `<rect x="${x}" y="${y}" width="${wd}" height="8" fill="${AMBER_L}" stroke="${AMBER}" stroke-width=".8"/>`;
+  const layer = (x, y, wd, i) => i % 2 ? `<rect x="${x}" y="${y}" width="${wd}" height="8" fill="${SI_CH}" stroke="${INK_2}" stroke-width=".8"/>` : `<rect x="${x}" y="${y}" width="${wd}" height="8" fill="${EPI}" stroke="${EPI_LINE}" stroke-width=".8"/>`;
   const stack = (x, base, wd) => Array.from({ length: 6 }, (_, i) => layer(x, base - (i + 1) * 8, wd, i)).join('');
   const sub = (x, y, wd = 160) => `<rect x="${x}" y="${y}" width="${wd}" height="16" fill="${SI}" stroke="${INK_2}"/>`;
   // 剖面方向小圖示：俯視的鰭，紅線是剖切位置（沿著鰭或橫切）
@@ -93,17 +105,17 @@ function gaaFlow(spec, en, kit) {
       let o = sub(x + 16, d + 64);
       for (let i = 0; i < 6; i++) {
         const y = d + 64 - (i + 1) * 8;
-        o += i % 2 ? layer(x + 70, y, 52, i) : layer(x + 76, y, 40, i) + `<rect x="${x + 70}" y="${y}" width="6" height="8" fill="#cbd5e1" stroke="${INK_2}" stroke-width=".7"/><rect x="${x + 116}" y="${y}" width="6" height="8" fill="#cbd5e1" stroke="${INK_2}" stroke-width=".7"/>`;
+        o += i % 2 ? layer(x + 70, y, 52, i) : layer(x + 76, y, 40, i) + `<rect x="${x + 70}" y="${y}" width="6" height="8" fill="${NITRIDE}" stroke="${NITRIDE_LINE}" stroke-width=".7"/><rect x="${x + 116}" y="${y}" width="6" height="8" fill="${NITRIDE}" stroke="${NITRIDE_LINE}" stroke-width=".7"/>`;
       }
-      return o + hatched(x + 76, d + 2, 40, 14, '#f1f5f9', INK_2) + `<rect x="${x + 70}" y="${d + 2}" width="6" height="14" fill="#cbd5e1" stroke="${INK_2}" stroke-width=".7"/><rect x="${x + 116}" y="${d + 2}" width="6" height="14" fill="#cbd5e1" stroke="${INK_2}" stroke-width=".7"/>`;
+      return o + hatched(x + 76, d + 2, 40, 14, '#f1f5f9', INK_2) + `<rect x="${x + 70}" y="${d + 2}" width="6" height="14" fill="${NITRIDE}" stroke="${NITRIDE_LINE}" stroke-width=".7"/><rect x="${x + 116}" y="${d + 2}" width="6" height="14" fill="${NITRIDE}" stroke="${NITRIDE_LINE}" stroke-width=".7"/>`;
     },
     // 矽鍺挖掉，三片矽上下排開、互不接觸（兩端錨在紙面外）
     // 最底層的矽鍺也挖掉，最下面一片矽和基板之間同樣留出空隙（審查意見：原本像坐在基座上）
     (x, d) => sub(x + 16, d + 64) + [d + 48, d + 32, d + 16].map(y => `<rect x="${x + 66}" y="${y}" width="60" height="8" fill="${SI_CH}" stroke="${INK_2}"/>`).join(''),
     // 絕緣層細線環繞每一片矽，金屬填滿片與片之間
     // 金屬與基板之間也有一層絕緣層，閘極不直接碰到基板（審查意見）
-    (x, d) => sub(x + 16, d + 64) + `<rect x="${x + 54}" y="${d + 6}" width="84" height="56" rx="3" fill="${METAL_GATE}"/><rect x="${x + 52}" y="${d + 61}" width="88" height="3" fill="${TEAL_L}" stroke="${TEAL}" stroke-width=".6"/>`
-      + [d + 48, d + 32, d + 16].map(y => `<rect x="${x + 64}" y="${y - 2}" width="64" height="12" rx="2" fill="none" stroke="${TEAL_L}" stroke-width="2"/><rect x="${x + 66}" y="${y}" width="60" height="8" fill="${SI_CH}" stroke="${INK_2}"/>`).join('')
+    (x, d) => sub(x + 16, d + 64) + `<rect x="${x + 54}" y="${d + 6}" width="84" height="56" rx="3" fill="${METAL_GATE}"/><rect x="${x + 52}" y="${d + 61}" width="88" height="3" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".6"/>`
+      + [d + 48, d + 32, d + 16].map(y => `<rect x="${x + 64}" y="${y - 2}" width="64" height="12" rx="2" fill="none" stroke="${HIGHK}" stroke-width="2"/><rect x="${x + 66}" y="${y}" width="60" height="8" fill="${SI_CH}" stroke="${INK_2}"/>`).join('')
   ];
   const along = [true, false, true, true, false, false];
   const notes = { release: [['critical', 11, RED, 700], ['selective', 10.5, INK_2, 400], ['suspended', 10.5, INK_2, 400]], fill: [['ald', 11, TEAL, 700], ['insulatorMetal', 10.5, INK_2, 400]] };
@@ -129,7 +141,7 @@ function gaaFlow(spec, en, kit) {
   svg += t(xs[1] - 8, 12 + rowH + 20 + 20 + titleH + 34, '⋯', 16, TEAL, 'middle', 700);
   // 圖例
   const ly = 12 + rowH + 20 + rowH + noteH + 24;
-  const chips = [['si', SI_CH, INK_2], ['sige', AMBER_L, AMBER], ['dummyGate', '#f1f5f9', INK_2], ['innerSpacer', '#cbd5e1', INK_2]];
+  const chips = [['si', SI_CH, INK_2], ['sige', EPI, EPI_LINE], ['dummyGate', '#f1f5f9', INK_2], ['innerSpacer', NITRIDE, NITRIDE_LINE]];
   // 假閘極的圖例方塊也用斜線，與圖中一致
   chips.forEach(([k, f, s], i) => { const x = 16 + i * 152; svg += (k === 'dummyGate' ? hatched(x, ly - 10, 12, 12, f, s) : `<rect x="${x}" y="${ly - 10}" width="12" height="12" fill="${f}" stroke="${s}"/>`) + t(x + 18, ly, L(k), 10.5, INK_2, 'start'); });
   return { svg, height: ly + 12 };
@@ -226,14 +238,14 @@ function strainHkmg(spec, en, kit) {
   const eg = t(lx + 16, y, en ? `${L('eg')}: ${L('pmos')}` : `${L('eg')}：${L('pmos')}`, 11, INK, 'start', 700);
   const sd = para(lx + 36, y + 17, L('sdSige'), lw - 52, 10.5, INK_2, 'start');
   svg += t(lx + 16, 34, L('strained'), 13, INK, 'start', 800) + s1.svg + s2.svg + `<path d="M${lx + 16} ${y - 15} H${lx + lw - 16}" stroke="${LINE}"/>` + eg
-    + `<rect x="${lx + 16}" y="${y + 7}" width="12" height="12" fill="${AMBER_L}" stroke="${AMBER}"/>` + sd.svg;
+    + `<rect x="${lx + 16}" y="${y + 7}" width="12" height="12" fill="${EPI}" stroke="${EPI_LINE}"/>` + sd.svg;
   const sy = y + 17 + sd.height + 40;
   // PMOS 剖面：矽、閘極絕緣層、閘極、側壁；源汲極挖凹後長入矽鍺，內側尖端指向通道
   svg += `<rect x="32" y="${sy}" width="180" height="58" fill="${SI_CH}" stroke="${INK_2}"/>`
-    + `<path d="M40 ${sy} H92 L100 ${sy + 12} L92 ${sy + 26} H40 Z M204 ${sy} H152 L144 ${sy + 12} L152 ${sy + 26} H204 Z" fill="${AMBER_L}" stroke="${AMBER}"/>`
-    + `<rect x="100" y="${sy - 2}" width="44" height="2" fill="${TEAL_L}" stroke="${TEAL}" stroke-width=".6"/>`
-    + `<rect x="100" y="${sy - 30}" width="44" height="28" fill="${BLUE_L}" stroke="${BLUE}"/>` + t(122, sy - 12, L('gate'), 10.5, BLUE, 'middle', 700)
-    + [92, 144].map(x => `<rect x="${x}" y="${sy - 30}" width="8" height="30" fill="#cbd5e1" stroke="${INK_2}" stroke-width=".7"/>`).join('')
+    + `<path d="M40 ${sy} H92 L100 ${sy + 12} L92 ${sy + 26} H40 Z M204 ${sy} H152 L144 ${sy + 12} L152 ${sy + 26} H204 Z" fill="${EPI}" stroke="${EPI_LINE}"/>`
+    + `<rect x="100" y="${sy - 2}" width="44" height="2" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".6"/>`
+    + `<rect x="100" y="${sy - 30}" width="44" height="28" fill="${METAL_GATE}" stroke="${INK}"/>` + t(122, sy - 12, L('gate'), 10.5, INK, 'middle', 700)
+    + [92, 144].map(x => `<rect x="${x}" y="${sy - 30}" width="8" height="30" fill="${NITRIDE}" stroke="${NITRIDE_LINE}" stroke-width=".7"/>`).join('')
     + arrow(98, sy + 14, 112, sy + 14, RED, 1.6) + arrow(146, sy + 14, 132, sy + 14, RED, 1.6)
     + t(122, sy + 46, L('squeeze'), 11, RED, 'middle', 700);
   // 放大框：從閘極下方的通道拉到右邊，上面是原本的晶格，下面是被左右擠壓、水平間距變小的晶格
@@ -254,15 +266,15 @@ function strainHkmg(spec, en, kit) {
   const leftBottom = zb + 12;
   // 右格
   const h1 = para(rx + 16, 54, L('highkUse'), rw - 32, 10.5, INK_2, 'start');
-  const HK = '#5eead4';
+  const HK = HIGHK;
   const gy = 58 + h1.height + 14;
   const ax = rx + 66, bx = rx + 234, sw = 70, base = gy + 44;
   svg += t(rx + 16, 34, L('hkmg'), 13, INK, 'start', 800) + h1.svg;
   // 兩個閘極堆疊，矽的上緣對齊
   svg += `<rect x="${ax - sw / 2}" y="${base}" width="${sw}" height="24" fill="${SI_CH}" stroke="${INK_2}"/><rect x="${bx - sw / 2}" y="${base}" width="${sw}" height="24" fill="${SI_CH}" stroke="${INK_2}"/>`
-    + `<rect x="${ax - sw / 2}" y="${base - 3}" width="${sw}" height="3" fill="${TEAL_L}" stroke="${TEAL}" stroke-width=".6"/>`
-    + `<rect x="${ax - sw / 2}" y="${base - 37}" width="${sw}" height="34" fill="#e2e8f0" stroke="${INK_2}"/>` + t(ax, base - 16, L('poly'), 10, INK, 'middle', 700)
-    + `<rect x="${bx - sw / 2}" y="${base - 10}" width="${sw}" height="10" fill="${HK}" stroke="${TEAL}" stroke-width=".8"/>`
+    + `<rect x="${ax - sw / 2}" y="${base - 3}" width="${sw}" height="3" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".6"/>`
+    + `<rect x="${ax - sw / 2}" y="${base - 37}" width="${sw}" height="34" fill="${POLY}" stroke="${POLY_LINE}"/>` + t(ax, base - 16, L('poly'), 10, INK, 'middle', 700)
+    + `<rect x="${bx - sw / 2}" y="${base - 10}" width="${sw}" height="10" fill="${HK}" stroke="${HIGHK_LINE}" stroke-width=".8"/>`
     + `<rect x="${bx - sw / 2}" y="${base - 44}" width="${sw}" height="34" fill="${METAL_GATE}" stroke="${INK}"/>` + t(bx, base - 23, L('metal'), 10.5, '#ffffff', 'middle', 700)
     + arrow(ax + sw / 2 + 6, gy + 14, bx - sw / 2 - 6, gy + 14, TEAL, 1.6);
   // 電子：左邊幾顆穿過薄絕緣層，右邊只剩一顆
@@ -271,7 +283,7 @@ function strainHkmg(spec, en, kit) {
     + t(ax + sw / 2 + 8, base + 16, L('leak'), 10.5, RED, 'start', 700);
   // 兩種絕緣層各自標名，色塊對應
   const chip = (cx, key, fill) => { const w = textW(L(key), 10.5); return `<rect x="${cx - w / 2 - 9}" y="${base + 34}" width="7" height="7" fill="${fill}" stroke="${TEAL}"/>` + t(cx + 5, base + 41, L(key), 10.5, TEAL, 'middle', 700); };
-  svg += chip(ax, 'insul', TEAL_L) + chip(bx, 'highk', HK);
+  svg += chip(ax, 'insul', OXIDE) + chip(bx, 'highk', HK);
   const both = para(rx + rw / 2, base + 64, en ? `${L('thicker')}, ${L('same')}` : `${L('thicker')}，${L('same')}`, rw - 32, 11, INK, 'middle', 700);
   const mv = para(rx + rw / 2, base + 70 + both.height + 18, L('moved'), rw - 40, 10.5, INK, 'middle', 700);
   svg += both.svg + t(rx + rw / 2, base + 66 + both.height, L('less'), 12, TEAL, 'middle', 800) + mv.svg;
@@ -293,17 +305,17 @@ function sacrificial(spec, en, kit) {
   const minis = [
     // 假閘極 → 金屬閘極：兩側是側壁與絕緣層
     (x, after) => sub(x, d + 40) + `<rect x="${x}" y="${d + 12}" width="20" height="28" fill="${LIGHT}" stroke="${LINE}"/><rect x="${x + 52}" y="${d + 12}" width="20" height="28" fill="${LIGHT}" stroke="${LINE}"/>`
-      + `<rect x="${x + 20}" y="${d + 12}" width="6" height="28" fill="#cbd5e1" stroke="${INK_2}" stroke-width=".7"/><rect x="${x + 46}" y="${d + 12}" width="6" height="28" fill="#cbd5e1" stroke="${INK_2}" stroke-width=".7"/>`
-      + (after ? `<rect x="${x + 26}" y="${d + 12}" width="20" height="28" fill="${METAL_GATE}"/><path d="M${x + 27.5} ${d + 12} V${d + 38.5} H${x + 44.5} V${d + 12}" fill="none" stroke="${TEAL_L}" stroke-width="2.4"/>` : hatchFill(x + 26, d + 12, 20, 28, '#f1f5f9', INK_2)),
+      + `<rect x="${x + 20}" y="${d + 12}" width="6" height="28" fill="${NITRIDE}" stroke="${NITRIDE_LINE}" stroke-width=".7"/><rect x="${x + 46}" y="${d + 12}" width="6" height="28" fill="${NITRIDE}" stroke="${NITRIDE_LINE}" stroke-width=".7"/>`
+      + (after ? `<rect x="${x + 26}" y="${d + 12}" width="20" height="28" fill="${METAL_GATE}"/><path d="M${x + 27.5} ${d + 12} V${d + 38.5} H${x + 44.5} V${d + 12}" fill="none" stroke="${HIGHK}" stroke-width="2.4"/>` : hatchFill(x + 26, d + 12, 20, 28, '#f1f5f9', INK_2)),
     // 矽鍺與矽交疊 → 挖掉矽鍺，矽片懸空（兩端錨在紙面外）
     (x, after) => sub(x, d + 40) + Array.from({ length: 6 }, (_, i) => {
       const yy = d + 40 - (i + 1) * 7;
       if (i % 2) return `<rect x="${x + 16}" y="${yy}" width="40" height="7" fill="${SI_CH}" stroke="${INK_2}" stroke-width=".8"/>`;
-      return after ? '' : hatchFill(x + 16, yy, 40, 7, AMBER_L, AMBER);
+      return after ? '' : hatchFill(x + 16, yy, 40, 7, EPI, EPI_LINE);
     }).join(''),
     // 輔助圖形與兩側的間隔物 → 移除輔助圖形，只留下間隔物；兩組輔助圖形的間距等於寬度加兩個間隔物，留下的四條線等距
     (x, after) => sub(x, d + 40) + [12, 46].map(dx => (after ? '' : hatchFill(x + dx, d + 18, 12, 22, '#f1f5f9', INK_2))
-      + `<rect x="${x + dx - 5}" y="${d + 18}" width="5" height="22" fill="${BLUE_L}" stroke="${BLUE}" stroke-width=".7"/><rect x="${x + dx + 12}" y="${d + 18}" width="5" height="22" fill="${BLUE_L}" stroke="${BLUE}" stroke-width=".7"/>`).join('')
+      + `<rect x="${x + dx - 5}" y="${d + 18}" width="5" height="22" fill="${NITRIDE}" stroke="${NITRIDE_LINE}" stroke-width=".7"/><rect x="${x + dx + 12}" y="${d + 18}" width="5" height="22" fill="${NITRIDE}" stroke="${NITRIDE_LINE}" stroke-width=".7"/>`).join('')
   ];
   const under = { dummy: ['dummyGate', 'metalGate'], sige: ['sigeName', null], helper: ['helperName', 'spacer'] };
   keys.forEach((k, i) => {

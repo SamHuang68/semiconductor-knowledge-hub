@@ -34,7 +34,9 @@ import {
   OXIDE,
   OXIDE_LINE,
   BARRIER,
-  METAL_GATE
+  METAL_GATE,
+  DOPED_N,
+  DOPED_N_LINE
 } from './shared.js';
 
 
@@ -222,7 +224,7 @@ function contactsVias(spec, en, kit) {
   // 矽基板、淺溝槽隔離、源汲極、閘極與側壁間隔物
   svg += `<rect x="${X0}" y="228" width="${X1 - X0}" height="28" fill="${SI}" stroke="${INK_2}"/>`
     + [66, 236].map(x => `<rect x="${x}" y="228" width="18" height="22" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>`).join('')
-    + [84, 186].map(x => `<rect x="${x}" y="228" width="50" height="12" fill="${BLUE_L}" stroke="${BLUE}" stroke-width=".7"/>`).join('')
+    + [84, 186].map(x => `<rect x="${x}" y="228" width="50" height="12" fill="${DOPED_N}" stroke="${DOPED_N_LINE}" stroke-width=".7"/>`).join('')
     + `<rect x="140" y="226" width="40" height="2" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".5"/><rect x="140" y="208" width="40" height="18" fill="${METAL_GATE}" stroke="${INK}"/>`
     + [134, 180].map(x => `<rect x="${x}" y="210" width="6" height="18" fill="${SPACER_C}" stroke="${INK_2}" stroke-width=".6"/>`).join('');
   // 接觸窗（鎢）、第一層金屬（兩條，各自接一根接觸窗）、導通孔與上層金屬（銅）

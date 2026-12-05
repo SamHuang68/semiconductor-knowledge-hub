@@ -230,22 +230,22 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
           <!-- MOSFET 橫截面主體 (MOS Structure with Inversion Layer) -->
           <g transform="translate(120, 35)">
             <!-- 頂部金屬閘極 (Gate Electrode @ VG) -->
-            <rect x="180" y="20" width="200" height="40" fill="#334155" stroke="${isCutoff ? '#94a3b8' : '#f59e0b'}" stroke-width="2" rx="3"/>
-            <text x="280" y="45" text-anchor="middle" fill="${isCutoff ? '#94a3b8' : '#fbbf24'}" font-size="13" font-weight="750">${tx("金屬閘極", "Metal gate")} · V_GS = ${vgs.toFixed(2)} V</text>
+            <rect x="180" y="20" width="200" height="40" fill="#94a3b8" stroke="${isCutoff ? '#1e293b' : '#f59e0b'}" stroke-width="2" rx="3"/>
+            <text x="280" y="45" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="750">${tx("金屬閘極", "Metal gate")} · V_GS = ${vgs.toFixed(2)} V</text>
 
             <!-- 閘極介電層 (High-k Dielectric: 1.5nm HfO2) -->
-            <rect x="180" y="60" width="200" height="15" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="280" y="72" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">${tx("High-k 氧化鉿（1.5 nm 示意）", "HfO₂ high-k (1.5 nm example)")}</text>
+            <rect x="180" y="60" width="200" height="15" fill="#c4b5fd" stroke="#6d28d9" stroke-width="1.5"/>
+            <text x="280" y="72" text-anchor="middle" fill="#1e293b" font-size="9.5" font-weight="700">${tx("High-k 氧化鉿（1.5 nm 示意）", "HfO₂ high-k (1.5 nm example)")}</text>
 
             <!-- 下方 P 型矽基板 (P-Substrate) 與空乏層 -->
-            <rect x="0" y="75" width="560" height="192" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+            <rect x="0" y="75" width="560" height="192" fill="#c7d2dc" stroke="#475569" stroke-width="1.5"/>
 
             <!-- 兩側 N+ 源極與汲極 (Source & Drain) -->
-            <rect x="20" y="75" width="160" height="88" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5" rx="2"/>
-            <text x="100" y="136" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${tx("N⁺ 源極：0 V", "N⁺ source: 0 V")}</text>
+            <rect x="20" y="75" width="160" height="88" fill="#84919e" stroke="#334155" stroke-width="1.5" rx="2"/>
+            <text x="100" y="136" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="750">${tx("N⁺ 源極：0 V", "N⁺ source: 0 V")}</text>
 
-            <rect x="380" y="75" width="160" height="88" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5" rx="2"/>
-            <text x="460" y="136" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${tx("N⁺ 汲極", "N⁺ drain")}: ${vds.toFixed(2)} V</text>
+            <rect x="380" y="75" width="160" height="88" fill="#84919e" stroke="#334155" stroke-width="1.5" rx="2"/>
+            <text x="460" y="136" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="750">${tx("N⁺ 汲極", "N⁺ drain")}: ${vds.toFixed(2)} V</text>
 
             <!-- 強反轉導電通道畫在矽表面下方（氧化層底面 y=75 即矽表面） -->
             ${isCutoff ? `
@@ -261,7 +261,7 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
             `)}
 
             ${isCutoff ? `<text x="280" y="188" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="700">${tx("低於強反轉門檻 Vth=0.35V", "Below strong inversion: Vth=0.35V")}</text>` : ''}
-            <text x="280" y="210" text-anchor="middle" fill="#94a3b8" font-size="13">${tx("P 型矽基板", "P-type silicon substrate")}</text>
+            <text x="280" y="210" text-anchor="middle" fill="#334155" font-size="13">${tx("P 型矽基板", "P-type silicon substrate")}</text>
             <text x="280" y="235" text-anchor="middle" fill="${modeColor}" font-size="11.5" font-weight="700">${isCutoff ? tx("⇦ 次臨界區：仍有小漏電 ⇨", "⇦ Subthreshold: small leakage remains ⇨") : (isSat ? tx("⇦ 汲極端夾斷：飽和區 ⇨", "⇦ Drain-end pinch-off: saturation ⇨") : tx("⇦ 反轉通道：線性區 ⇨", "⇦ Inversion channel: linear regime ⇨"))}</text>
           </g>
 
