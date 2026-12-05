@@ -109,7 +109,6 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
             <line x1="180" y1="88" x2="320" y2="88" stroke="#f59e0b" stroke-width="2"/>
             <text x="250" y="84" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="750">${lang === 'en' ? `← Geometric Bottom CD (${bottomCD.toFixed(2)} nm) →` : `← 梯形幾何 Bottom CD (${bottomCD.toFixed(2)} nm) →`}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="205" r="72" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 130,65 Q 400,35 670,65" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -197,7 +196,6 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
               <text x="120" y="55" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="750">${lang === 'en' ? `15nm particle example · No detection guarantee` : `15nm 微粒示意 · 非檢出保證`}</text>
             </g>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -267,7 +265,6 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
             <text x="220" y="24" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">${lang === 'en' ? `tan(Ψ)·e^(iΔ) = R_p / R_s (concept reference)` : `tan(Ψ)·e^(iΔ) = R_p / R_s（概念參考）`}</text>
             <text x="220" y="45" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? `d and (n, k) are concepts here; no multilayer fit is performed` : `d 與 (n, k) 為概念說明；此圖未執行多層擬合`}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

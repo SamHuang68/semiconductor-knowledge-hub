@@ -88,7 +88,6 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
             `).join('')}
             <text x="340" y="22" text-anchor="middle" data-ink="halo" fill="#ffffff" font-size="11.5" font-weight="700">${lang === 'en' ? "BGA balls (Pitch 1.0 mm → PCB)" : "BGA 錫球 (Pitch 1.0 mm → PCB 主機板)"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="205" r="72" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 130,65 Q 400,35 670,65" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -150,7 +149,6 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
 
           <!-- 說明指標 -->
           <text x="400" y="300" text-anchor="middle" fill="#10b981" font-size="13" font-weight="750">${lang === 'en' ? "Bumpless interface · example pitch &lt; 1.0 µm" : "無凸塊介面・教學例間距 &lt; 1.0 µm"}</text>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -278,7 +276,6 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
               <text x="${Math.max(25, Math.min(415, (bumpPitch / 150) * 440))}" y="62" text-anchor="middle" fill="${techBadgeColor}" font-size="11" font-weight="700">${lang === 'en' ? 'Current' : '當前'}: ${bumpPitch.toFixed(1)}µm</text>
             </g>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -326,7 +323,6 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
             <text x="-15" y="187" text-anchor="end" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "3D SoIC hybrid bonding" : "3D SoIC 混合鍵合"}</text>
             <text x="20" y="222" fill="#10b981" font-size="13" font-weight="750">${lang === 'en' ? "Approx. 0.9 µm · 1,200,000 / mm² (about 1500×)" : "約 0.9 µm · 約 1,200,000 / mm²（約提升 1500 倍）"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

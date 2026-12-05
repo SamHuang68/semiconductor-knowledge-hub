@@ -3,6 +3,23 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 2.37.3 · 2026-12-05 · AI 示意圖改為授權實拍照片、修正六張技術錯誤圖面、移除裝飾疊層並建立圖面設計系統
+
+- 需求：Sam 審閱後指出首頁與探索頁的 AI 示意圖技術錯誤（工字樑吊車吊 2 m 圓筒、OHT 垂太低、約 1 m 的「FOUP」、曝光區起霧），決定以有授權的真實照片取代；同時修正稽核確認的 SVG 技術錯誤。
+- 修改：
+  - 照片（`assets/photos/`，皆附作者、授權連結與 Commons 來源頁）：`hero-amis-cleanroom.webp`（Tvien，CC BY-SA 3.0，實驗室黃光區，不宣稱 300 mm 量產廠或 OHT）、`og-amis-cleanroom-1200x630.jpg`（OG／Twitter／JSON-LD）、`wafer-notch-and-flat.webp`（Armin Kübelbeck，CC BY-SA 3.0；150 mm 平邊 vs 200 mm 缺口）、`litho-autostep-i-line-stepper.webp`（a13ean，CC BY-SA 3.0）、`cowos-p100-hbm-cross-section.webp`（Fritzchens Fritz，CC0；Tesla P100 CoWoS HBM2 剖面）。`oht-foup-bay` 無授權實拍可用，移除該圖；六張 `assets/generated/*.webp` 已無引用並刪除。
+  - `hub-visuals.js`：探索頁「參考影像」改為實拍照片＋本站繪製的 FinFET 雙剖面 SVG（A–A′ 橫切鰭片、B–B′ 沿鰭片；鰭高：鰭寬約 5：1、閘極經高介電層包住三面、側壁間隔層、凸起源汲磊晶、Hfin／Wfin／Lg 尺寸線、圖例、「示意圖，未按比例」）。
+  - `scenario-diagrams.js`、`index.html`、`app.js`：探索頁晶圓移除錯誤的右側平邊，缺口改為切入晶圓邊緣，圖說改為「300 mm 晶圓只有缺口，沒有平邊」。
+  - `engineering/ch03.js`：CZ 晶棒移到熔湯上方，只有底部生長界面接觸彎月面；標籤移出晶棒並加引線（≥ 10 px）；移除會讓晶棒上下彈跳離開熔湯的動畫。
+  - `data/section-diagrams/ch05.js`：ALD 循環補上第二次吹淨（A、吹淨、B、吹淨）；`scripts/test-chapter-loading.mjs` 凍結雜湊有意更新。
+  - `engineering/ch06.js`：「離子通量 … cm⁻³」改為「離子密度」（單位與物理量一致）；噴淋頭標籤移出腔體邊框，不再被框線劃過。
+  - `engineering/ch04.js`、`engineering/shared.js`：光源依模式標示「ArF excimer laser (193 nm)」或「Laser-produced Sn plasma (13.5 nm)」；光罩倍率改為 4×（High-NA 為 4×/8× 變形），移除與解析度不一致的固定 112 nm；乾式 DOF 111.5→111.6 nm。
+  - `engineering/ch16.js`：晶粒依 160 mm²（可調）與 300 mm 晶圓按比例排列（3 mm 邊緣排除，約 376 顆，與 GDPW 公式一致）；缺口切入晶圓邊緣。
+  - `engineering/*.js`（28 檔、123 處）：移除疊在圖上的裝飾性虛線圓與弧線（`eng-kinetic-wave`／`eng-kinetic-overlay`）；`design-system.css` 對應的隱藏規則一併移除。
+  - `design-tokens.css`：新增 `--ds-mat-*` 材料色（Si 灰、氧化層淺藍、氮化矽綠、多晶矽粉、高介電紫、金屬閘極、Cu 橘、Al 銀、光阻琥珀、源汲磊晶）與 `--ds-fig-stroke*` 筆畫階層；`design-system.css` 新增「Figure n.m 標題. 說明. 來源／授權」圖說樣式（`.ds-figcap`、`.ds-fig-credit`）。
+  - 版本 2.37.2 → 2.37.3：`package.json`、頁尾（`index.html`、`app.js` 中英文）、`scripts/verify-extended-features.mjs`。
+- 驗證：`npm run verify`（含 `verify-js-syntax`）與 `scripts/build-site.mjs` 全數 PASS；本機 headless Chromium 以 1440／390、中英文截圖首頁、探索、ch03／ch04／ch05／ch06／ch16，0 pageerror、0 console error，逐張目視複查。
+
 ## 2.37.2 · 2026-12-02 · 完成交接單五項高價值修補（641–860px 外部連結、情境圖全雙語、短詞搜尋邊界、build-data 安全閥、8D TeX 清理）
 
 - 需求：接續 Grok Bot 交接單 §4 剩餘五項高價值缺口，一次完成修補並加上對應防再發斷言。

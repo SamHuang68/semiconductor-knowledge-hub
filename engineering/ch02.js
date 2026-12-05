@@ -88,7 +88,6 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
 
             <text x="100" y="300" text-anchor="middle" fill="#fbbf24" font-size="10.5">${tx("電洞為主要導電載子", "Holes carry most current")}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g><g class="eng-kinetic-overlay" pointer-events="none"><path d="M 180,210 L 620,210" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="8 5" class="anim-data-flow" opacity="0.7"/><line x1="400" y1="290" x2="400" y2="120" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 4" class="anim-beam" opacity="0.7"/></g>
         </svg>
       `;
 
@@ -164,8 +163,6 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
             <text x="240" y="24" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="750">${tx("熱平衡：擴散與漂移電流相抵（Inet = 0）", "Equilibrium: diffusion and drift balance (Inet = 0)")}</text>
             <text x="240" y="42" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${tx("順偏降低能障；逆偏擴大空乏區，但仍有漏電", "Forward bias lowers the barrier; reverse bias widens depletion but leakage remains")}</text>
           </g>
-          <g class="eng-kinetic-overlay" pointer-events="none"><path d="M 180,210 L 620,210" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="8 5" class="anim-data-flow" opacity="0.7"/><line x1="400" y1="290" x2="400" y2="120" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 4" class="anim-beam" opacity="0.7"/></g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -275,8 +272,6 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
             <text x="240" y="20" text-anchor="middle" fill="${modeColor}" font-size="12" font-weight="750">${tx("狀態", "State")}: ${modeName} · I_D = ${idStr} mA/μm</text>
             <text x="240" y="36" text-anchor="middle" fill="#cbd5e1" font-size="10">${isCutoff ? tx("尚未達強反轉；模型保留次臨界電流", "Below strong inversion; the model retains subthreshold current") : (isSat ? tx("V_DS ≥ V_ov：此處採長通道平方律示例", "V_DS ≥ V_ov: a long-channel square-law example") : tx("V_DS < V_ov：此處採線性區模型", "V_DS < V_ov: linear-region model"))}</text>
           </g>
-          <g class="eng-kinetic-overlay" pointer-events="none"><path d="M 180,210 L 620,210" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="8 5" class="anim-data-flow" opacity="0.7"/><line x1="400" y1="290" x2="400" y2="120" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 4" class="anim-beam" opacity="0.7"/></g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

@@ -1,11 +1,18 @@
 const esc = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /**
- * 產出情境探索頁首空白晶圓示意 SVG（2.37.2 支援雙語與正確圓弧方向）。
+ * 產出情境探索頁首晶圓示意 SVG（2.37.3：300 mm 晶圓只有缺口，缺口切入晶圓邊緣，移除錯誤的右側平邊）。
+ * index.html 內的靜態 SVG 與本函式輸出一致。
  *
  * @param {boolean} [isEn=false] 是否為英文介面
  * @returns {string} SVG HTML 字串
  */
+export function waferPathWithNotch(cx, cy, r, half, depth) {
+  const y = cy + Math.sqrt(r * r - half * half);
+  const f = n => Number(n.toFixed(2));
+  return `M${f(cx - half)} ${f(y)} A${r} ${r} 0 1 1 ${f(cx + half)} ${f(y)} L${cx} ${f(cy + r - depth)} Z`;
+}
+
 export function waferArt(isEn = false) {
   const dies = [];
   for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
@@ -13,21 +20,20 @@ export function waferArt(isEn = false) {
     const dy = y - 4;
     if (dx * dx + dy * dy > 18) continue;
     const partial = (x + y) % 5 === 0;
-    dies.push(`<rect x="${78 + x * 18}" y="${36 + y * 18}" width="15" height="15" fill="${partial ? '#fde68a' : '#99f6e4'}" stroke="#0f766e" stroke-width="0.6"/>`);
+    dies.push(`<rect x="${100 + x * 18}" y="${46 + y * 18}" width="15" height="15" fill="${partial ? '#fde68a' : '#99f6e4'}" stroke="#0f766e" stroke-width="0.6"/>`);
   }
   const aria = isEn
-    ? 'Blank wafer schematic: die grid, bottom notch, and right flat; not to scale'
-    : '空白晶圓示意：晶粒格、缺口與平坦邊，未按比例';
+    ? 'Illustrative 300 mm silicon wafer: die grid and bottom notch, not to scale'
+    : '300 mm 晶圓示意：晶粒格與下方缺口，未按比例';
   const note = isEn
-    ? 'Not to scale · Bottom notch, flat on right'
-    : '未按比例 · 缺口朝下，右側是平坦邊';
-  return `<svg viewBox="0 0 360 280" role="img" aria-label="${aria}">
-    <path d="M259 178 A104 104 0 1 1 259 78 Z" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
-    <path d="M252 174 A96 96 0 1 1 252 82 Z" fill="#f8fafc" stroke="#64748b"/>
+    ? 'Not to scale · 300 mm wafer: notch only, no flat'
+    : '未按比例 · 300 mm 晶圓只有缺口，沒有平邊';
+  return `<svg viewBox="0 0 360 280" role="img" aria-label="${aria}" data-i18n-aria="explore_wafer_aria">
+    <path d="${waferPathWithNotch(180, 126, 104, 7, 10)}" fill="#e2e8f0" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="180" cy="126" r="92" fill="#f8fafc" stroke="#64748b"/>
     ${dies.join('')}
-    <path d="M150 230 l18 -12 18 12" fill="#f8fafc" stroke="#334155"/>
-    <text x="168" y="132" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Si</text>
-    <text x="168" y="262" text-anchor="middle" fill="#334155" font-size="12">${note}</text>
+    <text x="180" y="130" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Si</text>
+    <text x="180" y="262" text-anchor="middle" fill="#334155" font-size="12" data-i18n="explore_wafer_note">${note}</text>
   </svg>`;
 }
 

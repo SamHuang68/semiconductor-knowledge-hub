@@ -141,7 +141,6 @@ export function renderIonImplantObject(container, lang = 'zh') {
 
             <text x="97" y="160" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="700">${lang === 'en' ? "7° tilt: teaching example" : "7° 傾角：教學示例"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -220,7 +219,6 @@ export function renderIonImplantObject(container, lang = 'zh') {
             </g>
             <text x="155" y="115" text-anchor="middle" fill="#10b981" font-size="11.5" font-weight="700">${lang === 'en' ? svgTextLines("Substitutional dopants\nprovide free carriers", 155, 115, 15) : "摻質進入矽晶格格位提供自由載子"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -276,7 +274,6 @@ export function renderIonImplantObject(container, lang = 'zh') {
               <circle cx="180" cy="80" r="4"/><circle cx="180" cy="130" r="4"/><circle cx="180" cy="180" r="4"/>
             </g>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

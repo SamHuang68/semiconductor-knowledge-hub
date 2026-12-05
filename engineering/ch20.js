@@ -109,7 +109,6 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
             <circle cx="15" cy="155" r="7" fill="#f59e0b"/>
             <text x="35" y="155" fill="#f59e0b" font-size="10" font-weight="700">${lang === 'en' ? "Free-air ball (FAB)" : "打火球 (FAB)"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="205" r="72" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 130,65 Q 400,35 670,65" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -209,7 +208,6 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
               ${lang === 'en' ? "Life without underfill:" : "無底部填膠壽命僅:"} ~${nfBare}${lang === 'en' ? " cycles" : " 次循環"} ${isAutoGradeBare ? (lang === 'en' ? "(Pass)" : '(合格)') : (lang === 'en' ? "(⚠️ Below the automotive 1000-cycle threshold; brittle-fracture risk)" : '(⚠️ 未達車規 1000 次門檻，極易脆斷)')}
             </text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -294,7 +292,6 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
               ${lang === 'en' ? "Cross-linking (150°C cure) · 16.5× bump fatigue resistance; all pass AEC-Q100!" : "高分子交聯硬化 (150°C 固化) · 焊錫凸塊抗疲勞能力提升 16.5 倍，全數通過車規 AEC-Q100！"}
             </text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

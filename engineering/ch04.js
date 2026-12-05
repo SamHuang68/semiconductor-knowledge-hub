@@ -11,7 +11,7 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
 
   // 光學參數設定
   const OPTICAL_PRESETS = {
-    dry: { lambda: 193, na: 0.93, k1: 0.35, k2: 0.50, r: '72.6 nm', dof: '111.5 nm', scale: '4 : 1' },
+    dry: { lambda: 193, na: 0.93, k1: 0.35, k2: 0.50, r: '72.6 nm', dof: '111.6 nm', scale: '4 : 1' },
     imm: { lambda: 193, na: 1.35, k1: 0.28, k2: 0.50, r: '40.0 nm', dof: '52.9 nm', scale: '4 : 1' },
     euv: { lambda: 13.5, na: 0.33, k1: 0.32, k2: 0.50, r: '13.1 nm', dof: '62.0 nm', scale: '4 : 1' },
     high_na: { lambda: 13.5, na: 0.55, k1: 0.32, k2: 0.50, r: '7.9 nm', dof: '22.3 nm', scale: '8 : 4 (Anamorphic)' }
@@ -90,8 +90,8 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
           </g>
 
           <!-- 1. 光源部 (Laser/EUV Source) -->
-          <rect x="330" y="24" width="140" height="36" rx="4" fill="#0f172a" stroke="${beamColor}" stroke-width="1.5"/>
-          <text x="400" y="47" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700" font-family="sans-serif">${t.ch04_laser_source} (${cur.lambda} nm)</text>
+          <rect x="290" y="24" width="220" height="36" rx="4" fill="#0f172a" stroke="${beamColor}" stroke-width="1.5"/>
+          <text x="400" y="47" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700" font-family="sans-serif">${cur.lambda === 193 ? (lang === 'en' ? 'ArF excimer laser' : 'ArF 準分子雷射') : (lang === 'en' ? 'Laser-produced Sn plasma' : '雷射激發錫電漿')} (${cur.lambda} nm)</text>
           
           <!-- 出射光束錐 -->
           <polygon points="370,60 430,60 480,110 320,110" fill="url(#beamGrad)" opacity="0.6"/>
@@ -113,7 +113,7 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
             <rect x="420" y="152" width="20" height="12"/>
           </g>
           <path d="M 550,158 L 562,158" fill="none" stroke="#f59e0b" stroke-width="1"/>
-          <text x="570" y="157" fill="#f59e0b" font-size="12" font-weight="700" font-family="sans-serif"><tspan x="570">${t.ch04_reticle} </tspan><tspan x="570" dy="18">[4x: 112nm Pitch]</tspan></text>
+          <text x="570" y="157" fill="#f59e0b" font-size="12" font-weight="700" font-family="sans-serif"><tspan x="570">${t.ch04_reticle} </tspan><tspan x="570" dy="18">[${activeOpticalMode === 'high_na' ? (lang === 'en' ? '4×/8× anamorphic' : '4×/8× 變形縮小') : (lang === 'en' ? '4× reduction' : '4× 縮小')}]</tspan></text>
 
           <!-- 4. 4:1 縮小投影物鏡系統 (Projection Lens Column) -->
           <!-- 投影光錐 4:1 收束折射 -->
@@ -151,7 +151,6 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
           </g>
           <text x="400" y="399" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700" font-family="sans-serif">${t.ch04_wafer_stage} [R = ${calcR} nm]</text>
           <text x="560" y="430" fill="#38bdf8" font-size="11.5" font-weight="700" font-family="sans-serif">Focus DOF: ±${calcDOF} nm</text>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -284,7 +283,6 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
             <rect x="15" y="210" width="180" height="40" fill="#334155"/>
             <text x="105" y="235" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Si substrate" : "矽基板 (Si Substrate)"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -335,7 +333,6 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
             <rect x="235" y="44" width="30" height="24" fill="#38bdf8" opacity="0.8"/>
             <text x="250" y="59" text-anchor="middle" fill="#09131b" font-size="9" font-weight="700">Die 1x</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
       dashboardHtml = `

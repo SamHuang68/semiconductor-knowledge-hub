@@ -55,41 +55,47 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
         </div>
       `;
 
-      // 依據 dieArea 動態計算 300mm 晶圓上的晶粒網格
+      // 2.37.3：依 dieArea 與 300mm 晶圓按比例排出晶粒網格（晶圓半徑 170 px = 150 mm，邊緣排除 3 mm）
       const dies = [];
-      const gridStep = Math.max(18, Math.min(36, Math.round(Math.sqrt(dieArea) * 1.6)));
-      const dieSize = gridStep - 3;
-      const rLimit = 145; // 晶圓半徑 150，邊緣 145
-
-      for (let y = -140; y <= 140; y += gridStep) {
-        for (let x = -140; x <= 140; x += gridStep) {
+      const pxPerMm = 170 / 150;
+      const pitch = Math.sqrt(dieArea) * pxPerMm;
+      const dieSize = Math.max(2, pitch - 1);
+      const rLimit = 147 * pxPerMm;
+      const k = pxPerMm; // 圖樣區域以 mm 定義後換成 px
+      const half = Math.ceil(rLimit / pitch) + 1;
+      for (let j = -half; j < half; j++) {
+        for (let i = -half; i < half; i++) {
+          const x0 = i * pitch, y0 = j * pitch;
+          const corners = [[x0, y0], [x0 + pitch, y0], [x0, y0 + pitch], [x0 + pitch, y0 + pitch]];
+          if (!corners.every(([cx, cy]) => Math.hypot(cx, cy) <= rLimit)) continue;
+          const x = x0 + pitch / 2, y = y0 + pitch / 2;
           const dist = Math.sqrt(x * x + y * y);
-          if (dist + dieSize * 0.7 <= rLimit) {
-            let isDefect = false;
-            if (activePattern === 'ring') {
-              isDefect = dist >= 60 && dist <= 100;
-            } else if (activePattern === 'edge') {
-              isDefect = dist >= 115;
-            } else if (activePattern === 'scratch') {
-              isDefect = Math.abs(y - x * 0.75) < 18 && x >= -80 && x <= 90;
-            } else if (activePattern === 'cluster') {
-              isDefect = Math.sqrt((x + 45) ** 2 + (y - 40) ** 2) < 46;
-            } else if (activePattern === 'random') {
-              const hash = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-              const pseudoRand = hash - Math.floor(hash);
-              isDefect = pseudoRand < (1 - yieldMurphy);
-            }
-            if (!isDefect && activePattern !== 'random') {
-              const bgHash = Math.cos(x * 34.567 + y * 91.123) * 23421.123;
-              const bgRand = bgHash - Math.floor(bgHash);
-              if (bgRand < (defectDensity * 0.28)) {
-                isDefect = true;
-              }
-            }
-            dies.push({ x: x + 180, y: y + 180, isDefect });
+          let isDefect = false;
+          if (activePattern === 'ring') {
+            isDefect = dist >= 60 * k && dist <= 100 * k;
+          } else if (activePattern === 'edge') {
+            isDefect = dist >= 118 * k;
+          } else if (activePattern === 'scratch') {
+            isDefect = Math.abs(y - x * 0.75) < 16 * k && x >= -80 * k && x <= 90 * k;
+          } else if (activePattern === 'cluster') {
+            isDefect = Math.sqrt((x + 45 * k) ** 2 + (y - 40 * k) ** 2) < 46 * k;
+          } else if (activePattern === 'random') {
+            const hash = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453;
+            const pseudoRand = hash - Math.floor(hash);
+            isDefect = pseudoRand < (1 - yieldMurphy);
           }
+          if (!isDefect && activePattern !== 'random') {
+            const bgHash = Math.cos(i * 34.567 + j * 91.123) * 23421.123;
+            const bgRand = bgHash - Math.floor(bgHash);
+            if (bgRand < (defectDensity * 0.28)) isDefect = true;
+          }
+          dies.push({ x: x + 180, y: y + 180, isDefect });
         }
       }
+      // 晶圓外形：缺口切入晶圓邊緣（不是外掛標記）
+      const notchHalf = 6, notchDepth = 9;
+      const notchY = 180 + Math.sqrt(170 * 170 - notchHalf * notchHalf);
+      const waferPath = `M ${180 - notchHalf},${notchY.toFixed(2)} A 170 170 0 1 1 ${180 + notchHalf},${notchY.toFixed(2)} L 180,${(350 - notchDepth).toFixed(2)} Z`;
 
       let patternName = '';
       let patternCause = '';
@@ -116,21 +122,20 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
         patternAction = lang === 'zh' ? '教學排查：依適用 SOP 檢視空氣與藥液過濾。' : 'Teaching check: air and chemical filtration under the applicable SOP.';
       }
 
+
       viewportHtml = `
         <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? "Five wafer-pattern examples with separate analytical yield models" : "五種晶圓圖樣示例與獨立解析良率模型"}">
           <!-- 左側：300mm 晶圓圖繪製區 -->
           <g transform="translate(60, 30)">
             <!-- 晶圓邊界圓形 (Notch 缺口位於下方) -->
-            <circle cx="180" cy="180" r="170" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
-            <!-- 下方 Notch 凹口 -->
-            <polygon points="175,348 185,348 180,356" fill="#38bdf8"/>
-            <text x="180" y="372" text-anchor="middle" fill="#64748b" font-size="10">SEMI 300mm Notch · Die Area: ${dieArea} mm²</text>
+            <path d="${waferPath}" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="180" y="372" text-anchor="middle" fill="#64748b" font-size="10">${lang === 'en' ? `300 mm wafer, notch at bottom · die ${dieArea} mm² · ${dies.length} dies drawn to scale` : `300 mm 晶圓，缺口朝下 · 晶粒 ${dieArea} mm² · 按比例畫出 ${dies.length} 顆`}</text>
 
             <!-- 動態晶粒陣列 (Die Grid) -->
             ${dies.map(d => `
-              <rect x="${d.x - dieSize / 2}" y="${d.y - dieSize / 2}" width="${dieSize}" height="${dieSize}" rx="1.5"
+              <rect x="${(d.x - dieSize / 2).toFixed(2)}" y="${(d.y - dieSize / 2).toFixed(2)}" width="${dieSize.toFixed(2)}" height="${dieSize.toFixed(2)}" rx="0.5"
                     fill="${d.isDefect ? '#ef4444' : '#10b981'}"
-                    stroke="#0f172a" stroke-width="1.2"/>
+                    stroke="#0f172a" stroke-width="0.4"/>
             `).join('')}
           </g>
 
@@ -184,7 +189,6 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
               <text x="12" y="48" fill="#cbd5e1" font-size="9.5">${lang === 'en' ? "Model loss metric:" : "模型損耗指標："} <tspan fill="#ef4444" font-weight="700">$${costLoss.toLocaleString()} USD</tspan></text>
             </g>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="205" r="72" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 130,65 Q 400,35 670,65" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g><g class="eng-kinetic-overlay" pointer-events="none"><line x1="160" y1="60" x2="400" y2="210" stroke="#38bdf8" stroke-width="2" stroke-dasharray="7 5" class="anim-beam" opacity="0.7"/><circle cx="400" cy="210" r="48" fill="none" stroke="#f43f5e" stroke-width="1.8" stroke-dasharray="6 6" class="anim-data-flow" opacity="0.65"/></g>
         </svg>
       `;
 
@@ -251,8 +255,6 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
             <circle cx="210" cy="18" r="4" fill="#34d399"/>
             <text x="360" y="-10" fill="#34d399" font-size="11" font-weight="700">${lang === 'en' ? "Micromanipulator (Omniprobe lift-out)" : "奈米機械手臂 (Omniprobe 提取)"}</text>
           </g>
-          <g class="eng-kinetic-overlay" pointer-events="none"><line x1="160" y1="60" x2="400" y2="210" stroke="#38bdf8" stroke-width="2" stroke-dasharray="7 5" class="anim-beam" opacity="0.7"/><circle cx="400" cy="210" r="48" fill="none" stroke="#f43f5e" stroke-width="1.8" stroke-dasharray="6 6" class="anim-data-flow" opacity="0.65"/></g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -303,8 +305,6 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
               <text x="15" y="4" text-anchor="middle" fill="#fbbf24" font-size="9.5">${lang === 'en' ? "Mechanism unconfirmed" : "機制未確認"}</text>
             </g>
           </g>
-          <g class="eng-kinetic-overlay" pointer-events="none"><line x1="160" y1="60" x2="400" y2="210" stroke="#38bdf8" stroke-width="2" stroke-dasharray="7 5" class="anim-beam" opacity="0.7"/><circle cx="400" cy="210" r="48" fill="none" stroke="#f43f5e" stroke-width="1.8" stroke-dasharray="6 6" class="anim-data-flow" opacity="0.65"/></g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

@@ -83,7 +83,6 @@ export function renderCMPObject(container, lang = 'zh') {
           <text x="680" y="80" text-anchor="middle" fill="#f59e0b" font-size="14" font-weight="700">${lang === 'en' ? "Preston equation" : "Preston 方程"}</text>
           <text x="680" y="105" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="600">MRR = Kp · P · V</text>
           <text x="680" y="130" text-anchor="middle" fill="#38bdf8" font-size="16" font-weight="750">≈ ${mrr} nm/min</text>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -141,7 +140,6 @@ export function renderCMPObject(container, lang = 'zh') {
             <text x="75" y="115" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">${lang === 'en' ? svgTextLines("Low areas: no pressure;\npassivation protection", 75, 115, 17) : "低處不承受壓力：鈍化保護"}</text>
             <text x="375" y="115" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">${lang === 'en' ? svgTextLines("Low areas: no pressure;\npassivation protection", 375, 115, 17) : "低處不承受壓力：鈍化保護"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -194,7 +192,6 @@ export function renderCMPObject(container, lang = 'zh') {
             </g>
             <text x="155" y="125" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? svgTextLines("Dummy fill balances pattern density\nSchematic; not a flatness guarantee", 155, 125, 17) : "虛設填補平衡圖形密度 · 示意非平坦度保證"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

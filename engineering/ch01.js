@@ -171,7 +171,6 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
             <text x="130" y="18" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="750">C_n = 10^N · (0.1 / D)^2.08</text>
             <text x="130" y="33" text-anchor="middle" fill="#cbd5e1" font-size="9.5">ACH = (v × 3600) / H · ΔP = +${deltaP} Pa</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -244,7 +243,6 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
             <text x="160" y="55" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${lang === 'en' ? "Automated Door & Controlled Transfer" : "自動開門與受控傳送示意"}</text>
             <text x="160" y="75" text-anchor="middle" fill="#38bdf8" font-size="10">${lang === 'en' ? "Mini-Environment Example: ISO 1; Verify Specs" : "迷你環境示例：ISO 1；實際規格須驗證"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -316,7 +314,6 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
               <text x="130" y="202" text-anchor="middle" fill="#94a3b8" font-size="9.5">${lang === 'en' ? "Countercurrent Alkaline Spray Neutralization" : "酸鹼排氣鹼液逆向噴淋中和"}</text>
             </g>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

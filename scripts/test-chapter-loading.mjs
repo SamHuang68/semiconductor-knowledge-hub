@@ -17,7 +17,8 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // 凍結雜湊：依章節目錄順序、每章先中後英，串接按章載入的每張段落示意圖輸出（212 張規格 × 中英 = 424 張）。
 // 值於 2.36.9 計算，與拆檔前 origin/main（002414e）的 pictorials.js、data/section-diagrams.js 輸出相同；
 // 圖內容有意更動時才更新此值，並在修訂紀錄說明。
-const FROZEN_DIAGRAM_SHA256 = '3bc85bb2003a4519f854bb8b5d604923c4fa4686dd5b800c24624ad41e34ba61';
+// 2.37.3：ch05 ALD 循環補上第二次吹淨（A、吹淨、B、吹淨四步），有意更新此值。
+const FROZEN_DIAGRAM_SHA256 = 'd8447d988267bd6e65e127682739b74cca6caa4b0271e2ed8e6d4216f48559b8';
 const diagramHash = createHash('sha256');
 let renderCount = 0;
 let specCount = 0;

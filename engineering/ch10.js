@@ -83,7 +83,6 @@ export function renderInterconnectObject(container, lang = 'zh') {
               <text x="140" y="125" text-anchor="middle" fill="#09131b" font-size="11" font-weight="700">${lang === 'en' ? "Via (Vn)" : "導通孔 Via (Vn)"}</text>
             ` : ''}
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -144,7 +143,6 @@ export function renderInterconnectObject(container, lang = 'zh') {
             </g>
             <text x="150" y="255" text-anchor="middle" fill="#10b981" font-size="11.5" font-weight="700">${lang === 'en' ? "Accelerator: promotes bottom-up fill" : "加速劑 Accelerator (孔底加速填平)"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -249,7 +247,6 @@ export function renderInterconnectObject(container, lang = 'zh') {
 
             <text x="270" y="175" text-anchor="middle" fill="#cbd5e1" font-size="11">${lang === 'en' ? `Black model: MTTF ∝ J⁻² · exp(Ea / kT) | T: ${tempC}°C (${(tempC + 273.15).toFixed(1)} K)` : `Black 方程：MTTF ∝ J⁻² · exp(Ea / kT) | 當前溫度: ${tempC}°C (${(tempC + 273.15).toFixed(1)} K)`}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

@@ -52,7 +52,7 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
             <circle cx="280" cy="40" r="2.5"/><circle cx="320" cy="40" r="2.5"/><circle cx="360" cy="40" r="2.5"/>
             <circle cx="400" cy="40" r="2.5"/><circle cx="440" cy="40" r="2.5"/><circle cx="480" cy="40" r="2.5"/><circle cx="520" cy="40" r="2.5"/>
           </g>
-          <text x="400" y="24" text-anchor="middle" fill="#94a3b8" font-size="11" data-ink="halo">${t.ch06_showerhead}</text>
+          <text x="400" y="13" text-anchor="middle" fill="#94a3b8" font-size="11" data-ink="halo">${t.ch06_showerhead}</text>
 
           <!-- ICP 高頻感應線圈 (13.56 MHz Coil) -->
           <g stroke="#f59e0b" stroke-width="3" fill="none">
@@ -67,7 +67,7 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
           <!-- 高密度電漿輝光區 (Plasma Glow Discharge) -->
           <ellipse cx="400" cy="170" rx="${140 + (rfSourcePower / 1500) * 45}" ry="${70 + (rfSourcePower / 1500) * 25}" fill="rgba(113, 236, 227, ${plasmaBrightness})" filter="drop-shadow(0 0 18px rgba(56, 189, 248, 0.75))" class="anim-plasma"/>
           <text x="400" y="165" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">${t.ch06_plasma_glow}</text>
-          <text x="400" y="185" text-anchor="middle" fill="#e0f2fe" font-size="11.5">${lang === 'en' ? "Ion flux:" : "離子通量:"} ${ionFlux} × 10¹¹ cm⁻³ | ${lang === 'en' ? "Radicals:" : "自由基:"} F*, Cl*</text>
+          <text x="400" y="185" text-anchor="middle" fill="#e0f2fe" font-size="11.5">${lang === 'en' ? "Ion density:" : "離子密度:"} ${ionFlux} × 10¹¹ cm⁻³ | ${lang === 'en' ? "Radicals:" : "自由基:"} F*, Cl*</text>
 
           <!-- 電漿鞘層 (Plasma Sheath - 暗區電壓降) -->
           <rect x="240" y="${295 - sheathThickness}" width="320" height="${sheathThickness}" fill="rgba(15, 23, 42, 0.75)" stroke="#0284c7" stroke-dasharray="4 3"/>
@@ -94,7 +94,6 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
           <rect x="330" y="365" width="140" height="30" rx="3" fill="#0f172a" stroke="#0284c7"/>
           <text x="400" y="384" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">RF Bias (${rfBiasPower} W)</text>
           <path d="M 400,350 L 400,365" stroke="#0284c7" stroke-width="2"/>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -102,7 +101,7 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">RF Source Power (${rfSourcePower} W)</div>
           <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark);">${ionFlux} × 10¹¹ cm⁻³</div>
-          <div class="eng-obj-metric-note">${lang === 'en' ? "Direct control of plasma ions (Ion Density)" : "直接調控電漿離子通量 (Ion Density)"}</div>
+          <div class="eng-obj-metric-note">${lang === 'en' ? "Direct control of plasma ions (Ion Density)" : "直接調控電漿離子密度 (Ion Density)"}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? "Self-bias (-Vdc)" : "自偏壓 Self-Bias (-Vdc)"}</div>
@@ -202,7 +201,6 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
               ${profileAngle}°
             </text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -261,7 +259,6 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
             <text x="50" y="235" text-anchor="middle" fill="#38bdf8" font-size="10">${lang === 'en' ? "Wide: deep" : "寬槽深"}</text>
             <text x="95" y="165" text-anchor="middle" fill="#ef4444" font-size="10">${lang === 'en' ? "Narrow: shallow" : "窄孔淺"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
       dashboardHtml = `
