@@ -15,6 +15,7 @@
   - `engineering/ch09.js`（SC-1 面板）：箭頭只朝上（遠離表面），標籤改放箭頭右側並分兩行，不再寫「⇡ … ⇣」；氧化層說明移進淡藍色氧化層色帶內，不再和箭頭重疊；表面加一排負電荷「−」，說明與微粒同號才相斥；微粒圓心上移。
   - `engineering/ch21.js`（CoWoS）：中介層標籤加底色圓角框並畫在 TSV 之上，橘色 TSV 線停在標籤兩側，不穿過文字（中英文框寬各自調整）。
   - 版本 2.37.5 → 2.37.6：`package.json`、頁尾（`index.html`、`app.js` 中英文）、`scripts/verify-extended-features.mjs`。
+- 試過未採用：章節圖表加 `content-visibility: auto`。本機 Lighthouse（ch05 手機）樣式與排版時間只由 1224 ms 降到 992 ms、LCP 不變，卻會讓離開視窗的區塊高度先用估計值，不值得承擔捲動跳位風險，已還原。ch05 手機 LCP 的主因是 JS 模組載入後的樣式與排版（模擬 4 倍降速），沒有便宜的單點修法。
 - 未做：全面改成路徑路由（風險高、需重寫路由與 Service Worker 契約，既有靜態頁已解決可索引問題）；`robots.txt` 在子路徑下不被爬蟲讀取，需要到 Search Console 提交 sitemap 或在 `samhuang68.github.io` 使用者站根目錄加 `Sitemap:` 行（見設計文件）。
 - 驗證：見 PR 說明。
 
