@@ -30,7 +30,11 @@ import {
   thinArrow,
   DIEL_C,
   SPACER_C,
-  LOWK
+  LOWK,
+  OXIDE,
+  OXIDE_LINE,
+  BARRIER,
+  METAL_GATE
 } from './shared.js';
 
 
@@ -38,7 +42,7 @@ import {
 function alToCu(spec, en, kit) {
   const { L, t, para, arrow } = tools(spec, en, kit);
   const xs = [128, 296, 464], w = 150;
-  const diel = (x, y) => `<rect x="${x}" y="${y + 40}" width="${w}" height="26" fill="${TEAL_XL}" stroke="${TEAL}"/>`;
+  const diel = (x, y) => `<rect x="${x}" y="${y + 40}" width="${w}" height="26" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>`;
   let svg = '';
   // 鋁列
   const ay = 16;
@@ -60,7 +64,7 @@ function alToCu(spec, en, kit) {
   // 銅列
   const cy = y + 24 + hard.height + opp.height + 6;
   svg += t(60, cy + 46, L('cu'), 16, INK, 'middle', 700) + para(60, cy + 66, L('cuLow'), 100, 10.5, INK_2).svg;
-  const trench = (x, fill) => `<path d="M${x} ${cy + 28} H${x + 24} V${cy + 46} H${x + 54} V${cy + 28} H${x + 96} V${cy + 46} H${x + 126} V${cy + 28} H${x + w} V${cy + 66} H${x} Z" fill="${TEAL_XL}" stroke="${TEAL}"/>`
+  const trench = (x, fill) => `<path d="M${x} ${cy + 28} H${x + 24} V${cy + 46} H${x + 54} V${cy + 28} H${x + 96} V${cy + 46} H${x + 126} V${cy + 28} H${x + w} V${cy + 66} H${x} Z" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>`
     + (fill === 'over' ? `<path d="M${x} ${cy + 20} H${x + w} V${cy + 28} H${x + 126} V${cy + 46} H${x + 96} V${cy + 28} H${x + 54} V${cy + 46} H${x + 24} V${cy + 28} H${x} Z" fill="${COPPER}" stroke="${RED}"/>` : '')
     + (fill === 'inlaid' ? [24, 96].map(dx => `<rect x="${x + dx}" y="${cy + 28}" width="30" height="18" fill="${COPPER}" stroke="${RED}"/>`).join('') : '');
   // 第三格：磨掉溝外的銅，只留在溝內（審查意見：只畫到溢出的銅，像導線做到這裡就結束；磨平在下一段，所以不加標籤）
@@ -78,8 +82,8 @@ function thinWires(spec, en, kit) {
   let svg = t(320, 20, L('thinner'), 13, INK, 'middle', 700);
   svg += t(180, 46, L('resistance'), 12, INK, 'middle', 700);
   const wire = (x, w) => `<rect x="${x}" y="62" width="${w}" height="56" fill="${PINK_L}" stroke="${PINK}"/><rect x="${x + 5}" y="62" width="${w - 10}" height="51" fill="${COPPER}"/><rect x="${x}" y="56" width="${w}" height="6" fill="${BLUE_L}" stroke="${BLUE}"/>`;
-  svg += `<rect x="40" y="56" width="280" height="70" fill="${TEAL_XL}"/>` + wire(56, 100) + wire(280, 30);
-  svg += lead(156, 100, 176, 100) + para(180, 104, L('barrier'), 92, 10, PINK, 'start', 600).svg + lead(156, 59, 176, 59) + para(180, 63, L('cap'), 92, 10, BLUE, 'start', 600).svg;
+  svg += `<rect x="40" y="56" width="280" height="70" fill="${OXIDE}"/>` + wire(56, 100) + wire(280, 30);
+  svg += lead(156, 100, 176, 100) + para(180, 104, L('barrier'), 92, 10, INK, 'start', 600).svg + lead(156, 59, 176, 59) + para(180, 63, L('cap'), 92, 10, BLUE, 'start', 600).svg;
   const share = para(180, 142, L('barrierShare'), 300, 10.5, INK_2);
   svg += share.svg;
   // 縱向導線：窄線中電子路徑較常撞到上下邊界
@@ -109,7 +113,7 @@ function thinWires(spec, en, kit) {
   const kh = para(rx + 132, qy + 22, L('kh'), 250, 11.5, INK, 'middle', 700);
   svg += `<path d="M${rx + 8} ${qy} H${rx + 256}" stroke="${LINE}"/>` + kh.svg;
   const sy = qy + 22 + kh.height + 14;
-  const sect = (x, y, capOn, spots) => `<rect x="${x}" y="${y + 4}" width="60" height="24" fill="${TEAL_XL}" stroke="${TEAL}" stroke-width=".8"/><rect x="${x + 14}" y="${y + 4}" width="32" height="16" fill="${COPPER}"/><path d="M${x + 14} ${y + 4} V${y + 20} H${x + 46} V${y + 4}" fill="none" stroke="${PINK}" stroke-width="1.4"/>`
+  const sect = (x, y, capOn, spots) => `<rect x="${x}" y="${y + 4}" width="60" height="24" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".8"/><rect x="${x + 14}" y="${y + 4}" width="32" height="16" fill="${COPPER}"/><path d="M${x + 14} ${y + 4} V${y + 20} H${x + 46} V${y + 4}" fill="none" stroke="${BARRIER}" stroke-width="1.4"/>`
     + (capOn ? `<rect x="${x}" y="${y}" width="60" height="4" fill="${BLUE_L}" stroke="${BLUE}"/>` : '')
     + (spots ? [[19, 6], [26, 5.5], [33, 6.5], [40, 5.5]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="2.3" fill="#57534e"/>`).join('') : '');
   const bx = rx + 160;
@@ -131,14 +135,14 @@ function thinWires(spec, en, kit) {
 function metalDefects(spec, en, kit) {
   const { L, para } = tools(spec, en, kit);
   const w = 116, gap = (608 - 5 * w) / 4;
-  const box = (x, y) => `<rect x="${x + 8}" y="${y + 12}" width="${w - 16}" height="58" fill="${TEAL_XL}" stroke="${TEAL}"/>`;
+  const box = (x, y) => `<rect x="${x + 8}" y="${y + 12}" width="${w - 16}" height="58" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>`;
   const art = [
     (x, y) => box(x, y) + `<rect x="${x + 38}" y="${y + 12}" width="40" height="46" fill="${COPPER}" stroke="${RED}"/><ellipse cx="${x + 58}" cy="${y + 38}" rx="5" ry="11" fill="#ffffff" stroke="${RED}"/>`,
     (x, y) => box(x, y) + [24, 66].map(dx => `<rect x="${x + dx}" y="${y + 12}" width="26" height="34" fill="${COPPER}" stroke="${RED}"/>`).join('') + `<path d="M${x + 44} ${y + 12} q5 -5 11 -3 t10 -1 t8 4 z" fill="${COPPER}" stroke="${RED}"/>`,
     (x, y) => box(x, y) + `<rect x="${x + 18}" y="${y + 52}" width="${w - 36}" height="14" fill="${COPPER}" stroke="${RED}"/><rect x="${x + 46}" y="${y + 12}" width="24" height="28" fill="${COPPER}" stroke="${RED}"/><rect x="${x + 46}" y="${y + 40}" width="24" height="7" fill="#94a3b8" stroke="${INK_2}"/>`,
     (x, y) => box(x, y) + `<path d="M${x + 32} ${y + 12} V${y + 56} H${x + 84} V${y + 12}" fill="${COPPER}" stroke="${PINK}" stroke-width="3"/><path d="M${x + 84} ${y + 30} v10" stroke="${COPPER}" stroke-width="4"/>`
       + [[92, 34], [98, 40], [94, 46], [102, 32]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="1.8" fill="${RED}"/>`).join(''),
-    (x, y) => `<rect x="${x + 8}" y="${y + 12}" width="${w - 16}" height="28" fill="${TEAL_XL}" stroke="${TEAL}"/><rect x="${x + 8}" y="${y + 44}" width="${w - 16}" height="26" fill="${TEAL_XL}" stroke="${TEAL}"/>`
+    (x, y) => `<rect x="${x + 8}" y="${y + 12}" width="${w - 16}" height="28" fill="${OXIDE}" stroke="${OXIDE_LINE}"/><rect x="${x + 8}" y="${y + 44}" width="${w - 16}" height="26" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>`
       + `<path d="M${x + 30} ${y + 12} l6 10 -4 8 5 10 M${x + 70} ${y + 40} l-4 -8 5 -8 -3 -12" fill="none" stroke="${RED}" stroke-width="1.3"/><path d="M${x + 40} ${y + 42} h40" stroke="${RED}" stroke-width="1.2" stroke-dasharray="3 2"/>`
   ];
   const cards = [['void', 'voidResult'], ['residue', 'residueResult'], ['openVia', 'openResult'], ['barrier', 'barrierResult'], ['lowk', 'lowkResult']];
@@ -189,7 +193,7 @@ function beolTiers(spec, en, kit) {
   const lH = Math.max(76, loc.h + 8);
   svg += g.svg + mid.svg + loc.svg;
   const yG = y0, yM = y0 + gH, yL = y0 + gH + mH, yD = yL + lH;
-  svg = `<rect x="${X0}" y="${yG}" width="${X1 - X0}" height="${gH}" fill="${LIGHT}" stroke="${LINE}"/><rect x="${X0}" y="${yM}" width="${X1 - X0}" height="${mH}" fill="${TEAL_XL}" stroke="${LINE}"/><rect x="${X0}" y="${yL}" width="${X1 - X0}" height="${lH}" fill="${LIGHT}" stroke="${LINE}"/>` + svg;
+  svg = `<rect x="${X0}" y="${yG}" width="${X1 - X0}" height="${gH}" fill="${LIGHT}" stroke="${LINE}"/><rect x="${X0}" y="${yM}" width="${X1 - X0}" height="${mH}" fill="${OXIDE}" stroke="${OXIDE_LINE}"/><rect x="${X0}" y="${yL}" width="${X1 - X0}" height="${lH}" fill="${LIGHT}" stroke="${LINE}"/>` + svg;
   // 全域：兩層粗寬的厚銅，導通孔相連
   [0.18, 0.6].forEach(f => [44, 126, 208].forEach(x => { svg += `<rect x="${x}" y="${yG + gH * f}" width="56" height="20" fill="${COPPER}" stroke="${RED}"/>`; }));
   [66, 148, 230].forEach(x => { svg += `<rect x="${x}" y="${yG + gH * 0.18 + 20}" width="12" height="${gH * 0.42 - 20}" fill="${COPPER}" stroke="${RED}"/>`; });
@@ -201,7 +205,7 @@ function beolTiers(spec, en, kit) {
   // 引線從氣隙往上繞到兩排線之間再接到「氣隙」那一行，不穿過銅線（審查意見）
   svg += `<path d="M202 ${gapY - 1} V${gapY - 8} H304 L${LX - 6} ${mid.ys[3] - 4}" fill="none" stroke="${MUTED}" stroke-dasharray="2 2"/>`;
   // 局部：最細的三層，依製程擇用銅（超薄阻障層）、鈷或釕（無阻障層），三組之間用虛線分開，不是同一層混用
-  [0.2, 0.48, 0.76].forEach(f => { for (let i = 0; i < 21; i++) { const [fill, stroke] = i < 9 ? [COPPER, PINK] : i < 15 ? [CO, INK_2] : [RU, VIOLET]; svg += `<rect x="${32 + i * 12.6}" y="${yL + lH * f}" width="6" height="8" fill="${fill}" stroke="${stroke}" stroke-width=".8"/>`; } });
+  [0.2, 0.48, 0.76].forEach(f => { for (let i = 0; i < 21; i++) { const [fill, stroke] = i < 9 ? [COPPER, BARRIER] : i < 15 ? [CO, INK_2] : [RU, VIOLET]; svg += `<rect x="${32 + i * 12.6}" y="${yL + lH * f}" width="6" height="8" fill="${fill}" stroke="${stroke}" stroke-width=".8"/>`; } });
   svg += [142, 218].map(x => `<path d="M${x} ${yL + 4} V${yL + lH - 4}" stroke="${MUTED}" stroke-dasharray="3 3"/>`).join('');
   // 元件層
   svg += `<rect x="${X0}" y="${yD}" width="${X1 - X0}" height="24" fill="${SI}" stroke="${INK_2}"/>` + Array.from({ length: 9 }, (_, i) => `<rect x="${38 + i * 29}" y="${yD - 5}" width="12" height="5" fill="${AMBER_L}" stroke="${AMBER}" stroke-width=".8"/>`).join('');
@@ -217,9 +221,9 @@ function contactsVias(spec, en, kit) {
     + [100, 140, 160].map(y => `<path d="M${X0} ${y} H${X1}" stroke="${MUTED}" stroke-width=".6" stroke-dasharray="3 2"/>`).join('');
   // 矽基板、淺溝槽隔離、源汲極、閘極與側壁間隔物
   svg += `<rect x="${X0}" y="228" width="${X1 - X0}" height="28" fill="${SI}" stroke="${INK_2}"/>`
-    + [66, 236].map(x => `<rect x="${x}" y="228" width="18" height="22" fill="${TEAL_XL}" stroke="${TEAL}"/>`).join('')
+    + [66, 236].map(x => `<rect x="${x}" y="228" width="18" height="22" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>`).join('')
     + [84, 186].map(x => `<rect x="${x}" y="228" width="50" height="12" fill="${BLUE_L}" stroke="${BLUE}" stroke-width=".7"/>`).join('')
-    + `<rect x="140" y="226" width="40" height="2" fill="${TEAL_XL}" stroke="${TEAL}" stroke-width=".5"/><rect x="140" y="208" width="40" height="18" fill="${AMBER_L}" stroke="${AMBER}"/>`
+    + `<rect x="140" y="226" width="40" height="2" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".5"/><rect x="140" y="208" width="40" height="18" fill="${METAL_GATE}" stroke="${INK}"/>`
     + [134, 180].map(x => `<rect x="${x}" y="210" width="6" height="18" fill="${SPACER_C}" stroke="${INK_2}" stroke-width=".6"/>`).join('');
   // 接觸窗（鎢）、第一層金屬（兩條，各自接一根接觸窗）、導通孔與上層金屬（銅）
   svg += [103, 205].map(x => `<rect x="${x}" y="160" width="12" height="68" fill="${W_PLUG}" stroke="${INK_2}"/>`).join('')

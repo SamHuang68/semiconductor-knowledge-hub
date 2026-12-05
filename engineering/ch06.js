@@ -171,8 +171,8 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
             <path d="${pathData}" fill="#1e293b" stroke="#334155" stroke-width="2"/>
 
             <!-- 光阻遮罩 (Photoresist Mask) -->
-            <rect x="30" y="0" width="${leftMaskEdge - 30}" height="40" fill="#f59e0b" opacity="0.9"/>
-            <rect x="${rightMaskEdge}" y="0" width="${450 - rightMaskEdge}" height="40" fill="#f59e0b" opacity="0.9"/>
+            <rect x="30" y="0" width="${leftMaskEdge - 30}" height="40" fill="#fde68a" stroke="#b45309" opacity="0.95"/>
+            <rect x="${rightMaskEdge}" y="0" width="${450 - rightMaskEdge}" height="40" fill="#fde68a" stroke="#b45309" opacity="0.95"/>
             <text x="100" y="25" text-anchor="middle" fill="#09131b" font-size="12" font-weight="700">${lang === 'en' ? "Photoresist mask (PR)" : "光阻遮罩 (PR)"}</text>
             <text x="380" y="25" text-anchor="middle" fill="#09131b" font-size="12" font-weight="700">${lang === 'en' ? "Photoresist mask (PR)" : "光阻遮罩 (PR)"}</text>
 
@@ -231,24 +231,24 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
           <g transform="translate(60, 70)">
             <text text-anchor="middle" fill="#10b981" font-size="12" font-weight="700">${svgTextLines(t.ch06_profile_ideal.replace(' Anisotropic ', '\nAnisotropic ').replace(' (', '\n('), 70, -35)}</text>
             <path d="M 10,40 L 45,40 L 45,220 L 95,220 L 95,40 L 130,40 L 130,240 L 10,240 Z" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
-            <rect x="10" y="25" width="35" height="15" fill="#f59e0b"/>
-            <rect x="95" y="25" width="35" height="15" fill="#f59e0b"/>
+            <rect x="10" y="25" width="35" height="15" fill="#fde68a" stroke="#b45309"/>
+            <rect x="95" y="25" width="35" height="15" fill="#fde68a" stroke="#b45309"/>
           </g>
 
           <!-- 2. 底切掏空 (Undercut) -->
           <g transform="translate(240, 70)">
             <text text-anchor="middle" fill="#ef4444" font-size="12" font-weight="700">${svgTextLines(t.ch06_profile_undercut.replace(' (', '\n('), 70, -35)}</text>
             <path d="M 10,40 L 45,40 Q 20,110 45,220 L 95,220 Q 120,110 95,40 L 130,40 L 130,240 L 10,240 Z" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
-            <rect x="10" y="25" width="35" height="15" fill="#f59e0b"/>
-            <rect x="95" y="25" width="35" height="15" fill="#f59e0b"/>
+            <rect x="10" y="25" width="35" height="15" fill="#fde68a" stroke="#b45309"/>
+            <rect x="95" y="25" width="35" height="15" fill="#fde68a" stroke="#b45309"/>
           </g>
 
           <!-- 3. 側壁鼓出 (Bowing) -->
           <g transform="translate(420, 70)">
             <text text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="700">${svgTextLines(t.ch06_profile_bowing.replace(' (', '\n('), 70, -35)}</text>
             <path d="M 10,40 L 45,40 Q 30,100 45,220 L 95,220 Q 110,100 95,40 L 130,40 L 130,240 L 10,240 Z" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
-            <rect x="10" y="25" width="35" height="15" fill="#f59e0b"/>
-            <rect x="95" y="25" width="35" height="15" fill="#f59e0b"/>
+            <rect x="10" y="25" width="35" height="15" fill="#fde68a" stroke="#b45309"/>
+            <rect x="95" y="25" width="35" height="15" fill="#fde68a" stroke="#b45309"/>
           </g>
 
           <!-- 4. RIE 延遲 (RIE Lag) -->

@@ -53,7 +53,7 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
               <rect x="0" y="0" width="330" height="140" rx="6" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
               <rect x="0" y="0" width="330" height="32" rx="6" fill="#ef4444"/>
               <text x="165" y="21" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">${tx("3. 機台警報排除 (Tool Alarm)", "3. Tool Alarm Response")}</text>
-              <text x="15" y="55" fill="#ef4444" font-size="11" font-weight="750">${tx("「Alarm 狂響先下 Hold，絕對不要盲目按 Clear！」", "\"Hold first; never clear an alarm blindly.\"")}</text>
+              <text x="15" y="55" fill="#ef4444" font-size="11" font-weight="750">${tx("「Alarm 狂響先下 Hold，絕對不要盲目按 Clear。」", "\"Hold first; never clear an alarm blindly.\"")}</text>
               <text x="15" y="78" fill="#cbd5e1" font-size="10">${tx("• 檢查真空值 (Vacuum)、射頻反射波 (Reflected Power)", "• Check vacuum and reflected RF power")}</text>
               <text x="15" y="98" fill="#cbd5e1" font-size="10">${tx("• 若懷疑破片 (Wafer Breakage) 立即停機，不可移動晶圓", "• Suspected wafer break: stop; do not move wafers")}</text>
               <text x="15" y="118" fill="#ef4444" font-size="10" font-weight="700">${tx("✓ 核心原則：保全現場第一證據，啟動 OCAP 流程", "✓ Preserve evidence and initiate OCAP")}</text>
@@ -145,7 +145,7 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
       // decoder 模式
       const jargons = {
         hold: { name: tx("卡批 / Hold 批", "Hold lot"), real: tx("系統級凍結晶圓批號，防止問題晶圓流入下一道站點", "System hold prevents the affected wafer lot from advancing to the next operation."), risk: tx("延遲處置可能造成下游缺料或 Q-Time 逾時；\n是否重工或報廢須依核准程序評估。", "Delayed action may starve downstream tools or cause Q-time expiry; evaluate rework or scrap under the approved disposition procedure.") },
-        broken: { name: tx("破片 (Wafer Break)", "Wafer break"), real: tx("晶圓在機械手臂搬運或腔體內碎裂成碎片", "A wafer fractures during robotic handling or inside a process chamber."), risk: tx("極度重大異常！電漿腔體與全線真空管道面臨微粒污染，需停機 PM 清機數天", "A severe excursion: particle contamination in chambers and vacuum lines may require days of cleaning downtime.") },
+        broken: { name: tx("破片 (Wafer Break)", "Wafer break"), real: tx("晶圓在機械手臂搬運或腔體內碎裂成碎片", "A wafer fractures during robotic handling or inside a process chamber."), risk: tx("極度重大異常：電漿腔體與全線真空管道面臨微粒污染，需停機 PM 清機數天", "A severe excursion: particle contamination in chambers and vacuum lines may require days of cleaning downtime.") },
         qtime: { name: tx("壓線 (Q-Time Excursion)", "Q-time excursion"), real: tx("兩道工序等待時間即將超過製程核定上限（如清洗至氧化）", "The wait between steps, such as cleaning and oxidation, approaches its qualified process limit."), risk: tx("依表面處理、環境與後續製程，等待可能增加氧化或污染風險；\n逾時鎖批並依核准程序處置。", "Waiting may raise oxidation or contamination risk; effects depend on surface, ambient and next process. Hold for approved disposition.") },
         poka: { name: tx("防呆 (Poka-Yoke)", "Poka-yoke"), real: tx("機台透過條碼、RFID 與配方版本連鎖，阻絕一切人為操作失誤", "Barcode, RFID and recipe-version interlocks are intended to prevent operator errors."), risk: tx("嚴禁任何人私自繞過防呆開門，這是晶圓廠的最高天條", "Never bypass an interlock or open a tool without authorization.") }
       };

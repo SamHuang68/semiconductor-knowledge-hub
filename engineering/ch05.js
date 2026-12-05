@@ -262,7 +262,7 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
             ${aldStep === 4 ? `
               <!-- Purge B 吹掃副產物 -->
               <text x="310" y="80" fill="#10b981" font-size="12" font-weight="700">${lang === 'en' ? "Purge CH₄ byproducts" : "吹除反應副產物 (CH₄)"}</text>
-              <text x="310" y="105" fill="#94a3b8" font-size="11.5">${lang === 'en' ? "Restore hydroxyl sites; 1 cycle done" : "恢復表面活性羥基，完成 1 循環！"}</text>
+              <text x="310" y="105" fill="#94a3b8" font-size="11.5">${lang === 'en' ? "Restore hydroxyl sites; 1 cycle done" : "恢復表面活性羥基，完成 1 循環"}</text>
             ` : ''}
 
             <text x="150" y="160" text-anchor="middle" fill="#14b8a6" font-size="12" font-weight="700">${lang === 'en' ? "100% conformal step coverage" : "100% 完美保形階梯覆蓋"}</text>

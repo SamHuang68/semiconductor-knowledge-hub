@@ -37,10 +37,6 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
     const stressDropPct = Math.round((1 - UF_STRAIN_RATIO) * 100);
     const nfUnderfill = Math.round(nfBare * UF_LIFE_GAIN);
 
-    // 車規可靠度評級 (AEC-Q100 規範通常要求 1000~3000 次熱循環)
-    const isAutoGradeBare = nfBare >= 1000;
-    const isAutoGradeUf = nfUnderfill >= 3000;
-
     if (activeTab === 'flipchip' || activeTab === 'underfill') {
       controlsHtml = `
         <div class="ch20-model-controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; padding: 12px; background: rgba(15, 23, 42, 0.6); border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.2);">
@@ -209,7 +205,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
               ${lang === 'en' ? "Coffin-Manson thermal-fatigue law:" : "Coffin-Manson 熱疲勞定律:"} N_f = C · (Δγ)^(-1.95)
             </text>
             <text x="220" y="36" text-anchor="middle" fill="#cbd5e1" font-size="9.5">
-              ${lang === 'en' ? "Life without underfill:" : "無底部填膠壽命僅:"} ~${nfBare}${lang === 'en' ? " cycles" : " 次循環"} ${isAutoGradeBare ? (lang === 'en' ? "(Pass)" : '(合格)') : (lang === 'en' ? "(⚠️ Below the automotive 1000-cycle threshold; brittle-fracture risk)" : '(⚠️ 未達車規 1000 次門檻，極易脆斷)')}
+              ${lang === 'en' ? "Model life without underfill:" : "無底部填膠的模型壽命："} ~${nfBare}${lang === 'en' ? " cycles" : " 次循環"}
             </text>
           </g>
         </svg>
@@ -225,17 +221,10 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch20_fatigue_label}</div>
-          <div class="eng-obj-metric-value" style="color: ${isAutoGradeBare ? 'var(--semi-teal)' : '#ef4444'}; font-family: monospace;">
+          <div class="eng-obj-metric-value" style="color: var(--semi-teal); font-family: monospace;">
             ~${nfBare}${lang === 'en' ? " cycles" : " 次循環"}
           </div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "No underfill protection · Fatigue microcracks at the bump neck" : "無 Underfill 保護 · 焊球頸部疲勞微裂紋"}</div>
-        </div>
-        <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? "Automotive reliability rating (AEC-Q100)" : "車規可靠度評級 (AEC-Q100)"}</div>
-          <div class="eng-obj-metric-value" style="color: ${isAutoGradeBare ? 'var(--semi-teal)' : '#ef4444'}; font-size: 13.5px; font-weight: 750;">
-            ${isAutoGradeBare ? (lang === 'en' ? "Grade 1 pass (small die)" : 'Grade 1 合格 (小型晶粒)') : (lang === 'en' ? "⚠️ Fail (high-temperature fatigue-fracture risk)" : '⚠️ 不合格 (高溫疲勞斷裂風險)')}
-          </div>
-          <div class="eng-obj-metric-note">${lang === 'en' ? "Capillary underfill and curing strongly recommended" : "強烈建議施加 Capillary Underfill 固化"}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? 'Bump & Substrate Package Clauses' : '凸塊與陣列基板封裝條例'}</div>
@@ -256,7 +245,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
               ${lang === 'en' ? "Silicon die (DNP radius L =" : "矽晶片 (Silicon Die: DNP 半徑 L ="} ${dnpRadiusMm.toFixed(1)} mm)
             </text>
             <text x="300" y="54" text-anchor="middle" fill="#34d399" font-size="10.5">
-              ${lang === 'en' ? "Cured underfill locks the structure · Bump shear strain drops from " : "底部填膠硬化鎖死結構 · 焊球剪切應變由 "}${shearStrainPct}${lang === 'en' ? "% to " : "% 驟降至 "}${(shearStrain * UF_STRAIN_RATIO * 100).toFixed(1)}%
+              ${lang === 'en' ? "Cured underfill locks the structure · Bump shear strain drops from " : "底部填膠硬化鎖死結構 · 焊球剪切應變由 "}${shearStrainPct}${lang === 'en' ? "% to " : "% 降至 "}${(shearStrain * UF_STRAIN_RATIO * 100).toFixed(1)}%
             </text>
 
             <!-- C4 焊錫球陣列 -->
@@ -290,10 +279,10 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
           <g transform="translate(140, 290)">
             <rect x="0" y="0" width="520" height="65" rx="4" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
             <text x="260" y="24" text-anchor="middle" fill="#34d399" font-size="12" font-weight="750">
-              ${lang === 'en' ? "Relieves mismatch shear · Fatigue life: " : "消除熱失配剪切集中 · 熱疲勞壽命從 "}${nfBare}${lang === 'en' ? " to " : " 狂增至 "}${nfUnderfill.toLocaleString()}${lang === 'en' ? " cycles!" : " 次循環！"}
+              ${lang === 'en' ? "Relieves mismatch shear · Model fatigue life: " : "減輕熱失配剪切 · 模型熱疲勞壽命從 "}${nfBare}${lang === 'en' ? " to " : " 次到 "}${nfUnderfill.toLocaleString()}${lang === 'en' ? " cycles" : " 次循環"}
             </text>
             <text x="260" y="46" text-anchor="middle" fill="#cbd5e1" font-size="10.5">
-              ${lang === 'en' ? "Cross-linking (150°C cure) · 16.5× bump fatigue resistance; all pass AEC-Q100!" : "高分子交聯硬化 (150°C 固化) · 焊錫凸塊抗疲勞能力提升 16.5 倍，全數通過車規 AEC-Q100！"}
+              ${lang === 'en' ? "Cross-linking (150°C cure) · 16.5× model bump-fatigue life" : "高分子交聯硬化 (150°C 固化) · 模型焊錫凸塊疲勞壽命為 16.5 倍"}
             </text>
           </g>
         </svg>
@@ -312,14 +301,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
           <div class="eng-obj-metric-value" style="color: var(--semi-teal); font-family: monospace;">
             &gt; ${nfUnderfill.toLocaleString()}${lang === 'en' ? " cycles" : " 次循環"}
           </div>
-          <div class="eng-obj-metric-note">${lang === 'en' ? "16.5 times the life without underfill" : "相較無填膠激增 16.5 倍壽命"}</div>
-        </div>
-        <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? "Automotive reliability rating (AEC-Q100)" : "車規可靠度評級 (AEC-Q100)"}</div>
-          <div class="eng-obj-metric-value" style="color: var(--semi-teal); font-size: 13.5px; font-weight: 750;">
-            ${lang === 'en' ? "🛡️ Grade 0 top certification (-40°C~150°C)" : "🛡️ Grade 0 頂級認證 (-40°C~150°C)"}
-          </div>
-          <div class="eng-obj-metric-note">${lang === 'en' ? "Long-term durability for automotive and harsh industrial use" : "具備車載與極限工控長期耐久性"}</div>
+          <div class="eng-obj-metric-note">${lang === 'en' ? "16.5 times the life without underfill" : "相較無填膠約 16.5 倍壽命"}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? 'Underfill Process Clauses' : '底部填充製程三大條例'}</div>
