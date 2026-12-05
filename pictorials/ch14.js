@@ -184,7 +184,7 @@ function noThreeNm(spec, en, kit) {
   const yv = yh + 26 + lbl.height + 2, yd = yv + 10, g0 = yd + 12, g1 = g0 + 92;
   svg += xc.map(c => `<rect x="${c - gw / 2}" y="${g0}" width="${gw}" height="${g1 - g0}" fill="${BLUE_L}" stroke="${BLUE}"/>`).join('');
   // 第二根閘極的中心可能在 40 到 50 奈米之間：淡色帶只畫在尺寸線到閘極上緣之間，不蓋住閘極（畫完後審查修正）
-  svg += `<rect x="${x0 + 40 * s}" y="${yd - 7}" width="${10 * s}" height="${g0 - yd + 6}" fill="${AMBER_L}" fill-opacity=".7" stroke="${AMBER}" stroke-dasharray="3 2"/>`;
+  svg += `<rect x="${x0 + 40 * s}" y="${yd + 7}" width="${10 * s}" height="${g0 - yd - 8}" fill="${AMBER_L}" fill-opacity=".7" stroke="${AMBER}" stroke-dasharray="3 2"/>`;
   svg += xc.map(c => `<path d="M${c} ${yd - 4} V${g1 + 6}" stroke="${BLUE}" stroke-dasharray="4 3"/>`).join('');
   svg += dim(xc[0], yd, xc[1], yd, TEAL) + lbl.svg + t(mid, yv, L('pitch'), 12, TEAL, 'middle', 800);
   // 同一比例的 3 奈米：淡灰短段，從第一根閘極的中心線起算

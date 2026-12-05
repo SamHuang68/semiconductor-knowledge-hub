@@ -239,7 +239,7 @@ const mixColor = (a, b, f) => {
 const COLD = '#e0f2fe', HOT = '#f97316';
 
 // ── H1 批（2.28.0，第 3 階段 ch08–ch09）──
-const DIEL_C = '#dbe4ee', BARRIER = '#9d174d', OXIDE = '#dbeafe', OXIDE_LINE = '#3b82f6'; // 2.37.7 氧化層對齊 --ds-mat-oxide-*（淺藍）
+const DIEL_C = '#dbeafe', BARRIER = '#475569', OXIDE = '#dbeafe', OXIDE_LINE = '#3b82f6'; // 2.37.8：介電質對齊 oxide token、阻障層對齊 metal-gate
 // 要被磨掉的多餘部分：同一種紅色斜線（四欄、各圖共用）
 const excessHatch = (x, y, w, h) => {
   let d = '';
@@ -251,7 +251,7 @@ const excessHatch = (x, y, w, h) => {
 };
 
 // ── H2 批（2.29.0，第 3 階段 ch10–ch11）──
-const PASSIV = '#ede9fe', SPACER_C = '#cbd5e1', SILICIDE = '#334155', LOWK = '#f1f5f9';
+const PASSIV = '#ede9fe', SPACER_C = '#bbf7d0', SILICIDE = '#334155', LOWK = '#dbeafe', NITRIDE = '#bbf7d0', NITRIDE_LINE = '#15803d'; // 2.37.8 spacer/low-k 對齊 nitride／oxide token
 // 一排導線剖面（由下往上），相鄰兩排之間自動加導通孔：導通孔放在上下兩條導線重疊區的中點，整根落在兩條導線的範圍內；
 // 相鄰兩列至少要有一根，否則丟出錯誤（審查發現原本只找下排中心，邊緣剛好對齊時整排都被略過）
 // rows：[{ y（頂邊）, h, w, xs }]；every：每幾條上排導線放一根；vw：各層之間導通孔的寬度
@@ -441,6 +441,8 @@ export {
   SPACER_C,
   SILICIDE,
   LOWK,
+  NITRIDE,
+  NITRIDE_LINE,
   wireStack,
   hatchFill,
   bell,

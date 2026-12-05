@@ -224,7 +224,7 @@ function cmpStop(spec, en, kit) {
   svg += arrow(cx0, cy0, cx0 + 164, cy0, INK_2, 1) + arrow(cx0, cy0, cx0, y + 2, INK_2, 1)
     + `<path d="M${cx0 + 4} ${y + 16} C${cx0 + 60} ${y + 19}, ${cx0 + 110} ${y + 28}, ${cx0 + 160} ${y + 36}" fill="none" stroke="${TEAL}" stroke-width="1.8"/>`
     + t(cx0 + 6, y + 9, L('rate'), 9, MUTED, 'start', 600) + t(cx0 + 150, y + 22, L('wear'), 9.5, TEAL, 'end', 700)
-    + stack(x + 34, y + 62, INK_2) + t(x + 34, y + 92, L('prev'), 9.5, INK_2, 'middle', 700)
+    + stack(x + 56, y + 58, INK_2) + t(x + 56, y + 86, L('prev'), 9, INK_2, 'middle', 700)
     + arrow(x + 52, y + 68, x + 80, y + 68, AMBER, 1.4) + icon('ruler', x + 86, y + 57, 22, INK_2)
     + arrow(x + 114, y + 68, x + 142, y + 68, AMBER, 1.4) + stack(x + 162, y + 62, TEAL) + t(x + 162, y + 92, L('next'), 9.5, TEAL, 'middle', 700);
   return { svg, height: 12 + ch + 8 };
@@ -320,8 +320,10 @@ function bondRecess(spec, en, kit) {
   const cellH = 86, r1 = hy + hh + 22, r2 = r1 + cellH + 26, ch = r2 + cellH + 8 - hy + rhh;
   // 每格：上晶圓（翻面朝下）與下晶圓；recess > 0 是內凹、< 0 是凸出；expand 是退火時每面的膨脹量
   const cell = (x, y, recess, expand, first) => {
-    const cx = x + cw / 2, pw = 44, gapD = recess < 0 ? -2 * recess : 0, mid = y + 40, uTop = y + 6, uBot = mid - gapD / 2, lTop = mid + gapD / 2, lBot = y + 80;
+    const cx = x + cw / 2, pw = 44, mid = y + 40, uTop = y + 6, lBot = y + 80;
     const pr = recess - expand;
+    const gapD = pr < 0 ? -2 * pr : 0; // 退火後更凸時，介電質間隙跟著加大
+    const uBot = mid - gapD / 2, lTop = mid + gapD / 2;
     let o = `<rect x="${x + 18}" y="${uTop}" width="${cw - 36}" height="${uBot - uTop}" fill="${DIEL_C}" stroke="${INK_2}"/><rect x="${x + 18}" y="${lTop}" width="${cw - 36}" height="${lBot - lTop}" fill="${DIEL_C}" stroke="${INK_2}"/>`;
     o += `<rect x="${cx - pw / 2}" y="${uTop + 10}" width="${pw}" height="${uBot - (pr > 0 ? pr : 0) - uTop - 10 + (pr < 0 ? -pr : 0)}" fill="${COPPER}" stroke="${RED}" stroke-width=".9"/>`
       + `<rect x="${cx - pw / 2}" y="${lTop + (pr > 0 ? pr : 0) - (pr < 0 ? -pr : 0)}" width="${pw}" height="${lBot - 10 - lTop - (pr > 0 ? pr : 0) + (pr < 0 ? -pr : 0)}" fill="${COPPER}" stroke="${RED}" stroke-width=".9"/>`;
@@ -337,8 +339,7 @@ function bondRecess(spec, en, kit) {
     svg += `<path d="M320 ${12 + rh} V${hy - 10} H${x + cw / 2} V${hy}" fill="none" stroke="${TEAL}" stroke-width="1.3"/>`
       + card(x, hy, cw, ch, '#ffffff', LINE) + `<path d="M${x + 1} ${hy + hh} H${x + cw - 1}" stroke="${LINE}"/>` + para(x + cw / 2, midY(hy + hh / 2, heads[i].height, 11.5), L(`b${i + 1}`), cw - 20, 11.5, AMBER, 'middle', 700).svg
       + cell(x, r1, cases[i][0], 0, i === 0);
-    if (i === 0) svg += `<rect x="${x + 18}" y="${r2 + 6}" width="${cw - 36}" height="74" rx="4" fill="#f8fafc" stroke="${LINE}" stroke-dasharray="4 3"/>` + t(x + cw / 2, r2 + 49, '\u2014', 16, MUTED, 'middle', 700); // 正文沒寫太凸的晶圓退火後的結果，維持留空，畫成虛線預留格而不是破圖
-    else svg += cell(x, r2, cases[i][0], 3, i === 1 ? 'up' : false);
+    svg += cell(x, r2, cases[i][0], 3, i === 1 ? 'up' : false); // 2.37.8：太凸的退火後同樣畫出銅膨脹，介電質仍無法貼合（間隙隨凸出量加大）
     svg += `<rect x="${x + 1}" y="${hy + ch - rhh}" width="${cw - 2}" height="${rhh - 1}" rx="7" fill="${LIGHT}"/>` + para(x + cw / 2, midY(hy + ch - rhh / 2, res[i].height, 10.5), L(`l${i + 1}`), cw - 20, 10.5, i ? INK_2 : INK_2).svg;
   });
   svg += xs.map(x => t(x + 8, r1 - 6, L('rt'), 10.5, TEAL, 'start', 800) + t(x + 8, r2 - 6, L('an'), 10.5, RED, 'start', 800)).join('');

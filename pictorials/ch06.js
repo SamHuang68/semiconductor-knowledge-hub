@@ -146,7 +146,7 @@ function etchMetrics(spec, en, kit) {
   svg += dim(166, 100, 166, 160, INK) + mark(150, 128, 'A');
   // CD 變化：微影後的光阻開口寬、蝕刻後的溝槽底寬；「蝕刻後」放在溝底右側，英文才不會壓到側壁（審查意見）
   svg += lead(180, 76, 180, 64) + lead(240, 76, 240, 64) + dim(180, 70, 240, 70, INK) + t(210, 62, L('afterLitho'), 10, INK_2)
-    + dim(192, 150, 228, 150, RED) + t(236, 154, L('afterEtch'), 9.5, RED, 'start', 600) + mark(282, 66, 'E');
+    + dim(192, 140, 228, 140, RED) + t(252, 158, L('afterEtch'), 9.5, RED, 'start', 600) + mark(282, 66, 'E');
   // 選擇比：對光阻的選擇比與對下層材料的選擇比是兩個不同的數字
   const selResist = para(30, 50, L('selResist'), 140, 10, AMBER, 'start', 600);
   const target = para(342, 132, L('targetMat'), 84, 10.5, TEAL, 'middle', 600);
@@ -429,7 +429,7 @@ function etchFailures(spec, en, kit) {
         + [[cx - o - 3, y + 38], [cx - o - 3, y + 46], [cx + o + 3, y + 36], [cx + o + 3, y + 44]].map(([a, b]) => elecGlyph(a, b)).join('')
         + [cx - 6, cx + 2].map(a => ionGlyph(a, y + 116, 3.6)).join('')
         + `<path d="M${cx - 2} ${y + 14} V${y + 94} Q${cx - 2} ${y + 108} ${cx + 6} ${y + 112}" fill="none" stroke="${PINK}" stroke-width="1.3"/>` + thinArrow(cx + 4, y + 111, cx + o + 6, y + 115, PINK, 1.3)
-        + t(sx + 4, y + 45, L('resist'), 9, AMBER, 'start', 700) + para(sx + 25, y + 80, L('cond'), 44, 9.5, INK, 'middle', 700).svg
+        + t(sx + 2, y + 30, L('resist'), 9, AMBER, 'start', 700) + para(sx + 25, y + 80, L('cond'), 44, 9.5, INK, 'middle', 700).svg
         + t(cx, y + 135, L('oxide'), 9.5, AMBER, 'middle', 700)
         + lead(cx + o + 5, y + 40, x + 134, y + 34) + t(x + 136, y + 37, L('elec'), 9.5, BLUE, 'start', 700)
         + lead(cx + o + 9, y + 113, x + 134, y + 82) + para(x + 136, y + 84, L('notch'), 56, 9.5, RED, 'start', 700).svg

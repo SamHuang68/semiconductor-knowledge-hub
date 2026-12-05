@@ -105,7 +105,7 @@ export const TEXTS = {
     ch05_coverage_poor: '孔口堆積懸掛 (Overhang) · 產生內部閉合空洞 (Seam/Void)',
     ch05_pvd_desc: 'PVD 濺鍍為視線傳播 (Line-of-Sight)，金屬原子被撞擊後筆直飛行，容易在深孔入口形成「懸垂 (Overhang)」阻擋後續填入，孔底嚴重不足，容易形成空洞 (Void)。',
     ch05_cvd_desc: 'CVD 利用前驅氣體擴散與表面熱化學反應。本教學模型依串聯速率中的較小項判定：ks < hg 為表面反應受限，ks ≥ hg 為質傳受限；溫度與壓力均會影響判定。階梯覆蓋、懸垂與閉合空洞為趨勢示意，並非材料或製程的實測預測。',
-    ch05_ald_desc: 'ALD 透過自限性表面化學反應 (Self-Limiting Surface Reaction)，每次循環僅精確沉積 1 個原子單分子層 (~0.1nm/cycle)，實現 100% 完美階梯覆蓋與零空洞！',
+    ch05_ald_desc: 'ALD 透過自限性表面化學反應 (Self-Limiting Surface Reaction)，每次循環僅精確沉積 1 個原子單分子層 (~0.1nm/cycle)，實現接近 100% 的階梯覆蓋、減少空洞',
 
     // Ch 06 蝕刻
     ch06_title: '電漿蝕刻反應腔體結構與非等向性溝槽輪廓模型',
@@ -283,8 +283,8 @@ export const TEXTS = {
     ch09_vdw_label: '凡德瓦爾吸附力 F_vdw',
     ch09_ratio_label: '剝離比 F_drag / F_vdw',
     ch09_rca_desc: 'SC-1 (NH₄OH/H₂O₂/H₂O @ 70°C) 微蝕刻矽表面氧化層，使顆粒與晶圓表面同時帶強烈負 Zeta 電位，產生強大靜電排斥力防止微粒回附；DHF 咬除化學氧化層；SC-2 (HCl/H₂O₂/H₂O @ 70°C) 則將 Fe、Cu 等重金屬離子轉化為可溶性氯錯離子，徹底溶解重金屬污染。',
-    ch09_megasonic_desc: '傳統流體邊界層 (Boundary Layer) 會保護微米與奈米級微粒免於沖刷。兆聲波 (Megasonic ~1MHz) 在液體中引發聲波微流 (Acoustic Microstreaming) 與受控空化，將水動力邊界層厚度劇烈壓縮至 0.5µm 以下，產生極高表面剪切應力將 10nm 顆粒硬生生扯離表面！',
-    ch09_marangoni_desc: '晶圓由超純水 (UPW) 慢速拉出時注入異丙醇 (IPA) 蒸氣。IPA 溶於頂部彎月面降低液膜表面張力，形成由低表面張力區指向高表面張力區 (Marangoni 效應) 的強大向下毛細拉力，將水膜順暢拉回主液體槽中，達成瞬間乾燥且完全杜絕蒸發水痕 (Water Marks)！',
+    ch09_megasonic_desc: '傳統流體邊界層 (Boundary Layer) 會保護微米與奈米級微粒免於沖刷。兆聲波 (Megasonic ~1MHz) 在液體中引發聲波微流 (Acoustic Microstreaming) 與受控空化，將水動力邊界層厚度劇烈壓縮至 0.5µm 以下，產生極高表面剪切應力將約 10 nm 顆粒從表面移除。',
+    ch09_marangoni_desc: '晶圓由超純水 (UPW) 慢速拉出時注入異丙醇 (IPA) 蒸氣。IPA 溶於頂部彎月面降低液膜表面張力，形成由低表面張力區指向高表面張力區 (Marangoni 效應) 的強大向下毛細拉力，將水膜順暢拉回主液體槽中，達成乾燥並避免蒸發水痕 (Water Marks)。',
 
     // Ch 11 CMOS 完整整合流程
     ch11_title: 'CMOS 積體電路完整整合剖面與步進製造流程模型 (FEOL → MOL → BEOL)',
@@ -445,7 +445,7 @@ export const TEXTS = {
     ch20_underfill_status: '底部填膠加固狀態 (Underfill):',
     ch20_wirebond_desc: '傳統打線鍵合 (Wire Bonding) 利用陶瓷劈刀 (Capillary) 與電子打火 (EFO) 在金/銅線尾端融出圓球，在 200°C 與超音波震盪下完成第一焊點 (Ball Bond)；接著劈刀依設定軌跡走弧 (Looping)，在導線架引腳壓出第二焊點 (Wedge Bond)，速度高達每秒 18 條線，是成本最低的經典封裝工藝。',
     ch20_flipchip_desc: '覆晶技術 (Flip-Chip) 徹底消除長引線：晶片表面生長數千顆 SnAg 鉛錫/無鉛 C4 凸塊，將晶片正面翻轉 180° 直接壓在基板焊墊上，在迴焊爐 (250°C) 融化時利用熔融焊料的表面張力達成「自我對準 (Self-Alignment)」，寄生電感暴跌 85%，滿足高速高頻處理器需求。',
-    ch20_underfill_desc: '覆晶晶片 (Si, CTE ~2.6 ppm/K) 與有機基板 (BT/ABF, CTE ~15 ppm/K) 熱膨脹係數差異極大，冷熱循環中焊球極易被剪切應力撕裂。在晶片邊緣點入液態環氧樹脂 (Underfill)，利用毛細作用自發鑽入 50µm 微間隙填滿，固化後硬化鎖死結構，將熱應力壽命提升 10 倍以上！',
+    ch20_underfill_desc: '覆晶晶片 (Si, CTE ~2.6 ppm/K) 與有機基板 (BT/ABF, CTE ~15 ppm/K) 熱膨脹係數差異極大，冷熱循環中焊球極易被剪切應力撕裂。在晶片邊緣點入液態環氧樹脂 (Underfill)，利用毛細作用自發鑽入 50µm 微間隙填滿，固化後硬化鎖死結構，將熱應力壽命提升一個數量級。',
 
     // Ch 22 可靠度與測試驗證
     ch22_title: '浴缸曲線 (Bathtub Curve)、高溫預燒 Arrhenius 方程式與 ESD 防護模型',

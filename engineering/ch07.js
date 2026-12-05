@@ -9,7 +9,7 @@ export function renderIonImplantObject(container, lang = 'zh') {
   let doseExponent = 15.0; // 13.0 ~ 16.0 (Φ = 10^doseExponent cm^-2)
 
   const SPECIES_CONFIG = {
-    b: { name: (lang === 'en' ? "¹¹B⁺ (Boron)" : "¹¹B⁺ (硼)"), mass: 11, color: '#38bdf8', rpCoeff: 3.9, dRpCoeff: 0.2, dRpBase: 12 },
+    b: { name: (lang === 'en' ? "¹¹B⁺ (boron)" : "¹¹B⁺ (硼)"), mass: 11, color: '#38bdf8', rpCoeff: 3.9, dRpCoeff: 0.2, dRpBase: 12 },
     p: { name: (lang === 'en' ? "³¹P⁺ (Phosphorus)" : "³¹P⁺ (磷)"), mass: 31, color: '#f59e0b', rpCoeff: 1.65, dRpCoeff: 0.35, dRpBase: 4 },
     as: { name: (lang === 'en' ? "⁷⁵As⁺ (Arsenic)" : "⁷⁵As⁺ (砷)"), mass: 75, color: '#10b981', rpCoeff: 0.88, dRpCoeff: 0.37, dRpBase: 2 }
   };
@@ -97,7 +97,7 @@ export function renderIonImplantObject(container, lang = 'zh') {
           <!-- 3. 質量分析狹縫 (Resolving Slit) -->
           <rect x="250" y="215" width="${activeSpecies === 'b' ? 16 : (activeSpecies === 'p' ? 46 : 76)}" height="10" fill="#64748b"/>
           <rect x="${activeSpecies === 'b' ? 284 : (activeSpecies === 'p' ? 314 : 344)}" y="215" width="80" height="10" fill="#64748b"/>
-          <text x="390" y="223" fill="#e2e8f0" font-size="10.5">${lang === 'en' ? `Mass-resolving slit (${cur.name})` : `狹縫質量分離 (${cur.name})`}</text>
+          <text x="390" y="223" fill="#e2e8f0" font-size="10.5">${lang === 'en' ? `Mass-resolving slit: ${cur.name}` : `狹縫質量分離：${cur.name}`}</text>
 
           <!-- 選中目標離子束向下進入加速管 -->
           <line x1="${activeSpecies === 'b' ? 275 : (activeSpecies === 'p' ? 305 : 335)}" y1="225" x2="440" y2="330" stroke="${cur.color}" stroke-width="3" stroke-dasharray="4 2" class="anim-beam"/>

@@ -160,7 +160,7 @@ export function renderWaferTestObject(container, lang = 'zh') {
             <g transform="translate(25, 275)">
               <rect x="0" y="0" width="310" height="65" rx="4" fill="#020617" stroke="#334155" stroke-width="1"/>
               <text x="15" y="24" fill="#ef4444" font-size="10.5" font-weight="700">${lang === 'en' ? "2-Wire:" : "傳統 2-Wire:"} ${r2Wire.toFixed(2)} Ω ${lang === 'en' ? "(lead drop; error +" : "(包含導線壓降，誤差 +"}${err2Wire}%)</text>
-              <text x="15" y="48" fill="#10b981" font-size="11" font-weight="800">Kelvin 4-Wire: ${r4Wire.toFixed(2)} Ω ${lang === 'en' ? "(zero sense current, zero error!)" : "(Sense 無電流，精準零誤差!)"}</text>
+              <text x="15" y="48" fill="#10b981" font-size="11" font-weight="800">Kelvin 4-Wire: ${r4Wire.toFixed(2)} Ω ${lang === 'en' ? "(zero sense current, no lead-resistance error)" : "(Sense 無電流，不含引線電阻誤差)"}</text>
             </g>
           </g>
         </svg>
@@ -202,7 +202,7 @@ export function renderWaferTestObject(container, lang = 'zh') {
         </div>
       `;
 
-      // 探針下壓垂直位移與滑移刮痕 (Scrubbing) 物理形變
+      // 下壓只改變針身彎曲與刮動量；針尖落在凸塊頂面中心，凸塊坐在晶粒頂面（2.37.8）
       const tipDy = Math.round(probeOD * 0.45);
       const tipDx = Math.round(probeOD * 0.22);
 
@@ -217,10 +217,11 @@ export function renderWaferTestObject(container, lang = 'zh') {
           <!-- 微彈簧垂直探針束 (動態下壓與滑移 Scrubbing) -->
           <g transform="translate(110, 67)">
             ${Array.from({ length: 16 }, (_, i) => {
-              // 針尖落在凸塊頂面（凸塊中心 y=215、半徑 8），下壓行程只改變針身彎曲與刮動量，不讓針尖懸空
-              const currentTipY = 136;
+              // 探針組原點 (110,67)；凸塊圓心絕對座標 (125+i·36, 215)，半徑 8，底剛好在晶粒頂 y=223
+              // 針尖對齊凸塊頂面中心 (0, 140)，不用 tipDx 把接觸點推到右上緣
+              const currentTipY = 140;
               const bow = Math.round(tipDy * 0.25);
-              const currentTipX = tipDx;
+              const currentTipX = 0;
               return `
                 <g transform="translate(${i * 36 + 15}, 0)">
                   <!-- 彈簧針主體 (隨 Overdrive 彎曲) -->
@@ -235,19 +236,14 @@ export function renderWaferTestObject(container, lang = 'zh') {
 
           <!-- 下方被測晶粒微凸塊 (Die Micro-Bumps) 與晶圓 -->
           <g transform="translate(80, 215)">
-            <!-- 晶片凸塊陣列 (Micro-Bumps with Scrub Marks) -->
+            <!-- 被測晶粒主體 (DUT)：頂面 y=8，與凸塊底部相接；先畫晶粒再畫墊與凸塊，避免被蓋住 -->
+            <rect x="10" y="8" width="620" height="99" rx="4" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
             ${Array.from({ length: 16 }, (_, i) => `
               <g transform="translate(${i * 36 + 45}, 0)">
-                <circle cx="0" cy="0" r="8" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5"/>
-                ${probeOD >= 20 ? `
-                  <!-- 探針刮痕 (Scrub Mark: 刺破氧化層露出新鮮焊料) -->
-                  <line x1="-3" y1="0" x2="${Math.min(5, tipDx - 2)}" y2="0" stroke="#ffffff" stroke-width="2.5"/>
-                ` : ''}
+                <rect x="-9" y="6" width="18" height="4" rx="1" fill="#d97706" stroke="#92400e" stroke-width="0.8"/>
+                <circle cx="0" cy="0" r="8" fill="#f59e0b" stroke="#b45309" stroke-width="1.2"/>
               </g>
             `).join('')}
-
-            <!-- 被測晶粒主體 (DUT) -->
-            <rect x="10" y="12" width="620" height="95" rx="4" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
             <text x="320" y="50" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${lang === 'en' ? "Die under test: CPU/GPU core" : "待測晶片 (Die Under Test: CPU/GPU 核心)"}</text>
             <text x="320" y="72" text-anchor="middle" fill="#34d399" font-size="11">${lang === 'en' ? "Test vectors (2.4 GHz Clock · Scan Chain · BIST) · Contact resistance Rc =" : "高速測試向量激勵 (2.4 GHz Clock · Scan Chain · BIST 自檢) · 接觸電阻 Rc ="} ${rcProbe} Ω</text>
           </g>
@@ -267,7 +263,7 @@ export function renderWaferTestObject(container, lang = 'zh') {
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? "Contact resistance (Rc)" : "接觸電阻 (Rc)"}</div>
           <div class="eng-obj-metric-value" style="color: ${cpStatus === 'pass' ? 'var(--semi-teal)' : '#ef4444'};">${rcProbe} Ω (${contactForce} gf)</div>
-          <div class="eng-obj-metric-note">${cpStatus === 'pass' ? (lang === 'en' ? "Oxide fully broken; excellent test-signal integrity" : '破膜充分，測試訊號完整度極佳') : (cpStatus === 'false_open' ? (lang === 'en' ? "⚠️ Insufficient overdrive; intact oxide causes a false open" : '⚠️ 下壓不足，氧化膜未破造成假開路') : (lang === 'en' ? "⚠️ Excessive overdrive; deep micro-bump scratches!" : '⚠️ 下壓過大，微凸塊刮痕過深！'))}</div>
+          <div class="eng-obj-metric-note">${cpStatus === 'pass' ? (lang === 'en' ? "Oxide fully broken; excellent test-signal integrity" : '破膜充分，測試訊號完整度極佳') : (cpStatus === 'false_open' ? (lang === 'en' ? "⚠️ Insufficient overdrive; intact oxide causes a false open" : '⚠️ 下壓不足，氧化膜未破造成假開路') : (lang === 'en' ? "⚠️ Excessive overdrive; deep micro-bump scratches" : '⚠️ 下壓過大，微凸塊刮痕過深'))}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch19_metric_freq}</div>
@@ -341,7 +337,7 @@ export function renderWaferTestObject(container, lang = 'zh') {
               <text x="12" y="24" fill="#38bdf8" font-size="11" font-weight="750">${lang === 'en' ? "To advanced packaging assembly:" : "傳送至先進封裝廠 (To Assembly):"}</text>
               <foreignObject x="12" y="32" width="246" height="55">
                 <div xmlns="http://www.w3.org/1999/xhtml" style="font-size: 11px; color: #cbd5e1; line-height: 1.4;">
-                  ${lang === 'en' ? "Bin Map XML ships with the wafer. Pick only green Bin 1 dies for 2.5D/3D packaging to avoid costly interposer waste." : "電子 Bin Map XML 隨晶圓出貨。自動揀晶機 (Die Bonder) 只吸取綠色 Bin 1 良品進入 2.5D/3D 封裝，杜絕浪費高價中介層！"}
+                  ${lang === 'en' ? "Bin Map XML ships with the wafer. Pick only green Bin 1 dies for 2.5D/3D packaging to avoid wasting a costly interposer." : "電子 Bin Map XML 隨晶圓出貨。自動揀晶機 (Die Bonder) 只吸取綠色 Bin 1 良品進入 2.5D/3D 封裝，以免浪費高價中介層。"}
                 </div>
               </foreignObject>
             </g>
