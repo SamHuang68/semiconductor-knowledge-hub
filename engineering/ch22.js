@@ -16,7 +16,7 @@ export function renderReliabilityTestingObject(container, lang = 'zh') {
 
     if (activeTab === 'bathtub') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bathtub Hazard Rate Curve and Burn-in Truncation">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Bathtub Hazard Rate Curve and Burn-in Truncation' : '可靠度浴缸曲線與預燒篩選示意'}">
           <!-- 浴缸曲線繪圖區 -->
           <g transform="translate(80, 40)">
             <rect x="0" y="0" width="640" height="300" fill="#0f172a" stroke="#334155" stroke-width="1.5" rx="6"/>
@@ -104,7 +104,7 @@ export function renderReliabilityTestingObject(container, lang = 'zh') {
       `;
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Burn-in Chamber and Arrhenius Acceleration Formula">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Burn-in Chamber and Arrhenius Acceleration Formula' : '高溫預燒爐與阿瑞尼士加速模型'}">
           <!-- 高溫預燒爐 (Burn-In Chamber @ stressTemp) -->
           <g transform="translate(80, 40)">
             <rect x="0" y="0" width="300" height="320" fill="#0f172a" stroke="#ef4444" stroke-width="2" rx="6"/>
@@ -166,7 +166,7 @@ export function renderReliabilityTestingObject(container, lang = 'zh') {
       footerNote = t.ch22_burnin_desc;
     } else if (activeTab === 'esd') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ESD Protection GGNMOS Clamp Circuit">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'ESD Protection GGNMOS Clamp Circuit' : 'ESD 靜電防護 GGNMOS 箝位保護電路'}">
           <!-- ESD 衝擊與箝位電路圖 -->
           <g transform="translate(100, 50)">
             <rect x="0" y="0" width="600" height="300" fill="#0f172a" stroke="#ef4444" stroke-width="2" rx="6"/>
@@ -264,13 +264,13 @@ export function renderReliabilityTestingObject(container, lang = 'zh') {
             <div class="eng-obj-metric-note">${lang === 'en' ? 'JESD22 HTOL, -65~150°C TC, HAST, J-STD-020 MSL reflow & TDDB/BTI/HCI/EM' : 'JESD22 高溫壽命、-65~150°C 溫循、HAST 溫濕偏壓、J-STD-020 與 TDDB/BTI/EM'}</div>
           </div>
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Weibull Bathtub & Arrhenius-Peck FIT Law' : 'Weibull 浴缸與 Peck/FIT 卡方律 (Rel Law)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Weibull Bathtub & Arrhenius-Peck FIT Law' : 'Weibull 浴缸與 Peck/FIT 卡方律（物理定律）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'F(t)=1-e^-(t/η)^β · FIT = χ²/(2·N·t·AF)×10⁹' : 'F(t)=1-e^-(t/η)^β · FIT = χ²/(2·N·t·AF)×10⁹'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'FIT bounds need sample exposure, failures, confidence and a validated acceleration model' : 'FIT 上限需要樣本時數、失效數、信賴度與經驗證的加速模型'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'WLBI/SLT · D₂ NBTI · CDM Rail-Clamp' : 'WLBI/SLT · D₂ NBTI · CDM Rail-Clamp'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'WLBI/SLT · D₂ NBTI · CDM Rail-Clamp' : '晶圓級預燒／系統測試 · 氘退火抗 NBTI · CDM 電壓箝位防護'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Screens infant mortality via Burn-in/SLT, D₂ anneal for NBTI & CDM ESD clamps' : '高壓老化與 SLT 攔截早夭期缺陷、重氫退火抗 NBTI 老化與 CDM 高速靜電防護'}</div>
           </div>
         </div>

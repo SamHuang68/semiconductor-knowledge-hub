@@ -115,14 +115,14 @@ function markdownToHtml(md, lang = 'zh') {
     // 檢查是否為 GitHub callout: > [!TIP], > [!NOTE], > 📍 **晶圓位置** / Where the wafer is
     if (bqContent.includes('[!TIP]') || bqContent.includes('Know-how')) {
       let cleaned = bqContent.replace(/\[!TIP\]\s*/g, '').trim();
-      let badge = lang === 'en' ? '🔧 FAB KNOW-HOW' : '🔧 FAB KNOW-HOW 現場實務';
+      let badge = lang === 'en' ? '🔧 FAB KNOW-HOW' : '🔧 現場實務經驗';
       html.push(`<div class="callout callout-knowhow"><div class="callout-badge">${badge}</div><div class="callout-body">${markdownToHtml(cleaned, lang)}</div></div>`);
     } else if (bqContent.includes('[!NOTE]') || bqContent.includes('名詞') || bqContent.includes('Term')) {
       let cleaned = bqContent.replace(/\[!NOTE\]\s*/g, '').trim();
-      let badge = lang === 'en' ? '📖 GLOSSARY & KEY TERMS' : '📖 GLOSSARY 核心名詞';
+      let badge = lang === 'en' ? '📖 GLOSSARY & KEY TERMS' : '📖 核心名詞解析';
       html.push(`<div class="callout callout-glossary"><div class="callout-badge">${badge}</div><div class="callout-body">${markdownToHtml(cleaned, lang)}</div></div>`);
     } else if (bqContent.includes('晶圓位置') || bqContent.includes('Where the wafer is')) {
-      let badge = lang === 'en' ? '📍 WAFER TRACK' : '📍 WAFER TRACK 晶圓站點';
+      let badge = lang === 'en' ? '📍 WAFER TRACK' : '📍 晶圓站點軌跡';
       html.push(`<div class="callout callout-wafer-pos"><div class="callout-badge">${badge}</div><div class="callout-body">${markdownToHtml(bqContent, lang)}</div></div>`);
     } else {
       html.push(`<blockquote class="semi-blockquote">${markdownToHtml(bqContent, lang)}</blockquote>`);

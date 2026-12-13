@@ -77,7 +77,7 @@ export function renderCMOSFlowObject(container, lang = 'zh') {
               <!-- Spacers -->
               <rect x="-8" y="15" width="8" height="40" fill="#475569"/>
               <rect x="60" y="15" width="8" height="40" fill="#475569"/>
-              <text x="30" y="38" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700" data-ink="light">Gate</text>
+              <text x="30" y="38" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700" data-ink="light">${lang === 'en' ? 'Gate' : '閘極'}</text>
             </g>
             <!-- NMOS 閘極 -->
             <g transform="translate(460, 145)">
@@ -86,7 +86,7 @@ export function renderCMOSFlowObject(container, lang = 'zh') {
               <!-- Spacers -->
               <rect x="-8" y="15" width="8" height="40" fill="#475569"/>
               <rect x="60" y="15" width="8" height="40" fill="#475569"/>
-              <text x="30" y="38" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700" data-ink="light">Gate</text>
+              <text x="30" y="38" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700" data-ink="light">${lang === 'en' ? 'Gate' : '閘極'}</text>
             </g>
           ` : ''}
 
@@ -192,8 +192,8 @@ export function renderCMOSFlowObject(container, lang = 'zh') {
             <div class="eng-obj-metric-note">${lang === 'en' ? `Temperatures and <10⁻⁹ Ω·cm² are illustrative; thermal history and TLM contact resistance are not calculated` : `溫度與 <10⁻⁹ Ω·cm² 為例示；此圖未計算熱歷程或 TLM 接觸電阻`}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? '400°C Ceiling · SAC Short · STI Hump' : '400°C Ceiling · SAC Short · STI Hump'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? '400°C Ceiling · SAC Short · STI Hump' : '400°C 熱預算上限 · SAC 自對準接觸短路 · STI 轉角駝峰'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? `Review thermal history, SAC insulation margins and STI corners; qualify mitigation for each process` : `檢查熱歷程、SAC 絕緣裕度與 STI 轉角；改善措施須依製程驗證`}</div>
           </div>
         </div>

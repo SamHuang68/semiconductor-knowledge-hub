@@ -44,7 +44,7 @@ export function renderProcessControlObject(container, lang = 'zh') {
       }
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SPC Shewhart Control Chart and Nelson Rules">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'SPC Shewhart Control Chart and Nelson Rules' : 'SPC 休哈特管制圖與 Nelson 判異規則'}">
           <!-- 圖表繪製區背景 -->
           <g transform="translate(60, 40)">
             <rect x="0" y="0" width="680" height="300" fill="#0f172a" stroke="#334155" stroke-width="1.5" rx="6"/>
@@ -56,7 +56,7 @@ export function renderProcessControlObject(container, lang = 'zh') {
 
             <!-- CL (中心線) -->
             <line x1="20" y1="150" x2="660" y2="150" stroke="#38bdf8" stroke-width="2"/>
-            <text x="665" y="140" fill="#38bdf8" font-size="11" font-weight="750">${lang === 'en' ? 'CL (Target)' : 'CL (目標值)'}</text>
+            <text x="665" y="140" fill="#38bdf8" font-size="11" font-weight="750">${lang === 'en' ? 'CL (Target)' : 'CL（目標值）'}</text>
 
             <!-- LCL (-3σ) -->
             <line x1="20" y1="240" x2="660" y2="240" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="5 3"/>
@@ -76,9 +76,9 @@ export function renderProcessControlObject(container, lang = 'zh') {
           <!-- 模式控制按鈕 -->
           <g transform="translate(180, 360)">
             ${[
-              { id: 'normal', zh: '正常受控 (Normal)', en: 'In-Control' },
-              { id: 'shift', zh: '均值偏移 (Mean Shift)', en: 'Mean Shift' },
-              { id: 'drift', zh: '腔體磨損漂移 (Drift)', en: 'Tool Drift' }
+              { id: 'normal', zh: '正常受控', en: 'In-Control' },
+              { id: 'shift', zh: '均值偏移', en: 'Mean Shift' },
+              { id: 'drift', zh: '腔體磨損漂移', en: 'Tool Drift' }
             ].map((m, idx) => `
               <rect x="${idx * 160}" y="0" width="140" height="28" rx="4"
                     fill="${spcMode === m.id ? '#0284c7' : '#1e293b'}"
@@ -105,9 +105,9 @@ export function renderProcessControlObject(container, lang = 'zh') {
           <div class="eng-obj-metric-note">${lang === 'en' ? 'Detect mean shifts, trends and abnormal cycles' : '靈敏捕捉均值位移、趨勢與週期異常'}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? 'Illustrative Hold Policy' : '示範暫停策略 (Hold)'}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? 'Illustrative Hold Policy' : '示範暫停策略'}</div>
           <div class="eng-obj-metric-value" style="color: ${spcMode === 'normal' ? 'var(--semi-teal)' : '#ef4444'};">
-            ${spcMode === 'normal' ? (lang === 'en' ? 'READY (Example)' : 'READY (示例)') : (lang === 'en' ? 'HOLD (Example)' : 'HOLD (示例)')}
+            ${spcMode === 'normal' ? (lang === 'en' ? 'READY (Example)' : '就緒（示例）') : (lang === 'en' ? 'HOLD (Example)' : '鎖批（示例）')}
           </div>
           <div class="eng-obj-metric-note">${lang === 'en' ? 'Actual lot holds depend on the site response plan' : '實際批次暫停依現場異常處置計畫決定'}</div>
         </div>
@@ -153,21 +153,21 @@ export function renderProcessControlObject(container, lang = 'zh') {
       `;
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Process Capability Cpk Gaussian Distribution">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Process Capability Cpk Gaussian Distribution' : '製程能力 Cpk 常態分佈曲線'}">
           <!-- 高斯常態分佈曲線動態渲染 -->
           <g transform="translate(100, 40)">
             <rect x="0" y="0" width="600" height="320" fill="#0f172a" stroke="#334155" stroke-width="1.5" rx="6"/>
 
             <!-- 規格界限 (USL / LSL) -->
             <line x1="80" y1="40" x2="80" y2="280" stroke="#f59e0b" stroke-width="2.5"/>
-            <text x="80" y="32" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="800">${lang === 'en' ? 'LSL (Lower Limit 80)' : 'LSL (規格下限 80)'}</text>
+            <text x="80" y="32" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="800">${lang === 'en' ? 'LSL (Lower Limit 80)' : 'LSL（規格下限 80）'}</text>
 
             <line x1="520" y1="40" x2="520" y2="280" stroke="#f59e0b" stroke-width="2.5"/>
-            <text x="520" y="32" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="800">${lang === 'en' ? 'USL (Upper Limit 520)' : 'USL (規格上限 520)'}</text>
+            <text x="520" y="32" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="800">${lang === 'en' ? 'USL (Upper Limit 520)' : 'USL（規格上限 520）'}</text>
 
             <!-- 目標中心線 Target -->
             <line x1="300" y1="40" x2="300" y2="280" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 3"/>
-            <text x="300" y="32" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? 'Target (Center 300)' : 'Target (目標中心 300)'}</text>
+            <text x="300" y="32" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? 'Target (Center 300)' : '目標中心（300）'}</text>
 
             <!-- 實際均值線 μ -->
             <line x1="${curMean}" y1="45" x2="${curMean}" y2="280" stroke="${isAcceptable ? '#38bdf8' : '#ef4444'}" stroke-width="1.5" stroke-dasharray="4 2"/>
@@ -199,7 +199,7 @@ export function renderProcessControlObject(container, lang = 'zh') {
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? 'Illustrative Disposition' : '示範處置狀態'}</div>
           <div class="eng-obj-metric-value" style="color: ${isAcceptable ? 'var(--semi-teal)' : '#ef4444'};">
-            ${isAcceptable ? (lang === 'en' ? 'PASS (Example)' : 'PASS (示例)') : (lang === 'en' ? 'HOLD (Example)' : 'HOLD (示例)')}
+            ${isAcceptable ? (lang === 'en' ? 'PASS (Example)' : '放行（示例）') : (lang === 'en' ? 'HOLD (Example)' : '鎖批（示例）')}
           </div>
           <div class="eng-obj-metric-note">${lang === 'en' ? 'Illustration only; no MES release or tool interlock' : '僅示意判定，未連接 MES 放行或機台閉鎖'}</div>
         </div>
@@ -208,13 +208,13 @@ export function renderProcessControlObject(container, lang = 'zh') {
       footerNote = t.ch17_cpk_desc;
     } else if (activeTab === 'r2r') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Run-to-Run Closed-Loop Feedback Control">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Run-to-Run Closed-Loop Feedback Control' : 'R2R 批次間閉環回饋控制'}">
           <!-- 閉環控制方塊圖 (Closed-Loop Diagram) -->
           <!-- 1. 機台加工 (Process Chamber) -->
           <g transform="translate(100, 100)">
             <rect x="0" y="0" width="160" height="70" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
             <text x="80" y="32" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">${lang === 'en' ? '1. Tool Processing' : '1. 機台加工'}</text>
-            <text x="80" y="52" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? 'Etch / Deposition (Recipe)' : '蝕刻 / 沉積 (Recipe)'}</text>
+            <text x="80" y="52" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? 'Etch / Deposition (Recipe)' : '蝕刻／沉積配方'}</text>
           </g>
 
           <line x1="260" y1="135" x2="330" y2="135" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrow)"/>
@@ -256,7 +256,7 @@ export function renderProcessControlObject(container, lang = 'zh') {
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? 'Assumed Response Cycle' : '假設控制響應週期'}</div>
-          <div class="eng-obj-metric-value">${lang === 'en' ? '1 Run (Assumed)' : '1 Run (假設)'}</div>
+          <div class="eng-obj-metric-value">${lang === 'en' ? '1 Run (Assumed)' : '1 批（假設）'}</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? 'Uncalibrated example of recipe updates between lots' : '批次間更新配方的未校準示例'}</div>
         </div>
       `;
@@ -301,8 +301,8 @@ export function renderProcessControlObject(container, lang = 'zh') {
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Automotive/3D KGD capability context; EWMA lot feedback and FDC Mahalanobis T²' : '車規／3D KGD 能力管理情境；EWMA 批次回饋與 FDC 馬氏距離 T²'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Anti-Tampering · R2R Gate · FDC T²/Q' : 'Anti-Tampering · R2R Gate · FDC T²/Q'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Anti-Tampering · R2R Gate · FDC T²/Q' : '防過度調機 · R2R 離群值閘門 · FDC 異常指標（T²/Q）'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'OCAP concepts: limit overadjustment, gate R2R outliers, adapt FDC baselines after PM' : 'OCAP 概念：限制過度調機、R2R 離群值閘門、PM 後 FDC 基準自適應'}</div>
           </div>
         </div>

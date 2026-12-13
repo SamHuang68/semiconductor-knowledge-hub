@@ -323,18 +323,18 @@ export function renderIonImplantObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Implant & Ultra-Fast Anneal Clauses' : '佈植與超高速退火條例 (Implant/Anneal)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Implant & Ultra-Fast Anneal Clauses' : '佈植與超高速退火條例（佈植與退火）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'MC/HC/MeV · PLAD · RTA · FLA/LSA' : 'MC/HC/MeV · PLAD · RTA · FLA/LSA'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? "7° tilt example, Cryo/PLAD 3D doping, spike RTA and ms/ns anneal to limit diffusion." : "7° 傾角示例、Cryo/PLAD 3D 摻雜、Spike RTA 與限制擴散的毫秒／奈秒退火。"}</div>
           </div>
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'LSS Range & Thermal Depth Law' : '高斯射程與熱穿透深度律 (Implant Law)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'LSS Range & Thermal Depth Law' : '高斯射程與熱穿透深度律（物理定律）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'L_diff = 2√(Dt) · L_th = 2√(α·t_p)' : 'L_diff = 2√(Dt) · L_th = 2√(α·t_p)'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? "Teaching overview: Gaussian range, FLA/LSA to limit diffusion and an illustrative 4 µm thermal depth." : "教學概覽：高斯射程、限制擴散的 FLA/LSA 與 4 µm 熱穿透深度示例。"}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Channeling Tail · TED · Crust Pop' : 'Channeling Tail · TED · Crust Pop'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Channeling Tail · TED · Crust Pop' : '通道效應長尾 · 瞬態增強擴散（TED）· 光阻硬殼爆裂'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? "Review channeling tails, TED and resist crust damage. A 7° tilt/PAI or anneal strategy requires process-specific validation." : "檢查通道效應長尾、TED 與光阻硬殼損傷；7° 傾角／PAI 或退火策略須依製程驗證。"}</div>
           </div>
         </div>

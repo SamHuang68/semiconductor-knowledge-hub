@@ -72,11 +72,11 @@ export function renderMemoryTechObject(container, lang = 'zh') {
       const refiX = Math.round((refreshWindowMs / 128) * 160);
 
       viewportHtml = `
-        <svg viewBox="0 0 800 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DRAM 1T1C High-Aspect Capacitor Structure and Discharge Kinetics">
+        <svg viewBox="0 0 800 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'DRAM 1T1C High-Aspect Capacitor Structure and Discharge Kinetics' : 'DRAM 1T1C 高深寬比電容結構與放電保持動力學'}">
           <!-- 上方超高深寬比圓柱電容陣列 (動態深寬比) -->
           <g transform="translate(50, 25)">
             <rect x="0" y="0" width="470" height="285" fill="#0f172a" stroke="#0ea5e9" stroke-width="1.5" rx="6"/>
-            <text x="235" y="24" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">${lang === 'en' ? `DRAM cylinder capacitors (AR ${dramAR}:1 · C = ${cCell.toFixed(1)} fF)` : `DRAM 圓柱立體電容 (Aspect Ratio ${dramAR}:1 · C = ${cCell.toFixed(1)} fF)`}</text>
+            <text x="235" y="24" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">${lang === 'en' ? `DRAM cylinder capacitors (AR ${dramAR}:1 · C = ${cCell.toFixed(1)} fF)` : `DRAM 圓柱立體電容（深寬比 ${dramAR}:1 · C = ${cCell.toFixed(1)} fF）`}</text>
 
             <!-- 垂直圓柱電容結構 (動態視覺高度) -->
             ${[45, 115, 185, 255, 325, 395].map((x, idx) => `
@@ -125,10 +125,10 @@ export function renderMemoryTechObject(container, lang = 'zh') {
             <rect x="0" y="0" width="700" height="115" fill="#1e293b" stroke="#334155" stroke-width="1.5" rx="6"/>
             <!-- 埋入式字元線 (bWL) -->
             <rect x="50" y="40" width="270" height="32" rx="3" fill="#475569" stroke="#f59e0b" stroke-width="1.5"/>
-            <text x="185" y="61" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">${lang === 'en' ? `Buried word-line (bWL)` : `埋入式字元線 (Buried Word-Line bWL)`}</text>
+            <text x="185" y="61" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">${lang === 'en' ? `Buried word-line (bWL)` : `埋入式字元線（bWL）`}</text>
             <!-- 位元線 (Bit-Line BL) -->
             <rect x="380" y="40" width="270" height="32" rx="3" fill="#475569" stroke="#10b981" stroke-width="1.5"/>
-            <text x="515" y="61" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">${lang === 'en' ? `Vertical bit-line (BL)` : `垂直位元線 (Bit-Line BL)`}</text>
+            <text x="515" y="61" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">${lang === 'en' ? `Vertical bit-line (BL)` : `垂直位元線（BL）`}</text>
             <text x="350" y="98" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? svgTextLines('The word-line controls the access transistor, connecting the cell capacitor to the bit-line.\nThe sense amplifier reads the small voltage difference.', 350, 90, 13) : svgTextLines('字元線控制存取電晶體，使儲存電容與位元線連接。\n感測放大器讀取微小電壓差。', 350, 90, 13)}</text>
           </g>
           <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="205" r="72" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 130,65 Q 400,35 670,65" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g><g class="eng-kinetic-overlay" pointer-events="none"><path d="M 150,200 L 650,200" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 6" class="anim-data-flow" opacity="0.6"/><path d="M 400,70 L 400,340" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 6" class="anim-beam" opacity="0.65"/></g>
@@ -148,7 +148,7 @@ export function renderMemoryTechObject(container, lang = 'zh') {
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? 'Model retention margin' : '模型保持裕度'}</div>
-          <div class="eng-obj-metric-value" style="color: ${retMargin >= 2.0 ? 'var(--semi-teal)' : '#ef4444'};">${retMargin}× Margin</div>
+          <div class="eng-obj-metric-value" style="color: ${retMargin >= 2.0 ? 'var(--semi-teal)' : '#ef4444'};">${lang === 'en' ? `${retMargin}× Margin` : `${retMargin}× 裕度`}</div>
           <div class="eng-obj-metric-note">${retMargin >= 2.0 ? (lang === 'en' ? 'Higher model margin; not a data-reliability guarantee' : '較高模型裕度；不代表資料可靠度保證') : (lang === 'en' ? 'Lower model margin; check the actual device conditions' : '較低模型裕度；須查核實際料號條件')}</div>
         </div>
       `;
@@ -166,7 +166,7 @@ export function renderMemoryTechObject(container, lang = 'zh') {
           <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
             <span style="font-size: 11px; color: #94a3b8; font-family: monospace;">${lang === 'en' ? `Total stack height:` : `總堆疊厚度:`} <strong style="color: #38bdf8; font-size: 13px;">${stackH} µm</strong></span>
             <span class="ch13-status-badge" style="font-size: 11px; padding: 2px 7px; border-radius: 4px; background: rgba(15,23,42,0.6); border: 1px solid var(--border-subtle); color: #fbbf24; font-weight: 700;">
-              ${lang === 'en' ? `HAR hole aspect ratio:` : `HAR 孔深寬比:`} ${harAR}:1 (${decks} Deck${decks > 1 ? 's' : ''})
+              ${lang === 'en' ? `HAR hole aspect ratio:` : `HAR 孔深寬比:`} ${harAR}:1 (${lang === 'en' ? `${decks} Deck${decks > 1 ? 's' : ''}` : `${decks} 疊層`})
             </span>
           </div>
         </div>
@@ -178,7 +178,7 @@ export function renderMemoryTechObject(container, lang = 'zh') {
       const deckSeamY = decks > 1 ? Math.round(35 + (290 / decks)) : 0;
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3D NAND Flash High Aspect Ratio Architecture and Multi-Deck Staircase">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? '3D NAND Flash High Aspect Ratio Architecture and Multi-Deck Staircase' : '3D NAND 高深寬比通道孔與多階字元線階梯架構'}">
           <!-- 左側：交替疊層與垂直通道孔 (Alternating Stack & HAR Etch) -->
           <g transform="translate(50, 25)">
             <rect x="0" y="0" width="350" height="360" fill="#0f172a" stroke="#0ea5e9" stroke-width="1.5" rx="6"/>
@@ -207,7 +207,7 @@ export function renderMemoryTechObject(container, lang = 'zh') {
           <!-- 右側：金字塔階梯狀接點引出 (Word-Line Staircase Contact Pads) -->
           <g transform="translate(420, 25)">
             <rect x="0" y="0" width="330" height="360" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" rx="6"/>
-            <text x="165" y="24" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="750">${lang === 'en' ? `Word-line staircase (${nandLayers} tiers)` : `字元線階梯狀引出 (${nandLayers} Tiers Staircase)`}</text>
+            <text x="165" y="24" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="750">${lang === 'en' ? `Word-line staircase (${nandLayers} tiers)` : `字元線階梯狀引出（${nandLayers} 層階梯）`}</text>
 
             <!-- 階梯幾何形狀 (逐層向後退縮) -->
             ${Array.from({ length: 8 }, (_, i) => `
@@ -228,16 +228,16 @@ export function renderMemoryTechObject(container, lang = 'zh') {
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch13_metric_nand_layers}</div>
           <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark);">${lang === 'en' ? `${nandLayers} layers (${stackH} µm)` : `${nandLayers} 層 (${stackH} µm)`}</div>
-          <div class="eng-obj-metric-note">${lang === 'en' ? `${decks}-deck aligned stack (${decks} decks)` : `${decks} 層多階對準堆疊 (${decks} Decks Architecture)`}</div>
+          <div class="eng-obj-metric-note">${lang === 'en' ? `${decks}-deck aligned stack (${decks} decks)` : `${decks} 層多階對準堆疊（${decks} 疊架構）`}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? `HAR hole aspect ratio` : `HAR 深孔高寬比`}</div>
-          <div class="eng-obj-metric-value" style="color: #fbbf24;">${harAR}:1 Aspect Ratio</div>
+          <div class="eng-obj-metric-value" style="color: #fbbf24;">${lang === 'en' ? `${harAR}:1 Aspect Ratio` : `${harAR}:1 深寬比`}</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? `Low-temperature plasma rapidly etches through micrometers of alternating dielectrics` : `低溫電漿極速穿透多微米交替介電層`}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? `Storage capacity per die` : `單顆裸晶儲存容量`}</div>
-          <div class="eng-obj-metric-value" style="color: var(--semi-teal);">${(dieCapacity / 1000).toFixed(2)} Tb / Die</div>
+          <div class="eng-obj-metric-value" style="color: var(--semi-teal);">${lang === 'en' ? `${(dieCapacity / 1000).toFixed(2)} Tb / Die` : `${(dieCapacity / 1000).toFixed(2)} Tb／裸晶`}</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? `TLC (3-bit/cell) stores data in 8 threshold-voltage levels` : `TLC (3-bit/cell) 8階電壓臨界量化儲存`}</div>
         </div>
       `;
@@ -245,11 +245,11 @@ export function renderMemoryTechObject(container, lang = 'zh') {
       footerNote = t.ch13_nand_desc;
     } else if (activeTab === 'hbm') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HBM 3D TSV High-Bandwidth Stacking">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'HBM 3D TSV High-Bandwidth Stacking' : 'HBM 3D TSV 高頻寬立體堆疊架構'}">
           <!-- 底層邏輯控制基底 (Base Die) -->
           <g transform="translate(150, 310)">
             <rect x="0" y="0" width="500" height="64" rx="4" fill="#0f172a" stroke="#0ea5e9" stroke-width="2"/>
-            <text x="250" y="30" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${lang === 'en' ? `Base logic die / buffer die` : `底層邏輯控制晶粒 (Base Logic Die / Buffer Die)`}</text>
+            <text x="250" y="30" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${lang === 'en' ? `Base logic die / buffer die` : `底層邏輯控制晶粒（Base Die）`}</text>
             <text x="250" y="54" text-anchor="middle" fill="#38bdf8" font-size="10">${lang === 'en' ? `BIST self-test, repair circuits and 1024-bit PHY` : `內建 BIST 自我檢測、修復電路與 1024-bit PHY 介面`}</text>
           </g>
 
@@ -258,7 +258,7 @@ export function renderMemoryTechObject(container, lang = 'zh') {
             <g transform="translate(180, ${260 - idx * 55})">
               <!-- DRAM Die -->
               <rect x="0" y="0" width="440" height="42" rx="3" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
-              <text x="220" y="24" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">${lang === 'en' ? `DRAM core die #${5 - layer} (~30 µm thinning)` : `DRAM Core Die #${5 - layer} (~30 µm 超薄削磨)`}</text>
+              <text x="220" y="24" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">${lang === 'en' ? `DRAM core die #${5 - layer} (~30 µm thinning)` : `DRAM 核心晶粒 #${5 - layer}（~30 µm 超薄削磨）`}</text>
               <!-- 貫穿 TSV 柱與微凸塊 -->
               ${[40, 100, 160, 220, 280, 340, 400].map(tx => `
                 <line x1="${tx}" y1="0" x2="${tx}" y2="42" stroke="#38bdf8" stroke-width="2.5"/>
@@ -286,12 +286,12 @@ export function renderMemoryTechObject(container, lang = 'zh') {
           <div class="eng-obj-metric-note">${lang === 'en' ? `HBM3e provides high memory bandwidth for AI GPUs` : `HBM3e 提供 AI GPU 充足記憶體頻寬`}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? `Bus width` : `匯流排位元寬度 (Bus Width)`}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? `Bus width` : `匯流排位元寬度`}</div>
           <div class="eng-obj-metric-value">1024-bit</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? `Greater parallelism than conventional DDR5 (32-bit/ch)` : `傳統 DDR5 (32-bit/ch) 難以企及之平行度`}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? `Die thickness (thinning)` : `裸晶厚度 (Die Thinning)`}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? `Die thickness (thinning)` : `裸晶薄化厚度`}</div>
           <div class="eng-obj-metric-value">~ 30 µm</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? `Precision back-grinding and micro-bump thermocompression bonding (TCB)` : `精密背磨與微凸塊熱壓鍵合 (TCB)`}</div>
         </div>
@@ -327,18 +327,18 @@ export function renderMemoryTechObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Memory & Emerging NVM Clauses' : '記憶體全譜系條例 (Memory Clauses)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Memory & Emerging NVM Clauses' : '記憶體全譜系（記憶體譜系）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'DRAM 4F² · CBA · HBM · MRAM/FeRAM' : 'DRAM 4F² · CBA · HBM · MRAM/FeRAM'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'DRAM 4F² VCT/3D, 3D NAND CBA, HBM MR-MUF/TC-NCF & MRAM/RRAM/FeRAM' : 'DRAM 4F² VCT/3D、3D NAND CBA、HBM MR-MUF/TC-NCF 與 MRAM/RRAM/FeRAM'}</div>
           </div>
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Charge-Sharing & F-N Tunneling Law' : 'DRAM 電荷分配與 F-N 穿隧律 (Memory Law)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Charge-Sharing & F-N Tunneling Law' : 'DRAM 電荷分配與 F-N 穿隧律（物理定律）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'ΔV_BL = Vdd/[2(1+C_BL/C_s)] · BW = N·R/8' : 'ΔV_BL = Vdd/[2(1+C_BL/C_s)] · BW = N·R/8'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'DRAM 50:1 capacitor, 3D NAND F-N tunneling & HBM4 2048-bit BW' : 'DRAM 50:1 高深寬比電容、3D NAND F-N 穿隧與 HBM4 2048-bit 頻寬'}</div>
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure & OCAP Teaching Topics' : '失效與 OCAP 教學議題'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'DRAM VRT · WL Mo Void · HBM MR-MUF' : 'DRAM VRT · WL Mo Void · HBM MR-MUF'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'DRAM VRT · WL Mo Void · HBM MR-MUF' : 'DRAM 可變保持時間（VRT）· 字元線鉬空洞 · HBM 模塑底填（MR-MUF）'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Topics: DRAM VRT and On-Die ECC; word-line fill and fluorine-free Mo; HBM bridges and MR-MUF. No claim of eliminating failures.' : '議題：DRAM VRT 與 On-Die ECC、字元線填孔與無氟鉬、HBM 橋接與 MR-MUF；不宣稱能消除失效。'}</div>
           </div>
         </div>

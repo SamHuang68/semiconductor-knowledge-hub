@@ -28,12 +28,12 @@ export function renderCMPObject(container, lang = 'zh') {
             <span class="eng-obj-slider-val">${speed} RPM</span>
           </div>
           <div style="font-size: 11.5px; color: #f59e0b; margin-left: auto;">
-            Preston MRR = <strong style="color: #38bdf8;">${mrr} nm/min</strong>
+            ${lang === 'en' ? 'Preston MRR' : 'Preston 移除率（MRR）'} = <strong style="color: #38bdf8;">${mrr} nm/min</strong>
           </div>
         </div>
       `;
       viewportHtml = `
-        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CMP Tool Kinematics">
+        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'CMP Tool Kinematics' : 'CMP 化學機械研磨運動學'}">
           <!-- 1. 旋轉研磨大盤 (Polishing Pad, 直徑 760mm) -->
           <g transform="translate(320, 220)">
             <circle cx="0" cy="0" r="180" fill="#1e293b" stroke="#475569" stroke-width="2"/>
@@ -108,7 +108,7 @@ export function renderCMPObject(container, lang = 'zh') {
       footerNote = t.ch08_preston_note;
     } else if (activeTab === 'micro') {
       viewportHtml = `
-        <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CMP Chemical Mechanical Mechanism">
+        <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'CMP Chemical Mechanical Mechanism' : 'CMP 化學機械協同作用機制'}">
           <!-- 上方旋轉聚氨酯研磨墊 (Pad Asperities 微孔微突起) -->
           <g transform="translate(100, 30)">
             <rect x="0" y="0" width="600" height="40" fill="#334155" stroke="#64748b"/>
@@ -158,7 +158,7 @@ export function renderCMPObject(container, lang = 'zh') {
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? "Global planarization capability" : "全域平坦化能力"}</div>
-          <div class="eng-obj-metric-value" style="color: var(--semi-teal);">Planarization &gt; 95%</div>
+          <div class="eng-obj-metric-value" style="color: var(--semi-teal);">${lang === 'en' ? 'Planarization' : '全域平坦化'} &gt; 95%</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "Sole focus safeguard for lithography depth of focus (DOF)" : "微影焦深 (DOF) 唯一定焦保障技術"}</div>
         </div>
       `;
@@ -167,7 +167,7 @@ export function renderCMPObject(container, lang = 'zh') {
     } else {
       // Defects & Dummy Fill
       viewportHtml = `
-        <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CMP Defects">
+        <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'CMP Defects' : 'CMP 研磨異常缺陷'}">
           <!-- 1. 碟化 (Dishing) -->
           <g transform="translate(60, 40)">
             <rect x="0" y="0" width="310" height="260" rx="4" fill="#131e2b" stroke="#ef4444"/>
@@ -246,13 +246,13 @@ export function renderCMPObject(container, lang = 'zh') {
             <div class="eng-obj-metric-note">${lang === 'en' ? 'STI ceria, RMG gate, 3-step Cu CMP & 3D SoIC 1–3nm Cu dishing control' : 'STI 氧化鈰、RMG 定高、雙鑲嵌銅三步研磨與 3D SoIC 1–3nm 銅碟化精控'}</div>
           </div>
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Preston & Hybrid Bond Thermal Law' : 'Preston 與混合鍵合熱膨脹律 (CMP Law)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Preston & Hybrid Bond Thermal Law' : 'Preston 與混合鍵合熱膨脹律（物理定律）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'MRR = Kp·P·V · Δh_Cu = Δα·H·ΔT' : 'MRR = Kp·P·V · Δh_Cu = Δα·H·ΔT'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Preston pattern-density pressure & 1–3 nm Cu thermal bridging' : 'Preston 局部有效壓力與 3D 混合鍵合 1–3 nm 銅凹陷熱膨脹橋接'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Cu dishing · Scratches · Recess (example: 1.5 nm)' : '銅碟化 · 刮痕 · 凹陷（示例：1.5 nm）'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Cu dishing · Scratches · Recess (example: 1.5 nm)' : '銅碟化 · 刮痕 · 凹陷（示意：1.5 nm）'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'For dishing, review pattern density; for scratches, slurry particle control; for hybrid-bond recess, CMP endpoint control. Qualify actions for each process.' : '碟化應檢查圖形密度，刮痕應檢查研磨液粒子控制，混合鍵合凹陷應檢查 CMP 終點控制；改善措施須依各製程驗證。'}</div>
           </div>
         </div>

@@ -14,7 +14,7 @@ export function renderChipJourneyObject(container, lang = 'zh') {
     if (activeTab === 'timeline') {
       const stages = [
         { label: lang === 'zh' ? '1. 矽石沙石' : '1. Silica Sand', sub: lang === 'en' ? 'Quartz feedstock' : '石英原料' },
-        { label: lang === 'zh' ? '2. 晶棒切片' : '2. Ingot / Slicing', sub: '300mm Wafer' },
+        { label: lang === 'zh' ? '2. 晶棒切片' : '2. Ingot / Slicing', sub: lang === 'en' ? '300mm Wafer' : '300 mm 晶圓' },
         { label: lang === 'zh' ? '3. 晶圓前段' : '3. Front-End Fab', sub: lang === 'en' ? 'Example: 1500 steps' : '示例：1500工步' },
         { label: lang === 'zh' ? '4. 晶圓測試' : '4. Wafer Test', sub: lang === 'en' ? "WAT + CP probing" : "WAT + CP 針測" },
         { label: lang === 'zh' ? '5. 先進封裝' : '5. Packaging', sub: '2.5D CoWoS' },
@@ -22,7 +22,7 @@ export function renderChipJourneyObject(container, lang = 'zh') {
       ];
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chip Life Journey Macro Timeline">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Chip Life Journey Macro Timeline' : '晶片一生製造全景時間軸'}">
           <defs>
             <linearGradient id="journeyFlow" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stop-color="#38bdf8"/>
@@ -212,7 +212,7 @@ export function renderChipJourneyObject(container, lang = 'zh') {
       footerNote = t.ch00_timeline_desc;
     } else if (activeTab === 'boundary') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FEOL vs BEOL vs OSAT Boundaries">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'FEOL vs BEOL vs OSAT Boundaries' : '前段、中段、後段與封測邊界'}">
           <!-- 四大領域邊界分割 -->
           <g transform="translate(50, 40)">
             <!-- 1. FEOL -->
@@ -302,12 +302,12 @@ export function renderChipJourneyObject(container, lang = 'zh') {
     } else {
       // hierarchy 模式
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lot, Wafer, Reticle Shot, Die Hierarchy">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Lot, Wafer, Reticle Shot, Die Hierarchy' : '批號、晶圓、曝光場與晶粒階層'}">
           <g transform="translate(60, 40)">
             <!-- 階層 1: Lot (批) -->
             <g transform="translate(0, 0)">
               <rect x="0" y="0" width="150" height="130" rx="6" fill="#09131b" stroke="#38bdf8" stroke-width="2"/>
-              <text x="75" y="28" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "1 Lot (batch)" : "1 Lot (批號)"}</text>
+              <text x="75" y="28" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "1 Lot (batch)" : "1 批（Lot）"}</text>
               <rect x="35" y="45" width="80" height="40" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
               <text x="75" y="68" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="800">${lang === 'en' ? "25 wafers" : "25 片晶圓"}</text>
               <text x="75" y="105" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? "Loaded in one airtight FOUP" : "裝載於單一 FOUP 氣密盒"}</text>
@@ -318,7 +318,7 @@ export function renderChipJourneyObject(container, lang = 'zh') {
             <!-- 階層 2: Wafer (晶圓) -->
             <g transform="translate(190, 0)">
               <rect x="0" y="0" width="150" height="130" rx="6" fill="#09131b" stroke="#10b981" stroke-width="2"/>
-              <text x="75" y="28" text-anchor="middle" fill="#10b981" font-size="13" font-weight="750">${lang === 'en' ? "1 Wafer" : "1 Wafer (單片)"}</text>
+              <text x="75" y="28" text-anchor="middle" fill="#10b981" font-size="13" font-weight="750">${lang === 'en' ? "1 Wafer" : "1 片晶圓（Wafer）"}</text>
               <circle cx="75" cy="65" r="24" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
               <text x="75" y="70" text-anchor="middle" fill="#10b981" font-size="11" font-weight="800">300 mm</text>
               <text x="75" y="105" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? "12-inch class · ≈706 cm²" : "12吋級 · 約706 cm²"}</text>
@@ -329,7 +329,7 @@ export function renderChipJourneyObject(container, lang = 'zh') {
             <!-- 階層 3: Reticle Shot (光罩曝光場) -->
             <g transform="translate(380, 0)">
               <rect x="0" y="0" width="150" height="130" rx="6" fill="#09131b" stroke="#f59e0b" stroke-width="2"/>
-              <text x="75" y="28" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="750">${lang === 'en' ? "1 Shot (exposure field)" : "1 Shot (曝光場)"}</text>
+              <text x="75" y="28" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="750">${lang === 'en' ? "1 Shot (exposure field)" : "1 次曝光場（Shot）"}</text>
               <rect x="35" y="45" width="80" height="40" rx="2" fill="#1e293b" stroke="#f59e0b" stroke-width="1"/>
               <text x="75" y="68" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="800">26 × 33 mm</text>
               <text x="75" y="105" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? "Example field; tool-dependent" : "曝光場示例；依機型而異"}</text>
@@ -340,7 +340,7 @@ export function renderChipJourneyObject(container, lang = 'zh') {
             <!-- 階層 4: Die (晶粒) -->
             <g transform="translate(570, 0)">
               <rect x="0" y="0" width="120" height="130" rx="6" fill="#09131b" stroke="#ec4899" stroke-width="2"/>
-              <text x="60" y="28" text-anchor="middle" fill="#ec4899" font-size="13" font-weight="750">${lang === 'en' ? "1 Die" : "1 Die (晶粒)"}</text>
+              <text x="60" y="28" text-anchor="middle" fill="#ec4899" font-size="13" font-weight="750">${lang === 'en' ? "1 Die" : "1 顆晶粒（Die）"}</text>
               <rect x="35" y="45" width="50" height="40" rx="2" fill="#ec4899" opacity="0.3"/>
               <text x="60" y="70" text-anchor="middle" fill="#ec4899" font-size="11" font-weight="800">100 mm²</text>
               <text x="60" y="105" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? "Example: 15 billion" : "示例：150億電晶體"}</text>
@@ -362,12 +362,12 @@ export function renderChipJourneyObject(container, lang = 'zh') {
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? "Standard lot size" : "標準批次大小 (Lot)"}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? "Standard lot size" : "標準批次大小"}</div>
           <div class="eng-obj-metric-value">${lang === 'en' ? "25 × 300mm wafers" : "25 片 300mm 晶圓"}</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "1 fully loaded FOUP" : "滿載 1 個 FOUP 晶圓盒"}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? "Reticle field size" : "曝光場尺寸 (Reticle Field)"}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? "Reticle field size" : "曝光場尺寸"}</div>
           <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark);">26 mm × 33 mm</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "Example: 60~80 shots; depends on field layout" : "示例：60~80次Shot；依曝光場排版而異"}</div>
         </div>
@@ -417,8 +417,8 @@ export function renderChipJourneyObject(container, lang = 'zh') {
             <div class="eng-obj-metric-note">${lang === 'en' ? '858 mm² field example. GDPW above uses area only; the calculator adds perimeter loss. 3D yield assumes simplified factors, not calibrated performance.' : '858 mm²曝光場示例；上式GDPW僅取面積比，計算器另計周界損失。3D良率為簡化因子假設，未經實測校準。'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Stitch Open · KGD Escape · Pad Oxide' : 'Stitch Open · KGD Escape · Pad Oxide'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Stitch Open · KGD Escape · Pad Oxide' : '拼接開路 · 已知良品（KGD）逃逸 · 墊氧化層損傷'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Illustrative failure mechanisms for investigation; prevention requires process-specific verification.' : '異常機制僅供教學與調查；預防效果須依實際流程驗證。'}</div>
           </div>
         </div>

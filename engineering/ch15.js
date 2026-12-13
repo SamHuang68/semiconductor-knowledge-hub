@@ -42,7 +42,7 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
             <span class="eng-obj-slider-val">${sidewallAngle.toFixed(1)}°</span>
           </div>
           <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 11px; color: #94a3b8; font-family: monospace;">Bottom CD: <strong style="color: #38bdf8; font-size: 13px;">${bottomCD.toFixed(2)} nm</strong></span>
+            <span style="font-size: 11px; color: #94a3b8; font-family: monospace;">${lang === 'en' ? 'Bottom CD:' : '底部關鍵尺寸（Bottom CD）：'} <strong style="color: #38bdf8; font-size: 13px;">${bottomCD.toFixed(2)} nm</strong></span>
             <span style="font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #ffffff; border: 1px solid var(--border-subtle); color: #10b981; font-weight: 700;">
               LWR: ${lwr} nm
             </span>
@@ -79,14 +79,14 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
           <g transform="translate(150, 175)">
             <!-- 矽基底 -->
             <rect x="0" y="60" width="500" height="40" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
-            <text x="250" y="85" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? `Silicon substrate · θ = ${sidewallAngle.toFixed(1)}°` : `矽晶圓基板 (Silicon Substrate) · θ = ${sidewallAngle.toFixed(1)}°`}</text>
+            <text x="250" y="85" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? `Silicon substrate · θ = ${sidewallAngle.toFixed(1)}°` : `矽晶圓基板 · θ = ${sidewallAngle.toFixed(1)}°`}</text>
 
             <!-- 奈米線條光阻/金屬圖案 (Line/Space Pattern with dynamic sidewall angle) -->
             <g transform="translate(180, 0)">
               <!-- 幾何梯形 (動態側壁傾角) -->
               <polygon points="${topOffset},0 ${140 - topOffset},0 140,60 0,60" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
-              <text x="70" y="30" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="750">${lang === 'en' ? `Nanoscale line` : `奈米圖案 (Line)`}</text>
-              <text x="70" y="45" text-anchor="middle" fill="#38bdf8" font-size="9.5">Bottom CD = ${bottomCD.toFixed(2)} nm</text>
+              <text x="70" y="30" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="750">${lang === 'en' ? `Nanoscale line` : `奈米線條圖案`}</text>
+              <text x="70" y="45" text-anchor="middle" fill="#38bdf8" font-size="9.5">${lang === 'en' ? 'Bottom CD' : '底部關鍵尺寸（Bottom CD）'} = ${bottomCD.toFixed(2)} nm</text>
 
               <!-- 側壁二次電子逃逸 (Edge Blooming δ ∝ 1/cosθ) -->
               <circle cx="${topOffset / 2}" cy="30" r="${Math.min(7, 3 + seMultiplier * 0.8)}" fill="#fbbf24"/>
@@ -107,7 +107,7 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
             <line x1="180" y1="20" x2="180" y2="88" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2 2"/>
             <line x1="320" y1="20" x2="320" y2="88" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2 2"/>
             <line x1="180" y1="88" x2="320" y2="88" stroke="#f59e0b" stroke-width="2"/>
-            <text x="250" y="84" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="750">${lang === 'en' ? `← Geometric Bottom CD (${bottomCD.toFixed(2)} nm) →` : `← 梯形幾何 Bottom CD (${bottomCD.toFixed(2)} nm) →`}</text>
+            <text x="250" y="84" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="750">${lang === 'en' ? `← Geometric Bottom CD (${bottomCD.toFixed(2)} nm) →` : `← 梯形幾何 底部關鍵尺寸（Bottom CD: ${bottomCD.toFixed(2)} nm） →`}</text>
           </g>
           <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="205" r="72" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 130,65 Q 400,35 670,65" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
@@ -117,7 +117,7 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch15_bottom_cd}</div>
           <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark);">${bottomCD.toFixed(2)} nm</div>
-          <div class="eng-obj-metric-note">${lang === 'en' ? `Top CD: 12.0 nm · Sidewall angle θ: ${sidewallAngle.toFixed(1)}°` : `Top CD: 12.0 nm · 側壁角度 θ: ${sidewallAngle.toFixed(1)}°`}</div>
+          <div class="eng-obj-metric-note">${lang === 'en' ? `Top CD: 12.0 nm · Sidewall angle θ: ${sidewallAngle.toFixed(1)}°` : `頂部關鍵尺寸（Top CD）：12.0 nm · 側壁角度 θ: ${sidewallAngle.toFixed(1)}°`}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch15_se_yield}</div>
@@ -127,7 +127,7 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch15_lwr_label}</div>
           <div class="eng-obj-metric-value" style="color: ${parseFloat(lwr) > 2.0 ? '#ef4444' : 'var(--semi-teal)'};">${lwr} nm</div>
-          <div class="eng-obj-metric-note">${lang === 'en' ? `Energy ${landingEnergy} eV · SNR example ${snr} dB; damage not assessed` : `能量 ${landingEnergy} eV · SNR示例 ${snr} dB；未評估損傷`}</div>
+          <div class="eng-obj-metric-note">${lang === 'en' ? `Energy ${landingEnergy} eV · SNR example ${snr} dB; damage not assessed` : `能量 ${landingEnergy} eV · SNR 訊噪比示意 ${snr} dB；未評估損傷`}</div>
         </div>
       `;
 
@@ -138,7 +138,7 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
           <!-- 左側：明場光學檢測 (Bright-field Inspection) -->
           <g transform="translate(60, 30)">
             <rect x="0" y="0" width="320" height="350" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" rx="6"/>
-            <text x="160" y="28" text-anchor="middle" fill="#38bdf8" font-size="12.5" font-weight="750">${lang === 'en' ? `Bright-field inspection (normal incidence)` : `明場檢測 (Bright-Field: 垂直入射)`}</text>
+            <text x="160" y="28" text-anchor="middle" fill="#38bdf8" font-size="12.5" font-weight="750">${lang === 'en' ? `Bright-field inspection (normal incidence)` : `明場檢測（垂直入射）`}</text>
             <text x="160" y="46" text-anchor="middle" fill="#94a3b8" font-size="10">${lang === 'en' ? `High-NA lens · Normal reflection · Pattern deformation` : `高 NA 透鏡 · 收集正向反射光 · 偵測圖案變形`}</text>
 
             <!-- 光路結構 -->
@@ -167,7 +167,7 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
           <!-- 右側：暗場雷射散射檢測 (Dark-field Inspection) -->
           <g transform="translate(420, 30)">
             <rect x="0" y="0" width="320" height="350" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" rx="6"/>
-            <text x="160" y="28" text-anchor="middle" fill="#fbbf24" font-size="12.5" font-weight="750">${lang === 'en' ? `Dark-field inspection (grazing incidence)` : `暗場檢測 (Dark-Field: 斜角掠射)`}</text>
+            <text x="160" y="28" text-anchor="middle" fill="#fbbf24" font-size="12.5" font-weight="750">${lang === 'en' ? `Dark-field inspection (grazing incidence)` : `暗場檢測（斜角掠射）`}</text>
             <text x="160" y="46" text-anchor="middle" fill="#94a3b8" font-size="10">${lang === 'en' ? `Oblique laser · Specular light excluded · Small particles` : `雷射斜射 · 鏡面反射避開透鏡 · 偵測微小微粒`}</text>
 
             <!-- 斜入射雷射 (Grazing Angle Laser) -->
@@ -209,13 +209,13 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? `Throughput example (unverified)` : `吞吐量例值（未確認）`}</div>
-          <div class="eng-obj-metric-value">&gt; 60 Wafers/hr</div>
+          <div class="eng-obj-metric-value">${lang === 'en' ? '&gt; 60 Wafers/hr' : '&gt; 60 片／小時'}</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? `Throughput and "ten billion dies in minutes" are unverified examples` : `吞吐量與「數分鐘掃描百億晶粒」例值均未確認`}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? `Identification-rate example (unverified)` : `辨識率例值（未確認）`}</div>
           <div class="eng-obj-metric-value">&gt; 99.5%</div>
-          <div class="eng-obj-metric-note">${lang === 'en' ? `Die-to-database concept; identification rate is not calculated` : `Die-to-Database概念示例；未計算辨識率`}</div>
+          <div class="eng-obj-metric-note">${lang === 'en' ? `Die-to-database concept; identification rate is not calculated` : `晶粒對資料庫（Die-to-Database）比對示意；未計算辨識率`}</div>
         </div>
       `;
 
@@ -229,7 +229,7 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
             <text x="60" y="22" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">${lang === 'en' ? `Broadband light + polarizer` : `寬頻光源 + 起偏器`}</text>
             <!-- 照射光線 -->
             <line x1="120" y1="35" x2="300" y2="220" stroke="#38bdf8" stroke-width="2.5"/>
-            <text x="170" y="110" fill="#38bdf8" font-size="10">${lang === 'en' ? `Linearly polarized light` : `線偏振光 (Linearly Polarized)`}</text>
+            <text x="170" y="110" fill="#38bdf8" font-size="10">${lang === 'en' ? `Linearly polarized light` : `線偏振光`}</text>
             <path d="M 170,145 L 240,158" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 2"/>
             <text x="120" y="150" fill="#f59e0b" font-size="11" font-weight="700">θ = 70°</text>
           </g>
@@ -246,7 +246,7 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
 
             <!-- 矽基底 (Si Substrate) -->
             <rect x="0" y="35" width="300" height="40" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
-            <text x="150" y="60" text-anchor="middle" fill="#cbd5e1" font-size="11">${lang === 'en' ? `Silicon substrate` : `矽晶圓基板 (Si Substrate)`}</text>
+            <text x="150" y="60" text-anchor="middle" fill="#cbd5e1" font-size="11">${lang === 'en' ? `Silicon substrate` : `矽晶圓基板`}</text>
           </g>
 
           <!-- 反射光路、檢偏器與光譜儀 (Analyzer & Spectrometer) -->
@@ -254,7 +254,7 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
             <line x1="-150" y1="170" x2="30" y2="35" stroke="#f59e0b" stroke-width="2.5"/>
             <!-- 橢圓偏振光標示 -->
             <ellipse cx="-50" cy="110" rx="14" ry="7" fill="none" stroke="#f59e0b" stroke-width="1.5" transform="rotate(-35 -50 110)"/>
-            <text x="-40" y="90" fill="#fbbf24" font-size="10">${lang === 'en' ? `Elliptically polarized light` : `橢圓偏振光 (Elliptically Polarized)`}</text>
+            <text x="-40" y="90" fill="#fbbf24" font-size="10">${lang === 'en' ? `Elliptically polarized light` : `橢圓偏振光`}</text>
 
             <rect x="30" y="10" width="130" height="40" rx="3" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
             <text x="95" y="28" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="750">${lang === 'en' ? `Analyzer + CCD spectrometer` : `檢偏器 + CCD 光譜儀`}</text>
@@ -330,7 +330,7 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? `Failure & OCAP teaching topics` : `失效與 OCAP 教學議題`}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'SEM Shrinkage · OCD GOF · C-SAM Edge' : 'SEM Shrinkage · OCD GOF · C-SAM Edge'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'SEM Shrinkage · OCD GOF · C-SAM Edge' : '電子束光阻萎縮 · OCD 擬合度 · C-SAM 邊緣遮蔽'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? `Topics: e-beam resist shrinkage, OCD correlation and coupling, hybrid-metrology feed-forward, C-SAM edge shadows and infrared blind-spot coverage; not operating instructions or guaranteed compensation` : `議題：電子束光阻萎縮、OCD相關性與耦合、混合量測前饋、C-SAM邊緣遮蔽及紅外線補盲；非操作指令或補償效果保證`}</div>
           </div>
         </div>

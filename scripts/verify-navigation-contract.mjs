@@ -92,7 +92,10 @@ const chapterDigest = createHash('sha256').update(CHAPTERS_DATA.map(c => JSON.st
 // 審查後同節中英各改 5 處用詞：記憶體修補的熔絲說明（不再說上一節 DRAM 備用電路用的就是 eFuse）、eFuse 表格改為電遷移、
 // eMRAM／eRRAM 改「28 奈米及更先進製程」、反熔絲用途改「小型開機程式碼」、eFlash 約 28 奈米停止微縮處補 Eyes on Flash／IRDS 2023 行內來源。
 // 只動這一節：刪掉新節與 5 筆來源後 ch13 等於 2.36.12，其餘 27 章檔案與 origin/main 相同，基準由 4b2a157b… 更新。
-assert.equal(chapterDigest, '10bceba926d2895c02fd382aabd47da17f85d6e5519cc0d0c142a55462badceb', '章節正文必須與 2.36.13 核可基準一致');
+// 3.0.0：全站繁體中文統一（R2），將 data/chapters/ 與 data/search/ 中 29 個檔案的 3 組 callout-badge 字串統一為純繁體中文
+// （📍 WAFER TRACK 晶圓站點 → 📍 晶圓站點軌跡、📖 GLOSSARY 核心名詞 → 📖 核心名詞解析、🔧 FAB KNOW-HOW 現場實務 → 🔧 現場實務經驗）；
+// 已逐字比對 HEAD 與工作樹差異，確認其餘正文與英文 contentHtmlEn 完全未動、零內容刪減，基準由 10bceba9… 更新。
+assert.equal(chapterDigest, '2a7cac79d28ca5b08d7e99589ea21eabf5b6eada70d76b47b62f5c63fd029148', '章節正文必須與 3.0.0 核可基準一致');
 const SEARCH_INDEX = await loadSearchIndex();
 const searchDigest = createHash('sha256').update(SEARCH_INDEX.map(e => JSON.stringify([e.chId, e.keywords, e.title, e.titleEn])).join('\n')).digest('hex');
 // 2.36.1：同一提案 C7。檢索全文自拆檔（0896238）後未隨正文校勘同步，搜尋會找到並顯示改前的句子。依已核可的 2.36.0 替換，
@@ -109,7 +112,8 @@ const searchDigest = createHash('sha256').update(SEARCH_INDEX.map(e => JSON.stri
 // 2.36.13：ch13 keywords 插入上述新節與 5 筆來源的純文字（去標籤後經 cleanSearchText，中文放在「本章重點」與「← 上一章」前，
 // 英文放在「Key takeaways」與「← Chapter 12」前，共 4 段），並同步上述 5 處中英用詞修正（同樣去標籤後經 cleanSearchText）。
 // 與 2.36.12 相比只有這一節的插入；snippet、標題、部名與其他 27 筆不變，基準由 cf68d8db… 更新。
-assert.equal(searchDigest, 'cfec40bb926819b52044b466aba577167ef8dc72fc9680ebd194278206990eb4', '檢索全文必須與 2.36.13 核可基準一致');
+// 3.0.0：同步上述 3 組 callout-badge 字串於檢索索引 keywords 內之對應置換（僅 4 個 search 檔案受影響，無其餘變動），基準由 cfec40bb… 更新。
+assert.equal(searchDigest, 'fb18a660dc73f834bf5ed2091e0bf2a760313447a2dce5a69fb56913a001807f', '檢索全文必須與 3.0.0 核可基準一致');
 
 const linkCases = [
   ['#node-00', '#ch00'],

@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Semiconductor Knowledge Hub · 半導體製造概論知識庫</title>
+  <title>半導體製造知識中心 · 從沙子到晶片的 25 章工程知識庫</title>
   <meta name="description" content="從沙子到晶片的半導體製造教材。25 章、5 個互動情境、12 個製程模組，中英對照，不收錄未標出處的數字。">
   <meta name="robots" id="robotsMeta" content="index,follow">
   <link rel="canonical" id="canonicalLink" href="https://samhuang68.github.io/semiconductor-knowledge-hub/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Semiconductor Knowledge Hub">
+  <meta property="og:site_name" content="半導體製造知識中心">
   <meta property="og:locale" content="zh_TW">
-  <meta property="og:title" id="ogTitle" content="Semiconductor Knowledge Hub · 半導體製造概論知識庫">
+  <meta property="og:title" id="ogTitle" content="半導體製造知識中心 · 從沙子到晶片的 25 章工程知識庫">
   <meta property="og:description" id="ogDescription" content="從沙子到晶片的半導體製造教材。25 章、5 個互動情境、12 個製程模組，中英對照。">
   <meta property="og:url" id="ogUrl" content="https://samhuang68.github.io/semiconductor-knowledge-hub/">
   <meta property="og:image" content="https://samhuang68.github.io/semiconductor-knowledge-hub/assets/generated/hero-cleanroom-aisle.webp">
@@ -18,11 +18,11 @@
   <meta property="og:image:height" content="900">
   <meta property="og:image:alt" content="AI 生成的無塵室走道示意圖，不是真實晶圓廠的照片。">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" id="twitterTitle" content="Semiconductor Knowledge Hub · 半導體製造概論知識庫">
+  <meta name="twitter:title" id="twitterTitle" content="半導體製造知識中心 · 從沙子到晶片的 25 章工程知識庫">
   <meta name="twitter:description" id="twitterDescription" content="從沙子到晶片的半導體製造教材。25 章、5 個互動情境、12 個製程模組，中英對照。">
   <meta name="twitter:image" content="https://samhuang68.github.io/semiconductor-knowledge-hub/assets/generated/hero-cleanroom-aisle.webp">
   <meta name="twitter:image:alt" content="AI 生成的無塵室走道示意圖，不是真實晶圓廠的照片。">
-  <script type="application/ld+json" id="siteJsonLd">{"@context":"https://schema.org","@type":"LearningResource","name":"Semiconductor Knowledge Hub","description":"從沙子到晶片的半導體製造教材。25 章、5 個互動情境、12 個製程模組，中英對照。","inLanguage":["zh-Hant","en"],"url":"https://samhuang68.github.io/semiconductor-knowledge-hub/","image":"https://samhuang68.github.io/semiconductor-knowledge-hub/assets/generated/hero-cleanroom-aisle.webp","isAccessibleForFree":true,"learningResourceType":"curriculum","provider":{"@type":"Organization","name":"Semiconductor Knowledge Hub","url":"https://samhuang68.github.io/semiconductor-knowledge-hub/"}}</script>
+  <script type="application/ld+json" id="siteJsonLd">{"@context":"https://schema.org","@type":"LearningResource","name":"半導體製造知識中心","description":"從沙子到晶片的半導體製造教材。25 章、5 個互動情境、12 個製程模組，中英對照。","inLanguage":["zh-Hant","en"],"url":"https://samhuang68.github.io/semiconductor-knowledge-hub/","image":"https://samhuang68.github.io/semiconductor-knowledge-hub/assets/generated/hero-cleanroom-aisle.webp","isAccessibleForFree":true,"learningResourceType":"curriculum","provider":{"@type":"Organization","name":"半導體製造知識中心","url":"https://samhuang68.github.io/semiconductor-knowledge-hub/"}}</script>
   <script>
     try {
       var sidePref = localStorage.getItem('skh-sidebar');
@@ -82,9 +82,9 @@
           </svg>
         </div>
         <div class="brand-text">
-          <span class="brand-title">Semiconductor Knowledge Hub</span>
+          <span class="brand-title" data-i18n="brand_title">半導體製造知識中心</span>
           <span class="brand-title-short" data-i18n="brand_short">半導體知識庫</span>
-          <span class="brand-subtitle" data-i18n="brand_subtitle">半導體製造概論 · 25 章完整工程知識庫</span>
+          <span class="brand-subtitle" data-i18n="brand_subtitle">從沙子到晶片的 25 章工程知識庫</span>
         </div>
       </a>
     </div>
@@ -96,17 +96,17 @@
       </button>
       <div class="header-more-panel" id="headerMorePanel">
         <!-- 語言切換按鈕群組 -->
-        <div class="lang-switch-cluster" role="group" aria-label="Language Switcher">
-          <button type="button" class="lang-btn" data-lang="zh" title="切換為繁體中文" aria-pressed="false" data-i18n-title="lang_btn_zh_title">中文</button>
-          <button type="button" class="lang-btn is-active" data-lang="en" title="Switch to English" aria-pressed="true" data-i18n-title="lang_btn_en_title">EN</button>
+        <div class="lang-switch-cluster" role="group" aria-label="語言切換" data-i18n-aria="lang_switch_aria">
+          <button type="button" class="lang-btn is-active" data-lang="zh" title="切換為繁體中文" aria-pressed="true" data-i18n-title="lang_btn_zh_title">中文</button>
+          <button type="button" class="lang-btn" data-lang="en" title="Switch to English" aria-pressed="false" data-i18n-title="lang_btn_en_title">EN</button>
         </div>
 
         <!-- 主題切換按鈕群組 (2 態淡色無塵室：亮色 / 500nm 黃光微影濾光模式) -->
-        <div class="theme-switch-cluster" role="group" aria-label="Theme Switcher">
-          <button type="button" class="theme-btn is-active" data-theme="light" title="亮色微暖工程模式 (Light Mode)" aria-pressed="true" data-i18n-title="theme_light_title" data-i18n-aria="theme_light_title">
+        <div class="theme-switch-cluster" role="group" aria-label="主題切換" data-i18n-aria="theme_switch_aria">
+          <button type="button" class="theme-btn is-active" data-theme="light" title="亮色工程模式" aria-pressed="true" data-i18n-title="theme_light_title" data-i18n-aria="theme_light_title">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           </button>
-          <button type="button" class="theme-btn" data-theme="litho-amber" title="無塵室 500nm 黃光微影濾光模式 (Litho Amber Mode)" aria-pressed="false" data-i18n-title="theme_amber_title" data-i18n-aria="theme_amber_title">
+          <button type="button" class="theme-btn" data-theme="litho-amber" title="無塵室 500nm 黃光微影濾光模式" aria-pressed="false" data-i18n-title="theme_amber_title" data-i18n-aria="theme_amber_title">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
           </button>
         </div>
@@ -129,10 +129,10 @@
         </button>
 
         <!-- 640px 以下頁首的外部入口會隱藏，面板內放同樣兩個連結供手機使用；寬版不顯示，避免重複（2.36.11） -->
-        <a href="https://hub.samhuang68.org/" class="tool-btn header-more-ext" title="切換至 NVM Knowledge Hub (Silicon IP)" target="_blank" rel="noopener">
+        <a href="https://hub.samhuang68.org/" class="tool-btn header-more-ext" title="切換至 NVM 知識中心" data-i18n-title="ext_nvm_title" target="_blank" rel="noopener">
           <span>NVM Hub ↗</span>
         </a>
-        <a href="https://samhuang68.github.io/" class="tool-btn header-more-ext" title="返回 Portal 專案入口" target="_blank" rel="noopener">
+        <a href="https://samhuang68.github.io/" class="tool-btn header-more-ext" title="返回入口總覽" data-i18n-title="ext_portal_title" target="_blank" rel="noopener">
           <span>Portal ↗</span>
         </a>
       </div>
@@ -147,11 +147,11 @@
         <span style="font-weight: 800; font-family: var(--font-mono);">?</span>
       </button>
 
-      <a href="https://hub.samhuang68.org/" class="tool-btn ext-hub-btn" title="切換至 NVM Knowledge Hub (Silicon IP)" target="_blank" rel="noopener">
+      <a href="https://hub.samhuang68.org/" class="tool-btn ext-hub-btn" title="切換至 NVM 知識中心" data-i18n-title="ext_nvm_title" target="_blank" rel="noopener">
         <span>NVM Hub ↗</span>
       </a>
 
-      <a href="https://samhuang68.github.io/" class="tool-btn ext-hub-btn" title="返回 Portal 專案入口" target="_blank" rel="noopener">
+      <a href="https://samhuang68.github.io/" class="tool-btn ext-hub-btn" title="返回入口總覽" data-i18n-title="ext_portal_title" target="_blank" rel="noopener">
         <span>Portal ↗</span>
       </a>
     </div>
@@ -313,7 +313,7 @@
         （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。
       </p>
       <p style="margin-top: 6px;" id="footerDescription" data-i18n="footer_desc">
-        涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.37.2
+        涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.0.0
       </p>
     </div>
   </footer>
@@ -322,7 +322,7 @@
   <div class="atlas-modal" id="atlasModal" role="dialog" aria-modal="true" aria-labelledby="atlasTitle">
     <div class="atlas-dialog">
       <div class="atlas-header">
-        <h2 class="atlas-title" id="atlasTitle" data-i18n="atlas_title">晶圓廠 12 大核心製程全景圖譜 (Fab Flow Atlas)</h2>
+        <h2 class="atlas-title" id="atlasTitle" data-i18n="atlas_title">晶圓廠 12 大核心製程全景圖譜</h2>
         <button type="button" class="tool-btn" id="closeAtlasBtn" data-i18n="btn_close">關閉 (Esc)</button>
       </div>
       <!-- Atlas 2.0 動態晶圓剖面流展示區 -->
@@ -330,31 +330,31 @@
         <div class="atlas-stream-header">
           <div class="atlas-stream-title">
             <span class="atlas-stream-pulse"></span>
-            <span id="atlasStreamTitleText">晶圓多層微觀橫截面動態演變流 (Wafer Cross-Section Evolution)</span>
+            <span id="atlasStreamTitleText" data-i18n="atlas_stream_title">晶圓多層微觀橫截面動態演變流</span>
           </div>
           <div class="atlas-stream-step-badge" id="atlasStreamStepBadge">滑鼠懸停卡片即時預覽剖面演變</div>
         </div>
         <div class="atlas-stream-canvas-wrap">
-          <svg viewBox="0 0 1000 120" xmlns="http://www.w3.org/2000/svg" id="atlasWaferSvg" role="img" aria-label="Wafer Cross-Section Stream"></svg>
+          <svg viewBox="0 0 1000 120" xmlns="http://www.w3.org/2000/svg" id="atlasWaferSvg" role="img" aria-label="晶圓橫截面演變圖" data-i18n-aria="atlas_stream_aria"></svg>
                 </div>
       </div>
 
       <!-- Atlas 天車調度模擬與 Q-Time 關鍵時效控制條 -->
       <div class="atlas-sim-bar" id="atlasSimBar">
         <div class="atlas-sim-left">
-          <button type="button" class="atlas-sim-btn" id="startOhtSimBtn" title="啟動/暫停無塵室天車自動派工調度模擬">
+          <button type="button" class="atlas-sim-btn" id="startOhtSimBtn" title="啟動／暫停無塵室天車自動派工調度模擬" data-i18n-title="oht_sim_title">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
             <span id="ohtSimBtnText" data-i18n="oht_sim_btn">啟動天車調度模擬</span>
           </button>
-          <button type="button" class="atlas-sim-btn" id="toggleQtimeBtn" title="顯示晶圓各製程間嚴苛 Q-Time 時效管制視窗">
+          <button type="button" class="atlas-sim-btn" id="toggleQtimeBtn" title="顯示晶圓各製程間 Q-Time 時效管制視窗" data-i18n-title="qtime_btn_title">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             <span id="qtimeBtnText" data-i18n="qtime_btn">Q-Time 時效矩陣</span>
           </button>
         </div>
         <div class="atlas-telemetry">
-          <span>AMHS 狀態：</span>
-          <span class="atlas-telemetry-badge" id="ohtTelemetryBadge">天車待命 (Standby)</span>
-          <span id="ohtTelemetryMsg">FOUP #101 在晶圓立體儲存庫 (Stocker) 就緒</span>
+          <span data-i18n="amhs_status_label">自動物料搬運（AMHS）狀態：</span>
+          <span class="atlas-telemetry-badge" id="ohtTelemetryBadge" data-i18n="amhs_standby">天車待命</span>
+          <span id="ohtTelemetryMsg" data-i18n="amhs_ready">FOUP #101 在晶圓立體儲存庫就緒</span>
         </div>
       </div>
       <div class="atlas-body" id="atlasGrid"></div>
@@ -372,12 +372,12 @@
         <button type="button" class="tool-btn" id="closeJargonBtn" data-i18n="btn_close">關閉 (Esc)</button>
       </div>
       <div class="jargon-search-bar">
-        <input type="text" id="jargonSearchInput" class="jargon-input" placeholder="輸入名詞、縮寫、行話或定義（例如: Q-Time, CMP, Hot Lot, 浸潤式）..." aria-label="搜尋行話與術語" data-i18n-placeholder="jargon_placeholder" data-i18n-aria="jargon_placeholder">
+        <input type="text" id="jargonSearchInput" class="jargon-input" placeholder="輸入名詞、縮寫、行話或定義（例如：Q-Time、CMP、急件、浸潤式）..." aria-label="搜尋行話與術語" data-i18n-placeholder="jargon_placeholder" data-i18n-aria="jargon_placeholder">
       </div>
       <div class="jargon-tabs">
         <button type="button" class="tab-pill is-active" data-tab="all" data-i18n="jargon_tab_all" aria-pressed="true">全部收錄</button>
-        <button type="button" class="tab-pill" data-tab="glossary" data-i18n="jargon_tab_glossary" aria-pressed="false">術語總表 (附錄 A)</button>
-        <button type="button" class="tab-pill" data-tab="jargon" data-i18n="jargon_tab_jargon" aria-pressed="false">現場行話 (附錄 B)</button>
+        <button type="button" class="tab-pill" data-tab="glossary" data-i18n="jargon_tab_glossary" aria-pressed="false">術語總表（附錄 A）</button>
+        <button type="button" class="tab-pill" data-tab="jargon" data-i18n="jargon_tab_jargon" aria-pressed="false">現場行話（附錄 B）</button>
         <button type="button" class="tab-pill" data-tab="wafer" data-i18n="jargon_tab_wafer" aria-pressed="false">晶圓與批次</button>
         <button type="button" class="tab-pill" data-tab="tool" data-i18n="jargon_tab_tool" aria-pressed="false">機台操作</button>
         <button type="button" class="tab-pill" data-tab="system" data-i18n="jargon_tab_system" aria-pressed="false">系統與流程</button>
@@ -412,15 +412,15 @@
       <div style="padding: 24px;" id="shortcutsModalBody">
         <table class="semi-table" style="font-size: 13.5px;">
           <tbody>
-            <tr><td><kbd class="kbd-badge">[</kbd></td><td data-i18n="sc_prev_chapter">前往上一章 (Previous Chapter)</td></tr>
-            <tr><td><kbd class="kbd-badge">]</kbd></td><td data-i18n="sc_next_chapter">前往下一章 (Next Chapter)</td></tr>
-            <tr><td><kbd class="kbd-badge">/</kbd> <span data-i18n="or_word">或</span> <kbd class="kbd-badge">Ctrl+K</kbd></td><td data-i18n="sc_search">全域全文搜尋 (Global Search)</td></tr>
-            <tr><td><kbd class="kbd-badge">M</kbd></td><td data-i18n="sc_atlas">開啟 12 大製程全景圖譜 (Fab Flow Atlas)</td></tr>
-            <tr><td><kbd class="kbd-badge">J</kbd></td><td data-i18n="sc_jargon">開啟現場行話與術語字典 (Jargon & Glossary)</td></tr>
-            <tr><td><kbd class="kbd-badge">B</kbd></td><td data-i18n="sc_bookmark">收藏 / 取消收藏目前章節 (Bookmark Toggle)</td></tr>
-            <tr><td><kbd class="kbd-badge">+</kbd> / <kbd class="kbd-badge">-</kbd></td><td data-i18n="sc_font">放大 / 縮小閱讀字級 (Font Scaling)</td></tr>
-            <tr><td><kbd class="kbd-badge">?</kbd></td><td data-i18n="sc_help">開啟此快捷鍵清單 (Shortcuts Help)</td></tr>
-            <tr><td><kbd class="kbd-badge">Esc</kbd></td><td data-i18n="sc_close">關閉任何目前彈窗 (Close Modal)</td></tr>
+            <tr><td><kbd class="kbd-badge">[</kbd></td><td data-i18n="sc_prev_chapter">前往上一章</td></tr>
+            <tr><td><kbd class="kbd-badge">]</kbd></td><td data-i18n="sc_next_chapter">前往下一章</td></tr>
+            <tr><td><kbd class="kbd-badge">/</kbd> <span data-i18n="or_word">或</span> <kbd class="kbd-badge">Ctrl+K</kbd></td><td data-i18n="sc_search">全域全文搜尋</td></tr>
+            <tr><td><kbd class="kbd-badge">M</kbd></td><td data-i18n="sc_atlas">開啟 12 大製程全景圖譜</td></tr>
+            <tr><td><kbd class="kbd-badge">J</kbd></td><td data-i18n="sc_jargon">開啟現場行話與術語字典</td></tr>
+            <tr><td><kbd class="kbd-badge">B</kbd></td><td data-i18n="sc_bookmark">收藏／取消收藏目前章節</td></tr>
+            <tr><td><kbd class="kbd-badge">+</kbd> / <kbd class="kbd-badge">-</kbd></td><td data-i18n="sc_font">放大／縮小閱讀字級</td></tr>
+            <tr><td><kbd class="kbd-badge">?</kbd></td><td data-i18n="sc_help">開啟此快捷鍵清單</td></tr>
+            <tr><td><kbd class="kbd-badge">Esc</kbd></td><td data-i18n="sc_close">關閉任何目前彈窗</td></tr>
           </tbody>
         </table>
       </div>

@@ -14,7 +14,7 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
     dry: { lambda: 193, na: 0.93, k1: 0.35, k2: 0.50, r: '72.6 nm', dof: '111.5 nm', scale: '4 : 1' },
     imm: { lambda: 193, na: 1.35, k1: 0.28, k2: 0.50, r: '40.0 nm', dof: '52.9 nm', scale: '4 : 1' },
     euv: { lambda: 13.5, na: 0.33, k1: 0.32, k2: 0.50, r: '13.1 nm', dof: '62.0 nm', scale: '4 : 1' },
-    high_na: { lambda: 13.5, na: 0.55, k1: 0.32, k2: 0.50, r: '7.9 nm', dof: '22.3 nm', scale: '8 : 4 (Anamorphic)' }
+    high_na: { lambda: 13.5, na: 0.55, k1: 0.32, k2: 0.50, r: '7.9 nm', dof: '22.3 nm', scale: lang === 'en' ? '8 : 4 (Anamorphic)' : '8 : 4（非等比例縮放）' }
   };
 
   function update() {
@@ -60,7 +60,7 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
       `;
 
       viewportHtml = `
-        <svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scanner Optical Path 4x Reduction" data-optics="refractive">
+        <svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Scanner Optical Path 4x Reduction' : '曝光機 4:1 投影縮放光路示意'}" data-optics="refractive">
           <defs>
             <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="${beamColor}" stop-opacity="0.85"/>
@@ -113,7 +113,7 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
             <rect x="420" y="152" width="20" height="12"/>
           </g>
           <path d="M 550,158 L 562,158" fill="none" stroke="#f59e0b" stroke-width="1"/>
-          <text x="570" y="157" fill="#f59e0b" font-size="12" font-weight="700" font-family="sans-serif"><tspan x="570">${t.ch04_reticle} </tspan><tspan x="570" dy="18">[4x: 112nm Pitch]</tspan></text>
+          <text x="570" y="157" fill="#f59e0b" font-size="12" font-weight="700" font-family="sans-serif"><tspan x="570">${t.ch04_reticle} </tspan><tspan x="570" dy="18">${lang === 'en' ? '[4x: 112nm Pitch]' : '[4 倍：112 nm 節距]'}</tspan></text>
 
           <!-- 4. 4:1 縮小投影物鏡系統 (Projection Lens Column) -->
           <!-- 投影光錐 4:1 收束折射 -->
@@ -125,7 +125,7 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
           <!-- 光闌 Aperture Stop (隨 NA 滑桿連動開合) -->
           <rect x="${400 - apertureGap - 50}" y="255" width="50" height="8" fill="#475569"/>
           <rect x="${400 + apertureGap}" y="255" width="50" height="8" fill="#475569"/>
-          <text x="510" y="262" fill="#38bdf8" font-size="11" font-family="sans-serif">NA Aperture Stop (${customNA.toFixed(2)})</text>
+          <text x="510" y="262" fill="#38bdf8" font-size="11" font-family="sans-serif">${lang === 'en' ? `NA Aperture Stop (${customNA.toFixed(2)})` : `數值孔徑光闌（NA = ${customNA.toFixed(2)}）`}</text>
 
           <!-- 雙凸透鏡 2 與收斂光錐 -->
           <path d="M 340,280 Q 400,268 460,280 Q 400,292 340,280 Z" fill="url(#lensGrad)" stroke="#38bdf8" stroke-width="1"/>
@@ -150,7 +150,7 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
             <rect x="${405}" y="376" width="${Math.max(3, calcR / 10)}" height="6"/>
           </g>
           <text x="400" y="399" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700" font-family="sans-serif">${t.ch04_wafer_stage} [R = ${calcR} nm]</text>
-          <text x="560" y="430" fill="#38bdf8" font-size="11.5" font-weight="700" font-family="sans-serif">Focus DOF: ±${calcDOF} nm</text>
+          <text x="560" y="430" fill="#38bdf8" font-size="11.5" font-weight="700" font-family="sans-serif">${lang === 'en' ? `Focus DOF: ±${calcDOF} nm` : `焦深範圍：±${calcDOF} nm`}</text>
           <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
@@ -201,12 +201,12 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch04_metric_na}</div>
           <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark);">${customNA.toFixed(2)}</div>
-          <div class="eng-obj-metric-note">${isImm ? 'Immersion Water (n=1.44)' : (isEUV ? 'Mo/Si Reflective Optics' : 'Standard Dry Air Lens')}</div>
+          <div class="eng-obj-metric-note">${isImm ? (lang === 'en' ? 'Immersion Water (n=1.44)' : '浸潤式超純水層（n=1.44）') : (isEUV ? (lang === 'en' ? 'Mo/Si Reflective Optics' : 'Mo/Si 多層膜反射光學') : (lang === 'en' ? 'Standard Dry Air Lens' : '標準乾式空氣透鏡'))}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch04_metric_scale}</div>
           <div class="eng-obj-metric-value">${cur.scale}</div>
-          <div class="eng-obj-metric-note">Reticle to Wafer Magnification</div>
+          <div class="eng-obj-metric-note">${lang === 'en' ? 'Reticle to Wafer Magnification' : '光罩對晶圓投影縮小倍率'}</div>
         </div>
       `;
 
@@ -224,15 +224,15 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
       const isCar = activePRMode === 'car';
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Photoresist Mechanism">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Photoresist Mechanism' : '光阻光化學反應機制'}">
           <!-- 步驟 1: 曝光照光 -->
           <g transform="translate(40, 40)">
             <rect x="0" y="0" width="210" height="300" rx="6" fill="#131e2b" stroke="#334155"/>
-            <text x="105" y="28" text-anchor="middle" fill="#38bdf8" font-size="13.5" font-weight="700">${lang === 'en' ? "1. Exposure" : "1. 曝光照射 (Exposure)"}</text>
+            <text x="105" y="28" text-anchor="middle" fill="#38bdf8" font-size="13.5" font-weight="700">${lang === 'en' ? "1. Exposure" : "1. 曝光照射"}</text>
             <!-- 光罩遮擋 -->
             <rect x="15" y="55" width="60" height="8" fill="#e2e8f0"/>
             <rect x="135" y="55" width="60" height="8" fill="#e2e8f0"/>
-            <text x="105" y="50" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? "Mask opening" : "光罩開口 (Mask)"}</text>
+            <text x="105" y="50" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? "Mask opening" : "光罩開口"}</text>
             <!-- 光束線束 -->
             <g stroke="#71ece3" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.85">
               <line x1="85" y1="65" x2="85" y2="150"/>
@@ -246,13 +246,13 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
             <text x="105" y="185" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? (isCar ? 'PAG generates H⁺' : (isPos ? 'Photolytic deprotection' : 'Cross-linking')) : (isCar ? 'PAG 產酸 H⁺' : (isPos ? '光解去保護' : '交聯聚合'))}</text>
             <!-- 矽基板 -->
             <rect x="15" y="210" width="180" height="40" fill="#334155"/>
-            <text x="105" y="235" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Si substrate" : "矽基板 (Si Substrate)"}</text>
+            <text x="105" y="235" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Si substrate" : "矽基板"}</text>
           </g>
 
           <!-- 步驟 2: 後烘烤 (PEB) -->
           <g transform="translate(295, 40)">
             <rect x="0" y="0" width="210" height="300" rx="6" fill="#131e2b" stroke="#334155"/>
-            <text x="105" y="28" text-anchor="middle" fill="#f59e0b" font-size="13.5" font-weight="700">${lang === 'en' ? "2. PEB (~110°C)" : "2. 後烘烤 (PEB ~110°C)"}</text>
+            <text x="105" y="28" text-anchor="middle" fill="#f59e0b" font-size="13.5" font-weight="700">${lang === 'en' ? "2. PEB (~110°C)" : "2. 曝後烘烤（PEB ~110°C）"}</text>
             <text x="105" y="60" text-anchor="middle" fill="#cbd5e1" font-size="11">${lang === 'en' ? (isCar ? 'Acid-catalyzed chain reaction' : 'Uniform thermal diffusion') : (isCar ? '酸催化連鎖放大反應' : '熱致化學均勻擴散')}</text>
             <!-- 熱波指示 -->
             <path d="M 60,95 Q 75,80 90,95 T 120,95 T 150,95" fill="none" stroke="#f59e0b" stroke-width="2"/>
@@ -261,13 +261,13 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
             <rect x="73" y="150" width="64" height="60" fill="${isPos ? '#0284c7' : '#047857'}" opacity="0.95"/>
             <text x="105" y="185" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? (isCar ? '1 H⁺ catalyzes 100+ bonds' : (isPos ? 'Solubility-multiplied region' : 'Insoluble cross-linked region')) : (isCar ? '1 個 H⁺ 催化 100+ 鍵' : (isPos ? '溶解度倍增區' : '耐溶交聯區'))}</text>
             <rect x="15" y="210" width="180" height="40" fill="#334155"/>
-            <text x="105" y="235" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Si substrate" : "矽基板 (Si Substrate)"}</text>
+            <text x="105" y="235" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Si substrate" : "矽基板"}</text>
           </g>
 
           <!-- 步驟 3: 顯影洗淨 (Development) -->
           <g transform="translate(550, 40)">
             <rect x="0" y="0" width="210" height="300" rx="6" fill="#131e2b" stroke="#334155"/>
-            <text x="105" y="28" text-anchor="middle" fill="#10b981" font-size="13.5" font-weight="700">${lang === 'en' ? "3. Develop (TMAH 2.38%)" : "3. 顯影洗淨 (TMAH 2.38%)"}</text>
+            <text x="105" y="28" text-anchor="middle" fill="#10b981" font-size="13.5" font-weight="700">${lang === 'en' ? "3. Develop (TMAH 2.38%)" : "3. 顯影洗淨（TMAH 2.38%）"}</text>
             <text x="105" y="60" text-anchor="middle" fill="#cbd5e1" font-size="11">${lang === 'en' ? (isPos ? 'Exposed dissolves · opening' : 'Unexposed dissolves · island') : (isPos ? '光照區溶解 · 留下開口' : '未照光區溶解 · 留下立柱')}</text>
             
             <!-- 顯影後光阻殘留圖形 -->
@@ -275,14 +275,14 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
               <!-- 正光阻：中間照光區被溶掉形成開口 -->
               <rect x="15" y="150" width="60" height="60" fill="#f59e0b"/>
               <rect x="135" y="150" width="60" height="60" fill="#f59e0b"/>
-              <text x="105" y="185" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">${lang === 'en' ? "Opening" : "開口 (Opening)"}</text>
+              <text x="105" y="185" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">${lang === 'en' ? "Opening" : "開口區"}</text>
             ` : `
               <!-- 負光阻：中間照光區留存，兩側溶掉 -->
               <rect x="75" y="150" width="60" height="60" fill="#047857"/>
-              <text x="105" y="185" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">${lang === 'en' ? "Island" : "立柱 (Island)"}</text>
+              <text x="105" y="185" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">${lang === 'en' ? "Island" : "保留立柱"}</text>
             `}
             <rect x="15" y="210" width="180" height="40" fill="#334155"/>
-            <text x="105" y="235" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Si substrate" : "矽基板 (Si Substrate)"}</text>
+            <text x="105" y="235" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Si substrate" : "矽基板"}</text>
           </g>
           <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
@@ -290,17 +290,17 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? "Developer" : "顯影液規格 (Developer)"}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? "Developer" : "顯影液規格"}</div>
           <div class="eng-obj-metric-value">2.38% TMAH</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "Strong alkaline aqueous tetramethylammonium hydroxide" : "氫氧化四甲基銨強鹼水溶液"}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? "Contrast (γ)" : "對比度 Contrast (γ)"}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? "Contrast (γ)" : "對比度（γ）"}</div>
           <div class="eng-obj-metric-value">&gt; 12.0</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "Key metric for steep sidewall profiles" : "高陡直度側壁輪廓必備指標"}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? "Line edge / width roughness (LER / LWR)" : "線邊粗糙度 (LER / LWR)"}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? "Line edge / width roughness (LER / LWR)" : "線邊／線寬粗糙度（LER / LWR）"}</div>
           <div class="eng-obj-metric-value">&lt; 1.2 nm</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "Affected by acid diffusion length and photon shot noise" : "受酸擴散長度與光子散粒噪聲影響"}</div>
         </div>
@@ -311,15 +311,15 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
       // Step-and-Scan Slit
       controlsHtml = '';
       viewportHtml = `
-        <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Step and Scan">
+        <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Step and Scan' : '步進掃描同步曝光示意'}">
           <!-- 光罩載台掃描運動 (向左 4v) -->
           <g transform="translate(150, 40)">
             <rect x="0" y="0" width="500" height="80" rx="4" fill="#131e2b" stroke="#334155"/>
-            <text x="20" y="26" fill="#f59e0b" font-size="13" font-weight="700">${lang === 'en' ? "Reticle stage · speed: 4v ← scan" : "光罩台 (Reticle Stage) · 速度: 4v ← 掃描"}</text>
+            <text x="20" y="26" fill="#f59e0b" font-size="13" font-weight="700">${lang === 'en' ? "Reticle stage · speed: 4v ← scan" : "光罩台 · 速度：4v ← 掃描"}</text>
             <rect x="180" y="38" width="140" height="28" fill="#334155" stroke="#f59e0b" stroke-width="1.5"/>
             <!-- 掃描狹縫 (Exposure Slit) -->
             <rect x="230" y="38" width="40" height="28" fill="#38bdf8" opacity="0.8"/>
-            <text x="250" y="56" text-anchor="middle" fill="#09131b" font-size="10.5" font-weight="700">${lang === 'en' ? "Slit" : "狹縫 Slit"}</text>
+            <text x="250" y="56" text-anchor="middle" fill="#09131b" font-size="10.5" font-weight="700">${lang === 'en' ? "Slit" : "狹縫"}</text>
           </g>
 
           <!-- 光學縮小投影中心箭頭 -->
@@ -329,23 +329,23 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
           <!-- 晶圓載台掃描運動 (向右 v) -->
           <g transform="translate(150, 220)">
             <rect x="0" y="0" width="500" height="90" rx="4" fill="#131e2b" stroke="#0284c7"/>
-            <text x="20" y="26" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? "Wafer stage · speed: v → step-and-scan" : "晶圓台 (Wafer Stage) · 速度: v → 步進掃描"}</text>
+            <text x="20" y="26" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? "Wafer stage · speed: v → step-and-scan" : "晶圓台 · 速度：v → 步進掃描"}</text>
             <circle cx="250" cy="56" r="30" fill="#1e293b" stroke="#64748b"/>
             <!-- 曝光區域 (Die Exposure Field) -->
             <rect x="235" y="44" width="30" height="24" fill="#38bdf8" opacity="0.8"/>
-            <text x="250" y="59" text-anchor="middle" fill="#09131b" font-size="9" font-weight="700">Die 1x</text>
+            <text x="250" y="59" text-anchor="middle" fill="#09131b" font-size="9" font-weight="700">${lang === 'en' ? 'Die 1x' : '晶粒 1x'}</text>
           </g>
           <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
       dashboardHtml = `
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? "Scan field size" : "掃描視場 (Field Size)"}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? "Scan field size" : "掃描視場"}</div>
           <div class="eng-obj-metric-value">26 × 33 mm</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "Maximum standard exposure area per scan" : "單次掃描最大標準曝光面積"}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? "Overlay accuracy" : "套準精度 (Overlay Accuracy)"}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? "Overlay accuracy" : "套準精度（Overlay）"}</div>
           <div class="eng-obj-metric-value">&lt; 1.5 nm</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "Real-time dual-stage interferometer feedback correction" : "雙載台干涉儀即時反饋校正"}</div>
         </div>
@@ -380,18 +380,18 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Lithography Generation Clauses' : '微影波長與曝光條例 (Litho Clauses)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Lithography Generation Clauses' : '微影波長與曝光條例'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'i-line · 193i · EUV · High-NA' : 'i-line · 193i · EUV · High-NA'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? '365nm RDL, 193i+SAQP, 0.33 NA EUV & 0.55 NA High-NA anamorphic (4×/8×)' : '365nm 封裝 RDL、193i+SAQP、0.33 NA EUV 與 0.55 NA High-NA (4×/8×)'}</div>
           </div>
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Rayleigh DOF & Shot-Noise Law' : '瑞利焦深與散粒雜訊律 (Litho Law)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Rayleigh DOF & Shot-Noise Law' : '瑞利焦深與散粒雜訊律'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'HP = k1·λ/NA · DOF = k2·λ/NA² · EPE' : 'HP = k1·λ/NA · DOF = k2·λ/NA² · EPE'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? '0.55 High-NA 8nm limit, 91.8 eV shot noise & EPE < Pitch/4' : '0.55 High-NA 解析度 8nm、91.8 eV 光子散粒雜訊與 EPE < P/4'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Stochastic Bridge · Chuck Spot · CPE' : 'Stochastic Bridge · Chuck Spot · CPE'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Stochastic Bridge · Chuck Spot · CPE' : '隨機橋接 · 吸盤熱點失焦 · 高階疊對漂移（CPE）'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Mitigates EUV stochastic bridges, chuck focus hotspots & CPE overlay drift' : '防範 EUV 光子散粒隨機微橋接、吸盤顆粒失焦熱點與高階疊對畸變重工'}</div>
           </div>
         </div>

@@ -104,10 +104,10 @@ export function renderTransistor3DObject(container, lang = 'zh') {
 
             <!-- 源極 (Source N+) 與汲極 (Drain N+) -->
             <polygon points="60,120 120,150 90,165 30,135" fill="#f59e0b"/>
-            <text x="50" y="145" fill="#09131b" font-size="10.5" font-weight="700">Source (N⁺)</text>
+            <text x="50" y="145" fill="#09131b" font-size="10.5" font-weight="700">${lang === 'en' ? 'Source (N⁺)' : '源極 (N⁺)'}</text>
 
             <polygon points="280,100 340,130 310,145 250,115" fill="#f59e0b"/>
-            <text x="310" y="125" fill="#09131b" font-size="10.5" font-weight="700">Drain (N⁺)</text>
+            <text x="310" y="125" fill="#09131b" font-size="10.5" font-weight="700">${lang === 'en' ? 'Drain (N⁺)' : '汲極 (N⁺)'}</text>
 
             <!-- 2D 通道 (Channel - 僅限表面單一平面薄層) -->
             <polygon points="140,110 240,160 210,175 110,125" fill="#0284c7" opacity="0.85"/>
@@ -181,10 +181,10 @@ export function renderTransistor3DObject(container, lang = 'zh') {
 
             <!-- 源極與汲極磊晶塊 (Raised Epitaxial S/D) -->
             <polygon points="90,110 130,90 140,140 100,160" fill="#f59e0b"/>
-            <text x="75" y="165" fill="#f59e0b" font-size="11" font-weight="700" data-ink="halo">Source</text>
+            <text x="75" y="165" fill="#f59e0b" font-size="11" font-weight="700" data-ink="halo">${lang === 'en' ? 'Source' : '源極'}</text>
 
             <polygon points="270,75 310,55 320,105 280,125" fill="#f59e0b"/>
-            <text x="325" y="70" fill="#f59e0b" font-size="11" font-weight="700">Drain</text>
+            <text x="325" y="70" fill="#f59e0b" font-size="11" font-weight="700">${lang === 'en' ? 'Drain' : '汲極'}</text>
 
             <!-- 物理公式標籤 -->
             <text x="200" y="215" text-anchor="middle" fill="#71ece3" font-size="11.5" font-weight="750">
@@ -325,8 +325,8 @@ export function renderTransistor3DObject(container, lang = 'zh') {
             <div class="eng-obj-metric-note">${lang === 'en' ? `Lg ≥ 5λN is a teaching guideline; λN and DIBL are not calculated; N-sheet geometry sets Weff` : `Lg ≥ 5λN 為教學準則；本圖未計算 λN 或 DIBL，N 層幾何用於 Weff`}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Dry SiGe Release · BDI · nTSV Overlay' : 'Dry SiGe Release · BDI · nTSV Overlay'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Dry SiGe Release · BDI · nTSV Overlay' : '乾式 SiGe 釋放 · 底部介電隔離（BDI）· 背面 nTSV 對準'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? `Review sheet stiction, bottom leakage and backside overlay; qualify dry release, BDI and alignment measures` : `檢查奈米片沾黏、底部漏電及背面對準；乾式釋放、BDI 與對準改善須依製程驗證`}</div>
           </div>
         </div>

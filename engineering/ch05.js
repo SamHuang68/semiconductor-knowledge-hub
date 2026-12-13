@@ -52,10 +52,10 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
 
     if (activeTab === 'pvd') {
       viewportHtml = `
-        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PVD Sputtering Mechanism">
+        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'PVD Sputtering Mechanism' : 'PVD 物理氣相沉積濺鍍機制'}">
           <!-- 上方靶材 (Sputter Target) -->
           <rect x="250" y="30" width="300" height="28" rx="3" fill="#b45309" stroke="#f59e0b" stroke-width="1.5"/>
-          <text x="400" y="49" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Sputter target: Cu / Ti" : "金屬靶材 (Sputter Target: Cu / Ti)"}</text>
+          <text x="400" y="49" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Sputter target: Cu / Ti" : "金屬靶材（Cu / Ti）"}</text>
 
           <!-- 氬離子轟擊與濺射原子粒子 (Line of sight) -->
           <g opacity="0.85">
@@ -130,14 +130,14 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
           <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
             <span style="font-size: 11px; color: #94a3b8; font-family: monospace;">R_dep: <strong style="color: #38bdf8; font-size: 13px;">${rDep.toFixed(1)} nm/min</strong></span>
             <span class="ch05-cvd-status" data-regime="${regime}" style="font-size: 11px; padding: 2px 7px; border-radius: 4px; background: rgba(15,23,42,0.6); border: 1px solid ${regimeColor}; color: ${regimeColor}; font-weight: 700;">
-              ${regime === 'surface' ? '✓ SURFACE LIMITED' : '⚠ MASS TRANSPORT LIMITED'}
+              ${lang === 'en' ? (regime === 'surface' ? '✓ SURFACE LIMITED' : '⚠ MASS TRANSPORT LIMITED') : (regime === 'surface' ? '✓ 表面反應受限' : '⚠ 質傳擴散受限')}
             </span>
           </div>
         </div>
       `;
 
       viewportHtml = `
-        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CVD Mechanism with Arrhenius Reaction Kinetics">
+        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'CVD Mechanism with Arrhenius Reaction Kinetics' : 'CVD 化學氣相沉積與阿瑞尼士反應動力學'}">
           <!-- 上方氣體前驅物分子雲 -->
           <g transform="translate(250, 30)">
             <rect x="0" y="0" width="300" height="35" rx="3" fill="#0284c7" stroke="#38bdf8"/>
@@ -207,7 +207,7 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
       const stepTitle = t[`ch05_step_${aldStep}`];
 
       viewportHtml = `
-        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ALD 4-Step Cycle">
+        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'ALD 4-Step Cycle' : 'ALD 四步自限循環機制'}">
           <!-- 步驟標題指示 -->
           <rect x="200" y="25" width="400" height="34" rx="4" fill="#0f766e" stroke="#14b8a6"/>
           <text x="400" y="47" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${stepTitle}</text>
@@ -296,7 +296,7 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch05_metric_uniformity}</div>
-          <div class="eng-obj-metric-value">0.11 nm / cycle</div>
+          <div class="eng-obj-metric-value">${lang === 'en' ? '0.11 nm / cycle' : '0.11 nm／循環'}</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "Precise atomic monolayer growth control (GPC)" : "精確單原子分子層成長控制 (GPC)"}</div>
         </div>
         <div class="eng-obj-metric-card">
@@ -338,18 +338,18 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Thin-Film & ECD Clauses' : '六大薄膜與電鍍條例 (Film Clauses)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Thin-Film & ECD Clauses' : '六大薄膜與電鍍條例（薄膜關鍵）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'Ox · CVD · ALD · iPVD · EPI · ECD' : 'Ox · CVD · ALD · iPVD · EPI · ECD'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'ISSG ox, FCVD gap-fill, 100% ALD, iPVD seed, SiGe SEG & ECD Cu superfill' : 'ISSG 氧化、FCVD 填孔、ALD 100% 保形、iPVD 晶種、SiGe 磊晶與 ECD 銅超填'}</div>
           </div>
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Deal-Grove, ALD & CEAC Superfill Law' : 'Deal-Grove 與超填定律 (Film Law)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Deal-Grove, ALD & CEAC Superfill Law' : 'Deal-Grove 與超填定律（物理定律）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'xo²+Axo=Bt · t_sat ∝ (L/d)² · CEAC' : 'xo²+Axo=Bt · t_sat ∝ (L/d)² · CEAC'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Linear-parabolic oxidation, ALD (L/d)² dose & CEAC superfill' : '熱氧化線性拋物線律、ALD 深孔擴散平方律與曲率加速電鍍超填'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Keyhole Seam · ALD Starve · Cu Void' : 'Keyhole Seam · ALD Starve · Cu Void'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Keyhole Seam · ALD Starve · Cu Void' : '鎖孔中縫空洞 · ALD 底部耗盡 · 銅電鍍空洞'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Eliminates CVD keyhole seams, high-AR ALD starvation & ECD bottom voids' : '消除 CVD 懸垂夾斷中縫空洞、高深寬比 ALD 底部耗盡與電鍍超填充失效'}</div>
           </div>
         </div>

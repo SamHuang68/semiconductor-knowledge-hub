@@ -23,7 +23,7 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
 
     if (activeTab === 'radar') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Semiconductor Glossary Six Domain Radar">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體術語六大領域覆蓋雷達圖', 'Semiconductor Glossary Six Domain Radar')}">
           <!-- 雷達圖中心 (cx=400, cy=200, r=130) -->
           <g transform="translate(0, 0)">
             <!-- 蜘蛛網同心多邊形 (6邊形) -->
@@ -111,7 +111,7 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
       footerNote = t.app_glossary_radar_desc;
     } else if (activeTab === 'galaxy') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Knowledge Galaxy Topological Network">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體知識星系拓撲網絡圖', 'Knowledge Galaxy Topological Network')}">
           <g transform="translate(400, 210)">
             <!-- 背景發光核心軌道 -->
             <circle cx="0" cy="0" r="160" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="6,6"/>
@@ -124,10 +124,10 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
 
             <!-- 環繞衛星節點 (6大星系群) -->
             ${[
-              { name: tx("微影 Litho", "Lithography"), color: '#38bdf8', angle: 0, r: 150 },
-              { name: tx("薄膜 CVD/ALD", "Films CVD/ALD"), color: '#10b981', angle: 60, r: 155 },
-              { name: tx("電漿蝕刻 Etch", "Plasma Etch"), color: '#f59e0b', angle: 120, r: 145 },
-              { name: tx("離子佈植 Implant", "Implantation"), color: '#c084fc', angle: 180, r: 155 },
+              { name: tx("微影 圖形化", "Lithography"), color: '#38bdf8', angle: 0, r: 150 },
+              { name: tx("薄膜 沉積", "Films CVD/ALD"), color: '#10b981', angle: 60, r: 155 },
+              { name: tx("電漿 蝕刻", "Plasma Etch"), color: '#f59e0b', angle: 120, r: 145 },
+              { name: tx("離子佈植 摻雜", "Implantation"), color: '#c084fc', angle: 180, r: 155 },
               { name: tx("SPC 良率控制", "SPC / Yield"), color: '#34d399', angle: 240, r: 150 },
               { name: tx("3D 異質封裝", "3D Packaging"), color: '#ec4899', angle: 300, r: 160 }
             ].map(sat => {
@@ -182,9 +182,9 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
       ];
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Top Semiconductor Acronyms Matrix">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('高頻半導體英語縮寫矩陣', 'Top Semiconductor Acronyms Matrix')}">
           <g transform="translate(60, 30)">
-            <text x="340" y="20" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${tx("工程師必備高頻英語縮寫矩陣 (Top Industry Acronyms)", "Industry Acronyms · English / Traditional Chinese")}</text>
+            <text x="340" y="20" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${tx("工程師必備高頻英語縮寫矩陣", "Industry Acronyms · English / Traditional Chinese")}</text>
             <g transform="translate(0, 40)">
               ${topAcronyms.map((item, idx) => {
                 const r = Math.floor(idx / 4);
@@ -231,7 +231,7 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
       <section class="eng-obj-card" aria-labelledby="engObjGlossaryTitle">
         <header class="eng-obj-header">
           <div class="eng-obj-badge-row">
-            <span class="eng-obj-badge">${t.badge_prefix} · APPENDIX A</span>
+            <span class="eng-obj-badge">${t.badge_prefix} · ${tx('附錄 A', 'APPENDIX A')}</span>
             <span class="eng-obj-status">${t.live_sim}</span>
           </div>
           <h2 class="eng-obj-title" id="engObjGlossaryTitle">${t.app_glossary_title}</h2>
@@ -263,8 +263,8 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Spans angstrom EOT, femtofarad DRAM cells, sub-pJ 3D I/O & FIT' : '橫跨埃米閘極氧化層、飛法拉 DRAM 電容、皮焦耳 3D 互連與十億小時 FIT'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? '245 Terms · 75+ Laws · 75 Failure Modes' : '245 Terms · 75+ Laws · 75 Failure Modes'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? '245 Terms · 75+ Laws · 75 Failure Modes' : '245 筆術語 · 75+ 項定律 · 75 項失效模式'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Cross-links 245 glossary terms to 75+ equations & 75 fab failure modes' : '將 245 條標準名詞雙向對映至全書 25 章物理定律與 75 項現場失效排查條例'}</div>
           </div>
         </div>

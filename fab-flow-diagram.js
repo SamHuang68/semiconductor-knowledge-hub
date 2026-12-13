@@ -45,7 +45,7 @@ export function mountFabFlow(container, nodes, isEn) {
     </button></li>`;
   }).join('');
   container.innerHTML = `<section class="fab-flow ds-section" aria-labelledby="fabFlowTitle">
-    <p class="ds-kicker">Fab flow</p>
+    <p class="ds-kicker">${isEn ? 'Fab flow' : '製程流程'}</p>
     <h2 id="fabFlowTitle">${isEn ? 'Twelve stations, one teaching order' : '十二站教學順序'}</h2>
     <p>${isEn
       ? 'Focus or click a station. The note is the opening of the summary already stored for that station.'

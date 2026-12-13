@@ -16,7 +16,7 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
 
     if (activeTab === 'band') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Semiconductor Band Diagram Intrinsic vs N-type vs P-type">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('本質、N 型與 P 型半導體能帶比較', 'Semiconductor Band Diagram Intrinsic vs N-type vs P-type')}">
           <!-- 三大能帶圖對比區域 -->
           <!-- 1. 本質半導體 (Intrinsic Si) -->
           <g transform="translate(60, 40)">
@@ -100,7 +100,7 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${tx("熱能 kT", "Thermal energy kT")}</div>
-          <div class="eng-obj-metric-value">25.9 meV (@ 300K)</div>
+          <div class="eng-obj-metric-value">${tx("25.9 meV（300 K）", "25.9 meV (@ 300K)")}</div>
           <div class="eng-obj-metric-note">${tx("熱電壓為 kT/q ≈ 25.9 mV；此卡顯示能量", "Thermal voltage is kT/q ≈ 25.9 mV; this card shows energy")}</div>
         </div>
         <div class="eng-obj-metric-card">
@@ -113,7 +113,7 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
       footerNote = t.ch02_band_desc;
     } else if (activeTab === 'pn') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PN Junction Depletion Region and Built-in Electric Field">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('PN 接面空乏區與內建電場', 'PN Junction Depletion Region and Built-in Electric Field')}">
           <!-- PN 接面整體主體結構 -->
           <g transform="translate(100, 50)">
             <!-- P 區主體 (左側: 大量電洞多數載子) -->
@@ -229,7 +229,7 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
       `;
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MOSFET Strong Inversion Channel Physics Model">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('MOSFET 強反轉通道物理模型', 'MOSFET Strong Inversion Channel Physics Model')}">
           <!-- MOSFET 橫截面主體 (MOS Structure with Inversion Layer) -->
           <g transform="translate(120, 35)">
             <!-- 頂部金屬閘極 (Gate Electrode @ VG) -->
@@ -338,13 +338,13 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Si/SiGe/SiC/GaN bandgaps, ULVT–HVT 60mV/dec limit & dynamic/leakage power' : 'Si/SiGe/SiC/GaN 能隙、ULVT~HVT 次臨界擺幅 60mV/dec 與動態/靜態功耗公式'}</div>
           </div>
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Subthreshold & Tunneling Law' : '次臨界擺幅與穿隧定律 (Device Law)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Subthreshold & Tunneling Law' : '次臨界擺幅與穿隧定律'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'SS ≥ 59.6 mV/dec · EOT = t·(3.9/k)' : 'SS ≥ 59.6 mV/dec · EOT = t·(3.9/k)'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? '300 K thermionic limit; high-k leakage reduction depends on the gate stack and bias' : '300 K 熱激發極限；高介電常數材料的漏電改善依閘極堆疊與偏壓而變'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'DIBL · Pelgrom RDF · GIDL/Latch-up' : 'DIBL · Pelgrom RDF · GIDL/Latch-up'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'DIBL · Pelgrom RDF · GIDL/Latch-up' : '短通道效應（DIBL）· Pelgrom 隨機摻雜波動 · GIDL／閂鎖'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Diagnoses DIBL punch-through, RDF Vt mismatch & PNPN CMOS latch-up' : '診斷 DIBL／穿通、RDF 臨界電壓失配與寄生 PNPN 閂鎖'}</div>
           </div>
         </div>

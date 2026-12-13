@@ -17,7 +17,7 @@ import { renderInlineMath, inlineMathToText } from '../inline-math.js';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const SITE_ORIGIN = 'https://samhuang68.github.io/semiconductor-knowledge-hub/';
 const HERO_IMAGE = `${SITE_ORIGIN}assets/generated/hero-cleanroom-aisle.webp`;
-const SITE_NAME = 'Semiconductor Knowledge Hub';
+const SITE_NAME = { zh: '半導體製造知識中心', en: 'Semiconductor Knowledge Hub' };
 export const LANGS = ['zh', 'en'];
 const HTML_LANG = { zh: 'zh-Hant', en: 'en' };
 const OG_LOCALE = { zh: 'zh_TW', en: 'en_US' };
@@ -89,10 +89,14 @@ function labelAnchors(html, lang) {
 }
 
 // Mermaid 圖只在互動版由 app.js 繪製；靜態頁保留可讀的原始文字，去掉 JS 掛載點並附互動版入口
-const DIAGRAM_NOTE = '<span lang="zh-Hant">此圖表僅在互動版顯示</span> / <span lang="en">This diagram is available in the interactive version</span>';
-function staticDiagrams(html, chapterId) {
+const DIAGRAM_NOTE = {
+  zh: '此圖表僅在互動版顯示',
+  en: 'This diagram is available in the interactive version'
+};
+function staticDiagrams(html, chapterId, lang) {
+  const note = DIAGRAM_NOTE[lang] || DIAGRAM_NOTE.zh;
   return html.replace(/<div class="mermaid-diagram" data-mermaid="[^"]*">(<pre\b[\s\S]*?<\/pre>)<\/div>/g,
-    (all, pre) => `<figure class="static-diagram">${pre}<figcaption><a href="${rootPrefix(chapterId)}#${chapterId}">${DIAGRAM_NOTE}</a></figcaption></figure>`);
+    (all, pre) => `<figure class="static-diagram">${pre}<figcaption><a href="${rootPrefix(chapterId)}#${chapterId}">${note}</a></figcaption></figure>`);
 }
 
 function chapterBody(chapter, lang) {
@@ -101,7 +105,7 @@ function chapterBody(chapter, lang) {
   html = html.replace(/<h1\b[\s\S]*?<\/h1>\n?/, ''); // 頁面自己的 <h1> 取代正文標題，維持每頁一個 H1
   html = labelAnchors(html, lang);
   const localIds = new Set([...html.matchAll(/\bid="([^"]*)"/g)].map(m => m[1]));
-  return renderInlineMath(staticDiagrams(rewriteLinks(html, chapter.id, localIds), chapter.id));
+  return renderInlineMath(staticDiagrams(rewriteLinks(html, chapter.id, localIds), chapter.id, lang));
 }
 
 // 描述：第一個小節後第一段夠長、且不以冒號結尾（引出表格或清單的引導句）的段落；
@@ -117,6 +121,7 @@ function chapterDescription(chapter, lang) {
 
 function page({ lang, slug, title, description, h1, crumbs, body, interactiveHash, jsonLdType = 'WebPage', ogType = 'article', extraHead = '' }) {
   const t = T[lang];
+  const siteName = SITE_NAME[lang] || SITE_NAME.zh;
   const root = rootPrefix(slug);
   const other = lang === 'zh' ? 'en' : 'zh';
   const canonical = absUrl(lang, slug);
@@ -130,7 +135,7 @@ function page({ lang, slug, title, description, h1, crumbs, body, interactiveHas
         '@type': jsonLdType, name: h1, description, url: canonical, inLanguage: HTML_LANG[lang], image: HERO_IMAGE,
         isAccessibleForFree: true, license: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
         ...(jsonLdType === 'LearningResource' ? { learningResourceType: 'lesson' } : {}),
-        provider: { '@type': 'Organization', name: SITE_NAME, url: SITE_ORIGIN }
+        provider: { '@type': 'Organization', name: siteName, url: SITE_ORIGIN }
       },
       {
         '@type': 'BreadcrumbList',
@@ -151,7 +156,7 @@ function page({ lang, slug, title, description, h1, crumbs, body, interactiveHas
   <link rel="alternate" hreflang="en" href="${absUrl('en', slug)}">
   <link rel="alternate" hreflang="x-default" href="${absUrl('zh', slug)}">
   <meta property="og:type" content="${ogType}">
-  <meta property="og:site_name" content="${SITE_NAME}">
+  <meta property="og:site_name" content="${siteName}">
   <meta property="og:locale" content="${OG_LOCALE[lang]}">
   <meta property="og:locale:alternate" content="${OG_LOCALE[other]}">
   <meta property="og:title" content="${escapeHtml(title)}">
@@ -167,7 +172,7 @@ function page({ lang, slug, title, description, h1, crumbs, body, interactiveHas
 </head>
 <body class="static-page">
   <header class="app-header">
-    <a class="brand-cluster" href="${root}"><span class="brand-title">${SITE_NAME}</span></a>
+    <a class="brand-cluster" href="${root}"><span class="brand-title">${siteName}</span></a>
   </header>
   <main class="main-canvas">
     <article>
@@ -204,6 +209,7 @@ export async function buildStaticPages() {
 
   for (const lang of LANGS) {
     const t = T[lang];
+    const siteName = SITE_NAME[lang] || SITE_NAME.zh;
     const homeCrumb = { name: t.home, href: rootPrefix('x'), abs: SITE_ORIGIN };
     const contentsCrumb = { name: t.contents, href: '../', abs: absUrl(lang, '') };
     const descOf = id => chapterDescription(byId.get(id), lang);
@@ -221,7 +227,7 @@ export async function buildStaticPages() {
         lang, slug: meta.id,
         html: page({
           lang, slug: meta.id, jsonLdType: 'LearningResource',
-          title: `${h1} · ${SITE_NAME}`,
+          title: `${h1} · ${siteName}`,
           description: chapterDescription(chapter, lang),
           h1,
           crumbs: [homeCrumb, contentsCrumb, { name: partName(group, lang), href: `../${group.partId}/`, abs: absUrl(lang, group.partId) }, { name: h1, abs: absUrl(lang, meta.id) }],
@@ -242,7 +248,7 @@ ${chapterBody(chapter, lang)}
       pages.push({
         lang, slug: group.partId,
         html: page({
-          lang, slug: group.partId, title: `${name} · ${SITE_NAME}`, description: clip(lead || name), h1: name,
+          lang, slug: group.partId, title: `${name} · ${siteName}`, description: clip(lead || name), h1: name,
           crumbs: [homeCrumb, contentsCrumb, { name, abs: absUrl(lang, group.partId) }],
           interactiveHash: `#part/${group.partId}`,
           body: heading => `<p class="ds-kicker">${t.partKicker}</p><h1>${escapeHtml(heading)}</h1><p class="home-lead">${escapeHtml(lead)}</p>${previewList(group.chapters)}`
@@ -260,7 +266,7 @@ ${chapterBody(chapter, lang)}
     pages.push({
       lang, slug: 'glossary',
       html: page({
-        lang, slug: 'glossary', title: `${t.glossary} · ${SITE_NAME}`, description: clip(glossaryLead), h1: t.glossary,
+        lang, slug: 'glossary', title: `${t.glossary} · ${siteName}`, description: clip(glossaryLead), h1: t.glossary,
         crumbs: [homeCrumb, contentsCrumb, { name: t.glossary, abs: absUrl(lang, 'glossary') }],
         interactiveHash: '#glossary',
         body: () => rewriteLinks(glossaryHtml, 'glossary', new Set([...glossaryHtml.matchAll(/\bid="([^"]*)"/g)].map(m => m[1])))
@@ -271,7 +277,7 @@ ${chapterBody(chapter, lang)}
     pages.push({
       lang, slug: '',
       html: page({
-        lang, slug: '', ogType: 'website', title: `${t.contents} · ${SITE_NAME}`, description: clip(t.contentsLead), h1: t.contents,
+        lang, slug: '', ogType: 'website', title: `${t.contents} · ${siteName}`, description: clip(t.contentsLead), h1: t.contents,
         crumbs: [{ ...homeCrumb, href: '../' }, { name: t.contents, abs: absUrl(lang, '') }],
         interactiveHash: '#home',
         body: heading => `<h1>${escapeHtml(heading)}</h1><p class="home-lead">${escapeHtml(t.contentsLead)}</p>

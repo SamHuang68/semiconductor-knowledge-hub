@@ -49,17 +49,19 @@ assert.equal(keyUses, 1, `extended-exploration.js 只能在 LANG_STORAGE_KEY 定
 for (const f of runtimeJs) {
   const src = readFileSync(path.join(ROOT, f), 'utf8');
   const direct = src.match(/localStorage\.getItem\(\s*LANG_STORAGE_KEY\s*\)[^;\n]*/g) || [];
-  const allowed = f === 'extended-exploration.js' ? ["localStorage.getItem(LANG_STORAGE_KEY) || 'en'"] : [];
+  const allowed = f === 'extended-exploration.js' ? ["localStorage.getItem(LANG_STORAGE_KEY) || 'zh'"] : [];
   assert.deepEqual(direct, allowed, `${f} 必須改用 getPreferredLang() 讀取語言偏好：${direct.join(' | ')}`);
 }
 const store = new Map();
 globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) };
 const { getPreferredLang, LANG_STORAGE_KEY } = await import('../extended-exploration.js');
 assert.equal(LANG_STORAGE_KEY, 'semi_preferred_lang', '語言偏好儲存鍵不可變更');
-assert.equal(getPreferredLang(), 'en', '首次造訪（未保存）必須預設英文');
+assert.equal(getPreferredLang(), 'zh', '首次造訪（未保存）必須預設繁體中文');
+store.set(LANG_STORAGE_KEY, 'en');
+assert.equal(getPreferredLang(), 'en', '已保存英文時須沿用');
 store.set(LANG_STORAGE_KEY, 'zh');
 assert.equal(getPreferredLang(), 'zh', '已保存中文時須沿用');
-console.log(`[PASS] ${runtimeJs.length} 個發布 JS 中只有共用函式讀取語言偏好，未保存時預設 en`);
+console.log(`[PASS] ${runtimeJs.length} 個發布 JS 中只有共用函式讀取語言偏好，未保存時預設 zh`);
 
 console.log('--- 4. 檢驗圖例檢視視窗雙語文字（2.36.14） ---');
 const HAN = /\p{Script=Han}/u;
@@ -103,3 +105,218 @@ for (const [label, html] of enSamples) {
   assert.ok(!HAN.test(html), `scenario-diagrams.js 英文模式 ${label} 仍含漢字`);
 }
 console.log(`[PASS] scenario-diagrams.js 全部 ${enSamples.length} 組英文情境圖與對照表零漢字殘留`);
+
+console.log('--- 6. 檢驗 signal-reading.js 與 scenario-practice.js 雙語模式純度 ---');
+const { signalPreview, renderSignalLab } = await import('../signal-reading.js');
+const { renderPractice } = await import('../scenario-practice.js');
+store.set(LANG_STORAGE_KEY, 'en');
+const signalEnHtml = signalPreview() + renderSignalLab();
+assert.ok(!HAN.test(signalEnHtml), 'signal-reading.js 英文模式仍含漢字殘留');
+for (const pid of ['pattern', 'quality', 'dispatch']) {
+  const practiceEnHtml = renderPractice(pid);
+  assert.ok(practiceEnHtml.trim(), `scenario-practice.js ${pid} 英文模式不可為空`);
+  assert.ok(!HAN.test(practiceEnHtml), `scenario-practice.js (${pid}) 英文模式仍含漢字殘留`);
+}
+store.set(LANG_STORAGE_KEY, 'zh');
+const signalZhHtml = signalPreview() + renderSignalLab();
+assert.ok(signalZhHtml.includes('管制圖概念示意') && !/Upper Control Limit|Point 1\b|Teaching Example/i.test(signalZhHtml), 'signal-reading.js 中文模式不可殘留未翻譯英文介面字詞');
+for (const pid of ['pattern', 'quality', 'dispatch']) {
+  const practiceZhHtml = renderPractice(pid);
+  assert.ok(practiceZhHtml.includes('試著判斷') && !/Concept Check|Reset Answer|Curriculum Source/i.test(practiceZhHtml), `scenario-practice.js (${pid}) 中文模式不可殘留未翻譯英文介面字詞`);
+}
+console.log('[PASS] signal-reading.js 與 scenario-practice.js 雙語切換各自零洩漏');
+
+console.log('--- 7. 檢驗 index.html 預設繁中與介面純度（無殘留英文標籤） ---');
+assert.match(html, /<html lang="zh-Hant">/, 'index.html 預設 lang 必須為 zh-Hant');
+assert.match(html, /class="lang-btn is-active" data-lang="zh"/, 'index.html 預設啟用按鈕必須為 zh');
+for (const banned of ['(Light Mode)', '(Litho Amber Mode)', '(Previous Chapter)', '(Next Chapter)', '(Global Search)', '(Shortcuts Help)', '(Close Modal)', '(Standby)', 'Language Switcher', 'Theme Switcher', 'Wafer Cross-Section Evolution']) {
+  assert.ok(!html.includes(banned), `index.html 含未統一英文標籤：${banned}`);
+}
+const appNorm = app.replace(/\r\n/g, '\n');
+const zhBlock = appNorm.match(/\n\s+zh: \{([\s\S]*?)\n\s+\},\n\s+en: \{/)?.[1] || '';
+assert.ok(zhBlock, 'app.js 缺少 I18N.zh 區塊');
+for (const banned of ['(Light Mode)', '(Litho Amber Mode)', '(Previous Chapter)', '(Next Chapter)', '(Global Search)', '(Shortcuts Help)', '(Close Modal)', '(Standby)']) {
+  assert.ok(!zhBlock.includes(banned), `app.js I18N.zh 含冗餘英文尾巴：${banned}`);
+}
+console.log('[PASS] index.html 與 I18N.zh 預設繁體中文純度檢驗通過');
+
+console.log('--- 8. 檢驗 28 篇工程物件中文模式純度與模板零洩漏 ---');
+class MockElement {
+  constructor(tag = 'div', ownerDocument = { activeElement: null }) {
+    this.ownerDocument = ownerDocument;
+    this.tagName = tag.toUpperCase();
+    this.children = [];
+    this._listeners = {};
+    this._attrs = {};
+    this._html = '';
+  }
+  setAttribute(k, v) { this._attrs[k] = String(v); }
+  getAttribute(k) { return this._attrs[k] || null; }
+  get id() { return this.getAttribute('id') || ''; }
+  get dataset() {
+    return Object.fromEntries(Object.entries(this._attrs)
+      .filter(([name]) => name.startsWith('data-'))
+      .map(([name, value]) => [name.slice(5).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), value]));
+  }
+  focus() { this.ownerDocument.activeElement = this; }
+  addEventListener(evt, fn) {
+    if (!this._listeners[evt]) this._listeners[evt] = [];
+    this._listeners[evt].push(fn);
+  }
+  removeEventListener(evt, fn) {
+    this._listeners[evt] = (this._listeners[evt] || []).filter(entry => entry !== fn);
+  }
+  dispatchEvent(evt) {
+    evt.target ||= this;
+    evt.preventDefault ||= function () { this.defaultPrevented = true; };
+    const list = [...(this._listeners[evt.type] || [])];
+    for (const fn of list) fn(evt);
+  }
+  set innerHTML(val) {
+    this._html = val;
+    if (this.children.includes(this.ownerDocument.activeElement)) this.ownerDocument.activeElement = null;
+    this.children = [];
+    for (const m of val.matchAll(/<(button|input|rect|g|circle)\b([^>]*)>/gi)) {
+      const element = new MockElement(m[1], this.ownerDocument);
+      for (const attr of m[2].matchAll(/([\w:-]+)="([^"]*)"/g)) element.setAttribute(attr[1], attr[2]);
+      element.className = element.getAttribute('class') || '';
+      element.value = element.getAttribute('value') || '';
+      if (element.getAttribute('id') || Object.keys(element._attrs).some(name => name.startsWith('data-'))) this.children.push(element);
+    }
+  }
+  get innerHTML() { return this._html; }
+  querySelectorAll(sel) {
+    if (sel.startsWith('.')) return this.children.filter(element => element.className.split(/\s+/).includes(sel.slice(1)));
+    if (sel.includes('[data-')) {
+      const attrMatch = sel.match(/\[(data-[a-z-]+)(?:="([^"]*)")?\]/);
+      if (attrMatch) {
+        return this.children.filter(c => c.getAttribute(attrMatch[1]) !== null
+          && (attrMatch[2] === undefined || c.getAttribute(attrMatch[1]) === attrMatch[2]));
+      }
+    }
+    return [];
+  }
+  querySelector(sel) {
+    if (sel.startsWith('#')) {
+      const id = sel.slice(1);
+      return this.children.find(c => c.getAttribute('id') === id) || null;
+    }
+    return this.querySelectorAll(sel)[0] || null;
+  }
+}
+
+const { mountEngineeringObject } = await import('../engineering-objects.js');
+const ENGINEERING_IDS = [
+  ...Array.from({ length: 25 }, (_, i) => `ch${String(i).padStart(2, '0')}`),
+  'app-glossary', 'app-jargon', 'app-reading'
+];
+const SWITCH_ATTRS = ['data-tab', 'data-mode', 'data-gen', 'data-spc-mode'];
+const BANNED_ZH_REGRESSIONS = [
+  '245 Terms', 'ISO Class 1', 'Bottom CD:', 'Top CD:', 'Kelvin Contact Rc',
+  'Comb-Serpentine', 'Pitch: 25', 'MURPHY:', 'GDPW:', 'Die A', 'Die B',
+  'Anamorphic', 'Preston MRR', 'RF Bias', 'SNR示例', 'Die-to-Database概念示例', '>Bit 1<'
+];
+// 禁止在中文模式指標卡片數值中出現多字純英文短語（如 "Stitch Open · KGD Escape · Pad Oxide" 或 "245 Terms · 75+ Laws · 75 Failure Modes"）
+const ENGLISH_METRIC_PHRASE_RE = /[A-Za-z]{3,}\s+[A-Za-z]{3,}/;
+const ENGLISH_METRIC_WORD_RE = /\b(Terms|Laws|Failure|Modes|Stitch|Open|Escape|Oxide|Binned|dependent)\b/;
+
+function stripCommentsAndBilingualParens(markup) {
+  return markup
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/([\p{Script=Han}])\s*[（(][A-Za-z0-9\s\-+.,·/:'"&%µΩσ=():]+?[）)]/gu, '$1');
+}
+
+function assertZhEngineeringSnapshot(id, stateLabel, snapHtml) {
+  const ctx = `${id} (${stateLabel})`;
+  assert.ok(!snapHtml.includes('${'), `${ctx} 出現未展開模板字串 "\${"`);
+  assert.ok(!snapHtml.includes('undefined'), `${ctx} 出現 "undefined"`);
+  assert.ok(!snapHtml.includes('[object Object]'), `${ctx} 出現 "[object Object]"`);
+
+  for (const m of snapHtml.matchAll(/<div class="eng-obj-metric-value"[^>]*>([\s\S]*?)<\/div>/g)) {
+    const val = m[1].replace(/<[^>]+>/g, '').trim();
+    if (!HAN.test(val)) {
+      assert.ok(
+        !ENGLISH_METRIC_PHRASE_RE.test(val) && !ENGLISH_METRIC_WORD_RE.test(val),
+        `${ctx} .eng-obj-metric-value 中文模式下含未翻譯純英文短語：${val}`
+      );
+    }
+  }
+
+  for (const m of snapHtml.matchAll(/<(svg|input)\b([^>]*)>/gi)) {
+    const aria = m[2].match(/\baria-label=(?:"([^"]*)"|'([^']*)')/i);
+    if (aria) {
+      const labelText = aria[1] ?? aria[2] ?? '';
+      assert.ok(HAN.test(labelText), `${ctx} <${m[1].toLowerCase()}> aria-label 缺少繁體中文：${labelText}`);
+    }
+  }
+
+  const visibleNoParens = stripCommentsAndBilingualParens(snapHtml);
+  for (const banned of BANNED_ZH_REGRESSIONS) {
+    if (banned === 'Die A' || banned === 'Die B') {
+      const tokenRe = new RegExp(`\\b${banned}\\b`);
+      assert.ok(!tokenRe.test(visibleNoParens), `${ctx} 中文模式殘留已修復英文回歸：${banned}`);
+    } else {
+      assert.ok(!visibleNoParens.includes(banned), `${ctx} 中文模式殘留已修復英文回歸：${banned}`);
+    }
+  }
+}
+
+let snapshotCount = 0;
+for (const id of ENGINEERING_IDS) {
+  const host = new MockElement();
+  const cleanup = await mountEngineeringObject(id, host, 'zh');
+  assertZhEngineeringSnapshot(id, 'initial', host.innerHTML);
+  snapshotCount++;
+
+  const seenControls = new Set();
+  const initialControls = [];
+  for (const attr of SWITCH_ATTRS) {
+    for (const child of host.children) {
+      const val = child.getAttribute(attr);
+      if (val !== null) {
+        const key = `${attr}=${val}`;
+        if (!seenControls.has(key)) {
+          seenControls.add(key);
+          initialControls.push([attr, val]);
+        }
+      }
+    }
+  }
+  cleanup();
+
+  const extraControls = [];
+  for (const [attr, val] of initialControls) {
+    const tabHost = new MockElement();
+    const tabCleanup = await mountEngineeringObject(id, tabHost, 'zh');
+    const btn = tabHost.children.find(c => c.getAttribute(attr) === val);
+    assert.ok(btn, `${id} 找不到互動控制項 ${attr}="${val}"`);
+    btn.dispatchEvent({ type: 'click' });
+    assertZhEngineeringSnapshot(id, `${attr}=${val}`, tabHost.innerHTML);
+    snapshotCount++;
+
+    for (const subAttr of SWITCH_ATTRS) {
+      for (const child of tabHost.children) {
+        const subVal = child.getAttribute(subAttr);
+        if (subVal !== null) {
+          const key = `${subAttr}=${subVal}`;
+          if (!seenControls.has(key)) {
+            seenControls.add(key);
+            extraControls.push([attr, val, subAttr, subVal]);
+          }
+        }
+      }
+    }
+    tabCleanup();
+  }
+
+  for (const [parentAttr, parentVal, subAttr, subVal] of extraControls) {
+    const subHost = new MockElement();
+    const subCleanup = await mountEngineeringObject(id, subHost, 'zh');
+    subHost.children.find(c => c.getAttribute(parentAttr) === parentVal)?.dispatchEvent({ type: 'click' });
+    subHost.children.find(c => c.getAttribute(subAttr) === subVal)?.dispatchEvent({ type: 'click' });
+    assertZhEngineeringSnapshot(id, `${parentAttr}=${parentVal} -> ${subAttr}=${subVal}`, subHost.innerHTML);
+    snapshotCount++;
+    subCleanup();
+  }
+}
+console.log(`[PASS] 28 篇工程物件共 ${snapshotCount} 組中文渲染與分頁切換快照通過純度及零洩漏檢驗`);

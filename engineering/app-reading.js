@@ -31,7 +31,7 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
       ];
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Semiconductor Engineer Career Mastery Tree">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體工程師職涯修煉技能樹', 'Semiconductor Engineer Career Mastery Tree')}">
           <g transform="translate(60, 30)">
             <text x="340" y="20" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${tx("半導體工程師四階階梯式技能修煉樹 (Engineer Mastery Tree)", "Four-Level Semiconductor Engineering Learning Path")}</text>
 
@@ -87,7 +87,7 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
       ];
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Semiconductor Classic Bibles">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體經典聖經著作總覽', 'Semiconductor Classic Bibles')}">
           <g transform="translate(60, 30)">
             <text x="340" y="20" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${tx("站在巨人的肩膀上：四大半導體全球公認聖經著作 (Classic Bibles)", "Four Classic Semiconductor References")}</text>
             <g transform="translate(0, 40)">
@@ -133,9 +133,9 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
     } else {
       // cert 模式 (第一性原理)
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="First Principles Mindset Roadmap">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('第一性原理工程思維藍圖', 'First Principles Mindset Roadmap')}">
           <g transform="translate(60, 40)">
-            <text x="340" y="20" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${tx("半導體工程師的核心第一性原理思維藍圖 (First Principles)", "First-Principles Thinking for Semiconductor Engineers")}</text>
+            <text x="340" y="20" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${tx("半導體工程師的核心第一性原理思維藍圖", "First-Principles Thinking for Semiconductor Engineers")}</text>
 
             <g transform="translate(20, 50)">
               <!-- 維度 1 -->
@@ -205,7 +205,7 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
       <section class="eng-obj-card" aria-labelledby="engObjReadingTitle">
         <header class="eng-obj-header">
           <div class="eng-obj-badge-row">
-            <span class="eng-obj-badge">${t.badge_prefix} · APPENDIX C</span>
+            <span class="eng-obj-badge">${t.badge_prefix} · ${tx('附錄 C', 'APPENDIX C')}</span>
             <span class="eng-obj-status">${t.live_sim}</span>
           </div>
           <h2 class="eng-obj-title" id="engObjReadingTitle">${t.app_reading_title}</h2>
@@ -237,8 +237,8 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Unites device physics, process kinetics, 3D thermomechanics & CIM' : '串聯半導體固態物理、製程動力學、3D 熱機械、良率統計與排隊論方程'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'SEMI S2/E10 · JEDEC JESD47 · ISTFA FA' : 'SEMI S2/E10 · JEDEC JESD47 · ISTFA FA'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'SEMI S2/E10 · JEDEC JESD47 · ISTFA FA' : 'SEMI S2/E10 安全規範 · JEDEC JESD47 · ISTFA 失效分析'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Integrates SEMI safety, JEDEC/AEC qualification & ISTFA/IRPS FA standards' : '整合 SEMI 機台安規、JEDEC/AEC 可靠度標準與 ISTFA/IRPS 國際失效分析知識庫'}</div>
           </div>
         </div>

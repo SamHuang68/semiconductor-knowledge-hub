@@ -15,7 +15,7 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
 
     if (activeTab === 'cowos') {
       viewportHtml = `
-        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2.5D CoWoS Architecture">
+        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? '2.5D CoWoS Architecture' : '2.5D CoWoS 先進封裝架構'}">
           <!-- 頂層晶片群組 (Top Die Tier) -->
           <!-- 左側 HBM 堆疊 (4-16 層 DRAM) -->
           <g transform="translate(100, 50)">
@@ -50,7 +50,7 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
             ${Array.from({ length: 28 }, (_, i) => `
               <circle cx="${i * 23 + 10}" cy="8" r="3.5" fill="#e2e8f0"/>
             `).join('')}
-            <text x="320" y="12" data-ink="halo" fill="#94a3b8" font-size="10.5">${lang === 'en' ? "Micro-bumps (Pitch 35µm)" : "微凸塊 Micro-Bumps (Pitch 35µm)"}</text>
+            <text x="320" y="12" data-ink="halo" fill="#94a3b8" font-size="10.5">${lang === 'en' ? "Micro-bumps (Pitch 35µm)" : "微凸塊（間距 35µm）"}</text>
           </g>
 
           <!-- 中層：大面積矽中介層 (Silicon Interposer, 內含超密 RDL 導線與 TSV) -->
@@ -64,7 +64,7 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
             ${Array.from({ length: 12 }, (_, i) => `
               <line x1="${i * 55 + 40}" y1="15" x2="${i * 55 + 40}" y2="55" stroke="#f59e0b" stroke-width="3"/>
             `).join('')}
-            <text x="340" y="38" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="750">${lang === 'en' ? "2.5D silicon interposer with TSVs" : "2.5D 矽中介層 (Silicon Interposer with TSVs)"}</text>
+            <text x="340" y="38" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="750">${lang === 'en' ? "2.5D silicon interposer with TSVs" : "2.5D 矽中介層（含 TSV 矽穿孔）"}</text>
           </g>
 
           <!-- C4 凸塊層 (C4 Bumps: 間距 150µm) -->
@@ -72,13 +72,13 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
             ${Array.from({ length: 14 }, (_, i) => `
               <circle cx="${i * 48 + 15}" cy="10" r="6" fill="#f59e0b"/>
             `).join('')}
-            <text x="320" y="15" data-ink="halo" fill="#f59e0b" font-size="11">C4 Bumps (Pitch 150µm)</text>
+            <text x="320" y="15" data-ink="halo" fill="#f59e0b" font-size="11">${lang === 'en' ? 'C4 Bumps (Pitch 150µm)' : 'C4 凸塊（間距 150µm）'}</text>
           </g>
 
           <!-- 底層：大型 ABF 封裝基板 (Organic Substrate) -->
           <g transform="translate(40, 245)">
             <rect x="0" y="0" width="720" height="50" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
-            <text x="360" y="30" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">${lang === 'en' ? "ABF package substrate" : "ABF 封裝基板 (Package Substrate)"}</text>
+            <text x="360" y="30" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">${lang === 'en' ? "ABF package substrate" : "ABF 封裝基板"}</text>
           </g>
 
           <!-- BGA 錫球 (Ball Grid Array 連接至 PCB 主機板) -->
@@ -86,7 +86,7 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
             ${Array.from({ length: 12 }, (_, i) => `
               <circle cx="${i * 58 + 25}" cy="16" r="10" fill="#94a3b8"/>
             `).join('')}
-            <text x="340" y="22" text-anchor="middle" data-ink="halo" fill="#ffffff" font-size="11.5" font-weight="700">${lang === 'en' ? "BGA balls (Pitch 1.0 mm → PCB)" : "BGA 錫球 (Pitch 1.0 mm → PCB 主機板)"}</text>
+            <text x="340" y="22" text-anchor="middle" data-ink="halo" fill="#ffffff" font-size="11.5" font-weight="700">${lang === 'en' ? "BGA balls (Pitch 1.0 mm → PCB)" : "BGA 錫球（間距 1.0 mm → PCB 主機板）"}</text>
           </g>
           <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="205" r="72" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 130,65 Q 400,35 670,65" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
@@ -99,12 +99,12 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
           <div class="eng-obj-metric-note">${lang === 'en' ? '1024-bit wide parallel bus per stack' : '1024-bit 匯流排超寬平行傳輸'}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? 'Interposer Size' : '中介層面積 (Interposer Size)'}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? 'Interposer Size' : '中介層面積'}</div>
           <div class="eng-obj-metric-value">&gt; 3.3× ~ 8× ${lang === 'en' ? 'reticle field' : '光罩視場'}</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? 'CoWoS-S / CoWoS-L reticle stitching' : '台積電 CoWoS-S / CoWoS-L 突破單光罩限制'}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? 'Micro-Bump Pitch' : '微凸塊間距 (Micro-Bump Pitch)'}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? 'Micro-Bump Pitch' : '微凸塊間距'}</div>
           <div class="eng-obj-metric-value">25 - 40 µm</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? 'Hundreds of high-density contacts per mm²' : '每平方毫米數百個高密度接點'}</div>
         </div>
@@ -118,11 +118,11 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
       footerNote = t.ch21_cowos_desc;
     } else if (activeTab === 'soic') {
       viewportHtml = `
-        <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3D SoIC Bumpless Hybrid Bonding">
+        <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? '3D SoIC Bumpless Hybrid Bonding' : '3D SoIC 無凸塊混合鍵合介面'}">
           <!-- 上晶片 (Top Chip) -->
           <g transform="translate(200, 50)">
             <rect x="0" y="0" width="400" height="90" rx="3" fill="#0f172a" stroke="#0284c7" stroke-width="1.5"/>
-            <text x="200" y="45" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Top chip (e.g. SRAM cache)" : "上層晶片 (Top Chip: 例如 SRAM 快取)"}</text>
+            <text x="200" y="45" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Top chip (e.g. SRAM cache)" : "上層晶粒（例如 SRAM 快取）"}</text>
             <!-- 表面微銅接點 (Cu Pads, 直徑 0.5µm, 間距 0.9µm) -->
             ${Array.from({ length: 9 }, (_, i) => `
               <rect x="${i * 42 + 25}" y="76" width="20" height="14" fill="#f59e0b"/>
@@ -135,7 +135,7 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
             ${Array.from({ length: 9 }, (_, i) => `
               <line x1="${i * 42 + 35}" y1="-8" x2="${i * 42 + 35}" y2="24" stroke="#fde047" stroke-width="2" stroke-dasharray="3 3" class="anim-data-flow"/>
             `).join('')}
-            <text x="200" y="12" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">${lang === 'en' ? "Hybrid interface: SiO₂-SiO₂ + Cu-Cu bonding" : "無凸塊混合鍵合介面 (SiO₂-SiO₂ 親水鍵合 + Cu-Cu 熱擴散)"}</text>
+            <text x="200" y="12" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">${lang === 'en' ? "Hybrid interface: SiO₂-SiO₂ + Cu-Cu bonding" : "無凸塊混合鍵合介面（SiO₂-SiO₂ 親水鍵合 + Cu-Cu 熱擴散）"}</text>
           </g>
 
           <!-- 下晶片 (Bottom Chip) -->
@@ -145,7 +145,7 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
               <rect x="${i * 42 + 25}" y="0" width="20" height="14" fill="#f59e0b"/>
             `).join('')}
             <rect x="0" y="14" width="400" height="90" rx="3" fill="#1e293b" stroke="#0284c7" stroke-width="1.5"/>
-            <text x="200" y="65" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Bottom compute die" : "下層運算邏輯晶片 (Bottom Compute Die)"}</text>
+            <text x="200" y="65" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Bottom compute die" : "下層運算邏輯晶粒"}</text>
           </g>
 
           <!-- 說明指標 -->
@@ -156,12 +156,12 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? 'Bonding Pitch' : '互連間距 (Bonding Pitch)'}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? 'Bonding Pitch' : '互連間距'}</div>
           <div class="eng-obj-metric-value" style="color: var(--semi-teal);">&lt; 0.9 µm</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? '>40x finer than conventional micro-bumps' : '比傳統微凸塊縮小 40 倍以上'}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? 'Interconnect Density' : '互連密度 (Interconnect Density)'}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? 'Interconnect Density' : '互連密度'}</div>
           <div class="eng-obj-metric-value">&gt; 1,200,000 / mm²</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? 'Near-monolithic ultra-low latency' : '實現晶粒級單晶片超低延遲'}</div>
         </div>
@@ -210,14 +210,14 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
               <span class="eng-obj-slider-label">${t.ch21_pitch_slider}</span>
               <span class="eng-obj-slider-val" id="pitchVal">${bumpPitch.toFixed(1)} µm</span>
             </div>
-            <input type="range" class="eng-obj-slider" id="pitchSlider" min="0.8" max="150" step="0.1" value="${bumpPitch}" aria-label="Bump Pitch">
+            <input type="range" class="eng-obj-slider" id="pitchSlider" min="0.8" max="150" step="0.1" value="${bumpPitch}" aria-label="${lang === 'en' ? 'Bump Pitch' : '微凸塊節距'}">
           </div>
           <div class="eng-obj-slider-unit">
             <div class="eng-obj-slider-header">
               <span class="eng-obj-slider-label">${t.ch21_datarate_slider}</span>
               <span class="eng-obj-slider-val" id="dataRateVal">${dataRateGbps.toFixed(1)} Gbps</span>
             </div>
-            <input type="range" class="eng-obj-slider" id="dataRateSlider" min="1.0" max="10.0" step="0.5" value="${dataRateGbps}" aria-label="Pin Data Rate">
+            <input type="range" class="eng-obj-slider" id="dataRateSlider" min="1.0" max="10.0" step="0.5" value="${dataRateGbps}" aria-label="${lang === 'en' ? 'Pin Data Rate' : '單腳位傳輸速率'}">
           </div>
         </div>
       `;
@@ -228,7 +228,7 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
       const spacingPx = 420 / (numBumps + 1);
 
       viewportHtml = `
-        <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Packaging Interconnect Live Physics Engine">
+        <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Packaging Interconnect Live Physics Engine' : '封裝互連密度物理即時模擬'}">
           <g transform="translate(140, 25)">
             <!-- 當前技術標註看板 -->
             <rect x="0" y="0" width="520" height="34" rx="4" fill="#0f172a" stroke="${techBadgeColor}" stroke-width="1.5"/>
@@ -238,7 +238,7 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
 
             <!-- 上層晶片 (Die A) -->
             <rect x="40" y="55" width="440" height="50" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
-            <text x="260" y="85" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Top Die (SoC / Corelet)</text>
+            <text x="260" y="85" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">${lang === 'en' ? 'Top Die (SoC / Corelet)' : '上層晶粒（SoC／計算核心）'}</text>
 
             <!-- 介面凸塊 / 混合鍵合層 -->
             <g transform="translate(40, 105)">
@@ -252,13 +252,13 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
                   <circle cx="${(i + 1) * spacingPx}" cy="10" r="${bumpRadius}" fill="${bumpPitch <= 35 ? '#38bdf8' : '#f59e0b'}"/>
                 `).join('')}
                 <line x1="${spacingPx}" y1="24" x2="${spacingPx * 2}" y2="24" stroke="#94a3b8" stroke-width="1"/>
-                <text x="${spacingPx * 1.5}" y="36" text-anchor="middle" fill="#94a3b8" font-size="10">Pitch: ${bumpPitch}µm</text>
+                <text x="${spacingPx * 1.5}" y="36" text-anchor="middle" fill="#94a3b8" font-size="10">${lang === 'en' ? `Pitch: ${bumpPitch}µm` : `凸塊節距（Pitch）：${bumpPitch}µm`}</text>
               `}
             </g>
 
             <!-- 下層基板 / 中介層 (Die B / Interposer) -->
             <rect x="40" y="145" width="440" height="50" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="1.2"/>
-            <text x="260" y="175" text-anchor="middle" fill="#cbd5e1" font-size="12.5" font-weight="700">Bottom Tier (Interposer / Base Die)</text>
+            <text x="260" y="175" text-anchor="middle" fill="#cbd5e1" font-size="12.5" font-weight="700">${lang === 'en' ? 'Bottom Tier (Interposer / Base Die)' : '下層基板（中介層／基礎晶粒）'}</text>
 
             <!-- 橫向演進對照標尺 -->
             <g transform="translate(40, 215)">
@@ -302,7 +302,7 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
 
       // 恢復四世代概略參考比較；現有可調模型與滑桿範圍保持不變。
       viewportHtml += `
-        <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Packaging Interconnect Density Comparison">
+        <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Packaging Interconnect Density Comparison' : '封裝互連密度跨世代對照圖'}">
           <text x="400" y="25" text-anchor="middle" fill="#cbd5e1" font-size="12">${lang === 'en' ? "Interconnect examples (approximate density; bars not to scale)" : "四世代互連參考比較（概略密度；柱長為示意，非線性比例）"}</text>
           <!-- 橫向柱狀對照圖 -->
           <g transform="translate(180, 50)">
@@ -373,13 +373,13 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? '1/P² I/O Density & Stoney Warpage Law' : '3D 節距平方反比與 Stoney 翹曲律 (3D Law)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? '1/P² I/O Density & Stoney Warpage Law' : '3D 節距平方反比與 Stoney 翹曲律（物理定律）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'D_IO = 1/P² (>10⁵/mm²) · E_bit = ½CV² (<0.05 pJ)' : 'D_IO = 1/P² (>10⁵/mm²) · E_bit = ½CV² (<0.05 pJ)'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? '100× hybrid-bond density leap, 3D thermal matrix & TGV stiffness' : '無凸塊混合鍵合密度暴增百倍、3D 熱耦合矩陣與 TGV 玻璃抗翹曲'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Smile-Cry NWO · 50nm Blister · In TIM' : 'Smile-Cry NWO · 50nm Blister · In TIM'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Smile-Cry NWO · 50nm Blister · In TIM' : '哭笑臉翹曲（NWO）· 50nm 氣泡 · 銦導熱介面（TIM）'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Controls CoWoS warpage NWO, 50nm hybrid-bond blisters & 3D thermal crosstalk' : '補強環與玻璃載板抑制哭笑臉翹曲、Class 1 臭氧洗防混合鍵合氣泡與銦片散熱'}</div>
           </div>
         </div>

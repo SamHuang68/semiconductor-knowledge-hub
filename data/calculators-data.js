@@ -16,10 +16,10 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: '以面積與周界損失近似估算毛晶粒數，並非精確排版或實測良率。公式中的直徑取 dEff = waferD − 2×edgeEx，晶粒面積取 dieW×dieH；邊緣排除依目前滑桿，切割道寬未獨立建模。面積利用率以完整晶圓面積為分母；結果未經產線校準。',
     descriptionEn: 'Estimate gross dies from area and perimeter loss, not exact packing or measured yield. The formula uses dEff = waferD − 2×edgeEx and die area = dieW×dieH. Edge exclusion follows the slider; scribe width is not modeled separately. Area utilization uses the full wafer area as its denominator. Results are not production-calibrated.',
     params: [
-      { id: 'waferD', nameZh: '晶圓直徑 (Wafer Diameter)', nameEn: 'Wafer Diameter', min: 100, max: 450, step: 50, default: 300, unit: 'mm', presets: [{ label: '12-inch (300mm)', val: 300 }, { label: '8-inch (200mm)', val: 200 }, { label: '6-inch (150mm)', val: 150 }] },
-      { id: 'dieW', nameZh: '晶粒寬度 (Die Width)', nameEn: 'Die Width', min: 1, max: 35, step: 0.5, default: 10, unit: 'mm', presets: [{ label: 'Small Die (5mm)', val: 5 }, { label: 'Medium (10mm)', val: 10 }, { label: 'Large AI Die (25mm)', val: 25 }] },
-      { id: 'dieH', nameZh: '晶粒高度 (Die Height)', nameEn: 'Die Height', min: 1, max: 35, step: 0.5, default: 10, unit: 'mm', presets: [{ label: 'Small Die (5mm)', val: 5 }, { label: 'Medium (10mm)', val: 10 }, { label: 'Large AI Die (25mm)', val: 25 }] },
-      { id: 'edgeEx', nameZh: '邊緣禁區 (Edge Exclusion)', nameEn: 'Edge Exclusion', min: 1, max: 5, step: 0.5, default: 3, unit: 'mm', presets: [{ label: 'Standard (3mm)', val: 3 }, { label: 'Tight (2mm)', val: 2 }] }
+      { id: 'waferD', nameZh: '晶圓直徑 (Wafer Diameter)', nameEn: 'Wafer Diameter', min: 100, max: 450, step: 50, default: 300, unit: 'mm', presets: [{ label: '12-inch (300mm)', labelZh: '12 吋晶圓（300 mm）', labelEn: '12-inch (300mm)', val: 300 }, { label: '8-inch (200mm)', labelZh: '8 吋晶圓（200 mm）', labelEn: '8-inch (200mm)', val: 200 }, { label: '6-inch (150mm)', labelZh: '6 吋晶圓（150 mm）', labelEn: '6-inch (150mm)', val: 150 }] },
+      { id: 'dieW', nameZh: '晶粒寬度 (Die Width)', nameEn: 'Die Width', min: 1, max: 35, step: 0.5, default: 10, unit: 'mm', presets: [{ label: 'Small Die (5mm)', labelZh: '小晶粒（5 mm）', labelEn: 'Small Die (5mm)', val: 5 }, { label: 'Medium (10mm)', labelZh: '中型晶粒（10 mm）', labelEn: 'Medium (10mm)', val: 10 }, { label: 'Large AI Die (25mm)', labelZh: '大型 AI 晶粒（25 mm）', labelEn: 'Large AI Die (25mm)', val: 25 }] },
+      { id: 'dieH', nameZh: '晶粒高度 (Die Height)', nameEn: 'Die Height', min: 1, max: 35, step: 0.5, default: 10, unit: 'mm', presets: [{ label: 'Small Die (5mm)', labelZh: '小晶粒（5 mm）', labelEn: 'Small Die (5mm)', val: 5 }, { label: 'Medium (10mm)', labelZh: '中型晶粒（10 mm）', labelEn: 'Medium (10mm)', val: 10 }, { label: 'Large AI Die (25mm)', labelZh: '大型 AI 晶粒（25 mm）', labelEn: 'Large AI Die (25mm)', val: 25 }] },
+      { id: 'edgeEx', nameZh: '邊緣禁區 (Edge Exclusion)', nameEn: 'Edge Exclusion', min: 1, max: 5, step: 0.5, default: 3, unit: 'mm', presets: [{ label: 'Standard (3mm)', labelZh: '標準（3 mm）', labelEn: 'Standard (3mm)', val: 3 }, { label: 'Tight (2mm)', labelZh: '緊縮（2 mm）', labelEn: 'Tight (2mm)', val: 2 }] }
     ],
     calculate: (p) => {
       const dEff = p.waferD - 2 * p.edgeEx;
@@ -30,7 +30,7 @@ export const PHYSICS_CALCULATORS = {
       const activeArea = Math.max(0, gdpw * sDie);
       const ratio = ((activeArea / (Math.PI * (p.waferD / 2) * (p.waferD / 2))) * 100).toFixed(1);
       return [
-        { labelZh: '近似毛晶粒數 (GDPW)', labelEn: 'Estimated Gross Dies / Wafer', value: Math.max(0, gdpw), unit: 'dies', highlight: true, noteZh: '周界近似項造成尺寸相依損失；不是精確排版結果', noteEn: 'Perimeter approximation gives size-dependent loss, not exact packing' },
+        { labelZh: '近似毛晶粒數 (GDPW)', labelEn: 'Estimated Gross Dies / Wafer', value: Math.max(0, gdpw), unit: 'dies', unitZh: '顆晶粒', unitEn: 'dies', highlight: true, noteZh: '周界近似項造成尺寸相依損失；不是精確排版結果', noteEn: 'Perimeter approximation gives size-dependent loss, not exact packing' },
         { labelZh: '晶圓有效利用率 (Area Eff.)', labelEn: 'Area Utilization', value: ratio, unit: '%', highlight: false, noteZh: '依目前邊緣排除值估算；切割道寬未獨立扣除', noteEn: 'Uses current edge exclusion; scribe width is not separately deducted' }
       ];
     }
@@ -45,8 +45,8 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: '使用既有冪次式計算粒子濃度教學值；ISO完整分類表的等級／粒徑適用組合未確認，結果不是已核實分類限值或現場OPC/SPC門檻。ACH假設100%FFU覆蓋及目前高度／風速，非實測換氣或完全置換保證。',
     descriptionEn: 'Evaluate the existing particle power formula for teaching. Applicable ISO classification-table class/diameter combinations are unverified; results are not confirmed classification limits or site OPC/SPC thresholds. ACH assumes 100% FFU coverage and the selected height/velocity, not measured ventilation or complete replacement.',
     params: [
-      { id: 'isoClass', nameZh: 'ISO 潔淨等級 (Class)', nameEn: 'ISO Class', min: 1, max: 6, step: 0.5, default: 3, unit: 'Class', presets: [{ label: 'ISO 1 (example)', val: 1 }, { label: 'ISO 3 (example)', val: 3 }, { label: 'ISO 4 (example)', val: 4 }, { label: 'ISO 5 (example)', val: 5 }] },
-      { id: 'sizeD', nameZh: '檢測粒徑 (D)', nameEn: 'Particle Diameter (D)', min: 0.1, max: 5.0, step: 0.1, default: 0.1, unit: 'µm', presets: [{ label: '0.1 µm (example)', val: 0.1 }, { label: '0.2 µm', val: 0.2 }, { label: '0.5 µm (example)', val: 0.5 }] },
+      { id: 'isoClass', nameZh: 'ISO 潔淨等級 (Class)', nameEn: 'ISO Class', min: 1, max: 6, step: 0.5, default: 3, unit: 'Class', unitZh: '級', unitEn: 'Class', presets: [{ label: 'ISO 1 (example)', labelZh: 'ISO 1（示例）', labelEn: 'ISO 1 (example)', val: 1 }, { label: 'ISO 3 (example)', labelZh: 'ISO 3（示例）', labelEn: 'ISO 3 (example)', val: 3 }, { label: 'ISO 4 (example)', labelZh: 'ISO 4（示例）', labelEn: 'ISO 4 (example)', val: 4 }, { label: 'ISO 5 (example)', labelZh: 'ISO 5（示例）', labelEn: 'ISO 5 (example)', val: 5 }] },
+      { id: 'sizeD', nameZh: '檢測粒徑 (D)', nameEn: 'Particle Diameter (D)', min: 0.1, max: 5.0, step: 0.1, default: 0.1, unit: 'µm', presets: [{ label: '0.1 µm (example)', labelZh: '0.1 µm（示例）', labelEn: '0.1 µm (example)', val: 0.1 }, { label: '0.2 µm', labelZh: '0.2 µm', labelEn: '0.2 µm', val: 0.2 }, { label: '0.5 µm (example)', labelZh: '0.5 µm（示例）', labelEn: '0.5 µm (example)', val: 0.5 }] },
       { id: 'ceilingHeight', nameZh: '無塵室挑高 (Ceiling)', nameEn: 'Ceiling Height', min: 3.0, max: 6.0, step: 0.5, default: 4.5, unit: 'm' },
       { id: 'faceVel', nameZh: 'FFU 出風風速 (Face Velocity)', nameEn: 'FFU Velocity', min: 0.2, max: 0.6, step: 0.05, default: 0.45, unit: 'm/s' }
     ],
@@ -54,8 +54,8 @@ export const PHYSICS_CALCULATORS = {
       const Cn = Math.pow(10, p.isoClass) * Math.pow(0.1 / p.sizeD, 2.08);
       const ach = Math.round((p.faceVel * 3600) / p.ceilingHeight);
       return [
-        { labelZh: '公式教學估算濃度', labelEn: 'Formula-Based Teaching Concentration', value: Cn < 1 ? Cn.toFixed(2) : Math.round(Cn), unit: 'particles/m³', highlight: true, noteZh: 'ISO分類表適用域未確認；非OPC/SPC現場門檻', noteEn: 'ISO table applicability unverified; not a site OPC/SPC threshold' },
-        { labelZh: '循環換氣次數 (ACH)', labelEn: 'Air Changes / Hour', value: ach, unit: '次/hr', highlight: false, noteZh: '理想估算：100%FFU覆蓋及所選高度／風速；非實測', noteEn: 'Ideal estimate: 100% FFU coverage and selected height/velocity; not measured' }
+        { labelZh: '公式教學估算濃度', labelEn: 'Formula-Based Teaching Concentration', value: Cn < 1 ? Cn.toFixed(2) : Math.round(Cn), unit: 'particles/m³', unitZh: '顆 / m³', unitEn: 'particles/m³', highlight: true, noteZh: 'ISO分類表適用域未確認；非OPC/SPC現場門檻', noteEn: 'ISO table applicability unverified; not a site OPC/SPC threshold' },
+        { labelZh: '循環換氣次數 (ACH)', labelEn: 'Air Changes / Hour', value: ach, unit: '次/hr', unitZh: '次 / 小時', unitEn: 'changes/hr', highlight: false, noteZh: '理想估算：100%FFU覆蓋及所選高度／風速；非實測', noteEn: 'Ideal estimate: 100% FFU coverage and selected height/velocity; not measured' }
       ];
     }
   },
@@ -69,8 +69,8 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: '以 Varshni 式估算矽能隙，並以簡化靜電模型計算次臨界擺幅。約 60 mV/dec 只適用於室溫熱激發的理想極限；電容比與預設值是教學示例，不代表特定電晶體技術。',
     descriptionEn: 'Estimate silicon bandgap with the Varshni equation and subthreshold swing with a simplified electrostatic model. Approximately 60 mV/dec is an ideal room-temperature thermionic limit; capacitance ratios and presets are teaching examples, not technology specifications.',
     params: [
-      { id: 'tempC', nameZh: '工作溫度 (T)', nameEn: 'Temperature (T)', min: -55, max: 150, step: 5, default: 25, unit: '°C', presets: [{ label: 'Low Temp (-55°C)', val: -55 }, { label: 'Room (25°C)', val: 25 }, { label: 'High Temp (125°C)', val: 125 }] },
-      { id: 'cdRatio', nameZh: '電容比 (Cd / Cox)', nameEn: 'Capacitance Ratio', min: 0.05, max: 0.50, step: 0.05, default: 0.15, unit: '', presets: [{ label: 'Low Ratio (0.05)', val: 0.05 }, { label: 'Mid Ratio (0.15)', val: 0.15 }, { label: 'High Ratio (0.35)', val: 0.35 }] }
+      { id: 'tempC', nameZh: '工作溫度 (T)', nameEn: 'Temperature (T)', min: -55, max: 150, step: 5, default: 25, unit: '°C', presets: [{ label: 'Low Temp (-55°C)', labelZh: '低溫（-55°C）', labelEn: 'Low Temp (-55°C)', val: -55 }, { label: 'Room (25°C)', labelZh: '室溫（25°C）', labelEn: 'Room (25°C)', val: 25 }, { label: 'High Temp (125°C)', labelZh: '高溫（125°C）', labelEn: 'High Temp (125°C)', val: 125 }] },
+      { id: 'cdRatio', nameZh: '電容比 (Cd / Cox)', nameEn: 'Capacitance Ratio', min: 0.05, max: 0.50, step: 0.05, default: 0.15, unit: '', presets: [{ label: 'Low Ratio (0.05)', labelZh: '低電容比（0.05）', labelEn: 'Low Ratio (0.05)', val: 0.05 }, { label: 'Mid Ratio (0.15)', labelZh: '中電容比（0.15）', labelEn: 'Mid Ratio (0.15)', val: 0.15 }, { label: 'High Ratio (0.35)', labelZh: '高電容比（0.35）', labelEn: 'High Ratio (0.35)', val: 0.35 }] }
     ],
     calculate: (p) => {
       const T = p.tempC + 273.15;
@@ -94,8 +94,8 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: 'Scheil 式以完全混合液相、固相無擴散及固定偏析係數估算相對濃度。拉速欄只計 G × 0.065，係數未校準；不是最大拉速、300mm 製程建議或 Voronkov 合格判定。',
     descriptionEn: 'The Scheil estimate assumes a well-mixed liquid, no solid diffusion and a constant segregation coefficient. Pull speed is only G × 0.065 with an uncalibrated coefficient; it is not a maximum speed, 300mm process recommendation or Voronkov acceptance criterion.',
     params: [
-      { id: 'dopant', nameZh: '摻雜元素種類', nameEn: 'Dopant Species', min: 0.35, max: 0.80, step: 0.45, default: 0.80, unit: 'k0', presets: [{ label: 'Boron (B, k0=0.80)', val: 0.80 }, { label: 'Phosphorus (P, k0=0.35)', val: 0.35 }] },
-      { id: 'fs', nameZh: '固化比例 (Solidified Fraction fs)', nameEn: 'Solidified Fraction', min: 0.05, max: 0.90, step: 0.05, default: 0.50, unit: '', presets: [{ label: 'Seed End (0.10)', val: 0.10 }, { label: 'Middle (0.50)', val: 0.50 }, { label: 'Tail End (0.85)', val: 0.85 }] },
+      { id: 'dopant', nameZh: '摻雜元素種類', nameEn: 'Dopant Species', min: 0.35, max: 0.80, step: 0.45, default: 0.80, unit: 'k0', presets: [{ label: 'Boron (B, k0=0.80)', labelZh: '硼（B，k₀=0.80）', labelEn: 'Boron (B, k0=0.80)', val: 0.80 }, { label: 'Phosphorus (P, k0=0.35)', labelZh: '磷（P，k₀=0.35）', labelEn: 'Phosphorus (P, k0=0.35)', val: 0.35 }] },
+      { id: 'fs', nameZh: '固化比例 (Solidified Fraction fs)', nameEn: 'Solidified Fraction', min: 0.05, max: 0.90, step: 0.05, default: 0.50, unit: '', presets: [{ label: 'Seed End (0.10)', labelZh: '籽晶端（0.10）', labelEn: 'Seed End (0.10)', val: 0.10 }, { label: 'Middle (0.50)', labelZh: '中段（0.50）', labelEn: 'Middle (0.50)', val: 0.50 }, { label: 'Tail End (0.85)', labelZh: '尾端（0.85）', labelEn: 'Tail End (0.85)', val: 0.85 }] },
       { id: 'gradT', nameZh: '固液界面溫度梯度 (G)', nameEn: 'Thermal Gradient (G)', min: 10, max: 50, step: 5, default: 30, unit: 'K/cm' }
     ],
     calculate: (p) => {
@@ -118,10 +118,10 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: '利用瑞利判據（Rayleigh Criterion）即時計算在不同波長、數值孔徑 NA 與製程因子 k1/k2 下之微影最小解析度與光學景深。',
     descriptionEn: 'Calculate minimum feature size and depth of focus across various exposure wavelengths and NA using Rayleigh criteria.',
     params: [
-      { id: 'wavelength', nameZh: '曝光波長 (λ)', nameEn: 'Wavelength (λ)', min: 13.5, max: 365, step: 0.1, default: 193, unit: 'nm', presets: [{ label: 'EUV (13.5nm)', val: 13.5 }, { label: 'ArF (193nm)', val: 193 }, { label: 'KrF (248nm)', val: 248 }, { label: 'i-Line (365nm)', val: 365 }] },
-      { id: 'na', nameZh: '數值孔徑 (NA)', nameEn: 'Numerical Aperture (NA)', min: 0.5, max: 1.35, step: 0.01, default: 1.35, unit: '', presets: [{ label: 'High-NA EUV (0.55)', val: 0.55 }, { label: 'Standard EUV (0.33)', val: 0.33 }, { label: 'ArFi Immersion (1.35)', val: 1.35 }, { label: 'Dry ArF (0.93)', val: 0.93 }] },
-      { id: 'k1', nameZh: '製程因子 (k1)', nameEn: 'Process Factor (k1)', min: 0.28, max: 0.60, step: 0.01, default: 0.32, unit: '', presets: [{ label: 'Aggressive (0.28)', val: 0.28 }, { label: 'Production (0.35)', val: 0.35 }, { label: 'Relaxed (0.50)', val: 0.50 }] },
-      { id: 'k2', nameZh: '景深因子 (k2)', nameEn: 'DoF Factor (k2)', min: 0.40, max: 1.00, step: 0.05, default: 0.60, unit: '', presets: [{ label: 'Tight (0.50)', val: 0.50 }, { label: 'Standard (0.65)', val: 0.65 }] }
+      { id: 'wavelength', nameZh: '曝光波長 (λ)', nameEn: 'Wavelength (λ)', min: 13.5, max: 365, step: 0.1, default: 193, unit: 'nm', presets: [{ label: 'EUV (13.5nm)', labelZh: 'EUV（13.5 nm）', labelEn: 'EUV (13.5nm)', val: 13.5 }, { label: 'ArF (193nm)', labelZh: 'ArF（193 nm）', labelEn: 'ArF (193nm)', val: 193 }, { label: 'KrF (248nm)', labelZh: 'KrF（248 nm）', labelEn: 'KrF (248nm)', val: 248 }, { label: 'i-Line (365nm)', labelZh: 'i-Line（365 nm）', labelEn: 'i-Line (365nm)', val: 365 }] },
+      { id: 'na', nameZh: '數值孔徑 (NA)', nameEn: 'Numerical Aperture (NA)', min: 0.5, max: 1.35, step: 0.01, default: 1.35, unit: '', presets: [{ label: 'High-NA EUV (0.55)', labelZh: 'High-NA EUV（0.55）', labelEn: 'High-NA EUV (0.55)', val: 0.55 }, { label: 'Standard EUV (0.33)', labelZh: '標準 EUV（0.33）', labelEn: 'Standard EUV (0.33)', val: 0.33 }, { label: 'ArFi Immersion (1.35)', labelZh: 'ArFi 浸潤式（1.35）', labelEn: 'ArFi Immersion (1.35)', val: 1.35 }, { label: 'Dry ArF (0.93)', labelZh: '乾式 ArF（0.93）', labelEn: 'Dry ArF (0.93)', val: 0.93 }] },
+      { id: 'k1', nameZh: '製程因子 (k1)', nameEn: 'Process Factor (k1)', min: 0.28, max: 0.60, step: 0.01, default: 0.32, unit: '', presets: [{ label: 'Aggressive (0.28)', labelZh: '極限微縮（0.28）', labelEn: 'Aggressive (0.28)', val: 0.28 }, { label: 'Production (0.35)', labelZh: '量產基準（0.35）', labelEn: 'Production (0.35)', val: 0.35 }, { label: 'Relaxed (0.50)', labelZh: '寬鬆基準（0.50）', labelEn: 'Relaxed (0.50)', val: 0.50 }] },
+      { id: 'k2', nameZh: '景深因子 (k2)', nameEn: 'DoF Factor (k2)', min: 0.40, max: 1.00, step: 0.05, default: 0.60, unit: '', presets: [{ label: 'Tight (0.50)', labelZh: '嚴格（0.50）', labelEn: 'Tight (0.50)', val: 0.50 }, { label: 'Standard (0.65)', labelZh: '標準（0.65）', labelEn: 'Standard (0.65)', val: 0.65 }] }
     ],
     calculate: (p) => {
       const R = p.k1 * (p.wavelength / p.na);
@@ -142,9 +142,9 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: '計算熱化學氣相沉積在表面反應受限區之沉積速率與薄膜生長厚度。',
     descriptionEn: 'Compute CVD deposition rate and total film thickness in the surface reaction rate-limited regime.',
     params: [
-      { id: 'temp', nameZh: '沉積溫度 (T)', nameEn: 'Deposition Temp (T)', min: 200, max: 900, step: 10, default: 450, unit: '°C', presets: [{ label: 'PECVD Low-T (300°C)', val: 300 }, { label: 'LPCVD Poly-Si (620°C)', val: 620 }, { label: 'HTO Oxide (800°C)', val: 800 }] },
-      { id: 'ea', nameZh: '反應活化能 (Ea)', nameEn: 'Activation Energy (Ea)', min: 0.3, max: 2.2, step: 0.05, default: 1.1, unit: 'eV', presets: [{ label: 'Plasma-assisted (0.4 eV)', val: 0.4 }, { label: 'Thermal Poly-Si (1.6 eV)', val: 1.6 }, { label: 'TEOS SiO2 (1.1 eV)', val: 1.1 }] },
-      { id: 'time', nameZh: '沉積時間 (t)', nameEn: 'Deposition Time (t)', min: 1, max: 120, step: 1, default: 15, unit: 'min', presets: [{ label: 'Flash ALD (2 min)', val: 2 }, { label: 'Standard (15 min)', val: 15 }, { label: 'Thick Film (60 min)', val: 60 }] },
+      { id: 'temp', nameZh: '沉積溫度 (T)', nameEn: 'Deposition Temp (T)', min: 200, max: 900, step: 10, default: 450, unit: '°C', presets: [{ label: 'PECVD Low-T (300°C)', labelZh: 'PECVD 低溫（300°C）', labelEn: 'PECVD Low-T (300°C)', val: 300 }, { label: 'LPCVD Poly-Si (620°C)', labelZh: 'LPCVD 多晶矽（620°C）', labelEn: 'LPCVD Poly-Si (620°C)', val: 620 }, { label: 'HTO Oxide (800°C)', labelZh: 'HTO 氧化層（800°C）', labelEn: 'HTO Oxide (800°C)', val: 800 }] },
+      { id: 'ea', nameZh: '反應活化能 (Ea)', nameEn: 'Activation Energy (Ea)', min: 0.3, max: 2.2, step: 0.05, default: 1.1, unit: 'eV', presets: [{ label: 'Plasma-assisted (0.4 eV)', labelZh: '電漿輔助（0.4 eV）', labelEn: 'Plasma-assisted (0.4 eV)', val: 0.4 }, { label: 'Thermal Poly-Si (1.6 eV)', labelZh: '熱化學多晶矽（1.6 eV）', labelEn: 'Thermal Poly-Si (1.6 eV)', val: 1.6 }, { label: 'TEOS SiO2 (1.1 eV)', labelZh: 'TEOS SiO₂（1.1 eV）', labelEn: 'TEOS SiO2 (1.1 eV)', val: 1.1 }] },
+      { id: 'time', nameZh: '沉積時間 (t)', nameEn: 'Deposition Time (t)', min: 1, max: 120, step: 1, default: 15, unit: 'min', unitZh: '分鐘', unitEn: 'min', presets: [{ label: 'Flash ALD (2 min)', labelZh: '快速 ALD（2 分鐘）', labelEn: 'Flash ALD (2 min)', val: 2 }, { label: 'Standard (15 min)', labelZh: '標準（15 分鐘）', labelEn: 'Standard (15 min)', val: 15 }, { label: 'Thick Film (60 min)', labelZh: '厚膜（60 分鐘）', labelEn: 'Thick Film (60 min)', val: 60 }] },
       { id: 'a', nameZh: '指前頻率因子 (A)', nameEn: 'Pre-exponential Factor (A)', min: 1e6, max: 1e9, step: 1e6, default: 2.5e7, unit: 'nm/min' }
     ],
     calculate: (p) => {
@@ -170,7 +170,7 @@ export const PHYSICS_CALCULATORS = {
     params: [
       { id: 'erTarget', nameZh: '目標層蝕刻速率 (Target ER)', nameEn: 'Target ER', min: 50, max: 800, step: 25, default: 350, unit: 'nm/min' },
       { id: 'erMask', nameZh: '光阻遮罩損耗率 (Mask ER)', nameEn: 'Mask ER', min: 10, max: 150, step: 5, default: 35, unit: 'nm/min' },
-      { id: 'ar', nameZh: '深寬比 (Aspect Ratio)', nameEn: 'Aspect Ratio (AR)', min: 1, max: 60, step: 1, default: 15, unit: ':1', presets: [{ label: 'Logic Fin (5:1)', val: 5 }, { label: 'STI (10:1)', val: 10 }, { label: '3D NAND Hole (50:1)', val: 50 }] },
+      { id: 'ar', nameZh: '深寬比 (Aspect Ratio)', nameEn: 'Aspect Ratio (AR)', min: 1, max: 60, step: 1, default: 15, unit: ':1', presets: [{ label: 'Logic Fin (5:1)', labelZh: '邏輯鰭片（5:1）', labelEn: 'Logic Fin (5:1)', val: 5 }, { label: 'STI (10:1)', labelZh: 'STI 隔離（10:1）', labelEn: 'STI (10:1)', val: 10 }, { label: '3D NAND Hole (50:1)', labelZh: '3D NAND 深孔（50:1）', labelEn: '3D NAND Hole (50:1)', val: 50 }] },
       { id: 'beta', nameZh: 'ARDE 阻力因子 (Beta)', nameEn: 'ARDE Factor (Beta)', min: 0.01, max: 0.05, step: 0.005, default: 0.02, unit: '' }
     ],
     calculate: (p) => {
@@ -193,9 +193,9 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: 'LSS 相關高斯教學近似：以簡化經驗係數估計投影射程 Rp、離散 ΔRp 與體積峰值濃度 Cmax；不是已校準的佈植模型。',
     descriptionEn: 'LSS-inspired Gaussian teaching approximation: estimate Rp, Delta Rp and peak volume concentration using simplified empirical coefficients; this is not a calibrated implant model.',
     params: [
-      { id: 'energy', nameZh: '佈植能量 (Energy)', nameEn: 'Implant Energy', min: 5, max: 200, step: 5, default: 50, unit: 'keV', presets: [{ label: 'Ultra-shallow (5 keV)', val: 5 }, { label: 'Medium (50 keV)', val: 50 }, { label: 'Deep Well (180 keV)', val: 180 }] },
-      { id: 'dose', nameZh: '注入劑量 (Dose Φ)', nameEn: 'Dose (Φ)', min: 1e11, max: 1e16, step: 1e13, default: 5e14, unit: 'ions/cm²', presets: [{ label: 'Vt adjust (1e12)', val: 1e12 }, { label: 'Halo/Pocket (5e13)', val: 5e13 }, { label: 'Source/Drain (5e15)', val: 5e15 }] },
-      { id: 'ion', nameZh: '離子種類 (Species)', nameEn: 'Ion Species', min: 1, max: 3, step: 1, default: 2, presets: [{ label: 'Boron (B, Light)', val: 1 }, { label: 'Phosphorus (P, Med)', val: 2 }, { label: 'Arsenic (As, Heavy)', val: 3 }] }
+      { id: 'energy', nameZh: '佈植能量 (Energy)', nameEn: 'Implant Energy', min: 5, max: 200, step: 5, default: 50, unit: 'keV', presets: [{ label: 'Ultra-shallow (5 keV)', labelZh: '超淺接面（5 keV）', labelEn: 'Ultra-shallow (5 keV)', val: 5 }, { label: 'Medium (50 keV)', labelZh: '中能量（50 keV）', labelEn: 'Medium (50 keV)', val: 50 }, { label: 'Deep Well (180 keV)', labelZh: '深井區（180 keV）', labelEn: 'Deep Well (180 keV)', val: 180 }] },
+      { id: 'dose', nameZh: '注入劑量 (Dose Φ)', nameEn: 'Dose (Φ)', min: 1e11, max: 1e16, step: 1e13, default: 5e14, unit: 'ions/cm²', unitZh: '離子 / cm²', unitEn: 'ions/cm²', presets: [{ label: 'Vt adjust (1e12)', labelZh: 'Vt 調變（1×10¹²）', labelEn: 'Vt adjust (1e12)', val: 1e12 }, { label: 'Halo/Pocket (5e13)', labelZh: 'Halo 防穿通（5×10¹³）', labelEn: 'Halo/Pocket (5e13)', val: 5e13 }, { label: 'Source/Drain (5e15)', labelZh: '源／汲極（5×10¹⁵）', labelEn: 'Source/Drain (5e15)', val: 5e15 }] },
+      { id: 'ion', nameZh: '離子種類 (Species)', nameEn: 'Ion Species', min: 1, max: 3, step: 1, default: 2, presets: [{ label: 'Boron (B, Light)', labelZh: '硼（B，輕離子）', labelEn: 'Boron (B, Light)', val: 1 }, { label: 'Phosphorus (P, Med)', labelZh: '磷（P，中等）', labelEn: 'Phosphorus (P, Med)', val: 2 }, { label: 'Arsenic (As, Heavy)', labelZh: '砷（As，重離子）', labelEn: 'Arsenic (As, Heavy)', val: 3 }] }
     ],
     calculate: (p) => {
       let rpCoeff = 3.5, deltaCoeff = 1.2;
@@ -222,16 +222,16 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: '利用 Preston 定律評估拋光下壓力（Downforce）與研磨墊線速度（Velocity）對介電層/銅金屬移除率的線性關聯。',
     descriptionEn: 'Evaluate Chemical Mechanical Planarization removal rate as a function of polish downforce, platen velocity, and Preston constant.',
     params: [
-      { id: 'pressure', nameZh: '研磨下壓力 (Pressure P)', nameEn: 'Downforce (P)', min: 0.5, max: 5.0, step: 0.1, default: 2.0, unit: 'psi', presets: [{ label: 'Low-Stress Cu (1.2 psi)', val: 1.2 }, { label: 'Standard (2.0 psi)', val: 2.0 }, { label: 'Oxide Polish (3.5 psi)', val: 3.5 }] },
-      { id: 'velocity', nameZh: '相對線速度 (Velocity V)', nameEn: 'Relative Velocity (V)', min: 0.2, max: 2.5, step: 0.1, default: 1.2, unit: 'm/s', presets: [{ label: 'Slow (0.6 m/s)', val: 0.6 }, { label: 'Standard (1.2 m/s)', val: 1.2 }, { label: 'Fast (2.0 m/s)', val: 2.0 }] },
-      { id: 'kp', nameZh: '普雷斯頓常數 (Preston Kp)', nameEn: 'Preston Constant (Kp)', min: 50, max: 250, step: 10, default: 120, unit: 'Å/(min·psi·m/s)', presets: [{ label: 'Oxide Slurry (80)', val: 80 }, { label: 'Copper Slurry (140)', val: 140 }, { label: 'Tungsten (110)', val: 110 }] }
+      { id: 'pressure', nameZh: '研磨下壓力 (Pressure P)', nameEn: 'Downforce (P)', min: 0.5, max: 5.0, step: 0.1, default: 2.0, unit: 'psi', presets: [{ label: 'Low-Stress Cu (1.2 psi)', labelZh: '低應力銅（1.2 psi）', labelEn: 'Low-Stress Cu (1.2 psi)', val: 1.2 }, { label: 'Standard (2.0 psi)', labelZh: '標準（2.0 psi）', labelEn: 'Standard (2.0 psi)', val: 2.0 }, { label: 'Oxide Polish (3.5 psi)', labelZh: '氧化層研磨（3.5 psi）', labelEn: 'Oxide Polish (3.5 psi)', val: 3.5 }] },
+      { id: 'velocity', nameZh: '相對線速度 (Velocity V)', nameEn: 'Relative Velocity (V)', min: 0.2, max: 2.5, step: 0.1, default: 1.2, unit: 'm/s', presets: [{ label: 'Slow (0.6 m/s)', labelZh: '低速（0.6 m/s）', labelEn: 'Slow (0.6 m/s)', val: 0.6 }, { label: 'Standard (1.2 m/s)', labelZh: '標準（1.2 m/s）', labelEn: 'Standard (1.2 m/s)', val: 1.2 }, { label: 'Fast (2.0 m/s)', labelZh: '高速（2.0 m/s）', labelEn: 'Fast (2.0 m/s)', val: 2.0 }] },
+      { id: 'kp', nameZh: '普雷斯頓常數 (Preston Kp)', nameEn: 'Preston Constant (Kp)', min: 50, max: 250, step: 10, default: 120, unit: 'Å/(min·psi·m/s)', presets: [{ label: 'Oxide Slurry (80)', labelZh: '氧化層研磨液（80）', labelEn: 'Oxide Slurry (80)', val: 80 }, { label: 'Copper Slurry (140)', labelZh: '銅研磨液（140）', labelEn: 'Copper Slurry (140)', val: 140 }, { label: 'Tungsten (110)', labelZh: '鎢研磨液（110）', labelEn: 'Tungsten (110)', val: 110 }] }
     ],
     calculate: (p) => {
       const mrr_A = p.kp * p.pressure * p.velocity;
       const mrr_nm = mrr_A / 10;
       return [
         { labelZh: '材料移除速率 (MRR)', labelEn: 'Removal Rate (MRR)', value: mrr_nm.toFixed(1), unit: 'nm/min', highlight: true, noteZh: '約合 ' + mrr_A.toFixed(0) + ' Å/min', noteEn: 'Equivalent to ' + mrr_A.toFixed(0) + ' Å/min' },
-        { labelZh: '移除 100nm 所需時間', labelEn: 'Time for 100nm', value: (100 / mrr_nm).toFixed(1), unit: 'min', highlight: false, noteZh: '終點檢測 (EPD) 停光依據', noteEn: 'Basis for optical endpoint detection (EPD)' }
+        { labelZh: '移除 100nm 所需時間', labelEn: 'Time for 100nm', value: (100 / mrr_nm).toFixed(1), unit: 'min', unitZh: '分鐘', unitEn: 'min', highlight: false, noteZh: '終點檢測 (EPD) 停光依據', noteEn: 'Basis for optical endpoint detection (EPD)' }
       ];
     }
   },
@@ -245,7 +245,7 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: '教學模型：計算聲流拖曳力與凡得瓦爾吸附力之比值，不計算微粒去除效率 (PRE)。',
     descriptionEn: 'Teaching model: compute acoustic drag relative to van der Waals adhesion; it does not calculate particle removal efficiency (PRE).',
     params: [
-      { id: 'dp', nameZh: '微粒直徑 (Particle Diameter)', nameEn: 'Particle Size (dp)', min: 10, max: 200, step: 10, default: 30, unit: 'nm', presets: [{ label: 'Sub-20nm Killer (15nm)', val: 15 }, { label: 'Standard (30nm)', val: 30 }, { label: 'Macro (100nm)', val: 100 }] },
+      { id: 'dp', nameZh: '微粒直徑 (Particle Diameter)', nameEn: 'Particle Size (dp)', min: 10, max: 200, step: 10, default: 30, unit: 'nm', presets: [{ label: 'Sub-20nm Killer (15nm)', labelZh: '次 20 nm 致命微粒（15 nm）', labelEn: 'Sub-20nm Killer (15nm)', val: 15 }, { label: 'Standard (30nm)', labelZh: '標準（30 nm）', labelEn: 'Standard (30nm)', val: 30 }, { label: 'Macro (100nm)', labelZh: '大微粒（100 nm）', labelEn: 'Macro (100nm)', val: 100 }] },
       { id: 'freq', nameZh: '兆聲波頻率 (Frequency)', nameEn: 'Frequency', min: 0.8, max: 2.0, step: 0.1, default: 1.0, unit: 'MHz' },
       { id: 'power', nameZh: '聲波功率密度 (Power)', nameEn: 'Power Density', min: 0.5, max: 3.0, step: 0.2, default: 1.5, unit: 'W/cm²' }
     ],
@@ -273,7 +273,7 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: '<20nm 導線為教學情境；僅含簡化表面散射，未另計晶界散射。相對壽命以 Jref=2 MA/cm²、Tref=105°C（378.15 K）定義為1；n=2、Ea=0.9 eV 是教學假設。曲線與數值卡共用當前 J、T；參考條件固定，不換算年限或作產品合格判定。',
     descriptionEn: 'Sub-20nm wires are a teaching scenario; surface scattering has no separate grain-boundary term. Relative lifetime is defined as 1 at Jref=2 MA/cm² and Tref=105°C (378.15 K); n=2 and Ea=0.9 eV are teaching assumptions. The curve and card share the current J and T, with fixed reference conditions. No conversion to years or product qualification.',
     params: [
-      { id: 'width', nameZh: '導線線寬 (Width d)', nameEn: 'Wire Width (d)', min: 10, max: 65, step: 2, default: 18, unit: 'nm', presets: [{ label: 'Advanced M1 (14nm)', val: 14 }, { label: 'Standard M2 (24nm)', val: 24 }, { label: 'Relaxed (50nm)', val: 50 }] },
+      { id: 'width', nameZh: '導線線寬 (Width d)', nameEn: 'Wire Width (d)', min: 10, max: 65, step: 2, default: 18, unit: 'nm', presets: [{ label: 'Advanced M1 (14nm)', labelZh: '先進 M1（14 nm）', labelEn: 'Advanced M1 (14nm)', val: 14 }, { label: 'Standard M2 (24nm)', labelZh: '標準 M2（24 nm）', labelEn: 'Standard M2 (24nm)', val: 24 }, { label: 'Relaxed (50nm)', labelZh: '寬鬆線寬（50 nm）', labelEn: 'Relaxed (50nm)', val: 50 }] },
       { id: 'currentJ', nameZh: '電流密度 (Current Density J)', nameEn: 'Current Density (J)', min: 0.5, max: 5.0, step: 0.5, default: 2.0, unit: 'MA/cm²' },
       { id: 'tempC', nameZh: '晶片工作溫度 (T)', nameEn: 'Operating Temp (T)', min: 60, max: 130, step: 5, default: 105, unit: '°C' }
     ],
@@ -299,8 +299,8 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: "以單一固定溫度與持續時間計算 Ldiff；D0=0.76 cm²/s、Ea=3.46 eV 為沿用教學假設，未積分升降溫曲線、跨站累積或校準實際 RTA／FLA／LSA。",
     descriptionEn: "Calculate Ldiff at one constant temperature and dwell time. D0=0.76 cm²/s and Ea=3.46 eV are existing teaching assumptions; this does not integrate ramps or process history, or calibrate actual RTA/FLA/LSA.",
     params: [
-      { id: 'tempRta', nameZh: '尖峰退火溫度 (Peak T)', nameEn: 'Peak Anneal Temp', min: 950, max: 1350, step: 25, default: 1050, unit: '°C', presets: [{ label: 'Spike RTA (1050°C)', val: 1050 }, { label: 'Flash Anneal (1250°C)', val: 1250 }, { label: 'Nanosecond Laser (1300°C)', val: 1300 }] },
-      { id: 'timeSec', nameZh: '高溫持續時間 (Dwell Time)', nameEn: 'Dwell Time', min: 0.001, max: 10.0, step: 0.001, default: 1.5, unit: 'sec', presets: [{ label: '1 ms teaching example', val: 0.001 }, { label: 'Flash (5 ms)', val: 0.005 }, { label: 'Spike (1.5s)', val: 1.5 }] }
+      { id: 'tempRta', nameZh: '尖峰退火溫度 (Peak T)', nameEn: 'Peak Anneal Temp', min: 950, max: 1350, step: 25, default: 1050, unit: '°C', presets: [{ label: 'Spike RTA (1050°C)', labelZh: '尖峰 RTA（1050°C）', labelEn: 'Spike RTA (1050°C)', val: 1050 }, { label: 'Flash Anneal (1250°C)', labelZh: '閃光退火（1250°C）', labelEn: 'Flash Anneal (1250°C)', val: 1250 }, { label: 'Nanosecond Laser (1300°C)', labelZh: '奈秒雷射退火（1300°C）', labelEn: 'Nanosecond Laser (1300°C)', val: 1300 }] },
+      { id: 'timeSec', nameZh: '高溫持續時間 (Dwell Time)', nameEn: 'Dwell Time', min: 0.001, max: 10.0, step: 0.001, default: 1.5, unit: 'sec', unitZh: '秒', unitEn: 'sec', presets: [{ label: '1 ms teaching example', labelZh: '1 ms 教學示例', labelEn: '1 ms teaching example', val: 0.001 }, { label: 'Flash (5 ms)', labelZh: '閃光（5 ms）', labelEn: 'Flash (5 ms)', val: 0.005 }, { label: 'Spike (1.5s)', labelZh: '尖峰（1.5 秒）', labelEn: 'Spike (1.5s)', val: 1.5 }] }
     ],
     calculate: (p) => {
       const kB = 8.617e-5;
@@ -326,8 +326,8 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: "依四面矩形通道近似計算 GAA 的 Weff，並以輸入 Jsat 換算 Ion。未建立同佔位面積的 FinFET 比較、實測電流校準或電路模型。",
     descriptionEn: "Use a four-sided rectangular-channel approximation for GAA Weff and the supplied Jsat for Ion. No equal-footprint FinFET comparison, measured-current calibration or circuit model is included.",
     params: [
-      { id: 'nSheets', nameZh: '奈米片堆疊層數 (Sheets N)', nameEn: 'Number of Sheets', min: 2, max: 4, step: 1, default: 3, unit: '層', presets: [{ label: '2 Sheets', val: 2 }, { label: '3 Sheets (Standard)', val: 3 }, { label: '4 Sheets (High-Drive)', val: 4 }] },
-      { id: 'wSheet', nameZh: '奈米片寬度 (Width W)', nameEn: 'Sheet Width (W)', min: 15, max: 55, step: 5, default: 35, unit: 'nm', presets: [{ label: 'Narrow (20nm)', val: 20 }, { label: 'Standard (35nm)', val: 35 }, { label: 'Wide (50nm)', val: 50 }] },
+      { id: 'nSheets', nameZh: '奈米片堆疊層數 (Sheets N)', nameEn: 'Number of Sheets', min: 2, max: 4, step: 1, default: 3, unit: '層', unitZh: '層', unitEn: 'layers', presets: [{ label: '2 Sheets', labelZh: '2 層奈米片', labelEn: '2 Sheets', val: 2 }, { label: '3 Sheets (Standard)', labelZh: '3 層（標準）', labelEn: '3 Sheets (Standard)', val: 3 }, { label: '4 Sheets (High-Drive)', labelZh: '4 層（高驅動）', labelEn: '4 Sheets (High-Drive)', val: 4 }] },
+      { id: 'wSheet', nameZh: '奈米片寬度 (Width W)', nameEn: 'Sheet Width (W)', min: 15, max: 55, step: 5, default: 35, unit: 'nm', presets: [{ label: 'Narrow (20nm)', labelZh: '窄片（20 nm）', labelEn: 'Narrow (20nm)', val: 20 }, { label: 'Standard (35nm)', labelZh: '標準（35 nm）', labelEn: 'Standard (35nm)', val: 35 }, { label: 'Wide (50nm)', labelZh: '寬片（50 nm）', labelEn: 'Wide (50nm)', val: 50 }] },
       { id: 'tSheet', nameZh: '奈米片厚度 (Thickness T)', nameEn: 'Sheet Thickness (T)', min: 4, max: 8, step: 0.5, default: 5, unit: 'nm' },
       { id: 'jsat', nameZh: "單位有效寬度電流 (Jsat)", nameEn: "Current per Effective Width", min: 0.8, max: 2.0, step: 0.1, default: 1.4, unit: 'mA/µm' }
     ],
@@ -373,8 +373,8 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: '以尺寸、電壓及頻率倍率估算相對面積與動態功耗密度。P_leak = I_off·V 保留為背景關係，本計算未納入漏電，亦不計算 TDP 或校準散熱極限。',
     descriptionEn: 'Estimate relative area and dynamic power density from dimension, voltage and frequency ratios. P_leak = I_off·V is retained as a background relation; leakage is not included, and this model does not calculate TDP or a calibrated cooling limit.',
     params: [
-      { id: 'kappa', nameZh: '微縮比例 (Scaling Factor)', nameEn: 'Scaling Factor (κ)', min: 0.6, max: 0.85, step: 0.05, default: 0.70, unit: '', presets: [{ label: 'Classic Dennard (0.70)', val: 0.70 }, { label: 'Modern Slowdown (0.80)', val: 0.80 }] },
-      { id: 'vScale', nameZh: '電壓縮放 (Voltage Scaling)', nameEn: 'Voltage Scaling', min: 0.70, max: 1.0, step: 0.05, default: 0.95, unit: '', presets: [{ label: 'Modern (0.95, Voltage Wall)', val: 0.95 }, { label: 'Ideal (0.70)', val: 0.70 }] },
+      { id: 'kappa', nameZh: '微縮比例 (Scaling Factor)', nameEn: 'Scaling Factor (κ)', min: 0.6, max: 0.85, step: 0.05, default: 0.70, unit: '', presets: [{ label: 'Classic Dennard (0.70)', labelZh: '經典 Dennard（0.70）', labelEn: 'Classic Dennard (0.70)', val: 0.70 }, { label: 'Modern Slowdown (0.80)', labelZh: '現代趨緩（0.80）', labelEn: 'Modern Slowdown (0.80)', val: 0.80 }] },
+      { id: 'vScale', nameZh: '電壓縮放 (Voltage Scaling)', nameEn: 'Voltage Scaling', min: 0.70, max: 1.0, step: 0.05, default: 0.95, unit: '', presets: [{ label: 'Modern (0.95, Voltage Wall)', labelZh: '現代（0.95，電壓牆）', labelEn: 'Modern (0.95, Voltage Wall)', val: 0.95 }, { label: 'Ideal (0.70)', labelZh: '理想縮放（0.70）', labelEn: 'Ideal (0.70)', val: 0.70 }] },
       { id: 'fScale', nameZh: '頻率倍增 (Freq Boost)', nameEn: 'Frequency Multiplier', min: 1.0, max: 1.4, step: 0.05, default: 1.15, unit: 'x' }
     ],
     calculate: (p) => {
@@ -382,7 +382,7 @@ export const PHYSICS_CALCULATORS = {
       const powerDyn = p.kappa * (p.vScale * p.vScale) * p.fScale;
       const powerDensity = powerDyn / areaRatio;
       return [
-        { labelZh: '單元面積微縮比 (Area)', labelEn: 'Area Scaling', value: areaRatio.toFixed(2), unit: 'x (原有面積)', highlight: true, noteZh: '教學示例：0.7² = 0.49 倍原有面積', noteEn: 'Teaching example: 0.7² = 0.49 times the original area' },
+        { labelZh: '單元面積微縮比 (Area)', labelEn: 'Area Scaling', value: areaRatio.toFixed(2), unit: 'x (原有面積)', unitZh: 'x（原有面積）', unitEn: 'x (original area)', highlight: true, noteZh: '教學示例：0.7² = 0.49 倍原有面積', noteEn: 'Teaching example: 0.7² = 0.49 times the original area' },
         { labelZh: '相對動態功耗密度', labelEn: 'Relative Dynamic Power Density', value: powerDensity.toFixed(2), unit: 'x', highlight: true, noteZh: '> 1.0 僅表示比基準增加，非實際散熱極限', noteEn: '> 1.0 means an increase relative to the baseline, not a physical cooling limit' }
       ];
     }
@@ -399,7 +399,7 @@ export const PHYSICS_CALCULATORS = {
     params: [
       { id: 'psiDeg', nameZh: '振幅比角 (Psi Ψ)', nameEn: 'Amplitude Angle (Ψ)', min: 10, max: 45, step: 1, default: 28, unit: '°' },
       { id: 'deltaDeg', nameZh: '相位差角 (Delta Δ)', nameEn: 'Phase Shift (Δ)', min: 40, max: 180, step: 2, default: 110, unit: '°' },
-      { id: 'refrN', nameZh: '介質折射率 (Refractive Index n)', nameEn: 'Refractive Index (n)', min: 1.4, max: 3.5, step: 0.01, default: 1.46, unit: '', presets: [{ label: 'SiO2 (1.46)', val: 1.46 }, { label: 'Si3N4 (2.00)', val: 2.00 }, { label: 'HfO2 (2.10)', val: 2.10 }] }
+      { id: 'refrN', nameZh: '介質折射率 (Refractive Index n)', nameEn: 'Refractive Index (n)', min: 1.4, max: 3.5, step: 0.01, default: 1.46, unit: '', presets: [{ label: 'SiO2 (1.46)', labelZh: 'SiO₂（1.46）', labelEn: 'SiO2 (1.46)', val: 1.46 }, { label: 'Si3N4 (2.00)', labelZh: 'Si₃N₄（2.00）', labelEn: 'Si3N4 (2.00)', val: 2.00 }, { label: 'HfO2 (2.10)', labelZh: 'HfO₂（2.10）', labelEn: 'HfO2 (2.10)', val: 2.10 }] }
     ],
     calculate: (p) => {
       const lambda = 632.8; // HeNe nm
@@ -420,9 +420,9 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: '以面積、缺陷密度與群聚因子比較三個解析教學模型；面積輸入 mm²，公式內轉為 cm²。未以實測資料校準，也不包含邊緣位置或完整製程效應。α=5 仍是有限群聚例值，不等同 Poisson；結果不是實際量產良率保證。',
     descriptionEn: 'Compare three analytical teaching models using area, defect density and clustering factor; area inputs in mm² are converted to cm². The models are uncalibrated and do not include edge positions or full process effects. α=5 is a finite-clustering example, not identical to Poisson; outputs do not guarantee production yield.',
     params: [
-      { id: 'area', nameZh: '晶粒面積 (Die Area A)', nameEn: 'Die Area (A)', min: 10, max: 900, step: 5, default: 100, unit: 'mm²', presets: [{ label: 'Small MCU (25 mm²)', val: 25 }, { label: 'Mid AP (100 mm²)', val: 100 }, { label: 'Large AI GPU (800 mm²)', val: 800 }] },
-      { id: 'd0', nameZh: '致命缺陷密度 (Defect Density D0)', nameEn: 'Defect Density (D0)', min: 0.01, max: 0.50, step: 0.01, default: 0.08, unit: 'defects/cm²', presets: [{ label: 'Mature Fab (0.04)', val: 0.04 }, { label: 'Ramp-up (0.10)', val: 0.10 }, { label: 'Early Dev (0.25)', val: 0.25 }] },
-      { id: 'clusterAlpha', nameZh: '缺陷聚集因子 (Clustering Alpha)', nameEn: 'Clustering Factor (α)', min: 0.5, max: 5.0, step: 0.5, default: 2.0, unit: '', presets: [{ label: 'High Clustering (1.0)', val: 1.0 }, { label: 'Moderate (2.0)', val: 2.0 }, { label: 'α = 5.0', val: 5.0 }] }
+      { id: 'area', nameZh: '晶粒面積 (Die Area A)', nameEn: 'Die Area (A)', min: 10, max: 900, step: 5, default: 100, unit: 'mm²', presets: [{ label: 'Small MCU (25 mm²)', labelZh: '小型 MCU（25 mm²）', labelEn: 'Small MCU (25 mm²)', val: 25 }, { label: 'Mid AP (100 mm²)', labelZh: '中型 AP（100 mm²）', labelEn: 'Mid AP (100 mm²)', val: 100 }, { label: 'Large AI GPU (800 mm²)', labelZh: '大型 AI GPU（800 mm²）', labelEn: 'Large AI GPU (800 mm²)', val: 800 }] },
+      { id: 'd0', nameZh: '致命缺陷密度 (Defect Density D0)', nameEn: 'Defect Density (D0)', min: 0.01, max: 0.50, step: 0.01, default: 0.08, unit: 'defects/cm²', unitZh: '顆缺陷 / cm²', unitEn: 'defects/cm²', presets: [{ label: 'Mature Fab (0.04)', labelZh: '成熟量產（0.04）', labelEn: 'Mature Fab (0.04)', val: 0.04 }, { label: 'Ramp-up (0.10)', labelZh: '爬坡階段（0.10）', labelEn: 'Ramp-up (0.10)', val: 0.10 }, { label: 'Early Dev (0.25)', labelZh: '早期開發（0.25）', labelEn: 'Early Dev (0.25)', val: 0.25 }] },
+      { id: 'clusterAlpha', nameZh: '缺陷聚集因子 (Clustering Alpha)', nameEn: 'Clustering Factor (α)', min: 0.5, max: 5.0, step: 0.5, default: 2.0, unit: '', presets: [{ label: 'High Clustering (1.0)', labelZh: '高度群聚（1.0）', labelEn: 'High Clustering (1.0)', val: 1.0 }, { label: 'Moderate (2.0)', labelZh: '中度群聚（2.0）', labelEn: 'Moderate (2.0)', val: 2.0 }, { label: 'α = 5.0', labelZh: 'α = 5.0', labelEn: 'α = 5.0', val: 5.0 }] }
     ],
     calculate: (p) => {
       const area_cm2 = p.area / 100;
@@ -478,8 +478,8 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: '未校準教學情境：以每片累計在製成本與良率跌幅估算損失，假設全部受影響晶圓都重工且挽回全部模型損失，再扣除重工成本。不是全批報廢估價、恢復率預測或處置建議。',
     descriptionEn: 'Uncalibrated teaching scenario: estimate loss from WIP cost per wafer and yield drop. Assume every affected wafer is reworked and all modeled loss is recovered, then subtract rework cost. Not a full-lot scrap valuation, recovery prediction or disposition recommendation.',
     params: [
-      { id: 'wafers', nameZh: '受影響晶圓片數 (Wafers)', nameEn: 'Impacted Wafers', min: 25, max: 250, step: 25, default: 50, unit: 'wafers', presets: [{ label: '1 Lot (25)', val: 25 }, { label: '2 Lots (50)', val: 50 }, { label: 'Super Batch (125)', val: 125 }] },
-      { id: 'waferCost', nameZh: '目前累計在製成本 (WIP Cost)', nameEn: 'WIP Cost / Wafer', min: 1000, max: 15000, step: 500, default: 4500, unit: 'USD', presets: [{ label: 'FEOL Early (2000$)', val: 2000 }, { label: 'Gate Layer (4500$)', val: 4500 }, { label: 'BEOL End (12000$)', val: 12000 }] },
+      { id: 'wafers', nameZh: '受影響晶圓片數 (Wafers)', nameEn: 'Impacted Wafers', min: 25, max: 250, step: 25, default: 50, unit: 'wafers', unitZh: '片晶圓', unitEn: 'wafers', presets: [{ label: '1 Lot (25)', labelZh: '1 批（25 片）', labelEn: '1 Lot (25)', val: 25 }, { label: '2 Lots (50)', labelZh: '2 批（50 片）', labelEn: '2 Lots (50)', val: 50 }, { label: 'Super Batch (125)', labelZh: '大批次（125 片）', labelEn: 'Super Batch (125)', val: 125 }] },
+      { id: 'waferCost', nameZh: '目前累計在製成本 (WIP Cost)', nameEn: 'WIP Cost / Wafer', min: 1000, max: 15000, step: 500, default: 4500, unit: 'USD', presets: [{ label: 'FEOL Early (2000$)', labelZh: '前段早期（$2,000）', labelEn: 'FEOL Early (2000$)', val: 2000 }, { label: 'Gate Layer (4500$)', labelZh: '閘極層（$4,500）', labelEn: 'Gate Layer (4500$)', val: 4500 }, { label: 'BEOL End (12000$)', labelZh: '後段末期（$12,000）', labelEn: 'BEOL End (12000$)', val: 12000 }] },
       { id: 'yieldDrop', nameZh: '預估良率跌幅 (Delta Yield)', nameEn: 'Yield Loss (ΔY)', min: 5, max: 80, step: 5, default: 35, unit: '%' },
       { id: 'reworkFee', nameZh: '去膠洗淨重工成本 (Rework Cost)', nameEn: 'Rework Cost / Wafer', min: 50, max: 500, step: 5, default: 180, unit: 'USD' }
     ],
@@ -504,8 +504,8 @@ export const PHYSICS_CALCULATORS = {
     descriptionEn: 'Compute 4-wire Kelvin contact resistance and Williams-Brown defect escape rate for Known Good Die (KGD).',
     params: [
       { id: 'yieldY', nameZh: 'CP 針測良率 (Probe Yield Y)', nameEn: 'Probe Yield (Y)', min: 0.50, max: 0.99, step: 0.01, default: 0.88, unit: '' },
-      { id: 'tCov', nameZh: '測試向量故障覆蓋率 (Coverage Tcov)', nameEn: 'Fault Coverage (Tcov)', min: 0.90, max: 0.999, step: 0.005, default: 0.985, unit: '', presets: [{ label: 'Standard (0.95)', val: 0.95 }, { label: 'Automotive Grade (0.995)', val: 0.995 }] },
-      { id: 'forceG', nameZh: '探針接觸下壓力 (Probe Force)', nameEn: 'Probe Force', min: 1.0, max: 8.0, step: 0.5, default: 3.5, unit: 'g/needle' }
+      { id: 'tCov', nameZh: '測試向量故障覆蓋率 (Coverage Tcov)', nameEn: 'Fault Coverage (Tcov)', min: 0.90, max: 0.999, step: 0.005, default: 0.985, unit: '', presets: [{ label: 'Standard (0.95)', labelZh: '標準（0.95）', labelEn: 'Standard (0.95)', val: 0.95 }, { label: 'Automotive Grade (0.995)', labelZh: '車規級（0.995）', labelEn: 'Automotive Grade (0.995)', val: 0.995 }] },
+      { id: 'forceG', nameZh: '探針接觸下壓力 (Probe Force)', nameEn: 'Probe Force', min: 1.0, max: 8.0, step: 0.5, default: 3.5, unit: 'g/needle', unitZh: '克 / 針', unitEn: 'g/needle' }
     ],
     calculate: (p) => {
       const DL = 1 - Math.pow(p.yieldY, 1 - p.tCov);
@@ -527,7 +527,7 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: '評估溫度循環下晶片與載板 CTE 熱膨脹係數不匹配引發的焊球疲勞壽命，並計算覆晶底填膠 (CUF) 毛細滲透填滿時間。',
     descriptionEn: 'Model solder ball thermal cycling fatigue life and Washburn capillary underfill filling time.',
     params: [
-      { id: 'deltaT', nameZh: '溫度循環溫差 (Delta T)', nameEn: 'Temp Swing (ΔT)', min: 50, max: 180, step: 10, default: 125, unit: '°C', presets: [{ label: 'Consumer (0~100°C: 100)', val: 100 }, { label: 'Auto Grade 1 (-40~125°C: 165)', val: 165 }] },
+      { id: 'deltaT', nameZh: '溫度循環溫差 (Delta T)', nameEn: 'Temp Swing (ΔT)', min: 50, max: 180, step: 10, default: 125, unit: '°C', presets: [{ label: 'Consumer (0~100°C: 100)', labelZh: '消費性（0~100°C：100）', labelEn: 'Consumer (0~100°C: 100)', val: 100 }, { label: 'Auto Grade 1 (-40~125°C: 165)', labelZh: '車規 1 級（-40~125°C：165）', labelEn: 'Auto Grade 1 (-40~125°C: 165)', val: 165 }] },
       { id: 'chipL', nameZh: '晶片邊長 (Die Length L)', nameEn: 'Die Length (L)', min: 5, max: 30, step: 1, default: 12, unit: 'mm' },
       { id: 'gapH', nameZh: '覆晶間隙高度 (Bump Gap h)', nameEn: 'Gap Height (h)', min: 20, max: 90, step: 5, default: 45, unit: 'µm' }
     ],
@@ -535,8 +535,8 @@ export const PHYSICS_CALCULATORS = {
       const Nf = Math.round(1e8 * Math.pow(p.deltaT, -2.1));
       const tFlow = ((3 * 0.5 * p.chipL * p.chipL * 1e-6) / (p.gapH * 1e-6 * 0.035 * Math.cos(25 * Math.PI / 180))).toFixed(1);
       return [
-        { labelZh: '預估熱疲勞壽命 (Cycles to Fail)', labelEn: 'Thermal Fatigue Life', value: Nf.toLocaleString(), unit: 'cycles', highlight: true, noteZh: '車規 AEC-Q100 須通過 1,000 ~ 2,000 次', noteEn: 'AEC-Q100 requires 1,000 ~ 2,000 cycles' },
-        { labelZh: '毛細底填耗時 (Underfill Time)', labelEn: 'Underfill Fill Time', value: tFlow, unit: 'sec', highlight: false, noteZh: '間隙越窄流動時間呈反比拉長', noteEn: 'Tighter gaps linearly increase fill duration' }
+        { labelZh: '預估熱疲勞壽命 (Cycles to Fail)', labelEn: 'Thermal Fatigue Life', value: Nf.toLocaleString(), unit: 'cycles', unitZh: '次循環', unitEn: 'cycles', highlight: true, noteZh: '車規 AEC-Q100 須通過 1,000 ~ 2,000 次', noteEn: 'AEC-Q100 requires 1,000 ~ 2,000 cycles' },
+        { labelZh: '毛細底填耗時 (Underfill Time)', labelEn: 'Underfill Fill Time', value: tFlow, unit: 'sec', unitZh: '秒', unitEn: 'sec', highlight: false, noteZh: '間隙越窄流動時間呈反比拉長', noteEn: 'Tighter gaps linearly increase fill duration' }
       ];
     }
   },
@@ -550,7 +550,7 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: '比較傳統打線、微凸塊 (Micro-bump)、矽中介層 (Silicon Interposer) 與銅對銅混合鍵合 (Hybrid Bonding) 的互連密度與線路頻寬。',
     descriptionEn: 'Compute interconnect density and total shoreline bandwidth across standard bumps, TSVs, and direct Cu-Cu hybrid bonding.',
     params: [
-      { id: 'pitch', nameZh: '互連節距 (Interconnect Pitch)', nameEn: 'Bump/Pad Pitch', min: 0.5, max: 150, step: 0.5, default: 10, unit: 'µm', presets: [{ label: 'Direct Hybrid Bond (0.8 µm)', val: 0.8 }, { label: 'Micro-bump CoWoS (25 µm)', val: 25 }, { label: 'Standard Flip-Chip (100 µm)', val: 100 }] },
+      { id: 'pitch', nameZh: '互連節距 (Interconnect Pitch)', nameEn: 'Bump/Pad Pitch', min: 0.5, max: 150, step: 0.5, default: 10, unit: 'µm', presets: [{ label: 'Direct Hybrid Bond (0.8 µm)', labelZh: '直接混合鍵合（0.8 µm）', labelEn: 'Direct Hybrid Bond (0.8 µm)', val: 0.8 }, { label: 'Micro-bump CoWoS (25 µm)', labelZh: '微凸塊 CoWoS（25 µm）', labelEn: 'Micro-bump CoWoS (25 µm)', val: 25 }, { label: 'Standard Flip-Chip (100 µm)', labelZh: '標準覆晶（100 µm）', labelEn: 'Standard Flip-Chip (100 µm)', val: 100 }] },
       { id: 'shoreline', nameZh: '晶片互連邊界長度 (Shoreline Length)', nameEn: 'Shoreline Length', min: 1, max: 20, step: 1, default: 5, unit: 'mm' },
       { id: 'datarate', nameZh: '單線資料傳輸率 (Data Rate)', nameEn: 'Per-Line Data Rate', min: 1, max: 32, step: 1, default: 8, unit: 'Gbps' }
     ],
@@ -561,7 +561,7 @@ export const PHYSICS_CALCULATORS = {
       const totalLines = linesPerMm * p.shoreline;
       const bandwidthTbps = (totalLines * p.datarate) / 8000; // TB/s
       return [
-        { labelZh: '面互連密度 (Interconnect Density)', labelEn: 'Areal Density', value: density.toLocaleString(), unit: 'io/mm²', highlight: true, noteZh: '無凸塊混合鍵合密度比微凸塊高 1000 倍', noteEn: 'Hybrid bonding exceeds micro-bumps by 1000x' },
+        { labelZh: '面互連密度 (Interconnect Density)', labelEn: 'Areal Density', value: density.toLocaleString(), unit: 'io/mm²', unitZh: '接點 / mm²', unitEn: 'io/mm²', highlight: true, noteZh: '無凸塊混合鍵合密度比微凸塊高 1000 倍', noteEn: 'Hybrid bonding exceeds micro-bumps by 1000x' },
         { labelZh: '晶粒邊界總頻寬 (Shoreline BW)', labelEn: 'Shoreline Bandwidth', value: bandwidthTbps.toFixed(2), unit: 'TB/s', highlight: false, noteZh: 'UCIe / HBM 先進封裝頻寬', noteEn: 'UCIe / HBM die-to-die bandwidth' }
       ];
     }
@@ -578,8 +578,8 @@ export const PHYSICS_CALCULATORS = {
     params: [
       { id: 'tempStress', nameZh: '試驗應力溫度 (Stress Temp)', nameEn: 'Stress Temp', min: 85, max: 150, step: 5, default: 125, unit: '°C' },
       { id: 'tempUse', nameZh: '現場使用溫度 (Operating Temp)', nameEn: 'Operating Temp', min: 25, max: 70, step: 5, default: 45, unit: '°C' },
-      { id: 'ea', nameZh: '失效活化能 (Activation Energy Ea)', nameEn: 'Activation Energy', min: 0.3, max: 1.1, step: 0.05, default: 0.7, unit: 'eV', presets: [{ label: 'Low Ea Example (0.3 eV)', val: 0.3 }, { label: 'High Ea Example (0.9 eV)', val: 0.9 }, { label: 'Mid Ea Example (0.7 eV)', val: 0.7 }] },
-      { id: 'sampleHours', nameZh: '試驗累積元件小時 (Device-Hours)', nameEn: 'Total Device-Hours', min: 1e5, max: 1e7, step: 1e5, default: 1e6, unit: 'hours' }
+      { id: 'ea', nameZh: '失效活化能 (Activation Energy Ea)', nameEn: 'Activation Energy', min: 0.3, max: 1.1, step: 0.05, default: 0.7, unit: 'eV', presets: [{ label: 'Low Ea Example (0.3 eV)', labelZh: '低活化能示例（0.3 eV）', labelEn: 'Low Ea Example (0.3 eV)', val: 0.3 }, { label: 'High Ea Example (0.9 eV)', labelZh: '高活化能示例（0.9 eV）', labelEn: 'High Ea Example (0.9 eV)', val: 0.9 }, { label: 'Mid Ea Example (0.7 eV)', labelZh: '中活化能示例（0.7 eV）', labelEn: 'Mid Ea Example (0.7 eV)', val: 0.7 }] },
+      { id: 'sampleHours', nameZh: '試驗累積元件小時 (Device-Hours)', nameEn: 'Total Device-Hours', min: 1e5, max: 1e7, step: 1e5, default: 1e6, unit: 'hours', unitZh: '小時', unitEn: 'hours' }
     ],
     calculate: (p) => {
       const kB = 8.617e-5;
@@ -604,8 +604,8 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: '由相同系統邊界、穩定長期平均的 WIP 與產出率估算 CT。OEE = A × P × Q，本計算器固定 Q = 0.98 為教學假設；不是產線量測或通用績效門檻。',
     descriptionEn: 'Estimate CT from consistent system boundaries and stable long-term average WIP and throughput. OEE = A × P × Q, with Q fixed at 0.98 as a teaching assumption; this is not a production measurement or universal performance threshold.',
     params: [
-      { id: 'wip', nameZh: '在製品總晶圓數 (Total WIP)', nameEn: 'Active WIP', min: 1000, max: 50000, step: 500, default: 15000, unit: 'wafers' },
-      { id: 'th', nameZh: '每日晶圓出貨產量 (Daily Throughput)', nameEn: 'Throughput (TH)', min: 100, max: 2000, step: 50, default: 500, unit: 'wafers/day' },
+      { id: 'wip', nameZh: '在製品總晶圓數 (Total WIP)', nameEn: 'Active WIP', min: 1000, max: 50000, step: 500, default: 15000, unit: 'wafers', unitZh: '片晶圓', unitEn: 'wafers' },
+      { id: 'th', nameZh: '每日晶圓出貨產量 (Daily Throughput)', nameEn: 'Throughput (TH)', min: 100, max: 2000, step: 50, default: 500, unit: 'wafers/day', unitZh: '片 / 天', unitEn: 'wafers/day' },
       { id: 'avail', nameZh: '機台可用率 (Availability A)', nameEn: 'Availability (A)', min: 70, max: 98, step: 1, default: 92, unit: '%' },
       { id: 'perf', nameZh: '性能效率 (Performance P)', nameEn: 'Performance (P)', min: 70, max: 98, step: 1, default: 90, unit: '%' }
     ],
@@ -613,7 +613,7 @@ export const PHYSICS_CALCULATORS = {
       const ct_days = (p.wip / p.th).toFixed(1);
       const oee = ((p.avail / 100) * (p.perf / 100) * 0.98 * 100).toFixed(1);
       return [
-        { labelZh: '晶圓平均週期時間 (Cycle Time)', labelEn: 'Cycle Time (CT)', value: ct_days, unit: 'days', highlight: true, noteZh: '由投片到產出約合需歷時天數', noteEn: 'Total elapsed time from wafer start to outs' },
+        { labelZh: '晶圓平均週期時間 (Cycle Time)', labelEn: 'Cycle Time (CT)', value: ct_days, unit: 'days', unitZh: '天', unitEn: 'days', highlight: true, noteZh: '由投片到產出約合需歷時天數', noteEn: 'Total elapsed time from wafer start to outs' },
         { labelZh: '機台綜合效率 (OEE)', labelEn: 'Overall OEE', value: oee, unit: '%', highlight: false, noteZh: '可用率 × 性能率 × 固定良品率 0.98（教學假設）', noteEn: 'Availability × Performance × fixed Q = 0.98 (teaching assumption)' }
       ];
     }
@@ -653,8 +653,8 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: '提供晶圓廠物理尺規（埃米 Å、奈米 nm、微米 µm）、真空度（Torr、mTorr、Pa）與能量單位（eV、J）高精度互轉。',
     descriptionEn: 'High-precision dimensional conversion sandbox across angstroms, nanometers, vacuum pressures, and electron-volts.',
     params: [
-      { id: 'valueNm', nameZh: '長度數值 (Length in nm)', nameEn: 'Length (nm)', min: 0.1, max: 1000, step: 0.1, default: 2.5, unit: 'nm', presets: [{ label: 'Gate Oxide (0.8 nm)', val: 0.8 }, { label: 'Fin Width (5 nm)', val: 5 }, { label: 'Contact (20 nm)', val: 20 }] },
-      { id: 'pressMtorr', nameZh: '電漿氣壓 (Pressure in mTorr)', nameEn: 'Pressure (mTorr)', min: 1, max: 500, step: 5, default: 15, unit: 'mTorr', presets: [{ label: 'High Vacuum (2 mTorr)', val: 2 }, { label: 'RIE Etch (15 mTorr)', val: 15 }, { label: 'PECVD (200 mTorr)', val: 200 }] }
+      { id: 'valueNm', nameZh: '長度數值 (Length in nm)', nameEn: 'Length (nm)', min: 0.1, max: 1000, step: 0.1, default: 2.5, unit: 'nm', presets: [{ label: 'Gate Oxide (0.8 nm)', labelZh: '閘極氧化層（0.8 nm）', labelEn: 'Gate Oxide (0.8 nm)', val: 0.8 }, { label: 'Fin Width (5 nm)', labelZh: '鰭片寬度（5 nm）', labelEn: 'Fin Width (5 nm)', val: 5 }, { label: 'Contact (20 nm)', labelZh: '接觸孔（20 nm）', labelEn: 'Contact (20 nm)', val: 20 }] },
+      { id: 'pressMtorr', nameZh: '電漿氣壓 (Pressure in mTorr)', nameEn: 'Pressure (mTorr)', min: 1, max: 500, step: 5, default: 15, unit: 'mTorr', presets: [{ label: 'High Vacuum (2 mTorr)', labelZh: '高真空（2 mTorr）', labelEn: 'High Vacuum (2 mTorr)', val: 2 }, { label: 'RIE Etch (15 mTorr)', labelZh: 'RIE 蝕刻（15 mTorr）', labelEn: 'RIE Etch (15 mTorr)', val: 15 }, { label: 'PECVD (200 mTorr)', labelZh: 'PECVD（200 mTorr）', labelEn: 'PECVD (200 mTorr)', val: 200 }] }
     ],
     calculate: (p) => {
       const angstrom = p.valueNm * 10;
@@ -677,7 +677,7 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: '模擬晶圓廠現場 Hot Lot（急件手提 Hand-Carry）搶佔機台對正常批次 (Normal Lots) 造成的排隊等待懲罰時間。',
     descriptionEn: 'Model fab floor priority queueing mechanics and dispatch penalty imposed by Super Hot lots.',
     params: [
-      { id: 'hotRatio', nameZh: 'Hot Lot 比例 (Hot Lot Share)', nameEn: 'Hot Lot Share', min: 2, max: 25, step: 1, default: 8, unit: '%', presets: [{ label: 'Controlled (5%)', val: 5 }, { label: 'High Stress (12%)', val: 12 }, { label: 'Extreme (20%)', val: 20 }] },
+      { id: 'hotRatio', nameZh: 'Hot Lot 比例 (Hot Lot Share)', nameEn: 'Hot Lot Share', min: 2, max: 25, step: 1, default: 8, unit: '%', presets: [{ label: 'Controlled (5%)', labelZh: '受控（5%）', labelEn: 'Controlled (5%)', val: 5 }, { label: 'High Stress (12%)', labelZh: '高負荷（12%）', labelEn: 'High Stress (12%)', val: 12 }, { label: 'Extreme (20%)', labelZh: '極端擁擠（20%）', labelEn: 'Extreme (20%)', val: 20 }] },
       { id: 'utilization', nameZh: '機台平均負載率 (Tool Utilization)', nameEn: 'Tool Utilization', min: 70, max: 96, step: 2, default: 88, unit: '%' }
     ],
     calculate: (p) => {
@@ -685,7 +685,7 @@ export const PHYSICS_CALCULATORS = {
       const baseQueueHours = (rho / (1 - rho)) * 1.5;
       const penaltyHours = baseQueueHours * (1 + (p.hotRatio / 100) * 2.8);
       return [
-        { labelZh: '普通批次排隊耗時 (Normal Queue Time)', labelEn: 'Normal Wait Time', value: penaltyHours.toFixed(1), unit: 'hours', highlight: true, noteZh: 'Hot Lot 越多普通批次排隊呈非線性惡化', noteEn: 'Excessive hot lots exponentially delay normal lots' },
+        { labelZh: '普通批次排隊耗時 (Normal Queue Time)', labelEn: 'Normal Wait Time', value: penaltyHours.toFixed(1), unit: 'hours', unitZh: '小時', unitEn: 'hours', highlight: true, noteZh: 'Hot Lot 越多普通批次排隊呈非線性惡化', noteEn: 'Excessive hot lots exponentially delay normal lots' },
         { labelZh: '瓶頸機台排隊膨脹係數 (Penalty Factor)', labelEn: 'Delay Inflation', value: (penaltyHours / baseQueueHours).toFixed(2), unit: 'x', highlight: false, noteZh: '現場排程派工調度警示指標', noteEn: 'RTD dynamic dispatch alert trigger' }
       ];
     }
@@ -700,10 +700,10 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: '依照 FEOL 前段、BEOL 後段、量測檢測、先進封裝、元件物理與 CIM 自動化六大維度權重，評估工程師專業熟練度指數。',
     descriptionEn: 'Evaluate overall engineering skill mastery index across 6 core semiconductor domains.',
     params: [
-      { id: 'feol', nameZh: '前段模組熟練度 (FEOL: Litho/Etch/TF)', nameEn: 'FEOL Module Level', min: 1, max: 5, step: 1, default: 4, unit: '級 (1~5)' },
-      { id: 'beol', nameZh: '後段金屬化熟練度 (BEOL: Cu/CMP)', nameEn: 'BEOL Module Level', min: 1, max: 5, step: 1, default: 3, unit: '級 (1~5)' },
-      { id: 'metro', nameZh: '良率與量測檢測 (Metrology/SPC)', nameEn: 'Metrology / Yield', min: 1, max: 5, step: 1, default: 4, unit: '級 (1~5)' },
-      { id: 'pkg', nameZh: '先進封裝技術 (Packaging: CoWoS/SoIC)', nameEn: 'Advanced Packaging', min: 1, max: 5, step: 1, default: 3, unit: '級 (1~5)' }
+      { id: 'feol', nameZh: '前段模組熟練度 (FEOL: Litho/Etch/TF)', nameEn: 'FEOL Module Level', min: 1, max: 5, step: 1, default: 4, unit: '級 (1~5)', unitZh: '級（1–5）', unitEn: 'Level (1–5)' },
+      { id: 'beol', nameZh: '後段金屬化熟練度 (BEOL: Cu/CMP)', nameEn: 'BEOL Module Level', min: 1, max: 5, step: 1, default: 3, unit: '級 (1~5)', unitZh: '級（1–5）', unitEn: 'Level (1–5)' },
+      { id: 'metro', nameZh: '良率與量測檢測 (Metrology/SPC)', nameEn: 'Metrology / Yield', min: 1, max: 5, step: 1, default: 4, unit: '級 (1~5)', unitZh: '級（1–5）', unitEn: 'Level (1–5)' },
+      { id: 'pkg', nameZh: '先進封裝技術 (Packaging: CoWoS/SoIC)', nameEn: 'Advanced Packaging', min: 1, max: 5, step: 1, default: 3, unit: '級 (1~5)', unitZh: '級（1–5）', unitEn: 'Level (1–5)' }
     ],
     calculate: (p) => {
       const avg = (p.feol + p.beol + p.metro + p.pkg) / 4;
@@ -714,8 +714,8 @@ export const PHYSICS_CALCULATORS = {
       else if (score < 50) title = '初階工程師 (Junior Process Engineer)';
 
       return [
-        { labelZh: '工程實力綜合指數 (Competence Score)', labelEn: 'Overall Index', value: score, unit: '/ 100 分', highlight: true, noteZh: title, noteEn: 'Holistic competence evaluation' },
-        { labelZh: '核心模組平均階層 (Average Level)', labelEn: 'Average Mastery', value: avg.toFixed(2), unit: 'Level (Max 5)', highlight: false, noteZh: '對齊經典聖經與製程四階修煉路徑', noteEn: 'Aligned with classic texts & curriculum roadmap' }
+        { labelZh: '工程實力綜合指數 (Competence Score)', labelEn: 'Overall Index', value: score, unit: '/ 100 分', unitZh: '/ 100 分', unitEn: '/ 100 pts', highlight: true, noteZh: title, noteEn: 'Holistic competence evaluation' },
+        { labelZh: '核心模組平均階層 (Average Level)', labelEn: 'Average Mastery', value: avg.toFixed(2), unit: 'Level (Max 5)', unitZh: '級（最高 5 級）', unitEn: 'Level (Max 5)', highlight: false, noteZh: '對齊經典聖經與製程四階修煉路徑', noteEn: 'Aligned with classic texts & curriculum roadmap' }
       ];
     }
   }

@@ -28,20 +28,20 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
               <span class="eng-obj-slider-label">${t.ch06_rf_source_label}</span>
               <span class="eng-obj-slider-val" id="rfSourceVal">${rfSourcePower} W</span>
             </div>
-            <input type="range" class="eng-obj-slider" id="rfSourceSlider" min="200" max="1500" step="50" value="${rfSourcePower}" aria-label="RF Source Power">
+            <input type="range" class="eng-obj-slider" id="rfSourceSlider" min="200" max="1500" step="50" value="${rfSourcePower}" aria-label="${lang === 'en' ? 'RF Source Power' : 'RF 電漿源功率'}">
           </div>
           <div class="eng-obj-slider-unit">
             <div class="eng-obj-slider-header">
               <span class="eng-obj-slider-label">${t.ch06_rf_bias_label}</span>
               <span class="eng-obj-slider-val" id="rfBiasVal">${rfBiasPower} W</span>
             </div>
-            <input type="range" class="eng-obj-slider" id="rfBiasSlider" min="0" max="600" step="10" value="${rfBiasPower}" aria-label="RF Bias Power">
+            <input type="range" class="eng-obj-slider" id="rfBiasSlider" min="0" max="600" step="10" value="${rfBiasPower}" aria-label="${lang === 'en' ? 'RF Bias Power' : 'RF 偏壓功率'}">
           </div>
         </div>
       `;
 
       viewportHtml = `
-        <svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ICP Plasma Chamber Live Engine">
+        <svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'ICP Plasma Chamber Live Engine' : 'ICP 電漿腔體即時動態模擬'}">
           <!-- 腔體外壁 (Chamber Wall) -->
           <rect x="180" y="20" width="440" height="420" rx="8" fill="#09131b" stroke="#334155" stroke-width="2"/>
 
@@ -61,7 +61,7 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
             <circle cx="580" cy="110" r="14" opacity="${0.4 + (rfSourcePower / 1500) * 0.6}"/>
             <circle cx="580" cy="150" r="14" opacity="${0.4 + (rfSourcePower / 1500) * 0.6}"/>
           </g>
-          <text x="160" y="135" text-anchor="end" fill="#f59e0b" font-size="11.5" font-weight="700">ICP RF Source Coil</text>
+          <text x="160" y="135" text-anchor="end" fill="#f59e0b" font-size="11.5" font-weight="700">${lang === 'en' ? 'ICP RF Source Coil' : 'ICP 高頻感應線圈'}</text>
           <text x="160" y="150" text-anchor="end" fill="#94a3b8" font-size="10.5">13.56 MHz (${rfSourcePower} W)</text>
 
           <!-- 高密度電漿輝光區 (Plasma Glow Discharge) -->
@@ -92,7 +92,7 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
 
           <!-- 下方 RF 偏壓產生器 (RF Bias Generator) -->
           <rect x="330" y="365" width="140" height="30" rx="3" fill="#0f172a" stroke="#0284c7"/>
-          <text x="400" y="384" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">RF Bias (${rfBiasPower} W)</text>
+          <text x="400" y="384" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">${lang === 'en' ? `RF Bias (${rfBiasPower} W)` : `射頻偏壓（${rfBiasPower} W）`}</text>
           <path d="M 400,350 L 400,365" stroke="#0284c7" stroke-width="2"/>
           <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
@@ -100,7 +100,7 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">RF Source Power (${rfSourcePower} W)</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? 'RF Source Power' : 'RF 電漿源功率'} (${rfSourcePower} W)</div>
           <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark);">${ionFlux} × 10¹¹ cm⁻³</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "Direct control of plasma ions (Ion Density)" : "直接調控電漿離子通量 (Ion Density)"}</div>
         </div>
@@ -133,14 +133,14 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
               <span class="eng-obj-slider-label">${t.ch06_rf_bias_label}</span>
               <span class="eng-obj-slider-val" id="biasPowerVal">${rfBiasPower} W</span>
             </div>
-            <input type="range" class="eng-obj-slider" id="biasPowerSlider" min="0" max="600" step="10" value="${rfBiasPower}" aria-label="RF Bias Power">
+            <input type="range" class="eng-obj-slider" id="biasPowerSlider" min="0" max="600" step="10" value="${rfBiasPower}" aria-label="${lang === 'en' ? 'RF Bias Power' : 'RF 偏壓功率'}">
           </div>
           <div class="eng-obj-slider-unit">
             <div class="eng-obj-slider-header">
               <span class="eng-obj-slider-label">${t.ch06_pressure_label}</span>
               <span class="eng-obj-slider-val" id="pressureVal">${chamberPressure} mTorr</span>
             </div>
-            <input type="range" class="eng-obj-slider" id="pressureSlider" min="2" max="80" step="1" value="${chamberPressure}" aria-label="Chamber Pressure">
+            <input type="range" class="eng-obj-slider" id="pressureSlider" min="2" max="80" step="1" value="${chamberPressure}" aria-label="${lang === 'en' ? 'Chamber Pressure' : '腔體壓力'}">
           </div>
         </div>
       `;
@@ -166,7 +166,7 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
       `;
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Anisotropic Etch Profile Live Engine">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Anisotropic Etch Profile Live Engine' : '非等向性蝕刻輪廓即時動態模擬'}">
           <g transform="translate(160, 35)">
             <!-- 矽基底與動態輪廓溝槽 -->
             <path d="${pathData}" fill="#1e293b" stroke="#334155" stroke-width="2"/>
@@ -228,7 +228,7 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
     } else {
       // 異常與微負載效應 (Anomalies & RIE Lag)
       viewportHtml = `
-        <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Etch Anomalies">
+        <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Etch Anomalies' : '蝕刻異常缺陷示意'}">
           <!-- 1. 正常垂直 (Ideal) -->
           <g transform="translate(60, 70)">
             <text text-anchor="middle" fill="#10b981" font-size="12" font-weight="700">${svgTextLines(t.ch06_profile_ideal.replace(' Anisotropic ', '\nAnisotropic ').replace(' (', '\n('), 70, -35)}</text>
@@ -306,18 +306,18 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Plasma & 3D Etch Clauses' : '電漿與 3D 蝕刻條例 (Etch Clauses)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Plasma & 3D Etch Clauses' : '電漿與 3D 蝕刻條例（蝕刻關鍵）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'CCP/ICP · Cryo-HAR · Bosch · ALE' : 'CCP/ICP · Cryo-HAR · Bosch · ALE'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'CCP/ICP RIE, 3D NAND Cryo-HAR, 3D TSV Bosch DRIE & GAA ALE release' : 'CCP/ICP 雙頻解耦、3D NAND 極低溫深孔、3D TSV 波希蝕刻與 GAA ALE'}</div>
           </div>
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Sheath, ARDE & ALE Synergy Law' : '鞘層準直與原子層協同律 (Etch Law)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Sheath, ARDE & ALE Synergy Law' : '鞘層準直與原子層協同律（物理定律）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'd_sh ∝ Vdc^(3/4) · Synergy S > 95%' : 'd_sh ∝ Vdc^(3/4) · Synergy S > 95%'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Child-Langmuir sheath, Knudsen ARDE lag & ALE synergy > 95%' : 'Child-Langmuir 電漿鞘層準直、ARDE 克努森衰減與 ALE 自限協同'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Foot Notch · 3D Bowing · RIE Lag' : 'Foot Notch · 3D Bowing · RIE Lag'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Foot Notch · 3D Bowing · RIE Lag' : '底部切角 · 3D 深孔鼓出 · RIE 延遲效應'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Suppresses charging foot-notching, high-AR bowing & RIE Lag via pulsed/ALE' : '以脈衝電漿消除底部充電切角、超低溫冷凍抑制深孔鼓出與 ALE 克服延遲'}</div>
           </div>
         </div>

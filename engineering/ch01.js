@@ -49,9 +49,9 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
           <div>
             <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
               <span style="color: #94a3b8; font-weight: 600;">${t.ch01_iso_slider}</span>
-              <span style="color: #38bdf8; font-weight: 750; font-family: monospace;">ISO Class ${isoClass}</span>
+              <span style="color: #38bdf8; font-weight: 750; font-family: monospace;">${lang === 'en' ? `ISO Class ${isoClass}` : `ISO 第 ${isoClass} 級`}</span>
             </div>
-            <input type="range" id="ch01IsoSlider" aria-label="${esc(t.ch01_iso_slider)}" aria-valuenow="${isoClass}" aria-valuetext="ISO Class ${isoClass}" min="1" max="6" step="1" value="${isoClass}" style="width: 100%; accent-color: #0ea5e9; cursor: pointer;">
+            <input type="range" id="ch01IsoSlider" aria-label="${esc(t.ch01_iso_slider)}" aria-valuenow="${isoClass}" aria-valuetext="${lang === 'en' ? `ISO Class ${isoClass}` : `ISO 第 ${isoClass} 級`}" min="1" max="6" step="1" value="${isoClass}" style="width: 100%; accent-color: #0ea5e9; cursor: pointer;">
             <div style="display: flex; justify-content: space-between; font-size: 9px; color: #64748b; margin-top: 2px;">
               <span>${lang === 'en' ? "N = 1 (example)" : "N = 1（示例）"}</span>
               <span>${lang === 'en' ? "N = 3 (example)" : "N = 3（示例）"}</span>
@@ -136,7 +136,7 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
               <rect x="0" y="0" width="160" height="130" rx="4" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
               <text x="80" y="35" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">${lang === 'en' ? "Lithography / Etch Tool" : "微影 / 蝕刻機台"}</text>
               <rect x="25" y="55" width="110" height="55" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
-              <text x="80" y="80" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">${lang === 'en' ? "Load Port" : "Load Port 裝載口"}</text>
+              <text x="80" y="80" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">${lang === 'en' ? "Load Port" : "裝載埠（Load Port）"}</text>
               <text x="80" y="98" text-anchor="middle" fill="#94a3b8" font-size="9.5">${lang === 'en' ? "Positive-pressure N₂ curtain" : "微正壓 N₂ 氣幕保護"}</text>
             </g>
 
@@ -191,7 +191,7 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
           <div class="eng-obj-metric-note">${lang === 'en' ? `Assumes 100% FFU coverage and H=3.0m. H/v=${residenceTime}s is ideal transit through H, not complete room-air replacement.` : `假設100%FFU覆蓋、H=3.0m；H/v=${residenceTime}s為理想穿越高度時間，非全室完全置換。`}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? `${t.ch01_dp_label} & Airflow State` : `${t.ch01_dp_label} & 氣流狀態`}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? `${t.ch01_dp_label} & Airflow State` : `${t.ch01_dp_label}與氣流狀態`}</div>
           <div class="eng-obj-metric-value" style="color: ${flowColor}; font-size: 13px; font-weight: 750;">
             +${deltaP} Pa (${flowQuality})
           </div>
@@ -202,11 +202,11 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
       footerNote = t.ch01_cleanroom_desc;
     } else if (activeTab === 'amhs') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OHT Skyrail and FOUP Automated Load Port Docking">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'OHT Skyrail and FOUP Automated Load Port Docking' : 'OHT 空中天車軌道與 FOUP 自動裝載埠對接'}">
           <!-- 天花板 OHT 單軌空中軌道 (Ceiling Monorail Track) -->
           <g transform="translate(60, 30)">
             <rect x="0" y="0" width="680" height="20" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
-            <text x="340" y="14" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? "OHT Ceiling Monorail" : "OHT 天車空中高速單軌 (Ceiling Skyrail Monorail)"}</text>
+            <text x="340" y="14" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? "OHT Ceiling Monorail" : "OHT 空中高速單軌"}</text>
           </g>
 
           <!-- OHT 天車本體與昇降吊具 (OHT Vehicle with Hoist) -->
@@ -240,7 +240,7 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
             <polygon points="40,0 46,-8 34,-8" fill="#fbbf24"/>
             <polygon points="160,0 166,-8 154,-8" fill="#fbbf24"/>
             <polygon points="280,0 286,-8 274,-8" fill="#fbbf24"/>
-            <text x="160" y="35" text-anchor="middle" fill="#34d399" font-size="12.5" font-weight="750">${lang === 'en' ? "Equipment Load Port" : "機台裝載埠 (Equipment Load Port)"}</text>
+            <text x="160" y="35" text-anchor="middle" fill="#34d399" font-size="12.5" font-weight="750">${lang === 'en' ? "Equipment Load Port" : "機台裝載埠"}</text>
             <text x="160" y="55" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${lang === 'en' ? "Automated Door & Controlled Transfer" : "自動開門與受控傳送示意"}</text>
             <text x="160" y="75" text-anchor="middle" fill="#38bdf8" font-size="10">${lang === 'en' ? "Mini-Environment Example: ISO 1; Verify Specs" : "迷你環境示例：ISO 1；實際規格須驗證"}</text>
           </g>
@@ -269,11 +269,11 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
       footerNote = t.ch01_amhs_desc;
     } else if (activeTab === 'facility') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fab Facilities Ultrapure Water and Specialty Gas Systems">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Fab Facilities Ultrapure Water and Specialty Gas Systems' : '廠務超純水與特殊氣體系統'}">
           <!-- 左側：18.2 MΩ·cm 超純水 (UPW) 循環管路 -->
           <g transform="translate(60, 40)">
             <rect x="0" y="0" width="320" height="340" fill="#0f172a" stroke="#0ea5e9" stroke-width="1.5" rx="6"/>
-            <text x="160" y="32" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "Ultrapure Water System (UPW)" : "超純水系統 (UPW Facility)"}</text>
+            <text x="160" y="32" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "Ultrapure Water System (UPW)" : "超純水系統（UPW）"}</text>
             <text x="160" y="52" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? "TOC Example Condition: &lt; 1 ppb" : "TOC示例條件：&lt; 1 ppb"}</text>
 
             <!-- 淨化流程模組 (RO → EDI → UV 185nm → 脫氣膜) -->
@@ -295,7 +295,7 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
           <!-- 右側：劇毒特氣雙壁套管與洗滌塔 (Specialty Gas & Scrubbers) -->
           <g transform="translate(420, 40)">
             <rect x="0" y="0" width="320" height="340" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" rx="6"/>
-            <text x="160" y="32" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? "Specialty Gas & Abatement" : "特氣與廢氣處理 (Gas & Scrubber)"}</text>
+            <text x="160" y="32" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? "Specialty Gas & Abatement" : "特氣與廢氣處理系統"}</text>
             <text x="160" y="52" text-anchor="middle" fill="#94a3b8" font-size="10.5"><tspan x="160">${lang === 'en' ? "Double-Walled Stainless Lines · " : "雙層不銹鋼同軸管 · "}</tspan><tspan x="160" dy="14">${lang === 'en' ? "Burn/Wet Example; Verify Efficiency" : "燃燒／水洗示意；效率須驗證"}</tspan></text>
 
             <g transform="translate(30, 75)">
@@ -306,13 +306,13 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
 
               <!-- Point-of-Use 燃燒水洗機 (Burn-Wet Scrubber) -->
               <rect x="0" y="70" width="260" height="70" rx="4" fill="#09131b" stroke="#f59e0b" stroke-width="1.5"/>
-              <text x="130" y="95" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="750">${lang === 'en' ? "Point-of-Use Burn/Wet Scrubber" : "局部燃燒式洗滌器 (POU Scrubber)"}</text>
+              <text x="130" y="95" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="750">${lang === 'en' ? "Point-of-Use Burn/Wet Scrubber" : "局部燃燒式洗滌器（POU）"}</text>
               <text x="130" y="115" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${lang === 'en' ? "PFC Treatment Example: 1400°C" : "PFC處理溫度示例：1400°C"}</text>
               <text x="130" y="130" text-anchor="middle" fill="#34d399" font-size="10">${lang === 'en' ? "Wet Treatment; Verify Discharge" : "水洗中和；排放須驗證"}</text>
 
               <!-- 廠級中央洗滌塔 (Central Wet Scrubber) -->
               <rect x="0" y="160" width="260" height="50" rx="3" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
-              <text x="130" y="185" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">${lang === 'en' ? "Central Exhaust Scrubber" : "中央廢氣洗滌塔 (Central Scrubber)"}</text>
+              <text x="130" y="185" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">${lang === 'en' ? "Central Exhaust Scrubber" : "中央廢氣洗滌塔"}</text>
               <text x="130" y="202" text-anchor="middle" fill="#94a3b8" font-size="9.5">${lang === 'en' ? "Countercurrent Alkaline Spray Neutralization" : "酸鹼排氣鹼液逆向噴淋中和"}</text>
             </g>
           </g>
@@ -322,18 +322,18 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? "UPW Resistivity" : "超純水電阻率 (UPW Resistivity)"}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? "UPW Resistivity" : "超純水電阻率"}</div>
           <div class="eng-obj-metric-value" style="color: var(--semi-teal);">18.2 MΩ·cm</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "18.2 MΩ·cm at 25°C is a teaching reference, not a supply-performance guarantee." : "25°C下18.2 MΩ·cm教學參考；非供水性能保證"}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? "Total Organic Carbon (TOC)" : "總有機碳含量 (TOC)"}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? "Total Organic Carbon (TOC)" : "總有機碳含量（TOC）"}</div>
           <div class="eng-obj-metric-value">&lt; 1 ppb</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "TOC <1ppb is an example condition; actual limits depend on process and measurement." : "TOC <1ppb為教學條件；實際限值依製程與量測"}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? "Specialty Gas Piping Example" : "特氣管路示例"}</div>
-          <div class="eng-obj-metric-value">${lang === 'en' ? "Double-Walled Coaxial" : "雙層同軸 (Coaxial)"}</div>
+          <div class="eng-obj-metric-value">${lang === 'en' ? "Double-Walled Coaxial" : "雙層同軸管路"}</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "Outer-line monitoring and protection require gas-, equipment- and site-specific verification." : "外管監測與防護須依氣體、設備及現場要求驗證"}</div>
         </div>
       `;
@@ -378,8 +378,8 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
             <div class="eng-obj-metric-note">${lang === 'en' ? "Particle-formula applicability is unverified; FOUP purge RH <1% is an example, not an oxidation-prevention guarantee." : "微粒公式適用域未確認；FOUP吹氣RH <1%為教學條件，不保證抑制氧化"}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'AMC Haze · UPW Silica · VC-E Vib' : 'AMC Haze · UPW Silica · VC-E Vib'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'AMC Haze · UPW Silica · VC-E Vib' : 'AMC 霧霾 · UPW 膠體矽 · VC-E 精密微振動'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? "AMC <1ppb, UPW colloidal silica and Sub-Fab vibration are diagnostic examples; site-specific thresholds and controls require verification." : "AMC <1ppb、UPW膠體矽及Sub-Fab振動為排查主題；閾值與控制效果依場域驗證"}</div>
           </div>
         </div>

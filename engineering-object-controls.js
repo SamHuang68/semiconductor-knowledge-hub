@@ -3,6 +3,7 @@ import { REAL_PHOTOS_DATA } from './data/real-photos.js';
 import { PHYSICS_CALCULATORS } from './data/calculators-data.js';
 import { OCAP_TREES } from './data/ocap-data.js';
 import { CONCEPT_QUIZZES } from './data/quiz-data.js';
+import { EIGHT_D_DISCIPLINES, generate8dFromOcap, export8dToMarkdown } from './data/eight-d-data.js';
 import { renderSensitivityPlot } from './data/curve-plotter.js';
 import { prepareDiagramReading, bindDiagramReading, disposeDiagramReading, portableDiagram } from './engineering-diagram-reader.js';
 import { bindScrollFade, revealActiveTab } from './route-chrome.js';
@@ -41,17 +42,17 @@ function detectChId(container, card) {
   const badge = card.querySelector('.eng-obj-badge')?.textContent || '';
   const match = badge.match(/CH\s*(\d{2})/i);
   if (match) return 'ch' + match[1];
-  if (badge.includes('GLOSSARY')) return 'app-glossary';
-  if (badge.includes('JARGON')) return 'app-jargon';
-  if (badge.includes('READING')) return 'app-reading';
+  if (badge.includes('GLOSSARY') || badge.includes('APPENDIX A') || badge.includes('附錄 A')) return 'app-glossary';
+  if (badge.includes('JARGON') || badge.includes('APPENDIX B') || badge.includes('附錄 B')) return 'app-jargon';
+  if (badge.includes('READING') || badge.includes('APPENDIX C') || badge.includes('附錄 C')) return 'app-reading';
   const titleId = card.querySelector('h2.eng-obj-title')?.id || '';
-  const titleMatch = titleId.match(/engObj(Ch\d{2}|App[A-Za-z]+)Title/i);
+  const titleMatch = titleId.match(/engObj(Ch\d{2}|(?:App)?[A-Za-z]+)Title/i);
   if (titleMatch) {
     const key = titleMatch[1];
     if (key.toLowerCase().startsWith('ch')) return key.toLowerCase();
-    if (/AppGlossary/i.test(key)) return 'app-glossary';
-    if (/AppJargon/i.test(key)) return 'app-jargon';
-    if (/AppReading/i.test(key)) return 'app-reading';
+    if (/^(?:App)?Glossary$/i.test(key)) return 'app-glossary';
+    if (/^(?:App)?Jargon$/i.test(key)) return 'app-jargon';
+    if (/^(?:App)?Reading$/i.test(key)) return 'app-reading';
   }
   return null;
 }
@@ -278,16 +279,16 @@ export function openPhotoLightbox(initialId, lang, doc) {
             <h2 class="lightbox-title">${escapeHtml(title)}</h2>
           </div>
           <div class="lightbox-actions">
-            <button type="button" class="lightbox-btn lb-btn-zoom-in" title="${lang === 'en' ? 'Zoom In (+)' : '放大 (+)'}">🔍+</button>
-            <button type="button" class="lightbox-btn lb-btn-zoom-out" title="${lang === 'en' ? 'Zoom Out (-)' : '縮小 (-)'}">🔍-</button>
+            <button type="button" class="lightbox-btn lb-btn-zoom-in" title="${lang === 'en' ? 'Zoom In (+)' : '放大檢視'}">🔍+</button>
+            <button type="button" class="lightbox-btn lb-btn-zoom-out" title="${lang === 'en' ? 'Zoom Out (-)' : '縮小檢視'}">🔍-</button>
             <button type="button" class="lightbox-btn lb-btn-zoom-reset" title="${lang === 'en' ? 'Reset 100%' : '重置 1:1'}">1:1</button>
             <button type="button" class="lightbox-btn lb-btn-hotspots ${showHotspots ? 'is-active' : ''}" title="${lang === 'en' ? 'Toggle Hotspots' : '切換特徵標記'}">🎯</button>
-            <button type="button" class="lightbox-btn lb-btn-close" title="${lang === 'en' ? 'Close (Esc)' : '關閉 (Esc)'}">✕</button>
+            <button type="button" class="lightbox-btn lb-btn-close" title="${lang === 'en' ? 'Close (Esc)' : '關閉燈箱'}">✕</button>
           </div>
         </header>
 
         <div class="lightbox-canvas-wrap">
-          <button type="button" class="lightbox-nav-btn lb-prev" title="${lang === 'en' ? 'Previous Photo (Left Arrow)' : '上一張照片 (左箭頭)'}">◀</button>
+          <button type="button" class="lightbox-nav-btn lb-prev" title="${lang === 'en' ? 'Previous Photo (Left Arrow)' : '上一張照片'}">◀</button>
           <div class="lightbox-viewport">
             <div class="lightbox-transform-layer" style="transform: translate(${panX}px, ${panY}px) scale(${zoom});">
               <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(title)}" class="lightbox-img" draggable="false">
@@ -304,7 +305,7 @@ export function openPhotoLightbox(initialId, lang, doc) {
             </div>
             ${photo.reference ? '' : '<div class="lightbox-hotspot-card" hidden></div>'}
           </div>
-          <button type="button" class="lightbox-nav-btn lb-next" title="${lang === 'en' ? 'Next Photo (Right Arrow)' : '下一張照片 (右箭頭)'}">▶</button>
+          <button type="button" class="lightbox-nav-btn lb-next" title="${lang === 'en' ? 'Next Photo (Right Arrow)' : '下一張照片'}">▶</button>
         </div>
 
         <footer class="lightbox-footer">
@@ -406,7 +407,7 @@ export function openPhotoLightbox(initialId, lang, doc) {
       const label = lang === 'en' ? h.labelEn : h.labelZh;
       const detail = lang === 'en' ? h.detailEn : h.detailZh;
       card.innerHTML = `
-        <div class="hotspot-card-badge">HOTSPOT #${idx + 1}</div>
+        <div class="hotspot-card-badge">${lang === 'en' ? `HOTSPOT #${idx + 1}` : `微觀特徵 #${idx + 1}`}</div>
         <div class="hotspot-card-title">${escapeHtml(label)}</div>
         <div class="hotspot-card-detail">${escapeHtml(detail)}</div>
       `;
@@ -481,10 +482,10 @@ export function openPhysicsCalculator(chId, lang, doc) {
       <div class="calc-modal-shell">
         <header class="calc-modal-header">
           <div class="calc-title-area">
-            <span class="calc-badge">PHYSICS SANDBOX</span>
+            <span class="calc-badge">${lang === 'en' ? 'PHYSICS SANDBOX' : '物理定律沙盒'}</span>
             <h2 class="calc-title">${escapeHtml(title)}</h2>
           </div>
-          <button type="button" class="calc-close-btn" title="${lang === 'en' ? 'Close (Esc)' : '關閉 (Esc)'}">✕</button>
+          <button type="button" class="calc-close-btn" title="${lang === 'en' ? 'Close (Esc)' : '關閉視窗'}">✕</button>
         </header>
 
         <div class="calc-body">
@@ -503,21 +504,24 @@ export function openPhysicsCalculator(chId, lang, doc) {
                 ${calc.params.map(p => {
                   const pName = lang === 'en' ? p.nameEn : p.nameZh;
                   const currentVal = paramState[p.id];
-                  const pUnit = chId === 'ch12' && p.id === 'nSheets' && lang === 'en' ? 'layers' : p.unit;
+                  const pUnit = (lang === 'en' ? (p.unitEn ?? p.unit) : (p.unitZh ?? p.unit)) || '';
                   return `
                     <div class="calc-param-group" data-param="${p.id}">
                       <div class="calc-param-header">
                         <label class="calc-param-label" for="param-${p.id}">${escapeHtml(pName)}</label>
-                        <span class="calc-param-value" id="val-${p.id}">${currentVal} ${escapeHtml(pUnit)}</span>
+                        <span class="calc-param-value" id="val-${p.id}">${currentVal}${pUnit ? ` ${escapeHtml(pUnit)}` : ''}</span>
                       </div>
                       <input type="range" class="calc-slider" id="param-${p.id}"
                         min="${p.min}" max="${p.max}" step="${p.step}" value="${currentVal}"
                         aria-valuemin="${p.min}" aria-valuemax="${p.max}" aria-valuenow="${currentVal}">
                       ${p.presets ? `
                         <div class="calc-presets">
-                          ${p.presets.map(pr => `
-                            <button type="button" class="calc-preset-btn ${currentVal === pr.val ? 'is-selected' : ''}" data-param="${p.id}" data-val="${pr.val}">${escapeHtml(chId === 'ch11' && p.id === 'timeSec' && pr.val === 0.001 && lang === 'zh' ? '1 ms 教學示例' : pr.label)}</button>
-                          `).join('')}
+                          ${p.presets.map(pr => {
+                            const presetLabel = lang === 'en' ? (pr.labelEn ?? pr.label) : (pr.labelZh ?? pr.label);
+                            return `
+                            <button type="button" class="calc-preset-btn ${currentVal === pr.val ? 'is-selected' : ''}" data-param="${p.id}" data-val="${pr.val}">${escapeHtml(presetLabel)}</button>
+                          `;
+                          }).join('')}
                         </div>
                       ` : ''}
                     </div>
@@ -532,13 +536,13 @@ export function openPhysicsCalculator(chId, lang, doc) {
                 ${outputs.map(out => {
                   const outLabel = lang === 'en' ? out.labelEn : out.labelZh;
                   const outNote = lang === 'en' ? out.noteEn : out.noteZh;
-                  const outUnit = chId === 'ch14' && lang === 'en' && out.unit === 'x (原有面積)' ? 'x (original area)' : chId === 'ch01' && lang === 'en' && out.unit === '次/hr' ? 'changes/hr' : out.unit;
+                  const outUnit = (lang === 'en' ? (out.unitEn ?? out.unit) : (out.unitZh ?? out.unit)) || '';
                   return `
                     <div class="calc-output-card ${out.highlight ? 'is-highlight' : ''}">
                       <div class="output-label">${escapeHtml(outLabel)}</div>
                       <div class="output-value-row">
                         <span class="output-num">${escapeHtml(out.value)}</span>
-                        ${out.unit ? `<span class="output-unit">${escapeHtml(outUnit)}</span>` : ''}
+                        ${outUnit ? `<span class="output-unit">${escapeHtml(outUnit)}</span>` : ''}
                       </div>
                       ${outNote ? `<div class="output-note">${escapeHtml(outNote)}</div>` : ''}
                     </div>
@@ -619,10 +623,10 @@ export function openQuizModal(chId, lang, doc) {
       <div class="quiz-shell">
         <header class="quiz-header">
           <div class="quiz-title-area">
-            <span class="quiz-badge">CONCEPT QUICK-QUIZ</span>
-            <span class="quiz-count">Q ${currentQ + 1} / ${quizList.length}</span>
+            <span class="quiz-badge">${lang === 'en' ? 'CONCEPT QUICK-QUIZ' : '觀念隨堂快測'}</span>
+            <span class="quiz-count">${lang === 'en' ? `Q ${currentQ + 1} / ${quizList.length}` : `第 ${currentQ + 1} / ${quizList.length} 題`}</span>
           </div>
-          <button type="button" class="quiz-close-btn" title="${lang === 'en' ? 'Close (Esc)' : '關閉 (Esc)'}">✕</button>
+          <button type="button" class="quiz-close-btn" title="${lang === 'en' ? 'Close (Esc)' : '關閉測驗'}">✕</button>
         </header>
 
         <div class="quiz-body">
@@ -657,7 +661,7 @@ export function openQuizModal(chId, lang, doc) {
           ${!isAnswered ? `
             <button type="button" class="quiz-submit-btn" ${selectedOption === null ? 'disabled' : ''}>${lang === 'en' ? 'Submit Answer' : '提交答案'}</button>
           ` : `
-            <button type="button" class="quiz-next-btn">${currentQ < quizList.length - 1 ? (lang === 'en' ? 'Next Question →' : '下一題 →') : (lang === 'en' ? 'Complete (Close)' : '完成測驗 (關閉)')}</button>
+            <button type="button" class="quiz-next-btn">${currentQ < quizList.length - 1 ? (lang === 'en' ? 'Next Question →' : '下一題 →') : (lang === 'en' ? 'Complete (Close)' : '完成測驗並關閉')}</button>
           `}
         </footer>
       </div>
@@ -727,16 +731,24 @@ export function openOcapModal(chId, lang, doc) {
   const prevention = lang === 'en' ? ocap.preventionEn : ocap.preventionZh;
   const steps = ocap.steps || [];
 
+  const stepTypeLabelsZh = {
+    trigger: '觸發警報',
+    hold: '鎖批隔離',
+    investigate: '根因追查',
+    decision: '決策判定',
+    action: '執行處置'
+  };
+
   dialog.innerHTML = `
     <div class="ocap-shell">
       <header class="ocap-header">
         <div class="ocap-title-row">
-          <span class="ocap-badge">OCAP STANDARD PROCEDURE</span>
+          <span class="ocap-badge">${lang === 'en' ? 'OCAP STANDARD PROCEDURE' : 'OCAP 異常處置標準流程'}</span>
           <h2 class="ocap-title">${escapeHtml(title)}</h2>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
-          <button type="button" class="btn-print-8d" title="${lang === 'en' ? 'Print or export formal 8D problem solving sheet' : '列印或匯出標準 8D 異常處置工程表單'}">🖨️ ${lang === 'en' ? '8D Sheet' : '8D 報告表'}</button>
-          <button type="button" class="ocap-close-btn" title="${lang === 'en' ? 'Close (Esc)' : '關閉 (Esc)'}">✕</button>
+          <button type="button" class="btn-print-8d" aria-expanded="false" title="${lang === 'en' ? 'View, print, or export formal 8D problem solving sheet' : '檢視、列印或匯出標準 8D 異常處置工程表單'}">🖨️ ${lang === 'en' ? '8D Sheet' : '8D 異常報告'}</button>
+          <button type="button" class="ocap-close-btn" title="${lang === 'en' ? 'Close (Esc)' : '關閉視窗'}">✕</button>
         </div>
       </header>
 
@@ -757,10 +769,12 @@ export function openOcapModal(chId, lang, doc) {
           <div class="ocap-flow-grid">
             ${steps.map((s, idx) => {
               const text = lang === 'en' ? s.textEn : s.textZh;
+              const rawType = (s.type || 'step').toLowerCase();
+              const typeLabel = lang === 'en' ? rawType.toUpperCase() : (stepTypeLabelsZh[rawType] || '處置步驟');
               return `
                 <div class="ocap-step-node step-${s.type || 'standard'}">
-                  <div class="step-num-badge">STAGE 0${idx + 1}</div>
-                  <div class="step-type-lbl">${escapeHtml((s.type || 'step').toUpperCase())}</div>
+                  <div class="step-num-badge">${lang === 'en' ? `STAGE 0${idx + 1}` : `階段 0${idx + 1}`}</div>
+                  <div class="step-type-lbl">${escapeHtml(typeLabel)}</div>
                   <div class="step-content">${escapeHtml(text)}</div>
                   ${idx < steps.length - 1 ? `<div class="step-connector-arrow">➔</div>` : ''}
                 </div>
@@ -786,6 +800,73 @@ export function openOcapModal(chId, lang, doc) {
       </div>
     </div>
   `;
+
+  const btn8d = dialog.querySelector('.btn-print-8d');
+  const ocapBody = dialog.querySelector('.ocap-body');
+  btn8d?.addEventListener('click', () => {
+    let panel = ocapBody?.querySelector('.ocap-8d-panel');
+    if (panel) {
+      panel.hidden = !panel.hidden;
+      btn8d.setAttribute('aria-expanded', String(!panel.hidden));
+      if (!panel.hidden) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    const report = generate8dFromOcap(chId, lang);
+    panel = doc.createElement('section');
+    panel.className = 'ocap-8d-panel';
+    panel.setAttribute('aria-label', lang === 'en' ? '8D Excursion Report' : '8D 異常改善工程報告');
+    panel.innerHTML = `
+      <div class="ocap-8d-header">
+        <div>
+          <h3>${escapeHtml(report.title)}</h3>
+          <p class="ocap-8d-meta">${escapeHtml(report.reportId)} · ${escapeHtml(report.date)}</p>
+        </div>
+        <div class="ocap-8d-actions">
+          <button type="button" class="btn-export-8d-md">${lang === 'en' ? 'Export Markdown' : '匯出 Markdown'}</button>
+          <button type="button" class="btn-print-8d-now">${lang === 'en' ? 'Print Sheet' : '列印報告'}</button>
+          <button type="button" class="btn-close-8d" aria-label="${lang === 'en' ? 'Close 8D Report' : '收合 8D 報告'}">✕</button>
+        </div>
+      </div>
+      <div class="ocap-8d-grid">
+        ${EIGHT_D_DISCIPLINES.map((disc, idx) => {
+          const stepKey = `d${idx + 1}`;
+          const stepTitle = lang === 'en' ? disc.titleEn : disc.titleZh;
+          const stepRole = lang === 'en' ? disc.roleEn : disc.roleZh;
+          return `
+            <article class="ocap-8d-step">
+              <h4>${escapeHtml(stepTitle)}</h4>
+              <p class="ocap-8d-role">${escapeHtml(stepRole)}</p>
+              <p class="ocap-8d-content">${escapeHtml(report[stepKey] || '').replace(/\n/g, '<br>')}</p>
+            </article>
+          `;
+        }).join('')}
+      </div>
+    `;
+    ocapBody?.append(panel);
+    btn8d.setAttribute('aria-expanded', 'true');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    panel.querySelector('.btn-close-8d')?.addEventListener('click', () => {
+      panel.hidden = true;
+      btn8d.setAttribute('aria-expanded', 'false');
+      btn8d.focus();
+    });
+    panel.querySelector('.btn-print-8d-now')?.addEventListener('click', () => {
+      doc.defaultView?.print?.();
+    });
+    panel.querySelector('.btn-export-8d-md')?.addEventListener('click', () => {
+      const md = export8dToMarkdown(report, lang);
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = doc.createElement('a');
+      a.href = url;
+      a.download = `${report.reportId}.md`;
+      doc.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  });
 
   dialog.querySelector('.ocap-close-btn')?.addEventListener('click', () => {
     dialog.close();
@@ -902,7 +983,7 @@ export function renderEngineeringCard(container, markup, labels) {
         <div class="photo-img-wrap ${state.showHotspots ? 'has-hotspots' : ''}" title="${lang === 'en' ? 'Double click to open Lightbox' : '點擊在模式間切換，雙擊開啟微觀燈箱'}">
           <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(title)}" class="eng-real-photo" width="${photo.width}" height="${photo.height}">
           ${hotspots.length ? `
-            <div class="photo-hotspots-layer" role="region" aria-label="Microscopic Hotspots">
+            <div class="photo-hotspots-layer" role="region" aria-label="${lang === 'en' ? 'Microscopic Hotspots' : '微觀特徵熱點'}">
               ${hotspots.map((h, idx) => `
                 <button type="button" class="photo-hotspot-pin" style="left:${h.x}%; top:${h.y}%;" data-idx="${idx}" aria-label="${idx + 1} ${escapeHtml(lang === 'en' ? h.labelEn : h.labelZh)}">
                   <span class="hotspot-pulse"></span>
@@ -977,7 +1058,7 @@ export function renderEngineeringCard(container, markup, labels) {
     const btnOcap = doc.createElement('button');
     btnOcap.type = 'button';
     btnOcap.className = 'tool-cluster-btn btn-open-ocap';
-    btnOcap.title = lang === 'en' ? 'Inspect OCAP Decision Flowchart' : '檢視異常反應處置決策樹 (OCAP)';
+    btnOcap.title = lang === 'en' ? 'Inspect OCAP Decision Flowchart' : '檢視 OCAP 異常反應處置決策樹';
     btnOcap.innerHTML = '<span aria-hidden="true">🚨</span> <span class="cluster-btn-text">' + (lang === 'en' ? 'OCAP Flow' : 'OCAP 決策樹') + '</span>';
     toolCluster.append(btnOcap);
   }

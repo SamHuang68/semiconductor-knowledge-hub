@@ -884,6 +884,7 @@ h3:hover .heading-anchor,
 
 .ch-number {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--text-muted);
   margin-right: 8px;
@@ -1480,6 +1481,7 @@ figcaption {
   align-items: center;
   justify-content: center;
   padding: 24px;
+  overscroll-behavior: contain;
 }
 
 .atlas-modal.is-open {
@@ -1602,6 +1604,7 @@ figcaption {
 .atlas-body {
   padding: 28px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 18px;
@@ -1629,9 +1632,36 @@ figcaption {
 
 .atlas-step-num {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 700;
   color: var(--semi-blue);
+}
+
+.atlas-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.atlas-card-head .track-badge {
+  font-size: 10.5px;
+  padding: 2px 8px;
+}
+
+.atlas-meta-law {
+  color: var(--semi-blue-dark);
+}
+
+.atlas-meta-ocap {
+  color: var(--semi-amber);
+}
+
+[data-theme="litho-amber"] .atlas-meta-law,
+[data-theme="litho-amber"] .atlas-meta-ocap {
+  color: #7c2d12;
 }
 
 .atlas-card-title {
@@ -1668,6 +1698,7 @@ figcaption {
   align-items: center;
   justify-content: center;
   padding: 24px;
+  overscroll-behavior: contain;
 }
 
 .jargon-modal.is-open {
@@ -1740,6 +1771,7 @@ figcaption {
 .jargon-list {
   padding: 24px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -2004,13 +2036,6 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
   .main-canvas {
     padding: 24px 20px;
   }
-  .ext-hub-btn {
-    padding: 6px 8px;
-    font-size: 11.5px;
-  }
-  .ext-hub-btn span {
-    display: inline !important;
-  }
   .brand-subtitle {
     display: none;
   }
@@ -2026,18 +2051,61 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
   .header-actions .kbd-badge {
     display: none;
   }
-  .header-actions .explore-entry {
-    display: inline-flex;
-    padding: 7px 8px;
-    font-size: 12px;
-  }
   #openShortcutsBtn {
     display: none; /* 觸控與行動裝置無硬體鍵盤快捷鍵需求 */
   }
   .header-actions {
+    width: auto;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
     gap: 6px;
   }
-  .app-header .header-actions a.tool-btn:not(.ext-hub-btn) span { display: inline; }
+  .header-actions .header-more-btn {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 10px;
+    align-items: center;
+    justify-content: center;
+  }
+  .header-more-btn[aria-expanded="true"] {
+    background: var(--bg-surface-alt);
+    color: var(--text-main);
+    border-color: var(--border-strong);
+  }
+  .header-more-panel { display: none; }
+  .app-header.is-more-open .header-more-panel {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 8px;
+    width: min(320px, calc(100vw - 16px));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: var(--chrome-bg, var(--bg-surface));
+    border: 1px solid var(--chrome-line, var(--border-strong));
+    border-radius: 12px;
+    box-shadow: var(--shadow-popup);
+  }
+  .header-actions .header-more-panel .tool-btn span:not(.kbd-badge) { display: inline; }
+  .header-more-panel .tool-btn { gap: 6px; }
+  .ext-hub-btn { display: none !important; }
+  .header-more-panel .header-more-ext { display: inline-flex; }
+  .header-actions #openSearchBtn {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 10px;
+    justify-content: center;
+    flex-shrink: 0;
+  }
 }
 
 @media (max-width: 768px) {
@@ -2212,7 +2280,8 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .explored-model-badge { animation: none; }
+  .explored-model-badge,
+  .atlas-stream-pulse { animation: none; }
 }
 
 .flash-highlight {

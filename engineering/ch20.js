@@ -70,11 +70,11 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
 
     if (activeTab === 'wirebond') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Thermosonic Wire Bonding Flow and Tool Capillary">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Thermosonic Wire Bonding Flow and Tool Capillary' : '熱超音波打線鍵合與陶瓷劈刀作業流程'}">
           <!-- 底部基板與導線架 (Substrate & Leadframe) -->
           <g transform="translate(100, 260)">
             <rect x="0" y="40" width="600" height="50" rx="3" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
-            <text x="300" y="70" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Package leadframe / substrate" : "封裝導線架 / 基板 (Package Leadframe / Substrate)"}</text>
+            <text x="300" y="70" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Package leadframe / substrate" : "封裝導線架／基板"}</text>
 
             <!-- 兩側外引腳 (Outer Leads) -->
             <rect x="20" y="10" width="80" height="30" fill="#f59e0b" rx="2"/>
@@ -87,7 +87,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
           <!-- 中間晶粒 (Die Attached on Substrate with Epoxy) -->
           <g transform="translate(260, 200)">
             <rect x="0" y="0" width="280" height="60" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-            <text x="140" y="35" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${lang === 'en' ? "Semiconductor die" : "半導體晶片 (Die)"}</text>
+            <text x="140" y="35" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${lang === 'en' ? "Semiconductor die" : "半導體晶粒"}</text>
             <!-- 表面周圍鋁/銅焊墊 (Bond Pads) -->
             <rect x="20" y="0" width="25" height="10" fill="#cbd5e1" rx="1"/>
             <rect x="235" y="0" width="25" height="10" fill="#cbd5e1" rx="1"/>
@@ -98,16 +98,16 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
           <path d="M 292,200 Q 230,110 160,270" fill="none" stroke="#fef08a" stroke-width="2" stroke-dasharray="6 6" class="anim-data-flow"/>
           <ellipse cx="292" cy="202" rx="7" ry="4" fill="#f59e0b"/>
           <rect x="150" y="268" width="12" height="4" fill="#f59e0b"/>
-          <text x="190" y="140" fill="#fbbf24" font-size="11" font-weight="700">${lang === 'en' ? "Gold-wire looping" : "金線走弧 (Looping)"}</text>
+          <text x="190" y="140" fill="#fbbf24" font-size="11" font-weight="700">${lang === 'en' ? "Gold-wire looping" : "金線走弧"}</text>
 
           <!-- 右側正在作業的陶瓷劈刀 (Capillary Tool) -->
           <g transform="translate(500, 40)">
             <polygon points="0,0 30,0 20,120 10,120" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
-            <text x="50" y="50" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Ceramic capillary" : "陶瓷劈刀 (Capillary)"}</text>
+            <text x="50" y="50" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Ceramic capillary" : "陶瓷劈刀"}</text>
             <text x="50" y="68" fill="#94a3b8" font-size="9.5">${lang === 'en' ? "Ultrasonic vibration (120 kHz) + 200°C thermocompression" : "超音波震盪 (120 kHz) + 200°C 熱壓"}</text>
             <line x1="15" y1="0" x2="15" y2="155" stroke="#fbbf24" stroke-width="2.5"/>
             <circle cx="15" cy="155" r="7" fill="#f59e0b"/>
-            <text x="35" y="155" fill="#f59e0b" font-size="10" font-weight="700">${lang === 'en' ? "Free-air ball (FAB)" : "打火球 (FAB)"}</text>
+            <text x="35" y="155" fill="#f59e0b" font-size="10" font-weight="700">${lang === 'en' ? "Free-air ball (FAB)" : "空氣打火球（FAB）"}</text>
           </g>
           <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="205" r="72" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 130,65 Q 400,35 670,65" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
@@ -126,7 +126,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? "Bond shear failure force" : "焊點剪切破壞力"}</div>
-          <div class="eng-obj-metric-value">${lang === 'en' ? "&gt; 15 gf (gram-force)" : "&gt; 15 gf (克拉力)"}</div>
+          <div class="eng-obj-metric-value">${lang === 'en' ? "&gt; 15 gf (gram-force)" : "&gt; 15 gf（克拉力）"}</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "Metal eutectic atomic bonding provides vibration durability" : "金屬共晶原子鍵合確保抗震耐久"}</div>
         </div>
         <div class="eng-obj-metric-card">
@@ -141,12 +141,12 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
       const shearOffsetPx = Math.min(22, Math.round(shearStrain * 28));
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flip-Chip C4 Bumps and Thermo-Mechanical Shear Stress">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Flip-Chip C4 Bumps and Thermo-Mechanical Shear Stress' : '覆晶 C4 凸塊與熱機械剪切應變分佈'}">
           <!-- 上方晶片主體 (Flip-Chip Die) -->
           <g transform="translate(120, 50)">
             <rect x="0" y="0" width="560" height="75" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
             <text x="280" y="36" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="750">
-              ${lang === 'en' ? "Flip-chip die (CTE α_si = 2.6 ppm/K · DNP radius L =" : "覆晶晶片 (Silicon Die: CTE α_si = 2.6 ppm/K · DNP 半徑 L ="} ${dnpRadiusMm.toFixed(1)} mm)
+              ${lang === 'en' ? "Flip-chip die (CTE α_si = 2.6 ppm/K · DNP radius L =" : "覆晶晶粒（CTE α_si = 2.6 ppm/K · DNP 半徑 L ="} ${dnpRadiusMm.toFixed(1)} mm)
             </text>
             <text x="280" y="58" text-anchor="middle" fill="#38bdf8" font-size="11">
               ${lang === 'en' ? "Neutral point at center · Peak mismatch displacement at the farthest corner (Δu =" : "中性點在中心 · 熱失配最大剪切位移發生於最遠角落 (Δu ="} ${deltaUMicrons.toFixed(2)} µm)
@@ -192,7 +192,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
           <g transform="translate(100, 220)">
             <rect x="0" y="10" width="600" height="70" rx="4" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/>
             <text x="300" y="45" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="750">
-              ${lang === 'en' ? "High-density organic substrate (BT/ABF: CTE α_sub = 15.0 ppm/K)" : "高密度有機封裝基板 (Organic BT/ABF: CTE α_sub = 15.0 ppm/K)"}
+              ${lang === 'en' ? "High-density organic substrate (BT/ABF: CTE α_sub = 15.0 ppm/K)" : "高密度有機封裝基板（BT/ABF：CTE α_sub = 15.0 ppm/K）"}
             </text>
             <text x="300" y="65" text-anchor="middle" fill="#f59e0b" font-size="10.5">
               ${lang === 'en' ? "CTE mismatch Δα = 12.4 ppm/K · Greater thermal expansion than silicon" : "熱膨脹差 Δα = 12.4 ppm/K · 高溫膨脹量遠大於矽晶片"}
@@ -245,7 +245,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
       footerNote = t.ch20_flipchip_desc;
     } else if (activeTab === 'underfill') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Capillary Underfill Epoxy Flow Kinetics and Stress Redistribution">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Capillary Underfill Epoxy Flow Kinetics and Stress Redistribution' : '底部填膠毛細流動動力學與應力分散模型'}">
           <!-- 晶片與基板間隙 (Die to Substrate Gap) -->
           <g transform="translate(100, 50)">
             <!-- 覆晶晶片 (Top Die) -->
@@ -266,7 +266,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
             <rect x="60" y="70" width="480" height="60" fill="#10b981" opacity="0.45"/>
             <path d="M 65,82 L 535,82 M 65,118 L 535,118" stroke="#6ee7b7" stroke-width="1.8" stroke-dasharray="8 6" class="anim-data-flow"/>
             <text x="300" y="105" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="800">
-              ${lang === 'en' ? "100% cured epoxy fill · Stress redistribution through the structure" : "環氧樹脂 100% 固化充填 · 應力分散至整體結構 (Stress Redistribution)"}
+              ${lang === 'en' ? "100% cured epoxy fill · Stress redistribution through the structure" : "環氧樹脂 100% 固化充填 · 應力分散至整體結構"}
             </text>
 
             <!-- 點膠針嘴 (Dispense Needle at edge) -->
@@ -357,13 +357,13 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Coffin-Manson DNP & Washburn Flow Law' : 'Coffin-Manson 疲勞與毛細底填律 (PKG Law)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Coffin-Manson DNP & Washburn Flow Law' : 'Coffin-Manson 疲勞與毛細底填律（物理定律）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'Δγ ∝ L_DNP·Δα·ΔT/h · t_fill ∝ η·L²/h_gap' : 'Δγ ∝ L_DNP·Δα·ΔT/h · t_fill ∝ η·L²/h_gap'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Corner bump strain, underfill stress relief & MR-MUF transition' : '角落焊球應變集中、Underfill 應力分散與微米間隙改採 MR-MUF'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'CPI White-Bump · MSL Bake · Pd-Cu IMC' : 'CPI White-Bump · MSL Bake · Pd-Cu IMC'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'CPI White-Bump · MSL Bake · Pd-Cu IMC' : '晶片封裝互動（CPI）白凸塊 · MSL 防潮烘烤 · 鍍鈀銅介金屬化合物'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Prevents corner CPI white-bumps, MSL reflow popcorning & Kirkendall voids' : '四角緩衝與底膠防低介電層撕裂、防潮袋烘烤杜絕爆米花脫層與鍍鈀銅線防空洞'}</div>
           </div>
         </div>

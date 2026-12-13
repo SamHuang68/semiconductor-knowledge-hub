@@ -47,9 +47,9 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
             <span class="eng-obj-slider-val">${defectDensity.toFixed(2)} /cm²</span>
           </div>
           <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 11px; color: #94a3b8; font-family: monospace;">Murphy: <strong style="color: ${yieldMurphy >= 0.85 ? '#10b981' : (yieldMurphy >= 0.7 ? '#f59e0b' : '#ef4444')}; font-size: 13px;">${yieldPct}%</strong></span>
+            <span style="font-size: 11px; color: #94a3b8; font-family: monospace;">${lang === 'en' ? 'Murphy:' : 'Murphy 模型：'} <strong style="color: ${yieldMurphy >= 0.85 ? '#10b981' : (yieldMurphy >= 0.7 ? '#f59e0b' : '#ef4444')}; font-size: 13px;">${yieldPct}%</strong></span>
             <span style="font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #ffffff; border: 1px solid var(--border-subtle); color: #38bdf8; font-weight: 700;">
-              GDPW: ${N_good} / ${N_gross}
+              ${lang === 'en' ? 'GDPW:' : '每片總晶粒數（GDPW）：'} ${N_good} / ${N_gross}
             </span>
           </div>
         </div>
@@ -124,7 +124,7 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
             <circle cx="180" cy="180" r="170" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
             <!-- 下方 Notch 凹口 -->
             <polygon points="175,348 185,348 180,356" fill="#38bdf8"/>
-            <text x="180" y="372" text-anchor="middle" fill="#64748b" font-size="10">SEMI 300mm Notch · Die Area: ${dieArea} mm²</text>
+            <text x="180" y="372" text-anchor="middle" fill="#64748b" font-size="10">${lang === 'en' ? `SEMI 300mm Notch · Die Area: ${dieArea} mm²` : `SEMI 300mm 晶圓缺口 · 晶粒面積：${dieArea} mm²`}</text>
 
             <!-- 動態晶粒陣列 (Die Grid) -->
             ${dies.map(d => `
@@ -141,16 +141,22 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
 
             <!-- 模式選擇按鈕 (5 大模式) -->
             <g transform="translate(18, 48)">
-              <text x="0" y="14" fill="#94a3b8" font-size="11">${lang === 'en' ? "Select pattern:" : "切換圖案 (Pattern Select):"}</text>
+              <text x="0" y="14" fill="#94a3b8" font-size="11">${lang === 'en' ? "Select pattern:" : "切換圖樣類型："}</text>
               <g transform="translate(0, 24)">
-                ${['ring', 'edge', 'scratch', 'cluster', 'random'].map((p, idx) => `
+                ${[
+                  { id: 'ring', label: lang === 'en' ? 'RING' : '環狀', aria: lang === 'en' ? 'Ring defect pattern' : '環狀缺陷圖樣' },
+                  { id: 'edge', label: lang === 'en' ? 'EDGE' : '邊緣', aria: lang === 'en' ? 'Edge defect pattern' : '邊緣缺陷圖樣' },
+                  { id: 'scratch', label: lang === 'en' ? 'SCRATCH' : '刮痕', aria: lang === 'en' ? 'Scratch defect pattern' : '刮痕缺陷圖樣' },
+                  { id: 'cluster', label: lang === 'en' ? 'CLUSTER' : '群聚', aria: lang === 'en' ? 'Cluster defect pattern' : '群聚缺陷圖樣' },
+                  { id: 'random', label: lang === 'en' ? 'RANDOM' : '隨機', aria: lang === 'en' ? 'Random defect pattern' : '隨機缺陷圖樣' }
+                ].map((p, idx) => `
                   <rect x="${idx * 55}" y="0" width="50" height="24" rx="3"
-                        fill="${activePattern === p ? '#0284c7' : '#1e293b'}"
-                        stroke="${activePattern === p ? '#38bdf8' : '#475569'}"
-                        style="cursor: pointer;" data-pattern="${p}" role="button" tabindex="0" aria-pressed="${activePattern === p}" aria-label="${esc(p.toUpperCase())}"/>
+                        fill="${activePattern === p.id ? '#0284c7' : '#1e293b'}"
+                        stroke="${activePattern === p.id ? '#38bdf8' : '#475569'}"
+                        style="cursor: pointer;" data-pattern="${p.id}" role="button" tabindex="0" aria-pressed="${activePattern === p.id}" aria-label="${esc(p.aria)}"/>
                   <text x="${idx * 55 + 25}" y="16" text-anchor="middle"
-                        fill="${activePattern === p ? '#ffffff' : '#94a3b8'}"
-                        font-size="9.5" font-weight="700" style="pointer-events: none;">${p.toUpperCase()}</text>
+                        fill="${activePattern === p.id ? '#ffffff' : '#94a3b8'}"
+                        font-size="9.5" font-weight="700" style="pointer-events: none;">${p.label}</text>
                 `).join('')}
               </g>
             </g>
@@ -179,7 +185,7 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
             <!-- 數學良率模型即時公式標註 -->
             <g transform="translate(18, 288)">
               <rect x="0" y="0" width="274" height="58" rx="4" fill="#111827" stroke="#38bdf8" stroke-dasharray="3 2" stroke-width="1"/>
-              <text x="12" y="18" fill="#38bdf8" font-size="10" font-family="monospace">MURPHY: Y = [(1 - exp(-λ))/λ]²</text>
+              <text x="12" y="18" fill="#38bdf8" font-size="10" font-family="monospace">${lang === 'en' ? 'MURPHY: Y = [(1 - exp(-λ))/λ]²' : 'Murphy 良率模型：Y = [(1 - exp(-λ))/λ]²'}</text>
               <text x="12" y="34" fill="#94a3b8" font-size="9.5">λ = (A · D₀)/100 = ${(lambda).toFixed(3)} · Poisson Y = ${poissonPct}%</text>
               <text x="12" y="48" fill="#cbd5e1" font-size="9.5">${lang === 'en' ? "Model loss metric:" : "模型損耗指標："} <tspan fill="#ef4444" font-weight="700">$${costLoss.toLocaleString()} USD</tspan></text>
             </g>
@@ -192,14 +198,14 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch16_murphy_yield}</div>
           <div class="eng-obj-metric-value" style="color: ${yieldMurphy >= 0.85 ? 'var(--semi-teal)' : (yieldMurphy >= 0.7 ? '#f59e0b' : '#ef4444')};">
-            ${yieldPct}% <span style="font-size: 11.5px; color: #94a3b8; font-weight: normal;">(Poisson: ${poissonPct}%)</span>
+            ${yieldPct}% <span style="font-size: 11.5px; color: #94a3b8; font-weight: normal;">${lang === 'en' ? `(Poisson: ${poissonPct}%)` : `（Poisson 模型：${poissonPct}%）`}</span>
           </div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "Analytical Murphy model; not calculated from the colored die count." : "解析 Murphy 模型；不是由圖中紅色晶粒計數得到。"}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch16_gdpw_label}</div>
-          <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark);">${N_good} <span style="font-size: 12px; color: #64748b; font-weight: normal;">/ ${N_gross} Dies</span></div>
-          <div class="eng-obj-metric-note">${lang === 'en' ? "Analytical estimate for a 300mm wafer" : "300mm 晶圓解析估算"} (Gross Dies: ${N_gross}${lang === 'en' ? '' : ' 顆'})</div>
+          <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark);">${N_good} <span style="font-size: 12px; color: #64748b; font-weight: normal;">/ ${N_gross} ${lang === 'en' ? 'Dies' : '顆晶粒'}</span></div>
+          <div class="eng-obj-metric-note">${lang === 'en' ? `Analytical estimate for a 300mm wafer (Gross Dies: ${N_gross})` : `300mm 晶圓解析估算（總晶粒數：${N_gross} 顆）`}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch16_die_cost}</div>
@@ -231,7 +237,7 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
           <g transform="translate(180, 210)">
             <!-- 矽晶片主體 -->
             <rect x="0" y="40" width="440" height="120" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
-            <text x="220" y="145" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Defective die area" : "失效晶粒基底 (Defective Die Area)"}</text>
+            <text x="220" y="145" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Defective die area" : "失效晶粒基底"}</text>
 
             <!-- 兩側被 Ga+ 離子束物理掏空的深坑 (Trench Cross-Sections) -->
             <polygon points="120,40 160,110 80,110" fill="#09131b" stroke="#f59e0b" stroke-width="1.5"/>
@@ -244,12 +250,12 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
             <!-- 頂部保護性鉑沉積層 (Pt Protective Cap) -->
             <rect x="190" y="10" width="20" height="10" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
             <text x="200" y="0" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="750">${lang === 'en' ? "Pt protective cap" : "Pt 保護帽層"}</text>
-            <text x="200" y="70" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700" transform="rotate(-90 200 70)">TEM Lamella (&lt; 25nm)</text>
+            <text x="200" y="70" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700" transform="rotate(-90 200 70)">${lang === 'en' ? 'TEM Lamella (&lt; 25nm)' : 'TEM 薄片（TEM Lamella，&lt; 25nm）'}</text>
 
             <!-- 奈米機械手鎢探針 (Omniprobe Needle) 提取薄片 -->
             <path d="M 380,0 L 210,18" stroke="#10b981" stroke-width="3"/>
             <circle cx="210" cy="18" r="4" fill="#34d399"/>
-            <text x="360" y="-10" fill="#34d399" font-size="11" font-weight="700">${lang === 'en' ? "Micromanipulator (Omniprobe lift-out)" : "奈米機械手臂 (Omniprobe 提取)"}</text>
+            <text x="360" y="-10" fill="#34d399" font-size="11" font-weight="700">${lang === 'en' ? "Micromanipulator (Omniprobe lift-out)" : "奈米機械手臂（微針提取）"}</text>
           </g>
           <g class="eng-kinetic-overlay" pointer-events="none"><line x1="160" y1="60" x2="400" y2="210" stroke="#38bdf8" stroke-width="2" stroke-dasharray="7 5" class="anim-beam" opacity="0.7"/><circle cx="400" cy="210" r="48" fill="none" stroke="#f43f5e" stroke-width="1.8" stroke-dasharray="6 6" class="anim-data-flow" opacity="0.65"/></g>
           <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
@@ -288,7 +294,7 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
                 <circle cx="${c * 35 + 40}" cy="${r * 22 + 100}" r="4" fill="#64748b" opacity="0.8"/>
               `).join('')
             ).join('')}
-            <text x="300" y="315" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Single-crystal Si lattice columns &lt;110&gt;" : "單晶矽基底原子柱陣列 (Si Lattice Columns &lt;110&gt;)"}</text>
+            <text x="300" y="315" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Single-crystal Si lattice columns &lt;110&gt;" : "單晶矽基底原子柱陣列 &lt;110&gt;"}</text>
 
             <!-- 閘極 High-k 氧化層 (1.5nm HfO2) -->
             <rect x="30" y="55" width="540" height="30" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 2"/>
@@ -361,13 +367,13 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Negative Binomial yield, 3D Lock-in Thermography/OBIRCH & PFIB + STEM/EELS' : '負二項式群聚良率模型、3D 鎖相熱成像/OBIRCH 定位與 Xe⁺ PFIB + STEM/EELS'}</div>
           </div>
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Negative Binomial & 3D LIT Phase Law' : '負二項良率與 3D 鎖相熱成像律 (FA Law)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Negative Binomial & 3D LIT Phase Law' : '負二項良率與 3D 鎖相熱成像律（物理定律）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'Y_NB = (1+A·D0/α)^(-α) · Δφ = z√(πf/α_th)' : 'Y_NB = (1+A·D0/α)^(-α) · Δφ = z√(πf/α_th)'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Clustered yield model, 1/x³ critical area & 3D LIT z-depth law' : '叢集缺陷良率模型、1/x³ 關鍵面積致死率與 3D LIT 非破壞性深度定位'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Ring/Bullseye · Slot ANOVA · LIT/OBIRCH' : 'Ring/Bullseye · Slot ANOVA · LIT/OBIRCH'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Ring/Bullseye · Slot ANOVA · LIT/OBIRCH' : '環狀／靶心指紋 · 槽位變異數分析 · 鎖相熱定位（LIT/OBIRCH）'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Decodes wafer-map signatures, single-chamber ANOVA & non-destructive LIT/EMMI' : 'AI 解碼晶圓圖空間指紋、單腔體 ANOVA 抓出隱藏異常並堅持非破壞性熱定位優先'}</div>
           </div>
         </div>

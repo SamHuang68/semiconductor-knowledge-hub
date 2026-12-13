@@ -4021,3 +4021,11 @@
 
 - 保留既有 Git 歷史：25 章教材、製程全景圖與術語字典；之後加入手機抽屜、閱讀進度、字級、收藏、Mermaid、程式碼複製及快捷鍵。
 - 本輪基準：本機 `9cc60aece2f53a9db0d627c117bb52d5ff2a5389`；開始盤點時遠端 main 為 `9caf1f8e2404d89854d0abce442859f2718dc365`。不把舊提交或舊聲明當成本輪驗證。
+
+## 3.0.0 · 2026-12-14
+
+- 目的：落實繁體中文介面純淨化、靜態頁語系隔離與根路徑偵測修正，並補齊 8D 互動報告的輕量工程視覺樣式契約。
+- 介面與語系一致性：`index.html`、`404.html` 與 `app.js`、`hub-visuals.js`、`fab-flow-diagram.js`、`scripts/static-pages.mjs` 全面對齊預設繁體中文（`zh-Hant`）體驗；移除中文介面中冗餘括號英文尾綴與混語提示，補全 `#atlasModal`、`Parts`、圖表標籤與靜態頁 `DIAGRAM_NOTE`／`SITE_NAME` 的雙語對等切換。
+- 導覽與首頁進度：`404.html` 修正 `window.__SITE_ROOT` 於根網域子路徑的導向基準；首頁分部卡片新增即時章節已讀進度（`已讀 X / Y 章`）並強化彈窗焦點返回與 `overscroll-behavior: contain` 捲動隔離。
+- 設計系統與工程物件樣式：依節制矽業視覺與 Rule 0003 純亮色雙態主題契約調整對比度（修復 `.ocap-badge`、`.quiz-badge`、`.calc-badge`、`.btn-print-8d` 淺底文字對比），新增 `.ocap-8d-panel` 互動 8D 報告容器與按鈕樣式（支援亮色與 `litho-amber` 黃光模式）。
+- 保留與相容性：維持 25 章、3 附錄、76 條靜態頁面與圖表簽章不變，未新增外部依賴或個人署名。

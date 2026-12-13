@@ -340,8 +340,11 @@ export const REAL_PHOTOS_DATA = {
     "matchEn": "Direct physical proof of CVD/ALD precursor delivery and vacuum reaction chambers.",
     "metrology": {
       "voltage": "RF 13.56 MHz",
+      "voltageZh": "射頻 13.56 MHz",
       "mag": "Cluster Tool View",
+      "magZh": "多腔叢集機台全貌",
       "fov": "3 m Platform",
+      "fovZh": "約 3 m 機台平台",
       "techniqueZh": "高密度電漿增強化學氣相沉積 (PECVD/ALD)",
       "techniqueEn": "High-Density Plasma-Enhanced CVD Platform"
     },
@@ -398,8 +401,11 @@ export const REAL_PHOTOS_DATA = {
     "matchEn": "Hardware infrastructure behind RF plasma sheath generation and anisotropic vertical ion etching.",
     "metrology": {
       "voltage": "ICP 2 MHz / Bias 13.56 MHz",
+      "voltageZh": "ICP 2 MHz／偏壓 13.56 MHz",
       "mag": "Chamber Interior",
+      "magZh": "反應腔與後端模組視角",
       "fov": "450 mm Chamber",
+      "fovZh": "450 mm 反應腔體",
       "techniqueZh": "感應耦合電漿反應離子蝕刻機 (ICP-RIE)",
       "techniqueEn": "Inductively Coupled Plasma Reactive Ion Etcher"
     },
@@ -517,8 +523,11 @@ export const REAL_PHOTOS_DATA = {
     "matchEn": "Crucial mechanical component preserving pad roughness in the Preston kinematic planarization loop.",
     "metrology": {
       "voltage": "Mechanical 5 psi",
+      "voltageZh": "機械下壓力 5 psi",
       "mag": "Platen Macro",
+      "magZh": "研磨平台微距視角",
       "fov": "800 mm Platen",
+      "fovZh": "800 mm 研磨平台",
       "techniqueZh": "旋轉多研磨頭化學機械平坦化機台 (CMP Polisher)",
       "techniqueEn": "Rotary Chemical Mechanical Planarization Station"
     },
@@ -697,8 +706,11 @@ export const REAL_PHOTOS_DATA = {
     "matchEn": "Physical tool performing Stage 1 FEOL thermal gate oxidation and drive-in diffusion.",
     "metrology": {
       "voltage": "Thermal 1050°C",
+      "voltageZh": "熱製程 1050°C",
       "mag": "Tube Array",
+      "magZh": "臥式爐管陣列全貌",
       "fov": "3 m Bay",
+      "fovZh": "約 3 m 爐管作業區",
       "techniqueZh": "超高純臥式石英擴散與乾氧高溫氧化爐管",
       "techniqueEn": "Horizontal Quartz Diffusion & Thermal Oxidation Furnaces"
     },
@@ -1182,8 +1194,11 @@ export const REAL_PHOTOS_DATA = {
     "matchEn": "Physical hardware interface executing wafer-level sort and Known Good Die (KGD) classification.",
     "metrology": {
       "voltage": "High-Density Probe",
+      "voltageZh": "高密度電性探針訊號",
       "mag": "Probe Array Macro",
+      "magZh": "探針陣列微距視角",
       "fov": "100 mm Array",
+      "fovZh": "100 mm 探針陣列",
       "techniqueZh": "垂直式微機電探針卡 (Vertical MEMS Probe Card)",
       "techniqueEn": "Vertical MEMS Multi-Die Probe Card Array"
     },
@@ -1555,8 +1570,11 @@ export const REAL_PHOTOS_DATA = {
     "matchEn": "Anchors the 245 terminology definitions with precision optical measurement hardware.",
     "metrology": {
       "voltage": "Laser 632.8 nm",
+      "voltageZh": "雷射波長 632.8 nm",
       "mag": "Optical Analysis",
+      "magZh": "光學量測機台實景",
       "fov": "10 mm Sample",
+      "fovZh": "10 mm 樣品量測區",
       "techniqueZh": "高精度分光光度橢圓偏光量測儀實機",
       "techniqueEn": "High-Precision Spectroscopic Ellipsometer"
     },
@@ -1613,8 +1631,11 @@ export const REAL_PHOTOS_DATA = {
     "matchEn": "Physical setting for the 43 fab slangs, lot check-ins, and shift-turnover meetings.",
     "metrology": {
       "voltage": "Cluster System",
+      "voltageZh": "多腔體叢集系統",
       "mag": "Bay Macro",
+      "magZh": "無塵室機台作業區視角",
       "fov": "4 m Platform",
+      "fovZh": "約 4 m 機台平台",
       "techniqueZh": "晶圓廠全自動多腔體群集設備實景",
       "techniqueEn": "Multi-Chamber Semiconductor Cluster Architecture"
     },
@@ -1671,8 +1692,11 @@ export const REAL_PHOTOS_DATA = {
     "matchEn": "The real-world manifestation of the engineering skill tree and classic textbook principles.",
     "metrology": {
       "voltage": "Optical Mirror 1:1",
+      "voltageZh": "光學實物 1:1",
       "mag": "Macro Mirror",
+      "magZh": "鏡面晶圓全貌",
       "fov": "300 mm Mirror",
+      "fovZh": "300 mm 鏡面晶圓",
       "techniqueZh": "300mm 超鏡面半導體高純矽晶圓實體",
       "techniqueEn": "300mm Prime Mirror-Polished Silicon Substrate"
     },

@@ -94,7 +94,7 @@ export function renderIngotWaferObject(container, lang = 'zh') {
       }
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Czochralski Crystal Pulling Furnace with Voronkov Criterion Physics">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('柴氏單晶拉晶爐與 Voronkov 準則示意', 'Czochralski Crystal Pulling Furnace with Voronkov Criterion Physics')}">
           <defs>
             <linearGradient id="czMeltGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.95"/>
@@ -114,7 +114,7 @@ export function renderIngotWaferObject(container, lang = 'zh') {
 
           <!-- 爐體外壁 (Water-Cooled Double Chamber Wall) -->
           <rect x="120" y="20" width="560" height="380" rx="16" fill="#0f172a" stroke="#334155" stroke-width="2"/>
-          <text x="140" y="48" fill="#64748b" font-size="11" font-family="monospace">CZ FURNACE VACUUM CHAMBER · Ar PURGE 10-30 Torr · VORONKOV ENGINE</text>
+          <text x="140" y="48" fill="#64748b" font-size="11" font-family="monospace">${tx('CZ 長晶爐真空腔體 · Ar 吹掃 10–30 Torr · Voronkov 準則', 'CZ FURNACE VACUUM CHAMBER · Ar PURGE 10-30 Torr · VORONKOV ENGINE')}</text>
 
           <!-- 外圍超導磁體線圈 (MCZ Coils: 產生水平/尖峰磁場抑制對流) -->
           <g transform="translate(60, 160)">
@@ -201,7 +201,7 @@ export function renderIngotWaferObject(container, lang = 'zh') {
       footerNote = t.ch03_cz_desc;
     } else if (activeTab === 'saw') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diamond Wire Sawing Ingot into Wafers">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('金剛石線鋸切片流程示意', 'Diamond Wire Sawing Ingot into Wafers')}">
           <defs>
             <pattern id="sawWirePattern" width="16" height="40" patternUnits="userSpaceOnUse">
               <line x1="8" y1="0" x2="8" y2="40" stroke="#38bdf8" stroke-width="1.5"/>
@@ -268,7 +268,7 @@ export function renderIngotWaferObject(container, lang = 'zh') {
       footerNote = t.ch03_saw_desc;
     } else if (activeTab === 'polish') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wafer Bevel Grinding and Double-Side Polishing">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('晶圓邊緣倒角與雙面拋光示意', 'Wafer Bevel Grinding and Double-Side Polishing')}">
           <!-- 左側：晶圓邊緣倒角研磨 (Edge Beveling & Profiling) -->
           <g transform="translate(60, 40)">
             <rect x="0" y="0" width="320" height="340" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
@@ -284,7 +284,7 @@ export function renderIngotWaferObject(container, lang = 'zh') {
               <!-- 鑽石砂輪 CNC 研磨後的標準圓弧輪廓 (SEMI T-Profile) -->
               <path d="M 0,140 L 50,140 C 75,140 85,150 85,170 C 85,190 75,200 50,200 L 0,200 Z" fill="#64748b" stroke="#10b981" stroke-width="2"/>
               <text x="95" y="165" fill="#34d399" font-size="10.5" font-weight="700">${tx("圓弧倒角示意", "Rounded-edge schematic")}</text>
-              <text x="95" y="182" fill="#94a3b8" font-size="9.5">Bevel Radius R ~ 250 µm</text>
+              <text x="95" y="182" fill="#94a3b8" font-size="9.5">${tx('倒角半徑 R ~ 250 µm', 'Bevel Radius R ~ 250 µm')}</text>
             </g>
           </g>
 
@@ -384,8 +384,8 @@ export function renderIngotWaferObject(container, lang = 'zh') {
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Illustrative V/G setting, Scheil assumptions and application-specific TTV targets' : 'V/G 示例設定、Scheil 假設與依用途訂定的 TTV 目標'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'COP GOI · Slip Line · Backgrind SSD' : 'COP GOI · Slip Line · Backgrind SSD'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'COP GOI · Slip Line · Backgrind SSD' : '結晶原生顆粒（COP）氧化層損傷 · 熱滑移線 · 背磨次表面裂紋'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Investigates COP oxide damage, thermal slip and backgrind cracks; mitigation requires qualification' : '調查 COP 氧化層損傷、熱滑移及背磨裂紋；改善措施須經製程驗證'}</div>
           </div>
         </div>

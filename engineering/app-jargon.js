@@ -24,7 +24,7 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
 
     if (activeTab === 'scenarios') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fab High-Frequency Real Scenarios">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('晶圓廠現場高頻真實情境圖', 'Fab High-Frequency Real Scenarios')}">
           <g transform="translate(60, 40)">
             <!-- 情境 1: 交接班 Handover -->
             <g transform="translate(0, 0)">
@@ -95,7 +95,7 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
       footerNote = t.app_jargon_scenarios_desc;
     } else if (activeTab === 'culture') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fab 24 Hours Shift Roster Clock">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('晶圓廠 24 小時四班二輪作息時鐘圖', 'Fab 24 Hours Shift Roster Clock')}">
           <g transform="translate(400, 210)">
             <!-- 24 小時時鐘外環 (直徑 320) -->
             <circle cx="0" cy="0" r="140" fill="#09131b" stroke="#334155" stroke-width="16"/>
@@ -155,7 +155,7 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
       const cur = jargons[selectedJargon] || jargons.hold;
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive Fab Jargon Decoder">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體晶圓廠現場黑話解碼器', 'Interactive Fab Jargon Decoder')}">
           <!-- 上方黑話切換按鈕 -->
           <g transform="translate(60, 20)">
             ${Object.keys(jargons).map((k, i) => `
@@ -173,11 +173,11 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
             <text x="40" y="45" fill="#f59e0b" font-size="18" font-weight="800">${tx("現場口頭語", "Fab expression")}: ${cur.name}</text>
 
             <rect x="40" y="70" width="560" height="75" rx="4" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
-            <text x="60" y="95" fill="#10b981" font-size="12" font-weight="750">${tx("工程實質真義 (Engineering Truth)：", "Engineering Meaning:")}</text>
+            <text x="60" y="95" fill="#10b981" font-size="12" font-weight="750">${tx("工程實質真義：", "Engineering Meaning:")}</text>
             <text x="60" y="119" fill="#cbd5e1" font-size="11.5">${svgTextLines(wrap(cur.real, 83), 60, 119, 15)}</text>
 
             <rect x="40" y="165" width="560" height="75" rx="4" fill="#0f172a" stroke="#ef4444" stroke-width="1"/>
-            <text x="60" y="190" fill="#ef4444" font-size="12" font-weight="750">${tx("背後物理與品質風險 (Physical Risk)：", "Physical and Quality Risks:")}</text>
+            <text x="60" y="190" fill="#ef4444" font-size="12" font-weight="750">${tx("背後物理與品質風險：", "Physical and Quality Risks:")}</text>
             <text x="60" y="214" fill="#cbd5e1" font-size="11.5">${svgTextLines(wrap(cur.risk, 83), 60, 214, 15)}</text>
 
             <text x="320" y="270" text-anchor="middle" fill="#64748b" font-size="11">${tx("晶圓廠黑話不是無聊的密碼，而是千錘百鍊、防止百萬美元損失的工業安全防線", "Fab terminology communicates safeguards against costly failures")}</text>
@@ -195,12 +195,12 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${tx("風險層級", "Risk Level")}</div>
-          <div class="eng-obj-metric-value" style="color: var(--semi-teal);">${tx("Critical 安全/良率", "Critical: Safety / Yield")}</div>
+          <div class="eng-obj-metric-value" style="color: var(--semi-teal);">${tx("Critical 安全／良率", "Critical: Safety / Yield")}</div>
           <div class="eng-obj-metric-note">${tx("牽一髮動全身的製造防護線", "Manufacturing safeguards protect interconnected operations")}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${tx("對應標準作業書", "Related Procedures")}</div>
-          <div class="eng-obj-metric-value">${tx("Fab SOP / OCAP 規範", "Fab SOP / OCAP")}</div>
+          <div class="eng-obj-metric-value">${tx("晶圓廠 SOP / OCAP 規範", "Fab SOP / OCAP")}</div>
           <div class="eng-obj-metric-note">${tx("每一句黑話都有對應的嚴格作業規程", "Consult the corresponding formal operating procedure")}</div>
         </div>
       `;
@@ -212,7 +212,7 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
       <section class="eng-obj-card" aria-labelledby="engObjJargonTitle">
         <header class="eng-obj-header">
           <div class="eng-obj-badge-row">
-            <span class="eng-obj-badge">${t.badge_prefix} · APPENDIX B</span>
+            <span class="eng-obj-badge">${t.badge_prefix} · ${tx('附錄 B', 'APPENDIX B')}</span>
             <span class="eng-obj-status">${t.live_sim}</span>
           </div>
           <h2 class="eng-obj-title" id="engObjJargonTitle">${t.app_jargon_title}</h2>
@@ -244,8 +244,8 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Configure Q-time holds and RTD by approved procedures; validate commonality decisions. Displayed thresholds are teaching examples.' : 'Q-Time 鎖批與 RTD 依核准流程配置；共性判定須驗證，表列門檻為教學示例。'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Hold/OCAP · Octopus · Rework vs Scrap' : 'Hold/OCAP · Octopus · Rework vs Scrap'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Hold/OCAP · Octopus · Rework vs Scrap' : '卡批／OCAP · 章魚防堵 · 重工與報廢判定'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Unites floor alarm jargon, Octopus containment, photo rework & MRB triage' : '串聯現場告警行話、戰情室章魚圍堵、黃光重工與 MRB 跨部門處置標準動作'}</div>
           </div>
         </div>

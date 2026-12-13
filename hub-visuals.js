@@ -13,8 +13,8 @@ const ISO_CLASS_05UM = [
   [9, 35200000]
 ];
 
-function illustrationSlot({ src, alt, caption }) {
-  return `<figure class="illus-slot"><img src="${esc(src)}" alt="${esc(alt)}" width="1600" height="900" loading="lazy" data-illustrative="true"><figcaption><span class="illus-badge">示意 Illustrative</span>${esc(caption)}</figcaption></figure>`;
+function illustrationSlot({ src, alt, caption, isEn }) {
+  return `<figure class="illus-slot"><img src="${esc(src)}" alt="${esc(alt)}" width="1600" height="900" loading="lazy" data-illustrative="true"><figcaption><span class="illus-badge">${isEn ? 'Illustrative' : '示意'}</span>${esc(caption)}</figcaption></figure>`;
 }
 
 export function bindIllustrationSlots(root) {
@@ -77,7 +77,7 @@ function fabFlowStrip(isEn) {
   const note = isEn
     ? 'Source: name and chapter fields in data/fab-flow.js. Teaching order only, not a qualified fab route.'
     : '來源：data/fab-flow.js 的站名與章節。這是教學順序，不是特定晶圓廠的正式路線。';
-  return `<section class="ds-section ds-panel" aria-labelledby="fabFlowStripTitle"><p class="ds-kicker">Fab flow</p><h2 id="fabFlowStripTitle">${title}</h2><ol class="fab-flow-strip">${items}</ol><p class="chart-source">${note}</p></section>`;
+  return `<section class="ds-section ds-panel" aria-labelledby="fabFlowStripTitle"><p class="ds-kicker">${isEn ? 'Fab flow' : '製程流程'}</p><h2 id="fabFlowStripTitle">${title}</h2><ol class="fab-flow-strip">${items}</ol><p class="chart-source">${note}</p></section>`;
 }
 
 function imageGallery(isEn) {
@@ -105,7 +105,7 @@ function imageGallery(isEn) {
   const lead = isEn
     ? 'These six images are AI-generated illustrations, not photographs of real fabs. They are not metrology, tool acceptance, or product teardowns.'
     : '這六張圖是 AI 生成的示意圖，不是真實晶圓廠的照片，也不是量測、機台驗收或產品拆解。';
-  return `<section class="ds-section" aria-labelledby="illusSlotsTitle"><p class="ds-kicker">Illustrative</p><h2 id="illusSlotsTitle">${title}</h2><p>${lead}</p><div class="illus-grid">${shots.map(([src, alt, caption]) => illustrationSlot({ src, alt, caption: `${caption} ${aiNote}` })).join('')}</div></section>`;
+  return `<section class="ds-section" aria-labelledby="illusSlotsTitle"><p class="ds-kicker">${isEn ? 'Illustrative' : 'AI 示意圖說'}</p><h2 id="illusSlotsTitle">${title}</h2><p>${lead}</p><div class="illus-grid">${shots.map(([src, alt, caption]) => illustrationSlot({ src, alt, caption: `${caption} ${aiNote}`, isEn })).join('')}</div></section>`;
 }
 
 export function renderExploreVisuals(isEn) {
@@ -113,5 +113,5 @@ export function renderExploreVisuals(isEn) {
   const chartLead = isEn
     ? 'Bars below are either counts from this repository or a cited public standard. They are not process capability, yield, or cost.'
     : '下面的長條不是製程能力、良率或成本。它們只來自本倉庫的計數，或一份有出處的公開標準。';
-  return `${fabFlowStrip(isEn)}<section class="ds-section" aria-labelledby="hubChartsTitle"><p class="ds-kicker">Data</p><h2 id="hubChartsTitle">${chartTitle}</h2><p>${chartLead}</p><div class="chart-grid">${curriculumChart(isEn)}${isoChart(isEn)}</div></section>${imageGallery(isEn)}`;
+  return `${fabFlowStrip(isEn)}<section class="ds-section" aria-labelledby="hubChartsTitle"><p class="ds-kicker">${isEn ? 'Data' : '量化統計'}</p><h2 id="hubChartsTitle">${chartTitle}</h2><p>${chartLead}</p><div class="chart-grid">${curriculumChart(isEn)}${isoChart(isEn)}</div></section>${imageGallery(isEn)}`;
 }

@@ -13,20 +13,20 @@ export function renderExcursionControlObject(container, lang = 'zh') {
 
     if (activeTab === 'ocap') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OCAP Decision Tree Flow">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'OCAP Decision Tree Flow' : 'OCAP 異常處置決策樹流程'}">
           <!-- 上方控制切換 -->
           <g transform="translate(60, 20)">
             <rect x="0" y="0" width="150" height="26" rx="4" class="ocap-sim-btn" data-sim="normal" role="button" tabindex="0" aria-pressed="${simState === 'normal'}" aria-label="${lang === 'en' ? 'Normal Monitoring' : '模擬正常監控'}" fill="${simState === 'normal' ? '#10b981' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="75" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Normal Monitoring" : "模擬正常監控 (Normal)"}</text>
+            <text x="75" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Normal Monitoring" : "模擬正常監控"}</text>
 
             <rect x="170" y="0" width="160" height="26" rx="4" class="ocap-sim-btn" data-sim="ooc" role="button" tabindex="0" aria-pressed="${simState === 'ooc'}" aria-label="${lang === 'en' ? 'Trigger OOC Alarm' : '觸發 OOC 警報'}" fill="${simState === 'ooc' ? '#f59e0b' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="250" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Trigger OOC Alarm" : "觸發 OOC 警報 (Alarm)"}</text>
+            <text x="250" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Trigger OOC Alarm" : "觸發 OOC 警報"}</text>
 
             <rect x="350" y="0" width="150" height="26" rx="4" class="ocap-sim-btn" data-sim="hold" role="button" tabindex="0" aria-pressed="${simState === 'hold'}" aria-label="${lang === 'en' ? 'Interlock: Lot Hold' : '系統連鎖截停'}" fill="${simState === 'hold' ? '#ef4444' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="425" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Interlock: Lot Hold" : "系統連鎖截停 (Lot Hold)"}</text>
+            <text x="425" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Interlock: Lot Hold" : "系統連鎖鎖批"}</text>
 
             <rect x="520" y="0" width="160" height="26" rx="4" class="ocap-sim-btn" data-sim="disposed" role="button" tabindex="0" aria-pressed="${simState === 'disposed'}" aria-label="${lang === 'en' ? 'Disposition / Release' : '工程處置放行'}" fill="${simState === 'disposed' ? '#8b5cf6' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="600" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Disposition / Release" : "工程處置放行 (Disposition)"}</text>
+            <text x="600" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Disposition / Release" : "工程處置放行"}</text>
           </g>
 
           <!-- OCAP 四步決策樹主圖 -->
@@ -67,15 +67,15 @@ export function renderExcursionControlObject(container, lang = 'zh') {
             <!-- 步驟 4: 三向處置判定 -->
             <g transform="translate(550, 0)">
               <rect x="0" y="0" width="130" height="60" rx="4" fill="#09131b" stroke="#10b981" stroke-width="2"/>
-              <text x="65" y="25" text-anchor="middle" fill="#10b981" font-size="11" font-weight="800">${lang === 'en' ? "✓ Release" : "✓ 放行 (Release)"}</text>
+              <text x="65" y="25" text-anchor="middle" fill="#10b981" font-size="11" font-weight="800">${lang === 'en' ? "✓ Release" : "✓ 放行處置"}</text>
               <text x="65" y="45" text-anchor="middle" fill="#cbd5e1" font-size="9">${lang === 'en' ? "Assess Spec Compliance" : "評估規格內容許"}</text>
 
               <rect x="0" y="75" width="130" height="60" rx="4" fill="#09131b" stroke="#f59e0b" stroke-width="2"/>
-              <text x="65" y="100" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="800">${lang === 'en' ? "↺ Rework" : "↺ 重工 (Rework)"}</text>
+              <text x="65" y="100" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="800">${lang === 'en' ? "↺ Rework" : "↺ 退回重工"}</text>
               <text x="65" y="120" text-anchor="middle" fill="#cbd5e1" font-size="9">${lang === 'en' ? "Strip Resist and Recoat" : "黃光去膠重新塗佈"}</text>
 
               <rect x="0" y="150" width="130" height="60" rx="4" fill="#09131b" stroke="#ef4444" stroke-width="2"/>
-              <text x="65" y="175" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="800">${lang === 'en' ? "✕ Scrap" : "✕ 報廢 (Scrap)"}</text>
+              <text x="65" y="175" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="800">${lang === 'en' ? "✕ Scrap" : "✕ 判定報廢"}</text>
               <text x="65" y="195" text-anchor="middle" fill="#cbd5e1" font-size="9">${lang === 'en' ? "Etch-Through Damage" : "蝕刻穿孔物理損毀"}</text>
             </g>
 
@@ -111,7 +111,7 @@ export function renderExcursionControlObject(container, lang = 'zh') {
       footerNote = t.ch18_ocap_desc;
     } else if (activeTab === 'rework') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rework Feasibility Window Matrix">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Rework Feasibility Window Matrix' : '重工可行性評估矩陣'}">
           <g transform="translate(60, 40)">
             <!-- 綠燈區：可重工 (Reversible) -->
             <g transform="translate(0, 0)">
@@ -182,7 +182,7 @@ export function renderExcursionControlObject(container, lang = 'zh') {
     } else {
       // containment 模式 (八爪魚)
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Octopus Incident Containment Model">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Octopus Incident Containment Model' : '八爪魚事件範圍追溯防堵模型'}">
           <g transform="translate(60, 30)">
             <!-- 核心：異常觸發點 -->
             <g transform="translate(260, 110)">
@@ -233,7 +233,7 @@ export function renderExcursionControlObject(container, lang = 'zh') {
       dashboardHtml = `
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? "Lots Identified by Traceability" : "追溯鎖定批次數量"}</div>
-          <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark);">${lang === 'en' ? "12 ~ 24 Lots" : "12 ~ 24 批 (Lots)"}</div>
+          <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark);">${lang === 'en' ? "12 ~ 24 Lots" : "12 ~ 24 批"}</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "12 ~ 24 lots is an uncalibrated defensive-hold scenario. The Etch-04 6-lot scenario leaves the before/after allocation unspecified. Actual scope follows traceability evidence." : "12 ~ 24 批為未校準防禦性 Hold 情境；Etch-04 的 6 批情境未定義前後分配。實際範圍依追溯證據決定。"}</div>
         </div>
         <div class="eng-obj-metric-card">
@@ -282,13 +282,13 @@ export function renderExcursionControlObject(container, lang = 'zh') {
             <div class="eng-obj-metric-note">${lang === 'en' ? "OCAP Octopus containment, MRB and automotive PAT screening, 8D (D1–D8) interlocks and J-STD-046 PCN" : "OCAP 章魚防堵、MRB 與車用 PAT 篩選、8D (D1–D8) 防呆互鎖與 J-STD-046 PCN"}</div>
           </div>
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Hypergeometric P-Value & IQR DPAT Law' : '超幾何共性檢定與動態 PAT 律 (PAT Law)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Hypergeometric P-Value & IQR DPAT Law' : '超幾何共性檢定與動態 PAT 律（物理定律）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'P(X≥k) < 10^-3 · DPAT = Q50 ± 6·IQR/1.35' : 'P(X≥k) < 10^-3 · DPAT = Q50 ± 6·IQR/1.35'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? "Hypergeometric commonality testing supports chamber and sister-lot investigation; IQR DPAT screens outliers without guaranteeing localization within seconds or zero escapes." : "超幾何共性檢定協助調查異常腔體與姊妹批；IQR DPAT 篩選離群晶粒，不保證秒級定位或零漏失。"}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Octopus Hold · AEC DPAT · ECN Matrix' : 'Octopus Hold · AEC DPAT · ECN Matrix'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Octopus Hold · AEC DPAT · ECN Matrix' : '章魚防堵鎖批 · 車規動態 PAT（DPAT）· ECN 跨站審查矩陣'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? "15 minutes is an uncalibrated containment scenario. Sister-lot holds, DPAT screening and cross-step ECN review follow approved procedures; complete interception within that time is not guaranteed." : "15 分鐘僅為未校準防堵情境；姊妹批 Hold、DPAT 篩選及 ECN 跨站審查依核准流程執行，不保證時限內全數攔截。"}</div>
           </div>
         </div>

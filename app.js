@@ -31,7 +31,12 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   // 語言偏好字典
   const I18N = {
     zh: {
-      brand_subtitle: '半導體製造概論 · 25 章完整工程知識庫',
+      brand_title: '半導體製造知識中心',
+      brand_subtitle: '從沙子到晶片的 25 章工程知識庫',
+      lang_switch_aria: '語言切換',
+      theme_switch_aria: '主題切換',
+      ext_nvm_title: '切換至 NVM 知識中心',
+      ext_portal_title: '返回入口總覽',
       nav_home: '首頁',
       nav_explore: '情境探索',
       home_kicker: '半導體製造概論',
@@ -44,6 +49,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       home_cta_part: '從第 0 部開始',
       home_cta_glossary: '查術語',
       sidebar_glossary: '術語總表',
+      home_parts_kicker: '分部總覽',
       home_parts_title: '依部進入',
       home_parts_lead: '每一部是一組章節的入口。章節數來自目錄，不是產能或市場數字。',
       home_figure_caption: '示意用無塵室走道，不是量測影像，也不是特定工廠。此圖為 AI 生成的示意圖，不是真實晶圓廠的照片。',
@@ -81,22 +87,29 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       prev_chapter: '← 上一章',
       next_chapter: '下一章 →',
       wafer_track_title: '📍 晶圓位置旅程',
-      wafer_track_badge: 'WAFER TRACK',
+      wafer_track_badge: '晶圓站點軌跡',
       explore_scenario_return: title => `返回剛才的步驟：${title}`,
       explore_scenario_intro: title => `用流程圖理解：${title}`,
       explore_continue: '繼續探索 ↗',
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 2.37.2',
-      atlas_title: '晶圓廠 12 大核心製程全景圖譜 (Fab Flow Atlas)',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.0.0',
+      atlas_title: '晶圓廠 12 大核心製程全景圖譜',
+      atlas_stream_title: '晶圓多層微觀橫截面動態演變流',
+      atlas_stream_aria: '晶圓橫截面演變圖',
+      oht_sim_title: '啟動／暫停無塵室天車自動派工調度模擬',
+      qtime_btn_title: '顯示晶圓各製程間 Q-Time 時效管制視窗',
+      amhs_status_label: '自動物料搬運（AMHS）狀態：',
+      amhs_standby: '天車待命',
+      amhs_ready: 'FOUP #101 在晶圓立體儲存庫就緒',
       btn_close: '關閉 (Esc)',
       jargon_title: '晶圓廠現場行話與術語字典',
       jargon_subtitle: '收錄 245 筆核心術語與 43 筆現場口語行話',
-      jargon_placeholder: '輸入名詞、縮寫、行話或定義（例如: Q-Time, CMP, Hot Lot, 浸潤式）...',
+      jargon_placeholder: '輸入名詞、縮寫、行話或定義（例如：Q-Time、CMP、急件、浸潤式）...',
       jargon_tab_all: '全部收錄',
-      jargon_tab_glossary: '術語總表 (附錄 A)',
-      jargon_tab_jargon: '現場行話 (附錄 B)',
+      jargon_tab_glossary: '術語總表（附錄 A）',
+      jargon_tab_jargon: '現場行話（附錄 B）',
       jargon_tab_wafer: '晶圓與批次',
       jargon_tab_tool: '機台操作',
       jargon_tab_system: '系統與流程',
@@ -106,15 +119,15 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       search_empty_hint: '輸入關鍵字搜尋 25 章內容、術語與行話...',
       search_not_found: kw => `找不到包含「${kw}」的章節或內容`,
       shortcuts_modal_title: '鍵盤極速導航指南',
-      sc_prev_chapter: '前往上一章 (Previous Chapter)',
-      sc_next_chapter: '前往下一章 (Next Chapter)',
-      sc_search: '全域全文搜尋 (Global Search)',
-      sc_atlas: '開啟 12 大製程全景圖譜 (Fab Flow Atlas)',
-      sc_jargon: '開啟現場行話與術語字典 (Jargon & Glossary)',
-      sc_bookmark: '收藏 / 取消收藏目前章節 (Bookmark Toggle)',
-      sc_font: '放大 / 縮小閱讀字級 (Font Scaling)',
-      sc_help: '開啟此快捷鍵清單 (Shortcuts Help)',
-      sc_close: '關閉任何目前彈窗 (Close Modal)',
+      sc_prev_chapter: '前往上一章',
+      sc_next_chapter: '前往下一章',
+      sc_search: '全域全文搜尋',
+      sc_atlas: '開啟 12 大製程全景圖譜',
+      sc_jargon: '開啟現場行話與術語字典',
+      sc_bookmark: '收藏／取消收藏目前章節',
+      sc_font: '放大／縮小閱讀字級',
+      sc_help: '開啟此快捷鍵清單',
+      sc_close: '關閉任何目前彈窗',
       btn_copy_code: '複製',
       btn_copied_code: '已複製！',
       tool_label: '關鍵機台：',
@@ -123,8 +136,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       ocap_label: '異常防呆：',
       lang_btn_zh_title: '切換為繁體中文',
       lang_btn_en_title: 'Switch to English',
-      theme_light_title: '亮色微暖工程模式 (Light Mode)',
-      theme_amber_title: '無塵室 500nm 黃光微影濾光模式 (Litho Amber Mode)',
+      theme_light_title: '亮色工程模式',
+      theme_amber_title: '無塵室 500nm 黃光微影濾光模式',
       sound_btn_title: '切換無塵室互動音效 (開/關)',
       btn_more_tools_title: '展開或收合更多導覽與工具',
       btn_more_tools_aria: '更多導覽與工具',
@@ -164,7 +177,12 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       indicator_completed: '已讀完'
     },
     en: {
+      brand_title: 'Semiconductor Knowledge Hub',
       brand_subtitle: 'Semiconductor Manufacturing · 25-Chapter Engineering Hub',
+      lang_switch_aria: 'Language Switcher',
+      theme_switch_aria: 'Theme Switcher',
+      ext_nvm_title: 'Switch to NVM Knowledge Hub (Silicon IP)',
+      ext_portal_title: 'Return to the project portal',
       nav_home: 'Home',
       nav_explore: 'Scenario Map',
       home_kicker: 'Semiconductor manufacturing',
@@ -177,6 +195,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       home_cta_part: 'Start with Part 0',
       home_cta_glossary: 'Open the glossary',
       sidebar_glossary: 'Glossary',
+      home_parts_kicker: 'Parts',
       home_parts_title: 'Enter by part',
       home_parts_lead: 'Each part is an entrance to a group of chapters. Counts come from the catalog, not from capacity or market data.',
       home_figure_caption: 'Illustrative cleanroom aisle. Not a metrology image and not a specific factory. AI-generated illustration, not a photograph of a real fab.',
@@ -221,7 +240,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v2.37.2',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.0.0',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -231,6 +250,13 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       oht_sim_pause: 'Pause OHT Simulation',
       qtime_btn: 'Q-Time Windows Matrix',
       atlas_title: '12 Core Fab Flow Atlas',
+      atlas_stream_title: 'Wafer Multi-Layer Cross-Section Evolution Stream',
+      atlas_stream_aria: 'Wafer Cross-Section Stream',
+      oht_sim_title: 'Start or pause overhead hoist transport simulation',
+      qtime_btn_title: 'Show Q-Time critical transfer windows',
+      amhs_status_label: 'AMHS Status:',
+      amhs_standby: 'AMHS Standby',
+      amhs_ready: 'FOUP #101 ready in cleanroom stocker',
       btn_close: 'Close (Esc)',
       jargon_title: 'Fab Jargon & Terminology Dictionary',
       jargon_subtitle: '245 Core Glossary Terms & 43 Fab Floor Slangs',
@@ -923,8 +949,10 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const badge = document.getElementById('ohtTelemetryBadge');
     if (badge) {
       badge.className = 'atlas-telemetry-badge';
-      badge.textContent = currentLang === 'en' ? 'AMHS Standby' : '天車待命 (Standby)';
+      badge.textContent = t.amhs_standby;
     }
+    const msg = document.getElementById('ohtTelemetryMsg');
+    if (msg) msg.textContent = t.amhs_ready;
   }
 
   function closeAtlasModal() {
@@ -945,9 +973,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const titleEl = document.getElementById('atlasStreamTitleText');
 
     if (titleEl) {
-      titleEl.textContent = isEn
-        ? 'Wafer Multi-Layer Cross-Section Evolution Stream'
-        : '晶圓多層微觀橫截面動態演變流 (Wafer Cross-Section Evolution)';
+      titleEl.textContent = t.atlas_stream_title;
     }
     if (badgeEl) {
       badgeEl.textContent = isEn
@@ -1002,7 +1028,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       layersHtml += `
         <rect x="60" y="70" width="880" height="38" rx="4" fill="url(#atlasSiGrad)" stroke="#475569" stroke-width="1.5"/>
         <line x1="80" y1="90" x2="920" y2="90" stroke="#334155" stroke-width="0.75" stroke-dasharray="6 6" opacity="0.5"/>
-        <text x="500" y="101" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-weight="600" font-family="sans-serif">${isEn ? 'Single-Crystal Si Substrate (300mm <100>)' : '單晶矽基底 (Si Substrate)'}</text>
+        <text x="500" y="101" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-weight="600" font-family="sans-serif">${isEn ? 'Single-Crystal Si Substrate (300mm <100>)' : '單晶矽基板（Si）'}</text>
       `;
 
       if (progress >= 2) {
@@ -1016,7 +1042,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
           <rect x="560" y="46" width="380" height="16" rx="2" fill="url(#atlasPrGrad)" opacity="0.9"/>
         `;
         if (progress < 9) {
-          layersHtml += `<text x="500" y="57" text-anchor="middle" fill="#0284c7" font-size="10" font-weight="700">${isEn ? 'Litho Opening (CD)' : '微影開窗 (Litho Opening)'}</text>`;
+          layersHtml += `<text x="500" y="57" text-anchor="middle" fill="#0284c7" font-size="10" font-weight="700">${isEn ? 'Litho Opening (CD)' : '微影光阻開窗'}</text>`;
         }
         if (progress === 3) {
           layersHtml += `
@@ -1123,6 +1149,18 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
     renderAtlasWaferCrossSection(1);
 
+    const ATLAS_BADGE_ZH = {
+      SUBSTRATE: '基板材料',
+      FEOL: '前段製程',
+      CORE: '核心微影',
+      PLANAR: '平坦化',
+      CLEAN: '清洗控制',
+      BEOL: '後段導線',
+      INTEGRATION: '製程整合',
+      QUALITY: '良率品管',
+      'ADV-PKG': '先進封裝'
+    };
+
     let html = '';
     FAB_FLOW_NODES.forEach(node => {
       const name = isEn ? (node.nameEn || node.nameZh) : node.nameZh;
@@ -1131,15 +1169,17 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       const keyTool = isEn ? (node.keyToolEn || node.keyToolZh || node.keyTool) : (node.keyToolZh || node.keyTool);
       const govLaw = isEn ? (node.governingLawEn || node.governingLawZh || '') : (node.governingLawZh || '');
       const ocapSig = isEn ? (node.ocapSignatureEn || node.ocapSignatureZh || '') : (node.ocapSignatureZh || '');
+      const badgeLabel = isEn ? node.badge : (ATLAS_BADGE_ZH[node.badge] || node.badge);
+      const stepLabel = isEn ? `STEP ${node.num}` : `第 ${node.num} 站`;
       const activeClass = parseInt(node.num, 10) === 1 ? ' is-active-step' : '';
       const qtime = QTIME_MAP[`step-${node.num}`];
 
       html += `
         <button type="button" class="atlas-card${activeClass}" data-jump-ch="${node.chapterId}" data-step-num="${node.num}">
           <div>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-              <span class="atlas-step-num">STEP ${node.num}</span>
-              <span class="track-badge" style="font-size: 10px;">${node.badge}</span>
+            <div class="atlas-card-head">
+              <span class="atlas-step-num">${stepLabel}</span>
+              <span class="track-badge">${escapeHtml(badgeLabel)}</span>
             </div>
             <h3 class="atlas-card-title">${escapeHtml(name)}</h3>
             <p class="atlas-card-desc">${escapeHtml(summary)}</p>
@@ -1148,8 +1188,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
             <div class="atlas-card-meta">
               <div><strong>${t.tool_label}</strong>${escapeHtml(keyTool)}</div>
               <div><strong>${t.module_label}</strong>${escapeHtml(chTitle)}</div>
-              ${govLaw ? `<div style="color: #0284c7;"><strong>${t.law_label}</strong>${escapeHtml(govLaw)}</div>` : ''}
-              ${ocapSig ? `<div style="color: #b45309;"><strong>${t.ocap_label}</strong>${escapeHtml(ocapSig)}</div>` : ''}
+              ${govLaw ? `<div class="atlas-meta-law"><strong>${t.law_label}</strong>${escapeHtml(govLaw)}</div>` : ''}
+              ${ocapSig ? `<div class="atlas-meta-ocap"><strong>${t.ocap_label}</strong>${escapeHtml(ocapSig)}</div>` : ''}
             </div>
             ${qtime ? `<div class="atlas-card-qtime-badge">${escapeHtml(isEn ? qtime.en : qtime.zh)}</div>` : ''}
             <div class="atlas-jump-badge">
@@ -1195,10 +1235,10 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       });
       if (ohtTelemetryBadge && ohtTelemetryMsg && targetNode) {
         ohtTelemetryBadge.className = 'atlas-telemetry-badge is-transit';
-        ohtTelemetryBadge.textContent = isEn ? `AMHS Transit -> STEP ${targetNode.num}` : `天車調度中 -> STEP ${targetNode.num}`;
+        ohtTelemetryBadge.textContent = isEn ? `AMHS Transit -> STEP ${targetNode.num}` : `天車調度中 → 第 ${targetNode.num} 站`;
         ohtTelemetryMsg.textContent = isEn
           ? `FOUP #402 [Priority: Hot Lot] delivered to ${targetNode.keyToolEn || targetNode.keyTool}`
-          : `FOUP #402 [急件 Hot Lot] 正在搬送至機台：${targetNode.keyToolZh || targetNode.keyTool}`;
+          : `FOUP #402 [急件] 正在搬送至機台：${targetNode.keyToolZh || targetNode.keyTool}`;
       }
     }
 
@@ -1235,7 +1275,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
         card.classList.add('is-active-step');
         renderAtlasWaferCrossSection(stepNum);
         if (badgeEl && node) {
-          badgeEl.textContent = `STEP ${node.num} · ${isEn ? (node.nameEn || node.nameZh) : node.nameZh}`;
+          badgeEl.textContent = `${isEn ? `STEP ${node.num}` : `第 ${node.num} 站`} · ${isEn ? (node.nameEn || node.nameZh) : node.nameZh}`;
         }
       };
 
@@ -1619,8 +1659,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     // 更新文件標題與 HTML lang 屬性
     document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-Hant';
     document.title = currentLang === 'en'
-      ? 'Semiconductor Knowledge Hub · Introduction to Semiconductor Manufacturing'
-      : 'Semiconductor Knowledge Hub · 半導體製造概論知識庫';
+      ? `${t.brand_title} · Introduction to Semiconductor Manufacturing`
+      : `${t.brand_title} · 從沙子到晶片的 25 章工程知識庫`;
 
     // 更新靜態文字標籤
     document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -1861,10 +1901,12 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const cards = partGroups().map(group => {
       const name = isEn ? (group.partEn || group.part) : group.part;
       const lead = PART_LEADS[group.partId]?.[isEn ? 1 : 0] || '';
-      return `<a class="part-card" href="#part/${group.partId}">${icon(PART_ICONS[group.partId], 'part-icon')}<span class="part-card-text"><span class="ds-kicker">${escapeHtml(String(group.chapters.length))} ${isEn ? 'chapters' : '章'}</span><strong>${escapeHtml(name)}</strong><span>${escapeHtml(lead)}</span></span><span class="part-chapter-icons" aria-hidden="true">${group.chapters.map(c => icon(CHAPTER_ICONS[c.id])).join('')}</span></a>`;
+      const readCount = group.chapters.filter(c => readChapters.has(c.id)).length;
+      const progressText = isEn ? `${readCount} / ${group.chapters.length} read` : `已讀 ${readCount} / ${group.chapters.length} 章`;
+      return `<a class="part-card" href="#part/${group.partId}">${icon(PART_ICONS[group.partId], 'part-icon')}<span class="part-card-text"><span class="part-card-meta-row"><span class="ds-kicker">${escapeHtml(String(group.chapters.length))} ${isEn ? 'chapters' : '章'}</span><span class="part-card-progress">${escapeHtml(progressText)}</span></span><strong>${escapeHtml(name)}</strong><span>${escapeHtml(lead)}</span></span><span class="part-chapter-icons" aria-hidden="true">${group.chapters.map(c => icon(CHAPTER_ICONS[c.id])).join('')}</span></a>`;
     }).join('');
     slot.innerHTML = `<div id="home-fab-flow"></div>
-      <section class="ds-section" aria-labelledby="homePartsTitle"><p class="ds-kicker">Parts</p><h2 id="homePartsTitle">${t.home_parts_title}</h2><p>${t.home_parts_lead}</p><div class="part-card-grid">${cards}</div></section>`;
+      <section class="ds-section" aria-labelledby="homePartsTitle"><p class="ds-kicker">${escapeHtml(t.home_parts_kicker)}</p><h2 id="homePartsTitle">${t.home_parts_title}</h2><p>${t.home_parts_lead}</p><div class="part-card-grid">${cards}</div></section>`;
     mountFabFlow(document.getElementById('home-fab-flow'), FAB_FLOW_NODES, isEn);
     updateReadingProgress();
     syncRouteMeta();
@@ -1937,27 +1979,28 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const isEn = currentLang === 'en';
     const hash = window.location.hash || '#home';
     const missing = document.body.classList.contains('is-missing');
-    let title = isEn ? 'Semiconductor Knowledge Hub · Introduction to Semiconductor Manufacturing' : 'Semiconductor Knowledge Hub · 半導體製造概論知識庫';
+    const brandName = t.brand_title;
+    let title = isEn ? `${brandName} · Introduction to Semiconductor Manufacturing` : `${brandName} · 從沙子到晶片的 25 章工程知識庫`;
     let description = isEn ? t.home_lead.replace(/<[^>]+>/g, '') : t.home_lead.replace(/<[^>]+>/g, '');
     let path = '';
     // 章節、分部與術語總表的 canonical 指向建置時產生的靜態頁（scripts/static-pages.mjs），爬蟲會丟掉 # 之後的部分
     const langDir = isEn ? 'en' : 'zh';
     if (missing) {
-      title = isEn ? 'Page not found · Semiconductor Knowledge Hub' : '找不到頁面 · Semiconductor Knowledge Hub';
+      title = isEn ? `Page not found · ${brandName}` : `找不到頁面 · ${brandName}`;
       description = isEn ? 'This address does not match a chapter, a part, the glossary, or a scenario.' : '這個網址對不上任何章節、分部、術語或情境。';
     } else if (hash === '#explore' || hash.startsWith('#explore/')) {
-      title = isEn ? 'Scenario map · Semiconductor Knowledge Hub' : '情境探索 · Semiconductor Knowledge Hub';
+      title = isEn ? `Scenario map · ${brandName}` : `情境探索 · ${brandName}`;
       description = isEn ? 'An interactive map of the wafer journey, lithography, quality, packaging, and dispatch.' : '用互動流程圖看晶圓旅程、微影、品質、封裝與派工。';
       path = hash;
     } else if (hash === '#glossary' || hash.startsWith('#glossary/')) {
-      title = isEn ? 'Glossary · Semiconductor Knowledge Hub' : '術語總表 · Semiconductor Knowledge Hub';
+      title = isEn ? `Glossary · ${brandName}` : `術語總表 · ${brandName}`;
       description = isEn ? 'Traditional Chinese terms from this book, with English names and links back to the chapters.' : '本書既有術語的台灣繁體中文與英文對照，並連回介紹該詞的章節。';
       path = `${langDir}/glossary/`;
     } else if (hash.startsWith('#part/')) {
       const group = partGroups().find(item => item.partId === hash.slice(6));
       if (group) {
         const name = isEn ? (group.partEn || group.part) : group.part;
-        title = `${name} · Semiconductor Knowledge Hub`;
+        title = `${name} · ${brandName}`;
         description = PART_LEADS[group.partId]?.[isEn ? 1 : 0] || description;
         path = `${langDir}/${group.partId}/`;
       }
@@ -1966,7 +2009,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       const chapter = CHAPTER_CATALOG.find(item => item.id === id);
       if (chapter) {
         const name = isEn ? (chapter.fullTitleEn || chapter.fullTitle) : chapter.fullTitle;
-        title = `${name} · Semiconductor Knowledge Hub`;
+        title = `${name} · ${brandName}`;
         description = isEn ? `${chapter.partEn || chapter.part}. ${name}` : `${chapter.part}。${name}`;
         path = `${langDir}/${id}/`;
       }
@@ -1998,7 +2041,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
         image: HERO_IMAGE,
         isAccessibleForFree: true,
         learningResourceType: missing ? undefined : (hash.startsWith('#ch') || hash.startsWith('#app-') ? 'lesson' : 'curriculum'),
-        provider: { '@type': 'Organization', name: 'Semiconductor Knowledge Hub', url: SITE_ORIGIN }
+        provider: { '@type': 'Organization', name: brandName, url: SITE_ORIGIN }
       });
     }
   }
@@ -2014,13 +2057,15 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     if (!hashValue.startsWith('#')) hashValue = '#home';
     if (window.location.hash !== hashValue) history.replaceState(null, '', hashValue);
     const hash = hashValue.slice(1);
-    // 限定已核定的首頁與二十章；離開時恢復其他頁原有提示，不擴張語系修正範圍。
-    const scopedEnglish = currentLang === 'en' && ['home', 'ch00', 'ch01', 'ch02', 'ch03', 'ch04', 'ch05', 'ch06', 'ch07', 'ch08', 'ch09', 'ch10', 'ch11', 'ch12', 'ch13', 'ch14', 'ch15', 'ch16', 'ch17', 'ch18', 'ch19', 'ch20', 'ch21', 'ch22', 'ch23', 'ch24', 'app-glossary', 'app-jargon', 'app-reading'].includes(hash.split('?')[0]);
+    // 英文模式下全站路由之外部連結提示同步切換為英文
+    const scopedEnglish = currentLang === 'en';
     for (const [href, en, zh] of [
-      ['https://hub.samhuang68.org/', 'Switch to NVM Knowledge Hub (Silicon IP)', '切換至 NVM Knowledge Hub (Silicon IP)'],
-      ['https://samhuang68.github.io/', 'Return to the project portal', '返回 Portal 專案入口']
+      ['https://hub.samhuang68.org/', I18N.en.ext_nvm_title, I18N.zh.ext_nvm_title],
+      ['https://samhuang68.github.io/', I18N.en.ext_portal_title, I18N.zh.ext_portal_title]
     ]) {
-      document.querySelector(`.ext-hub-btn[href="${href}"]`)?.setAttribute('title', scopedEnglish ? en : zh);
+      const label = scopedEnglish ? en : zh;
+      document.querySelector(`.ext-hub-btn[href="${href}"]`)?.setAttribute('title', label);
+      document.querySelector(`.header-more-ext[href="${href}"]`)?.setAttribute('title', label);
     }
     if (hash === 'home') {
       renderHome();
@@ -2086,8 +2131,16 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       target?.focus();
     } else {
       backgroundRegions.forEach(region => { region.inert = false; });
-      if (dialogOpener?.isConnected && !dialogOpener.closest('[role="dialog"]')) dialogOpener.focus({ preventScroll: true });
-      else mainCanvasEl.focus({ preventScroll: true });
+      if (dialogOpener?.isConnected && !dialogOpener.closest('[role="dialog"]') && dialogOpener.getClientRects?.().length) {
+        dialogOpener.focus({ preventScroll: true });
+      } else {
+        const moreBtn = document.getElementById('headerMoreBtn');
+        if (dialogOpener?.closest?.('.header-more-panel') && moreBtn?.getClientRects?.().length) {
+          moreBtn.focus({ preventScroll: true });
+        } else {
+          mainCanvasEl.focus({ preventScroll: true });
+        }
+      }
     }
     activeDialog = nextDialog;
   });
@@ -2299,11 +2352,11 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     });
   }
 
-  // 640px 以下的頁首「更多」面板（2.36.11）：開啟時焦點移到第一個控制項；Esc、點面板外、焦點移出或改成寬版時關閉，Esc 關閉後焦點回到按鈕
+  // 860px 以下（含平板與手機）的頁首「更多」面板（2.36.11 / 3.0.0）：開啟時焦點移到第一個控制項；Esc、點面板外、焦點移出或改成寬版時關閉，Esc 關閉後焦點回到按鈕
   const headerEl = document.querySelector('.app-header');
   const headerMoreBtn = document.getElementById('headerMoreBtn');
   const headerMorePanel = document.getElementById('headerMorePanel');
-  const compactHeaderQuery = window.matchMedia('(max-width: 640px)');
+  const compactHeaderQuery = window.matchMedia('(max-width: 860px)');
   function setHeaderMore(open, returnFocus = false) {
     if (!headerEl || !headerMoreBtn || !headerMorePanel) return;
     const next = open && compactHeaderQuery.matches;
@@ -2382,6 +2435,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     // / 或 Ctrl+K 開啟全域搜尋
     if ((e.key === '/' && !isInputActive) || (e.key === 'k' && (e.ctrlKey || e.metaKey))) {
       e.preventDefault();
+      closeAtlasModal();
       dialogs.filter(dialog => dialog !== searchModalEl).forEach(dialog => dialog.classList.remove('is-open'));
       searchModalEl.classList.add('is-open');
       if (searchInputEl) {
@@ -2547,9 +2601,21 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   if (appSidebarEl) {
     new MutationObserver(syncDrawerA11y).observe(appSidebarEl, { attributes: true, attributeFilter: ['class'] });
   }
+  function closeDrawerForWideNav() {
+    if (!wideNavQuery.matches) return;
+    setHeaderMore(false);
+    appSidebarEl?.classList.remove('is-open');
+    sidebarBackdropEl?.classList.remove('is-active');
+  }
+  wideNavQuery.addEventListener('change', () => {
+    closeDrawerForWideNav();
+    applySidebarChrome();
+    syncDrawerA11y();
+  });
   window.addEventListener('resize', () => {
-    if (wideNavQuery.matches) setHeaderMore(false);
+    closeDrawerForWideNav();
     syncHeaderOffset();
+    applySidebarChrome();
     syncDrawerA11y();
     syncTocDrawer();
   });

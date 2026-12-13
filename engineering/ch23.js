@@ -18,7 +18,7 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
       let strokeDash = qtimeState === 'safe' ? '400, 500' : qtimeState === 'warning' ? '150, 500' : '0, 500';
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Q-Time Excursion Countdown and Alarm Model">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${L('Q-Time 逾時倒數與警示模型', 'Q-Time Excursion Countdown and Alarm Model')}">
           <!-- 上方狀態切換按鈕 -->
           <g transform="translate(100, 20)">
             <rect x="0" y="0" width="180" height="26" rx="4" class="qtime-btn" data-q="safe" role="button" tabindex="0" aria-pressed="${qtimeState === 'safe'}" aria-label="${esc(L("安全示例", "Safe example"))}" fill="${qtimeState === 'safe' ? '#10b981' : '#1e293b'}" style="cursor: pointer;"/>
@@ -98,7 +98,7 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
       footerNote = t.ch23_qtime_desc;
     } else if (activeTab === 'interlock') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RFID Carrier and Recipe Poka-Yoke Interlock">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${L('RFID 載具與配方防呆互鎖', 'RFID Carrier and Recipe Poka-Yoke Interlock')}">
           <g transform="translate(60, 40)">
             <text x="340" y="20" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${L("Load Port 三項互鎖檢查示例", "Load-port interlock: three example checks")}</text>
 
@@ -179,7 +179,7 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
     } else {
       // oee 模式
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fab Overall Equipment Effectiveness OEE Dashboard">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${L('晶圓廠 OEE 設備綜合效率看板', 'Fab Overall Equipment Effectiveness OEE Dashboard')}">
           <g transform="translate(60, 40)">
             <text x="340" y="20" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="750">${L("OEE = 可用率 (A) × 表現效率 (P) × 品質良率 (Q)", "OEE = Availability (A) × Performance (P) × Quality (Q)")}</text>
 
@@ -289,8 +289,8 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
             <div class="eng-obj-metric-note">${lang === 'en' ? 'X-factor ≈ 2.0 and u > 85% are examples, not universal limits; queueing depends on variability and capacity.' : 'X-factor ≈ 2.0 與 u > 85% 為示例，非通用門檻；排隊取決於變異與容量。'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Q-Time Kanban · E84 OHB · E90 SlotMap' : 'Q-Time Kanban · E84 OHB · E90 SlotMap'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Q-Time Kanban · E84 OHB · E90 SlotMap' : 'Q-Time 預警看板 · E84 搬運交握 · E90 晶圓槽位對映'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Capacity-aware dispatch, E84 handshakes and slot checks reduce risk; validate exception handling.' : '容量調度、E84 交握與槽位檢查降低風險，仍須驗證例外處理。'}</div>
           </div>
         </div>

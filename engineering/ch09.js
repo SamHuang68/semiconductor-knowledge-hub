@@ -85,7 +85,7 @@ export function renderWetCleanObject(container, lang = 'zh') {
 
     if (activeTab === 'rca') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RCA Cleans Chemistry Mechanism">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'RCA Cleans Chemistry Mechanism' : 'RCA 濕式清洗化學機制'}">
           <!-- 背景三區域劃分 -->
           <rect x="20" y="20" width="240" height="370" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
           <rect x="280" y="20" width="240" height="370" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
@@ -184,7 +184,7 @@ export function renderWetCleanObject(container, lang = 'zh') {
       const isDetached = removalRatio >= 1.0;
 
       viewportHtml = `
-        <svg viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Megasonic Acoustic Boundary Layer and Particle Stripping Physics">
+        <svg viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Megasonic Acoustic Boundary Layer and Particle Stripping Physics' : '兆聲波聲學邊界層與微粒剝離物理'}">
           <!-- 上方兆聲波石英發振器 (Megasonic Transducer Array) -->
           <g transform="translate(80, 25)">
             <rect x="0" y="0" width="640" height="38" rx="5" fill="#1e293b" stroke="#0ea5e9" stroke-width="2"/>
@@ -289,7 +289,7 @@ export function renderWetCleanObject(container, lang = 'zh') {
       footerNote = t.ch09_megasonic_desc;
     } else if (activeTab === 'marangoni') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Marangoni Surface Tension Gradient Drying">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Marangoni Surface Tension Gradient Drying' : '馬蘭戈尼表面張力梯度乾燥'}">
           <!-- 水槽槽體 (UPW Bath) -->
           <rect x="80" y="180" width="640" height="210" rx="4" fill="#0284c7" opacity="0.25" stroke="#0ea5e9" stroke-width="2"/>
           <text x="400" y="360" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? "Ultrapure water (UPW) bath: surface tension γ_high ≈ 72 mN/m" : "超純水槽 (Ultrapure Water UPW Bath: 表面張力 γ_high ≈ 72 mN/m)"}</text>
@@ -336,7 +336,7 @@ export function renderWetCleanObject(container, lang = 'zh') {
       dashboardHtml = `
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch09_metric_watermark}</div>
-          <div class="eng-obj-metric-value" style="color: var(--semi-teal);">${lang === 'en' ? "0 Defects (zero watermarks)" : "0 Defects (零水痕)"}</div>
+          <div class="eng-obj-metric-value" style="color: var(--semi-teal);">${lang === 'en' ? "0 Defects (zero watermarks)" : "0 缺陷（零水痕）"}</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "Prevents silica residue left by evaporating droplets" : "杜絕水滴蒸發析出二氧化矽殘斑"}</div>
         </div>
         <div class="eng-obj-metric-card">
@@ -382,17 +382,17 @@ export function renderWetCleanObject(container, lang = 'zh') {
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Wet/Dry Clean & SCCO₂ Clauses' : '濕／乾式清洗與超臨界乾燥條例'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'RCA · DIO₃ · Siconi · SCCO₂ Dry' : 'RCA · DIO₃ · Siconi · SCCO₂ Dry'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'RCA · DIO₃ · Siconi · SCCO₂ Dry' : 'RCA · DIO₃ · Siconi · SCCO₂ 乾燥'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'RCA + 1MHz megasonic, Siconi vapor clean, Marangoni & Supercritical CO₂ dry' : 'RCA 四步 + 1MHz 兆聲波、Siconi 氣相除氧化層、Marangoni 與超臨界 CO₂ 零張力乾燥'}</div>
           </div>
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'DLVO, Megasonic & Laplace Law' : 'DLVO 排斥與零毛細張力律 (Clean Law)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'DLVO, Megasonic & Laplace Law' : 'DLVO 排斥與零毛細張力律（物理定律）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'δ_ac = √(2ν/ω) · F_cap ∝ γ·(H/S)² = 0' : 'δ_ac = √(2ν/ω) · F_cap ∝ γ·(H/S)² = 0'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'SC-1 Zeta repulsion, sub-µm acoustic layer & γ=0 SCCO₂ drying' : 'SC-1 Zeta 電位排斥、兆聲波次微米邊界層與 SCCO₂ 零毛細力乾燥'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Fin Stiction · Watermark · Galvanic Pit' : 'Fin Stiction · Watermark · Galvanic Pit'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Fin Stiction · Watermark · Galvanic Pit' : '鰭片沾黏 · 水痕殘斑 · 電偶腐蝕孔'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Prevents capillary fin collapse via scCO₂, silica watermarks & galvanic pitting' : '以超臨界 scCO₂ 消除毛細倒塌、除氧氮封防矽酸水痕與緩蝕劑防電偶掏空'}</div>
           </div>
         </div>

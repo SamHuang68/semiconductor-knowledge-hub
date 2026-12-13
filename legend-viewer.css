@@ -1,8 +1,8 @@
 .diagram-launch { display: block; min-height: 44px; margin: 18px auto 0; padding: 10px 15px; color: #e4f6f5; background: #204855; border: 1px solid #90b9bf; border-radius: 4px; font: inherit; font-size: 15px; cursor: pointer; }
 .diagram-launch:hover { background: #30606a; }
-body:has(.diagram-dialog[open]) { overflow: hidden; }
-.diagram-dialog { box-sizing: border-box; width: min(1120px, calc(100vw - 32px)); max-width: none; height: min(860px, calc(100dvh - 32px)); max-height: none; margin: auto; padding: 0; border: 1px solid #a7bfc5; border-radius: 8px; color: #193a47; background: #f3f7f8; }
-.diagram-dialog::backdrop { background: rgb(6 27 41 / 78%); }
+dialog:modal { overscroll-behavior: contain; }
+.diagram-dialog { box-sizing: border-box; width: min(1120px, calc(100vw - 32px)); max-width: none; height: min(860px, calc(100dvh - 32px)); max-height: none; margin: auto; padding: 0; border: 1px solid #a7bfc5; border-radius: 8px; color: #193a47; background: #f3f7f8; overscroll-behavior: contain; }
+.diagram-dialog::backdrop { background: rgb(6 27 41 / 78%); overflow: hidden; overscroll-behavior: contain; }
 .diagram-shell { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 20px; gap: 12px; }
 .diagram-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
 .diagram-header p { margin: 0 0 3px; font-size: 13px; color: #496570; }

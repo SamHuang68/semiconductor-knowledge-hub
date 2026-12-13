@@ -1,15 +1,18 @@
 /* Silicon enterprise tokens. Cleanroom Precision Light Mode (Rule 0003: 100% light surfaces). */
 :root {
-  --ds-font-sans: "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-  --ds-font-mono: "SFMono-Regular", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --ds-font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+  --ds-font-mono: "IBM Plex Mono", "SFMono-Regular", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --ds-size-1: 12px;
   --ds-size-2: 14px;
   --ds-size-3: 16px;
   --ds-size-4: 20px;
   --ds-size-5: 28px;
   --ds-size-6: 40px;
+  --ds-measure: 68ch;
   --ds-leading-body: 1.7;
+  --ds-leading-zh: 1.75;
   --ds-leading-tight: 1.25;
+  --ds-transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
   --ds-space-1: 4px;
   --ds-space-2: 8px;
   --ds-space-3: 12px;

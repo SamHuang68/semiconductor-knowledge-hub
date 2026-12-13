@@ -40,9 +40,9 @@ const CONNECTIONS = {
 };
 const esc = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// 全站唯一的語言偏好讀取點：未保存時預設英文，與 app.js 首次載入一致。
+// 全站唯一的語言偏好讀取點：未保存時預設繁體中文，與首次載入一致。
 export const LANG_STORAGE_KEY = 'semi_preferred_lang';
-export const getPreferredLang = () => localStorage.getItem(LANG_STORAGE_KEY) || 'en';
+export const getPreferredLang = () => localStorage.getItem(LANG_STORAGE_KEY) || 'zh';
 
 export function renderConnections(scenario, node) {
   const isEn = getPreferredLang() === 'en';

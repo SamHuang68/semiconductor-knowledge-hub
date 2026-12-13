@@ -19,7 +19,7 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
       const chargeLevel = Math.max(0, 100 - Math.floor(hammerActivations / 1000));
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DRAM Row Hammer Capacitor Leakage Mechanism">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${L('DRAM Row Hammer 電容電荷擾動漏電機制', 'DRAM Row Hammer Capacitor Leakage Mechanism')}">
           <!-- 上方互動控制按鈕 -->
           <g transform="translate(100, 20)">
             <rect x="0" y="0" width="190" height="26" rx="4" id="rowHammerAttackBtn" role="button" tabindex="0" aria-label="${esc(L("激發攻擊行 25000 次", "Activate aggressor 25,000 times"))}" fill="#ef4444" style="cursor: pointer;"/>
@@ -44,7 +44,7 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
               <rect x="20" y="35" width="220" height="16" rx="3" fill="#1e293b"/>
               <rect x="20" y="35" width="${(chargeLevel / 100) * 220}" height="16" rx="3" fill="${isFlipped ? '#ef4444' : '#10b981'}"/>
               <text x="250" y="48" fill="${isFlipped ? '#ef4444' : '#cbd5e1'}" font-size="10.5" font-weight="700">${L("電荷", "Charge")}: ${chargeLevel}%</text>
-              <text x="310" y="48" fill="${isFlipped ? '#ef4444' : '#34d399'}" font-size="12" font-weight="800">${isFlipped ? L("Bit 0（翻轉）", "Bit 0 (flipped)") : 'Bit 1'}</text>
+              <text x="310" y="48" fill="${isFlipped ? '#ef4444' : '#34d399'}" font-size="12" font-weight="800">${isFlipped ? L("位元 0（翻轉）", "Bit 0 (flipped)") : L("位元 1", "Bit 1")}</text>
             </g>
 
             <!-- 2. 中間攻擊行 (Aggressor Row N - 被高頻頻繁開關) -->
@@ -65,7 +65,7 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
               <rect x="20" y="35" width="220" height="16" rx="3" fill="#1e293b"/>
               <rect x="20" y="35" width="${(chargeLevel / 100) * 220}" height="16" rx="3" fill="${isFlipped ? '#ef4444' : '#10b981'}"/>
               <text x="250" y="48" fill="${isFlipped ? '#ef4444' : '#cbd5e1'}" font-size="10.5" font-weight="700">${L("電荷", "Charge")}: ${chargeLevel}%</text>
-              <text x="310" y="48" fill="${isFlipped ? '#ef4444' : '#34d399'}" font-size="12" font-weight="800">${isFlipped ? L("Bit 0（翻轉）", "Bit 0 (flipped)") : 'Bit 1'}</text>
+              <text x="310" y="48" fill="${isFlipped ? '#ef4444' : '#34d399'}" font-size="12" font-weight="800">${isFlipped ? L("位元 0（翻轉）", "Bit 0 (flipped)") : L("位元 1", "Bit 1")}</text>
             </g>
 
             <!-- 右側：物理原理與資安警示看板 -->
@@ -117,13 +117,13 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
       const cur = pvtData[pvtCorner];
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PVT Process Corners and DVFS Model">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${L('PVT 製程角與 DVFS 動態調壓調頻模型', 'PVT Process Corners and DVFS Model')}">
           <!-- 上方工藝角按鈕 -->
           <g transform="translate(100, 20)">
             ${Object.keys(pvtData).map((c, i) => `
               <g class="pvt-btn" data-corner="${c}" role="button" tabindex="0" aria-pressed="${pvtCorner === c}" aria-label="${esc(`${c} ${L("製程角示例", "corner example")}`)}" style="cursor: pointer;" transform="translate(${i * 200}, 0)">
                 <rect x="0" y="0" width="180" height="28" rx="4" fill="${pvtCorner === c ? (c === 'SS' ? '#ef4444' : c === 'TT' ? '#10b981' : '#38bdf8') : '#1e293b'}" stroke="${pvtCorner === c ? '#ffffff' : '#334155'}" stroke-width="1.5"/>
-                <text x="90" y="18" text-anchor="middle" fill="${pvtCorner === c ? '#09131b' : '#cbd5e1'}" font-size="11.5" font-weight="800">${c} Corner (${c === 'SS' ? L("慢速", "slow") : c === 'TT' ? L("典型", "typical") : L("快速", "fast")})</text>
+                <text x="90" y="18" text-anchor="middle" fill="${pvtCorner === c ? '#09131b' : '#cbd5e1'}" font-size="11.5" font-weight="800">${c} ${L('製程角', 'Corner')} (${c === 'SS' ? L("慢速", "slow") : c === 'TT' ? L("典型", "typical") : L("快速", "fast")})</text>
               </g>
             `).join('')}
           </g>
@@ -202,8 +202,8 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
           <div class="eng-obj-metric-note">${L("教學離散度示例，非此晶圓量測；P、V、T 為獨立的驗證維度。", "Illustrative spread, not wafer measurements; process, voltage, and temperature are independent validation dimensions.")}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${L("晶片分箱機制 (Binning)", "Chip binning")}</div>
-          <div class="eng-obj-metric-value">Speed Binned</div>
+          <div class="eng-obj-metric-label">${L("晶片分箱機制（Binning）", "Chip binning")}</div>
+          <div class="eng-obj-metric-value">${L("速度分級", "Speed Binned")}</div>
           <div class="eng-obj-metric-note">${L("依量測的時序、功耗與產品規格分級；慢角不必然更省電。", "Bin against measured timing, power, and product specifications; slow corners are not necessarily lower-power.")}</div>
         </div>
         <div class="eng-obj-metric-card">
@@ -217,7 +217,7 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
     } else {
       // irdrop 模式
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IR Drop Dynamic Voltage Drop and Clock Jitter">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${L('PDN 動態壓降（IR Drop）與時脈抖動模型', 'IR Drop Dynamic Voltage Drop and Clock Jitter')}">
           <!-- 上方控制切換 -->
           <g transform="translate(240, 20)">
             <rect x="0" y="0" width="160" height="26" rx="4" class="burst-btn" data-burst="false" role="button" tabindex="0" aria-pressed="${isBurst === false}" aria-label="${esc(L("閒置負載示例", "Idle-load example"))}" fill="${!isBurst ? '#10b981' : '#1e293b'}" style="cursor: pointer;"/>
@@ -342,8 +342,8 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
             <div class="eng-obj-metric-note">${lang === 'en' ? 'PDN design, power management and ECC reduce risk; limits depend on the product and fault pattern.' : 'PDN 設計、電源管理與 ECC 降低風險；限制依產品與錯誤型態而異。'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Droop Stretch · SDC/PRAC · Read-Scrub' : 'Droop Stretch · SDC/PRAC · Read-Scrub'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Droop Stretch · SDC/PRAC · Read-Scrub' : '壓降時脈伸展 · 靜默損毀／PRAC · 讀取巡檢刷新'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Characterize droop, silent corruption and read disturb; validate each mitigation against its fault model.' : '量測壓降、靜默損毀與讀取擾動，並依各失效模型驗證對策。'}</div>
           </div>
         </div>

@@ -41,11 +41,15 @@ export function generate8dFromOcap(chId, lang = 'zh') {
   let rcaSteps = '';
   if (Array.isArray(ocap.steps)) {
     rcaSteps = ocap.steps.map((s, idx) => {
-      const q = isEn ? s.questionEn : s.questionZh;
-      const act = isEn ? s.actionEn : s.actionZh;
-      return `Step ${idx + 1}: ${q} -> ${act}`;
+      const text = isEn
+        ? (s.textEn || [s.questionEn, s.actionEn].filter(Boolean).join(' → '))
+        : (s.textZh || [s.questionZh, s.actionZh].filter(Boolean).join(' → '));
+      const prefix = isEn ? `Step ${idx + 1}` : `步驟 ${idx + 1}`;
+      return `${prefix}: ${text}`;
     }).join('\n');
   }
+  const rcaSummary = isEn ? (ocap.rcaEn || '') : (ocap.rcaZh || '');
+  const d4Details = [rcaSummary, rcaSteps].filter(Boolean).join('\n');
 
   return {
     chId,
@@ -55,7 +59,7 @@ export function generate8dFromOcap(chId, lang = 'zh') {
     d1: isEn ? 'Champion: Fab Director | Leader: Senior PIE Engineer | Members: Litho PE, Plasma EE, Yield Analyst, Metrology QA' : '負責人：廠長／部經理 | 主組長：資深整合工程師 (PIE) | 組員：製程工程師 (PE)、設備工程師 (EE)、良率分析 (YE)、品質保證 (QA)',
     d2: isEn ? `[What] ${title}\n[When] Detected at inline metrology step\n[Where] Module ${chId.toUpperCase()} cleanroom bay\n[Trigger] ${trigger}\n[Scope] 25 wafers in active FOUP` : `【異常現象】${title}\n【發生時間】線上檢測時發現\n【發生位置】無塵室 ${chId.toUpperCase()} 站點機台\n【觸發標準】${trigger}\n【受害範圍】當前 FOUP 內 25 片晶圓，以及同 Recipe 關聯批次`,
     d3: isEn ? `[Immediate Action] ${containment}\n[Traceability] Octopus sweep on preceding/succeeding 5 lots in stocker.\n[Tool State] Tool set to DOWN; RMS checksum locked.` : `【緊急防堵】${containment}\n【批次追溯】啟動章魚防堵法，清查前後 5 批同一機台在製品 (WIP)。\n【機台處置】機台轉為 Down 狀態，MES 鎖定派工卡控。`,
-    d4: isEn ? `[Root Cause Analysis]\n${rcaSteps || 'Analyzed via 5-Why and SEM physical failure analysis.'}` : `【物理肇因分析 5-Why】\n${rcaSteps || '透過雙束 FIB 切片與 SEM 電顯確認物理失效機制，追溯化學品/射頻匹配源頭。'}`,
+    d4: isEn ? `[Root Cause Analysis]\n${d4Details || 'Analyzed via 5-Why and SEM physical failure analysis.'}` : `【物理肇因分析 5-Why】\n${d4Details || '透過雙束 FIB 切片與 SEM 電顯確認物理失效機制，追溯化學品/射頻匹配源頭。'}`,
     d5: isEn ? `[Selected PCA] Replace degraded chamber component and recalibrate flow mass controllers.` : `【永久對策評選】更換劣化之腔體零件（如 Focus Ring/Showerhead），校正質量流量控制器 (MFC) 並進行 3 批 Dummy 驗證。`,
     d6: isEn ? `[Validation] Processed 3 monitor wafers. Cpk recovered to >1.45. ${disposition}` : `【實施驗證】投入 3 批控片進行復機確認，量測 49 點均勻度良好，Cpk 達標 ≥ 1.45。${disposition}`,
     d7: isEn ? `[Poka-Yoke] ${prevention}\nUpdated Control Plan and FMEA severity rank.` : `【預防再發防呆】${prevention}\n同步更新製程管制計畫書 (Control Plan) 與製程 FMEA 嚴重度評級，建立 SPC Nelson 判異自動 Hold 機互鎖。`,
@@ -98,17 +102,30 @@ export function save8dDraft(chId, data) {
 /**
  * 匯出 8D 表單為標準 Markdown 格式
  * @param {Record<string, string>} report
+ * @param {'zh'|'en'} [lang='zh']
  * @returns {string}
  */
-export function export8dToMarkdown(report) {
-  return `# ${report.title || '8D 異常工程報告'}\n\n` +
+export function export8dToMarkdown(report, lang = 'zh') {
+  if (lang === 'en') {
+    return `# ${report.title || '8D Excursion Engineering Report'}\n\n` +
+      `> Report ID: ${report.reportId} | Date: ${report.date}\n\n` +
+      `## D1: Team Formation\n${report.d1}\n\n` +
+      `## D2: Problem Description (5W2H)\n${report.d2}\n\n` +
+      `## D3: Interim Containment Actions (ICA)\n${report.d3}\n\n` +
+      `## D4: Root Cause Analysis (RCA)\n${report.d4}\n\n` +
+      `## D5: Permanent Corrective Actions (PCA)\n${report.d5}\n\n` +
+      `## D6: Implement & Validate PCA\n${report.d6}\n\n` +
+      `## D7: Prevent Recurrence (Poka-Yoke)\n${report.d7}\n\n` +
+      `## D8: Team Recognition & Closure\n${report.d8}\n`;
+  }
+  return `# ${report.title || '8D 異常改善工程報告'}\n\n` +
     `> 報告編號：${report.reportId} | 建立日期：${report.date}\n\n` +
-    `## D1: 改善小組 (Team Formation)\n${report.d1}\n\n` +
-    `## D2: 問題描述 (Problem Description 5W2H)\n${report.d2}\n\n` +
-    `## D3: 緊急防堵對策 (Interim Containment Actions)\n${report.d3}\n\n` +
-    `## D4: 根本原因分析 (Root Cause Analysis RCA)\n${report.d4}\n\n` +
-    `## D5: 永久改善對策 (Permanent Corrective Actions)\n${report.d5}\n\n` +
-    `## D6: 實施與驗證對策 (Implement & Validate PCA)\n${report.d6}\n\n` +
-    `## D7: 預防再發防呆措施 (Prevent Recurrence Poka-Yoke)\n${report.d7}\n\n` +
-    `## D8: 團隊肯定與結案 (Recognition & Sign-off)\n${report.d8}\n`;
+    `## D1：改善小組建立\n${report.d1}\n\n` +
+    `## D2：問題與異常描述（5W2H）\n${report.d2}\n\n` +
+    `## D3：緊急防堵隔離對策（ICA）\n${report.d3}\n\n` +
+    `## D4：根本原因分析（RCA）\n${report.d4}\n\n` +
+    `## D5：永久改善對策（PCA）\n${report.d5}\n\n` +
+    `## D6：實施與驗證對策\n${report.d6}\n\n` +
+    `## D7：預防再發與防呆互鎖\n${report.d7}\n\n` +
+    `## D8：團隊肯定與結案歸檔\n${report.d8}\n`;
 }

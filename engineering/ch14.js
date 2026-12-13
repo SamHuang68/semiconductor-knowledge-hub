@@ -16,10 +16,10 @@ export function renderProcessScalingObject(container, lang = 'zh') {
 
     if (activeTab === 'pitch') {
       const nodes = {
-        n28: { name: '28nm Planar (2011)', cpp: 115, mp: 90, finp: 60, height: 900, dens: '15 MTr/mm²' },
-        n7: { name: '7nm FinFET (2018)', cpp: 57, mp: 40, finp: 27, height: 240, dens: '95 MTr/mm²' },
-        n3: { name: '3nm FinFET/GAA (2022)', cpp: 45, mp: 23, finp: 21, height: 138, dens: '290 MTr/mm²' },
-        a16: { name: 'A16 1.6nm GAA + BSPDN (2026)', cpp: 48, mp: 22, finp: 18, height: 110, dens: '~350 MTr/mm²' }
+        n28: { name: lang === 'en' ? '28nm Planar (2011)' : '28nm 平面電晶體（2011）', cpp: 115, mp: 90, finp: 60, height: 900, dens: '15 MTr/mm²' },
+        n7: { name: lang === 'en' ? '7nm FinFET (2018)' : '7nm FinFET 節點（2018）', cpp: 57, mp: 40, finp: 27, height: 240, dens: '95 MTr/mm²' },
+        n3: { name: lang === 'en' ? '3nm FinFET/GAA (2022)' : '3nm FinFET/GAA 節點（2022）', cpp: 45, mp: 23, finp: 21, height: 138, dens: '290 MTr/mm²' },
+        a16: { name: lang === 'en' ? 'A16 1.6nm GAA + BSPDN (2026)' : 'A16 1.6nm GAA + 背面供電（2026）', cpp: 48, mp: 22, finp: 18, height: 110, dens: '~350 MTr/mm²' }
       };
       const cur = nodes[activeNode];
 
@@ -272,23 +272,23 @@ export function renderProcessScalingObject(container, lang = 'zh') {
             <!-- 對比 1: 9-Track (成熟節點) -->
             <g transform="translate(30, 50)">
               <rect x="0" y="0" width="180" height="240" rx="4" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
-              <text x="90" y="25" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">9-Track (28nm)</text>
+              <text x="90" y="25" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">${lang === 'en' ? '9-Track (28nm)' : '9 軌標準單元（28nm）'}</text>
               <line x1="20" y1="35" x2="160" y2="35" stroke="#334155"/>
               ${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(tr => `
                 <line x1="20" y1="${55 + tr * 18}" x2="160" y2="${55 + tr * 18}" stroke="#475569" stroke-width="2"/>
               `).join('')}
-              <text x="90" y="228" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Cell Height = 9 × 90 = 810 nm</text>
+              <text x="90" y="228" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${lang === 'en' ? 'Cell Height' : '單元高度'} = 9 × 90 = 810 nm</text>
             </g>
 
             <!-- 對比 2: 6-Track (先進 FinFET) -->
             <g transform="translate(250, 50)">
               <rect x="0" y="0" width="180" height="240" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
-              <text x="90" y="25" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">6-Track (7nm/5nm)</text>
+              <text x="90" y="25" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">${lang === 'en' ? '6-Track (7nm/5nm)' : '6 軌標準單元（7nm/5nm）'}</text>
               <line x1="20" y1="35" x2="160" y2="35" stroke="#334155"/>
               ${[0, 1, 2, 3, 4, 5].map(tr => `
                 <line x1="20" y1="${65 + tr * 24}" x2="160" y2="${65 + tr * 24}" stroke="#38bdf8" stroke-width="2.5"/>
               `).join('')}
-              <text x="90" y="228" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="700">Cell Height = 6 × 40 = 240 nm</text>
+              <text x="90" y="228" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="700">${lang === 'en' ? 'Cell Height' : '單元高度'} = 6 × 40 = 240 nm</text>
             </g>
 
             <!-- 對比 3: 5-Track / 4.5-Track (2nm GAA + 背面供電) -->
@@ -301,7 +301,7 @@ export function renderProcessScalingObject(container, lang = 'zh') {
               `).join('')}
               <rect x="20" y="195" width="140" height="18" fill="#f59e0b" opacity="0.3"/>
               <text x="90" y="208" text-anchor="middle" fill="#f59e0b" font-size="9.5" font-weight="800">${lang === 'en' ? "BSPDN example (unverified)" : "背面供電示意（未核實）"}</text>
-              <text x="90" y="228" text-anchor="middle" fill="#10b981" font-size="10.5" font-weight="700">Cell Height = 5 × 22 = 110 nm</text>
+              <text x="90" y="228" text-anchor="middle" fill="#10b981" font-size="10.5" font-weight="700">${lang === 'en' ? 'Cell Height' : '單元高度'} = 5 × 22 = 110 nm</text>
             </g>
           </g>
           <g class="eng-kinetic-overlay" pointer-events="none"><path d="M 120,310 Q 400,200 680,100" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="9 6" class="anim-data-flow" opacity="0.7"/><circle cx="560" cy="150" r="32" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5 5" class="anim-beam" opacity="0.65"/></g>
@@ -313,7 +313,7 @@ export function renderProcessScalingObject(container, lang = 'zh') {
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? "Standard-cell track evolution" : "標準單元軌道演進"}</div>
           <div class="eng-obj-metric-value">9T → 6T → 5T</div>
-          <div class="eng-obj-metric-note">${lang === 'en' ? "DTCO (design-technology co-optimization)" : "DTCO (設計與製程協同優化)"}</div>
+          <div class="eng-obj-metric-note">${lang === 'en' ? "DTCO (design-technology co-optimization)" : "DTCO（設計與製程協同優化）"}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? "BSPDN teaching example (unverified)" : "BSPDN 教學示例（未核實）"}</div>
@@ -362,13 +362,13 @@ export function renderProcessScalingObject(container, lang = 'zh') {
             <div class="eng-obj-metric-note">${lang === 'en' ? 'CPP gate pitch, M1P metal pitch, 5T cells, DTCO (BPR/BSPDN) & STCO 3D chiplets' : 'CPP 閘極節距、M1P 金屬節距、5T 單元、DTCO (BPR/BSPDN) 與 STCO 3D 小晶片'}</div>
           </div>
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Standard-Cell Area & Dark-Silicon Law' : '標準單元面積與後丹納德定律 (Scaling Law)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Standard-Cell Area & Dark-Silicon Law' : '標準單元面積與後丹納德定律（縮放定律）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'A_cell = N_CPP·CPP·N_T·M1P · P = αCV²f + V·I_leak' : 'A_cell = N_CPP·CPP·N_T·M1P · P = αCV²f + V·I_leak'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'CPP×M1P sets true density; dark silicon drives BSPDN & 3D STCO' : 'CPP×M1P 決定真實密度，暗矽效應催生 BSPDN 與 STCO 3D 小晶片'}</div>
           </div>
                   <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆 (Failure & OCAP)'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Pin Deadlock · Ru/Mo RC · MEEF/EPE' : 'Pin Deadlock · Ru/Mo RC · MEEF/EPE'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Pin Deadlock · Ru/Mo RC · MEEF/EPE' : '腳位繞線死結 · Ru/Mo 電阻牆 · MEEF／邊緣放置誤差'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Solves low-track routing deadlock via BSPDN, Ru/Mo RC wall & High-NA MEEF' : '以背面供電解放矮單元繞線死結、短自由程金屬突破 RC 牆與 High-NA 壓低 MEEF'}</div>
           </div>
         </div>
