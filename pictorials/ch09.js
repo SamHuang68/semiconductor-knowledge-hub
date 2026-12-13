@@ -28,7 +28,8 @@ import {
   thinArrow,
   DIEL_C,
   BARRIER,
-  OXIDE
+  OXIDE,
+  OXIDE_LINE
 } from './shared.js';
 
 
@@ -144,7 +145,7 @@ function qtimeBar(spec, en, kit) {
   let svg = r1.svg + r2.svg;
   const sy = 24 + r1.height + r2.height + 16, bx = 40, bw = 560, gEnd = 300, yEnd = 420, by = sy + 82;
   // 三個表面小剖面
-  const surf = (cx, ox, dots) => `<rect x="${cx - 46}" y="${sy + 30}" width="92" height="22" fill="${SI}" stroke="${INK_2}"/>` + (ox ? `<rect x="${cx - 46}" y="${sy + 30 - ox}" width="92" height="${ox}" fill="${OXIDE}" stroke="${AMBER}" stroke-width=".8"/>` : '')
+  const surf = (cx, ox, dots) => `<rect x="${cx - 46}" y="${sy + 30}" width="92" height="22" fill="${SI}" stroke="${INK_2}"/>` + (ox ? `<rect x="${cx - 46}" y="${sy + 30 - ox}" width="92" height="${ox}" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".8"/>` : '')
     + dots.map(d => `<circle cx="${cx - 40 + d * 8}" cy="${sy + 30 - ox - 3}" r="2.4" fill="${INK_2}"/>`).join('');
   svg += surf(140, 0, []) + surf(360, 2.5, [3, 8]) + surf(530, 4.5, [1, 4, 6, 9, 11]);
   svg += para(140, sy + 8, L('fresh'), 190, 9.5, TEAL, 'middle', 700).svg
@@ -220,7 +221,7 @@ function cleanClauses(spec, en, kit) {
   xs.forEach((x, i) => {
     const hot = i === 3;
     svg += `<rect x="${x - 2}" y="${sy + 30}" width="${sw + 4}" height="8" fill="${hot ? '#fdba74' : BLUE_L}" stroke="${hot ? RED : BLUE}" stroke-width=".8"/><rect x="${x}" y="${sy + 12}" width="${sw}" height="18" fill="${SI}" stroke="${INK_2}"/>`;
-    if (i < 2) svg += `<rect x="${x}" y="${sy + 7}" width="${sw}" height="5" fill="${OXIDE}" stroke="${AMBER}" stroke-width=".8"/>`;
+    if (i < 2) svg += `<rect x="${x}" y="${sy + 7}" width="${sw}" height="5" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".8"/>`;
     if (i === 1) svg += [8, 26, 44, 62].map(d => `<circle cx="${x + d}" cy="${sy - 12 + (d % 3) * 3}" r="2.4" fill="${TEAL_L}" stroke="${TEAL}"/><circle cx="${x + d + 4}" cy="${sy - 12 + (d % 3) * 3}" r="2.4" fill="${BLUE_L}" stroke="${BLUE}"/>`).join('');
     if (i === 2) svg += `<rect x="${x}" y="${sy}" width="${sw}" height="12" fill="#f5f5f4" stroke="${INK_2}" stroke-width=".8"/>` + Array.from({ length: 8 }, (_, k) => `<circle cx="${x + 5 + k * 8}" cy="${sy + 6 + (k % 2) * 2 - 1}" r="2" fill="#d6d3d1" stroke="${MUTED}" stroke-width=".5"/>`).join('');
     if (hot) svg += [10, 30, 50, 66].map((d, k) => `<circle cx="${x + d}" cy="${sy - 4 - k * 5}" r="2.2" fill="#d6d3d1" stroke="${MUTED}" stroke-width=".6"/>` + thinArrow(x + d, sy - 8 - k * 5, x + d, sy - 18 - k * 5, MUTED, 1)).join('')

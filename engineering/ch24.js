@@ -41,10 +41,10 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
               <rect x="0" y="0" width="340" height="65" rx="4" fill="#0f172a" stroke="${isFlipped ? '#ef4444' : '#334155'}" stroke-width="${isFlipped ? 2 : 1}"/>
               <text x="20" y="25" fill="${isFlipped ? '#ef4444' : '#38bdf8'}" font-size="11" font-weight="750">${L("受害行 N−1 儲存電容", "Victim row N−1 capacitors")}</text>
               <!-- 電荷狀態條 -->
-              <rect x="20" y="35" width="220" height="16" rx="3" fill="#1e293b"/>
-              <rect x="20" y="35" width="${(chargeLevel / 100) * 220}" height="16" rx="3" fill="${isFlipped ? '#ef4444' : '#10b981'}"/>
-              <text x="250" y="48" fill="${isFlipped ? '#ef4444' : '#cbd5e1'}" font-size="10.5" font-weight="700">${L("電荷", "Charge")}: ${chargeLevel}%</text>
-              <text x="310" y="48" fill="${isFlipped ? '#ef4444' : '#34d399'}" font-size="12" font-weight="800">${isFlipped ? L("位元 0（翻轉）", "Bit 0 (flipped)") : L("位元 1", "Bit 1")}</text>
+              <rect x="20" y="35" width="190" height="16" rx="3" fill="#1e293b"/>
+              <rect x="20" y="35" width="${(chargeLevel / 100) * 190}" height="16" rx="3" fill="${isFlipped ? '#ef4444' : '#10b981'}"/>
+              <text x="220" y="48" fill="${isFlipped ? '#ef4444' : '#cbd5e1'}" font-size="10.5" font-weight="700">${L("電荷", "Charge")}: ${chargeLevel}%</text>
+              <text x="325" y="25" text-anchor="end" fill="${isFlipped ? '#ef4444' : '#34d399'}" font-size="12" font-weight="800">${isFlipped ? L("位元 0（翻轉）", "Bit 0 (flipped)") : L("位元 1", "Bit 1")}</text>
             </g>
 
             <!-- 2. 中間攻擊行 (Aggressor Row N - 被高頻頻繁開關) -->
@@ -62,10 +62,10 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
               <rect x="0" y="0" width="340" height="65" rx="4" fill="#0f172a" stroke="${isFlipped ? '#ef4444' : '#334155'}" stroke-width="${isFlipped ? 2 : 1}"/>
               <text x="20" y="25" fill="${isFlipped ? '#ef4444' : '#38bdf8'}" font-size="11" font-weight="750">${L("受害行 N+1 儲存電容", "Victim row N+1 capacitors")}</text>
               <!-- 電荷狀態條 -->
-              <rect x="20" y="35" width="220" height="16" rx="3" fill="#1e293b"/>
-              <rect x="20" y="35" width="${(chargeLevel / 100) * 220}" height="16" rx="3" fill="${isFlipped ? '#ef4444' : '#10b981'}"/>
-              <text x="250" y="48" fill="${isFlipped ? '#ef4444' : '#cbd5e1'}" font-size="10.5" font-weight="700">${L("電荷", "Charge")}: ${chargeLevel}%</text>
-              <text x="310" y="48" fill="${isFlipped ? '#ef4444' : '#34d399'}" font-size="12" font-weight="800">${isFlipped ? L("位元 0（翻轉）", "Bit 0 (flipped)") : L("位元 1", "Bit 1")}</text>
+              <rect x="20" y="35" width="190" height="16" rx="3" fill="#1e293b"/>
+              <rect x="20" y="35" width="${(chargeLevel / 100) * 190}" height="16" rx="3" fill="${isFlipped ? '#ef4444' : '#10b981'}"/>
+              <text x="220" y="48" fill="${isFlipped ? '#ef4444' : '#cbd5e1'}" font-size="10.5" font-weight="700">${L("電荷", "Charge")}: ${chargeLevel}%</text>
+              <text x="325" y="25" text-anchor="end" fill="${isFlipped ? '#ef4444' : '#34d399'}" font-size="12" font-weight="800">${isFlipped ? L("位元 0（翻轉）", "Bit 0 (flipped)") : L("位元 1", "Bit 1")}</text>
             </g>
 
             <!-- 右側：物理原理與資安警示看板 -->
@@ -85,7 +85,6 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
               <text x="127" y="222" text-anchor="middle" fill="${isFlipped ? '#fca5a5' : '#a7f3d0'}" font-size="9.5">${isFlipped ? L("刷新不能恢復已遺失資料", "Refresh cannot recover lost data") : L("TRR 防護能力依實作而異", "TRR effectiveness varies by design")}</text>
             </g>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="205" r="72" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 130,65 Q 400,35 670,65" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g><g class="eng-kinetic-overlay" pointer-events="none"><path d="M 140,185 L 660,185 M 140,245 L 660,245" fill="none" stroke="#f43f5e" stroke-width="2" stroke-dasharray="7 5" class="anim-data-flow" opacity="0.72"/><line x1="400" y1="85" x2="400" y2="335" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="6 5" class="anim-beam" opacity="0.7"/></g>
         </svg>
       `;
 
@@ -190,8 +189,6 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
               <text x="115" y="195" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${pvtCorner === 'SS' ? L("僅在核准範圍內調壓或降頻", "Use approved voltage / frequency") : pvtCorner === 'TT' ? L("使用經驗證的 P-State", "Use validated P-states") : L("驗證降低電壓後的時序", "Validate timing at lower voltage")}</text>
             </g>
           </g>
-          <g class="eng-kinetic-overlay" pointer-events="none"><path d="M 140,185 L 660,185 M 140,245 L 660,245" fill="none" stroke="#f43f5e" stroke-width="2" stroke-dasharray="7 5" class="anim-data-flow" opacity="0.72"/><line x1="400" y1="85" x2="400" y2="335" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="6 5" class="anim-beam" opacity="0.7"/></g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -280,8 +277,6 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
               <text x="105" y="195" text-anchor="middle" fill="${isBurst ? '#fca5a5' : '#a7f3d0'}" font-size="9">${isBurst ? L("選項：評估去耦與負載斜率", "Assess decoupling / load ramp") : L("12 A × 1.4 mΩ ≈ 16.8 mV", "12 A × 1.4 mΩ ≈ 16.8 mV")}</text>
             </g>
           </g>
-          <g class="eng-kinetic-overlay" pointer-events="none"><path d="M 140,185 L 660,185 M 140,245 L 660,245" fill="none" stroke="#f43f5e" stroke-width="2" stroke-dasharray="7 5" class="anim-data-flow" opacity="0.72"/><line x1="400" y1="85" x2="400" y2="335" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="6 5" class="anim-beam" opacity="0.7"/></g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

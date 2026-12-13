@@ -103,7 +103,6 @@ export function renderProcessScalingObject(container, lang = 'zh') {
               <text x="115" y="192" text-anchor="middle" fill="#ec4899" font-size="10" font-weight="700">${lang === 'en' ? "Node name ≠ a single dimension" : "節點名稱不等於單一物理尺寸"}</text>
             </g>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="205" r="72" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 130,65 Q 400,35 670,65" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g><g class="eng-kinetic-overlay" pointer-events="none"><path d="M 120,310 Q 400,200 680,100" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="9 6" class="anim-data-flow" opacity="0.7"/><circle cx="560" cy="150" r="32" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5 5" class="anim-beam" opacity="0.65"/></g>
         </svg>
       `;
 
@@ -200,14 +199,15 @@ export function renderProcessScalingObject(container, lang = 'zh') {
 
             <!-- 曲線 4: 漏電流密度 (急遽上升) -->
             <path d="M 40,275 L 150,270 L 220,250 Q 320,200 440,90" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-dasharray="4,4"/>
-            <text class="ch14-curve-label" x="280" y="377" fill="#ec4899" font-size="10" font-weight="700">${lang === 'en' ? "Leakage (tunneling rise)" : "靜態漏電 (穿隧暴增)"}</text>
+            <text class="ch14-curve-label" x="280" y="377" fill="#ec4899" font-size="10" font-weight="700">${lang === 'en' ? "Leakage (tunneling rise)" : "靜態漏電（穿隧上升）"}</text>
           </g>
 
           <!-- 右側動態功率儀表板看板 -->
           <g transform="translate(560, 45)">
             <rect x="0" y="0" width="180" height="280" rx="6" fill="#0f172a" stroke="${isPowerWall ? '#ef4444' : '#10b981'}" stroke-width="1.5"/>
-            <text x="90" y="24" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="750">${lang === 'en' ? "Teaching-model power split" : "教學模型功耗組成"}</text>
-            <line x1="15" y1="34" x2="165" y2="34" stroke="#334155" stroke-width="1"/>
+            <text x="90" y="20" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="750">${lang === 'en' ? "Teaching-model power split" : "教學模型功耗組成"}</text>
+            <text x="90" y="34" text-anchor="middle" fill="#94a3b8" font-size="9">${lang === 'en' ? "Illustrative example, not measured data" : "示意例值，非實測數據"}</text>
+            <line x1="15" y1="40" x2="165" y2="40" stroke="#334155" stroke-width="1"/>
 
             <!-- 功耗堆疊長條圖 -->
             <g transform="translate(30, 50)">
@@ -236,8 +236,6 @@ export function renderProcessScalingObject(container, lang = 'zh') {
               <text x="75" y="64" text-anchor="middle" fill="#94a3b8" font-size="9">${lang === 'en' ? "Model frequency:" : "模型頻率："} ~${fGhz.toFixed(1)} GHz</text>
             </g>
           </g>
-          <g class="eng-kinetic-overlay" pointer-events="none"><path d="M 120,310 Q 400,200 680,100" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="9 6" class="anim-data-flow" opacity="0.7"/><circle cx="560" cy="150" r="32" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5 5" class="anim-beam" opacity="0.65"/></g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -297,15 +295,13 @@ export function renderProcessScalingObject(container, lang = 'zh') {
               <text x="90" y="25" text-anchor="middle" fill="#10b981" font-size="12" font-weight="800">${lang === 'en' ? "N2/A16: 5T example" : "N2/A16：5T 示意"}</text>
               <line x1="20" y1="35" x2="160" y2="35" stroke="#334155"/>
               ${[0, 1, 2, 3, 4].map(tr => `
-                <line x1="20" y1="${75 + tr * 28}" x2="160" y2="${75 + tr * 28}" stroke="#10b981" stroke-width="3"/>
+                <line x1="20" y1="${70 + tr * 22}" x2="160" y2="${70 + tr * 22}" stroke="#10b981" stroke-width="3"/>
               `).join('')}
-              <rect x="20" y="195" width="140" height="18" fill="#f59e0b" opacity="0.3"/>
-              <text x="90" y="208" text-anchor="middle" fill="#f59e0b" font-size="9.5" font-weight="800">${lang === 'en' ? "BSPDN example (unverified)" : "背面供電示意（未核實）"}</text>
+              <rect x="16" y="186" width="148" height="16" rx="3" fill="#f59e0b" opacity="0.22"/>
+              <text x="90" y="198" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="700">${lang === 'en' ? "BSPDN example (unverified)" : "背面供電示意（未核實）"}</text>
               <text x="90" y="228" text-anchor="middle" fill="#10b981" font-size="10.5" font-weight="700">${lang === 'en' ? 'Cell Height' : '單元高度'} = 5 × 22 = 110 nm</text>
             </g>
           </g>
-          <g class="eng-kinetic-overlay" pointer-events="none"><path d="M 120,310 Q 400,200 680,100" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="9 6" class="anim-data-flow" opacity="0.7"/><circle cx="560" cy="150" r="32" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5 5" class="anim-beam" opacity="0.65"/></g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

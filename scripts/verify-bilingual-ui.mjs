@@ -127,10 +127,11 @@ for (const pid of ['pattern', 'quality', 'dispatch']) {
 console.log('[PASS] signal-reading.js 與 scenario-practice.js 雙語切換各自零洩漏');
 
 console.log('--- 7. 檢驗 index.html 預設繁中與介面純度（無殘留英文標籤） ---');
-assert.match(html, /<html lang="zh-Hant">/, 'index.html 預設 lang 必須為 zh-Hant');
-assert.match(html, /class="lang-btn is-active" data-lang="zh"/, 'index.html 預設啟用按鈕必須為 zh');
+const staticHtml = html.replace(/<!-- shell-en:start -->[\s\S]*?<!-- shell-en:end -->/, '');
+assert.match(staticHtml, /<html lang="zh-Hant">/, 'index.html 預設 lang 必須為 zh-Hant');
+assert.match(staticHtml, /class="lang-btn is-active" data-lang="zh"/, 'index.html 預設啟用按鈕必須為 zh');
 for (const banned of ['(Light Mode)', '(Litho Amber Mode)', '(Previous Chapter)', '(Next Chapter)', '(Global Search)', '(Shortcuts Help)', '(Close Modal)', '(Standby)', 'Language Switcher', 'Theme Switcher', 'Wafer Cross-Section Evolution']) {
-  assert.ok(!html.includes(banned), `index.html 含未統一英文標籤：${banned}`);
+  assert.ok(!staticHtml.includes(banned), `index.html 含未統一英文標籤：${banned}`);
 }
 const appNorm = app.replace(/\r\n/g, '\n');
 const zhBlock = appNorm.match(/\n\s+zh: \{([\s\S]*?)\n\s+\},\n\s+en: \{/)?.[1] || '';

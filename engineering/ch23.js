@@ -15,7 +15,10 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
     if (activeTab === 'qtime') {
       let timeRemaining = qtimeState === 'safe' ? '3h 42m' : qtimeState === 'warning' ? '0h 18m' : L("逾時 12m", "12m overdue");
       let circleStroke = qtimeState === 'safe' ? '#10b981' : qtimeState === 'warning' ? '#f59e0b' : '#ef4444';
-      let strokeDash = qtimeState === 'safe' ? '400, 500' : qtimeState === 'warning' ? '150, 500' : '0, 500';
+      // 2.37.4：圓環長度依剩餘時間佔 4 h 示例的比例計算（3h42m＝92.5%、18m＝7.5%），原本固定 400／150 與文字不符
+      const ringC = 2 * Math.PI * 85;
+      const remainMin = qtimeState === 'safe' ? 222 : qtimeState === 'warning' ? 18 : 0;
+      let strokeDash = `${(ringC * remainMin / 240).toFixed(1)}, ${ringC.toFixed(1)}`;
 
       viewportHtml = `
         <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${L('Q-Time 逾時倒數與警示模型', 'Q-Time Excursion Countdown and Alarm Model')}">
@@ -39,9 +42,11 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
             <g transform="translate(80, 50)">
               <circle cx="100" cy="100" r="85" fill="#0f172a" stroke="#334155" stroke-width="12"/>
               <circle cx="100" cy="100" r="85" fill="none" stroke="${circleStroke}" stroke-width="12" stroke-dasharray="${strokeDash}" stroke-linecap="round" transform="rotate(-90 100 100)"/>
-              <text x="100" y="85" text-anchor="middle" fill="#94a3b8" font-size="12">${L("Q-Time 剩餘時間", "Q-time remaining")}</text>
-              <text x="100" y="115" text-anchor="middle" fill="${circleStroke}" font-size="20" font-weight="800">${timeRemaining}</text>
-              <text x="100" y="140" text-anchor="middle" fill="#64748b" font-size="10.5">${L("清洗 → 進爐（示例上限 4h）", "Clean → furnace (example: 4h)")}</text>
+              <text x="100" y="80" text-anchor="middle" fill="#94a3b8" font-size="11">${L("Q-Time 剩餘時間", "Q-time remaining")}</text>
+              <text x="100" y="108" text-anchor="middle" fill="${circleStroke}" font-size="18" font-weight="800">${timeRemaining}</text>
+              <!-- 2.37.5：步驟說明改兩行、縮小字級，三種狀態與中英文都留在圓環內緣之內 -->
+              <text x="100" y="132" text-anchor="middle" fill="#64748b" font-size="10">${L("清洗 → 進爐", "Clean → furnace")}</text>
+              <text x="100" y="146" text-anchor="middle" fill="#64748b" font-size="10">${L("（示例上限 4h）", "(example: 4h)")}</text>
             </g>
 
             <!-- 右側：氧化層物理厚度與系統處置動作 -->
@@ -55,7 +60,8 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
                 <text x="0" y="15" fill="#cbd5e1" font-size="11" font-weight="700">${L("矽表面自然氧化層（示意）：", "Native oxide (schematic):")}</text>
                 <rect x="0" y="25" width="280" height="40" rx="3" fill="#1e293b"/>
                 <!-- 矽基底 -->
-                <rect x="0" y="45" width="280" height="20" fill="#38bdf8" opacity="0.7"/>
+                <!-- 2.37.4：矽用材料色票的灰色（--ds-mat-si-fill），不再用氧化層慣用的淺藍 -->
+                <rect x="0" y="45" width="280" height="20" fill="#c7d2dc" stroke="#475569" stroke-width="1"/>
                 <text x="140" y="60" text-anchor="middle" fill="#09131b" font-size="10" font-weight="700">${L("單晶矽基板", "Silicon substrate")}</text>
                 <!-- 氧化層根據狀態變厚 -->
                 <rect x="0" y="${qtimeState === 'safe' ? 40 : qtimeState === 'warning' ? 34 : 26}" width="280" height="${qtimeState === 'safe' ? 5 : qtimeState === 'warning' ? 11 : 19}" fill="${circleStroke}"/>
@@ -73,7 +79,6 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
               </g>
             </g>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="205" r="72" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 130,65 Q 400,35 670,65" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g><g class="eng-kinetic-overlay" pointer-events="none"><path d="M 110,120 L 690,120 M 110,280 L 690,280" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 6" class="anim-data-flow" opacity="0.7"/><line x1="400" y1="100" x2="400" y2="310" stroke="#34d399" stroke-width="2" stroke-dasharray="6 5" class="anim-beam" opacity="0.65"/></g>
         </svg>
       `;
 
@@ -152,8 +157,6 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
               <text x="75" y="175" text-anchor="middle" fill="#cbd5e1" font-size="10">${L("機器手臂搬運晶圓", "Robot transfers wafers")}</text>
             </g>
           </g>
-          <g class="eng-kinetic-overlay" pointer-events="none"><path d="M 110,120 L 690,120 M 110,280 L 690,280" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 6" class="anim-data-flow" opacity="0.7"/><line x1="400" y1="100" x2="400" y2="310" stroke="#34d399" stroke-width="2" stroke-dasharray="6 5" class="anim-beam" opacity="0.65"/></g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -227,8 +230,6 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
               <text x="220" y="32" text-anchor="middle" fill="#34d399" font-size="16" font-weight="800">${L("綜合 OEE ≈ 90.3%（教學示例）", "OEE ≈ 90.3% (teaching example)")}</text>
             </g>
           </g>
-          <g class="eng-kinetic-overlay" pointer-events="none"><path d="M 110,120 L 690,120 M 110,280 L 690,280" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 6" class="anim-data-flow" opacity="0.7"/><line x1="400" y1="100" x2="400" y2="310" stroke="#34d399" stroke-width="2" stroke-dasharray="6 5" class="anim-beam" opacity="0.65"/></g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

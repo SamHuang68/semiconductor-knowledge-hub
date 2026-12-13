@@ -24,6 +24,13 @@ import {
   AL,
   VIOLET,
   W_PLUG,
+  OXIDE,
+  OXIDE_LINE,
+  METAL_GATE,
+  DOPED_N,
+  DOPED_N_LINE,
+  DOPED_P,
+  DOPED_P_LINE,
   card,
   tick,
   xmark,
@@ -81,14 +88,14 @@ function processLoop(spec, en, kit) {
   const leftBottom = r2 + bh;
   // 右：FEOL、MOL、BEOL 剖面。接觸窗往上接到第一層金屬；分界用虛線，不畫成硬切
   const X0 = 352, X1 = 478, yB = 146, yM = 186, yS = 196;
-  svg += `<rect x="${X0}" y="34" width="${X1 - X0}" height="${yS - 34}" fill="${LIGHT}" stroke="${LINE}"/><rect x="${X0}" y="${yB}" width="${X1 - X0}" height="${yM - yB}" fill="${TEAL_XL}" stroke="${LINE}"/>`
+  svg += `<rect x="${X0}" y="34" width="${X1 - X0}" height="${yS - 34}" fill="${LIGHT}" stroke="${LINE}"/><rect x="${X0}" y="${yB}" width="${X1 - X0}" height="${yM - yB}" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>`
     + `<rect x="${X0}" y="${yS}" width="${X1 - X0}" height="30" fill="${SI}" stroke="${INK_2}"/>`
-    + [X0, 411, X1 - 8].map(x => `<rect x="${x}" y="${yS}" width="8" height="16" fill="${TEAL_XL}" stroke="${TEAL}"/>`).join('');
+    + [X0, 411, X1 - 8].map(x => `<rect x="${x}" y="${yS}" width="8" height="16" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>`).join('');
   // 兩個電晶體：左 NMOS（N 型源汲極）、右 PMOS（P 型源汲極），接面比 STI 淺；鎢接觸窗落在源汲極與閘極上，第一層金屬就在接觸窗正上方
   const plugs = [];
-  [[381, BLUE_L, BLUE], [441, PINK_L, PINK]].forEach(([gx, f, s]) => {
+  [[381, DOPED_N, DOPED_N_LINE], [441, DOPED_P, DOPED_P_LINE]].forEach(([gx, f, s]) => {
     svg += `<rect x="${gx - 14}" y="${yS}" width="9" height="6" fill="${f}" stroke="${s}" stroke-width=".8"/><rect x="${gx + 5}" y="${yS}" width="9" height="6" fill="${f}" stroke="${s}" stroke-width=".8"/>`
-      + `<rect x="${gx - 5}" y="${yS - 10}" width="10" height="10" fill="${AMBER_L}" stroke="${AMBER}" stroke-width=".8"/>`;
+      + `<rect x="${gx - 5}" y="${yS - 10}" width="10" height="10" fill="${METAL_GATE}" stroke="${INK}"/>`;
     [[gx - 10, yS], [gx, yS - 10], [gx + 9, yS]].forEach(([x, yb]) => { plugs.push(x); svg += `<rect x="${x - 2.5}" y="${yB}" width="5" height="${yb - yB}" fill="${W_PLUG}" stroke="${INK_2}" stroke-width=".6"/>`; });
   });
   svg += plugs.map(x => `<rect x="${x - 4}" y="${yB - 7}" width="8" height="7" fill="${COPPER}" stroke="${RED}" stroke-width=".7"/>`).join('');
@@ -137,12 +144,12 @@ function molSteps(spec, en, kit) {
     if (spec.labels.some(l => l.key === `n${i}`)) svg += para(x + w / 2, 34 + h.height + 2, L(`n${i}`), w - 16, 10, INK_2).svg;
     // 矽、P 井、淺溝槽隔離、源汲極
     svg += `<rect x="${x + 6}" y="${s}" width="128" height="38" fill="${PINK_L}" stroke="${INK_2}"/>`
-      + [[18, 32], [90, 32]].map(([d, sw]) => `<rect x="${x + d}" y="${s}" width="${sw}" height="10" fill="${BLUE_L}" stroke="${BLUE}" stroke-width=".7"/>`).join('')
-      + [50, 84].map(d => `<rect x="${x + d}" y="${s}" width="6" height="4" fill="${BLUE_L}" stroke="${BLUE}" stroke-width=".6"/>`).join('')
-      + [6, 122].map(d => `<rect x="${x + d}" y="${s}" width="12" height="22" fill="${TEAL_XL}" stroke="${TEAL}"/>`).join('');
+      + [[18, 32], [90, 32]].map(([d, sw]) => `<rect x="${x + d}" y="${s}" width="${sw}" height="10" fill="${DOPED_N}" stroke="${DOPED_N_LINE}" stroke-width=".7"/>`).join('')
+      + [50, 84].map(d => `<rect x="${x + d}" y="${s}" width="6" height="4" fill="${DOPED_N}" stroke="${DOPED_N_LINE}" stroke-width=".6"/>`).join('')
+      + [6, 122].map(d => `<rect x="${x + d}" y="${s}" width="12" height="22" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>`).join('');
     // 絕緣層（A 起）先畫，閘極與 Spacer 嵌在裡面
     svg += `<rect x="${x + 6}" y="${s - 48}" width="128" height="48" fill="${DIEL_C}" stroke="${INK_2}" stroke-width=".8"/>`;
-    svg += `<rect x="${x + 56}" y="${s - 2}" width="28" height="2" fill="${TEAL_XL}" stroke="${TEAL}" stroke-width=".5"/><rect x="${x + 56}" y="${s - 18}" width="28" height="16" fill="${AMBER_L}" stroke="${AMBER}"/>`
+    svg += `<rect x="${x + 56}" y="${s - 2}" width="28" height="2" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".5"/><rect x="${x + 56}" y="${s - 18}" width="28" height="16" fill="${METAL_GATE}" stroke="${INK}"/>`
       + [50, 84].map(d => `<rect x="${x + d}" y="${s - 18}" width="6" height="18" fill="${SPACER_C}" stroke="${INK_2}" stroke-width=".6"/>`).join('')
       + [[18, 32], [90, 32]].map(([d, sw]) => `<rect x="${x + d}" y="${s - 2}" width="${sw}" height="2" fill="${SILICIDE}"/>`).join('') + `<rect x="${x + 56}" y="${s - 20}" width="28" height="2" fill="${SILICIDE}"/>`;
     // 孔：源汲極的孔到矽化物頂、閘極的孔到閘極頂的矽化物
@@ -172,7 +179,7 @@ function beolSteps(spec, en, kit) {
   // 元件層：鎢接觸窗落在矽上，閘極在兩根接觸窗之間
   cs += `<rect x="${X0}" y="234" width="${X1 - X0}" height="18" fill="${SI}" stroke="${INK_2}"/>` + `<rect x="${X0}" y="220" width="${X1 - X0}" height="14" fill="${DIEL_C}" stroke="${INK_2}" stroke-width=".8"/>`
     + k(13, 26, 16).map(c => `<rect x="${c - 1.5}" y="218" width="3" height="16" fill="${W_PLUG}" stroke="${INK_2}" stroke-width=".4"/>`).join('')
-    + k(6, 34, 32).map(c => `<rect x="${c - 4}" y="228" width="8" height="6" fill="${AMBER_L}" stroke="${AMBER}" stroke-width=".7"/>`).join('');
+    + k(6, 34, 32).map(c => `<rect x="${c - 4}" y="228" width="8" height="6" fill="${METAL_GATE}" stroke="${INK}" stroke-width=".7"/>`).join('');
   // 焊墊、與頂層導線相連的導通孔、保護層（蓋住焊墊邊緣，只在中央開口）
   cs += `<rect x="112" y="92" width="16" height="8" fill="${COPPER}" stroke="${RED}" stroke-width=".8"/>`
     + `<rect x="${X0}" y="68" width="${X1 - X0}" height="24" fill="${PASSIV}" stroke="${VIOLET}"/><rect x="70" y="80" width="100" height="12" fill="${AL}" stroke="${INK_2}"/>`

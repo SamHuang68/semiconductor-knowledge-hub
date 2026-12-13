@@ -43,8 +43,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       home_h1: '從沙子到晶片，<br>先建立一張能走完的地圖',
       home_lead: '這座知識庫用 25 章教材、5 個互動情境、12 個製程模組，把晶圓從進廠到出貨串起來。圖上的數字只來自本書目錄或標得出處的公開標準。',
       home_hero_pills: '<span><b>25</b> 章教材</span><span><b>5</b> 個互動情境</span><span><b>12</b> 個製程模組</span><span><b>245</b> 筆術語</span>',
-      home_hero_img_alt: '無塵室走道與天車的示意畫面，不是指名晶圓廠的照片。',
-      illus_badge: '示意',
+      home_hero_img_alt: '穿無塵衣的操作員在黃光照明下操作晶圓製程機台，地面為高架穿孔地板。',
+      illus_badge: '實拍',
       home_cta_explore: '進入情境探索',
       home_cta_part: '從第 0 部開始',
       home_cta_glossary: '查術語',
@@ -52,7 +52,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       home_parts_kicker: '分部總覽',
       home_parts_title: '依部進入',
       home_parts_lead: '每一部是一組章節的入口。章節數來自目錄，不是產能或市場數字。',
-      home_figure_caption: '示意用無塵室走道，不是量測影像，也不是特定工廠。此圖為 AI 生成的示意圖，不是真實晶圓廠的照片。',
+      home_figure_caption: '無塵室黃光區實景：一名穿全身無塵衣的操作員在不鏽鋼晶圓製程機台前作業，地面為高架穿孔地板（研究實驗室）。<span class="ds-fig-credit">照片：Tvien · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · <a href="https://commons.wikimedia.org/wiki/File:AMIS.JPG" target="_blank" rel="noopener noreferrer">來源 Wikimedia Commons</a></span>',
       explore_hero_kicker: '半導體製造概論 · 互動學習地圖',
       explore_hero_h1: '先看懂流程<br>再深入每一站',
       explore_hero_lead: '跟著一片晶圓，串起製程、品質與封裝。<br class="desktop-break">選一個問題，從圖中找到答案。',
@@ -60,8 +60,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_hero_read: '閱讀完整教材 →',
       explore_hero_stats: '<span><b>25</b> 章教材</span><span><b>5</b> 種探索情境</span><span><b>12</b> 個製程模組</span>',
       explore_hero_caption: '從晶圓，到每一顆晶粒',
-      explore_wafer_aria: '空白晶圓示意：晶粒格、缺口與平坦邊，未按比例',
-      explore_wafer_note: '未按比例 · 缺口朝下，右側是平坦邊',
+      explore_wafer_aria: '300 mm 晶圓示意：晶粒格與下方缺口，未按比例',
+      explore_wafer_note: '未按比例 · 300 mm 晶圓只有缺口，沒有平邊',
       part_kicker: '教材分部',
       part_crumb: '目前這一部',
       nav_atlas: '製程全景圖',
@@ -189,8 +189,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       home_h1: 'From sand to chip,<br>start with a map you can finish',
       home_lead: 'This hub connects 25 chapters, 5 interactive scenarios, and 12 process modules. Figures use counts from this catalog or a cited public standard.',
       home_hero_pills: '<span><b>25</b> Chapters</span><span><b>5</b> Scenarios</span><span><b>12</b> Modules</span><span><b>245</b> Terms</span>',
-      home_hero_img_alt: 'Illustrative cleanroom aisle with overhead transport, not a photograph of a named fab.',
-      illus_badge: 'Illustrative',
+      home_hero_img_alt: 'Operator in a cleanroom suit at a wafer-processing tool under yellow lighting, raised perforated floor.',
+      illus_badge: 'Photo',
       home_cta_explore: 'Open the scenario map',
       home_cta_part: 'Start with Part 0',
       home_cta_glossary: 'Open the glossary',
@@ -198,7 +198,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       home_parts_kicker: 'Parts',
       home_parts_title: 'Enter by part',
       home_parts_lead: 'Each part is an entrance to a group of chapters. Counts come from the catalog, not from capacity or market data.',
-      home_figure_caption: 'Illustrative cleanroom aisle. Not a metrology image and not a specific factory. AI-generated illustration, not a photograph of a real fab.',
+      home_figure_caption: 'Cleanroom yellow-light area: a fully gowned operator works at a stainless-steel wafer-processing tool on a raised perforated floor (research laboratory).<span class="ds-fig-credit">Photo: Tvien · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · <a href="https://commons.wikimedia.org/wiki/File:AMIS.JPG" target="_blank" rel="noopener noreferrer">via Wikimedia Commons</a></span>',
       explore_hero_kicker: 'Semiconductor Manufacturing · Interactive Learning Map',
       explore_hero_h1: 'Understand the Flow First,<br>Deep-Dive Station by Station',
       explore_hero_lead: 'Follow a silicon wafer to connect fabrication, quality, and packaging.<br class="desktop-break">Choose a question and discover the answers in the map.',
@@ -206,8 +206,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_hero_read: 'Read Full Curriculum →',
       explore_hero_stats: '<span><b>25</b> Chapters</span><span><b>5</b> Scenarios</span><span><b>12</b> Modules</span>',
       explore_hero_caption: 'From blank wafer to individual dies',
-      explore_wafer_aria: 'Illustrative silicon wafer: die grid, bottom notch, and right flat, not to scale',
-      explore_wafer_note: 'Not to scale · Bottom notch, flat on right',
+      explore_wafer_aria: 'Illustrative 300 mm silicon wafer: die grid and bottom notch, not to scale',
+      explore_wafer_note: 'Not to scale · 300 mm wafer: notch only, no flat',
       part_kicker: 'Curriculum part',
       part_crumb: 'This part',
       nav_atlas: 'Fab Flow Atlas',
@@ -759,7 +759,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
         <h1 class="article-headline">${icon(CHAPTER_ICONS[chapter.id], 'headline-icon')}<span>${escapeHtml(chapter.fullTitle)}</span></h1>
       </header>
       ${chapter.id === 'app-glossary' ? glossaryCardsLink(currentLang === 'en') : ''}
-      <div class="article-body">
+      <div class="article-body" style="--ds-fig-prefix: '${figurePrefix(chapter.id, isEn)}'">
         ${renderInlineMath(cardify(insertSectionDiagrams(insertSourcedCharts(replaceFigureComments(chapter.contentHtml, chapter.id), chapter.id, currentLang), chapter.id, currentLang, diagrams.specs, diagrams.pictorials)))}
       </div>
       ${paginationHtml}
@@ -801,8 +801,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     attachCodeCopyButtons();
 
     // 掛載全站專屬精細互動工程物件模型 (覆蓋全站 25 正式章 + 3 附錄 = 28 全模組 100% 滿貫)
-    await attachEngineeringObjectModel(chapter.id, currentLang, token);
-    if (token !== chapterLoadToken) return;
+    // 容器在這裡同步插入；物件本體在接近視窗時才載入，不阻擋後面的延伸閱讀與捲動歸位
+    attachEngineeringObjectModel(chapter.id, currentLang, token).catch(err => console.error('engineering object', err));
     const { renderFurtherReading } = await import('./further-reading.js');
     if (token !== chapterLoadToken || !document.body.classList.contains('is-chapter')) return;
     const readingHtml = renderFurtherReading(chapter.id, currentLang);
@@ -1526,6 +1526,16 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     }
   }
 
+  function whenNearViewport(el, marginPx) {
+    if (!('IntersectionObserver' in window)) return Promise.resolve();
+    return new Promise(resolve => {
+      const io = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) { io.disconnect(); resolve(); }
+      }, { rootMargin: `${marginPx}px 0px` });
+      io.observe(el);
+    });
+  }
+
   /**
    * 8.5 掛載重點製程章節之互動工程物件模型
    */
@@ -1604,6 +1614,10 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       articleBody.prepend(container);
     }
 
+    // 2.37.7：互動工程物件（含數十 KB 的資料模組）延到容器接近視窗才載入，首屏標題不必和它搶頻寬與主執行緒；
+    // 容器離視窗 1500px 內就開始載入，一般捲動前已掛好。沒有 IntersectionObserver 時照舊立即載入。
+    await whenNearViewport(container, 1500);
+    if (token !== chapterLoadToken) return;
     const dispose = await mountEngineeringObject(chId, container, lang);
     if (token !== chapterLoadToken) {
       dispose?.();
@@ -1643,6 +1657,15 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       });
       pre.appendChild(copyBtn);
     });
+  }
+
+  // 章節圖號前綴（2.37.4 圖面設計系統）：第 n 章為「圖 n.」，附錄 A/B/C 為「圖 A.」；序號由 CSS counter 依圖出現順序遞增，
+  // 不寫進 DOM 文字，正文數字與既有凍結雜湊不受影響
+  function figurePrefix(id, isEn) {
+    const app = { 'app-glossary': 'A', 'app-jargon': 'B', 'app-reading': 'C' }[id];
+    const num = app || (/^ch\d\d$/.test(id) ? String(Number(id.slice(2))) : '');
+    if (!num) return '';
+    return `${isEn ? 'Figure' : '圖'} ${num}.`;
   }
 
   function escapeHtml(str) {
@@ -1793,7 +1816,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   });
 
   const SITE_ORIGIN = 'https://samhuang68.github.io/semiconductor-knowledge-hub/';
-  const HERO_IMAGE = `${SITE_ORIGIN}assets/generated/hero-cleanroom-aisle.webp`;
+  const HERO_IMAGE = `${SITE_ORIGIN}assets/photos/og-amis-cleanroom-1200x630.jpg`;
   const PART_LEADS = {
     'part-0': ['開始讀製程之前，先看整趟旅程，以及晶圓廠怎麼運作。', 'Before the process modules, see the whole journey and how a fab runs.'],
     'part-1': ['把要做的元件，和做出空白晶圓的起點放在一起。', 'The device being built, and the blank wafer it starts from.'],
@@ -1823,6 +1846,11 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     setPanelState(explore, panel === 'explore');
     setPanelState(dynamic, panel === 'dynamic');
     document.body.classList.toggle('is-home', which === 'home');
+    // 首頁首圖延後到進入首頁才載入（index.html 只放 data-src），從章節回首頁時在這裡補上 src
+    if (which === 'home') {
+      const heroImg = document.getElementById('homeHeroImg');
+      if (heroImg && !heroImg.getAttribute('src') && heroImg.dataset.src) heroImg.setAttribute('src', heroImg.dataset.src);
+    }
     document.body.classList.toggle('is-glossary', which === 'glossary');
     document.body.classList.toggle('is-part', which === 'part');
     document.body.classList.toggle('is-chapter', which === 'chapter');
@@ -1981,7 +2009,10 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const missing = document.body.classList.contains('is-missing');
     const brandName = t.brand_title;
     let title = isEn ? `${brandName} · Introduction to Semiconductor Manufacturing` : `${brandName} · 從沙子到晶片的 25 章工程知識庫`;
-    let description = isEn ? t.home_lead.replace(/<[^>]+>/g, '') : t.home_lead.replace(/<[^>]+>/g, '');
+    // 首頁 meta 描述與 index.html 的靜態描述同一句，語言切換後只換語言，不換內容
+    let description = isEn
+      ? 'A bilingual textbook that follows a wafer from sand to chip: 25 chapters, 5 interactive scenarios and 12 process modules. Every number cites a source.'
+      : '從沙子到晶片的半導體製造教材。25 章、5 個互動情境、12 個製程模組，中英對照，每個數字都標出處。';
     let path = '';
     // 章節、分部與術語總表的 canonical 指向建置時產生的靜態頁（scripts/static-pages.mjs），爬蟲會丟掉 # 之後的部分
     const langDir = isEn ? 'en' : 'zh';
@@ -2023,6 +2054,14 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     set('ogDescription', description);
     set('twitterTitle', title);
     set('twitterDescription', description);
+    // 語言切換時一併更新 og:locale / og:locale:alternate 與圖片替代文字，社群預覽與搜尋引擎看到的語言和畫面一致
+    set('ogLocale', isEn ? 'en_US' : 'zh_TW');
+    set('ogLocaleAlt', isEn ? 'zh_TW' : 'en_US');
+    const imageAlt = isEn
+      ? 'Real cleanroom photo: an operator in a full cleanroom suit at a wafer-processing tool under yellow lighting (Tvien, CC BY-SA 3.0, Wikimedia Commons).'
+      : '無塵室黃光區的真實照片：穿無塵衣的操作員與晶圓製程機台（Tvien，CC BY-SA 3.0，Wikimedia Commons）。';
+    set('ogImageAlt', imageAlt);
+    set('twitterImageAlt', imageAlt);
     const ogUrl = document.getElementById('ogUrl');
     if (ogUrl) ogUrl.setAttribute('content', canonical);
     const canonicalLink = document.getElementById('canonicalLink');

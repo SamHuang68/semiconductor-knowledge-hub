@@ -501,7 +501,7 @@ export const SECTION_DIAGRAMS = [
       {
         "key": "perNode",
         "zh": "單世代",
-        "en": "Per node"
+        "en": "per node"
       },
       {
         "key": "dtcoGain",

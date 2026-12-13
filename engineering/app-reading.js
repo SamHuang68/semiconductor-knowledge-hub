@@ -55,7 +55,6 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
               }).join('')}
             </g>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="205" r="72" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 130,65 Q 400,35 670,65" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g><g class="eng-kinetic-overlay" pointer-events="none"><path d="M 120,340 L 680,340" fill="none" stroke="#34d399" stroke-width="2.2" stroke-dasharray="8 6" class="anim-data-flow" opacity="0.7"/><path d="M 160,180 L 640,180" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="6 6" class="anim-beam" opacity="0.6"/></g>
         </svg>
       `;
 
@@ -100,14 +99,12 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
                     <text x="33" y="36" text-anchor="middle" fill="#09131b" font-size="14" font-weight="800">#${idx + 1}</text>
                     <text x="65" y="20" fill="#38bdf8" font-size="12" font-weight="750">${svgTextLines(wrap(b.title, 76), 65, 20, 13)}</text>
                     <text x="65" y="45" fill="#cbd5e1" font-size="10.5">${b.zh}</text>
-                    <text x="660" y="59" text-anchor="end" fill="#f59e0b" font-size="11" font-weight="700">${b.author}</text>
+                    <text x="660" y="54" text-anchor="end" fill="#f59e0b" font-size="11" font-weight="700">${b.author}</text>
                   </g>
                 `;
               }).join('')}
             </g>
           </g>
-          <g class="eng-kinetic-overlay" pointer-events="none"><path d="M 120,340 L 680,340" fill="none" stroke="#34d399" stroke-width="2.2" stroke-dasharray="8 6" class="anim-data-flow" opacity="0.7"/><path d="M 160,180 L 640,180" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="6 6" class="anim-beam" opacity="0.6"/></g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -151,7 +148,7 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
               <g transform="translate(340, 0)">
                 <rect x="0" y="0" width="300" height="110" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
                 <text x="20" y="28" fill="#10b981" font-size="12" font-weight="750">${tx("2. 天文尺度下的統計管制紀律", "2. Statistical Process-Control Discipline")}</text>
-                <text x="20" y="52" fill="#cbd5e1" font-size="10">${tx("• 單片 300mm 晶圓含數百億電晶體", "• Tens of billions of transistors on a 300mm wafer")}</text>
+                <text x="20" y="52" fill="#cbd5e1" font-size="10">${tx("• 單片 300mm 晶圓含數兆個電晶體", "• Trillions of transistors per 300mm wafer")}</text>
                 <text x="20" y="72" fill="#cbd5e1" font-size="10">${tx("• Cpk ≥ 1.67 為示例；SPC 規則須指定規則集", "• Example Cpk ≥ 1.67; SPC rule set must be specified")}</text>
                 <text x="20" y="92" fill="#94a3b8" font-size="10">${tx("⇒ 不相信運氣，只相信數據與常態分佈", "⇒ Use data and examine distribution assumptions")}</text>
               </g>
@@ -175,8 +172,6 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
               </g>
             </g>
           </g>
-          <g class="eng-kinetic-overlay" pointer-events="none"><path d="M 120,340 L 680,340" fill="none" stroke="#34d399" stroke-width="2.2" stroke-dasharray="8 6" class="anim-data-flow" opacity="0.7"/><path d="M 160,180 L 640,180" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="6 6" class="anim-beam" opacity="0.6"/></g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

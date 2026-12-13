@@ -3,6 +3,124 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 3.0.0 · 2026-12-14 · 全面進化視覺與互動體驗、全站統一繁體中文並整合 v2.37.3–v2.37.9
+
+- 目的：進行大幅度全面進化（視覺排版、資訊架構、8D 互動報告、首頁學習進度、平板頁首與抽屜 RWD）並解決全站中英混雜問題，同時完整保留遠端 `origin/main`（`v2.37.3`–`v2.37.9`，`7f8c20a`）之授權實拍照片、圖面技術修正、材料色 token 與零閃爍靜態殼層架構。
+- 介面與語系一致性：`index.html`、`404.html`、`app.js`、`hub-visuals.js`、`fab-flow-diagram.js`、`scripts/static-pages.mjs`、`scripts/sync-static-shell.mjs` 全面對齊預設繁體中文（`zh-Hant`）體驗與零閃爍英文切換；移除中文介面中冗餘括號英文尾綴與混語提示，補齊 `signal-reading.js`、`scenario-practice.js`、`data/calculators-data.js`、`data/real-photos.js` 與 28 篇 `engineering/*.js` 繁體中文純度與雙語切換。
+- 導覽與互動進化：首頁分部卡片新增即時章節已讀進度（`已讀 X / Y 章`）；修復 OCAP 彈窗 `.btn-print-8d` 並銜接 `data/eight-d-data.js` 實作 8D 異常報告檢視／列印／Markdown 匯出；修復平板 `641–860px` 頁首折合與跨斷點側欄抽屜同步；`404.html` 修正 `window.__SITE_ROOT` 子路徑與深層路徑導向基準。
+- 設計系統與永久回歸門禁：對齊 Rule 0003 純亮色雙態主題與對比度（修復 `.ocap-badge`、`.quiz-badge`、`.calc-badge`、`.btn-print-8d`），新增 `scripts/verify-bilingual-ui.mjs` 第 8 節與 `scripts/verify-zh-purity-and-layout.mjs`（`npm run verify:browser`）。
+- 保留與相容性：維持 25 章、3 附錄、76 條靜態頁面、授權實拍照片與材料色 token 完整保留，未新增外部依賴或個人署名。
+
+## 2.37.9 · 2026-12-05 · 源汲極改摻雜矽色、STI 填滿氧化層、工程物件材料色與鎢 token
+
+- 需求：Sam 指示自動續行第 6 輪，並親評第 5 輪活頁 `ch10-01-contacts`：源汲極淺青與氧化層淺藍太接近，讀成氧化層；兩側 STI 像空框藍邊而非填滿的氧化層。同時處理 backlog：逐章檢視工程物件深色剖面，只在明確表示該材料的元件套用 `--ds-mat-*`，並補上原先缺失的鎢（W）token。不處理路徑路由與 Search Console。
+- 修改：
+  - 新增材料色：`--ds-mat-doped-n-*`（n+ 源汲極，比基板深的冷灰，不用藍）、`--ds-mat-doped-p-*`（p+ 源汲極，暖灰，與 n+、多晶矽粉紅分開）、`--ds-mat-w-*`（鎢插塞，灰藍，與金屬閘 `#94a3b8`、鋁分開）。`W_PLUG` 改指向鎢 token。
+  - 同一類問題（源汲極偏青／STI 空框或過白）：`ch10` 接觸窗剖面源汲極改 n+ 灰（STI 原本已是氧化層填色，對比拉開後可讀成填滿的氧化層）；`ch02` 電晶體鏈與漏電路徑剖面的源汲極、立體結構隔離層；`ch11` FEOL 總覽與 MOL 步驟的 STI／ILD／閘氧、n+/p+ 源汲極與閘極；`ch12` 平面漏電路徑的源汲極／絕緣層／閘極，以及 HKMG／GAA 流程中明確的氧化層、high-k、間隔物、矽鍺磊晶。章節附圖 `mosfet`／`feol`／`devices`／`dram`／`damascene`／`metalStack`／`pitch` 同步：源汲極改摻雜矽，幾乎全白的 STI／介電質改氧化層，誤用光阻琥珀或青綠的閘極改金屬閘，間隔物改氮化物，覆蓋層改氮化物，鎢插塞改鎢 token。井區與 N/P 教學圖（摻雜類型示意）維持慣用藍／粉，不改成材料灰。
+  - 工程物件（只改剖面裡材質明確的層，不改錫球、裝飾、狀態色、UI 膠囊、水、井區疊色、夾斷／反轉通道）：`ch02` MOSFET 的金屬閘、HfO₂ high-k、P 型矽基板、N+ 源汲極；`ch11` STI 改實心氧化層（去掉半透明）、HKMG、間隔物、ILD、鎢插塞、BEOL 銅，SiGe／Si:C 磊晶源汲極改 `--ds-mat-epi`（差異改由標籤區分）；`ch10` 雙鑲嵌／超填／電遷移的 low-k 與銅、SiCN 帽層；`ch04` 光阻層與光阻機制圖的矽基板；`ch08` 碟化銅與介電質、微觀輪廓的露出銅；`ch09` RCA 矽基板與微蝕刻氧化層。`ch12` FinFET 等角圖先前已對齊 token，未再改。
+  - 未改：n 型能帶／晶格教學藍、光阻負型對照綠、井區半透明疊色、夾斷與反轉狀態色、研磨液／抑制劑與加速劑、假圖形填補的示意綠、錫球、UPW／水膜、PVD 泛用膜、標題膠囊與指標卡。`ch13` NAND 堆疊部分填色材質不單一，本輪不動。
+- 版本 2.37.8 → 2.37.9：`package.json`、頁尾、`scripts/verify-extended-features.mjs`；`FROZEN_DIAGRAM_SHA256` 因段落示意圖輸出有意改動而更新。
+- 未做：全面改路徑路由；`robots.txt` 在子路徑下不被讀取（需 Sam 在 Search Console 提交 sitemap 或在站根加 `Sitemap:` 行）。Lighthouse CLS 偶發仍待觀察。
+- 驗證：見 PR 說明。
+
+## 2.37.8 · 2026-12-05 · 探針凸塊落地、去掉未查證車規宣稱、圖面壓線與材料色、語氣去驚嘆號
+
+- 需求：Sam 指示自動續行第 5 輪，並親評第 4 輪活頁圖後指出三項新問題：ch19 探針凸塊懸空、針尖偏右上、凸塊內無意義的「−」；ch20 未查證的 AEC-Q100／Grade 0 宣稱與圖內驚嘆號；ch07 質量分離狹縫層層括號。並處理第 4 輪 backlog：次要壓線、剩餘材料色、ch08 退火後空白格、ch14 教學功耗標示。不處理路徑路由與 Search Console。
+- 修改：
+  - ch19 CP 探針：凸塊與焊墊坐在晶粒頂面（底與頂面對齊），針尖落在凸塊頂面中心；去掉看起來像「−」的白色刮痕線。Kelvin／過壓／Bin Map 圖說去掉驚嘆號與過當語氣。
+  - ch20：刪除圖面與儀表板上「all pass AEC-Q100!」「Grade 0 頂級認證」「Grade 1 合格／未達車規 1000 次門檻」等未經查證宣稱，不以其他未查證說法取代。疲勞壽命改寫為模型結果，去掉驚嘆號與「狂增／激增／驟降」。
+  - ch07：狹縫標籤改為「Mass-resolving slit: ¹¹B⁺ (boron)」／「狹縫質量分離：¹¹B⁺ (硼)」。
+  - 壓線：ch06「After etching」移出輪廓線；ch06「Resist」上移離開電子符號；ch14 黃虛線框改到尺寸線下方、不碰箭頭；ch14 BSPDN「未核實」標籤移到最下一條軌線之下；ch08「The previous lots」內縮並可斷行，不再壓面板邊框。
+  - ch08 凸出銅墊「After anneal」：畫出教科書式的熱膨脹（銅更凸、介電質間隙加大、仍無法貼合），不標數字。受控內凹與過深兩欄原本已有膨脹橋接／開路。
+  - ch14 功耗看板補「示意例值，非實測數據」；原「教學模型功耗組成」標題保留。
+  - 材料色：ch10 層間介電質與 STI／閘氧改 `--ds-mat-oxide-*`；銅阻障層改金屬閘 token（TaN/TiN）；接觸窗剖面的閘極改金屬閘色、側壁間隔物改氮化物綠。`DIEL_C`／`BARRIER`／`SPACER_C`／`LOWK` 常數對齊 token。工程物件 ch06 光阻改 `#fde68a`。泛用「被蝕刻材料」的青綠仍保留（未指明材質）。
+  - 全站圖說／頁尾掃描：去掉圖內與相關說明的驚嘆號與過當行銷語氣（ch05 循環、附錄行話警示、ALD／兆聲／Marangoni／underfill 說明）。已標明未核實／教學示例的標籤（含 BSPDN、照片拍攝條件）保留，不刪除誠實標示。
+- 版本 2.37.7 → 2.37.8：`package.json`、頁尾、`scripts/verify-extended-features.mjs`；`FROZEN_DIAGRAM_SHA256` 因段落示意圖輸出有意改動而更新。
+- 未做：全面改路徑路由；`robots.txt` 在子路徑下不被讀取（需 Sam 在 Search Console 提交 sitemap 或在站根加 `Sitemap:` 行）。
+- 驗證：見 PR 說明。
+
+## 2.37.7 · 2026-12-05 · 中文訪客不閃英文、ch05 手機 LCP 延後非首屏模組、技術圖面稽核與材料色統一
+
+- 需求：Sam 授權自動續行。第 4 輪四項：中文訪客首次繪製不閃英文且 CLS 維持 < 0.05；ch05 手機 LCP 3.2 s 找出延遲來源；ch00／01／02／06／07／08／10／13／14／19／20 與附錄的技術圖面稽核；剖面圖材料色改用 `--ds-mat-*`。
+- 中文閃英文：`index.html` 靜態殼層是英文（2.37.6 起）。`<head>` 的開機腳本只讀 `localStorage.semi_preferred_lang`（與 `getPreferredLang` 同鍵），偏好中文時設 `html.skh-zh-pending`（`visibility:hidden`，版面高度保留），頁尾內嵌腳本在首次繪製前用 `I18N.zh` 換字後解除；3 秒保險。換字表由 `scripts/sync-static-shell.mjs --write` 產生，`--check` 進 `npm run verify`。**沒有**改用 `navigator.language` 當預設：既有契約與測試規定第一次造訪是英文（`getPreferredLang`），語言切換鈕寫入偏好後才會是中文。把 `app.js` 延遲 2.5 s 的測試中，中文偏好在 1.2 s 時已是中文標題，位移 0。
+- ch05 手機 LCP：主因是首屏外的工程物件模組與資料在載入期間佔滿主執行緒。`app.js` 新增 `whenNearViewport`（IntersectionObserver），工程物件模組改到接近視窗才載入。本機 gzip 伺服器、Lighthouse 手機預設：LCP 4.7／4.9 s → 3.2／3.2 s，TBT 330／550 ms → 500／260 ms，CLS 0。CSS media-swap 試過未採用（收益小、有 FOUC 風險）。
+- 圖面技術修正（逐張截圖核對）：
+  - ch13 3D NAND 階梯（邏輯錯誤）：階梯方向相反，改成頂層最短、底層最長，接點跟著移動；「Deck joint」與 HBM 晶粒標籤放到底板上。
+  - ch20 底部填充：應變與壽命不一致（應變降到 12% 卻配 62 倍壽命）。改為同一組關係：壽命增益 16.5 倍、Coffin-Manson 指數 1.95，對應應變比約 0.239（27.3% → 6.5%），改善百分比寫「約 76%」。
+  - ch19 探針：針尖原本懸在凸塊上方約 46 px，改為落在凸塊頂；超行程文字移到底部。
+  - ch02 MOSFET：通道原本畫在矽表面之上，改為在矽內（S/D、通道、基底共用表面），夾止標籤移到通道下方。
+  - ch07 離子佈植：Rp 係數依 LSS 表修正（B 的 Rp 由 106 nm 修為 130 nm（預設條件），P、As 同步調整），ΔRp 重新校準；深度軸依 Rp+3ΔRp 動態縮放；離子源與磁鐵標籤、退火與通道效應分頁的文字互蓋已清除。
+  - 附錄詞彙：SPC 節點副標題「/」與輻條穿過中心標籤，改為輻條從中心圓邊緣到節點邊緣、先畫輻條再畫中心；「Trillions of transistors per 300mm wafer」（原「數十億」）。
+  - ch00 前後段（「Two to three months or longer」被裁切）、ch01（無塵衣、Load Port、FOUP 標籤壓線）、ch02（Ed/Ea 標籤、PN 接面標籤、離子被光阻擋住的箭頭停在光阻頂）、ch06（CFx／鈍化／離子標籤、ARDE 標籤）、ch08（假填、晶圓、墊、漿料、修整器標籤）、ch14 說明斷行（「15–25%」不在數字範圍中間斷行；「per node」）、ch19 Porous ULK 標籤底板、ch09 氧化層邊線。
+- 材料色：新增 `OXIDE`／`OXIDE_LINE`；`RESIST` 統一為 `#fde68a`（琥珀，與氧化層淺藍、氮化物綠、多晶矽粉、Cu 橘、Al 銀灰區分）；`AL` `#e5e7eb`。`chapter-figures.js` 的 MOSFET 閘極改金屬閘 token、閘氧改氧化層淺藍，NAND 氧化／氮化改 token 色；ch00 BEOL 金屬改 Cu 橘；`#e1ad70` 舊光阻色全站改 `#fde68a`。
+- 版本 2.37.6 → 2.37.7：`package.json`、頁尾、`scripts/verify-extended-features.mjs`；`FROZEN_DIAGRAM_SHA256` 因段落示意圖輸出有意改動而更新。
+- 未做（留待下輪）：ch06「After etching」標籤壓輪廓線、ch06 電荷與 Resist 標籤重疊、ch14 黃色虛線閘極框碰箭頭、ch14 BSPDN 標籤碰軌線、ch08 「The previous lots」壓面板邊框；ch08 凸出墊的「After anneal」面板刻意留空（原文沒寫）；工程物件深色配色的剖面（多晶矽粉紅等）與 ch06／ch10 泛用青綠膜層未套材料色。ch20「all pass AEC-Q100」「Grade 0」說法未經查證，ch14 tab01 的功耗數字是教學模型。
+- 驗證：見 PR 說明。
+
+## 2.37.6 · 2026-12-05 · 首頁版面位移（CLS）、章節頁不再下載首頁首圖、英文 meta、sitemap、ch09／ch21 圖面
+
+- 需求：Sam 指示繼續。上一輪 Lighthouse 發現首頁桌機 CLS 0.43（手機 0.175）、ch05 手機 LCP 4.2 s、靜態 meta 只有中文；另有兩張圖面問題：ch09 SC-1 的排斥箭頭與文字疊在一起且標籤同時寫上下箭頭，ch21 CoWoS 的橘色 TSV 線穿過「2.5D silicon interposer with TSVs」標籤。
+- 根因與修改：
+  - 首頁 CLS：首頁雙欄排版的樣式掛在 `body.is-home`，這個類別原本要等 `app.js` 載入執行才加上；首次繪製時首圖與標題還是單欄堆疊，載入後整塊跳到右側。`index.html` 的開機腳本現在在首次繪製前就加上 `is-home`。在模擬網路延遲下以 PerformanceObserver 量，桌機位移 0.434 → 0.000（英文）／0.004（中文）。
+  - 章節頁 LCP：首頁首圖（143 KB webp）原本在每個路由都會下載（隱藏中的面板仍會載入）。改為 `data-src`，只在首頁由開機腳本設定 `src`，並在 `<head>` 只對首頁加 `preload`（`fetchpriority=high`）；從章節回首頁時 `showRoutePanel('home')` 補上 `src`。章節頁的 LCP 是標題文字，少一張 143 KB 圖後頻寬留給正文模組。
+  - 英文 meta：`index.html` 的 `<title>`、description、`og:*`、`twitter:*`、JSON-LD 與圖片替代文字改為英文預設（站台預設語言本來就是 en，`<html lang="en">`）；新增 `og:locale`（en_US）與 `og:locale:alternate`（zh_TW）。`app.js` 的 `syncRouteMeta` 在語言切換時一併更新 `og:locale`、`og:locale:alternate`、`og:image:alt`、`twitter:image:alt`，首頁 description 中英文各用同一句固定文字（原本是頁面內的導言）。`<html lang>`、`document.title`、description、canonical 原本就會隨語言更新。
+  - SEO：章節、分部、術語總表的靜態頁、hreflang、BreadcrumbList、sitemap、robots 早在 2.36.10 就已建置（見 `docs/seo-static-pages-design.md`），本版沒有重做路由。新增：`sitemap.xml` 每個網址加 `<lastmod>`（取最近提交日期，取不到就省略）；`index.html` 加 `<link rel="sitemap">`。首頁不加 hreflang（兩種語言共用 `/`，且 `/en/`、`/zh/` 是目錄頁，互相指回不成對）。
+  - 首頁靜態文字改英文預設：`index.html` 帶 `data-i18n*` 的元素原本寫中文，載入後 `app.js` 才換成英文，導言與按鈕寬度改變會把首頁首圖推位（手機 CLS 約 0.15）。新增 `scripts/sync-static-shell.mjs`，以 `app.js` 的 `I18N.en` 為唯一來源改寫 `index.html`（`--write`），並在 `npm run verify` 以 `--check` 防止兩邊分歧；`scripts/verify-extended-features.mjs` 的頁尾版本檢查改認英文格式。代價：偏好中文的訪客在載入瞬間會先看到英文再換成中文（原本預設英文的訪客先看到中文）。
+  - `engineering/ch09.js`（SC-1 面板）：箭頭只朝上（遠離表面），標籤改放箭頭右側並分兩行，不再寫「⇡ … ⇣」；氧化層說明移進淡藍色氧化層色帶內，不再和箭頭重疊；表面加一排負電荷「−」，說明與微粒同號才相斥；微粒圓心上移。
+  - `engineering/ch21.js`（CoWoS）：中介層標籤加底色圓角框並畫在 TSV 之上，橘色 TSV 線停在標籤兩側，不穿過文字（中英文框寬各自調整）。
+  - 版本 2.37.5 → 2.37.6：`package.json`、頁尾（`index.html`、`app.js` 中英文）、`scripts/verify-extended-features.mjs`。
+- 試過未採用：章節圖表加 `content-visibility: auto`。本機 Lighthouse（ch05 手機）樣式與排版時間只由 1224 ms 降到 992 ms、LCP 不變，卻會讓離開視窗的區塊高度先用估計值，不值得承擔捲動跳位風險，已還原。ch05 手機 LCP 的主因是 JS 模組載入後的樣式與排版（模擬 4 倍降速），沒有便宜的單點修法。
+- 未做：全面改成路徑路由（風險高、需重寫路由與 Service Worker 契約，既有靜態頁已解決可索引問題）；`robots.txt` 在子路徑下不被爬蟲讀取，需要到 Search Console 提交 sitemap 或在 `samhuang68.github.io` 使用者站根目錄加 `Sitemap:` 行（見設計文件）。
+- 驗證：見 PR 說明。
+
+## 2.37.5 · 2026-12-05 · FinFET 鰭片穿過 STI 與基底連續、Q-time 圓環內文字不溢出
+
+- 需求：Sam 審閱 2.37.4 截圖後指出兩處：ch12 Tri-Gate 的鰭片坐在 STI 板上、與矽基底不相連；ch23 Q-time 圓環內「清洗 → 進爐（示例上限 4h）」溢出並碰到圓環。
+- 修改：
+  - `engineering/ch12.js`：矽鰭與基底同色、從基底頂面連續向上穿過 STI，STI 分兩側填在鰭片左右，只有上部 H_fin 露出；閘極與 high-k 仍只包覆露出段。圖底改為清楚寫出有效閘極寬度公式 `W_eff = 2·H_fin + W_fin`，去掉含糊的「1.27x model current／模型電流」。
+  - `engineering/ch23.js`：圓環內步驟說明改為兩行並略縮小字級，三種狀態、中英文都留在內緣之內。
+  - 版本 2.37.4 → 2.37.5：`package.json`、頁尾（`index.html`、`app.js` 中英文）、`scripts/verify-extended-features.mjs`。
+- 驗證：`npm run verify`（含 `verify-js-syntax`）與 `scripts/build-site.mjs` 全數 PASS；本機與正式站截圖目視複查 ch12 FinFET 與 ch23 Q-time 三態中英文。
+
+## 2.37.4 · 2026-12-05 · 第二輪圖面技術修正：EUV 全反射光路、Tri-Gate 等比例重繪、STI 溝槽、CoWoS 凸塊與 HBM 堆疊、圖號與材料色
+
+- 需求：Sam 指示繼續（第二輪）：首頁圖說改為正面描述、良率晶圓圖加邊緣排除、EUV 改為反射式光路、CZ 引線不碰晶棒，並稽核 ch09／11／12／15／17／18／21／22／23／24 的圖面技術錯誤；全站圖說加圖號、材料色對齊色票；順手修對比與計數用語。
+- 修改：
+  - 首頁圖說（`index.html`、`app.js` 中英、`hub-visuals.js` 圖 E.1）：改為正面描述照片內容（黃光區、穿全身無塵衣的操作員、不鏽鋼晶圓製程機台、高架穿孔地板、研究實驗室），保留作者與 CC BY-SA 3.0 授權。
+  - `engineering/ch16.js`：畫出 3 mm 邊緣排除虛線；缺口周圍同樣留 3 mm，晶粒不壓缺口（160 mm² 時 374 顆完整晶粒；GDPW 公式估算 372）；圖說分兩行並註明虛線意義。
+  - `engineering/ch04.js`：EUV／High-NA 改畫全反射光路：Sn 液滴＋CO₂ 驅動雷射（穿過收集鏡中心）→ 收集鏡 → 中間焦點 → 照明反射鏡 → 反射式光罩（Mo/Si 多層膜＋吸收層，主光線約 6° 斜入射）→ 投影反射鏡 → 晶圓；鏡面方向由入射／出射光線角平分線計算。193 nm 乾式／浸潤式維持 ArF、折射透鏡與透射式光罩。
+  - `engineering/ch03.js`：彎月面引線改為從彎月面右端往外拉的折線，全程在晶棒外側。
+  - `engineering/ch11.js`：STI 改為蝕入矽基底的溝槽（頂面與矽表面齊平），井區從矽表面開始；MOL 的 ILD0 覆蓋閘極，源汲極插塞落在磊晶上、閘極插塞落在閘極頂（原本插塞懸空）。
+  - `engineering/ch12.js`：FinFET 依 H_fin、W_fin 同比例重繪（預設 45：6＝7.5：1），高窄鰭片沿源極→汲極延伸、埋在 STI 中，金屬閘極跨過鰭片包覆頂面與兩側壁，閘極端面畫出 high-k 倒 U 形；原圖鰭片畫成扁平寬板、閘極像一片薄板。
+  - `engineering/ch09.js`：SC-2 改為 Fe³⁺＋6Cl⁻→[FeCl₆]³⁻、Cu²⁺＋4Cl⁻→[CuCl₄]²⁻ 兩式（原圖一條線把 Fe³⁺ 連到 Cu²⁺）；SC-1 靜電排斥箭頭改為朝上遠離表面。
+  - `engineering/ch21.js`：2.5D 圖的 HBM 改為 DRAM 堆疊＋base die，微凸塊只在晶片下方，層名移到右側欄，不再壓在凸塊與錫球上。`chapter-figures.js` 的 CoWoS 示意：HBM 四層同為藍色並坐在 base die 上，補上微凸塊、TSV、C4 與錫球（原圖 HBM 青藍交錯、晶片懸空）。
+  - `engineering/ch23.js`：Q-time 圓環長度依剩餘時間佔 4 h 示例的比例計算（原本固定，3h42m 只畫 75%、18m 畫 28%）；矽基板改用材料色票的灰色。
+  - `engineering/ch24.js`：RowHammer 的「Charge: 100%」與「Bit 1」不再重疊。`pictorials/ch24.js`＋`data/section-diagrams/ch24.js`：NAND 分布圖補上橫軸（電荷）與縱軸（單元）名稱。
+  - 材料色：`pictorials/shared.js` 的 SI、COPPER，以及 `chapter-figures.js`、`scenario-diagrams.js`、`scenario-explorer.css` 的矽／銅色，對齊 `--ds-mat-si-fill`（#c7d2dc）與 `--ds-mat-cu-fill`（#f4b183）。光阻維持原色與斜線畫法：色票的光阻琥珀與圖中常用的強調色 AMBER_L 相同，直接替換會混淆。
+  - 圖號：章節頁每張圖說前加「圖 n.m」（Figure n.m；附錄為 A／B／C），由 `app.js` 的 `--ds-fig-prefix` 與 `design-system.css` 的 CSS counter 產生，不寫進 DOM 文字。
+  - 對比：本章重點的 h2 帶有 `.heading-anchor` class，被降到 0.62 透明度（2.94：1），改回正常字色；分頁「上一章／下一章」、字級標籤、未選語言鈕由 #64748b 加深為 #475569。
+  - 用語：閱讀進度改為「全書第 n 篇，共 28 篇（第 0 章起 25 章＋3 篇附錄）」；探索頁節點改為「第 n／m 個節點」（Station n of m），避免與章節編號混淆。
+  - `scripts/test-chapter-loading.mjs`：凍結雜湊有意更新（只因 SI／COPPER 色與 ch24 軸名；已確認還原這三檔時雜湊回到原值）。
+  - 版本 2.37.3 → 2.37.4：`package.json`、頁尾（`index.html`、`app.js` 中英文）、`scripts/verify-extended-features.mjs`。
+- 驗證：`npm run verify`（含 `verify-js-syntax`）與 `scripts/build-site.mjs` 全數 PASS；本機 headless Chrome 掃描 ch00–24、首頁、探索、術語、三篇附錄中英共 62 頁，0 pageerror、0 console error；修改的圖逐張截圖目視複查。
+
+## 2.37.3 · 2026-12-05 · AI 示意圖改為授權實拍照片、修正六張技術錯誤圖面、移除裝飾疊層並建立圖面設計系統
+
+- 需求：Sam 審閱後指出首頁與探索頁的 AI 示意圖技術錯誤（工字樑吊車吊 2 m 圓筒、OHT 垂太低、約 1 m 的「FOUP」、曝光區起霧），決定以有授權的真實照片取代；同時修正稽核確認的 SVG 技術錯誤。
+- 修改：
+  - 照片（`assets/photos/`，皆附作者、授權連結與 Commons 來源頁）：`hero-amis-cleanroom.webp`（Tvien，CC BY-SA 3.0，實驗室黃光區，不宣稱 300 mm 量產廠或 OHT）、`og-amis-cleanroom-1200x630.jpg`（OG／Twitter／JSON-LD）、`wafer-notch-and-flat.webp`（Armin Kübelbeck，CC BY-SA 3.0；150 mm 平邊 vs 200 mm 缺口）、`litho-autostep-i-line-stepper.webp`（a13ean，CC BY-SA 3.0）、`cowos-p100-hbm-cross-section.webp`（Fritzchens Fritz，CC0；Tesla P100 CoWoS HBM2 剖面）。`oht-foup-bay` 無授權實拍可用，移除該圖；六張 `assets/generated/*.webp` 已無引用並刪除。
+  - `hub-visuals.js`：探索頁「參考影像」改為實拍照片＋本站繪製的 FinFET 雙剖面 SVG（A–A′ 橫切鰭片、B–B′ 沿鰭片；鰭高：鰭寬約 5：1、閘極經高介電層包住三面、側壁間隔層、凸起源汲磊晶、Hfin／Wfin／Lg 尺寸線、圖例、「示意圖，未按比例」）。
+  - `scenario-diagrams.js`、`index.html`、`app.js`：探索頁晶圓移除錯誤的右側平邊，缺口改為切入晶圓邊緣，圖說改為「300 mm 晶圓只有缺口，沒有平邊」。
+  - `engineering/ch03.js`：CZ 晶棒移到熔湯上方，只有底部生長界面接觸彎月面；標籤移出晶棒並加引線（≥ 10 px）；移除會讓晶棒上下彈跳離開熔湯的動畫。
+  - `data/section-diagrams/ch05.js`：ALD 循環補上第二次吹淨（A、吹淨、B、吹淨）；`scripts/test-chapter-loading.mjs` 凍結雜湊有意更新。
+  - `engineering/ch06.js`：「離子通量 … cm⁻³」改為「離子密度」（單位與物理量一致）；噴淋頭標籤移出腔體邊框，不再被框線劃過。
+  - `engineering/ch04.js`、`engineering/shared.js`：光源依模式標示「ArF excimer laser (193 nm)」或「Laser-produced Sn plasma (13.5 nm)」；光罩倍率改為 4×（High-NA 為 4×/8× 變形），移除與解析度不一致的固定 112 nm；乾式 DOF 111.5→111.6 nm。
+  - `engineering/ch16.js`：晶粒依 160 mm²（可調）與 300 mm 晶圓按比例排列（3 mm 邊緣排除，約 376 顆，與 GDPW 公式一致）；缺口切入晶圓邊緣。
+  - `engineering/*.js`（28 檔、123 處）：移除疊在圖上的裝飾性虛線圓與弧線（`eng-kinetic-wave`／`eng-kinetic-overlay`）；`design-system.css` 對應的隱藏規則一併移除。
+  - `design-tokens.css`：新增 `--ds-mat-*` 材料色（Si 灰、氧化層淺藍、氮化矽綠、多晶矽粉、高介電紫、金屬閘極、Cu 橘、Al 銀、光阻琥珀、源汲磊晶）與 `--ds-fig-stroke*` 筆畫階層；`design-system.css` 新增「Figure n.m 標題. 說明. 來源／授權」圖說樣式（`.ds-figcap`、`.ds-fig-credit`）。
+  - 版本 2.37.2 → 2.37.3：`package.json`、頁尾（`index.html`、`app.js` 中英文）、`scripts/verify-extended-features.mjs`。
+- 驗證：`npm run verify`（含 `verify-js-syntax`）與 `scripts/build-site.mjs` 全數 PASS；本機 headless Chromium 以 1440／390、中英文截圖首頁、探索、ch03／ch04／ch05／ch06／ch16，0 pageerror、0 console error，逐張目視複查。
+
 ## 2.37.2 · 2026-12-02 · 完成交接單五項高價值修補（641–860px 外部連結、情境圖全雙語、短詞搜尋邊界、build-data 安全閥、8D TeX 清理）
 
 - 需求：接續 Grok Bot 交接單 §4 剩餘五項高價值缺口，一次完成修補並加上對應防再發斷言。
@@ -4021,11 +4139,3 @@
 
 - 保留既有 Git 歷史：25 章教材、製程全景圖與術語字典；之後加入手機抽屜、閱讀進度、字級、收藏、Mermaid、程式碼複製及快捷鍵。
 - 本輪基準：本機 `9cc60aece2f53a9db0d627c117bb52d5ff2a5389`；開始盤點時遠端 main 為 `9caf1f8e2404d89854d0abce442859f2718dc365`。不把舊提交或舊聲明當成本輪驗證。
-
-## 3.0.0 · 2026-12-14
-
-- 目的：落實繁體中文介面純淨化、靜態頁語系隔離與根路徑偵測修正，並補齊 8D 互動報告的輕量工程視覺樣式契約。
-- 介面與語系一致性：`index.html`、`404.html` 與 `app.js`、`hub-visuals.js`、`fab-flow-diagram.js`、`scripts/static-pages.mjs` 全面對齊預設繁體中文（`zh-Hant`）體驗；移除中文介面中冗餘括號英文尾綴與混語提示，補全 `#atlasModal`、`Parts`、圖表標籤與靜態頁 `DIAGRAM_NOTE`／`SITE_NAME` 的雙語對等切換。
-- 導覽與首頁進度：`404.html` 修正 `window.__SITE_ROOT` 於根網域子路徑的導向基準；首頁分部卡片新增即時章節已讀進度（`已讀 X / Y 章`）並強化彈窗焦點返回與 `overscroll-behavior: contain` 捲動隔離。
-- 設計系統與工程物件樣式：依節制矽業視覺與 Rule 0003 純亮色雙態主題契約調整對比度（修復 `.ocap-badge`、`.quiz-badge`、`.calc-badge`、`.btn-print-8d` 淺底文字對比），新增 `.ocap-8d-panel` 互動 8D 報告容器與按鈕樣式（支援亮色與 `litho-amber` 黃光模式）。
-- 保留與相容性：維持 25 章、3 附錄、76 條靜態頁面與圖表簽章不變，未新增外部依賴或個人署名。

@@ -101,8 +101,9 @@ export function notFoundHtml(isEn) {
 export function readingProgressText({ isEn, percent, place, total, active }) {
   if (!active) return isEn ? 'Not reading a chapter' : '尚未閱讀章節';
   return isEn
-    ? `This chapter ${percent}%. ${place} of ${total} in this book.`
-    : `本章 ${percent}%。全書第 ${place} 篇，共 ${total} 篇。`;
+    // 2.37.4：全書篇數含第 0 章與 3 篇附錄，補上組成，避免「第 6 篇，共 28 篇」與「25 章」看起來對不上
+    ? `This chapter ${percent}%. ${place} of ${total} in this book (${total - 3} chapters from 0, plus 3 appendices).`
+    : `本章 ${percent}%。全書第 ${place} 篇，共 ${total} 篇（第 0 章起 ${total - 3} 章＋3 篇附錄）。`;
 }
 
 // 可橫向捲動的分頁列（2.36.11）：該方向還有內容時才標上 data-fade-start／data-fade-end，由 CSS 畫出邊緣淡出遮罩；

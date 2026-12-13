@@ -19,10 +19,14 @@ import {
   SI,
   LIGHT,
   RESIST,
+  OXIDE,
+  OXIDE_LINE,
   tools,
   COPPER,
   METAL_GATE,
   W_PLUG,
+  DOPED_N,
+  DOPED_N_LINE,
   DIE_C,
   card,
   textW,
@@ -98,7 +102,7 @@ function cmosWells(spec, en, kit) {
   svg += well(64, P_FILL, P_LINE) + well(346, N_FILL, N_LINE);
   // 電晶體：源汲極顏色與 N／P 圖例一致（P 井內是 N 型、N 井內是 P 型）
   const device = (cx, sdFill, sdLine) => `<rect x="${cx - 70}" y="62" width="44" height="18" rx="3" fill="${sdFill}" stroke="${sdLine}"/><rect x="${cx + 26}" y="62" width="44" height="18" rx="3" fill="${sdFill}" stroke="${sdLine}"/>`
-    + `<rect x="${cx - 26}" y="57" width="52" height="5" fill="${AMBER_L}" stroke="${AMBER}" stroke-width=".8"/><rect x="${cx - 26}" y="36" width="52" height="21" rx="2" fill="#cbd5e1" stroke="${INK_2}"/>`;
+    + `<rect x="${cx - 26}" y="57" width="52" height="5" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".8"/><rect x="${cx - 26}" y="36" width="52" height="21" rx="2" fill="#cbd5e1" stroke="${INK_2}"/>`;
   svg += device(184, N_FILL, N_LINE) + device(466, P_FILL, P_LINE);
   // 元件名稱放在閘極上方，不寫在閘極方塊裡（審查意見：像在說閘極就是 NMOS）
   svg += t(184, 31, L('nmos'), 12, INK, 'middle', 700) + t(466, 31, L('pmos'), 12, INK, 'middle', 700);
@@ -127,7 +131,7 @@ function cmosWells(spec, en, kit) {
     for (let i = 0; i < 9; i++) {
       const ax = x + 20 + i * 28;
       const covered = coverRight ? ax > x + 125 : ax < x + 125;
-      out += arrow(ax, top + 14, ax, covered ? sil - 9 : sil + 12, RED, 1.2);
+      out += arrow(ax, top + 14, ax, covered ? sil - 19 : sil + 12, RED, 1.2); // 被光阻擋住的離子停在光阻頂面，不穿過「光阻」標字
     }
     return out;
   };
@@ -186,7 +190,7 @@ function transistorsToChip(spec, en, kit) {
   const y0 = 12, iw = 84, gw = (608 - 4 * iw) / 3, xs = [0, 1, 2, 3].map(i => 16 + i * (iw + gw));
   const D = (x, y, s, fill = '#ffffff') => `<path d="M${x} ${y} h${s * 0.55} a${s / 2} ${s / 2} 0 0 1 0 ${s} h${-s * 0.55} z" fill="${fill}" stroke="${INK_2}" stroke-width="${s > 20 ? 1.4 : 0.9}"/>`;
   const art = [
-    x => `<rect x="${x + 8}" y="${y0 + 38}" width="68" height="22" fill="${SI}" stroke="${INK_2}"/><rect x="${x + 14}" y="${y0 + 38}" width="18" height="7" fill="${TEAL_L}" stroke="${TEAL}"/><rect x="${x + 52}" y="${y0 + 38}" width="18" height="7" fill="${TEAL_L}" stroke="${TEAL}"/><rect x="${x + 33}" y="${y0 + 26}" width="18" height="12" fill="${METAL_GATE}"/>`,
+    x => `<rect x="${x + 8}" y="${y0 + 38}" width="68" height="22" fill="${SI}" stroke="${INK_2}"/><rect x="${x + 14}" y="${y0 + 38}" width="18" height="7" fill="${DOPED_N}" stroke="${DOPED_N_LINE}"/><rect x="${x + 52}" y="${y0 + 38}" width="18" height="7" fill="${DOPED_N}" stroke="${DOPED_N_LINE}"/><rect x="${x + 33}" y="${y0 + 26}" width="18" height="12" fill="${METAL_GATE}"/>`,
     x => `<path d="M${x + 6} ${y0 + 28} h14 M${x + 6} ${y0 + 44} h14 M${x + 64} ${y0 + 36} h14" stroke="${INK_2}" stroke-width="1.4"/>` + D(x + 20, y0 + 18, 36) + `<circle cx="${x + 62}" cy="${y0 + 36}" r="3.5" fill="#ffffff" stroke="${INK_2}" stroke-width="1.4"/>`,
     x => [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]].map(([c, r]) => D(x + 6 + c * 26, y0 + 20 + r * 24, 14)).join('')
       + `<path d="M${x + 24} ${y0 + 27} h8 M${x + 50} ${y0 + 27} h8 M${x + 24} ${y0 + 51} h8 M${x + 50} ${y0 + 51} h8 M${x + 28} ${y0 + 27} V${y0 + 51}" stroke="${TEAL}" stroke-width="1.1" fill="none"/>`,
@@ -208,7 +212,7 @@ function transistorsToChip(spec, en, kit) {
   const top = ty + 16, Y = top + 148, g = [90, 180, 270, 360];
   svg += card(16, top, 608, Y + 48 - top, '#ffffff', LINE) + t(30, top + 20, L('twoStages'), 11.5, INK, 'start', 700)
     + `<rect x="30" y="${Y - 120}" width="400" height="120" fill="${LIGHT}"/><rect x="30" y="${Y}" width="400" height="34" fill="${SI}" stroke="${INK_2}"/>` + t(42, Y + 26, L('si'), 11, INK, 'start', 700);
-  svg += g.map(c => `<rect x="${c - 30}" y="${Y}" width="20" height="10" fill="${TEAL_L}" stroke="${TEAL}"/><rect x="${c + 10}" y="${Y}" width="20" height="10" fill="${TEAL_L}" stroke="${TEAL}"/><rect x="${c - 8}" y="${Y - 14}" width="16" height="14" fill="${METAL_GATE}"/>`
+  svg += g.map(c => `<rect x="${c - 30}" y="${Y}" width="20" height="10" fill="${DOPED_N}" stroke="${DOPED_N_LINE}"/><rect x="${c + 10}" y="${Y}" width="20" height="10" fill="${DOPED_N}" stroke="${DOPED_N_LINE}"/><rect x="${c - 8}" y="${Y - 14}" width="16" height="14" fill="${METAL_GATE}"/>`
     + `<rect x="${c - 22}" y="${Y - 34}" width="4" height="34" fill="${W_PLUG}"/><rect x="${c - 2}" y="${Y - 34}" width="4" height="20" fill="${W_PLUG}"/><rect x="${c + 18}" y="${Y - 34}" width="4" height="34" fill="${W_PLUG}"/>`).join('');
   const metal = (y, h, segs) => segs.map(([a, b]) => `<rect x="${a}" y="${y}" width="${b - a}" height="${h}" fill="${COPPER}" stroke="${AMBER}" stroke-width=".6"/>`).join('');
   const vias = (y, h, xs2) => xs2.map(x => `<rect x="${x - 2}" y="${y}" width="4" height="${h}" fill="${AMBER}"/>`).join('');
@@ -257,8 +261,8 @@ function shrinkWhy(spec, en, kit) {
   const h2 = S + 36 + 16 + Math.max(lk.height, fc.height) + 10 - r2;
   svg += card(xA, r2, cw, h2, '#ffffff', LINE) + t(xA + 12, r2 + 20, L('past'), 12, RED, 'start', 800) + para(xA + 12, r2 + 38, L('control'), cw - 24, 10.5, INK_2, 'start').svg;
   const sx = xA + 16;
-  svg += `<rect x="${sx}" y="${S}" width="170" height="36" fill="${SI}" stroke="${INK_2}"/><rect x="${sx + 12}" y="${S}" width="46" height="12" fill="${TEAL_L}" stroke="${TEAL}"/><rect x="${sx + 112}" y="${S}" width="46" height="12" fill="${TEAL_L}" stroke="${TEAL}"/>`
-    + `<rect x="${sx + 60}" y="${S - 4}" width="50" height="4" fill="${AMBER_L}" stroke="${AMBER}" stroke-width=".6"/><rect x="${sx + 60}" y="${S - 22}" width="50" height="18" fill="${METAL_GATE}"/>`
+  svg += `<rect x="${sx}" y="${S}" width="170" height="36" fill="${SI}" stroke="${INK_2}"/><rect x="${sx + 12}" y="${S}" width="46" height="12" fill="${DOPED_N}" stroke="${DOPED_N_LINE}"/><rect x="${sx + 112}" y="${S}" width="46" height="12" fill="${DOPED_N}" stroke="${DOPED_N_LINE}"/>`
+    + `<rect x="${sx + 60}" y="${S - 4}" width="50" height="4" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".6"/><rect x="${sx + 60}" y="${S - 22}" width="50" height="18" fill="${METAL_GATE}"/>`
     + `<path d="M${sx + 50} ${S + 7} Q ${sx + 85} ${S + 15} ${sx + 118} ${S + 7}" fill="none" stroke="${RED}" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M${sx + 120} ${S + 6.5} l-7 -2 l1.5 6 z" fill="${RED}"/>`
     + para(sx + 85, S + 52, L('leak'), 170, 10.5, RED, 'middle', 600).svg;
   // 水龍頭：把手、出水口與水滴
@@ -273,10 +277,10 @@ function shrinkWhy(spec, en, kit) {
   // F2 審查修正：兩種結構都畫閘極介電層（琥珀色，與左格相同）；立體結構的閘極兩腳停在隔離氧化層上，不碰矽基板；
   // 通道改用藍色，與左格的源極、汲極區分
   svg += `<rect x="${px}" y="${S}" width="100" height="36" fill="${SI}" stroke="${INK_2}"/><rect x="${px + 20}" y="${S}" width="60" height="5" fill="${BLUE_L}" stroke="${BLUE}" stroke-width=".8"/>`
-    + `<rect x="${px + 20}" y="${S - 3}" width="60" height="3" fill="${AMBER_L}" stroke="${AMBER}" stroke-width=".6"/><rect x="${px + 20}" y="${S - 19}" width="60" height="16" fill="${METAL_GATE}"/>`
+    + `<rect x="${px + 20}" y="${S - 3}" width="60" height="3" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".6"/><rect x="${px + 20}" y="${S - 19}" width="60" height="16" fill="${METAL_GATE}"/>`
     + [px + 34, px + 50, px + 66].map(x => arrow(x, S - 16, x, S - 5, '#ffffff', 1.2)).join('')
-    + `<rect x="${qx}" y="${S + 16}" width="100" height="20" fill="${SI}" stroke="${INK_2}"/><rect x="${qx}" y="${S + 8}" width="100" height="8" fill="#f1f5f9" stroke="${MUTED}" stroke-width=".8"/>`
-    + `<rect x="${qx + 38}" y="${S - 16}" width="24" height="24" fill="${AMBER_L}" stroke="${AMBER}" stroke-width=".6"/><rect x="${qx + 40}" y="${S - 14}" width="20" height="30" fill="${BLUE_L}" stroke="${BLUE}"/>`
+    + `<rect x="${qx}" y="${S + 16}" width="100" height="20" fill="${SI}" stroke="${INK_2}"/><rect x="${qx}" y="${S + 8}" width="100" height="8" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".8"/>`
+    + `<rect x="${qx + 38}" y="${S - 16}" width="24" height="24" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".6"/><rect x="${qx + 40}" y="${S - 14}" width="20" height="30" fill="${BLUE_L}" stroke="${BLUE}"/>`
     + `<path d="M${qx + 30} ${S + 8} V${S - 24} H${qx + 70} V${S + 8} H${qx + 62} V${S - 16} H${qx + 38} V${S + 8} Z" fill="${METAL_GATE}"/>`
     + arrow(qx + 31, S - 2, qx + 37, S - 2, '#ffffff', 1.2) + arrow(qx + 69, S - 2, qx + 63, S - 2, '#ffffff', 1.2) + arrow(qx + 50, S - 23, qx + 50, S - 17, '#ffffff', 1.2)
     + t(px + 50, S + 52, L('planar'), 11, INK, 'middle', 700) + t(qx + 50, S + 52, L('threeD'), 11, TEAL, 'middle', 700);

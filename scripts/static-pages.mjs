@@ -9,6 +9,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { CHAPTER_CATALOG, loadAllChapters } from '../data/chapters-data.js';
 import { normalizeChapterHref, headingAnchorLabel } from '../chapter-links.js';
 import { renderGlossaryPage } from '../glossary-page.js';
@@ -16,7 +17,7 @@ import { renderInlineMath, inlineMathToText } from '../inline-math.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const SITE_ORIGIN = 'https://samhuang68.github.io/semiconductor-knowledge-hub/';
-const HERO_IMAGE = `${SITE_ORIGIN}assets/generated/hero-cleanroom-aisle.webp`;
+const HERO_IMAGE = `${SITE_ORIGIN}assets/photos/og-amis-cleanroom-1200x630.jpg`;
 const SITE_NAME = { zh: '半導體製造知識中心', en: 'Semiconductor Knowledge Hub' };
 export const LANGS = ['zh', 'en'];
 const HTML_LANG = { zh: 'zh-Hant', en: 'en' };
@@ -163,6 +164,8 @@ function page({ lang, slug, title, description, h1, crumbs, body, interactiveHas
   <meta property="og:description" content="${escapeHtml(description)}">
   <meta property="og:url" content="${canonical}">
   <meta property="og:image" content="${HERO_IMAGE}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="${root}assets/cover.svg">
   <link rel="stylesheet" href="${root}design-tokens.css">
@@ -289,12 +292,22 @@ ${chapterBody(chapter, lang)}
   return pages;
 }
 
+// lastmod：取最近一次提交日期（YYYY-MM-DD）；沒有 git 時略過，不編造日期（2.37.6）
+function lastModified() {
+  try {
+    const day = execFileSync('git', ['log', '-1', '--format=%cs'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : '';
+  } catch { return ''; }
+}
+
 export function sitemapXml(pages) {
+  const day = lastModified();
+  const mod = day ? `\n    <lastmod>${day}</lastmod>` : '';
   const slugs = [...new Set(pages.map(p => p.slug))];
   const alt = slug => LANGS.map(l => `\n    <xhtml:link rel="alternate" hreflang="${HTML_LANG[l]}" href="${absUrl(l, slug)}"/>`).join('')
     + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${absUrl('zh', slug)}"/>`;
-  const urls = [`  <url>\n    <loc>${SITE_ORIGIN}</loc>\n  </url>`];
-  for (const slug of slugs) for (const lang of LANGS) urls.push(`  <url>\n    <loc>${absUrl(lang, slug)}</loc>${alt(slug)}\n  </url>`);
+  const urls = [`  <url>\n    <loc>${SITE_ORIGIN}</loc>${mod}\n  </url>`];
+  for (const slug of slugs) for (const lang of LANGS) urls.push(`  <url>\n    <loc>${absUrl(lang, slug)}</loc>${mod}${alt(slug)}\n  </url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls.join('\n')}

@@ -97,19 +97,21 @@ export function renderWetCleanObject(container, lang = 'zh') {
             <text x="110" y="45" text-anchor="middle" fill="#94a3b8" font-size="10.5">NH₄OH : H₂O₂ : H₂O @ 70°C</text>
 
             <!-- 晶圓矽基板 -->
-            <rect x="10" y="230" width="200" height="40" fill="#334155" rx="3"/>
-            <text x="110" y="255" text-anchor="middle" fill="#cbd5e1" font-size="11">${lang === 'en' ? svgTextLines("Si substrate\nNegative charge: ζ ≈ -40mV", 110, 248, 14) : "Si 基底 (帶負電 ζ ≈ -40mV)"}</text>
+            <rect x="10" y="230" width="200" height="40" fill="#c7d2dc" rx="3"/>
+            <text x="110" y="255" text-anchor="middle" fill="#334155" font-size="11">${lang === 'en' ? svgTextLines("Si substrate\nNegative charge: ζ ≈ -40mV", 110, 248, 14) : "Si 基底 (帶負電 ζ ≈ -40mV)"}</text>
 
-            <!-- 表面微蝕刻氧化層與 Zeta 電位排斥機制 -->
-            <rect x="10" y="215" width="200" height="15" fill="#38bdf8" opacity="0.3"/>
-            <text x="110" y="205" text-anchor="middle" fill="#38bdf8" font-size="10">${lang === 'en' ? "Micro-etch removes oxide (~0.5 nm)" : "微蝕刻脫落氧化層 (~0.5 nm)"}</text>
+            <!-- 表面微蝕刻氧化層與 Zeta 電位排斥機制（2.37.6：氧化層說明移進色帶內，箭頭與文字分開不重疊） -->
+            <rect x="10" y="215" width="200" height="15" fill="#dbeafe" opacity="0.85" stroke="#3b82f6"/>
+            <text x="110" y="226" text-anchor="middle" fill="#1e3a8a" font-size="10">${lang === 'en' ? "Micro-etch removes oxide (~0.5 nm)" : "微蝕刻脫落氧化層 (~0.5 nm)"}</text>
+            <!-- 表面負電荷（與微粒同號，所以相斥） -->
+            <text x="110" y="211" text-anchor="middle" fill="#f87171" font-size="11" font-weight="700" letter-spacing="9">− − − − − −</text>
 
             <!-- 漂浮顆粒與排斥電場 -->
-            <circle cx="110" cy="120" r="24" fill="#f87171" stroke="#ffffff" stroke-width="1.5"/>
-            <text x="110" y="125" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">${lang === 'en' ? svgTextLines("Particle\n(-)", 110, 120, 12) : "微粒 (-)"}</text>
-            <!-- 負電排斥箭頭 (Repulsion) -->
-            <path d="M 110,150 L 110,190" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrow)"/>
-            <text x="110" y="175" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">${lang === 'en' ? "⇡ Electrostatic repulsion ⇣" : "⇡ 靜電排斥力 ⇣"}</text>
+            <circle cx="110" cy="105" r="24" fill="#f87171" stroke="#ffffff" stroke-width="1.5"/>
+            <text x="110" y="110" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">${lang === 'en' ? svgTextLines("Particle\n(-)", 110, 101, 12) : "微粒 (-)"}</text>
+            <!-- 負電排斥箭頭 (Repulsion)：同號電荷把微粒推離表面，箭頭只朝上，標籤放在箭頭右側 -->
+            <path d="M 110,200 L 110,140" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrow)"/>
+            <text x="122" y="168" text-anchor="start" fill="#fbbf24" font-size="11" font-weight="700">${lang === 'en' ? svgTextLines("Electrostatic\nrepulsion", 122, 168, 13) : "靜電排斥力"}</text>
             <text x="110" y="320" text-anchor="middle" fill="#38bdf8" font-size="10.5">${lang === 'en' ? "Removes organics and submicron particles" : "去除有機物與次微米微粒"}</text>
           </g>
 
@@ -119,8 +121,8 @@ export function renderWetCleanObject(container, lang = 'zh') {
             <text x="110" y="45" text-anchor="middle" fill="#94a3b8" font-size="10.5">HF : H₂O (1:50 ~ 1:100)</text>
 
             <!-- 晶圓矽基板 -->
-            <rect x="10" y="230" width="200" height="40" fill="#334155" rx="3"/>
-            <text x="110" y="255" text-anchor="middle" fill="#cbd5e1" font-size="11">${lang === 'en' ? "Si substrate (Si-H passivation)" : "Si 基底 (氫鍵鈍化 Si-H)"}</text>
+            <rect x="10" y="230" width="200" height="40" fill="#c7d2dc" rx="3"/>
+            <text x="110" y="255" text-anchor="middle" fill="#334155" font-size="11">${lang === 'en' ? "Si substrate (Si-H passivation)" : "Si 基底 (氫鍵鈍化 Si-H)"}</text>
 
             <!-- SiO2 溶解消失動態 -->
             <g transform="translate(20, 140)">
@@ -138,24 +140,23 @@ export function renderWetCleanObject(container, lang = 'zh') {
             <text x="110" y="45" text-anchor="middle" fill="#94a3b8" font-size="10.5">HCl : H₂O₂ : H₂O @ 70°C</text>
 
             <!-- 晶圓矽基板 -->
-            <rect x="10" y="230" width="200" height="40" fill="#334155" rx="3"/>
-            <text x="110" y="255" text-anchor="middle" fill="#cbd5e1" font-size="11">${lang === 'en' ? svgTextLines("Si substrate:\nclean passivating oxide", 110, 248, 14) : "Si 基底 (生成潔淨鈍化氧化膜)"}</text>
+            <rect x="10" y="230" width="200" height="40" fill="#c7d2dc" rx="3"/>
+            <text x="110" y="255" text-anchor="middle" fill="#334155" font-size="11">${lang === 'en' ? svgTextLines("Si substrate:\nclean passivating oxide", 110, 248, 14) : "Si 基底 (生成潔淨鈍化氧化膜)"}</text>
 
             <!-- 金屬離子螯合絡合物反應 -->
             <g transform="translate(20, 110)">
-              <circle cx="40" cy="30" r="16" fill="#e11d48"/>
-              <text x="40" y="34" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700">Fe³⁺</text>
-              <circle cx="160" cy="30" r="16" fill="#e11d48"/>
-              <text x="160" y="34" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700">Cu²⁺</text>
-
-              <path d="M 60,30 L 140,30" stroke="#f59e0b" stroke-width="2"/>
-              <text x="100" y="24" text-anchor="middle" fill="#fbbf24" font-size="10">+ 6Cl⁻</text>
-              <text x="100" y="70" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">${lang === 'en' ? svgTextLines("Soluble chloride complex\n[FeCl₆]³⁻", 100, 62, 14) : "[FeCl₆]³⁻ 可溶性氯錯離子"}</text>
+              <!-- 2.37.4：Fe³⁺、Cu²⁺ 各自與 Cl⁻ 形成可溶性錯離子（原圖以一條線把 Fe³⁺ 連到 Cu²⁺，看起來像兩者互相反應） -->
+              <circle cx="22" cy="14" r="14" fill="#e11d48"/>
+              <text x="22" y="18" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700">Fe³⁺</text>
+              <text x="42" y="18" fill="#fbbf24" font-size="10.5" font-weight="700">+ 6Cl⁻ → [FeCl₆]³⁻</text>
+              <circle cx="22" cy="48" r="14" fill="#e11d48"/>
+              <text x="22" y="52" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700">Cu²⁺</text>
+              <text x="42" y="52" fill="#fbbf24" font-size="10.5" font-weight="700">+ 4Cl⁻ → [CuCl₄]²⁻</text>
+              <text x="100" y="78" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">${lang === 'en' ? "Soluble chloride complexes" : "可溶性氯錯離子"}</text>
               <text x="100" y="90" text-anchor="middle" fill="#94a3b8" font-size="10">${lang === 'en' ? "Stays dissolved; no redeposition" : "永遠溶入清洗液，不再沉積"}</text>
             </g>
             <text x="110" y="320" text-anchor="middle" fill="#f59e0b" font-size="10.5">${lang === 'en' ? "Metal residue &lt; 1E10 atoms/cm²" : "金屬離子殘留 &lt; 1E10 atoms/cm²"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -262,7 +263,6 @@ export function renderWetCleanObject(container, lang = 'zh') {
             <text x="120" y="32" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">δ_ac = √(ν / πf)</text>
             <text x="120" y="47" text-anchor="middle" fill="#cbd5e1" font-size="9.5">F_vdw = (A_H · d_p) / (12 z_0²)</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -329,7 +329,6 @@ export function renderWetCleanObject(container, lang = 'zh') {
             <text x="75" y="48" fill="#34d399" font-size="11.5" font-weight="750">${lang === 'en' ? "⇓ Marangoni surface-tension-gradient force" : "⇓ Marangoni 表面張力梯度拉回力"}</text>
             <text x="75" y="95" fill="#cbd5e1" font-size="10">${lang === 'en' ? svgTextLines("Water film returns down to the bath;\nno droplets remain to evaporate", 75, 95, 17) : "水膜自發被向下吸回水槽，無水滴殘留蒸發"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

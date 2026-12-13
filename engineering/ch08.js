@@ -45,7 +45,7 @@ export function renderCMPObject(container, lang = 'zh') {
               <line x1="-180" y1="0" x2="180" y2="0" stroke="#38bdf8" stroke-width="1.2" opacity="0.6"/>
               <line x1="0" y1="-180" x2="0" y2="180" stroke="#38bdf8" stroke-width="1.2" opacity="0.6"/>
             </g>
-            <text x="-120" y="150" fill="#94a3b8" font-size="11.5">${t.ch08_pad_label}</text>
+            <text x="0" y="206" text-anchor="middle" fill="#94a3b8" font-size="11.5">${t.ch08_pad_label}</text>
           </g>
 
           <!-- 2. 晶圓研磨頭 (Carrier Head, 倒扣 300mm 晶圓) -->
@@ -59,7 +59,7 @@ export function renderCMPObject(container, lang = 'zh') {
             </g>
             <line x1="80" y1="0" x2="120" y2="0" stroke="#0284c7" stroke-width="1.2"/>
             <text x="135" y="-8" text-anchor="start" fill="#38bdf8" font-size="12" font-weight="700">${svgTextLines(t.ch08_head_label.replace(' (', '\n('), 135, -8)}</text>
-            <text x="0" y="98" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? "300mm wafer (down-force P:" : "300mm 晶圓 (下向壓 P:"} ${pressure.toFixed(1)} psi)</text>
+            <text x="0" y="98" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? svgTextLines(`300mm wafer\n(down-force P: ${pressure.toFixed(1)} psi)`, 0, 98, 13) : `300mm 晶圓 (下向壓 P: ${pressure.toFixed(1)} psi)`}</text>
           </g>
 
           <!-- 3. 研磨液滴注臂 (Slurry Delivery Arm) -->
@@ -69,21 +69,20 @@ export function renderCMPObject(container, lang = 'zh') {
             <!-- 滴落研磨液滴 -->
             <circle cx="150" cy="30" r="4" fill="#38bdf8" opacity="0.8"/>
             <circle cx="150" cy="60" r="5" fill="#38bdf8" opacity="0.85"/>
-            <text x="0" y="-8" fill="#38bdf8" font-size="11">${t.ch08_slurry_arm}</text>
+            <text x="0" y="-40" fill="#38bdf8" font-size="11">${t.ch08_slurry_arm}</text>
           </g>
 
           <!-- 4. 鑽石修整器 (Diamond Conditioner Disk) -->
           <g transform="translate(190, 290)">
             <circle cx="0" cy="0" r="38" fill="#334155" stroke="#f59e0b" stroke-width="1.5"/>
             <text x="0" y="4" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="700">${lang === 'en' ? svgTextLines("Diamond\nconditioner\ndisk", 0, -12, 14) : "鑽石修整盤"}</text>
-            <text x="0" y="52" text-anchor="middle" fill="#94a3b8" font-size="9.5">${lang === 'en' ? "Deglaze / roughen" : "去除釉質 / 粗糙化"}</text>
+            <text x="44" y="4" fill="#94a3b8" font-size="9.5">${svgTextLines(lang === 'en' ? "Deglaze /\nroughen" : "去除釉質 /\n粗糙化", 44, 4, 12)}</text>
           </g>
 
           <!-- 速度與 Preston 標註 -->
           <text x="680" y="80" text-anchor="middle" fill="#f59e0b" font-size="14" font-weight="700">${lang === 'en' ? "Preston equation" : "Preston 方程"}</text>
           <text x="680" y="105" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="600">MRR = Kp · P · V</text>
           <text x="680" y="130" text-anchor="middle" fill="#38bdf8" font-size="16" font-weight="750">≈ ${mrr} nm/min</text>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -127,12 +126,12 @@ export function renderCMPObject(container, lang = 'zh') {
           <!-- 下方晶圓表面微觀輪廓：突出高點 vs 低窪處 -->
           <g transform="translate(100, 180)">
             <!-- 矽基底 -->
-            <path d="M 0,140 L 0,80 L 150,80 L 150,40 L 300,40 L 300,80 L 450,80 L 450,40 L 600,40 L 600,140 Z" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+            <path d="M 0,140 L 0,80 L 150,80 L 150,40 L 300,40 L 300,80 L 450,80 L 450,40 L 600,40 L 600,140 Z" fill="#c7d2dc" stroke="#475569" stroke-width="2"/>
             
             <!-- 表面水合鈍化層 (Chemical Passivation Layer ~3nm) -->
             <!-- 高點：鈍化層被磨粒強烈磨除 (露出純銅繼續氧化) -->
-            <rect x="150" y="36" width="150" height="6" fill="#f59e0b" opacity="0.6"/>
-            <rect x="450" y="36" width="150" height="6" fill="#f59e0b" opacity="0.6"/>
+            <rect x="150" y="36" width="150" height="6" fill="#f4b183" opacity="0.6"/>
+            <rect x="450" y="36" width="150" height="6" fill="#f4b183" opacity="0.6"/>
             <!-- 低窪處：鈍化層完好無損，阻擋化學溶蝕 -->
             <rect x="0" y="76" width="150" height="6" fill="#10b981"/>
             <rect x="300" y="76" width="150" height="6" fill="#10b981"/>
@@ -141,7 +140,6 @@ export function renderCMPObject(container, lang = 'zh') {
             <text x="75" y="115" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">${lang === 'en' ? svgTextLines("Low areas: no pressure;\npassivation protection", 75, 115, 17) : "低處不承受壓力：鈍化保護"}</text>
             <text x="375" y="115" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">${lang === 'en' ? svgTextLines("Low areas: no pressure;\npassivation protection", 375, 115, 17) : "低處不承受壓力：鈍化保護"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -173,10 +171,10 @@ export function renderCMPObject(container, lang = 'zh') {
             <rect x="0" y="0" width="310" height="260" rx="4" fill="#131e2b" stroke="#ef4444"/>
             <text x="155" y="26" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? "Wide-line dishing" : "寬導線碟化 (Dishing)"}</text>
             <!-- 介電層 -->
-            <rect x="25" y="80" width="70" height="140" fill="#334155"/>
-            <rect x="215" y="80" width="70" height="140" fill="#334155"/>
+            <rect x="25" y="80" width="70" height="140" fill="#dbeafe"/>
+            <rect x="215" y="80" width="70" height="140" fill="#dbeafe"/>
             <!-- 寬銅導線中央下陷 -->
-            <path d="M 95,80 Q 155,105 215,80 L 215,220 L 95,220 Z" fill="#f59e0b"/>
+            <path d="M 95,80 Q 155,105 215,80 L 215,220 L 95,220 Z" fill="#f4b183"/>
             <text x="155" y="125" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="700" data-ink="halo">${lang === 'en' ? svgTextLines("Elastic pad bends down,\ndepressing the center", 155, 125, 17) : "研磨墊彈性下彎造成中央凹陷"}</text>
           </g>
 
@@ -185,16 +183,15 @@ export function renderCMPObject(container, lang = 'zh') {
             <rect x="0" y="0" width="310" height="260" rx="4" fill="#131e2b" stroke="#10b981"/>
             <text x="155" y="26" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "Dummy metal fill" : "假圖形填補 (Dummy Metal Fill)"}</text>
             <!-- 均勻平整表面 -->
-            <rect x="25" y="80" width="260" height="140" fill="#334155"/>
+            <rect x="25" y="80" width="260" height="140" fill="#dbeafe"/>
             <!-- 均勻分佈之虛擬金屬方塊 -->
             <g fill="#10b981">
               <rect x="45" y="80" width="25" height="140"/><rect x="85" y="80" width="25" height="140"/>
               <rect x="125" y="80" width="25" height="140"/><rect x="165" y="80" width="25" height="140"/>
               <rect x="205" y="80" width="25" height="140"/><rect x="245" y="80" width="25" height="140"/>
             </g>
-            <text x="155" y="125" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? svgTextLines("Dummy fill balances pattern density\nSchematic; not a flatness guarantee", 155, 125, 17) : "虛設填補平衡圖形密度 · 示意非平坦度保證"}</text>
+            <text x="155" y="238" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? svgTextLines("Dummy fill balances pattern density\nSchematic; not a flatness guarantee", 155, 238, 15) : "虛設填補平衡圖形密度 · 示意非平坦度保證"}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

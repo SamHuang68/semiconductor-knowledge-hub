@@ -53,7 +53,7 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
 
             <!-- 施體能階 Ed 與向上躍升的費米能階 EF -->
             <line x1="20" y1="130" x2="180" y2="130" stroke="#f87171" stroke-width="1.5" stroke-dasharray="2 2"/>
-            <text x="140" y="126" fill="#f87171" font-size="9.5">${tx("Ed 施體階", "Ed donor level")}</text>
+            <text x="176" y="126" text-anchor="end" fill="#f87171" font-size="9.5">${tx("Ed 施體階", "Ed donor level")}</text>
 
             <line x1="20" y1="140" x2="180" y2="140" stroke="#fbbf24" stroke-width="2"/>
             <text x="100" y="155" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="750">${tx("EF ⇑ 趨近 Ec", "EF ⇑ toward Ec")}</text>
@@ -80,7 +80,7 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
             <text x="100" y="200" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="750">${tx("EF ⇓ 趨近 Ev", "EF ⇓ toward Ev")}</text>
 
             <line x1="20" y1="220" x2="180" y2="220" stroke="#34d399" stroke-width="1.5" stroke-dasharray="2 2"/>
-            <text x="140" y="230" fill="#34d399" font-size="9.5">${tx("Ea 受體階", "Ea acceptor level")}</text>
+            <text x="176" y="230" text-anchor="end" fill="#34d399" font-size="9.5">${tx("Ea 受體階", "Ea acceptor level")}</text>
 
             <rect x="20" y="235" width="160" height="45" fill="#ea580c" opacity="0.6"/>
             <line x1="20" y1="235" x2="180" y2="235" stroke="#f97316" stroke-width="2"/>
@@ -88,7 +88,6 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
 
             <text x="100" y="300" text-anchor="middle" fill="#fbbf24" font-size="10.5">${tx("電洞為主要導電載子", "Holes carry most current")}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g><g class="eng-kinetic-overlay" pointer-events="none"><path d="M 180,210 L 620,210" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="8 5" class="anim-data-flow" opacity="0.7"/><line x1="400" y1="290" x2="400" y2="120" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 4" class="anim-beam" opacity="0.7"/></g>
         </svg>
       `;
 
@@ -154,8 +153,8 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
             `).join('')}
 
             <!-- 內建電場向量 Ebi (由正離子指向負離子 ←) -->
-            <line x1="330" y1="120" x2="275" y2="120" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
-            <text x="300" y="140" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="800">${tx("⇦ 內建電場 Ebi", "⇦ Built-in field Ebi")}</text>
+            <line x1="328" y1="126" x2="278" y2="126" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+            <text x="300" y="118" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="800">${tx("內建電場 Ebi", "Built-in field Ebi")}</text>
           </g>
 
           <!-- 下方電流平衡說明條 -->
@@ -164,8 +163,6 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
             <text x="240" y="24" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="750">${tx("熱平衡：擴散與漂移電流相抵（Inet = 0）", "Equilibrium: diffusion and drift balance (Inet = 0)")}</text>
             <text x="240" y="42" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${tx("順偏降低能障；逆偏擴大空乏區，但仍有漏電", "Forward bias lowers the barrier; reverse bias widens depletion but leakage remains")}</text>
           </g>
-          <g class="eng-kinetic-overlay" pointer-events="none"><path d="M 180,210 L 620,210" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="8 5" class="anim-data-flow" opacity="0.7"/><line x1="400" y1="290" x2="400" y2="120" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 4" class="anim-beam" opacity="0.7"/></g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -233,39 +230,38 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
           <!-- MOSFET 橫截面主體 (MOS Structure with Inversion Layer) -->
           <g transform="translate(120, 35)">
             <!-- 頂部金屬閘極 (Gate Electrode @ VG) -->
-            <rect x="180" y="20" width="200" height="40" fill="#334155" stroke="${isCutoff ? '#94a3b8' : '#f59e0b'}" stroke-width="2" rx="3"/>
-            <text x="280" y="45" text-anchor="middle" fill="${isCutoff ? '#94a3b8' : '#fbbf24'}" font-size="13" font-weight="750">${tx("金屬閘極", "Metal gate")} · V_GS = ${vgs.toFixed(2)} V</text>
+            <rect x="180" y="20" width="200" height="40" fill="#94a3b8" stroke="${isCutoff ? '#1e293b' : '#f59e0b'}" stroke-width="2" rx="3"/>
+            <text x="280" y="45" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="750">${tx("金屬閘極", "Metal gate")} · V_GS = ${vgs.toFixed(2)} V</text>
 
             <!-- 閘極介電層 (High-k Dielectric: 1.5nm HfO2) -->
-            <rect x="180" y="60" width="200" height="15" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="280" y="72" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">${tx("High-k 氧化鉿（1.5 nm 示意）", "HfO₂ high-k (1.5 nm example)")}</text>
+            <rect x="180" y="60" width="200" height="15" fill="#c4b5fd" stroke="#6d28d9" stroke-width="1.5"/>
+            <text x="280" y="72" text-anchor="middle" fill="#1e293b" font-size="9.5" font-weight="700">${tx("High-k 氧化鉿（1.5 nm 示意）", "HfO₂ high-k (1.5 nm example)")}</text>
 
-            <!-- 強反轉導電通道 (動態繪製厚度與夾斷形狀) -->
+            <!-- 下方 P 型矽基板 (P-Substrate) 與空乏層 -->
+            <rect x="0" y="75" width="560" height="192" fill="#c7d2dc" stroke="#475569" stroke-width="1.5"/>
+
+            <!-- 兩側 N+ 源極與汲極 (Source & Drain) -->
+            <rect x="20" y="75" width="160" height="88" fill="#84919e" stroke="#334155" stroke-width="1.5" rx="2"/>
+            <text x="100" y="136" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="750">${tx("N⁺ 源極：0 V", "N⁺ source: 0 V")}</text>
+
+            <rect x="380" y="75" width="160" height="88" fill="#84919e" stroke="#334155" stroke-width="1.5" rx="2"/>
+            <text x="460" y="136" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="750">${tx("N⁺ 汲極", "N⁺ drain")}: ${vds.toFixed(2)} V</text>
+
+            <!-- 強反轉導電通道畫在矽表面下方（氧化層底面 y=75 即矽表面） -->
             ${isCutoff ? `
               <line x1="180" y1="80" x2="380" y2="80" stroke="#ef4444" stroke-width="2" stroke-dasharray="3 3"/>
 
             ` : (isSat ? `
               <path d="M 180,75 L 380,75 L ${380 - pinchLen},77 L 180,${75 + channelThick} Z" fill="#f59e0b" stroke="#fbbf24" stroke-width="1.5" opacity="0.95"/>
-              <text x="270" y="86" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800">${tx("汲極端反轉層夾斷", "Drain-end pinch-off")}</text>
-              <line x1="${380 - pinchLen}" y1="65" x2="${380 - pinchLen}" y2="92" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="2 2"/>
-              <text x="${380 - pinchLen + 4}" y="68" fill="#ef4444" font-size="8.5" font-weight="700" data-ink="halo">${tx("夾斷點", "Pinch-off")}</text>
+              <line x1="${380 - pinchLen}" y1="75" x2="${380 - pinchLen}" y2="100" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="2 2"/>
+              <text x="${380 - pinchLen + 6}" y="110" text-anchor="end" fill="#ef4444" font-size="9" font-weight="700" data-ink="halo">${tx("夾斷點", "Pinch-off")}</text>
             ` : `
               <rect x="180" y="75" width="200" height="${channelThick}" fill="#10b981" stroke="#34d399" stroke-width="1.5"/>
-              <text x="280" y="${80 + Math.round(channelThick/2)}" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">${tx("反轉通道（厚度示意）", "Inversion channel (schematic)")}</text>
+              <text x="280" y="${75 + channelThick + 13}" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="800">${tx("反轉通道（厚度示意）", "Inversion channel (schematic)")}</text>
             `)}
 
-            <!-- 下方 P 型矽基板 (P-Substrate) 與空乏層 -->
-            <rect x="0" y="93" width="560" height="174" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
-
-            <!-- 兩側 N+ 源極與汲極 (Source & Drain) -->
-            <rect x="20" y="93" width="160" height="70" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5" rx="2"/>
-            <text x="100" y="136" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${tx("N⁺ 源極：0 V", "N⁺ source: 0 V")}</text>
-
-            <rect x="380" y="93" width="160" height="70" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5" rx="2"/>
-            <text x="460" y="136" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${tx("N⁺ 汲極", "N⁺ drain")}: ${vds.toFixed(2)} V</text>
-
             ${isCutoff ? `<text x="280" y="188" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="700">${tx("低於強反轉門檻 Vth=0.35V", "Below strong inversion: Vth=0.35V")}</text>` : ''}
-            <text x="280" y="210" text-anchor="middle" fill="#94a3b8" font-size="13">${tx("P 型矽基板", "P-type silicon substrate")}</text>
+            <text x="280" y="210" text-anchor="middle" fill="#334155" font-size="13">${tx("P 型矽基板", "P-type silicon substrate")}</text>
             <text x="280" y="235" text-anchor="middle" fill="${modeColor}" font-size="11.5" font-weight="700">${isCutoff ? tx("⇦ 次臨界區：仍有小漏電 ⇨", "⇦ Subthreshold: small leakage remains ⇨") : (isSat ? tx("⇦ 汲極端夾斷：飽和區 ⇨", "⇦ Drain-end pinch-off: saturation ⇨") : tx("⇦ 反轉通道：線性區 ⇨", "⇦ Inversion channel: linear regime ⇨"))}</text>
           </g>
 
@@ -275,8 +271,6 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
             <text x="240" y="20" text-anchor="middle" fill="${modeColor}" font-size="12" font-weight="750">${tx("狀態", "State")}: ${modeName} · I_D = ${idStr} mA/μm</text>
             <text x="240" y="36" text-anchor="middle" fill="#cbd5e1" font-size="10">${isCutoff ? tx("尚未達強反轉；模型保留次臨界電流", "Below strong inversion; the model retains subthreshold current") : (isSat ? tx("V_DS ≥ V_ov：此處採長通道平方律示例", "V_DS ≥ V_ov: a long-channel square-law example") : tx("V_DS < V_ov：此處採線性區模型", "V_DS < V_ov: linear-region model"))}</text>
           </g>
-          <g class="eng-kinetic-overlay" pointer-events="none"><path d="M 180,210 L 620,210" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="8 5" class="anim-data-flow" opacity="0.7"/><line x1="400" y1="290" x2="400" y2="120" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 4" class="anim-beam" opacity="0.7"/></g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

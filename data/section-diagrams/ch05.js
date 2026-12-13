@@ -157,6 +157,13 @@ export const SECTION_DIAGRAMS = [
         "noteZh": "與表面那層反應",
         "noteEn": "Reacts with that layer",
         "icon": "gas"
+      },
+      {
+        "zh": "再抽乾淨",
+        "en": "Purge again",
+        "noteZh": "清掉多餘氣體與副產物",
+        "noteEn": "Clears leftover gas and by-products",
+        "icon": "exhaust"
       }
     ],
     "centerZh": "每一輪約長一層原子",

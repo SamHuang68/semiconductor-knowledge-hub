@@ -17,7 +17,12 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // 凍結雜湊：依章節目錄順序、每章先中後英，串接按章載入的每張段落示意圖輸出（212 張規格 × 中英 = 424 張）。
 // 值於 2.36.9 計算，與拆檔前 origin/main（002414e）的 pictorials.js、data/section-diagrams.js 輸出相同；
 // 圖內容有意更動時才更新此值，並在修訂紀錄說明。
-const FROZEN_DIAGRAM_SHA256 = '3bc85bb2003a4519f854bb8b5d604923c4fa4686dd5b800c24624ad41e34ba61';
+// 2.37.3：ch05 ALD 循環補上第二次吹淨（A、吹淨、B、吹淨四步），有意更新此值。
+// 2.37.4：pictorials/shared.js 的 SI、COPPER 對齊 --ds-mat-si-fill／--ds-mat-cu-fill，ch24 NAND 分布圖補上橫軸（電荷）與縱軸（單元）名稱，有意更新此值。
+// 2.37.7：ch00 前段卡片高度隨文字、ch02 光阻箭頭停在光阻頂面、RESIST／AL／OXIDE 對齊 --ds-mat-*、ch08 太凸銅墊空格改虛線預留、ch14「per node」小寫、ch19 ULK 標籤底色、ch13 NAND 氧化／氮化層色、ch02 閘極氧化層與 ch00 BEOL 銅線材料色、ch14 DTCO 說明斷行，有意更新此值。
+// 2.37.8：ch06 蝕刻後標籤與 Resist 錯位、ch08 前批文字與退火後凸墊、ch14 黃框、ch10 介電／阻障／閘極材料色，有意更新此值。
+// 2.37.9：源汲極改摻雜矽灰、STI／閘氧改氧化層色、鎢插塞獨立灰藍 token，有意更新此值。
+const FROZEN_DIAGRAM_SHA256 = '8a107d4e9686fcb0d23eac6b5e515028959afa78d076f3ba85263c7897137b7c';
 const diagramHash = createHash('sha256');
 let renderCount = 0;
 let specCount = 0;

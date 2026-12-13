@@ -131,7 +131,6 @@ export function renderMemoryTechObject(container, lang = 'zh') {
             <text x="515" y="61" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">${lang === 'en' ? `Vertical bit-line (BL)` : `垂直位元線（BL）`}</text>
             <text x="350" y="98" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? svgTextLines('The word-line controls the access transistor, connecting the cell capacitor to the bit-line.\nThe sense amplifier reads the small voltage difference.', 350, 90, 13) : svgTextLines('字元線控制存取電晶體，使儲存電容與位元線連接。\n感測放大器讀取微小電壓差。', 350, 90, 13)}</text>
           </g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="205" r="72" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 130,65 Q 400,35 670,65" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g><g class="eng-kinetic-overlay" pointer-events="none"><path d="M 150,200 L 650,200" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 6" class="anim-data-flow" opacity="0.6"/><path d="M 400,70 L 400,340" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 6" class="anim-beam" opacity="0.65"/></g>
         </svg>
       `;
 
@@ -193,13 +192,13 @@ export function renderMemoryTechObject(container, lang = 'zh') {
             ${decks > 1 ? `
               <!-- Deck 雙疊對準接合面 (Deck Joint Seam) -->
               <line x1="15" y1="${deckSeamY}" x2="335" y2="${deckSeamY}" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 2"/>
-              <text x="335" y="${deckSeamY - 4}" text-anchor="end" fill="#fbbf24" font-size="9" font-weight="700" data-ink="halo">${lang === 'en' ? `Deck joint (${decks}-Stack)` : `Deck 拼接介面 (${decks}-Stack)`}</text>
             ` : ''}
 
             <!-- 貫穿垂直深孔通道 (HAR Etch Channel Holes) -->
             ${[90, 175, 260].map(x => `
               <rect x="${x - 6}" y="35" width="12" height="290" rx="3" fill="#38bdf8" stroke="#ffffff" stroke-width="1"/>
             `).join('')}
+            ${decks > 1 ? `<rect x="226" y="${deckSeamY - 15}" width="106" height="13" rx="2" fill="#0f172a" opacity="0.92"/><text x="329" y="${deckSeamY - 5}" text-anchor="end" fill="#fbbf24" font-size="9" font-weight="700" data-ink="halo">${lang === 'en' ? `Deck joint (${decks}-Stack)` : `Deck 拼接介面 (${decks}-Stack)`}</text>` : ''}
             <text x="175" y="340" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="700">${lang === 'en' ? `HAR channel holes (AR ${harAR}:1 · diameter 95nm)` : `HAR 垂直通道孔 (深寬比 ${harAR}:1 · 直徑 95nm)`}</text>
             <text x="175" y="353" text-anchor="middle" fill="#94a3b8" font-size="9">${lang === 'en' ? `Charge-trap layer (CTF: ONO) + hollow poly-Si channel` : `電荷陷阱層 (CTF: ONO) + 多晶矽中空通道`}</text>
           </g>
@@ -209,18 +208,16 @@ export function renderMemoryTechObject(container, lang = 'zh') {
             <rect x="0" y="0" width="330" height="360" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" rx="6"/>
             <text x="165" y="24" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="750">${lang === 'en' ? `Word-line staircase (${nandLayers} tiers)` : `字元線階梯狀引出（${nandLayers} 層階梯）`}</text>
 
-            <!-- 階梯幾何形狀 (逐層向後退縮) -->
+            <!-- 階梯幾何形狀：由下往上逐層縮短，上層不會擋住下層的接觸面（2.37.7 修正方向：原本上層最長，接觸插塞會穿過上面的層） -->
             ${Array.from({ length: 8 }, (_, i) => `
-              <rect x="30" y="${i * 32 + 45}" width="${270 - i * 29}" height="26" fill="#ea580c" rx="2" stroke="#fbbf24" stroke-width="1"/>
+              <rect x="30" y="${i * 32 + 45}" width="${270 - (7 - i) * 29}" height="26" fill="#ea580c" rx="2" stroke="#fbbf24" stroke-width="1"/>
               <!-- 垂直接觸插塞 (Contact Vias) 落在每個階梯上 -->
-              <line x1="${270 - i * 29 + 15}" y1="35" x2="${270 - i * 29 + 15}" y2="${i * 32 + 45}" stroke="#cbd5e1" stroke-width="2.5"/>
-              <circle cx="${270 - i * 29 + 15}" cy="${i * 32 + 45}" r="3" fill="#ffffff"/>
+              <line x1="${285 - (7 - i) * 29}" y1="35" x2="${285 - (7 - i) * 29}" y2="${i * 32 + 45}" stroke="#cbd5e1" stroke-width="2.5"/>
+              <circle cx="${285 - (7 - i) * 29}" cy="${i * 32 + 45}" r="3" fill="#ffffff"/>
             `).join('')}
             <text x="165" y="338" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="750">${lang === 'en' ? `Lithographic trimming forms the staircase` : `微影「修切 (Trim)」工藝製成微型階梯`}</text>
             <text x="165" y="352" text-anchor="middle" fill="#94a3b8" font-size="9">${lang === 'en' ? `TLC die capacity: ${(dieCapacity / 1000).toFixed(2)} Tb (${dieCapacity} Gb)` : `單顆晶粒 TLC 裸晶容量: ${(dieCapacity / 1000).toFixed(2)} Tb (${dieCapacity} Gb)`}</text>
           </g>
-          <g class="eng-kinetic-overlay" pointer-events="none"><path d="M 150,200 L 650,200" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 6" class="anim-data-flow" opacity="0.6"/><path d="M 400,70 L 400,340" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 6" class="anim-beam" opacity="0.65"/></g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 
@@ -258,12 +255,14 @@ export function renderMemoryTechObject(container, lang = 'zh') {
             <g transform="translate(180, ${260 - idx * 55})">
               <!-- DRAM Die -->
               <rect x="0" y="0" width="440" height="42" rx="3" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
-              <text x="220" y="24" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">${lang === 'en' ? `DRAM core die #${5 - layer} (~30 µm thinning)` : `DRAM 核心晶粒 #${5 - layer}（~30 µm 超薄削磨）`}</text>
               <!-- 貫穿 TSV 柱與微凸塊 -->
               ${[40, 100, 160, 220, 280, 340, 400].map(tx => `
                 <line x1="${tx}" y1="0" x2="${tx}" y2="42" stroke="#38bdf8" stroke-width="2.5"/>
                 <circle cx="${tx}" cy="46" r="3" fill="#fbbf24"/>
               `).join('')}
+              <!-- 標字放在 TSV 之後，底下墊一塊與晶粒同色的底板，TSV 柱不再穿過文字 -->
+              <rect x="104" y="9" width="232" height="24" rx="3" fill="#1e293b"/>
+              <text x="220" y="24" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">${lang === 'en' ? `DRAM core die #${5 - layer} (~30 µm thinning)` : `DRAM 核心晶粒 #${5 - layer}（~30 µm 超薄削磨）`}</text>
             </g>
           `).join('')}
 
@@ -274,8 +273,6 @@ export function renderMemoryTechObject(container, lang = 'zh') {
             <text x="50" y="136" fill="#38bdf8" font-size="10">${lang === 'en' ? `Ultra-wide parallel bus` : `超寬並行總線`}</text>
             <text x="50" y="152" fill="#34d399" font-size="11" font-weight="700">&gt; 1.2 TB/s</text>
           </g>
-          <g class="eng-kinetic-overlay" pointer-events="none"><path d="M 150,200 L 650,200" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 6" class="anim-data-flow" opacity="0.6"/><path d="M 400,70 L 400,340" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 6" class="anim-beam" opacity="0.65"/></g>
-          <g class="eng-kinetic-wave" pointer-events="none"><circle cx="400" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="1.4" class="anim-pulse-ring" opacity="0.45"/><path d="M 140,60 Q 400,32 660,60" fill="none" stroke="#34d399" stroke-width="1.5" class="anim-field-glow" opacity="0.5"/></g>
         </svg>
       `;
 

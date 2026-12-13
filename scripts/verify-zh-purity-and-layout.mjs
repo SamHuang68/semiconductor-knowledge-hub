@@ -692,6 +692,8 @@ async function main() {
         for (const hash of chapterRoutes) {
           await page.goto(`${baseUrl}${hash}`, { waitUntil: 'networkidle' });
           await page.locator('.article-headline, #route-dynamic h1').first().waitFor();
+          await page.waitForFunction(() => Boolean(document.querySelector('.engineering-object-mount')));
+          await page.evaluate(() => document.querySelector('.engineering-object-mount')?.scrollIntoView({ behavior: 'instant', block: 'center' }));
           await page.locator('.eng-obj-card').waitFor();
           chapterFailures.push(...(await collectVisibleTextAndAudit(page, `${mountName} ${hash}`)));
           chapterFailures.push(...(await checkLayoutGeometry(page, `${mountName} ${hash}`, { width: 1440, height: 900 })));
@@ -699,6 +701,8 @@ async function main() {
 
         // 在 #ch04 測試全部互動控制與子彈窗
         await page.goto(`${baseUrl}#ch04`, { waitUntil: 'networkidle' });
+        await page.waitForFunction(() => Boolean(document.querySelector('.engineering-object-mount')));
+        await page.evaluate(() => document.querySelector('.engineering-object-mount')?.scrollIntoView({ behavior: 'instant', block: 'center' }));
         await page.locator('.eng-obj-card').waitFor();
         for (const mode of ['schematic', 'photo', 'overlay', 'split']) {
           const btn = page.locator(`.eng-obj-card [data-view-mode="${mode}"]`);

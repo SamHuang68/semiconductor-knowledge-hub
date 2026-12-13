@@ -19,9 +19,9 @@ const AMBER_XL = '#fef3c7';
 const PINK = '#9d174d';
 const PINK_L = '#fce7f3';
 const RED = '#9a3412';
-const SI = '#a6bdcb';
+const SI = '#c7d2dc'; // 2.37.4 對齊 --ds-mat-si-fill
 const LIGHT = '#f8fafc';
-const RESIST = '#e1ad70';
+const RESIST = '#fde68a'; // 2.37.7 對齊 --ds-mat-resist-fill（琥珀色，與銅的橘色分開）
 
 // 共用工具：標籤取用、單行與多行文字、箭頭
 function tools(spec, en, kit) {
@@ -95,8 +95,8 @@ function latticeIn(poly, angle, step, color) {
 }
 
 // ── B 批（2.19.0，ch04–ch10 製程模組）──
-const COPPER = '#d9ac73';
-const AL = '#cbd5e1';
+const COPPER = '#f4b183'; // 2.37.4 對齊 --ds-mat-cu-fill
+const AL = '#e5e7eb'; // 2.37.7 對齊 --ds-mat-al-fill（銀灰）
 const PLASMA = '#ede9fe';
 const VIOLET = '#5b21b6';
 const GREEN = '#15803d';
@@ -120,7 +120,14 @@ const curve = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y.toFixed(1)
 // ── C 批（2.20.0，ch11–ch14 整合與先進元件）──
 const SI_CH = '#e2e8f0';
 const METAL_GATE = '#475569';
-const W_PLUG = '#94a3b8';
+const METAL_GATE_LINE = '#1e293b';
+const HIGHK = '#c4b5fd', HIGHK_LINE = '#6d28d9'; // 2.37.9 對齊 --ds-mat-highk-*
+const POLY = '#fbcfe8', POLY_LINE = '#be185d'; // 2.37.9 對齊 --ds-mat-poly-*
+const EPI = '#a7c4dd', EPI_LINE = '#1e3a5f'; // 2.37.9 對齊 --ds-mat-epi-*
+const DOPED_N = '#84919e', DOPED_N_LINE = '#334155'; // 2.37.9 n+ S/D：比基板深的灰，不用氧化層藍
+const DOPED_P = '#b7ada6', DOPED_P_LINE = '#57534e'; // 2.37.9 p+ S/D：暖灰，區隔 n+ 與多晶矽粉
+const W = '#6e879c', W_LINE = '#1e3a4f'; // 2.37.9 鎢插塞：灰藍，與 metal-gate #94a3b8、鋁分開
+const W_PLUG = W; // 2.37.9 由 metal-gate 色改為鎢 token
 
 // ── D 批（ch15–ch21）：量測與檢測、製程控制、異常處理、晶圓測試、封裝與先進封裝 ──
 const DIE_C = '#cbd5e1';
@@ -239,7 +246,7 @@ const mixColor = (a, b, f) => {
 const COLD = '#e0f2fe', HOT = '#f97316';
 
 // ── H1 批（2.28.0，第 3 階段 ch08–ch09）──
-const DIEL_C = '#dbe4ee', BARRIER = '#9d174d', OXIDE = AMBER_XL;
+const DIEL_C = '#dbeafe', BARRIER = '#475569', OXIDE = '#dbeafe', OXIDE_LINE = '#3b82f6'; // 2.37.8：介電質對齊 oxide token、阻障層對齊 metal-gate
 // 要被磨掉的多餘部分：同一種紅色斜線（四欄、各圖共用）
 const excessHatch = (x, y, w, h) => {
   let d = '';
@@ -251,7 +258,7 @@ const excessHatch = (x, y, w, h) => {
 };
 
 // ── H2 批（2.29.0，第 3 階段 ch10–ch11）──
-const PASSIV = '#ede9fe', SPACER_C = '#cbd5e1', SILICIDE = '#334155', LOWK = '#f1f5f9';
+const PASSIV = '#ede9fe', SPACER_C = '#bbf7d0', SILICIDE = '#334155', LOWK = '#dbeafe', NITRIDE = '#bbf7d0', NITRIDE_LINE = '#15803d'; // 2.37.8 spacer/low-k 對齊 nitride／oxide token
 // 一排導線剖面（由下往上），相鄰兩排之間自動加導通孔：導通孔放在上下兩條導線重疊區的中點，整根落在兩條導線的範圍內；
 // 相鄰兩列至少要有一根，否則丟出錯誤（審查發現原本只找下排中心，邊緣剛好對齊時整排都被略過）
 // rows：[{ y（頂邊）, h, w, xs }]；every：每幾條上排導線放一根；vw：各層之間導通孔的寬度
@@ -409,6 +416,19 @@ export {
   curve,
   SI_CH,
   METAL_GATE,
+  METAL_GATE_LINE,
+  HIGHK,
+  HIGHK_LINE,
+  POLY,
+  POLY_LINE,
+  EPI,
+  EPI_LINE,
+  DOPED_N,
+  DOPED_N_LINE,
+  DOPED_P,
+  DOPED_P_LINE,
+  W,
+  W_LINE,
   W_PLUG,
   DIE_C,
   ORANGE_L,
@@ -435,11 +455,14 @@ export {
   DIEL_C,
   BARRIER,
   OXIDE,
+  OXIDE_LINE,
   excessHatch,
   PASSIV,
   SPACER_C,
   SILICIDE,
   LOWK,
+  NITRIDE,
+  NITRIDE_LINE,
   wireStack,
   hatchFill,
   bell,
