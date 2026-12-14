@@ -254,7 +254,7 @@ body {
 
 .fab-flow-strip {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--ds-space-2);
   margin: 0;
   padding: 0;
@@ -264,8 +264,8 @@ body {
 .fab-flow-strip a {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-height: 72px;
+  gap: 3px;
+  min-height: 54px;
   padding: var(--ds-space-2) var(--ds-space-3);
   border: 1px solid var(--ds-line);
   border-top: 3px solid var(--ds-silicon);
@@ -350,10 +350,10 @@ body.is-chapter:not(.is-chapter-sample) .app-toc {
 .home-hero h1,
 .part-entry h1 {
   margin: 0 0 16px;
-  font-size: clamp(32px, 5vw, 56px);
+  font-size: clamp(24px, 2.4vw, 34px);
   font-weight: 650;
-  letter-spacing: -0.03em;
-  line-height: 1.12;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
   color: var(--ds-ink, #0f172a);
 }
 
@@ -523,7 +523,7 @@ body.is-chapter:not(.is-chapter-sample) .app-toc {
 
 @media (max-width: 720px) {
   .part-card-grid { grid-template-columns: 1fr; }
-  .home-hero h1, .part-entry h1 { font-size: clamp(28px, 8vw, 36px); }
+  .home-hero h1, .part-entry h1 { font-size: clamp(22px, 5.8vw, 28px); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -865,7 +865,8 @@ body.static-page { display: block; }
 
 .fab-flow-detail h3 {
   margin: 0 0 8px;
-  font-size: 20px;
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.3;
   color: var(--ds-ink, #0f172a);
 }
 
@@ -1341,9 +1342,9 @@ body.is-home .home-hero-copy > .ds-kicker {
 body.is-home .home-hero-copy h1 {
   margin: 0;
   text-wrap: balance;
-  font-size: clamp(32px, 3.6vw, 48px);
-  line-height: 1.14;
-  letter-spacing: -0.03em;
+  font-size: clamp(24px, 2.3vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
   color: var(--ds-ink, #0f172a);
 }
 body.is-home .home-hero-copy .home-lead {
@@ -1410,7 +1411,7 @@ body.is-home .home-hero-media figcaption {
 }
 /* 向下相容：若 .home-hero 未含 .home-hero-copy/.home-hero-media 仍維持原有雙欄排版 */
 body.is-home .home-hero:not(:has(.home-hero-copy)) > .ds-kicker { grid-column: 1 / -1; margin: 0; }
-body.is-home .home-hero:not(:has(.home-hero-copy)) h1 { grid-column: 1; grid-row: 2 / span 2; margin: 0; text-wrap: balance; font-size: clamp(36px, 3.8vw, 54px); line-height: 1.16; }
+body.is-home .home-hero:not(:has(.home-hero-copy)) h1 { grid-column: 1; grid-row: 2 / span 2; margin: 0; text-wrap: balance; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.2; }
 body.is-home .home-hero:not(:has(.home-hero-copy)) .home-lead { grid-column: 2; align-self: end; font-size: 17px; }
 body.is-home .home-hero:not(:has(.home-hero-copy)) .home-actions { grid-column: 2; align-self: start; gap: 10px; margin-top: 8px; }
 
@@ -1423,24 +1424,28 @@ body.is-home #home-fab-flow .fab-flow {
   background: linear-gradient(180deg, var(--ds-surface, #ffffff) 0%, var(--ds-surface-2, #f4f7fa) 100%);
   box-shadow: var(--ds-shadow);
 }
-body.is-home #home-fab-flow h2 { margin: 8px 0 10px; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.22; color: var(--ds-ink, #0f172a); }
-body.is-home #home-fab-flow .fab-flow-list { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-block: 22px; }
+body.is-home #home-fab-flow h2 { margin: 8px 0 10px; font-size: clamp(19px, 1.65vw, 24px); line-height: 1.25; color: var(--ds-ink, #0f172a); }
+body.is-home #home-fab-flow .fab-flow-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-block: 18px; }
 body.is-home #home-fab-flow .fab-station {
   height: 100%;
-  min-height: 84px;
-  padding: 12px;
-  column-gap: 10px;
-  row-gap: 4px;
+  min-height: 52px;
+  padding: 9px 12px;
+  column-gap: 8px;
+  row-gap: 2px;
   border: 1px solid var(--ds-line-subtle, #e2e8f0);
   border-top: 3px solid var(--station-accent, var(--ds-wafer, #0f766e));
   border-radius: 10px;
   background: var(--ds-surface, #ffffff);
   color: var(--ds-ink, #0f172a);
-  font-size: 14.5px;
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 1.32;
   cursor: pointer;
   box-shadow: var(--ds-shadow-sm);
   transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+body.is-home #home-fab-flow .fab-station .station-num {
+  width: 28px;
+  height: 28px;
 }
 /* 12 站依製程階段色帶：1-3 基底/熱製程、4-6 微影/蝕刻、7-9 薄膜/平坦化/金屬化、10-12 測試/封裝/良率 */
 body.is-home #home-fab-flow .fab-flow-list > li:nth-child(-n+3) .fab-station { --station-accent: var(--ds-silicon, #075985); }
@@ -1482,7 +1487,7 @@ body.is-home #home-fab-flow .fab-flow-detail a:visited { color: var(--ds-wafer, 
 body.is-home #home-fab-flow .fab-flow-detail a:hover { background: var(--ds-wafer, #0f766e); color: #ffffff; text-decoration: none; }
 
 body.is-chapter-sample .article-header { margin-bottom: 24px; max-width: 80rem; }
-body.is-chapter-sample .article-headline { max-width: 34ch; font-size: clamp(30px, 3.2vw, 44px); font-weight: 650; line-height: 1.22; }
+body.is-chapter-sample .article-headline { max-width: none; font-size: clamp(22px, 2vw, 30px); font-weight: 650; line-height: 1.25; }
 body.is-chapter-sample .article-header .reading-meter { margin: 12px 0 0; }
 body.is-chapter-sample .chapter-key-takeaways { max-width: 80rem; margin: 0 0 24px; padding: 20px 24px; background: var(--ds-wafer-tint, #f3faf7); border: 1px solid var(--ds-wafer-border, #c8ded8); border-left: 3px solid var(--ds-wafer, #0f766e); border-radius: 8px; }
 body.is-chapter-sample .chapter-key-takeaways h2 { margin: 0 0 12px; font-size: 20px; font-weight: 650; line-height: 1.4; display: flex; justify-content: space-between; }
@@ -1579,22 +1584,26 @@ body.is-chapter-sample .article-body .engineering-object-mount { max-width: 80re
   body.is-home .home-hero:not(:has(.home-hero-copy)) { display: block; }
   body.is-home .home-hero:not(:has(.home-hero-copy)) h1 { margin-block: 12px 16px; }
   body.is-home .home-hero:not(:has(.home-hero-copy)) .home-actions { margin-top: 20px; }
-  body.is-home #home-fab-flow .fab-flow-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.is-home #home-fab-flow .fab-flow-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body.is-chapter-sample .chapter-reading-tools { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  body.is-home #home-fab-flow .fab-flow-detail { grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; }
+  body.is-home #home-fab-flow .fab-flow-detail a { grid-column: 2; grid-row: 3; justify-self: start; margin-top: 6px; }
 }
 @media (max-width: 720px) {
   body.is-home .home-hero { padding-bottom: 24px; margin-bottom: 24px; }
-  body.is-home .home-hero h1 { font-size: clamp(28px, 7.8vw, 36px); }
+  body.is-home .home-hero h1 { font-size: clamp(22px, 5.8vw, 28px); }
   body.is-home .home-lead { font-size: 16px; }
   body.is-home #home-fab-flow .fab-flow { padding: 18px 14px; }
-  body.is-home #home-fab-flow .fab-flow-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  body.is-home #home-fab-flow .fab-station { min-height: 78px; padding: 8px; column-gap: 8px; font-size: 14px; }
+  body.is-home #home-fab-flow .fab-flow-list { grid-template-columns: 1fr; gap: 8px; }
+  body.is-home #home-fab-flow .fab-station { min-height: 46px; padding: 8px 10px; column-gap: 8px; font-size: 13px; }
   body.is-home #home-fab-flow .fab-flow-detail { grid-template-columns: 40px minmax(0, 1fr); gap: 0 12px; align-items: center; padding: 16px; }
   body.is-home #home-fab-flow .fab-flow-detail .station-detail-icon { grid-row: 1; }
   body.is-home #home-fab-flow .fab-flow-detail p, body.is-home #home-fab-flow .fab-flow-detail a { grid-column: 1 / -1; grid-row: auto; justify-self: start; }
   body.is-home #home-fab-flow .fab-flow-detail p { margin-block: 10px; }
   body.is-chapter-sample .article-top-bar { align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-  body.is-chapter-sample .article-headline { font-size: 30px; }
+  body.is-chapter-sample .article-headline { font-size: clamp(20px, 5.2vw, 25px); }
   body.is-chapter-sample .chapter-key-takeaways { padding: 16px 18px; }
   body.is-chapter-sample .chapter-key-takeaways ol { grid-template-columns: 1fr; font-size: var(--article-font-size); gap: 10px; }
   body.is-chapter-sample .app-toc .controls-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }

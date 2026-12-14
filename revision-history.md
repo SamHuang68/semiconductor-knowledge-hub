@@ -3,6 +3,15 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 3.0.1 · 2026-12-14 · 全站標題字級階梯與 12 站網格單行優先排版優化
+
+- 目的：依使用者回饋（以「Twelve stations, one teaching order」為例，標題字級過大與 12 站卡片過窄導致普遍跨行），以「不跨行為優先原則」全面重整全站中／英文標題字級階梯與網格欄數。
+- 修改：
+  - `design-system.css`：收斂 `.home-hero h1` / `.part-entry h1`（`clamp(24px, 2.4vw, 34px)`）、`#home-fab-flow h2`（`clamp(19px, 1.65vw, 24px)`）、`.fab-flow-detail h3`（`clamp(16px, 1.4vw, 19px)`）與 `.article-headline`（移除 `max-width: 34ch` 並收斂至 `clamp(22px, 2vw, 30px)`）；將首頁 `#home-fab-flow .fab-flow-list` 與情境頁 `.fab-flow-strip` 桌機 6 欄過窄卡片改為 3 欄（平板 2 欄、行動 1 欄）並收斂 `.fab-station` 字級至 `13px`、站號圓章 `28px`；平板 `<=900px` 調整 `.fab-flow-detail` 動作按鈕移至第 3 列避免擠壓標題。
+  - `scenario-explorer.css`、`styles.css`：同步收斂 `.explorer-hero h1`（`clamp(24px, 2.4vw, 34px)`）、`.section-heading h2` / `.explorer-library h2`（`clamp(18px, 1.6vw, 22px)`）、`.practice-panel h3`（`clamp(17px, 1.5vw, 21px)`）與 `.article-headline`。
+  - 版本 3.0.0 → 3.0.1：`package.json`、`app.js`、`index.html`（`sync-static-shell.mjs --write`）、`scripts/verify-extended-features.mjs`。
+- 驗證：Playwright 無頭瀏覽器跨中／英文、`1440×900` / `1280×800` / `768×1024` 全站掃描，確認除刻意 `<br>` 斷行外全數單行；`npm run verify`、`node scripts/build-site.mjs`、`npm run verify:browser` 全數 PASS。
+
 ## 3.0.0 · 2026-12-14 · 全面進化視覺與互動體驗、全站統一繁體中文並整合 v2.37.3–v2.37.9
 
 - 目的：進行大幅度全面進化（視覺排版、資訊架構、8D 互動報告、首頁學習進度、平板頁首與抽屜 RWD）並解決全站中英混雜問題，同時完整保留遠端 `origin/main`（`v2.37.3`–`v2.37.9`，`7f8c20a`）之授權實拍照片、圖面技術修正、材料色 token 與零閃爍靜態殼層架構。
