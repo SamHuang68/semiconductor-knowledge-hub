@@ -3,6 +3,16 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 3.1.1 · 2026-12-15 · WSTS 公開數據改為 SVG 視覺化圖表、移除 N 欄儲存格直引並收合原始數據表
+
+- 目的：解決 WSTS 全球半導體帳單金額（1986–2025）以 40 列長條文字加全展開表格過度佔用版面的問題，並徹底移除容易與半導體製程節點（如 N2／N3／N5／N10）混淆的 Excel `欄名 N`、`儲存格 N10`–`N244` 直引，改為清楚的 WSTS 官方出處標示。
+- 修改：
+  - `sourced-charts.js`：為 `wsts-worldwide-billings` 實作 1986–2025 精簡 SVG 垂直長條趨勢圖（含里程碑標註與每年度精確 `<title>` 提示），為 `wsts-region-billings` 實作 2024 vs 2025 四大地區 SVG 分組橫條比較圖；移除所有 `欄名 N`、`column N`、`儲存格 N10`–`N244` 欄位與文案，改以明確 WSTS 官方報告連結與版本說明呈現；將全站公開數據原始表格統一收合於 `<details class="sourced-table-details">`（保留完整原始數值可供展開核對）。
+  - `design-system.css`：新增 `.sourced-svg-chart` 與 `.sourced-table-details` 淡色工程樣式。
+  - `scripts/test-sourced-charts.mjs`：新增 SVG 圖表、收合表格與禁止暴露 `N 欄`／儲存格座標之永久回歸門禁。
+  - 版本 3.1.0 → 3.1.1：`package.json`、`app.js`、`index.html`（`sync-static-shell.mjs --write`）、`scripts/verify-extended-features.mjs`。
+- 驗證：`npm run verify`（20 項門禁）、`node scripts/build-site.mjs`、`npm run verify:browser`（28/28 群組）全數 PASS。
+
 ## 3.1.0 · 2026-12-15 · 參考 hub.samhuang68.org 全站編排進化、雙向語言純度清理與六視窗單行優先排版
 
 - 目的：參考 `https://hub.samhuang68.org/` 網頁編排層次進行全站視覺與閱讀體驗升級，徹底解決 ZH／EN 雙向中英混雜，並於桌機、平板與手機六種視窗下全面落實不跨行優先排版（維持純靜態 HTML/CSS/JS 架構、完整保留既有章節與互動功能）。

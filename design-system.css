@@ -1181,6 +1181,46 @@ body.static-page { display: block; }
   overflow-wrap: anywhere;
 }
 .sourced-plot { margin: 16px 0; }
+.sourced-svg-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ds-line-subtle, #e2e8f0);
+  border-radius: 8px;
+  background: var(--ds-surface, #ffffff);
+}
+.sourced-table-details {
+  margin: 12px 0 8px;
+  border: 1px solid var(--ds-line-subtle, #e2e8f0);
+  border-radius: 8px;
+  background: var(--ds-surface-2, #f8fafc);
+  overflow: hidden;
+}
+.sourced-table-details > summary {
+  cursor: pointer;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ds-silicon-ink, #0c4a6e);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sourced-table-details > summary::-webkit-details-marker { display: none; }
+.sourced-table-details > summary::before {
+  content: '▸';
+  display: inline-block;
+  transition: transform 150ms ease;
+}
+.sourced-table-details[open] > summary::before { transform: rotate(90deg); }
+.sourced-table-details > summary:hover { background: var(--ds-surface-tint, #f0f9ff); }
+.sourced-table-details .table-container {
+  margin: 0;
+  padding: 0 12px 12px;
+  background: var(--ds-surface, #ffffff);
+  border-top: 1px solid var(--ds-line-subtle, #e2e8f0);
+}
 .sourced-plot-title {
   margin: 14px 0 8px;
   color: #0f172a;

@@ -16,12 +16,140 @@ function bars(points, valueKey, textKey, unit, labelKey = 'year') {
   }).join('');
 }
 
+function fmtBillion(usdThousand) {
+  return `$${(usdThousand / 1e6).toFixed(1)}B`;
+}
+
+function wstsWorldwideSvg(points, en) {
+  const W = 760;
+  const H = 300;
+  const padL = 62;
+  const padR = 24;
+  const padT = 34;
+  const padB = 46;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const yMax = 800000000; // 800B in thousands of USD
+  const ticks = [0, 200000000, 400000000, 600000000, 800000000];
+  const step = plotW / points.length;
+  const barW = Math.max(8, step - 3.5);
+  const yOf = val => padT + plotH - (val / yMax) * plotH;
+
+  const grid = ticks.map(val => {
+    const y = yOf(val).toFixed(1);
+    const label = val === 0 ? '0' : `$${val / 1e6}B`;
+    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--ds-line-subtle, #e2e8f0)" stroke-width="1"/>`
+      + `<text x="${padL - 8}" y="${(Number(y) + 4).toFixed(1)}" text-anchor="end" fill="var(--ds-muted, #475569)" font-size="11" font-family="var(--ds-font-mono, monospace)">${label}</text>`;
+  }).join('');
+
+  const labelYears = new Set(['1986', '1990', '1995', '2000', '2005', '2010', '2015', '2020', '2025']);
+  const calloutYears = new Set(['1986', '2000', '2021', '2025']);
+  const barNodes = [];
+  const xLabels = [];
+  const callouts = [];
+  const linePts = [];
+
+  points.forEach((pt, idx) => {
+    const cx = padL + idx * step + step / 2;
+    const x = cx - barW / 2;
+    const y = yOf(pt.usdThousand);
+    const h = Math.max(1.5, padT + plotH - y);
+    const isPeak = pt.year === '2025';
+    const fill = isPeak ? 'var(--ds-wafer, #0f766e)' : 'var(--ds-silicon, #075985)';
+    const opacity = isPeak ? '0.95' : '0.78';
+    const tip = `${pt.year}: ${pt.usdText} ${en ? 'thousand USD' : '千美元'} (${fmtBillion(pt.usdThousand)})`;
+    barNodes.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${fill}" opacity="${opacity}"><title>${esc(tip)}</title></rect>`);
+    linePts.push(`${cx.toFixed(1)},${y.toFixed(1)}`);
+    if (labelYears.has(pt.year)) {
+      xLabels.push(`<text x="${cx.toFixed(1)}" y="${H - padB + 18}" text-anchor="middle" fill="var(--ds-muted, #475569)" font-size="11" font-family="var(--ds-font-mono, monospace)">${pt.year}</text>`);
+    }
+    if (calloutYears.has(pt.year)) {
+      const anchor = pt.year === '1986' ? 'start' : (pt.year === '2025' ? 'end' : 'middle');
+      const tx = pt.year === '1986' ? Math.max(padL, cx - 2) : (pt.year === '2025' ? Math.min(W - padR, cx + 6) : cx);
+      const ty = Math.max(padT - 8, y - 8);
+      callouts.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" fill="${isPeak ? 'var(--ds-wafer, #0f766e)' : 'var(--ds-ink, #0f172a)'}" font-size="11" font-weight="700" font-family="var(--ds-font-mono, monospace)">${fmtBillion(pt.usdThousand)}</text>`);
+    }
+  });
+
+  const yTitle = en ? 'Billings (US$ billion, converted from 1000 US$)' : '全球帳單金額（十億美元，由原單位 1000 US$ 換算顯示）';
+  const aria = en
+    ? 'Bar chart of WSTS worldwide semiconductor billings from 1986 ($26.4B) to 2025 ($795.6B), full years only.'
+    : 'WSTS 全球半導體帳單金額長條趨勢圖（1986 年 264 億美元至 2025 年 7,956 億美元，僅收錄完整年度）。';
+
+  return `<svg class="sourced-svg-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">
+    <rect width="${W}" height="${H}" rx="8" fill="var(--ds-surface, #ffffff)"/>
+    <text x="${padL}" y="18" fill="var(--ds-slate, #334155)" font-size="11.5" font-weight="600">${esc(yTitle)}</text>
+    ${grid}
+    <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--ds-line, #cbd5e1)" stroke-width="1.2"/>
+    ${barNodes.join('')}
+    <polyline points="${linePts.join(' ')}" fill="none" stroke="var(--ds-silicon-ink, #0c4a6e)" stroke-width="1.4" stroke-linejoin="round" opacity="0.55"/>
+    ${xLabels.join('')}
+    ${callouts.join('')}
+  </svg>`;
+}
+
+const REGION_ZH = {
+  Americas: '美洲',
+  Europe: '歐洲',
+  Japan: '日本',
+  'Asia Pacific': '亞太'
+};
+
+function wstsRegionSvg(points, en) {
+  const regions = ['Asia Pacific', 'Americas', 'Europe', 'Japan'];
+  const W = 760;
+  const H = 248;
+  const padL = 112;
+  const padR = 86;
+  const padT = 38;
+  const padB = 22;
+  const plotW = W - padL - padR;
+  const maxVal = Math.max(...points.map(p => p.usdThousand));
+  const rowH = (H - padT - padB) / regions.length;
+  const barH = 14;
+  const gap = 4;
+
+  const byKey = new Map(points.map(p => [`${p.year}:${p.region}`, p]));
+  const rowsSvg = regions.map((region, idx) => {
+    const y0 = padT + idx * rowH + 6;
+    const p24 = byKey.get(`2024:${region}`);
+    const p25 = byKey.get(`2025:${region}`);
+    const w24 = p24 ? (p24.usdThousand / maxVal) * plotW : 0;
+    const w25 = p25 ? (p25.usdThousand / maxVal) * plotW : 0;
+    const label = en ? region : `${REGION_ZH[region]}（${region}）`;
+    return `<g>
+      <text x="${padL - 10}" y="${(y0 + barH + gap / 2 + 3).toFixed(1)}" text-anchor="end" fill="var(--ds-ink, #0f172a)" font-size="12" font-weight="650">${esc(label)}</text>
+      <rect x="${padL}" y="${y0.toFixed(1)}" width="${w24.toFixed(1)}" height="${barH}" rx="3" fill="#94a3b8"><title>${esc(`2024 ${region}: ${p24?.usdText} (${fmtBillion(p24?.usdThousand || 0)})`)}</title></rect>
+      <text x="${(padL + w24 + 6).toFixed(1)}" y="${(y0 + 11).toFixed(1)}" fill="var(--ds-muted, #475569)" font-size="11" font-family="var(--ds-font-mono, monospace)">${fmtBillion(p24?.usdThousand || 0)}</text>
+      <rect x="${padL}" y="${(y0 + barH + gap).toFixed(1)}" width="${w25.toFixed(1)}" height="${barH}" rx="3" fill="var(--ds-silicon, #075985)"><title>${esc(`2025 ${region}: ${p25?.usdText} (${fmtBillion(p25?.usdThousand || 0)})`)}</title></rect>
+      <text x="${(padL + w25 + 6).toFixed(1)}" y="${(y0 + barH + gap + 11).toFixed(1)}" fill="var(--ds-silicon-ink, #0c4a6e)" font-size="11" font-weight="700" font-family="var(--ds-font-mono, monospace)">${fmtBillion(p25?.usdThousand || 0)}</text>
+    </g>`;
+  }).join('');
+
+  const aria = en
+    ? 'Grouped horizontal bar chart comparing 2024 and 2025 WSTS semiconductor billings across Asia Pacific, Americas, Europe, and Japan.'
+    : 'WSTS 各地區 2024 與 2025 年半導體帳單金額比較圖（亞太、美洲、歐洲、日本）。';
+
+  return `<svg class="sourced-svg-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">
+    <rect width="${W}" height="${H}" rx="8" fill="var(--ds-surface, #ffffff)"/>
+    <g transform="translate(${padL}, 12)">
+      <rect width="12" height="12" rx="2" fill="#94a3b8"/>
+      <text x="18" y="10" fill="var(--ds-slate, #334155)" font-size="11.5" font-weight="600">2024</text>
+      <rect x="74" width="12" height="12" rx="2" fill="var(--ds-silicon, #075985)"/>
+      <text x="92" y="10" fill="var(--ds-silicon-ink, #0c4a6e)" font-size="11.5" font-weight="700">2025</text>
+      <text x="156" y="10" fill="var(--ds-muted, #475569)" font-size="11">${esc(en ? 'Unit: US$ billion (from 1000 US$)' : '單位：十億美元（由原單位 1000 US$ 換算顯示）')}</text>
+    </g>
+    ${rowsSvg}
+  </svg>`;
+}
+
+function tableDisclosure(summaryText, tableHtml) {
+  return `<details class="sourced-table-details"><summary>${esc(summaryText)}</summary><div class="table-container">${tableHtml}</div></details>`;
+}
+
 const WAFER_URL = 'https://www.prnewswire.com/news-releases/worldwide-silicon-wafer-shipments-and-revenue-start-recovery-in-late-2024-semi-reports-302375339.html';
 const TSMC_URL = 'https://data.sec.gov/api/xbrl/companyfacts/CIK0001046179.json';
 const WSTS_PAGE = 'https://www.wsts.org/67/Historical-Billings-Report';
-// WSTS 每月換掉試算表檔案，舊檔的直連會失效，所以只連到頁面，版本寫在文字裡。
-const WSTS_EDITION_ZH = '數字取自 Historical Billings Report 的 2026 年 8 月版試算表（WSTS-Historical-Billings-Report-Aug_2026.xlsx），從上面的 WSTS 頁面下載。WSTS 每月更新這個檔案，頁面上現在的版本可能比較新。';
-const WSTS_EDITION_EN = 'The numbers come from the Aug 2026 edition of the Historical Billings Report (WSTS-Historical-Billings-Report-Aug_2026.xlsx), downloaded from the WSTS page above. WSTS replaces this file every month, so the page may now offer a newer edition.';
 const ASML_URL = 'https://data.sec.gov/api/xbrl/companyfacts/CIK0000937966.json';
 const LAM_URL = 'https://data.sec.gov/api/xbrl/companyfacts/CIK0000707549.json';
 const AMAT_URL = 'https://data.sec.gov/api/xbrl/companyfacts/CIK0000006951.json';
@@ -327,13 +455,14 @@ function rdFigure(chart, lang, points, unit) {
       <p class="sourced-plot-title">${esc(valueLabel)}</p>
       ${bars(points, 'value', 'valueText', unit)}
     </div>
-    <div class="table-container">
-      <table class="semi-table sourced-data-table">
+    ${tableDisclosure(
+      en ? `View raw data table (${points.length} rows)` : `展開完整原始數據表（共 ${points.length} 筆）`,
+      `<table class="semi-table sourced-data-table">
         <caption>${esc(en ? chart.titleEn : chart.titleZh)}</caption>
         <thead><tr>${head}<th scope="col">${esc(valueLabel)}</th><th scope="col">${filedLabel}</th><th scope="col">accession</th></tr></thead>
         <tbody>${rows}</tbody>
-      </table>
-    </div>
+      </table>`
+    )}
     <p class="figure-source">${esc(en ? chart.footnoteEn : chart.footnoteZh)}</p>
   </figure>`;
 }
@@ -374,13 +503,14 @@ export const SOURCED_CHARTS = [
           <p class="sourced-plot-title">${esc(revenueLabel)}</p>
           ${bars(waferPoints, 'revenueValue', 'revenueText', en ? 'US$ billion' : '十億美元')}
         </div>
-        <div class="table-container">
-          <table class="semi-table sourced-data-table">
+        ${tableDisclosure(
+          en ? `View raw data table (${waferPoints.length} rows)` : `展開完整原始數據表（共 ${waferPoints.length} 筆）`,
+          `<table class="semi-table sourced-data-table">
             <caption>${esc(en ? this.titleEn : this.titleZh)}</caption>
             <thead><tr><th scope="col">${yearLabel}</th><th scope="col">${esc(areaLabel)}</th><th scope="col">${esc(revenueLabel)}</th></tr></thead>
             <tbody>${rows}</tbody>
-          </table>
-        </div>
+          </table>`
+        )}
         <p class="figure-source">${esc(en ? this.footnoteEn : this.footnoteZh)}</p>
       </figure>`;
     }
@@ -418,13 +548,14 @@ export const SOURCED_CHARTS = [
           <p class="sourced-plot-title">${esc(usdLabel)}</p>
           ${bars(ppePoints, 'usd', 'usdText', 'USD')}
         </div>
-        <div class="table-container">
-          <table class="semi-table sourced-data-table">
+        ${tableDisclosure(
+          en ? `View raw data table (${ppePoints.length} rows)` : `展開完整原始數據表（共 ${ppePoints.length} 筆）`,
+          `<table class="semi-table sourced-data-table">
             <caption>${esc(en ? this.titleEn : this.titleZh)}</caption>
             <thead><tr><th scope="col">${yearLabel}</th><th scope="col">${esc(usdLabel)}</th><th scope="col">${filedLabel}</th><th scope="col">accession</th></tr></thead>
             <tbody>${rows}</tbody>
-          </table>
-        </div>
+          </table>`
+        )}
         <p class="figure-source">${esc(en ? this.fxNoteEn : this.fxNoteZh)}</p>
       </figure>`;
     }
@@ -434,42 +565,38 @@ export const SOURCED_CHARTS = [
     chapterId: 'ch00',
     headingZh: '誰負責什麼：半導體產業的分工',
     headingEn: 'Who does what: how the industry divides the work',
-    titleZh: 'WSTS 全球半導體帳單金額（完整年度）',
-    titleEn: 'WSTS worldwide semiconductor billings, full years',
-    noteZh: '這是 WSTS Blue Book 的全球帳單金額，不是晶圓廠產能，也不是某一家公司的營收。單位沿用試算表寫的 1000 US$（千美元）。表上的整數就是 Total Year 儲存格，沒有改成十億美元，也沒有把各月再加一次。',
-    noteEn: 'These are WSTS Blue Book worldwide billings, not fab capacity and not one company’s revenue. The unit is the workbook’s 1000 US$. Each integer is the Total Year cell, not a conversion into billions and not a sum of the months.',
+    titleZh: 'WSTS 全球半導體帳單金額（1986–2025 完整年度）',
+    titleEn: 'WSTS worldwide semiconductor billings (1986–2025 full years)',
+    noteZh: '此為世界半導體貿易統計組織（WSTS）Blue Book 之全球半導體帳單金額，並非晶圓廠產能或單一公司營收。僅收錄 1986 至 2025 年完整年度（不含未滿全年之 2026 年與 3MMA 三個月移動平均）。',
+    noteEn: 'WSTS Blue Book worldwide semiconductor billings — not fab capacity and not one company’s revenue. Covers 1986 through 2025 full years only (excludes incomplete 2026 and the 3MMA three-month moving average).',
     url: WSTS_PAGE,
-    locatorZh: '頁面 Historical Billings Report 上的免費檔 WSTS-Historical-Billings-Report-Aug_2026.xlsx。工作表 Monthly Data。第 3 列寫 All numbers are in 1000 US$. 第 4 列的 Total Year 是第 14 欄（欄名 N）。每一列的列名是 Worldwide。只收 December 有數字的年度：1986 到 2025。',
-    locatorEn: 'Free file WSTS-Historical-Billings-Report-Aug_2026.xlsx on the Historical Billings Report page. Sheet: Monthly Data. Row 3 says All numbers are in 1000 US$. Row 4 names Total Year in column 14 (column N). Each row label is Worldwide. Only years with a December value are included: 1986 through 2025.',
-    footnoteZh: '同一檔還有 2026 年的列，但 December 是空的，Total Year 不是完整年度，所以沒有畫進來。3MMA 工作表是三個月移動平均，這張圖不用那一張。',
-    footnoteEn: 'The same file has 2026 rows, but December is empty, so that Total Year is not a full year and is left out. The 3MMA sheet is a three-month moving average and is not used here.',
+    locatorZh: '出處：WSTS Historical Billings Report（2026 年 8 月版，WSTS-Historical-Billings-Report-Aug_2026.xlsx，Monthly Data 工作表之 Worldwide Total Year 完整年度合計，原始單位 1000 US$）。',
+    locatorEn: 'Source: WSTS Historical Billings Report (Aug 2026 edition, WSTS-Historical-Billings-Report-Aug_2026.xlsx, Monthly Data sheet Worldwide Total Year full-year totals, original unit 1000 US$).',
+    footnoteZh: '圖表以十億美元（$B）繪製以利趨勢判讀；下方收合表格保留原始 1000 US$（千美元）整數。WSTS 每月更新檔案，官網最新版本可能包含後續修正。',
+    footnoteEn: 'The chart displays US$ billions ($B) for readability; the collapsible table below preserves the exact original 1000 US$ integers. WSTS updates this workbook monthly.',
     render(lang) {
       const en = lang === 'en';
-      const yearLabel = en ? 'Year' : '年';
-      const cellLabel = en ? 'Cell' : '儲存格';
-      const valueLabel = en ? 'Thousands of US dollars' : '千美元';
-      const rows = wstsWorldwidePoints.map(point => `<tr><th scope="row">${point.year}</th><td>${point.cell}</td><td>${point.usdText}</td></tr>`).join('');
+      const yearLabel = en ? 'Year' : '年度';
+      const valueLabel = en ? 'Billings (1000 US$)' : '帳單金額（千美元，1000 US$）';
+      const rows = wstsWorldwidePoints.map(point => `<tr><th scope="row">${point.year}</th><td>${point.usdText}</td></tr>`).join('');
       return `<figure class="sourced-chart" id="chart-${this.id}">
         <figcaption>
           <span class="sourced-badge">${en ? 'Published data' : '公開數據'}</span>
           <span class="figure-caption">${esc(en ? this.titleEn : this.titleZh)}</span>
           <span class="figure-source">${esc(en ? this.noteEn : this.noteZh)}</span>
-          <span class="figure-source"><a href="${esc(this.url)}" rel="noopener noreferrer">${en ? 'WSTS Historical Billings Report' : 'WSTS Historical Billings Report'}</a></span>
-          <span class="sourced-url">${esc(this.url)}</span>
-          <span class="figure-source">${esc(en ? WSTS_EDITION_EN : WSTS_EDITION_ZH)}</span>
-          <span class="figure-source">${esc(en ? this.locatorEn : this.locatorZh)}</span>
+          <span class="figure-source">${esc(en ? this.locatorEn : this.locatorZh)} <a href="${esc(this.url)}" target="_blank" rel="noopener noreferrer">${en ? 'WSTS Historical Billings Report ↗' : '前往 WSTS 官方報告頁面 ↗'}</a></span>
         </figcaption>
-        <div class="sourced-plot" aria-hidden="true">
-          <p class="sourced-plot-title">${esc(valueLabel)}</p>
-          ${bars(wstsWorldwidePoints, 'usdValue', 'usdText', en ? 'US$ thousand' : '千美元')}
+        <div class="sourced-plot">
+          ${wstsWorldwideSvg(wstsWorldwidePoints, en)}
         </div>
-        <div class="table-container">
-          <table class="semi-table sourced-data-table">
+        ${tableDisclosure(
+          en ? `View exact raw data table (${wstsWorldwidePoints.length} full years, 1000 US$)` : `展開完整原始數據表（1986–2025 共 ${wstsWorldwidePoints.length} 筆，千美元）`,
+          `<table class="semi-table sourced-data-table">
             <caption>${esc(en ? this.titleEn : this.titleZh)}</caption>
-            <thead><tr><th scope="col">${yearLabel}</th><th scope="col">${cellLabel}</th><th scope="col">${esc(valueLabel)}</th></tr></thead>
+            <thead><tr><th scope="col">${yearLabel}</th><th scope="col">${esc(valueLabel)}</th></tr></thead>
             <tbody>${rows}</tbody>
-          </table>
-        </div>
+          </table>`
+        )}
         <p class="figure-source">${esc(en ? this.footnoteEn : this.footnoteZh)}</p>
       </figure>`;
     }
@@ -481,39 +608,35 @@ export const SOURCED_CHARTS = [
     headingEn: 'Value Chain & Foundry 2.0 Clauses',
     titleZh: 'WSTS 各地區半導體帳單金額（2024 與 2025）',
     titleEn: 'WSTS semiconductor billings by region, 2024 and 2025',
-    noteZh: '地區名稱沿用試算表的列名。這是帳單地區，不是晶圓廠所在地，也不是產能占比。2024 年四區相加等於 Worldwide 儲存格 N238；2025 年四區相加等於 N244。',
-    noteEn: 'Region names are the workbook row labels. These are billing regions, not fab locations and not capacity share. The four 2024 regions add up to the Worldwide cell N238; the four 2025 regions add up to N244.',
+    noteZh: '依 WSTS 帳單地區分類（非晶圓廠所在地或產能占比）；2024 與 2025 年四大地區合計皆與全球完整年度總額一致。',
+    noteEn: 'Grouped by WSTS billing region (not fab locations or capacity share); the four regions sum exactly to the full-year Worldwide totals in 2024 and 2025.',
     url: WSTS_PAGE,
-    locatorZh: '同一份 WSTS-Historical-Billings-Report-Aug_2026.xlsx，工作表 Monthly Data，Total Year 欄（第 14 欄，欄名 N）。列名是 Americas、Europe、Japan、Asia Pacific。單位是 1000 US$。只列 December 有數字、而且四區相加等於 Worldwide 的 2024 與 2025。',
-    locatorEn: 'The same WSTS-Historical-Billings-Report-Aug_2026.xlsx, sheet Monthly Data, Total Year column (column 14, column N). Row labels: Americas, Europe, Japan, Asia Pacific. Unit: 1000 US$. Only 2024 and 2025 are shown: December is filled in, and the four regions add up to Worldwide.',
+    locatorZh: '出處：WSTS Historical Billings Report（2026 年 8 月版，WSTS-Historical-Billings-Report-Aug_2026.xlsx，Monthly Data 工作表各地區 Total Year 合計，原始單位 1000 US$）。',
+    locatorEn: 'Source: WSTS Historical Billings Report (Aug 2026 edition, WSTS-Historical-Billings-Report-Aug_2026.xlsx, Monthly Data sheet regional Total Year totals, original unit 1000 US$).',
     render(lang) {
       const en = lang === 'en';
-      const yearLabel = en ? 'Year' : '年';
-      const regionLabel = en ? 'Row label' : '列名';
-      const cellLabel = en ? 'Cell' : '儲存格';
-      const valueLabel = en ? 'Thousands of US dollars' : '千美元';
-      const rows = wstsRegionPoints.map(point => `<tr><th scope="row">${point.year}</th><td>${esc(point.region)}</td><td>${point.cell}</td><td>${point.usdText}</td></tr>`).join('');
+      const yearLabel = en ? 'Year' : '年度';
+      const regionLabel = en ? 'Billing region' : '帳單地區';
+      const valueLabel = en ? 'Billings (1000 US$)' : '帳單金額（千美元，1000 US$）';
+      const rows = wstsRegionPoints.map(point => `<tr><th scope="row">${point.year}</th><td>${esc(en ? point.region : `${REGION_ZH[point.region]}（${point.region}）`)}</td><td>${point.usdText}</td></tr>`).join('');
       return `<figure class="sourced-chart" id="chart-${this.id}">
         <figcaption>
           <span class="sourced-badge">${en ? 'Published data' : '公開數據'}</span>
           <span class="figure-caption">${esc(en ? this.titleEn : this.titleZh)}</span>
           <span class="figure-source">${esc(en ? this.noteEn : this.noteZh)}</span>
-          <span class="figure-source"><a href="${esc(this.url)}" rel="noopener noreferrer">${en ? 'WSTS Historical Billings Report' : 'WSTS Historical Billings Report'}</a></span>
-          <span class="sourced-url">${esc(this.url)}</span>
-          <span class="figure-source">${esc(en ? WSTS_EDITION_EN : WSTS_EDITION_ZH)}</span>
-          <span class="figure-source">${esc(en ? this.locatorEn : this.locatorZh)}</span>
+          <span class="figure-source">${esc(en ? this.locatorEn : this.locatorZh)} <a href="${esc(this.url)}" target="_blank" rel="noopener noreferrer">${en ? 'WSTS Historical Billings Report ↗' : '前往 WSTS 官方報告頁面 ↗'}</a></span>
         </figcaption>
-        <div class="sourced-plot" aria-hidden="true">
-          <p class="sourced-plot-title">${esc(valueLabel)}</p>
-          ${bars(wstsRegionPoints, 'usdValue', 'usdText', en ? 'US$ thousand' : '千美元', 'barLabel')}
+        <div class="sourced-plot">
+          ${wstsRegionSvg(wstsRegionPoints, en)}
         </div>
-        <div class="table-container">
-          <table class="semi-table sourced-data-table">
+        ${tableDisclosure(
+          en ? `View exact raw data table (${wstsRegionPoints.length} rows, 1000 US$)` : `展開完整原始數據表（共 ${wstsRegionPoints.length} 筆，千美元）`,
+          `<table class="semi-table sourced-data-table">
             <caption>${esc(en ? this.titleEn : this.titleZh)}</caption>
-            <thead><tr><th scope="col">${yearLabel}</th><th scope="col">${regionLabel}</th><th scope="col">${cellLabel}</th><th scope="col">${esc(valueLabel)}</th></tr></thead>
+            <thead><tr><th scope="col">${yearLabel}</th><th scope="col">${regionLabel}</th><th scope="col">${esc(valueLabel)}</th></tr></thead>
             <tbody>${rows}</tbody>
-          </table>
-        </div>
+          </table>`
+        )}
       </figure>`;
     }
   },

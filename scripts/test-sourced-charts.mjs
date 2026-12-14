@@ -111,12 +111,15 @@ const worldZh = figureById(insertSourcedCharts(ch00.contentHtml, 'ch00', 'zh'), 
 const worldEn = figureById(insertSourcedCharts(ch00.contentHtmlEn, 'ch00', 'en'), 'wsts-worldwide-billings');
 assert.equal(wstsWorldwidePoints.length, 40, '全球帳單只收 1986 到 2025 共 40 個完整年度');
 for (const point of wstsWorldwidePoints) {
-  for (const cell of [point.year, point.cell, point.usdText]) {
-    assert.ok(worldZh.includes(cell) && worldEn.includes(cell), `全球帳單表要保留 ${cell}`);
+  for (const field of [point.year, point.usdText]) {
+    assert.ok(worldZh.includes(field) && worldEn.includes(field), `全球帳單收合原始表要保留 ${field}`);
   }
 }
-assert.ok(worldZh.includes('https://www.wsts.org/67/Historical-Billings-Report'), '全球帳單要附上 WSTS 頁面');
-assert.ok(worldZh.includes('WSTS-Historical-Billings-Report-Aug_2026.xlsx') && worldEn.includes('Monthly Data'), '全球帳單要附上試算表與工作表');
+assert.ok(worldZh.includes('<svg class="sourced-svg-chart"') && worldEn.includes('<svg class="sourced-svg-chart"'), '全球帳單須以 SVG 圖表呈現');
+assert.ok(worldZh.includes('<details class="sourced-table-details"') && worldEn.includes('<details class="sourced-table-details"'), '全球帳單原始表格須預設收合不浪費版面');
+assert.ok(!/欄名\s*N|column\s*N|\bN(?:10|16|238|244)\b|<th[^>]*>(?:儲存格|Cell)<\/th>/i.test(worldZh + worldEn), '全球帳單不可直接暴露 N 欄或試算表儲存格座標（避免與製程節點混淆）');
+assert.ok(worldZh.includes('https://www.wsts.org/67/Historical-Billings-Report'), '全球帳單要附上 WSTS 官方頁面');
+assert.ok(worldZh.includes('WSTS-Historical-Billings-Report-Aug_2026.xlsx') && worldEn.includes('Monthly Data'), '全球帳單要附上試算表版本與工作表');
 assert.ok(worldZh.includes('2026 年 8 月版') && worldEn.includes('Aug 2026 edition'), '全球帳單要寫明數字取自 2026 年 8 月版');
 for (const figure of [
   worldZh,
@@ -126,8 +129,8 @@ for (const figure of [
 ]) {
   assert.ok(!figure.includes('esraCMS') && !/href="[^"]*\.xlsx"/.test(figure), 'WSTS 每月換檔，不可直連試算表檔案');
 }
-assert.ok(worldZh.includes('width:100.00%') && worldZh.includes('width:3.31%') && worldZh.includes('width:79.25%') && worldZh.includes('width:17.47%'), '2025 年是滿條，1986、2001、2024 按同一比例');
-assert.ok(worldZh.includes('不是晶圓廠產能') && worldEn.includes('not fab capacity'), '帳單金額不能被讀成產能');
+assert.equal((worldZh.match(/<rect\b[^>]*><title>/g) || []).length, 40, '全球帳單 SVG 圖表應繪製 40 個年度長條');
+assert.ok(worldZh.includes('並非晶圓廠產能') && worldEn.includes('not fab capacity'), '帳單金額不能被讀成產能');
 assert.ok(!worldZh.includes('<th scope="row">2026</th>') && !worldEn.includes('<th scope="row">2026</th>'), '不把不完整的 2026 年放進表');
 assert.ok(!worldZh.includes('1043024817') && !worldZh.includes('1,043,024,817'), '不寫出 2026 年未完成的合計');
 assert.ok(worldZh.includes('3MMA') && worldEn.includes('three-month moving average'), '要寫明沒有使用三個月移動平均');
@@ -135,15 +138,16 @@ assert.ok(worldZh.includes('3MMA') && worldEn.includes('three-month moving avera
 const regionZh = figureById(insertSourcedCharts(ch00.contentHtml, 'ch00', 'zh'), 'wsts-region-billings');
 const regionEn = figureById(insertSourcedCharts(ch00.contentHtmlEn, 'ch00', 'en'), 'wsts-region-billings');
 const sumByYear = year => wstsRegionPoints.filter(point => point.year === year).reduce((sum, point) => sum + point.usdThousand, 0);
-assert.equal(sumByYear('2024'), 630548606, '2024 四區相加要等於 Worldwide N238');
-assert.equal(sumByYear('2025'), 795640305, '2025 四區相加要等於 Worldwide N244');
+assert.equal(sumByYear('2024'), 630548606, '2024 四區相加要等於 2024 全球總額');
+assert.equal(sumByYear('2025'), 795640305, '2025 四區相加要等於 2025 全球總額');
 for (const point of wstsRegionPoints) {
-  for (const cell of [point.region, point.cell, point.usdText]) {
-    assert.ok(regionZh.includes(cell) && regionEn.includes(cell), `分區帳單表要保留 ${cell}`);
+  for (const field of [point.region, point.usdText]) {
+    assert.ok(regionZh.includes(field) && regionEn.includes(field), `分區帳單收合原始表要保留 ${field}`);
   }
 }
-assert.ok(regionZh.includes('width:100.00%') && regionZh.includes('width:44.37%') && regionZh.includes('width:10.17%'), '2025 Asia Pacific 是滿條，其餘地區按同一比例');
-assert.ok(regionZh.includes('不是晶圓廠所在地') && regionEn.includes('not fab locations'), '分區是帳單地區');
+assert.ok(regionZh.includes('<svg class="sourced-svg-chart"') && regionEn.includes('<svg class="sourced-svg-chart"'), '分區帳單須以 SVG 比較圖呈現');
+assert.ok(!/欄名\s*N|column\s*N|\bN(?:234|235|236|237|238|240|241|242|243|244)\b|<th[^>]*>(?:儲存格|Cell)<\/th>/i.test(regionZh + regionEn), '分區帳單不可暴露 N 欄或試算表儲存格座標');
+assert.ok(regionZh.includes('非晶圓廠所在地') && regionEn.includes('not fab locations'), '分區是帳單地區');
 assert.ok(!regionZh.includes('<th scope="row">2026</th>'), '分區表不收 2026');
 
 function assertRd(chapter, id, before, after, beforeEn, afterEn, points, extra) {
