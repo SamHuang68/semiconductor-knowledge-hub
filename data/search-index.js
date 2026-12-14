@@ -92,6 +92,7 @@ export function searchEntries(entries, keyword, isEn) {
     const inTitle = findQueryIndex(title, q) >= 0;
     let body = primary;
     let at = findQueryIndex(primary, q);
+    const matchedPrimary = at >= 0;
     if (at < 0) {
       const otherAt = findQueryIndex(secondary, q);
       if (otherAt >= 0) {
@@ -100,11 +101,12 @@ export function searchEntries(entries, keyword, isEn) {
       }
     }
     if (!inTitle && at < 0) return;
+    const enQueryAt = isEn ? (matchedPrimary ? at : -1) : findQueryIndex(enBody, q);
     hits.push({
       ...idx,
       rank: inTitle ? 0 : 1,
       snippet: at >= 0 ? snippetAround(body, q) : storedSnippet(isEn ? idx.snippetEn : idx.snippet, primary),
-      snippetEn: at >= 0 ? snippetAround(body, q) : storedSnippet(idx.snippetEn, enBody)
+      snippetEn: enQueryAt >= 0 ? snippetAround(enBody, q) : storedSnippet(idx.snippetEn, enBody)
     });
   });
   return hits.sort((a, b) => a.rank - b.rank || a.num - b.num);

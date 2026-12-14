@@ -91,7 +91,7 @@ function flowMap(s, active, isEn = false) {
   const cycleReturn = isEn
     ? '↶ If metrology passes, proceed to next layer per routing; if out-of-control, trigger excursion containment.'
     : '↶ 量測合格後，依製程路徑展開下一層；不合格則進入異常處理。';
-  return `<div class="flow-map ${s.kind === 'compare' ? 'comparison-map' : ''}" aria-label="${esc(label)}">${s.nodes.map((n, i) => `${item(n, i)}${i < s.nodes.length - 1 && s.kind !== 'compare' ? `<span class="flow-arrow" aria-hidden="true">${icon('arrow-right')}</span>` : ''}`).join('')}</div>${s.kind === 'cycle' ? `<div class="cycle-return">${cycleReturn}</div>` : ''}`;
+  return `<div class="flow-map ${s.kind === 'compare' ? 'comparison-map' : ''}" aria-label="${esc(label)}">${s.nodes.map((n, i) => `<div class="flow-step">${item(n, i)}${i < s.nodes.length - 1 && s.kind !== 'compare' ? `<span class="flow-arrow" aria-hidden="true">${icon('arrow-right')}</span>` : ''}</div>`).join('')}</div>${s.kind === 'cycle' ? `<div class="cycle-return">${cycleReturn}</div>` : ''}`;
 }
 
 export function renderExplorer(container, hash, options = {}) {

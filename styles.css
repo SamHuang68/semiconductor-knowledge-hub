@@ -4,8 +4,10 @@
    ══════════════════════════════════════════════════════════════════════════════ */
 
 :root {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+  --hub-keepout: clamp(1.25rem, 3.6vw, 3.5rem);
+  --hub-max-width: 92.5rem;
 
   /* 背景與表面層次 */
   --bg-app: #f8fafc;
@@ -469,13 +471,13 @@ h3:hover .heading-anchor,
   z-index: 100;
   height: var(--header-height);
   background: var(--bg-surface-trans);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  padding: 0 var(--hub-keepout, 24px);
 }
 
 .mobile-toggle-btn {
@@ -532,6 +534,7 @@ h3:hover .heading-anchor,
   display: flex;
   flex-direction: column;
   min-width: 0;
+  overflow: hidden;
 }
 
 .brand-title {
@@ -911,7 +914,7 @@ h3:hover .heading-anchor,
 .main-canvas {
   flex: 1;
   min-width: 0;
-  padding: 36px 48px;
+  padding: 36px var(--hub-keepout, 48px) 56px;
   background: var(--bg-surface);
   border-right: 1px solid var(--border-subtle);
   min-height: calc(100vh - var(--header-height));
@@ -1019,9 +1022,9 @@ h3:hover .heading-anchor,
 }
 
 .article-headline {
-  font-size: clamp(22px, 2vw, 30px);
+  font-size: clamp(1.125rem, 0.96rem + 0.85vw, 1.75rem);
   font-weight: 800;
-  line-height: 1.25;
+  line-height: 1.24;
   letter-spacing: -0.02em;
   color: var(--text-main);
   scroll-margin-top: calc(var(--header-height) + 24px);
@@ -1034,21 +1037,23 @@ h3:hover .heading-anchor,
 }
 
 .article-body h2 {
-  font-size: 24px;
+  font-size: clamp(1.0625rem, calc((var(--article-font-size, 1rem) - 1rem) * 0.08 + 0.95rem + 0.55vw), 1.4375rem);
   font-weight: 700;
+  line-height: 1.32;
   color: var(--text-main);
   margin: 44px 0 18px 0;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   scroll-margin-top: calc(var(--header-height) + 24px);
 }
 
 .article-body h3 {
-  font-size: 19px;
+  font-size: clamp(1.045rem, calc((var(--article-font-size, 1rem) - 1rem) * 0.2 + 0.94rem + 0.25vw), 1.1875rem);
   font-weight: 700;
+  line-height: 1.35;
   color: var(--text-main);
   margin: 32px 0 14px 0;
   scroll-margin-top: calc(var(--header-height) + 24px);
@@ -1078,6 +1083,9 @@ hr.semi-hr::after {
   padding: 0 12px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-full);
+}
+html[lang^="zh"] hr.semi-hr::after {
+  content: "◈ 晶圓尺度 ◈";
 }
 
 .article-body p.semi-p {
@@ -1313,9 +1321,9 @@ figcaption {
 
 /* 章節底部前後篇切換 */
 .chapter-pagination {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
   margin-top: 56px;
   padding-top: 24px;
   border-top: 1px solid var(--border-subtle);
@@ -1348,8 +1356,9 @@ figcaption {
 }
 
 .nav-title {
-  font-size: 15px;
+  font-size: clamp(0.875rem, 1.15vw, 0.9375rem);
   font-weight: 700;
+  line-height: 1.38;
   color: var(--text-main);
 }
 
@@ -1818,16 +1827,75 @@ figcaption {
 .app-footer {
   background: var(--bg-surface);
   border-top: 1px solid var(--border-subtle);
-  padding: 32px 24px;
-  text-align: center;
+  padding: 36px var(--hub-keepout, 24px);
+  text-align: left;
   color: var(--text-muted);
   font-size: 13px;
-  line-height: 1.8;
+  line-height: 1.75;
 }
 
 .footer-inner {
-  max-width: 900px;
+  max-width: min(100%, 82.5rem);
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-bottom: 14px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-main);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.footer-brand:visited,
+.footer-brand:hover {
+  color: var(--text-main);
+  text-decoration: none;
+}
+
+.footer-brand .wafer-logo-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.footer-brand .wafer-logo-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.footer-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--ds-link, var(--semi-blue));
+  text-decoration: underline;
 }
 
 .footer-attribution {
@@ -1838,6 +1906,10 @@ figcaption {
 .footer-attribution a {
   color: var(--semi-blue-dark);
   text-decoration: underline;
+}
+
+.footer-desc {
+  color: var(--text-muted);
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -1926,37 +1998,7 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
   color: #ffffff !important;
 }
 
-@media (min-width: 861px) and (max-width: 1200px) {
-  :root { --sidebar-width: 216px; }
-  .app-sidebar { padding: 16px 12px; }
-  .main-canvas {
-    min-width: 0;
-    padding: 28px 28px 96px;
-  }
-  .article-headline { font-size: clamp(20px, 2.4vw, 26px); }
-  .app-toc {
-    width: min(280px, calc(100vw - 248px));
-    max-height: min(40vh, 300px);
-  }
-  .app-header {
-    height: auto;
-    min-height: var(--header-height);
-    flex-wrap: wrap;
-    align-items: center;
-    padding: 8px 16px;
-    row-gap: 8px;
-  }
-  .header-actions {
-    flex: 1 1 100%;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    min-width: 0;
-    max-width: 100%;
-  }
-  .brand-title { white-space: nowrap; }
-}
-
-@media (min-width: 1201px) and (max-width: 1440px) {
+@media (max-width: 1520px) {
   .app-header { padding: 0 14px; gap: 8px; }
   .brand-title { font-size: 13.5px; }
   .brand-subtitle { font-size: 10px; letter-spacing: 0.03em; }
@@ -1969,6 +2011,87 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
   .app-header .tool-btn { padding: 5px 8px; font-size: 12px; gap: 5px; }
   .app-header .icon-only-btn { padding: 5px 7px; min-width: 32px; }
   .app-header .lang-btn { padding: 4px 7px; font-size: 11.5px; }
+}
+
+@media (max-width: 1360px) {
+  .brand-subtitle { display: none; }
+}
+
+@media (min-width: 861px) and (max-width: 1200px) {
+  :root { --sidebar-width: 216px; }
+  .app-sidebar { padding: 16px 12px; }
+  .main-canvas {
+    min-width: 0;
+    padding: 28px var(--hub-keepout, 28px) 96px;
+  }
+  .article-headline { font-size: clamp(1.125rem, 2.2vw, 1.625rem); }
+  .app-toc {
+    width: min(280px, calc(100vw - 248px));
+    max-height: min(40vh, 300px);
+  }
+}
+
+@media (max-width: 1180px) {
+  .app-header {
+    height: var(--header-height);
+    min-height: var(--header-height);
+    flex-wrap: nowrap;
+    padding: 0 16px;
+    gap: 8px;
+  }
+  .header-actions {
+    width: auto;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .header-actions .header-more-btn {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 10px;
+    align-items: center;
+    justify-content: center;
+  }
+  .header-more-btn[aria-expanded="true"] {
+    background: var(--bg-surface-alt);
+    color: var(--text-main);
+    border-color: var(--border-strong);
+  }
+  .header-more-panel { display: none; }
+  .app-header.is-more-open .header-more-panel {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 8px;
+    width: min(320px, calc(100vw - 16px));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: var(--chrome-bg, var(--bg-surface));
+    border: 1px solid var(--chrome-line, var(--border-strong));
+    border-radius: 12px;
+    box-shadow: var(--shadow-popup);
+  }
+  .header-more-panel .tool-btn { gap: 6px; }
+  .ext-hub-btn { display: none !important; }
+  .header-more-panel .header-more-ext { display: inline-flex; }
+}
+
+@media (max-width: 1080px) {
+  .brand-cluster { min-width: 0; overflow: hidden; }
+  .brand-text .brand-title { display: none; }
+  .brand-text .brand-title-short {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--chrome-ink, var(--text-main));
+  }
 }
 
 @media (max-width: 1200px) {
@@ -2034,7 +2157,7 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
     display: block;
   }
   .main-canvas {
-    padding: 24px 20px;
+    padding: 24px var(--hub-keepout, 20px) 48px;
   }
   .brand-subtitle {
     display: none;
@@ -2135,6 +2258,7 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
     gap: 8px;
     min-width: 0;
     flex: 1 1 auto;
+    overflow: hidden;
   }
   .brand-title {
     font-size: 13.5px;
@@ -2241,6 +2365,44 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
   /* 頁首右側的外部入口在 640px 以下改由面板內的同名連結進入，避免 641–860px 斷層且不重複（2.37.2） */
   .ext-hub-btn { display: none !important; }
   .header-more-panel .header-more-ext { display: inline-flex; }
+}
+
+@media (max-width: 374px) {
+  .app-header {
+    padding: 0 8px;
+    gap: 6px;
+  }
+  .app-header > div:first-child {
+    gap: 6px !important;
+  }
+  .brand-cluster {
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .wafer-logo-icon {
+    width: 24px;
+    height: 24px;
+  }
+  .wafer-logo-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+  .brand-text .brand-title-short {
+    font-size: clamp(0.75rem, 3.6vw, 0.875rem);
+    letter-spacing: -0.02em;
+  }
+  .header-actions {
+    gap: 4px;
+  }
+  .mobile-toggle-btn,
+  .header-actions .header-more-btn,
+  .header-actions #openSearchBtn {
+    min-width: 38px;
+    width: 38px;
+    min-height: 40px;
+    height: 40px;
+  }
 }
 
 /* 可橫向捲動分頁列的邊緣淡出提示（2.36.11）：data-fade-start／data-fade-end 由 route-chrome.js 的 bindScrollFade

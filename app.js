@@ -15,7 +15,7 @@ import { CHAPTER_ICONS, PART_ICONS } from './data/icon-map.js';
 
 // 側欄狀態徽章：SVG 取代 ⚡ ★ ✓ 字元（各平台字型顯示不一）；title 與 aria-label 承擔文字意義
 // 附錄 A 維持表格，另給一個前往既有術語卡片頁（可篩選）的入口，不另做一份卡片牆（計畫 §10.1 第 6 項，2026-11-03 核可）
-const glossaryCardsLink = isEn => `<a class="glossary-cards-link" href="#glossary">${icon('term')}<span>${isEn ? 'Browse these terms as cards, filterable by Chinese, English or abbreviation' : '改用卡片瀏覽術語：可用中文、英文或縮寫篩選'}</span>${icon('arrow-right')}</a>`;
+const glossaryCardsLink = isEn => `<a class="glossary-cards-link" href="#glossary">${icon('term')}<span>${isEn ? 'Browse these terms as cards, filterable by term or abbreviation' : '改用卡片瀏覽術語：可用中文、英文或縮寫篩選'}</span>${icon('arrow-right')}</a>`;
 const statusBadge = (cls, name, title) => `<span class="${cls}" role="img" title="${title}" aria-label="${title}">${icon(name)}</span>`;
 import { connectionOrigin, originQuery, LANG_STORAGE_KEY, getPreferredLang } from './extended-exploration.js';
 import { scenarioForChapter, chapterReturnContext } from './data/scenario-paths.js';
@@ -94,7 +94,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.0.1',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.1.0',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜',
       atlas_stream_title: '晶圓多層微觀橫截面動態演變流',
       atlas_stream_aria: '晶圓橫截面演變圖',
@@ -174,7 +174,9 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       app_toc_aria: '本頁大綱',
       or_word: '或',
       indicator_starred: '已收藏',
-      indicator_completed: '已讀完'
+      indicator_completed: '已讀完',
+      reading_progress_aria: '閱讀進度',
+      shortcut_label: '快捷鍵'
     },
     en: {
       brand_title: 'Semiconductor Knowledge Hub',
@@ -240,7 +242,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.0.1',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.1.0',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -320,7 +322,9 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       app_toc_aria: 'Table of contents',
       or_word: 'or',
       indicator_starred: 'Starred',
-      indicator_completed: 'Completed'
+      indicator_completed: 'Completed',
+      reading_progress_aria: 'Reading progress',
+      shortcut_label: 'Shortcut'
     }
   };
 
@@ -747,7 +751,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
         <div class="article-top-bar">
           <span class="article-part-label">${icon(PART_ICONS[chapter.partId], 'part-label-icon')}${chapter.part}</span>
           <div class="article-action-cluster">
-            <button type="button" class="article-action-btn ${isBookmarked ? 'is-bookmarked' : ''}" id="toggleBookmarkBtn" title="${isBookmarked ? t.bookmark_btn_saved : t.bookmark_btn_unsaved} (${currentLang === 'en' && ['ch00', 'ch01', 'ch02', 'ch03', 'ch04', 'ch05', 'ch06', 'ch07', 'ch08', 'ch09', 'ch10', 'ch11', 'ch12', 'ch13', 'ch14', 'ch15', 'ch16', 'ch17', 'ch18', 'ch19', 'ch20', 'ch21', 'ch22', 'ch23', 'ch24', 'app-glossary', 'app-jargon', 'app-reading'].includes(chapter.id) ? 'Shortcut' : '快捷鍵'}: B)">
+            <button type="button" class="article-action-btn ${isBookmarked ? 'is-bookmarked' : ''}" id="toggleBookmarkBtn" title="${isBookmarked ? t.bookmark_btn_saved : t.bookmark_btn_unsaved} (${t.shortcut_label}: B)">
               ${isBookmarked ? t.bookmark_btn_saved : t.bookmark_btn_unsaved}
             </button>
             <button type="button" class="article-action-btn" id="copyLinkBtn" title="${t.copy_link_btn}">
@@ -1345,9 +1349,10 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
         if (match) {
           const mainTitle = isEn ? `${g.en}${g.abbr ? ' (' + g.abbr + ')' : ''}` : `${g.zh} (${g.en}${g.abbr ? ' / ' + g.abbr : ''})`;
-          const subTitle = isEn ? `${g.zh}` : '';
+          const subTitle = '';
           const desc = isEn ? (g.descEn || g.descZh) : (g.descZh || g.desc);
-          const chInfo = g.chapter ? (isEn ? `Related: Chapter ${g.chapter}` : `主要出現章節：第 ${g.chapter} 章`) : '';
+          const chapterText = g.chapter ? (isEn ? String(g.chapter).replace(/、/g, ', ') : g.chapter) : '';
+          const chInfo = chapterText ? (isEn ? `Related: Chapter ${chapterText}` : `主要出現章節：第 ${chapterText} 章`) : '';
 
           items.push({
             type: 'glossary',
@@ -1385,7 +1390,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
           if (match) {
             const catDisplay = isEn ? (j.categoryEn || j.categoryZh) : (j.categoryZh || j.category);
             const mainTerm = isEn ? (j.termEn || j.termZh) : (j.termZh || j.term);
-            const twFab = isEn && j.taiwanese ? ` · In Taiwan Fabs: "${j.taiwanese}"` : '';
+            const twFab = isEn && j.taiwanese && !/\p{Script=Han}/u.test(j.taiwanese) ? ` · In Taiwan Fabs: "${j.taiwanese}"` : '';
             const meaning = isEn ? (j.meaningEn || j.meaningZh) : (j.meaningZh || j.meaning);
             const example = isEn ? (j.exampleEn || j.exampleZh) : (j.exampleZh || j.example);
 
@@ -1460,9 +1465,16 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
     let html = '';
     hits.forEach(hit => {
-      const part = isEn ? (hit.partEn || hit.part) : hit.part;
-      const title = isEn ? (hit.titleEn || hit.title) : hit.title;
-      const snippet = inlineMathToText(isEn ? (hit.snippetEn || hit.snippet) : hit.snippet);
+      const part = isEn ? (hit.partEn || '') : hit.part;
+      const title = isEn ? (hit.titleEn || '') : hit.title;
+      let snippet = inlineMathToText(isEn ? (hit.snippetEn || '') : hit.snippet);
+      if (isEn && (hit.chId === 'app-glossary' || hit.chId === 'app-jargon')) {
+        snippet = snippet
+          .replace(/[（(][^()（）]*\p{Script=Han}[^()（）]*[）)]/gu, '')
+          .replace(/[\p{Script=Han}、（）]+/gu, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+      }
 
       html += `
         <div class="jargon-item-card search-result-item" style="margin-bottom: 10px; padding: 12px 14px; text-align: left;">
@@ -1737,6 +1749,9 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     syncHeaderOffset();
 
     // 更新進度條文字
+    if (readingProgressBar && t.reading_progress_aria) {
+      readingProgressBar.setAttribute('aria-label', t.reading_progress_aria);
+    }
     updateStudyProgress();
 
     // 重新渲染側邊欄
@@ -1887,8 +1902,9 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       total: CHAPTER_CATALOG.length,
       active
     });
+    const t = I18N[currentLang] || I18N.zh;
     readingProgressBar.style.width = `${percent}%`;
-    readingProgressBar.setAttribute('aria-label', isEn ? 'Reading progress' : '閱讀進度');
+    readingProgressBar.setAttribute('aria-label', t.reading_progress_aria);
     readingProgressBar.setAttribute('aria-valuenow', String(percent));
     readingProgressBar.setAttribute('aria-valuetext', text);
     const label = document.getElementById('readingMeter');
@@ -2025,7 +2041,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       path = hash;
     } else if (hash === '#glossary' || hash.startsWith('#glossary/')) {
       title = isEn ? `Glossary · ${brandName}` : `術語總表 · ${brandName}`;
-      description = isEn ? 'Traditional Chinese terms from this book, with English names and links back to the chapters.' : '本書既有術語的台灣繁體中文與英文對照，並連回介紹該詞的章節。';
+      description = isEn ? 'Core semiconductor manufacturing terms, abbreviations, and concise definitions linked back to the chapters.' : '本書既有術語的台灣繁體中文與英文對照，並連回介紹該詞的章節。';
       path = `${langDir}/glossary/`;
     } else if (hash.startsWith('#part/')) {
       const group = partGroups().find(item => item.partId === hash.slice(6));
@@ -2391,11 +2407,11 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     });
   }
 
-  // 860px 以下（含平板與手機）的頁首「更多」面板（2.36.11 / 3.0.0）：開啟時焦點移到第一個控制項；Esc、點面板外、焦點移出或改成寬版時關閉，Esc 關閉後焦點回到按鈕
+  // 1180px 以下（含中窄桌機、平板與手機）的頁首「更多」面板（2.36.11 / 3.0.1）：開啟時焦點移到第一個控制項；Esc、點面板外、焦點移出或改成寬版時關閉，Esc 關閉後焦點回到按鈕
   const headerEl = document.querySelector('.app-header');
   const headerMoreBtn = document.getElementById('headerMoreBtn');
   const headerMorePanel = document.getElementById('headerMorePanel');
-  const compactHeaderQuery = window.matchMedia('(max-width: 860px)');
+  const compactHeaderQuery = window.matchMedia('(max-width: 1180px)');
   function setHeaderMore(open, returnFocus = false) {
     if (!headerEl || !headerMoreBtn || !headerMorePanel) return;
     const next = open && compactHeaderQuery.matches;
@@ -2641,8 +2657,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     new MutationObserver(syncDrawerA11y).observe(appSidebarEl, { attributes: true, attributeFilter: ['class'] });
   }
   function closeDrawerForWideNav() {
+    if (!compactHeaderQuery.matches) setHeaderMore(false);
     if (!wideNavQuery.matches) return;
-    setHeaderMore(false);
     appSidebarEl?.classList.remove('is-open');
     sidebarBackdropEl?.classList.remove('is-active');
   }

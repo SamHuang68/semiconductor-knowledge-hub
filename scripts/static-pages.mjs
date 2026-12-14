@@ -33,14 +33,14 @@ function readPartLeads() {
 
 const T = {
   zh: {
-    home: '首頁', contents: '目錄', glossary: '術語總表', breadcrumb: '路徑', prev: '上一章', next: '下一章',
+    home: '首頁', contents: '目錄', glossary: '術語總表', explore: '情境探索', breadcrumb: '路徑', prev: '上一章', next: '下一章',
     interactive: '開啟互動版（含圖表、測驗與工程物件）', other: 'English', partKicker: '教材分部',
     contentsLead: '半導體製造概論的全部章節與附錄。每一頁都是可直接閱讀的純文字版，互動圖表、測驗與學習進度在互動版。',
     attribution: '本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a>（採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" rel="noopener">CC BY-NC-SA 4.0</a> 授權）重製與架構升級。',
     staticNote: '這是靜態閱讀版。'
   },
   en: {
-    home: 'Home', contents: 'Contents', glossary: 'Glossary', breadcrumb: 'Breadcrumb', prev: 'Previous chapter', next: 'Next chapter',
+    home: 'Home', contents: 'Contents', glossary: 'Glossary', explore: 'Scenario Map', breadcrumb: 'Breadcrumb', prev: 'Previous chapter', next: 'Next chapter',
     interactive: 'Open the interactive version (charts, quizzes and engineering objects)', other: '繁體中文', partKicker: 'Curriculum part',
     contentsLead: 'Every chapter and appendix of the introduction to semiconductor manufacturing. Each page is a plain reading version; charts, quizzes and progress tracking are in the interactive version.',
     attribution: 'Adapted from the open textbook <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a>, licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>.',
@@ -184,7 +184,7 @@ function page({ lang, slug, title, description, h1, crumbs, body, interactiveHas
       ${body(h1)}
     </article>
   </main>
-  <footer class="app-footer"><div class="footer-inner"><p>${t.staticNote} ${t.attribution}</p></div></footer>
+  <footer class="app-footer"><div class="footer-inner"><div class="footer-top"><a class="footer-brand" href="${root}"><span class="footer-brand-name">${siteName}</span></a><div class="footer-links"><a href="${root}">${t.home}</a><a href="${root}#explore">${t.explore}</a><a href="${slug === 'glossary' ? './' : `${slug ? '../' : ''}glossary/`}">${t.glossary}</a><a href="${rootPrefix(slug)}${pagePath(other, slug)}" hreflang="${HTML_LANG[other]}" lang="${HTML_LANG[other]}">${t.other}</a><a href="https://hub.samhuang68.org/" target="_blank" rel="noopener">NVM Hub ↗</a><a href="https://samhuang68.github.io/" target="_blank" rel="noopener">Portal ↗</a></div></div><p class="footer-attribution">${t.staticNote} ${t.attribution}</p></div></footer>
 </body>
 </html>
 `;
@@ -259,10 +259,11 @@ ${chapterBody(chapter, lang)}
       });
     }
 
-    // 術語總表：沿用互動版的 renderGlossaryPage，移除需要 JS 的篩選器與自帶的麵包屑
+    // 術語總表：沿用互動版的 renderGlossaryPage，移除需要 JS 的篩選器、字母跳轉列與自帶的麵包屑
     const glossaryHtml = renderGlossaryPage(lang)
       .replace(/<nav class="route-crumb"[\s\S]*?<\/nav>/, '')
       .replace(/<label class="glossary-filter">[\s\S]*?<\/label>/, '')
+      .replace(/<nav class="glossary-alpha-bar"[\s\S]*?<\/nav>/, '')
       .replace(/<p id="glossaryCount"[^>]*><\/p>/, '')
       .replace(/ data-search="[^"]*"/g, '');
     const glossaryLead = plainText(glossaryHtml.match(/<p class="home-lead">([\s\S]*?)<\/p>/)[1]);

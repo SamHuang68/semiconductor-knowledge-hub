@@ -61,10 +61,15 @@ export function chapterPagerHtml({ isEn, prev, next, compact }) {
     if (!chapter) return '';
     const label = dir === 'prev' ? (isEn ? 'Previous chapter' : '上一章') : (isEn ? 'Next chapter' : '下一章');
     const id = escapeHtml(chapter.id);
+    const titleText = compact
+      ? (isEn
+        ? (chapter.shortTitleEn || chapter.shortTitle || chapter.title || chapter.fullTitleEn || chapter.fullTitle || '')
+        : (chapter.shortTitle || chapter.title || chapter.fullTitle || ''))
+      : (chapter.title || (isEn ? (chapter.fullTitleEn || chapter.fullTitle) : chapter.fullTitle) || chapter.shortTitle || '');
     // 箭頭與章節圖示都是裝飾，方向與章名仍由文字說明
     const arrow = icon(dir === 'prev' ? 'arrow-left' : 'arrow-right', 'nav-arrow');
     const chapterIcon = CHAPTER_ICONS[chapter.id] ? icon(CHAPTER_ICONS[chapter.id], 'nav-chapter-icon') : '';
-    return `<a class="page-nav-card" href="#${id}" data-nav-target="${id}"><span class="nav-direction">${dir === 'prev' ? arrow : ''}${label}${dir === 'next' ? arrow : ''}</span><span class="nav-title">${chapterIcon}${escapeHtml(chapter.title)}</span></a>`;
+    return `<a class="page-nav-card" href="#${id}" data-nav-target="${id}"><span class="nav-direction">${dir === 'prev' ? arrow : ''}${label}${dir === 'next' ? arrow : ''}</span><span class="nav-title">${chapterIcon}${escapeHtml(titleText)}</span></a>`;
   };
   const prevHtml = link(prev, 'prev');
   const nextHtml = link(next, 'next');

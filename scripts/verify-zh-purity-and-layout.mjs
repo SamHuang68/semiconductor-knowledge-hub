@@ -229,7 +229,8 @@ const BANNED_EXACT_PHRASES = [
   { pattern: /\bRoot Cause Analysis\b/i, reason: '未中文化標題 Root Cause Analysis' },
   { pattern: /\bWafer Lot Disposition\b/i, reason: '未中文化標題 Wafer Lot Disposition' },
   { pattern: /\bLong-Term Prevention\b/i, reason: '未中文化標題 Long-Term Prevention' },
-  { pattern: /\bThis address does not match\b/i, reason: '404 頁殘留英文重複段落' }
+  { pattern: /\bThis address does not match\b/i, reason: '404 頁殘留英文重複段落' },
+  { pattern: /\(\s*(?:STS Multiplex PECVD|Cluster Tool|Showerhead|Heated RF Chuck|Vacuum Transfer Arm|Reactive-Ion Etching RIE|Plasma Glow Discharge|ESC with He Cooling|Throttle Valve\s*&\s*Turbo|Pad Diamond Conditioner|Diamond Conditioner|Polyurethane Pad|Slurry Dispense Arm|Quartz Process Tube|SiC Cantilever Boat|5-Zone Heating Coils|Semiconductor Probe Card|Vertical MEMS Probes|MLC Space Transformer|Optical Alignment Fiducials|Optical Ellipsometer|Polarizer Arm|Analyzer Detector|Vacuum Wafer Chuck|Coater-Developer Track|Central Transfer Core|Loadlock Air-lock|Independent Process Modules|Atomic Mirror Surface|Chamfered Bevel Edge|Orientation Notch)\s*\)/i, reason: '實體照片／熱點殘留冗餘英文括號譯名' }
 ];
 
 // 允許出現在繁中模式下之英文片段（品牌外部連結、化學式、標準代號、期刊書名引用、括號雙語術語等）
@@ -404,10 +405,159 @@ async function collectVisibleTextAndAudit(page, label) {
 }
 
 // ---------------------------------------------------------------------------
-// 多視窗排版幾何品質檢查（桌機 1440×900 / 平板 768×1024 / 手機 390×844）
+// 英文模式（en）雙語純度審計：禁止任何未豁免中文漢字（\p{Script=Han}）漏出
 // ---------------------------------------------------------------------------
-async function checkLayoutGeometry(page, label, viewport) {
-  const report = await page.evaluate(({ isMobile }) => {
+async function collectVisibleEnTextAndAudit(page, label) {
+  const payload = await page.evaluate(() => {
+    const isVisible = el => {
+      if (!el || el.nodeType !== 1) return false;
+      if (el.closest('[hidden], [aria-hidden="true"], template, script, style')) return false;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    };
+
+    const isAppendixBilingualTableCell = el => {
+      const hash = location.hash.split('?')[0];
+      const isAppTableRoute = hash === '#app-glossary' || hash === '#app-jargon' ||
+        /\/en\/app-(?:glossary|jargon)(?:\/|$)/.test(location.pathname);
+      return isAppTableRoute && Boolean(el.closest('.article-body table.semi-table td'));
+    };
+
+    const isExemptNode = el => {
+      if (!el) return false;
+      if (el.closest('.lang-btn[data-lang="zh"]')) return true;
+      if (el.closest('a[lang="zh-Hant"], a[hreflang="zh-Hant"]')) return true;
+      if (el.closest('.article-body .callout-glossary')) return true;
+      if (isAppendixBilingualTableCell(el)) return true;
+      return false;
+    };
+
+    const leaks = [];
+    const hanRe = /\p{Script=Han}/u;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const txt = (node.nodeValue || '').trim();
+      if (!txt || !hanRe.test(txt)) continue;
+      const el = node.parentElement;
+      if (!isVisible(el) || isExemptNode(el)) continue;
+      const tag = el.tagName.toLowerCase();
+      const cls = el.className ? '.' + String(el.className).trim().split(/\s+/).slice(0, 2).join('.') : '';
+      leaks.push(`text(${tag}${cls}): "${txt.slice(0, 100)}"`);
+    }
+
+    document.querySelectorAll('*').forEach(el => {
+      if (!isVisible(el) || isExemptNode(el)) return;
+      for (const attr of ['aria-label', 'title', 'placeholder', 'alt']) {
+        const val = el.getAttribute(attr);
+        if (val && hanRe.test(val)) {
+          const tag = el.tagName.toLowerCase();
+          leaks.push(`attr(${tag}[${attr}]): "${val.slice(0, 100)}"`);
+        }
+      }
+    });
+
+    document.querySelectorAll('svg').forEach(svg => {
+      if (!isVisible(svg) || isExemptNode(svg)) return;
+      const aria = svg.getAttribute('aria-label');
+      if (aria && hanRe.test(aria)) {
+        leaks.push(`svg[aria-label]: "${aria.slice(0, 100)}"`);
+      }
+      svg.querySelectorAll('text, tspan').forEach(tNode => {
+        const cs = getComputedStyle(tNode);
+        if (cs.display === 'none' || cs.visibility === 'hidden') return;
+        const txt = (tNode.textContent || '').trim();
+        if (txt && hanRe.test(txt)) {
+          leaks.push(`svg-text: "${txt.slice(0, 100)}"`);
+        }
+      });
+    });
+
+    return {
+      langAttr: document.documentElement.lang,
+      leaks
+    };
+  });
+
+  const issues = [];
+  if (payload.langAttr !== 'en') {
+    issues.push(`${label}: <html lang> 應為 "en"，實際為 "${payload.langAttr}"`);
+  }
+  const seen = new Set();
+  for (const leak of payload.leaks) {
+    const msg = `${label}: EN 模式殘留中文字元 -> ${leak}`;
+    if (!seen.has(msg)) { seen.add(msg); issues.push(msg); }
+  }
+  return issues;
+}
+
+// ---------------------------------------------------------------------------
+// 全 28 章繁中實體照片圖說與微觀熱點純度掃描
+// ---------------------------------------------------------------------------
+const ALL_CHAPTER_IDS = [
+  'ch00', 'ch01', 'ch02', 'ch03', 'ch04', 'ch05', 'ch06', 'ch07', 'ch08', 'ch09',
+  'ch10', 'ch11', 'ch12', 'ch13', 'ch14', 'ch15', 'ch16', 'ch17', 'ch18', 'ch19',
+  'ch20', 'ch21', 'ch22', 'ch23', 'ch24', 'app-glossary', 'app-jargon', 'app-reading'
+];
+
+async function auditAll28ChaptersZhPhotosAndHotspots(page, baseUrl, mountName) {
+  const failures = [];
+  for (const chId of ALL_CHAPTER_IDS) {
+    await page.goto(`${baseUrl}#${chId}`, { waitUntil: 'networkidle' });
+    await page.locator(`.chapter-nav-link.is-active[data-ch-id="${chId}"]`).waitFor({ state: 'attached' });
+    await page.locator('.article-headline, #route-dynamic h1').first().waitFor();
+    await page.waitForFunction(() => Boolean(document.querySelector('.engineering-object-mount')));
+    await page.evaluate(() => document.querySelector('.engineering-object-mount')?.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await page.locator('.eng-obj-card').waitFor();
+    const photoPanel = page.locator('.eng-obj-photo-panel');
+    await photoPanel.waitFor();
+
+    const panelTexts = await photoPanel.evaluate(panel => {
+      const list = [];
+      for (const sel of ['.photo-category-badge', '.photo-scale-badge', '.photo-title', '.photo-caption', '.photo-metrology-hud', '.photo-match-note']) {
+        const el = panel.querySelector(sel);
+        if (el && el.innerText.trim()) list.push({ kind: sel, text: el.innerText.trim() });
+      }
+      panel.querySelectorAll('.photo-hotspot-pin').forEach((pin, idx) => {
+        const aria = pin.getAttribute('aria-label') || '';
+        if (aria.trim()) list.push({ kind: `hotspot-pin[${idx}]`, text: aria.trim() });
+      });
+      return list;
+    });
+
+    for (const item of panelTexts) {
+      for (const f of auditZhTextSample(item.text, { isCitationArea: false })) {
+        failures.push(`${mountName} #${chId} [${item.kind}]: ${f}`);
+      }
+    }
+
+    const pinCount = await photoPanel.locator('.photo-hotspot-pin').count();
+    if (pinCount === 0) {
+      failures.push(`${mountName} #${chId}: 實體照片缺少微觀熱點標記 (.photo-hotspot-pin)`);
+    }
+    for (let i = 0; i < pinCount; i++) {
+      await photoPanel.locator('.photo-hotspot-pin').nth(i).click();
+      const tipText = await photoPanel.locator('.photo-hotspot-tooltip').evaluate(el => (el.innerText || '').trim());
+      if (!tipText) {
+        failures.push(`${mountName} #${chId} hotspot #${i + 1}: 點擊後未渲染提示內容`);
+      } else {
+        for (const f of auditZhTextSample(tipText, { isCitationArea: false })) {
+          failures.push(`${mountName} #${chId} [hotspot #${i + 1}]: ${f}`);
+        }
+      }
+    }
+  }
+  return failures;
+}
+
+// ---------------------------------------------------------------------------
+// 多視窗排版幾何與定量行數品質檢查（1440×900 / 1280×800 / 1024×768 / 768×1024 / 390×844 / 320×568）
+// ---------------------------------------------------------------------------
+async function checkLayoutGeometry(page, label, viewport, options = {}) {
+  const { routeKey = '' } = options;
+  const report = await page.evaluate(({ width, routeKey }) => {
     const failures = [];
     const docScrollW = document.documentElement.scrollWidth;
     const winW = window.innerWidth;
@@ -427,8 +577,8 @@ async function checkLayoutGeometry(page, label, viewport) {
     const header = document.querySelector('.app-header');
     if (header) {
       const hRect = header.getBoundingClientRect();
-      if (isMobile && hRect.height > 64.5) {
-        failures.push(`行動版頁首高度 ${Math.round(hRect.height)}px > 64px`);
+      if (hRect.height > 64.5) {
+        failures.push(`頁首高度 ${Math.round(hRect.height)}px > 64px`);
       }
 
       // 檢查短站名與頁首可見控制項是否有文字截斷
@@ -497,8 +647,78 @@ async function checkLayoutGeometry(page, label, viewport) {
     checkSiblingOverlap('#home-fab-flow .fab-station', '首頁 12 站按鈕');
     checkSiblingOverlap('.scenario-nav .scenario-choice', '情境選擇卡片');
 
+    // 以 Range.getClientRects() 垂直帶狀分群精確計算元素內實際文字行數
+    const countTextLines = el => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const bands = [];
+      let textNode;
+      while ((textNode = walker.nextNode())) {
+        if (!textNode.nodeValue || !textNode.nodeValue.trim()) continue;
+        const p = textNode.parentElement;
+        if (!p || p.closest('.anchor-link, .visually-hidden, svg')) continue;
+        const cs = getComputedStyle(p);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        const range = document.createRange();
+        range.selectNodeContents(textNode);
+        for (const rect of range.getClientRects()) {
+          if (rect.width < 0.5 || rect.height < 0.5) continue;
+          const midY = (rect.top + rect.bottom) / 2;
+          let matched = null;
+          for (const band of bands) {
+            if (Math.abs(band.midY - midY) <= Math.max(6, Math.min(band.height, rect.height) * 0.55)) {
+              matched = band;
+              break;
+            }
+          }
+          if (!matched) {
+            bands.push({ midY, height: rect.height });
+          }
+        }
+      }
+      return bands.length;
+    };
+
+    const assertLineBounds = (selector, maxLines, exactLines = null) => {
+      const els = [...document.querySelectorAll(selector)].filter(el => {
+        if (el.closest('[hidden]')) return false;
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      });
+      for (const el of els) {
+        const lines = countTextLines(el);
+        const textPreview = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 48);
+        if (exactLines !== null && lines !== exactLines) {
+          failures.push(`行數契約不符 ${selector}: 預期=${exactLines} 行, 實測=${lines} 行 ("${textPreview}")`);
+        } else if (maxLines !== null && lines > maxLines) {
+          failures.push(`行數超限 ${selector}: 上限=${maxLines} 行, 實測=${lines} 行 ("${textPreview}")`);
+        }
+      }
+    };
+
+    if (routeKey === '#home') {
+      assertLineBounds('#fabFlowTitle', 1, 1);
+      assertLineBounds('#homePartsTitle', 1, 1);
+      if (width >= 390) {
+        assertLineBounds('.home-hero h1', 2);
+        assertLineBounds('.fab-station > span', 2);
+        assertLineBounds('.part-card strong', width >= 768 ? 1 : 2, width >= 768 ? 1 : null);
+      }
+    } else if (routeKey === '#explore' || routeKey.startsWith('#explore/')) {
+      assertLineBounds('.scenario-choice strong', 2);
+      assertLineBounds('.flow-node strong', 2);
+    } else if (routeKey === '#part/part-2') {
+      assertLineBounds('.chapter-preview strong', width >= 768 ? 2 : 3);
+    } else if (/^#(ch04|ch18|ch24)$/.test(routeKey)) {
+      assertLineBounds('.article-headline', width >= 768 ? 2 : 3);
+      assertLineBounds('.article-body h2', 2);
+      assertLineBounds('.chapter-pagination.is-compact .nav-title', width >= 768 ? 1 : 2, width >= 768 ? 1 : null);
+      assertLineBounds('#chapterPagerEnd .nav-title', width >= 1280 ? 2 : 3);
+    }
+
     return failures;
-  }, { isMobile: viewport.width <= 640 });
+  }, { width: viewport.width, routeKey });
 
   return report.map(err => `${label} [${viewport.width}×${viewport.height}]: ${err}`);
 }
@@ -558,6 +778,8 @@ async function main() {
         if (msg.type() === 'error') {
           const text = msg.text();
           if (allowExpected404Doc && /status of 404/i.test(text)) return;
+          const locUrl = msg.location()?.url || '';
+          if (/net::ERR_FAILED/i.test(text) && locUrl && !locUrl.startsWith(rootUrl)) return;
           consoleErrors.push(text);
         }
       });
@@ -857,62 +1079,352 @@ async function main() {
         }
 
         record(`${mountName} 靜態頁 zh/ch04 與深/淺層 404.html`, staticFailures);
+
+        // 1G. 全 28 章 ZH 實體照片圖說與微觀熱點純度掃描（於根路徑執行一次）
+        if (mountName === '根路徑 /') {
+          const zhPhotoFailures = await auditAll28ChaptersZhPhotosAndHotspots(page, baseUrl, mountName);
+          zhPhotoFailures.push(...drainRuntimeFailures(`${mountName} 全 28 章 ZH 熱點與圖說`));
+          record('全 28 章 ZH 實體照片圖說與微觀熱點純度', zhPhotoFailures);
+        }
       } finally {
         await context.close();
       }
     }
 
     // =========================================================================
-    // 2. 響應式多尺寸版面驗收（1440×900 桌機、768×1024 平板、390×844 手機）
+    // 1H. 完整 EN 模式雙語純度審計（路由、工程物件四視圖、沙盒/快測/OCAP/8D、燈箱熱點、全域彈窗、靜態頁、404）
     // =========================================================================
-    const viewports = [
-      { name: 'Desktop', width: 1440, height: 900 },
-      { name: 'Tablet', width: 768, height: 1024 },
-      { name: 'Mobile', width: 390, height: 844 }
-    ];
-    for (const vp of viewports) {
-      const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, reducedMotion: 'reduce' });
-      const page = await context.newPage();
-      page.setDefaultTimeout(10000);
-      const vpFailures = [];
+    {
+      const enFailures = [];
+      const enContext = await browser.newContext({
+        viewport: { width: 1440, height: 900 },
+        reducedMotion: 'reduce'
+      });
+      const enPage = await enContext.newPage();
+      enPage.setDefaultTimeout(10000);
 
-      await page.route('**/*', route => {
+      const enConsoleErrors = [];
+      const enPageErrors = [];
+      const enFailedReqs = [];
+      const enHttpErrors = [];
+      let enAllow404 = false;
+
+      await enPage.route('**/*', route => {
         const reqUrl = route.request().url();
-        if (reqUrl.startsWith(rootUrl) || reqUrl.startsWith('data:') || reqUrl.startsWith('blob:')) return route.continue();
+        if (reqUrl.startsWith(rootUrl) || reqUrl.startsWith('data:') || reqUrl.startsWith('blob:')) {
+          return route.continue();
+        }
         return route.abort();
       });
-      page.on('pageerror', err => vpFailures.push(`${vp.name} pageerror: ${err.message}`));
-      page.on('console', msg => { if (msg.type() === 'error') vpFailures.push(`${vp.name} console.error: ${msg.text()}`); });
+      enPage.on('console', msg => {
+        if (msg.type() === 'error') {
+          const text = msg.text();
+          if (enAllow404 && /status of 404/i.test(text)) return;
+          const locUrl = msg.location()?.url || '';
+          if (/net::ERR_FAILED/i.test(text) && locUrl && !locUrl.startsWith(rootUrl)) return;
+          enConsoleErrors.push(text);
+        }
+      });
+      enPage.on('pageerror', err => enPageErrors.push(err.message));
+      enPage.on('requestfailed', req => {
+        if (req.url().startsWith(rootUrl)) enFailedReqs.push(`${req.failure()?.errorText || 'failed'} -> ${req.url()}`);
+      });
+      enPage.on('response', res => {
+        if (!res.url().startsWith(rootUrl)) return;
+        const status = res.status();
+        if (enAllow404 && status === 404 && res.request().resourceType() === 'document') return;
+        if (status >= 400) enHttpErrors.push(`HTTP ${status} -> ${res.url()}`);
+      });
+
+      const drainEnRuntime = stepLabel => {
+        const f = [];
+        for (const e of enConsoleErrors) f.push(`${stepLabel} console.error: ${e}`);
+        for (const e of enPageErrors) f.push(`${stepLabel} pageerror: ${e}`);
+        for (const e of enFailedReqs) f.push(`${stepLabel} requestfailed: ${e}`);
+        for (const e of enHttpErrors) f.push(`${stepLabel} httpError: ${e}`);
+        enConsoleErrors.length = 0;
+        enPageErrors.length = 0;
+        enFailedReqs.length = 0;
+        enHttpErrors.length = 0;
+        return f;
+      };
 
       try {
-        for (const routeHash of ['#home', '#explore/quality/decision', '#ch04', '#glossary']) {
-          await page.goto(`${subpathUrl}${routeHash}`, { waitUntil: 'networkidle' });
-          await page.locator('.route-panel:not([hidden]) h1').first().waitFor();
-          vpFailures.push(...(await checkLayoutGeometry(page, `${vp.name} ${routeHash}`, vp)));
+        await enPage.goto(`${rootUrl}#home`, { waitUntil: 'networkidle' });
+        await enPage.locator('#home-fab-flow .fab-station').first().waitFor();
+        await enPage.locator('.lang-btn[data-lang="en"]').click();
+        await enPage.waitForFunction(() => document.documentElement.lang === 'en');
+
+        for (const [hash, waitSel] of [
+          ['#home', '#home-slot .part-card'],
+          ['#explore', '#scenarioHeading'],
+          ['#explore/quality/decision', '#detailTitle'],
+          ['#part/part-0', '.chapter-preview'],
+          ['#part/part-2', '.chapter-preview'],
+          ['#glossary', '#glossaryList .glossary-entry']
+        ]) {
+          await enPage.goto(`${rootUrl}${hash}`, { waitUntil: 'networkidle' });
+          await enPage.locator(waitSel).first().waitFor();
+          enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, `EN ${hash}`)));
         }
 
-        if (vp.width <= 640) {
-          await page.goto(`${subpathUrl}#home`, { waitUntil: 'networkidle' });
-          await page.locator('#headerMoreBtn').click();
-          await page.locator('.app-header.is-more-open').waitFor();
-          const panelVisible = await page.locator('#headerMorePanel').isVisible();
-          if (!panelVisible) {
-            vpFailures.push('Mobile: 點擊 #headerMoreBtn 後 #headerMorePanel 未顯示');
-          }
-          const overflowAfterMore = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-          if (overflowAfterMore) {
-            vpFailures.push('Mobile: 展開 #headerMorePanel 後造成水平溢位');
-          }
-          await page.keyboard.press('Escape');
-          await page.waitForTimeout(100);
-          if (await page.locator('#headerMorePanel').isVisible()) {
-            vpFailures.push('Mobile: 按 Esc 後 #headerMorePanel 未關閉');
+        // EN #explore/quality/decision 訊號實驗室、練習與圖例檢視
+        await enPage.goto(`${rootUrl}#explore/quality/decision`, { waitUntil: 'networkidle' });
+        await enPage.locator('#detailTitle').waitFor();
+        await enPage.locator('.signal-toggle').click();
+        await enPage.locator('#signalLab:not([hidden])').waitFor();
+        enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, 'EN 訊號判讀實驗室')));
+        await enPage.locator('.practice-choice').first().click();
+        await enPage.locator('.practice-feedback strong').waitFor();
+        enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, 'EN 概念判斷練習')));
+        await enPage.locator('.diagram-launch').click();
+        await enPage.locator('.diagram-dialog[open]').waitFor();
+        enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, 'EN 圖例檢視燈箱')));
+        await enPage.locator('#diagramClose').click();
+
+        // EN 代表章節與附錄
+        const enChapters = ['#ch00', '#ch04', '#ch12', '#ch13', '#ch16', '#ch18', '#ch21', '#ch24', '#app-glossary', '#app-jargon', '#app-reading'];
+        for (const hash of enChapters) {
+          const chId = hash.slice(1);
+          await enPage.goto(`${rootUrl}${hash}`, { waitUntil: 'networkidle' });
+          await enPage.locator(`.chapter-nav-link.is-active[data-ch-id="${chId}"]`).waitFor({ state: 'attached' });
+          await enPage.locator('.article-headline, #route-dynamic h1').first().waitFor();
+          await enPage.waitForFunction(() => Boolean(document.querySelector('.engineering-object-mount')));
+          await enPage.evaluate(() => document.querySelector('.engineering-object-mount')?.scrollIntoView({ behavior: 'instant', block: 'center' }));
+          await enPage.locator('.eng-obj-card').waitFor();
+          enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, `EN ${hash}`)));
+        }
+
+        // EN #ch04 工程物件四視圖、熱點、物理沙盒、隨堂快測、OCAP + 8D、照片燈箱 + 熱點
+        await enPage.goto(`${rootUrl}#ch04`, { waitUntil: 'networkidle' });
+        await enPage.waitForFunction(() => Boolean(document.querySelector('.engineering-object-mount')));
+        await enPage.evaluate(() => document.querySelector('.engineering-object-mount')?.scrollIntoView({ behavior: 'instant', block: 'center' }));
+        await enPage.locator('.eng-obj-card').waitFor();
+        for (const mode of ['schematic', 'photo', 'overlay', 'split']) {
+          const btn = enPage.locator(`.eng-obj-card [data-view-mode="${mode}"]`);
+          if (await btn.count()) {
+            await btn.click();
+            enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, `EN #ch04 mode=${mode}`)));
           }
         }
+
+        const ch04Pins = await enPage.locator('.eng-obj-photo-panel .photo-hotspot-pin').count();
+        for (let i = 0; i < ch04Pins; i++) {
+          await enPage.locator('.eng-obj-photo-panel .photo-hotspot-pin').nth(i).click();
+          enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, `EN #ch04 photo-hotspot #${i + 1}`)));
+        }
+
+        await enPage.locator('.btn-open-calc').click();
+        await enPage.locator('.physics-calc-modal[open]').waitFor();
+        if (await enPage.locator('.calc-preset-btn').count()) {
+          await enPage.locator('.calc-preset-btn').first().click();
+        }
+        enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, 'EN #ch04 物理沙盒')));
+        await enPage.locator('.calc-close-btn').click();
+
+        await enPage.locator('.btn-open-quiz').click();
+        await enPage.locator('.quiz-modal[open]').waitFor();
+        await enPage.locator('.quiz-opt-btn').first().click();
+        await enPage.locator('.quiz-submit-btn').click();
+        enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, 'EN #ch04 隨堂快測')));
+        await enPage.locator('.quiz-close-btn').click();
+
+        await enPage.locator('.btn-open-ocap').click();
+        await enPage.locator('.ocap-modal[open]').waitFor();
+        enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, 'EN #ch04 OCAP 彈窗')));
+        await enPage.locator('.ocap-modal .btn-print-8d').click();
+        await enPage.locator('.ocap-8d-panel').waitFor();
+        enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, 'EN #ch04 8D 異常報告')));
+        await enPage.locator('.ocap-close-btn').click();
+
+        await enPage.locator('.btn-open-lightbox').click();
+        await enPage.locator('.photo-lightbox-modal[open]').waitFor();
+        const lbPins = await enPage.locator('.photo-lightbox-modal .photo-hotspot-pin').count();
+        for (let i = 0; i < lbPins; i++) {
+          await enPage.locator('.photo-lightbox-modal .photo-hotspot-pin').nth(i).click();
+          enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, `EN #ch04 燈箱熱點 #${i + 1}`)));
+        }
+        enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, 'EN #ch04 實體照片燈箱')));
+        await enPage.keyboard.press('Escape');
+
+        // EN 全域彈窗（#atlasModal, #jargonModal, #searchModal, #shortcutsModal）
+        await enPage.locator('#openAtlasBtn').click();
+        await enPage.locator('#atlasModal.is-open').waitFor();
+        await enPage.locator('#toggleQtimeBtn').click();
+        await enPage.locator('#startOhtSimBtn').click();
+        await enPage.waitForTimeout(150);
+        enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, 'EN #atlasModal')));
+        await enPage.locator('#startOhtSimBtn').click();
+        await enPage.locator('#closeAtlasBtn').click();
+
+        await enPage.locator('#openJargonBtn').click();
+        await enPage.locator('#jargonModal.is-open').waitFor();
+        await enPage.locator('#jargonSearchInput').fill('CMP');
+        await enPage.waitForTimeout(100);
+        enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, 'EN #jargonModal (query=CMP)')));
+        await enPage.locator('#jargonSearchInput').fill('');
+        await enPage.locator('#jargonModal [data-tab="jargon"]').click();
+        await enPage.waitForTimeout(100);
+        enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, 'EN #jargonModal (tab=jargon)')));
+        await enPage.locator('#closeJargonBtn').click();
+
+        await enPage.locator('#openSearchBtn').click();
+        await enPage.locator('#searchModal.is-open').waitFor();
+        for (const q of ['lithography', '可靠度', '電遷移']) {
+          await enPage.locator('#searchModalInput').fill(q);
+          await enPage.locator('[data-search-target]').first().waitFor();
+          const hitCount = await enPage.locator('#searchResultsList [data-search-target]').count();
+          if (hitCount === 0) {
+            enFailures.push(`EN #searchModal 搜尋 "${q}" 應回傳命中結果`);
+          }
+          enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, `EN #searchModal (query="${q}")`)));
+        }
+        await enPage.locator('#closeSearchBtn').click();
+
+        await enPage.locator('#openShortcutsBtn').click();
+        await enPage.locator('#shortcutsModal.is-open').waitFor();
+        enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, 'EN #shortcutsModal')));
+        await enPage.locator('#closeShortcutsBtn').click();
+
+        // EN 靜態頁 en/ch04/index.html, en/glossary/index.html 與 EN 404.html
+        for (const staticEnPath of ['en/ch04/index.html', 'en/glossary/index.html']) {
+          await enPage.goto(`${rootUrl}${staticEnPath}`, { waitUntil: 'networkidle' });
+          await enPage.locator('h1').first().waitFor();
+          enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, `EN ${staticEnPath}`)));
+        }
+
+        enAllow404 = true;
+        await enPage.goto(`${rootUrl}en/nonexistent/`, { waitUntil: 'networkidle' });
+        await enPage.locator('.not-found h1').waitFor();
+        enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, 'EN 404 (en/nonexistent/)')));
+        enAllow404 = false;
+
+        enFailures.push(...drainEnRuntime('EN 全站純度審計'));
       } finally {
-        await context.close();
+        await enContext.close();
       }
-      record(`響應式版面驗收 (${vp.name} ${vp.width}×${vp.height})`, vpFailures);
+      record('EN 模式全站雙語純度審計（零未豁免漢字漏出）', enFailures);
+    }
+
+    // =========================================================================
+    // 2. 響應式多尺寸版面與定量行數驗收（1440×900 / 1280×800 / 768×1024 / 390×844 + 1024×768 & 320×568，ZH + EN）
+    // =========================================================================
+    const viewports = [
+      { name: 'Desktop-1440', width: 1440, height: 900, full: true },
+      { name: 'Desktop-1280', width: 1280, height: 800, full: true },
+      { name: 'Tablet-1024', width: 1024, height: 768, full: false },
+      { name: 'Tablet-768', width: 768, height: 1024, full: true },
+      { name: 'Mobile-390', width: 390, height: 844, full: true },
+      { name: 'Mobile-320', width: 320, height: 568, full: false }
+    ];
+    for (const langMode of ['zh', 'en']) {
+      for (const vp of viewports) {
+        const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, reducedMotion: 'reduce' });
+        if (langMode === 'en') {
+          await context.addInitScript(() => {
+            try { localStorage.setItem('semi_preferred_lang', 'en'); } catch {}
+          });
+        }
+        const page = await context.newPage();
+        page.setDefaultTimeout(10000);
+        const vpFailures = [];
+
+        await page.route('**/*', route => {
+          const reqUrl = route.request().url();
+          if (reqUrl.startsWith(rootUrl) || reqUrl.startsWith('data:') || reqUrl.startsWith('blob:')) return route.continue();
+          return route.abort();
+        });
+        page.on('pageerror', err => vpFailures.push(`${langMode.toUpperCase()} ${vp.name} pageerror: ${err.message}`));
+        page.on('console', msg => { if (msg.type() === 'error') vpFailures.push(`${langMode.toUpperCase()} ${vp.name} console.error: ${msg.text()}`); });
+
+        try {
+          const routeChecks = vp.full
+            ? [
+                ['#home', '#home-slot .part-card'],
+                ['#explore', '.scenario-choice strong'],
+                ['#explore/quality/decision', '.flow-node strong'],
+                ['#explore/journey/wafer', '.flow-node strong'],
+                ['#part/part-2', '.chapter-preview strong'],
+                ['#ch04', '.chapter-nav-link.is-active[data-ch-id="ch04"]'],
+                ['#ch18', '.chapter-nav-link.is-active[data-ch-id="ch18"]'],
+                ['#ch24', '.chapter-nav-link.is-active[data-ch-id="ch24"]'],
+                ['#glossary', '#glossaryList .glossary-entry']
+              ]
+            : [['#home', '#home-slot .part-card']];
+
+          for (const [routeHash, waitSel] of routeChecks) {
+            await page.goto(`${subpathUrl}${routeHash}`, { waitUntil: 'networkidle' });
+            await page.locator(waitSel).first().waitFor({ state: waitSel.includes('chapter-nav-link') ? 'attached' : 'visible' });
+            if (/^#ch\d+$/.test(routeHash)) {
+              await page.locator('#chapterPagerEnd .nav-title').first().waitFor();
+            }
+            vpFailures.push(...(await checkLayoutGeometry(page, `${langMode.toUpperCase()} ${vp.name} ${routeHash}`, vp, { routeKey: routeHash })));
+
+            // Gate 2 回歸：390×844 下驗證 #ch18 / #ch24 預設標題層級 (h1 > h2 > [h3 >] body) 與調至最大字級 22px 後 h2 仍 <= 2 行且無水平溢位
+            if (vp.width === 390 && (routeHash === '#ch18' || routeHash === '#ch24')) {
+              const hierarchy = await page.evaluate(() => {
+                const h1El = document.querySelector('.article-headline');
+                const h2Els = [...document.querySelectorAll('.article-body h2')];
+                const h3Els = [...document.querySelectorAll('.article-body > h3')].filter(el => el.getBoundingClientRect().height > 0);
+                const bodyEl = document.querySelector('.article-body p.semi-p');
+                return {
+                  h1: h1El ? parseFloat(getComputedStyle(h1El).fontSize) : 0,
+                  h2: h2Els.length ? Math.min(...h2Els.map(e => parseFloat(getComputedStyle(e).fontSize))) : 0,
+                  h3: h3Els.length ? Math.max(...h3Els.map(e => parseFloat(getComputedStyle(e).fontSize))) : null,
+                  body: bodyEl ? parseFloat(getComputedStyle(bodyEl).fontSize) : 0
+                };
+              });
+              if (!(hierarchy.h1 > hierarchy.h2 && hierarchy.h2 > hierarchy.body)) {
+                vpFailures.push(`${langMode.toUpperCase()} ${vp.name} ${routeHash}: 標題字級層級失效 (h1=${hierarchy.h1}, h2=${hierarchy.h2}, body=${hierarchy.body})`);
+              }
+              if (hierarchy.h3 !== null && !(hierarchy.h2 > hierarchy.h3 && hierarchy.h3 > hierarchy.body)) {
+                vpFailures.push(`${langMode.toUpperCase()} ${vp.name} ${routeHash}: h3 字級層級失效 (h2=${hierarchy.h2}, h3=${hierarchy.h3}, body=${hierarchy.body})`);
+              }
+
+              for (let step = 0; step < 8; step++) {
+                const cur = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--article-font-size').trim());
+                if (cur === '22px') break;
+                await page.locator('#fontSizeIncBtn').click();
+              }
+              const maxFontSize = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--article-font-size').trim());
+              if (maxFontSize !== '22px') {
+                vpFailures.push(`${langMode.toUpperCase()} ${vp.name} ${routeHash}: 點擊 #fontSizeIncBtn 後 --article-font-size 應達 22px，實際為 ${JSON.stringify(maxFontSize)}`);
+              }
+              vpFailures.push(...(await checkLayoutGeometry(page, `${langMode.toUpperCase()} ${vp.name} ${routeHash} (A+ 22px)`, vp, { routeKey: routeHash })));
+              await page.locator('#fontSizeResetBtn').click();
+            }
+          }
+
+          if (vp.full && (vp.width === 1440 || vp.width === 390)) {
+            const staticPath = langMode === 'en' ? 'en/ch04/index.html' : 'zh/ch04/index.html';
+            await page.goto(`${subpathUrl}${staticPath}`, { waitUntil: 'networkidle' });
+            await page.locator('h1').first().waitFor();
+            vpFailures.push(...(await checkLayoutGeometry(page, `${langMode.toUpperCase()} ${vp.name} ${staticPath}`, vp)));
+          }
+
+          if (vp.width === 390 || vp.width === 1024) {
+            await page.goto(`${subpathUrl}#home`, { waitUntil: 'networkidle' });
+            await page.locator('#headerMoreBtn').click();
+            await page.locator('.app-header.is-more-open').waitFor();
+            const panelVisible = await page.locator('#headerMorePanel').isVisible();
+            if (!panelVisible) {
+              vpFailures.push(`${langMode.toUpperCase()} ${vp.name}: 點擊 #headerMoreBtn 後 #headerMorePanel 未顯示`);
+            }
+            const overflowAfterMore = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+            if (overflowAfterMore) {
+              vpFailures.push(`${langMode.toUpperCase()} ${vp.name}: 展開 #headerMorePanel 後造成水平溢位`);
+            }
+            await page.keyboard.press('Escape');
+            await page.waitForTimeout(100);
+            if (await page.locator('#headerMorePanel').isVisible()) {
+              vpFailures.push(`${langMode.toUpperCase()} ${vp.name}: 按 Esc 後 #headerMorePanel 未關閉`);
+            }
+          }
+        } finally {
+          await context.close();
+        }
+        record(`響應式版面與行數驗收 (${langMode.toUpperCase()} ${vp.name} ${vp.width}×${vp.height})`, vpFailures);
+      }
     }
 
     // 2B. 視窗縮放回歸檢查：1024×900 (rail mode) -> 768×1024 後點擊 #mobileToggleBtn 側欄抽屜可及性

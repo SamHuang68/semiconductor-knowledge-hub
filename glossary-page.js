@@ -37,13 +37,13 @@ export function renderGlossaryPage(lang, slug) {
     const alpha = alphaKey(entry.en);
     alphaSet.add(alpha);
     const heading = isEn ? entry.en : (entry.zh && entry.zh !== '—' ? entry.zh : entry.en);
-    const alt = isEn ? (entry.zh && entry.zh !== '—' ? entry.zh : '') : entry.en;
+    const alt = isEn ? '' : entry.en;
     const desc = isEn ? (entry.descEn || entry.desc) : (entry.descZh || entry.desc);
     const links = chapterLinks(entry.chapter, isEn);
     const abbr = entry.abbr ? `<abbr>${escapeHtml(entry.abbr)}</abbr>` : '';
-    return `<article class="glossary-entry" id="glossary-${id}" data-glossary-slug="${escapeHtml(id)}" data-alpha="${alpha}" data-search="${escapeHtml(`${entry.zh} ${entry.en} ${entry.abbr} ${desc}`.toLowerCase())}">
+    return `<article class="glossary-entry" id="glossary-${id}" data-glossary-slug="${escapeHtml(id)}" data-alpha="${alpha}" data-search="${escapeHtml(`${isEn ? '' : entry.zh} ${entry.en} ${entry.abbr} ${desc}`.toLowerCase())}">
       <h2>${escapeHtml(heading)} ${abbr}</h2>
-      ${alt ? `<p class="glossary-alt" lang="${isEn ? 'zh-Hant' : 'en'}">${escapeHtml(alt)}</p>` : ''}
+      ${!isEn && alt ? `<p class="glossary-alt" lang="en">${escapeHtml(alt)}</p>` : ''}
       <p>${renderInlineMath(escapeHtml(desc))}</p>
       ${links ? `<p class="glossary-back">${isEn ? 'In the chapters' : '回到章節'} ${links}</p>` : ''}
     </article>`;
@@ -58,10 +58,10 @@ export function renderGlossaryPage(lang, slug) {
     <p class="ds-kicker">${isEn ? 'Terms in this book' : '本書術語'}</p>
     <h1>${isEn ? 'Glossary' : '術語總表'}</h1>
     <p class="home-lead">${isEn
-      ? `Traditional Chinese terms with their English names, taken from the ${GLOSSARY_DATA.length} entries already in this book. Each entry links back to the chapter that introduces it.`
+      ? `Core semiconductor manufacturing terms, abbreviations, and concise definitions from the ${GLOSSARY_DATA.length} entries in this book. Each entry links back to the chapter that introduces it.`
       : `這裡列出本書既有的 ${GLOSSARY_DATA.length} 條術語：台灣繁體中文配上英文術語。每一條都連回介紹它的章節。`}</p>
     <label class="glossary-filter">${isEn ? 'Filter terms' : '篩選術語'}
-      <input id="glossaryFilter" type="search" autocomplete="off" placeholder="${isEn ? 'Chinese, English, or abbreviation' : '中文、英文或縮寫'}">
+      <input id="glossaryFilter" type="search" autocomplete="off" placeholder="${isEn ? 'Filter by English term or abbreviation' : '中文、英文或縮寫'}">
     </label>
     <nav class="glossary-alpha-bar" aria-label="${isEn ? 'Jump to letter' : '依英文字母快速跳轉'}">${alphaButtons}</nav>
     <p id="glossaryCount" class="glossary-count" role="status"></p>

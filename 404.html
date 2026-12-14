@@ -6,12 +6,21 @@
   <title>找不到頁面 · 半導體製造知識中心</title>
   <meta name="description" content="這個網址不在半導體製造概論知識庫裡。">
   <meta name="robots" content="noindex">
+  <style>html.skh-en-pending body { visibility: hidden; }</style>
   <script>
     (function () {
       var match = location.pathname.match(/^(.*\/semiconductor-knowledge-hub)(?:\/|$)/);
       window.__SITE_ROOT = match
         ? match[1] + '/'
         : (location.protocol === 'file:' ? './' : '/');
+      var lang = 'zh';
+      try { lang = localStorage.getItem('semi_preferred_lang') === 'en' ? 'en' : 'zh'; } catch (e) {}
+      window.__SKH_LANG = lang;
+      if (lang === 'en') {
+        document.documentElement.lang = 'en';
+        document.documentElement.classList.add('skh-en-pending');
+        setTimeout(function () { document.documentElement.classList.remove('skh-en-pending'); }, 3000);
+      }
       ['design-tokens.css', 'styles.css', 'design-system.css'].forEach(function (file) {
         document.write('<link rel="stylesheet" href="' + window.__SITE_ROOT + file + '">');
       });
@@ -43,6 +52,34 @@
     document.querySelectorAll('[data-site-link]').forEach(function (link) {
       link.setAttribute('href', window.__SITE_ROOT + link.getAttribute('data-site-link'));
     });
+    if (window.__SKH_LANG === 'en') {
+      try {
+        document.documentElement.lang = 'en';
+        document.title = 'Page not found · Semiconductor Knowledge Hub';
+        var desc = document.querySelector('meta[name="description"]');
+        if (desc) desc.setAttribute('content', 'This address does not match a chapter, a part, the glossary, or a scenario.');
+        var skip = document.querySelector('.skip-link');
+        if (skip) skip.textContent = 'Skip to main content';
+        var brand = document.querySelector('.brand-title');
+        if (brand) brand.textContent = 'Semiconductor Knowledge Hub';
+        var h1 = document.querySelector('.not-found h1');
+        if (h1) h1.textContent = 'This page is not in the book';
+        var lead = document.querySelector('.not-found .home-lead');
+        if (lead) lead.textContent = 'The address does not match a chapter, a part, the glossary, or a scenario. The chapters themselves are unchanged.';
+        var actions = {
+          'index.html#home': 'Back to the home page',
+          'index.html#explore': 'Open the scenario map',
+          'index.html#glossary': 'Open the glossary',
+          'index.html#ch00': 'Start with Chapter 0'
+        };
+        document.querySelectorAll('.not-found .home-action').forEach(function (btn) {
+          var key = btn.getAttribute('data-site-link');
+          if (actions[key]) btn.textContent = actions[key];
+        });
+      } finally {
+        document.documentElement.classList.remove('skh-en-pending');
+      }
+    }
   </script>
 </body>
 </html>

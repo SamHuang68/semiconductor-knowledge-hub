@@ -330,11 +330,11 @@ export const REAL_PHOTOS_DATA = {
     "height": 1280,
     "categoryZh": "薄膜機台實景",
     "categoryEn": "Thin Film Deposition Tool",
-    "titleZh": "電漿增強型化學氣相沉積機台 (STS Multiplex PECVD)",
+    "titleZh": "STS Multiplex PECVD 電漿增強型化學氣相沉積機台",
     "titleEn": "STS Multiplex PECVD Thin-Film Deposition Tool",
-    "scaleZh": "多反應腔叢集架構 (Cluster Tool) · 真空度 10⁻³ Torr",
+    "scaleZh": "多反應腔叢集架構 · 真空度 10⁻³ Torr",
     "scaleEn": "Cluster Tool Architecture · 10⁻³ Torr Vacuum",
-    "captionZh": "半導體真空 PECVD 多腔體叢集機台，具備中央傳輸腔（Transfer Chamber）、真空機械手臂與獨立高頻電漿沉積反應室，確保高膜厚均勻性。",
+    "captionZh": "半導體真空 PECVD 多腔體叢集機台，具備中央傳輸腔、真空機械手臂與獨立高頻電漿沉積反應室，確保高膜厚均勻性。",
     "captionEn": "Vacuum PECVD cluster tool equipped with central vacuum robotic transfer chamber and RF plasma deposition reactors for ultra-conformal films.",
     "matchZh": "對應左側 ALD/CVD 動力學模型：氣相前驅物化學反應與自限制沉積之實體機台。",
     "matchEn": "Direct physical proof of CVD/ALD precursor delivery and vacuum reaction chambers.",
@@ -345,14 +345,14 @@ export const REAL_PHOTOS_DATA = {
       "magZh": "多腔叢集機台全貌",
       "fov": "3 m Platform",
       "fovZh": "約 3 m 機台平台",
-      "techniqueZh": "高密度電漿增強化學氣相沉積 (PECVD/ALD)",
+      "techniqueZh": "高密度電漿增強化學氣相沉積（PECVD／ALD）",
       "techniqueEn": "High-Density Plasma-Enhanced CVD Platform"
     },
     "hotspots": [
       {
         "x": 48,
         "y": 30,
-        "labelZh": "氣體分流蓮蓬頭 (Showerhead)",
+        "labelZh": "氣體分流蓮蓬頭",
         "labelEn": "Gas Dispersion Showerhead",
         "detailZh": "多孔陽極化分流面罩，將前驅氣體均勻噴灑於晶圓上方形成均勻氣流場。",
         "detailEn": "Precision drilled plate delivering uniform precursor gas distribution."
@@ -360,7 +360,7 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 48,
         "y": 60,
-        "labelZh": "射頻加熱基座 (Heated RF Chuck)",
+        "labelZh": "射頻加熱基座",
         "labelEn": "RF-Biased Heating Pedestal",
         "detailZh": "維持 200°C~450°C 恆溫並提供射頻偏壓，精準控制沉積膜層應力與均勻性。",
         "detailEn": "Temperature-controlled pedestal with RF bias tuning film stress and density."
@@ -368,7 +368,7 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 80,
         "y": 45,
-        "labelZh": "真空傳輸機械手臂 (Vacuum Transfer Arm)",
+        "labelZh": "真空傳輸機械手臂",
         "labelEn": "Central Vacuum Robot",
         "detailZh": "中央傳輸腔內的雙臂機械手，在高真空環境下無縫接駁不同製程腔體。",
         "detailEn": "Dual-blade robotic arm shuttling wafers under continuous high vacuum."
@@ -391,11 +391,11 @@ export const REAL_PHOTOS_DATA = {
     "height": 1280,
     "categoryZh": "蝕刻機台實景",
     "categoryEn": "Plasma Etch Tool",
-    "titleZh": "反應離子電漿乾式蝕刻系統 (Reactive-Ion Etching RIE)",
+    "titleZh": "RIE 反應離子電漿乾式蝕刻系統",
     "titleEn": "Reactive-Ion Etching (RIE) Plasma Tool",
     "scaleZh": "高頻 13.56 MHz RF 產生源 · 自偏壓離子轟擊",
     "scaleEn": "13.56 MHz RF Source · Self-Bias Ion Bombardment",
-    "captionZh": "乾式電漿蝕刻機台後端架構，展示高頻射頻匹配網路（RF Matcher）、反應氣體質量流量控制器（MFC）與渦輪分子真空幫浦排氣系統。",
+    "captionZh": "乾式電漿蝕刻機台後端架構，展示高頻射頻匹配網路、反應氣體質量流量控制器（MFC）與渦輪分子真空幫浦排氣系統。",
     "captionEn": "Industrial RIE plasma etcher showing automatic RF impedance matching network, mass flow controllers, and turbo-molecular vacuum pumps.",
     "matchZh": "對應左側電漿腔體與 90° 垂直異向性模型：雙頻射頻解耦與電漿鞘層加速實體載體。",
     "matchEn": "Hardware infrastructure behind RF plasma sheath generation and anisotropic vertical ion etching.",
@@ -406,14 +406,14 @@ export const REAL_PHOTOS_DATA = {
       "magZh": "反應腔與後端模組視角",
       "fov": "450 mm Chamber",
       "fovZh": "450 mm 反應腔體",
-      "techniqueZh": "感應耦合電漿反應離子蝕刻機 (ICP-RIE)",
+      "techniqueZh": "ICP-RIE 感應耦合電漿反應離子蝕刻機",
       "techniqueEn": "Inductively Coupled Plasma Reactive Ion Etcher"
     },
     "hotspots": [
       {
         "x": 50,
         "y": 35,
-        "labelZh": "高密度電漿輝光區 (Plasma Glow Discharge)",
+        "labelZh": "高密度電漿輝光區",
         "labelEn": "Dense Plasma Discharge",
         "detailZh": "電離之氟碳離子與自由基在此劇烈碰撞，產生特徵光譜並執行垂直方向非等向性轟擊。",
         "detailEn": "Glow discharge containing reactive radicals and ions for anisotropic etching."
@@ -421,7 +421,7 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 50,
         "y": 75,
-        "labelZh": "氦氣背冷靜電吸盤 (ESC with He Cooling)",
+        "labelZh": "氦氣背冷靜電吸盤（ESC）",
         "labelEn": "Helium-Cooled ESC Chuck",
         "detailZh": "陶瓷靜電吸盤背面通入高純氦氣進行熱傳導，確保晶圓在電漿轟擊下不致過熱燒焦光阻。",
         "detailEn": "Electrostatic chuck with backside helium gas cooling controlling wafer temperature."
@@ -429,7 +429,7 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 82,
         "y": 70,
-        "labelZh": "排氣與壓強調節蝶閥 (Throttle Valve & Turbo)",
+        "labelZh": "排氣與壓強調節蝶閥",
         "labelEn": "Downstream Pressure Throttle",
         "detailZh": "高速伺服蝶閥搭配磁浮渦輪分子泵，在毫秒級反應速度內精確維持腔體毫托爾級氣壓。",
         "detailEn": "Fast-response throttle valve regulating mTorr chamber pressure with turbopump."
@@ -513,7 +513,7 @@ export const REAL_PHOTOS_DATA = {
     "height": 768,
     "categoryZh": "CMP 實體配件",
     "categoryEn": "CMP Hardware Component",
-    "titleZh": "CMP 研磨墊鑽石修整盤實物 (Pad Diamond Conditioner)",
+    "titleZh": "CMP 研磨墊鑽石修整盤實物",
     "titleEn": "CMP Diamond Conditioner Disk for Pad Regeneration",
     "scaleZh": "直徑 ~100 mm · 電鍍微米級鑽石顆粒",
     "scaleEn": "Diameter ~100 mm · Electroplated Diamond Grits",
@@ -528,14 +528,14 @@ export const REAL_PHOTOS_DATA = {
       "magZh": "研磨平台微距視角",
       "fov": "800 mm Platen",
       "fovZh": "800 mm 研磨平台",
-      "techniqueZh": "旋轉多研磨頭化學機械平坦化機台 (CMP Polisher)",
+      "techniqueZh": "CMP 旋轉多研磨頭化學機械平坦化機台",
       "techniqueEn": "Rotary Chemical Mechanical Planarization Station"
     },
     "hotspots": [
       {
         "x": 45,
         "y": 35,
-        "labelZh": "鑽石修整碟盤 (Diamond Conditioner)",
+        "labelZh": "鑽石修整碟盤",
         "labelEn": "Diamond Conditioning Disk",
         "detailZh": "表面鑲嵌微米鑽石顆粒的高速旋轉盤，原位銼削聚氨酯研磨墊以維持表面微孔開孔率。",
         "detailEn": "Diamond grit disk micro-cutting pad surface to regenerate slurry pores."
@@ -543,7 +543,7 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 55,
         "y": 65,
-        "labelZh": "微孔聚氨酯研磨墊 (Polyurethane Pad)",
+        "labelZh": "微孔聚氨酯研磨墊",
         "labelEn": "Grooved Polyurethane Pad",
         "detailZh": "具備同心圓微凹槽之高分子發泡研磨墊，負責乘載膠體二氧化矽奈米研磨液。",
         "detailEn": "Porous polymer pad with concentric grooves transporting chemical slurry."
@@ -551,7 +551,7 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 25,
         "y": 50,
-        "labelZh": "研磨液滴注搖臂 (Slurry Dispense Arm)",
+        "labelZh": "研磨液滴注搖臂",
         "labelEn": "Slurry Injection Arm",
         "detailZh": "蠕動泵以精密毫升級流速將化學腐蝕劑與研磨顆粒混合液均勻輸送至研磨墊中心。",
         "detailEn": "Precision peristaltic arm delivering tailored chemical-abrasive mixture."
@@ -718,7 +718,7 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 50,
         "y": 30,
-        "labelZh": "高純石英反應爐管 (Quartz Process Tube)",
+        "labelZh": "高純石英反應爐管",
         "labelEn": "Fused Silica Quartz Tube",
         "detailZh": "耐高溫 1200°C 高純石英管，通入乾燥高純氧氣與氫氯酸氣體進行乾氧熱氧化。",
         "detailEn": "High-purity fused silica tube operating up to 1200°C for dry oxidation."
@@ -726,7 +726,7 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 50,
         "y": 55,
-        "labelZh": "懸臂式自動裝載晶舟 (SiC Cantilever Boat)",
+        "labelZh": "SiC 懸臂式自動裝載晶舟",
         "labelEn": "Silicon Carbide Wafer Boat",
         "detailZh": "碳化矽材質剛性懸臂托架，承載上百片 300mm 晶圓並以非接觸方式平穩送入爐膛。",
         "detailEn": "Non-contact SiC cantilever paddle loading 100+ wafers without tube rubbing."
@@ -734,7 +734,7 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 22,
         "y": 45,
-        "labelZh": "五溫區獨立加熱線圈 (5-Zone Heating Coils)",
+        "labelZh": "五溫區獨立加熱線圈",
         "labelEn": "Multi-Zone Heating Elements",
         "detailZh": "微電腦伺服控制多溫區加熱線圈，整支爐管平坦區溫度均勻度達到 ±0.2°C 極致標準。",
         "detailEn": "Microprocessor-controlled coils achieving ±0.2°C flat-zone uniformity."
@@ -1184,7 +1184,7 @@ export const REAL_PHOTOS_DATA = {
     "height": 1280,
     "categoryZh": "探針卡實體",
     "categoryEn": "Wafer Test Probe Card",
-    "titleZh": "半導體晶圓測試探針卡實體 (Semiconductor Probe Card)",
+    "titleZh": "半導體晶圓測試探針卡實體",
     "titleEn": "Semiconductor Wafer Circuit Probing (CP) Probe Card",
     "scaleZh": "數千根微米級鎢探針 · 高密度多層 PCB 基板",
     "scaleEn": "Thousands of Micro-Tungsten Needles · Multi-Layer PCB",
@@ -1199,14 +1199,14 @@ export const REAL_PHOTOS_DATA = {
       "magZh": "探針陣列微距視角",
       "fov": "100 mm Array",
       "fovZh": "100 mm 探針陣列",
-      "techniqueZh": "垂直式微機電探針卡 (Vertical MEMS Probe Card)",
+      "techniqueZh": "垂直式 MEMS 微機電探針卡",
       "techniqueEn": "Vertical MEMS Multi-Die Probe Card Array"
     },
     "hotspots": [
       {
         "x": 50,
         "y": 35,
-        "labelZh": "微機電垂直彈性探針 (Vertical MEMS Probes)",
+        "labelZh": "MEMS 微機電垂直彈性探針",
         "labelEn": "Vertical Cobra MEMS Pins",
         "detailZh": "鎢鈷合金微機電垂直探針陣列，可承受數萬次微米級下壓行程並刺穿晶粒鋁/銅焊墊氧化層。",
         "detailEn": "Tungsten-alloy vertical pins providing consistent overdrive scrub on pads."
@@ -1214,7 +1214,7 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 50,
         "y": 60,
-        "labelZh": "多層陶瓷空間轉換器 (MLC Space Transformer)",
+        "labelZh": "MLC 多層陶瓷空間轉換器",
         "labelEn": "Multi-Layer Ceramic Interposer",
         "detailZh": "高剛性高密度多層陶瓷基板，將微米級探針間距轉換發散至公厘級測試機台電路板。",
         "detailEn": "Co-fired ceramic substrate translating fine pitch to PCB test-head contacts."
@@ -1222,7 +1222,7 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 20,
         "y": 40,
-        "labelZh": "晶圓對位光學標記 (Optical Alignment Fiducials)",
+        "labelZh": "晶圓對位光學標記",
         "labelEn": "Laser Alignment Marks",
         "detailZh": "探針卡邊緣的高反射率雷射十字標記，供自動機台光學鏡頭即時校正角度與共面性。",
         "detailEn": "Precision fiducials guiding high-speed automated theta/Z planarization."
@@ -1560,7 +1560,7 @@ export const REAL_PHOTOS_DATA = {
     "height": 857,
     "categoryZh": "光學計量設備",
     "categoryEn": "Optical Metrology Reference Tool",
-    "titleZh": "半導體薄膜橢圓偏光量測儀 (Optical Ellipsometer)",
+    "titleZh": "半導體薄膜橢圓偏光量測儀",
     "titleEn": "Spectroscopic Ellipsometer Thin-Film Measurement Tool",
     "scaleZh": "波長 190 ~ 1000 nm · 膜厚精度 0.01 nm (0.1 Å)",
     "scaleEn": "Wavelength 190-1000 nm · Film Accuracy 0.01 nm",
@@ -1582,15 +1582,15 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 30,
         "y": 35,
-        "labelZh": "偏振起偏鏡發射組 (Polarizer Arm)",
+        "labelZh": "偏振起偏鏡發射組",
         "labelEn": "Polarizer Transmitter Arm",
-        "detailZh": "發射已知線性偏振態之寬光譜雷射，以布魯斯特角（Brewster Angle）入射晶圓表面。",
+        "detailZh": "發射已知線性偏振態之寬光譜雷射，以布魯斯特角入射晶圓表面。",
         "detailEn": "Generates known polarization state laser incident on wafer at oblique angles."
       },
       {
         "x": 70,
         "y": 35,
-        "labelZh": "偏振檢偏鏡接收器 (Analyzer Detector)",
+        "labelZh": "偏振檢偏鏡接收器",
         "labelEn": "Rotating Analyzer Detector",
         "detailZh": "高靈敏光度檢測計量測反射光振幅比 Ψ 與相位差 Δ，反算埃米級薄膜厚度與折射率。",
         "detailEn": "Measures psi and delta angles to extract sub-angstrom film thickness and refractive index."
@@ -1598,7 +1598,7 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 50,
         "y": 75,
-        "labelZh": "真空吸附晶圓載台 (Vacuum Wafer Chuck)",
+        "labelZh": "真空吸附晶圓載台",
         "labelEn": "Vacuum Sample Stage",
         "detailZh": "高平坦度樣品吸附台，具備傾角自動微調補償，消除晶圓微小翹曲對光程分析之干擾。",
         "detailEn": "Flat vacuum stage with automated tilt leveling correcting for wafer warpage."
@@ -1621,7 +1621,7 @@ export const REAL_PHOTOS_DATA = {
     "height": 857,
     "categoryZh": "現場作業機台",
     "categoryEn": "Fab Floor Operations Workstation",
-    "titleZh": "光阻塗佈顯影機台與現場操作控制台 (Coater-Developer Track)",
+    "titleZh": "光阻塗佈顯影機台與現場操作控制台",
     "titleEn": "Wafer Photoresist Coater-Developer Track Workstation",
     "scaleZh": "全自動旋轉塗佈 · 邊緣清洗 EBR · 烘烤熱板",
     "scaleEn": "Spin Coating · Edge Bead Removal (EBR) · Chill/Bake Plates",
@@ -1643,7 +1643,7 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 50,
         "y": 25,
-        "labelZh": "中央傳輸真空腔 (Central Transfer Core)",
+        "labelZh": "中央傳輸真空腔",
         "labelEn": "Central Vacuum Backbone",
         "detailZh": "中央六角形超高真空主幹，機械手臂由此將晶圓在蝕刻、清洗與量測腔之間高速分派。",
         "detailEn": "Central hexagonal chamber routing wafers between processing modules under vacuum."
@@ -1651,7 +1651,7 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 20,
         "y": 55,
-        "labelZh": "裝載互鎖預抽室 (Loadlock Air-lock)",
+        "labelZh": "裝載互鎖預抽室",
         "labelEn": "Dual Loadlock Chambers",
         "detailZh": "由大氣大於 1 atm 快速粗抽至 10⁻³ Torr 之氣閘腔，避免外界空氣倒灌進入製程真空區。",
         "detailEn": "Dual airlocks cycling between atmosphere and vacuum preventing fab air ingress."
@@ -1659,7 +1659,7 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 78,
         "y": 55,
-        "labelZh": "製程反應獨立小腔 (Independent Process Modules)",
+        "labelZh": "製程反應獨立小腔",
         "labelEn": "Dedicated Process Facets",
         "detailZh": "模組化反應腔體，各司其職完成特定化學反應，支援個別腔體離線維護不影響整體運轉。",
         "detailEn": "Modular chambers running isolated recipes allowing hot-swappable maintenance."
@@ -1704,7 +1704,7 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 50,
         "y": 35,
-        "labelZh": "原子級超鏡面晶圓表面 (Atomic Mirror Surface)",
+        "labelZh": "原子級超鏡面晶圓表面",
         "labelEn": "Atomically Flat Polished Surface",
         "detailZh": "表面粗糙度小於 0.1nm 之極致單晶矽基底，如同一面完美鏡子倒映周圍晶圓廠環境。",
         "detailEn": "Sub-angstrom surface roughness Ra < 0.1nm reflecting cleanroom lighting flawlessly."
@@ -1712,7 +1712,7 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 80,
         "y": 45,
-        "labelZh": "晶圓邊緣拋光倒角 (Chamfered Bevel Edge)",
+        "labelZh": "晶圓邊緣拋光倒角",
         "labelEn": "Edge Bevel Profile",
         "detailZh": "精密拋光成圓弧狀的邊緣輪廓，能極大化分散機械夾持應力並防止矽材料崩角破片。",
         "detailEn": "Cross-sectional round edge bevel preventing silicon micro-chipping and stress cracks."
@@ -1720,7 +1720,7 @@ export const REAL_PHOTOS_DATA = {
       {
         "x": 50,
         "y": 92,
-        "labelZh": "晶圓定向缺口 (Orientation Notch)",
+        "labelZh": "晶圓定向缺口",
         "labelEn": "Laser Alignment Notch",
         "detailZh": "精密雷射切割定位缺口，標定晶體晶向並引導自動化設備實現全方位旋轉同軸對稱。",
         "detailEn": "Standard mechanical datum notch defining crystallographic orientation for litho stages."

@@ -3,6 +3,16 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 3.1.0 · 2026-12-15 · 參考 hub.samhuang68.org 全站編排進化、雙向語言純度清理與六視窗單行優先排版
+
+- 目的：參考 `https://hub.samhuang68.org/` 網頁編排層次進行全站視覺與閱讀體驗升級，徹底解決 ZH／EN 雙向中英混雜，並於桌機、平板與手機六種視窗下全面落實不跨行優先排版（維持純靜態 HTML/CSS/JS 架構、完整保留既有章節與互動功能）。
+- 修改：
+  - 全站編排與視覺層次（`index.html`、`404.html`、`design-tokens.css`、`design-system.css`、`styles.css`、`scenario-explorer.css`、`engineering-objects.css`、`legend-viewer.css`、`signal-reading.css`）：對齊企業級知識中心編排節奏與留白層次，強化首頁、導覽列、分部總覽、情境探索與章節閱讀體驗。
+  - 雙向語言純度與導覽互動（`app.js`、`fab-flow-diagram.js`、`glossary-page.js`、`route-chrome.js`、`scenario-explorer.js`、`data/real-photos.js`、`data/search-index.js`、`scripts/static-pages.mjs`）：徹底清理中／英文介面與搜尋／圖表標籤殘留混語，確保中文模式純繁體中文（僅保留標準半導體專有名詞／縮寫）、英文模式純英文。
+  - 六視窗不跨行驗收強化（`scripts/verify-zh-purity-and-layout.mjs`）：擴充至 28 項無頭瀏覽器驗收群組，覆蓋 `1440×900` / `1280×800` / `1024×768` / `768×1024` / `390×844` / `320×568` 六種視窗與預設 `16.5px` / 最大 `A+ 22px` 字級，確保 `#fabFlowTitle` 與 `#homePartsTitle` 嚴格單行、單列頁首 `<= 64px`、零水平溢位與零裁切。
+  - 版本 3.0.1 → 3.1.0：`package.json`、`app.js`、`index.html`（`sync-static-shell.mjs --write`）、`scripts/verify-extended-features.mjs`。
+- 驗證：`node scripts/verify-js-syntax.mjs`（241 檔）、`npm run verify`（20 項門禁）、`node scripts/build-site.mjs`（327 檔、2,599 相對參照）與 `npm run verify:browser`（28/28 群組）全數 PASS；已與 `https://hub.samhuang68.org/` 實機截圖對照並通過冷啟動審查與對抗式實證。
+
 ## 3.0.1 · 2026-12-14 · 全站標題字級階梯與 12 站網格單行優先排版優化
 
 - 目的：依使用者回饋（以「Twelve stations, one teaching order」為例，標題字級過大與 12 站卡片過窄導致普遍跨行），以「不跨行為優先原則」全面重整全站中／英文標題字級階梯與網格欄數。
