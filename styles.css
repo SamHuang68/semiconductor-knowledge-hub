@@ -102,15 +102,16 @@
 .theme-btn {
   border: none;
   background: transparent;
-  color: var(--text-muted);
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-full);
-  font-size: 13px;
+  color: var(--text-secondary);
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 4px;
+  font-size: 15px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   transition: all 0.2s ease;
 }
 
@@ -477,6 +478,7 @@ h3:hover .heading-anchor,
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 32px;
   padding: 0 var(--hub-keepout, 24px);
 }
 
@@ -538,7 +540,7 @@ h3:hover .heading-anchor,
 }
 
 .brand-title {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -547,18 +549,15 @@ h3:hover .heading-anchor,
 }
 
 .brand-subtitle {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   line-height: 1.25;
   white-space: nowrap;
   color: var(--semi-blue);
 }
 
-/* 窄螢幕短站名與「更多」面板（2.36.11）：寬版不顯示按鈕與面板內的外部連結副本，面板以 display: contents 讓子項照原順序排在頁首 */
+/* 窄螢幕短站名與「更多」面板（2.36.11）：寬版不顯示按鈕，面板以 display: contents 讓子項照原順序排在頁首 */
 .brand-title-short,
-.header-more-panel .header-more-ext,
 .header-actions .header-more-btn {
   display: none;
 }
@@ -569,27 +568,75 @@ h3:hover .heading-anchor,
 
 .header-actions {
   display: flex;
+  flex: 1;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
   min-width: 0;
-  flex-shrink: 0;
 }
 
-.header-nav-group,
-.header-primary-group,
-.header-secondary-group,
-.header-utility-group,
-.header-tools-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+/* 導覽是文字連結，不是按鈕；目前所在頁以銅色底線標示（3.2.0） */
+.header-nav {
+  display: flex;
+  gap: 26px;
+  margin-right: auto;
 }
 
-.sound-icon-wrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.header-nav .tool-btn,
+.header-settings-btn.tool-btn {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-weight: 500;
 }
+
+.header-nav .tool-btn svg { display: none; }
+
+.header-nav .tool-btn:hover,
+.header-nav .tool-btn[aria-current="page"],
+.header-settings-btn.tool-btn:hover {
+  background: none;
+  color: var(--text-main);
+  box-shadow: inset 0 -3px var(--ds-accent);
+}
+
+.header-settings { position: relative; }
+.header-settings-btn.tool-btn { padding: 0 6px; }
+
+.header-settings-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: none;
+  width: 236px;
+  padding: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: var(--shadow-popup);
+}
+
+.header-settings.is-open .header-settings-panel { display: grid; gap: 2px; }
+
+@media (min-width: 1181px) {
+  .header-settings-panel .theme-switch-cluster { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 6px; border-radius: 6px; }
+  .header-settings-panel .theme-btn { width: 100%; }
+  .header-settings-panel .tool-btn { justify-content: flex-start; min-height: 42px; padding: 0 10px; border: 0; }
+  .header-settings-panel .kbd-badge { width: 22px; text-align: center; padding-inline: 0; }
+}
+
+/* 檢索做成欄位的樣子，點開檢索彈窗 */
+.tool-btn.header-search {
+  min-width: 212px;
+  min-height: 42px;
+  justify-content: flex-start;
+  border-color: #8496a6;
+  border-radius: 4px;
+  font-weight: 500;
+}
+.header-search .kbd-badge { margin-left: auto; }
 
 .tool-btn {
   display: inline-flex;
@@ -599,8 +646,9 @@ h3:hover .heading-anchor,
   min-height: 34px;
   padding: 6px 12px;
   white-space: nowrap;
-  font-size: 13px;
-  font-weight: 600;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
@@ -631,30 +679,6 @@ h3:hover .heading-anchor,
   text-decoration: none;
 }
 
-.tool-btn-primary {
-  background: var(--semi-blue);
-  color: #ffffff;
-  border-color: var(--semi-blue-dark);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--semi-blue) 28%, transparent);
-}
-
-.tool-btn-primary:visited {
-  color: #ffffff;
-}
-
-.tool-btn-primary:hover {
-  background: var(--semi-blue-dark);
-  color: #ffffff;
-  border-color: var(--semi-blue-dark);
-  box-shadow: 0 3px 10px -2px color-mix(in srgb, var(--semi-blue) 36%, transparent);
-}
-
-.tool-btn-primary .kbd-badge {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.34);
-  color: #ffffff;
-}
-
 /* 語言切換按鈕群組 */
 .lang-switch-cluster {
   display: inline-flex;
@@ -672,7 +696,7 @@ h3:hover .heading-anchor,
   justify-content: center;
   min-height: 28px;
   padding: 4px 9px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
   border-radius: var(--radius-sm);
@@ -1998,23 +2022,16 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
   color: #ffffff !important;
 }
 
-@media (max-width: 1520px) {
-  .app-header { padding: 0 14px; gap: 8px; }
-  .brand-title { font-size: 13.5px; }
-  .brand-subtitle { font-size: 10px; letter-spacing: 0.03em; }
-  .header-actions,
-  .header-nav-group,
-  .header-primary-group,
-  .header-secondary-group,
-  .header-utility-group,
-  .header-tools-group { gap: 4px; }
-  .app-header .tool-btn { padding: 5px 8px; font-size: 12px; gap: 5px; }
-  .app-header .icon-only-btn { padding: 5px 7px; min-width: 32px; }
-  .app-header .lang-btn { padding: 4px 7px; font-size: 11.5px; }
-}
-
 @media (max-width: 1360px) {
   .brand-subtitle { display: none; }
+  .app-header { gap: 20px; }
+  .header-nav { gap: 16px; }
+  .brand-title { font-size: 16px; }
+  .header-actions { gap: 8px; }
+  .tool-btn.header-search { min-width: 0; }
+}
+@media (max-width: 1240px) {
+  .app-header { padding-inline: 20px; } /* 英文導覽與檢索欄排成一列所需的寬度 */
 }
 
 @media (min-width: 861px) and (max-width: 1200px) {
@@ -2078,8 +2095,17 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
     box-shadow: var(--shadow-popup);
   }
   .header-more-panel .tool-btn { gap: 6px; }
-  .ext-hub-btn { display: none !important; }
-  .header-more-panel .header-more-ext { display: inline-flex; }
+}
+
+/* 1180px 以下：導覽與設定的項目直接平鋪在「更多」面板內，外觀回到一般按鈕（3.2.0） */
+@media (max-width: 1180px) {
+  .header-actions { flex: 0 0 auto; }
+  .header-nav,
+  .header-settings,
+  .header-settings .header-settings-panel { display: contents; }
+  .header-settings-btn.tool-btn { display: none; }
+  .header-nav .tool-btn { min-height: 40px; padding: 6px 12px; border: 1px solid var(--border-subtle); background: var(--bg-surface); }
+  .header-nav .tool-btn svg { display: block; }
 }
 
 @media (max-width: 1080px) {
@@ -2217,8 +2243,6 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
   }
   .header-actions .header-more-panel .tool-btn span:not(.kbd-badge) { display: inline; }
   .header-more-panel .tool-btn { gap: 6px; }
-  .ext-hub-btn { display: none !important; }
-  .header-more-panel .header-more-ext { display: inline-flex; }
   .header-actions #openSearchBtn {
     min-width: 44px;
     min-height: 44px;
@@ -2290,7 +2314,7 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
   .lang-switch-cluster { flex-shrink: 0; white-space: nowrap; }
   .lang-switch-cluster .lang-btn {
     padding: 4px 8px;
-    font-size: 11px;
+    font-size: 13px;
   }
 }
 
@@ -2362,9 +2386,6 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
   /* 面板內空間足夠，全景圖、字典與外部連結恢復文字標籤；須多帶 .header-actions 才能壓過 860px 以下藏文字的規則 */
   .header-actions .header-more-panel .tool-btn span:not(.kbd-badge) { display: inline; }
   .header-more-panel .tool-btn { gap: 6px; }
-  /* 頁首右側的外部入口在 640px 以下改由面板內的同名連結進入，避免 641–860px 斷層且不重複（2.37.2） */
-  .ext-hub-btn { display: none !important; }
-  .header-more-panel .header-more-ext { display: inline-flex; }
 }
 
 @media (max-width: 374px) {

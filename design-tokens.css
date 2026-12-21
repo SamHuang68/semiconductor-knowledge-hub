@@ -110,3 +110,33 @@
   --ds-shadow: 0 1px 2px rgba(120, 53, 15, 0.06), 0 8px 24px -4px rgba(180, 83, 9, 0.09);
   --ds-shadow-hover: 0 6px 16px -4px rgba(120, 53, 15, 0.11), 0 12px 28px -8px rgba(180, 83, 9, 0.12);
 }
+
+/* 3.2.0 Page layout tokens shared by the header and the home page (chapter pages follow in a later release).
+   Heading font: Noto Serif TC 900 subset, SIL OFL 1.1 (assets/fonts/OFL.txt); rebuild steps in scripts/heading-font-chars.mjs. */
+@font-face {
+  font-family: "SKH Heading";
+  src: url("assets/fonts/heading-serif.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+:root {
+  --ds-font-heading: "SKH Heading", "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  /* Three title sizes and three text sizes; tell levels apart by weight and color, not by extra sizes. */
+  --ds-title-1: clamp(31px, 4.4cqi, 72px);
+  --ds-title-2: clamp(28px, 3.3cqi, 48px);
+  --ds-title-3: 24px;
+  --ds-text-read: 17px;
+  --ds-text-ui: 15px;
+  --ds-text-note: 14px;
+  --ds-sky: #e6eef5;            /* hero backdrop behind the wafer scroll */
+  --ds-shelf: #d3dce4;          /* station-name row, continues the silicon bulk */
+  --ds-resist-wash: #ffe9a6;    /* yellow-room panel */
+  --ds-resist-wash-soft: #fff3cb;
+  --ds-resist-rule: #a5802c;
+  --ds-resist-ink: #54431a;
+  --ds-accent: #e88b4c;         /* copper: current item and underline */
+}
+[data-theme="litho-amber"] {
+  --ds-sky: #fbeecb;
+  --ds-shelf: #ecdcb6;
+}
