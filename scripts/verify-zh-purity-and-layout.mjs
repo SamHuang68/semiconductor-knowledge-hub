@@ -859,6 +859,9 @@ async function main() {
         if (partCount < 8) homeFailures.push(`${mountName} 首頁分部卡片應 >= 8，實際 ${partCount}`);
         homeFailures.push(...(await collectVisibleTextAndAudit(page, `${mountName} #home`)));
         homeFailures.push(...(await checkLayoutGeometry(page, `${mountName} #home`, { width: 1440, height: 900 })));
+        await page.locator('#headerSettingsBtn').click();
+        homeFailures.push(...(await collectVisibleTextAndAudit(page, `${mountName} #headerSettingsPanel`)));
+        await page.keyboard.press('Escape');
 
         for (const subRoute of ['#part/part-0', '#glossary']) {
           await page.goto(`${baseUrl}${subRoute}`, { waitUntil: 'networkidle' });
@@ -1281,6 +1284,9 @@ async function main() {
         }
         await enPage.locator('#closeSearchBtn').click();
 
+        // 3.2.0：主題、音效、快捷鍵與外部連結收在「設定」選單，展開後文字仍須受檢
+        await enPage.locator('#headerSettingsBtn').click();
+        enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, 'EN #headerSettingsPanel')));
         await enPage.locator('#openShortcutsBtn').click();
         await enPage.locator('#shortcutsModal.is-open').waitFor();
         enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, 'EN #shortcutsModal')));

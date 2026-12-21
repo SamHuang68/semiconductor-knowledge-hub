@@ -1,0 +1,246 @@
+/* 首頁版面（3.2.0）：首屏長卷、各站說明、目次、情境入口。
+   尺寸以 #route-home 的寬度為準（容器查詢與 cqi），左側章節欄收合或展開都用同一套規則；字級與顏色取自 design-tokens.css。 */
+
+/* 用 :has 而不等開機腳本加 is-home：慢速網路先畫出首屏時，版面就已經貼齊邊緣 */
+.main-canvas:has(> #route-home:not([hidden])) { padding: 0; border-right: 0; }
+#route-home {
+  container: home / inline-size;
+  --home-pad: max(4cqi, 20px);
+  color: var(--ds-ink);
+  font-size: var(--ds-text-read);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+#route-home :is(h1, h2, h3) {
+  margin: 0;
+  font-family: var(--ds-font-heading);
+  font-weight: 900;
+  line-height: 1.24;
+  letter-spacing: 0;
+  color: var(--ds-ink);
+  text-wrap: balance;
+}
+#route-home h2 { font-size: var(--ds-title-2); }
+#route-home h3 { font-size: var(--ds-title-3); }
+:where(#route-home) p { margin: 0; }
+#route-home :is(a, button):focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 3px; }
+
+/* ── 首屏：晶圓在後，十二站剖面長卷在前 ── */
+.home-hero {
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(var(--ds-surface) 25%, var(--ds-sky) 78%);
+}
+.home-hero-copy {
+  position: relative;
+  padding: clamp(28px, 3.4cqi, 56px) var(--home-pad) 0;
+}
+.home-hero-copy > :not(.home-wafer) { position: relative; z-index: 1; }
+.home-wafer {
+  position: absolute;
+  top: 26px;
+  right: 2.5cqi;
+  width: min(41cqi, 660px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 46%),
+    conic-gradient(from 268deg at 46% 104%, #cfe0ee 0deg, #bfe3ea 22deg, #c9edd2 42deg, #f3efb0 62deg, #ffdca6 82deg, #fbc3c4 100deg, #dfc6ee 122deg, #bcd3f6 146deg, #cfe0ee 180deg);
+  box-shadow: inset 0 0 0 7px #ffffff, inset 0 0 0 9px #8fa1b1, 0 0 0 1.5px #8fa1b1;
+}
+.home-wafer::after {
+  content: "";
+  position: absolute;
+  inset: 3.4%;
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.95) 0 2px, transparent 2px 7.4%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.95) 0 2px, transparent 2px 5.3%);
+}
+#route-home h1 { max-width: 17em; font-size: var(--ds-title-1); }
+html[lang="en"] #route-home h1 { font-size: clamp(21px, 3.4cqi, 56px); } /* 英文標題第二句約 16em，縮到不壓晶圓中心 */
+#route-home .home-lead {
+  max-width: min(36em, 52cqi); /* 停在晶圓左緣之前 */
+  margin: 16px 0 20px;
+  font-size: var(--ds-text-read);
+  line-height: 1.8;
+  color: var(--ds-slate);
+}
+#route-home .home-actions { align-items: center; gap: 10px 28px; margin: 0; }
+#route-home .home-action {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  box-shadow: none;
+  color: var(--ds-ink);
+  font-size: var(--ds-text-read);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
+}
+#route-home .home-action:hover { transform: none; text-decoration-thickness: 3px; text-decoration-color: var(--ds-accent); }
+#route-home .home-action.is-primary { padding: 0 26px; background: var(--ds-ink); color: #ffffff; text-decoration: none; }
+#route-home .home-action.is-primary:hover { background: var(--ds-slate); }
+
+/* 內容由 app.js 填入；先留下長卷與站名的高度，填入時版面不跳 */
+#home-fab-flow { min-height: calc(24.2cqi + 260px); }
+#home-fab-flow .fab-flow { display: flex; flex-direction: column; margin: 0; }
+.fab-roll { position: relative; margin-top: -1cqi; overflow-x: auto; scrollbar-width: thin; }
+.fab-roll-track { position: relative; }
+.fab-roll svg { position: relative; display: block; width: 100%; height: auto; cursor: pointer; }
+.fab-beam {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: calc(100% / 12);
+  background: linear-gradient(rgba(255, 255, 255, 0), var(--ds-resist-wash) 75%);
+  pointer-events: none;
+}
+.fab-flow-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  min-height: 112px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--ds-shelf);
+}
+.fab-flow-list li { display: grid; scroll-snap-align: start; }
+.fab-station {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 12px 2px 12px 10px;
+  border: 0;
+  background: none;
+  color: var(--ds-ink);
+  font: 500 var(--ds-text-ui)/1.4 var(--ds-font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+html[lang="en"] .fab-station { font-size: var(--ds-text-note); } /* 「Metallization」在最窄的欄寬也不斷字 */
+.fab-station b { font: 900 var(--ds-title-3)/1.1 var(--ds-font-heading); }
+.fab-station span { word-break: keep-all; overflow-wrap: anywhere; } /* 中文只在 <wbr> 處換行，不拆開詞 */
+.fab-station i { font-style: normal; font-size: var(--ds-text-note); color: var(--ds-slate); }
+.fab-station:hover { background: rgba(255, 255, 255, 0.45); }
+.fab-station[aria-pressed="true"] { background: var(--ds-surface); box-shadow: inset 0 5px var(--ds-accent); }
+#route-home .fab-station:focus-visible { outline-offset: -4px; }
+
+.fab-flow-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: 12px 44px;
+  align-items: center;
+  min-height: 132px;
+  padding: 24px var(--home-pad);
+  background: var(--ds-surface);
+}
+.fab-flow-detail p { max-width: 44em; color: var(--ds-slate); }
+.fab-flow-detail a { color: var(--ds-ink); font-weight: 700; text-underline-offset: 0.24em; }
+.fab-flow-detail a:hover { text-decoration-color: var(--ds-accent); text-decoration-thickness: 3px; }
+/* 標題與說明在原始碼最前面（先讀到它是教學順序），畫面上排在長卷下方當圖註 */
+.fab-flow-intro {
+  order: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 24px;
+  padding: 16px var(--home-pad);
+  border-top: 1px solid var(--ds-line);
+  background: var(--ds-surface);
+}
+#route-home .fab-flow-intro h2 { flex: none; font-size: var(--ds-text-read); }
+.fab-flow-intro p { flex: 1 1 30em; font-size: var(--ds-text-note); line-height: 1.7; color: var(--ds-muted); }
+
+/* ── 目次：左邊是一支岩芯，每一部是一層材料 ── */
+.home-toc { padding: clamp(48px, 6cqi, 88px) var(--home-pad) clamp(48px, 6cqi, 88px); }
+.home-toc > p { margin: 12px 0 40px; color: var(--ds-slate); }
+.part-card { display: grid; grid-template-columns: 64px minmax(0, 5fr) minmax(0, 8fr); gap: 0 40px; }
+.part-card-layer { border: solid var(--ds-ink); border-width: 0 1.5px 1.5px; background: var(--layer); }
+.part-card:first-child .part-card-layer { border-top-width: 1.5px; border-radius: 32px 32px 0 0 / 12px 12px 0 0; }
+.part-card:last-child .part-card-layer { border-radius: 0 0 32px 32px / 0 0 12px 12px; }
+.part-card-text,
+.part-card-chapters { padding: 24px 0 26px; border-bottom: 1px solid var(--ds-line); }
+.part-card h3 a { color: inherit; text-decoration: none; }
+.part-card h3 a:hover { text-decoration: underline; text-decoration-color: var(--ds-accent); text-decoration-thickness: 3px; text-underline-offset: 0.2em; }
+.part-card strong { font-weight: inherit; }
+.part-card-text p { max-width: 25em; margin-top: 6px; font-size: var(--ds-text-ui); line-height: 1.7; color: var(--ds-slate); }
+.part-card-progress { display: block; margin-top: 8px; font-size: var(--ds-text-note); color: var(--ds-muted); }
+.part-card-chapters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 36px;
+  align-content: start;
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+.part-card-chapters a {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: baseline;
+  min-height: 44px;
+  padding: 6px 0;
+  color: var(--ds-ink);
+  font-weight: 500;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.part-card-chapters b { font: 900 var(--ds-title-3)/1.2 var(--ds-font-heading); }
+.part-card-chapters a:hover span { text-decoration: underline; text-decoration-color: var(--ds-accent); text-decoration-thickness: 3px; text-underline-offset: 0.2em; }
+.part-card-chapters small { font-size: var(--ds-text-note); color: var(--ds-muted); }
+
+/* ── 情境入口：黃光室 ── */
+#home-slot:empty + .home-ask { display: none; }
+.home-ask { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); background: var(--ds-resist-wash); }
+.home-ask-media { display: flex; flex-direction: column; margin: 0; }
+.home-ask-media img { flex: 1; width: 100%; height: auto; min-height: 360px; object-fit: cover; }
+.home-ask-media figcaption { padding: 12px 24px 12px var(--home-pad); background: var(--ds-resist-wash-soft); font-size: var(--ds-text-note); line-height: 1.6; color: var(--ds-ink); }
+.home-ask-media :is(.illus-badge, .ds-fig-credit) { font-size: var(--ds-text-note); }
+.home-ask-list { padding: clamp(40px, 4.6cqi, 64px) var(--home-pad) clamp(40px, 4.6cqi, 56px) clamp(28px, 4cqi, 72px); }
+.home-ask-list ul { margin: 24px 0 0; padding: 0; list-style: none; }
+.home-ask-list a { display: block; padding: 14px 0; border-top: 1px solid var(--ds-resist-rule); color: var(--ds-ink); text-decoration: none; }
+.home-ask-list strong { display: block; font: 900 var(--ds-title-3)/1.4 var(--ds-font-heading); }
+.home-ask-list a:hover strong { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.2em; }
+.home-ask-list span { font-size: var(--ds-text-ui); color: var(--ds-resist-ink); }
+
+/* 內容區不到 1180px：長卷改為左右滑動（再窄，英文站名會斷字）；目次改為部名在上、章節在下，部名才不折行 */
+@container home (max-width: 1179px) {
+  #home-fab-flow { min-height: 640px; }
+  .fab-roll { margin-top: 8px; scroll-snap-type: x proximity; }
+  .fab-roll-track { min-width: 1560px; }
+  .part-card { grid-template-columns: 40px minmax(0, 1fr); gap: 0 28px; }
+  .part-card-layer { grid-row: 1 / 3; }
+  .part-card-text { padding-bottom: 6px; border-bottom: 0; }
+  .part-card-text p { max-width: none; }
+  .part-card-chapters { padding-top: 0; }
+}
+@container home (max-width: 820px) {
+  .home-wafer { top: auto; right: -120px; bottom: -282px; width: 290px; }
+  #route-home .home-lead { max-width: 36em; }
+  #route-home .home-actions { gap: 6px 20px; }
+  #route-home .home-action.is-primary { padding: 0 18px; }
+  #route-home h1 { font-size: clamp(25px, 8cqi, 48px); }
+  html[lang="en"] #route-home h1 { font-size: clamp(21px, 5.5cqi, 46px); }
+  .fab-flow-detail { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 20px; }
+  .home-toc > p { margin-bottom: 28px; }
+  .home-ask { grid-template-columns: minmax(0, 1fr); }
+  .home-ask-media img { min-height: 0; aspect-ratio: 3 / 2; }
+  .home-ask-media figcaption { padding-inline: var(--home-pad); }
+  .home-ask-list { padding-inline: var(--home-pad); }
+}
+@container home (max-width: 560px) {
+  .part-card { grid-template-columns: 26px minmax(0, 1fr); gap: 0 20px; }
+  .part-card-chapters { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fab-beam { transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .fab-roll.is-unrolling svg { animation: fab-unroll 1.5s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes fab-unroll { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+}

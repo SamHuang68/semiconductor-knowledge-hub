@@ -1,5 +1,6 @@
 // 行動版頁首與可捲動分頁列（2.36.11）：640px 以下頁首單列、次要控制項收進可及的「更多」面板、
 // 音效按鈕在窄螢幕不再是空白膠囊、橫向捲動分頁列有邊緣淡出提示。靜態檢查加上 bindScrollFade 的行為測試。
+// 3.2.0：頁首的主題、音效、快捷鍵與外部連結收進「設定」選單，外部連結只留一份，寬窄版共用（Sam 2026-12-22 同意）。
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { bindScrollFade, revealActiveTab } from '../route-chrome.js';
@@ -25,13 +26,16 @@ assert.match(block, /\.brand-text \.brand-title-short \{[^}]*display: block;/, '
 assert.doesNotMatch(block, /text-overflow: ellipsis/, '短站名不可截成省略號片段');
 assert.match(styles, /\n\.header-more-panel \{\n  display: contents;\n\}/, '寬版面板須為 display: contents，排版與原本相同');
 assert.match(styles, /\n\.header-actions \.header-more-btn \{\n  display: none;\n\}/, '寬版不顯示「更多」按鈕');
-assert.match(styles, /\n\.header-more-panel \.header-more-ext,\n[^{]*\{\n  display: none;\n\}/, '寬版不顯示面板內的外部連結副本');
 // 面板內文字標籤須壓過 860px 以下藏文字的規則：特異性至少相同，且寫在其後
 const hideLabels = '.header-actions .tool-btn span:not(.kbd-badge):not(.sound-icon) {';
 const showLabels = '.header-actions .header-more-panel .tool-btn span:not(.kbd-badge) { display: inline; }';
 assert.ok(block.includes(showLabels), '面板內的全景圖、字典與外部連結須恢復文字標籤，且選擇器帶 .header-actions 以壓過藏文字規則');
 assert.ok(styles.indexOf(hideLabels) > 0 && styles.indexOf(showLabels) > styles.indexOf(hideLabels), '恢復文字標籤的規則須寫在藏文字規則之後');
-assert.match(block, /\.header-more-panel \.header-more-ext \{ display: inline-flex; \}/, '640px 以下面板內須顯示外部連結');
+// 1180px 以下「設定」選單平鋪在「更多」面板內：不顯示設定按鈕，內容直接可按
+const mid = [...styles.matchAll(/@media \(max-width: 1180px\) \{([\s\S]*?)\n\}/g)].map(m => m[1]).join('\n');
+assert.match(mid, /\.header-settings,\n\s+\.header-settings \.header-settings-panel \{ display: contents; \}/, '1180px 以下設定選單的內容須平鋪在「更多」面板');
+assert.match(mid, /\.header-settings-btn\.tool-btn \{ display: none; \}/, '1180px 以下不顯示「設定」按鈕');
+assert.doesNotMatch(styles, /\.ext-hub-btn[^{}]*\{[^}]*display: none/, '外部連結只有一份，任何寬度都不可用樣式藏掉');
 // 面板底色須為不透明：亮色與 500nm 黃光都須是 6 位實色（2.37.0 依規則 0003 移除深色模式）
 assert.match(block, /\.app-header\.is-more-open \.header-more-panel \{[^}]*background: var\(--chrome-bg, var\(--bg-surface\)\);/, '面板底色須用 --chrome-bg／--bg-surface，不可沿用半透明頁首底色');
 const opaque = /^#[0-9a-f]{6}$/i;
@@ -56,19 +60,26 @@ for (const control of ['class="lang-switch-cluster"', 'class="theme-switch-clust
 const header = html.slice(html.indexOf('<header class="app-header">'), html.indexOf('</header>'));
 for (const id of ['mobileToggleBtn', 'openSearchBtn', 'openShortcutsBtn']) assert.ok(header.includes(`id="${id}"`), `頁首缺少 #${id}`);
 assert.equal((header.match(/class="tool-btn ext-hub-btn"/g) || []).length, 2, '頁首須保留兩個外部入口');
-// 外部入口在 860px 以下隱藏，面板內須有同網址、同標籤、同 target／rel 的連結，手機才能進入
-const panelLinks = [...panel.matchAll(/<a href="([^"]+)" class="tool-btn header-more-ext"[^>]*>\s*<span>([^<]+)<\/span>/g)];
-for (const ext of header.matchAll(/<a href="([^"]+)" class="tool-btn ext-hub-btn"([^>]*)>\s*<span>([^<]+)<\/span>/g)) {
-  const [, href, attrs, label] = ext;
-  const copy = panelLinks.find(m => m[1] === href);
-  assert.ok(copy, `面板缺少外部連結 ${href}`);
-  assert.equal(copy[2], label, `面板內 ${href} 的標籤須與頁首相同`);
-  assert.match(attrs, /target="_blank" rel="noopener"/);
-  assert.match(copy[0], /target="_blank" rel="noopener"/, `面板內 ${href} 須保留 target 與 rel`);
+// 外部入口只有一份，放在「設定」選單；選單在「更多」面板內，寬窄版都進得去
+const settingsStart = panel.indexOf('id="headerSettingsPanel"');
+assert.ok(settingsStart > 0, '「設定」選單須在「更多」面板內');
+const settings = panel.slice(settingsStart);
+for (const control of ['class="theme-switch-cluster"', 'id="soundToggleBtn"', 'id="openShortcutsBtn"']) {
+  assert.ok(settings.includes(control), `「設定」選單缺少控制項 ${control}`);
 }
-assert.equal(panelLinks.length, 2, '面板須有兩個外部連結');
+for (const [href, label] of [['https://hub.samhuang68.org/', 'NVM Hub ↗'], ['https://samhuang68.github.io/', 'Portal ↗']]) {
+  const link = settings.match(new RegExp(`<a href="${href.replace(/[./]/g, '\\$&')}" class="tool-btn ext-hub-btn"[^>]*>\\s*<span>${label}</span>`));
+  assert.ok(link, `「設定」選單缺少外部連結 ${href}`);
+  assert.match(link[0], /target="_blank" rel="noopener"/, `${href} 須保留 target 與 rel`);
+}
+const settingsBtn = html.match(/<button[^>]*id="headerSettingsBtn"[^>]*>/)?.[0] || '';
+assert.match(settingsBtn, /aria-expanded="false"/, '「設定」按鈕須有 aria-expanded');
+assert.match(settingsBtn, /aria-controls="headerSettingsPanel"/, '「設定」按鈕須以 aria-controls 指向選單');
+assert.match(app, /headerSettingsBtn\.setAttribute\('aria-expanded', open \? 'true' : 'false'\)/, '開合時須同步「設定」按鈕的 aria-expanded');
+assert.match(app, /if \(headerSettings\?\.classList\.contains\('is-open'\)\) \{\s*setHeaderSettings\(false, true\);/, 'Esc 須關閉「設定」選單並把焦點還給按鈕');
+assert.match(app, /if \(!headerSettings\?\.contains\(e\.target\)\) setHeaderSettings\(false\);/, '點選單以外須關閉「設定」');
 assert.ok(header.indexOf('id="mobileToggleBtn"') < panelStart, '選單按鈕須留在面板外');
-for (const key of ['brand_short', 'header_more_aria']) {
+for (const key of ['brand_short', 'header_more_aria', 'nav_settings', 'theme_light_label', 'theme_amber_label', 'sound_label', 'shortcuts_label']) {
   assert.equal((app.match(new RegExp(`\\n\\s+${key}: '`, 'g')) || []).length, 2, `I18N 的 zh 與 en 都須有 ${key}`);
 }
 assert.match(app, /headerMoreBtn\.setAttribute\('aria-expanded', next \? 'true' : 'false'\)/, '開合時須同步 aria-expanded');
@@ -129,4 +140,4 @@ assert.equal(row.listeners.scroll, undefined, '停止後不再監聽捲動');
 assert.equal(typeof bindScrollFade(null), 'function', '沒有分頁列時回傳空操作');
 assert.doesNotThrow(() => revealActiveTab(null, null), '沒有分頁列時不丟錯');
 
-console.log('行動版頁首與分頁列檢查通過：640px 以下單列頁首、可及的「更多」面板、音效按鈕雙語名稱、分頁列邊緣淡出。');
+console.log('行動版頁首與分頁列檢查通過：640px 以下單列頁首、可及的「更多」面板與「設定」選單、音效按鈕雙語名稱、分頁列邊緣淡出。');

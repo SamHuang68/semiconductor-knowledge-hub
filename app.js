@@ -12,13 +12,14 @@ import { loadSearchIndex, searchEntries, cleanSearchText } from './data/search-i
 import { renderInlineMath, inlineMathToText } from './inline-math.js';
 import { icon } from './icons.js';
 import { CHAPTER_ICONS, PART_ICONS } from './data/icon-map.js';
+import { PART_LAYERS } from './wafer-scroll.js';
 
 // 側欄狀態徽章：SVG 取代 ⚡ ★ ✓ 字元（各平台字型顯示不一）；title 與 aria-label 承擔文字意義
 // 附錄 A 維持表格，另給一個前往既有術語卡片頁（可篩選）的入口，不另做一份卡片牆（計畫 §10.1 第 6 項，2026-11-03 核可）
 const glossaryCardsLink = isEn => `<a class="glossary-cards-link" href="#glossary">${icon('term')}<span>${isEn ? 'Browse these terms as cards, filterable by term or abbreviation' : '改用卡片瀏覽術語：可用中文、英文或縮寫篩選'}</span>${icon('arrow-right')}</a>`;
 const statusBadge = (cls, name, title) => `<span class="${cls}" role="img" title="${title}" aria-label="${title}">${icon(name)}</span>`;
 import { connectionOrigin, originQuery, LANG_STORAGE_KEY, getPreferredLang } from './extended-exploration.js';
-import { scenarioForChapter, chapterReturnContext } from './data/scenario-paths.js';
+import { SCENARIOS, scenarioForChapter, chapterReturnContext } from './data/scenario-paths.js';
 import { normalizeChapterHref, labelHeadingAnchorLinks } from './chapter-links.js';
 import { mountFabFlow } from './fab-flow-diagram.js';
 import { bindScrollFade, breadcrumbHtml, chapterNavTarget, chapterPagerHtml, notFoundHtml, previewFromSnippet, readingProgressText, revealActiveTab } from './route-chrome.js';
@@ -49,7 +50,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       home_cta_part: '從第 0 部開始',
       home_cta_glossary: '查術語',
       sidebar_glossary: '術語總表',
-      home_parts_kicker: '分部總覽',
+      home_ask_title: '今天想弄懂什麼？',
+      fab_flow_title: '十二站教學順序',
       home_parts_title: '依部進入',
       home_parts_lead: '每一部是一組章節的入口。章節數來自目錄，不是產能或市場數字。',
       home_figure_caption: '無塵室黃光區實景：一名穿全身無塵衣的操作員在不鏽鋼晶圓製程機台前作業，地面為高架穿孔地板（研究實驗室）。<span class="ds-fig-credit">照片：Tvien · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · <a href="https://commons.wikimedia.org/wiki/File:AMIS.JPG" target="_blank" rel="noopener noreferrer">來源 Wikimedia Commons</a></span>',
@@ -66,7 +68,13 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       part_crumb: '目前這一部',
       nav_atlas: '製程全景圖',
       nav_jargon: '行話與術語字典',
-      nav_search: '檢索',
+      nav_search: '檢索 25 章內容',
+      nav_settings: '設定',
+      header_nav_aria: '主要導覽',
+      theme_light_label: '亮色',
+      theme_amber_label: '黃光',
+      sound_label: '音效',
+      shortcuts_label: '鍵盤快捷鍵',
       sidebar_explore: '◎ 情境探索與流程圖 →',
       study_progress: '學習進度',
       study_progress_format: (core, total, pct) => `${core} / ${total} 章 (${pct}%)`,
@@ -94,7 +102,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.1.1',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.2.0',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜',
       atlas_stream_title: '晶圓多層微觀橫截面動態演變流',
       atlas_stream_aria: '晶圓橫截面演變圖',
@@ -197,7 +205,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       home_cta_part: 'Start with Part 0',
       home_cta_glossary: 'Open the glossary',
       sidebar_glossary: 'Glossary',
-      home_parts_kicker: 'Parts',
+      home_ask_title: 'What do you want to understand today?',
+      fab_flow_title: 'Twelve stations, one teaching order',
       home_parts_title: 'Enter by part',
       home_parts_lead: 'Each part is an entrance to a group of chapters. Counts come from the catalog, not from capacity or market data.',
       home_figure_caption: 'Cleanroom yellow-light area: a fully gowned operator works at a stainless-steel wafer-processing tool on a raised perforated floor (research laboratory).<span class="ds-fig-credit">Photo: Tvien · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · <a href="https://commons.wikimedia.org/wiki/File:AMIS.JPG" target="_blank" rel="noopener noreferrer">via Wikimedia Commons</a></span>',
@@ -214,7 +223,13 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       part_crumb: 'This part',
       nav_atlas: 'Fab Flow Atlas',
       nav_jargon: 'Jargon & Glossary',
-      nav_search: 'Search',
+      nav_search: 'Search 25 chapters',
+      nav_settings: 'Settings',
+      header_nav_aria: 'Main navigation',
+      theme_light_label: 'Light',
+      theme_amber_label: 'Amber',
+      sound_label: 'Sound',
+      shortcuts_label: 'Keyboard shortcuts',
       sidebar_explore: '◎ Scenario Maps & Flowcharts →',
       study_progress: 'Learning Progress',
       study_progress_format: (core, total, pct) => `${core} / ${total} Chapters (${pct}%)`,
@@ -242,7 +257,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.1.1',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.2.0',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -1847,6 +1862,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     if (document.body.classList.contains('is-chapter-sample') && appTocEl) mainCanvasEl.after(appTocEl);
     document.body.classList.remove('is-chapter-sample');
     setHeaderMore(false);
+    setHeaderSettings(false);
     const home = document.getElementById('route-home');
     const explore = document.getElementById('route-explore');
     const dynamic = document.getElementById('route-dynamic');
@@ -1861,11 +1877,6 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     setPanelState(explore, panel === 'explore');
     setPanelState(dynamic, panel === 'dynamic');
     document.body.classList.toggle('is-home', which === 'home');
-    // 首頁首圖延後到進入首頁才載入（index.html 只放 data-src），從章節回首頁時在這裡補上 src
-    if (which === 'home') {
-      const heroImg = document.getElementById('homeHeroImg');
-      if (heroImg && !heroImg.getAttribute('src') && heroImg.dataset.src) heroImg.setAttribute('src', heroImg.dataset.src);
-    }
     document.body.classList.toggle('is-glossary', which === 'glossary');
     document.body.classList.toggle('is-part', which === 'part');
     document.body.classList.toggle('is-chapter', which === 'chapter');
@@ -1946,12 +1957,19 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       const name = isEn ? (group.partEn || group.part) : group.part;
       const lead = PART_LEADS[group.partId]?.[isEn ? 1 : 0] || '';
       const readCount = group.chapters.filter(c => readChapters.has(c.id)).length;
-      const progressText = isEn ? `${readCount} / ${group.chapters.length} read` : `已讀 ${readCount} / ${group.chapters.length} 章`;
-      return `<a class="part-card" href="#part/${group.partId}">${icon(PART_ICONS[group.partId], 'part-icon')}<span class="part-card-text"><span class="part-card-meta-row"><span class="ds-kicker">${escapeHtml(String(group.chapters.length))} ${isEn ? 'chapters' : '章'}</span><span class="part-card-progress">${escapeHtml(progressText)}</span></span><strong>${escapeHtml(name)}</strong><span>${escapeHtml(lead)}</span></span><span class="part-chapter-icons" aria-hidden="true">${group.chapters.map(c => icon(CHAPTER_ICONS[c.id])).join('')}</span></a>`;
+      const progressText = isEn ? `${readCount} / ${group.chapters.length} chapters read` : `已讀 ${readCount} / ${group.chapters.length} 章`;
+      const chapters = group.chapters.map(c => {
+        // 附錄短標題是「附錄 A　術語總表」／「Appendix A: Glossary」：代號放編號欄，其餘當標題
+        const appendix = (isEn ? c.shortTitleEn : c.shortTitle).match(/^(?:附錄|Appendix) ([A-Z])(?:　|: )(.+)$/);
+        const [num, title] = appendix ? appendix.slice(1) : [c.num, isEn ? c.shortTitleEn : c.shortTitle];
+        const read = readChapters.has(c.id) ? ` <small>${escapeHtml(t.tab_read)}</small>` : '';
+        return `<li><a href="#${c.id}"><b>${escapeHtml(String(num))}</b> <span>${escapeHtml(title)}</span>${read}</a></li>`;
+      }).join('');
+      return `<article class="part-card" style="--layer:${PART_LAYERS[group.partId]}"><span class="part-card-layer" aria-hidden="true"></span><div class="part-card-text"><h3><a href="#part/${group.partId}"><strong>${escapeHtml(name)}</strong></a></h3><p>${escapeHtml(lead)}</p><span class="part-card-progress">${escapeHtml(progressText)}</span></div><ol class="part-card-chapters">${chapters}</ol></article>`;
     }).join('');
-    slot.innerHTML = `<div id="home-fab-flow"></div>
-      <section class="ds-section" aria-labelledby="homePartsTitle"><p class="ds-kicker">${escapeHtml(t.home_parts_kicker)}</p><h2 id="homePartsTitle">${t.home_parts_title}</h2><p>${t.home_parts_lead}</p><div class="part-card-grid">${cards}</div></section>`;
-    mountFabFlow(document.getElementById('home-fab-flow'), FAB_FLOW_NODES, isEn);
+    slot.innerHTML = `<section class="home-toc" aria-labelledby="homePartsTitle"><h2 id="homePartsTitle">${t.home_parts_title}</h2><p>${t.home_parts_lead}</p><div class="part-card-list">${cards}</div></section>`;
+    document.getElementById('homeScenarios').innerHTML = SCENARIOS.map(s => `<li><a href="#explore/${s.id}"><strong>${escapeHtml(isEn ? s.questionEn : s.question)}</strong><span>${escapeHtml(isEn ? s.titleEn : s.title)}</span></a></li>`).join('');
+    mountFabFlow(document.getElementById('home-fab-flow'), FAB_FLOW_NODES, isEn, t.fab_flow_title);
     updateReadingProgress();
     syncRouteMeta();
   }
@@ -2120,7 +2138,6 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     ]) {
       const label = scopedEnglish ? en : zh;
       document.querySelector(`.ext-hub-btn[href="${href}"]`)?.setAttribute('title', label);
-      document.querySelector(`.header-more-ext[href="${href}"]`)?.setAttribute('title', label);
     }
     if (hash === 'home') {
       renderHome();
@@ -2189,9 +2206,10 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       if (dialogOpener?.isConnected && !dialogOpener.closest('[role="dialog"]') && dialogOpener.getClientRects?.().length) {
         dialogOpener.focus({ preventScroll: true });
       } else {
-        const moreBtn = document.getElementById('headerMoreBtn');
-        if (dialogOpener?.closest?.('.header-more-panel') && moreBtn?.getClientRects?.().length) {
-          moreBtn.focus({ preventScroll: true });
+        // 開啟按鈕在已收合的面板裡：窄螢幕回到「更多」，寬版回到「設定」
+        const panelBtn = dialogOpener?.closest?.('.header-more-panel') && [headerMoreBtn, headerSettingsBtn].find(btn => btn?.getClientRects().length);
+        if (panelBtn) {
+          panelBtn.focus({ preventScroll: true });
         } else {
           mainCanvasEl.focus({ preventScroll: true });
         }
@@ -2422,7 +2440,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   }
   headerMoreBtn?.addEventListener('click', () => setHeaderMore(headerMoreBtn.getAttribute('aria-expanded') !== 'true'));
   headerMorePanel?.addEventListener('click', e => {
-    if (e.target.closest('a[href], #openAtlasBtn, #openJargonBtn')) setHeaderMore(false);
+    if (e.target.closest('a[href], #openAtlasBtn, #openJargonBtn, #openShortcutsBtn')) setHeaderMore(false);
   });
   document.addEventListener('pointerdown', e => {
     if (!headerEl?.classList.contains('is-more-open')) return;
@@ -2436,7 +2454,26 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   }
   headerMorePanel?.addEventListener('focusout', closeHeaderMoreOnFocusLeave);
   headerMoreBtn?.addEventListener('focusout', closeHeaderMoreOnFocusLeave);
-  compactHeaderQuery.addEventListener('change', () => setHeaderMore(false));
+  // 1181px 以上的「設定」選單（3.2.0）：主題、音效、快捷鍵與外部連結；關閉方式與「更多」面板一致。窄螢幕由 CSS 平鋪在「更多」面板內
+  const headerSettings = document.getElementById('headerSettings');
+  const headerSettingsBtn = document.getElementById('headerSettingsBtn');
+  function setHeaderSettings(open, returnFocus = false) {
+    if (!headerSettings || !headerSettingsBtn) return;
+    headerSettings.classList.toggle('is-open', open);
+    headerSettingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (returnFocus) headerSettingsBtn.focus();
+  }
+  headerSettingsBtn?.addEventListener('click', () => setHeaderSettings(!headerSettings.classList.contains('is-open')));
+  headerSettings?.addEventListener('click', e => {
+    if (e.target.closest('a[href], #openShortcutsBtn')) setHeaderSettings(false);
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!headerSettings?.contains(e.target)) setHeaderSettings(false);
+  });
+  headerSettings?.addEventListener('focusout', e => {
+    if (e.relatedTarget && !headerSettings.contains(e.relatedTarget)) setHeaderSettings(false);
+  });
+  compactHeaderQuery.addEventListener('change', () => { setHeaderMore(false); setHeaderSettings(false); });
   // 行話字典分頁列在窄螢幕會橫向捲動：顯示邊緣淡出提示（2.36.11）
   bindScrollFade(document.querySelector('.jargon-tabs'));
 
@@ -2462,6 +2499,10 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     if (e.key === 'Escape') {
       if (headerEl?.classList.contains('is-more-open')) {
         setHeaderMore(false, true);
+        return;
+      }
+      if (headerSettings?.classList.contains('is-open')) {
+        setHeaderSettings(false, true);
         return;
       }
       const modalOpen = [atlasModalEl, jargonModalEl, searchModalEl, shortcutsModalEl].some(el => el?.classList.contains('is-open'));
