@@ -1696,7 +1696,7 @@ figcaption {
 
 .atlas-card:hover .atlas-jump-badge { text-decoration: underline; text-underline-offset: 3px; }
 
-@media (max-width: 759px) {
+@media (max-width: 559px), (max-width: 759px) and (min-height: 561px) {
   .atlas-modal { padding: 0; }
   .atlas-dialog {
     display: flex;
@@ -1718,10 +1718,13 @@ figcaption {
   .atlas-card { padding: 16px 14px 18px; }
 }
 
-/* 橫放手機：省下留白，把高度讓給剖面 */
-@media (min-width: 760px) and (max-height: 560px) {
+/* 橫放手機：省下留白，模擬列移到清單下方，把高度讓給剖面 */
+@media (min-width: 560px) and (max-height: 560px) {
   .atlas-modal { padding: 0; }
-  .atlas-dialog { border-radius: 0; }
+  .atlas-dialog {
+    grid-template: "head head" auto "stage list" minmax(0, 1fr) "stage sim" auto / minmax(0, 1.08fr) minmax(0, 1fr);
+    border-radius: 0;
+  }
   .atlas-header { padding: 6px 16px; }
   .atlas-title { font-size: 18px; }
   .atlas-stream-banner { padding: 8px 16px 6px; gap: 4px; }
@@ -1729,14 +1732,15 @@ figcaption {
   .atlas-stream-title { display: none; }
   .atlas-stream-hint { font-size: 12px; }
   .atlas-rail button { min-height: 28px; }
-  .atlas-sim-bar { gap: 2px 12px; padding: 6px 16px; font-size: 12px; }
+  .atlas-sim-bar { gap: 2px 12px; padding: 6px 16px; border-left: 1px solid var(--ds-line-subtle); font-size: 12px; }
   .atlas-sim-btn { min-height: 30px; padding: 4px 10px; font-size: 12px; }
 }
 
-/* 直向但很矮（例如開著鍵盤）：整個視窗一起捲，清單才不會只剩一條縫 */
-@media (max-width: 759px) and (max-height: 560px) {
+/* 又窄又矮：清單至少留 220px，放不下就讓整個視窗再捲一段；換站與捲動跟隨仍由清單負責 */
+@media (max-width: 559px) and (max-height: 560px) {
   .atlas-dialog { overflow-y: auto; }
-  .atlas-body { flex: none; overflow: visible; }
+  .atlas-stream-canvas-wrap { max-height: 24vh; }
+  .atlas-body { flex: 1 0 220px; overscroll-behavior: auto; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════

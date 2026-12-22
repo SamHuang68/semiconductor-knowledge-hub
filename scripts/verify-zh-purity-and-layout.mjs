@@ -1024,6 +1024,21 @@ async function main() {
         await page.waitForTimeout(150);
         modalFailures.push(...(await collectVisibleTextAndAudit(page, `${mountName} #atlasModal`)));
         await page.locator('#startOhtSimBtn').click();
+        // 3.4.0：矮螢幕（橫放手機、又窄又矮）選站點後卡片須捲到清單頂端，捲清單時目前這一站須跟著換
+        for (const size of [{ width: 667, height: 375 }, { width: 390, height: 540 }]) {
+          await page.setViewportSize(size);
+          await page.locator('#atlasRail [data-step-num="08"]').click();
+          const atStation = num => page.waitForFunction(n => {
+            const list = document.querySelector('#atlasGrid').getBoundingClientRect();
+            const card = document.querySelector('#atlasGrid .is-active-step');
+            const offset = card.getBoundingClientRect().top - list.top;
+            return card.dataset.stepNum === n && Math.abs(offset) <= 2 && list.top < innerHeight - 60;
+          }, num, { timeout: 5000 }).then(() => true, () => false);
+          const picked = await atStation('08');
+          await page.locator('#atlasGrid').evaluate(list => { list.scrollTop = list.querySelector('[data-step-num="05"]').offsetTop - list.offsetTop; });
+          if (!picked || !(await atStation('05'))) modalFailures.push(`${mountName} #atlasModal ${size.width}×${size.height} 選站點或捲動清單後，卡片與目前這一站不一致`);
+        }
+        await page.setViewportSize({ width: 1440, height: 900 });
         await page.locator('#closeAtlasBtn').click();
 
         await page.locator('#openJargonBtn').click();
