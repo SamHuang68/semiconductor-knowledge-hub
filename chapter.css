@@ -7,7 +7,7 @@ body.is-chapter-sample {
 }
 body.is-chapter-sample #route-dynamic {
   container: chapter / inline-size;
-  --chapter-pad: max(3cqi, 16px);
+  --chapter-pad: max(3cqi, 14px);
 }
 
 /* ── 開頭：標題在上，矽底帶放晶圓位置，右側是該站的剖面或晶圓 ── */
