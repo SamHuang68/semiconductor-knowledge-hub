@@ -8,6 +8,7 @@ import { renderSensitivityPlot } from './data/curve-plotter.js';
 import { prepareDiagramReading, bindDiagramReading, disposeDiagramReading, portableDiagram } from './engineering-diagram-reader.js';
 import { bindScrollFade, revealActiveTab } from './route-chrome.js';
 import { icon } from './icons.js';
+import { formulaHtml } from './inline-math.js';
 
 // 共用工程物件的 DOM 更新、事件綁定與全螢幕生命週期。
 const states = new WeakMap();
@@ -496,7 +497,7 @@ export function openPhysicsCalculator(chId, lang, doc) {
         <div class="calc-body">
           <div class="calc-formula-banner">
             <span class="formula-label">${lang === 'en' ? 'Governing Formula:' : '物理統御方程式：'}</span>
-            <code class="formula-code">${escapeHtml(calc.formulaLatex)}</code>
+            ${formulaHtml(calc.formulaLatex)}
             <p class="formula-desc">${escapeHtml(desc)}</p>
           </div>
 

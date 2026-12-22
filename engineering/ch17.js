@@ -292,7 +292,7 @@ export function renderProcessControlObject(container, lang = 'zh') {
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Cpk & EWMA Relations' : 'Cpk 與 EWMA 關係式'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">Cpk = min[(USL-μ)/3σ, (μ-LSL)/3σ]<br>z_t = λy_t+(1-λ)z_{t-1}</div>
+            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">Cpk = min[(USL-μ)/3σ, (μ-LSL)/3σ]<br>z<sub>t</sub> = λy<sub>t</sub>+(1-λ)z<sub>t-1</sub></div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Automotive/3D KGD capability context; EWMA lot feedback and FDC Mahalanobis T²' : '車規／3D KGD 能力管理情境；EWMA 批次回饋與 FDC 馬氏距離 T²'}</div>
           </div>
                   <div class="eng-obj-metric-card">

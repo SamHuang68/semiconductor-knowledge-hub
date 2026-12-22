@@ -7,10 +7,12 @@
  * 2. 全部章節（中英）照互動版正文的組裝順序、靜態頁、術語總表與行話卡片逐一輸出，文字（含行內 <code>）中不得殘留含反斜線或 ^／_ 的「$…$」，
  *    圖表裡的 US$ 金額保持原樣。
  * 3. 印出各來源轉換的片段數。
+ * 4. 物理速算器的 28 條公式（formulaHtml）：不得殘留 TeX 記號，每個 \frac 都排成上下兩層。
  */
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { renderInlineMath, inlineMathToText, texToHtml, texToText } from '../inline-math.js';
+import { renderInlineMath, inlineMathToText, texToHtml, texToText, formulaHtml } from '../inline-math.js';
+import { PHYSICS_CALCULATORS } from '../data/calculators-data.js';
 import { CHAPTER_CATALOG, loadAllChapters } from '../data/chapters-data.js';
 import { GLOSSARY_DATA, JARGON_DATA } from '../data/glossary-data.js';
 import { replaceFigureComments } from '../chapter-figures.js';
@@ -75,6 +77,15 @@ text('V_{th}', 'V_th');
 text('e^{ab}c', 'e^ab c');
 text('R_c', 'R_c');
 text('\\begin{aligned} a &= b \\\\ c &= d \\end{aligned}', 'a = b ; c = d');
+// 1e-2. 獨立一行的公式：分數上下兩層、括號與次方不拆行、ΔV 緊貼、多條公式分塊
+assert.equal(formulaHtml('\\left(\\frac{a}{b}\\right)^2, \\quad \\Delta V'),
+  '<div class="math-display" role="math" aria-label="(a/b)², Δ V"><span class="math"><span class="math-keep"><span class="math-fence"><span class="math-frac"><span><var>a</var></span><span><var>b</var></span></span></span><sup>2</sup></span></span><span class="math">Δ<var>V</var></span></div>');
+for (const [id, { formulaLatex }] of Object.entries(PHYSICS_CALCULATORS)) {
+  const html = formulaHtml(formulaLatex);
+  const count = (source, pattern) => (source.match(pattern) || []).length;
+  assert.ok(!/[\\{}$^]/.test(html.replace(/ aria-label="[^"]*"/, '').replace(/<[^>]*>/g, '')), `速算器 ${id} 的公式殘留 TeX 記號`);
+  assert.equal(count(html, /class="math-frac"/g), count(formulaLatex, /\\frac/g), `速算器 ${id} 的分數未全部排成上下兩層`);
+}
 // 1f. 不認得的指令保留名稱，不拋錯；不完整輸入也不拋錯
 text('\\foo{x}', 'foox');
 text('\\frac{a', 'a/');
