@@ -1,4 +1,3 @@
-import { CHAPTER_CATALOG as CHAPTERS_DATA } from './data/chapters-data.js';
 import { FAB_FLOW_NODES } from './data/fab-flow.js';
 
 const esc = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -34,34 +33,17 @@ function barRow(label, widthPct, value, tone) {
   return `<li><span class="bar-label">${esc(label)}</span><span class="bar-track"><span class="bar-fill ${tone}" style="width:${widthPct}%"></span></span><span class="bar-value">${esc(value)}</span></li>`;
 }
 
-function curriculumChart(isEn) {
-  const counts = new Map();
-  for (const chapter of CHAPTERS_DATA) {
-    const label = isEn ? (chapter.partEn || chapter.part) : chapter.part;
-    counts.set(label, (counts.get(label) || 0) + 1);
-  }
-  const rows = [...counts.entries()];
-  const max = Math.max(...rows.map(([, count]) => count));
-  const bars = rows.map(([label, count]) => barRow(label, Math.round((count / max) * 100), String(count), 'is-wafer')).join('');
-  const title = isEn ? 'Chapters in each part' : '各部章節數';
-  const source = isEn
-    ? 'Source: count of part fields in data/chapters-data.js. Not a market or capacity figure.'
-    : '來源：data/chapters-data.js 的 part 欄位計數。不是市場或產能數據。';
-  return `<article class="chart-card"><h3>${title}</h3><ul class="bar-chart">${bars}</ul><p class="chart-source">${source}</p></article>`;
-}
-
 function isoChart(isEn) {
   const maxLog = Math.log10(ISO_CLASS_05UM.at(-1)[1]);
   const bars = ISO_CLASS_05UM.map(([klass, value]) => {
     const width = Math.max(6, Math.round((Math.log10(value) / maxLog) * 100));
     return barRow(`ISO ${klass}`, width, value.toLocaleString('en-US'), 'is-silicon');
   }).join('');
-  const title = isEn ? 'ISO 14644-1 cleanroom classes' : 'ISO 14644-1 潔淨室等級';
   const axis = isEn ? 'Particles / m³ at ≥ 0.5 µm. Bar length is logarithmic; the number is the table value.' : '≥ 0.5 µm 顆粒數 / m³。長條是對數長度，數字是表列值。';
   const source = isEn
     ? 'Source: ISO 14644-1:2015 Table 1, maximum permitted concentration at ≥ 0.5 µm. Published limits, not measurements from this site. Class 1 and Class 2 are marked not applicable at 0.5 µm (note d), so they are omitted. Class 9 applies to the operational state (note g).'
     : '來源：ISO 14644-1:2015 Table 1，粒徑 ≥ 0.5 µm 的允許最大濃度。這是標準表列值，不是本站量測。Class 1 與 Class 2 在該表此粒徑標為不適用（註 d），因此未列入。Class 9 只適用於運轉狀態（註 g）。';
-  return `<article class="chart-card"><h3>${title}</h3><p class="chart-axis">${axis}</p><ul class="bar-chart">${bars}</ul><p class="chart-source">${source}</p></article>`;
+  return `<div class="chart-card"><p class="chart-axis">${axis}</p><ul class="bar-chart">${bars}</ul><p class="chart-source">${source}</p></div>`;
 }
 
 function fabFlowStrip(isEn) {
@@ -71,9 +53,9 @@ function fabFlowStrip(isEn) {
   }).join('');
   const title = isEn ? 'Twelve teaching stations' : '十二個教學站點';
   const note = isEn
-    ? 'Source: name and chapter fields in data/fab-flow.js. Teaching order only, not a qualified fab route.'
-    : '來源：data/fab-flow.js 的站名與章節。這是教學順序，不是特定晶圓廠的正式路線。';
-  return `<section class="ds-section ds-panel" aria-labelledby="fabFlowStripTitle"><p class="ds-kicker">${isEn ? 'Fab flow' : '製程流程'}</p><h2 id="fabFlowStripTitle">${title}</h2><ol class="fab-flow-strip">${items}</ol><p class="chart-source">${note}</p></section>`;
+    ? 'Station names and chapters follow this curriculum. Teaching order only, not a qualified fab route.'
+    : '站名與章節依本站教材編排。這是教學順序，不是特定晶圓廠的正式路線。';
+  return `<section class="ds-section" aria-labelledby="fabFlowStripTitle"><p class="ds-kicker">${isEn ? 'Fab flow' : '製程流程'}</p><h2 id="fabFlowStripTitle" tabindex="-1">${title}</h2><ol class="fab-flow-strip">${items}</ol><p class="chart-source">${note}</p></section>`;
 }
 
 // 2.37.3：示意影像改為有授權的實拍照片（Wikimedia Commons），FinFET 改為本站繪製的準確剖面 SVG。
@@ -97,7 +79,7 @@ function figCaption(num, title, body, credit, isEn) {
 
 function photoSlot({ src, width, height, alt, num, title, body, credit, isEn }) {
   const badge = isEn ? 'Photo' : '實拍';
-  return `<figure class="illus-slot photo-slot ds-figure"><img src="${esc(src)}" alt="${esc(alt)}" width="${width}" height="${height}" loading="lazy" decoding="async"><span class="photo-badge">${badge}</span>${figCaption(num, title, body, creditLine(credit, isEn), isEn)}</figure>`;
+  return `<figure class="illus-slot photo-slot ds-figure" style="--ratio:${(width / height).toFixed(3)}"><img src="${esc(src)}" alt="${esc(alt)}" width="${width}" height="${height}" loading="lazy" decoding="async"><span class="photo-badge">${badge}</span>${figCaption(num, title, body, creditLine(credit, isEn), isEn)}</figure>`;
 }
 
 // FinFET 準確示意：左為跨越鰭片的閘極剖面（A–A′），右為沿單一鰭片的剖面（B–B′）。
@@ -177,7 +159,7 @@ function imageGallery(isEn) {
       alt: isEn ? 'Autostep i-line stepper in a university yellow-light cleanroom' : '大學黃光無塵室中的 Autostep i-line 步進曝光機',
       body: isEn ? 'An i-line (365 nm) stepper in a university yellow-light cleanroom. Production DUV/EUV scanners are much larger.' : '大學黃光無塵室中的 i-line（365 nm）步進曝光機；量產用 DUV／EUV 掃描機台大得多。'
     }),
-    `<figure class="illus-slot ds-figure finfet-figure">${finfetSvg(isEn)}${figCaption('Figure E.4', isEn ? 'FinFET structure' : 'FinFET 結構', isEn ? 'Gate wraps three sides of each fin over a high-k dielectric; spacers separate the gate from raised source/drain epi. Schematic, not to scale.' : '閘極隔著高介電層包住每根鰭片的三面；間隔層把閘極與凸起的源汲磊晶隔開。示意圖，未按比例。', `<span class="ds-fig-credit">${isEn ? 'Drawing: this site' : '繪圖：本站'}</span>`, isEn)}</figure>`,
+    `<figure class="illus-slot ds-figure finfet-figure" style="--ratio:1.85">${finfetSvg(isEn)}${figCaption('Figure E.4', isEn ? 'FinFET structure' : 'FinFET 結構', isEn ? 'Gate wraps three sides of each fin over a high-k dielectric; spacers separate the gate from raised source/drain epi. Schematic, not to scale.' : '閘極隔著高介電層包住每根鰭片的三面；間隔層把閘極與凸起的源汲磊晶隔開。示意圖，未按比例。', `<span class="ds-fig-credit">${isEn ? 'Drawing: this site' : '繪圖：本站'}</span>`, isEn)}</figure>`,
     photoSlot({
       src: 'assets/photos/cowos-p100-hbm-cross-section.webp', width: 1200, height: 812, isEn, credit: P.cowos,
       num: 'Figure E.5',
@@ -194,9 +176,9 @@ function imageGallery(isEn) {
 }
 
 export function renderExploreVisuals(isEn) {
-  const chartTitle = isEn ? 'What this hub actually counts' : '這座知識庫數得出的東西';
+  const chartTitle = isEn ? '<span>ISO 14644-1</span> cleanroom classes' : '<span>ISO 14644-1</span> <span>潔淨室等級</span>';
   const chartLead = isEn
-    ? 'Bars below are either counts from this repository or a cited public standard. They are not process capability, yield, or cost.'
-    : '下面的長條不是製程能力、良率或成本。它們只來自本倉庫的計數，或一份有出處的公開標準。';
-  return `${fabFlowStrip(isEn)}<section class="ds-section" aria-labelledby="hubChartsTitle"><p class="ds-kicker">${isEn ? 'Data' : '量化統計'}</p><h2 id="hubChartsTitle">${chartTitle}</h2><p>${chartLead}</p><div class="chart-grid">${curriculumChart(isEn)}${isoChart(isEn)}</div></section>${imageGallery(isEn)}`;
+    ? 'The bars come from a cited public standard. They are not process capability, yield, or cost.'
+    : '下面的長條來自一份有出處的公開標準，不是製程能力、良率或成本。';
+  return `${fabFlowStrip(isEn)}<section class="ds-section iso-section" aria-labelledby="hubChartsTitle"><div><p class="ds-kicker">${isEn ? 'Data' : '量化統計'}</p><h2 id="hubChartsTitle">${chartTitle}</h2><p>${chartLead}</p></div>${isoChart(isEn)}</section>${imageGallery(isEn)}`;
 }

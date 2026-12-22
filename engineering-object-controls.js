@@ -7,6 +7,7 @@ import { EIGHT_D_DISCIPLINES, generate8dFromOcap, export8dToMarkdown } from './d
 import { renderSensitivityPlot } from './data/curve-plotter.js';
 import { prepareDiagramReading, bindDiagramReading, disposeDiagramReading, portableDiagram } from './engineering-diagram-reader.js';
 import { bindScrollFade, revealActiveTab } from './route-chrome.js';
+import { icon } from './icons.js';
 
 // 共用工程物件的 DOM 更新、事件綁定與全螢幕生命週期。
 const states = new WeakMap();
@@ -34,6 +35,11 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+// 圖示加文字的按鈕內容；文字承擔名稱，圖示只是輔助
+function setButton(button, iconName, text) {
+  button.innerHTML = `${icon(iconName)}<span>${escapeHtml(text)}</span>`;
 }
 
 function detectChId(container, card) {
@@ -161,8 +167,7 @@ function openFullscreen(container) {
     state.placeholder = null;
     const button = container.querySelector('[data-action="fullscreen"]');
     button?.setAttribute('aria-expanded', 'false');
-    const text = button?.querySelector('.hud-btn-text');
-    if (text) text.textContent = state.labels.btn_fullscreen;
+    if (button) setButton(button, 'expand', state.labels.btn_fullscreen);
     if (state.returnFocus && container.isConnected) {
       window.scrollTo({ left: state.scroll.x, top: state.scroll.y, behavior: 'instant' });
       button?.focus({ preventScroll: true });
@@ -177,7 +182,7 @@ function openFullscreen(container) {
   dialog.showModal();
   const button = container.querySelector('[data-action="fullscreen"]');
   button.setAttribute('aria-expanded', 'true');
-  button.querySelector('.hud-btn-text').textContent = state.labels.btn_fullscreen_exit;
+  setButton(button, 'close', state.labels.btn_fullscreen_exit);
   button.focus({ preventScroll: true });
 }
 
@@ -279,16 +284,16 @@ export function openPhotoLightbox(initialId, lang, doc) {
             <h2 class="lightbox-title">${escapeHtml(title)}</h2>
           </div>
           <div class="lightbox-actions">
-            <button type="button" class="lightbox-btn lb-btn-zoom-in" title="${lang === 'en' ? 'Zoom In (+)' : '放大檢視'}">🔍+</button>
-            <button type="button" class="lightbox-btn lb-btn-zoom-out" title="${lang === 'en' ? 'Zoom Out (-)' : '縮小檢視'}">🔍-</button>
+            <button type="button" class="lightbox-btn lb-btn-zoom-in" title="${lang === 'en' ? 'Zoom In (+)' : '放大檢視'}">${icon('zoom-in')}</button>
+            <button type="button" class="lightbox-btn lb-btn-zoom-out" title="${lang === 'en' ? 'Zoom Out (-)' : '縮小檢視'}">${icon('zoom-out')}</button>
             <button type="button" class="lightbox-btn lb-btn-zoom-reset" title="${lang === 'en' ? 'Reset 100%' : '重置 1:1'}">1:1</button>
-            <button type="button" class="lightbox-btn lb-btn-hotspots ${showHotspots ? 'is-active' : ''}" title="${lang === 'en' ? 'Toggle Hotspots' : '切換特徵標記'}">🎯</button>
-            <button type="button" class="lightbox-btn lb-btn-close" title="${lang === 'en' ? 'Close (Esc)' : '關閉燈箱'}">✕</button>
+            <button type="button" class="lightbox-btn lb-btn-hotspots ${showHotspots ? 'is-active' : ''}" title="${lang === 'en' ? 'Toggle Hotspots' : '切換特徵標記'}">${icon('target')}</button>
+            <button type="button" class="lightbox-btn lb-btn-close" title="${lang === 'en' ? 'Close (Esc)' : '關閉燈箱'}">${icon('close')}</button>
           </div>
         </header>
 
         <div class="lightbox-canvas-wrap">
-          <button type="button" class="lightbox-nav-btn lb-prev" title="${lang === 'en' ? 'Previous Photo (Left Arrow)' : '上一張照片'}">◀</button>
+          <button type="button" class="lightbox-nav-btn lb-prev" title="${lang === 'en' ? 'Previous Photo (Left Arrow)' : '上一張照片'}">${icon('arrow-left')}</button>
           <div class="lightbox-viewport">
             <div class="lightbox-transform-layer" style="transform: translate(${panX}px, ${panY}px) scale(${zoom});">
               <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(title)}" class="lightbox-img" draggable="false">
@@ -305,7 +310,7 @@ export function openPhotoLightbox(initialId, lang, doc) {
             </div>
             ${photo.reference ? '' : '<div class="lightbox-hotspot-card" hidden></div>'}
           </div>
-          <button type="button" class="lightbox-nav-btn lb-next" title="${lang === 'en' ? 'Next Photo (Right Arrow)' : '下一張照片'}">▶</button>
+          <button type="button" class="lightbox-nav-btn lb-next" title="${lang === 'en' ? 'Next Photo (Right Arrow)' : '下一張照片'}">${icon('arrow-right')}</button>
         </div>
 
         <footer class="lightbox-footer">
@@ -485,7 +490,7 @@ export function openPhysicsCalculator(chId, lang, doc) {
             <span class="calc-badge">${lang === 'en' ? 'PHYSICS SANDBOX' : '物理定律沙盒'}</span>
             <h2 class="calc-title">${escapeHtml(title)}</h2>
           </div>
-          <button type="button" class="calc-close-btn" title="${lang === 'en' ? 'Close (Esc)' : '關閉視窗'}">✕</button>
+          <button type="button" class="calc-close-btn" title="${lang === 'en' ? 'Close (Esc)' : '關閉視窗'}">${icon('close')}</button>
         </header>
 
         <div class="calc-body">
@@ -626,7 +631,7 @@ export function openQuizModal(chId, lang, doc) {
             <span class="quiz-badge">${lang === 'en' ? 'CONCEPT QUICK-QUIZ' : '觀念隨堂快測'}</span>
             <span class="quiz-count">${lang === 'en' ? `Q ${currentQ + 1} / ${quizList.length}` : `第 ${currentQ + 1} / ${quizList.length} 題`}</span>
           </div>
-          <button type="button" class="quiz-close-btn" title="${lang === 'en' ? 'Close (Esc)' : '關閉測驗'}">✕</button>
+          <button type="button" class="quiz-close-btn" title="${lang === 'en' ? 'Close (Esc)' : '關閉測驗'}">${icon('close')}</button>
         </header>
 
         <div class="quiz-body">
@@ -651,7 +656,7 @@ export function openQuizModal(chId, lang, doc) {
 
           ${isAnswered ? `
             <div class="quiz-feedback-box ${selectedOption === q.answer ? 'is-correct' : 'is-wrong'}">
-              <div class="feedback-verdict">${selectedOption === q.answer ? (lang === 'en' ? '✅ Correct Answer!' : '✅ 回答正確！') : (lang === 'en' ? '❌ Incorrect!' : '❌ 回答有誤')}</div>
+              <div class="feedback-verdict">${selectedOption === q.answer ? icon('check') + (lang === 'en' ? 'Correct Answer!' : '回答正確！') : icon('close') + (lang === 'en' ? 'Incorrect!' : '回答有誤')}</div>
               <p class="feedback-explanation"><strong>${lang === 'en' ? 'Physics Explanation:' : '物理原理解析：'}</strong> ${escapeHtml(expText)}</p>
             </div>
           ` : ''}
@@ -747,19 +752,19 @@ export function openOcapModal(chId, lang, doc) {
           <h2 class="ocap-title">${escapeHtml(title)}</h2>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
-          <button type="button" class="btn-print-8d" aria-expanded="false" title="${lang === 'en' ? 'View, print, or export formal 8D problem solving sheet' : '檢視、列印或匯出標準 8D 異常處置工程表單'}">🖨️ ${lang === 'en' ? '8D Sheet' : '8D 異常報告'}</button>
-          <button type="button" class="ocap-close-btn" title="${lang === 'en' ? 'Close (Esc)' : '關閉視窗'}">✕</button>
+          <button type="button" class="btn-print-8d" aria-expanded="false" title="${lang === 'en' ? 'View, print, or export formal 8D problem solving sheet' : '檢視、列印或匯出標準 8D 異常處置工程表單'}">${icon('printer')}${lang === 'en' ? '8D Sheet' : '8D 異常報告'}</button>
+          <button type="button" class="ocap-close-btn" title="${lang === 'en' ? 'Close (Esc)' : '關閉視窗'}">${icon('close')}</button>
         </div>
       </header>
 
       <div class="ocap-body">
         <div class="ocap-alert-banner">
           <div class="ocap-alert-item trigger-item">
-            <span class="alert-tag trigger-tag">🚨 ${lang === 'en' ? 'TRIGGER SIGNAL' : '異常觸發條件'}</span>
+            <span class="alert-tag trigger-tag">${icon('risk')}${lang === 'en' ? 'TRIGGER SIGNAL' : '異常觸發條件'}</span>
             <p class="alert-desc">${escapeHtml(trigger)}</p>
           </div>
           <div class="ocap-alert-item containment-item">
-            <span class="alert-tag containment-tag">🛑 ${lang === 'en' ? 'CONTAINMENT ACTION' : '緊急防堵隔離'}</span>
+            <span class="alert-tag containment-tag">${icon('stop')}${lang === 'en' ? 'CONTAINMENT ACTION' : '緊急防堵隔離'}</span>
             <p class="alert-desc">${escapeHtml(containment)}</p>
           </div>
         </div>
@@ -776,7 +781,7 @@ export function openOcapModal(chId, lang, doc) {
                   <div class="step-num-badge">${lang === 'en' ? `STAGE 0${idx + 1}` : `階段 0${idx + 1}`}</div>
                   <div class="step-type-lbl">${escapeHtml(typeLabel)}</div>
                   <div class="step-content">${escapeHtml(text)}</div>
-                  ${idx < steps.length - 1 ? `<div class="step-connector-arrow">➔</div>` : ''}
+                  ${idx < steps.length - 1 ? `<div class="step-connector-arrow">${icon('arrow-right')}</div>` : ''}
                 </div>
               `;
             }).join('')}
@@ -785,15 +790,15 @@ export function openOcapModal(chId, lang, doc) {
 
         <div class="ocap-bottom-panels">
           <div class="ocap-sub-panel rca-panel">
-            <h4 class="sub-title">🔍 ${lang === 'en' ? 'Root Cause Analysis (RCA)' : '根因排查方法'}</h4>
+            <h4 class="sub-title">${icon('search')}${lang === 'en' ? 'Root Cause Analysis (RCA)' : '根因排查方法'}</h4>
             <p>${escapeHtml(rca)}</p>
           </div>
           <div class="ocap-sub-panel disp-panel">
-            <h4 class="sub-title">⚖️ ${lang === 'en' ? 'Wafer Lot Disposition' : '批次處置放行準則'}</h4>
+            <h4 class="sub-title">${icon('scales')}${lang === 'en' ? 'Wafer Lot Disposition' : '批次處置放行準則'}</h4>
             <p>${escapeHtml(disposition)}</p>
           </div>
           <div class="ocap-sub-panel prev-panel">
-            <h4 class="sub-title">🛡️ ${lang === 'en' ? 'Long-Term Prevention' : '防再發工程閉鎖'}</h4>
+            <h4 class="sub-title">${icon('shield-check')}${lang === 'en' ? 'Long-Term Prevention' : '防再發工程閉鎖'}</h4>
             <p>${escapeHtml(prevention)}</p>
           </div>
         </div>
@@ -824,7 +829,7 @@ export function openOcapModal(chId, lang, doc) {
         <div class="ocap-8d-actions">
           <button type="button" class="btn-export-8d-md">${lang === 'en' ? 'Export Markdown' : '匯出 Markdown'}</button>
           <button type="button" class="btn-print-8d-now">${lang === 'en' ? 'Print Sheet' : '列印報告'}</button>
-          <button type="button" class="btn-close-8d" aria-label="${lang === 'en' ? 'Close 8D Report' : '收合 8D 報告'}">✕</button>
+          <button type="button" class="btn-close-8d" aria-label="${lang === 'en' ? 'Close 8D Report' : '收合 8D 報告'}">${icon('close')}</button>
         </div>
       </div>
       <div class="ocap-8d-grid">
@@ -913,6 +918,12 @@ export function renderEngineeringCard(container, markup, labels) {
   state.isScopedEnglish = lang === 'en' && ['ch00', 'ch01', 'ch02', 'ch03', 'ch04', 'ch05', 'ch06', 'ch07', 'ch08', 'ch09', 'ch10', 'ch11', 'ch12', 'ch13', 'ch14', 'ch15', 'ch16', 'ch17', 'ch18', 'ch19', 'ch20', 'ch21', 'ch22', 'ch23', 'ch24', 'app-glossary', 'app-jargon', 'app-reading'].includes(chId);
   const photo = chId ? REAL_PHOTOS_DATA[chId] : null;
 
+  // 標題放最上面，分類與章號改成標題旁的小字；檢視與學習工具集中成一列放在說明之後，全螢幕與複製在寬螢幕排到標題右側
+  const header = next.querySelector('.eng-obj-header');
+  header.querySelector('.eng-obj-title').after(header.querySelector('.eng-obj-badge-row'));
+  const toolbar = doc.createElement('div');
+  toolbar.className = 'eng-obj-toolbar';
+
   if (photo) {
     // 1. 建立視圖模式切換器 (並列對照 / 動態示意 / 實體照片 / 疊合滑塊)
     const viewToggle = doc.createElement('div');
@@ -921,21 +932,21 @@ export function renderEngineeringCard(container, markup, labels) {
     viewToggle.setAttribute('aria-label', lang === 'en' ? 'Display Mode' : '視圖顯示模式');
 
     const modes = [
-      ['split', '🔀', '並列對照', 'Side-by-Side'],
-      ['schematic', '⚡', '動態示意', 'Schematic'],
-      ['photo', '📷', '實體照片', 'Real Photo'],
-      ['overlay', '🌓', '疊合滑塊', 'Curtain Overlay']
+      ['split', 'columns', '並列對照', 'Side-by-Side'],
+      ['schematic', 'play', '動態示意', 'Schematic'],
+      ['photo', 'camera', '實體照片', 'Real Photo'],
+      ['overlay', 'contrast', '疊合滑塊', 'Curtain Overlay']
     ];
-    for (const [m, icon, zh, en] of modes) {
+    for (const [m, iconName, zh, en] of modes) {
       const btn = doc.createElement('button');
       btn.type = 'button';
       btn.className = 'view-toggle-btn' + (state.viewMode === m ? ' is-active' : '');
       btn.dataset.viewMode = m;
       btn.title = lang === 'en' ? en + ' View' : zh + '模式';
-      btn.innerHTML = '<span aria-hidden="true">' + icon + '</span> <span class="view-toggle-text">' + (lang === 'en' ? en : zh) + '</span>';
+      btn.innerHTML = icon(iconName) + '<span class="view-toggle-text">' + (lang === 'en' ? en : zh) + '</span>';
       viewToggle.append(btn);
     }
-    next.querySelector('.eng-obj-badge-row')?.append(viewToggle);
+    toolbar.append(viewToggle);
 
     // 2. 建立顯示舞台 (Stage)，將 viewport 與 photo-panel 整合
     const viewport = next.querySelector('.eng-obj-viewport');
@@ -971,11 +982,11 @@ export function renderEngineeringCard(container, markup, labels) {
           <div class="photo-header-tools">
             ${hotspots.length ? `
               <button type="button" class="photo-tool-btn btn-toggle-hotspots ${state.showHotspots ? 'is-active' : ''}" title="${lang === 'en' ? 'Toggle Feature Hotspots' : '切換微觀物理特徵標註'}">
-                <span aria-hidden="true">🎯</span> <span class="photo-tool-text">${lang === 'en' ? 'Hotspots' : '微觀標註'}</span>
+                ${icon('target')}<span class="photo-tool-text">${lang === 'en' ? 'Hotspots' : '微觀標註'}</span>
               </button>
             ` : ''}
             <button type="button" class="photo-tool-btn btn-open-lightbox" title="${lang === 'en' ? 'Open High-Resolution Lightbox (Zoom & Pan)' : '開啟高解析全景燈箱（支援微觀縮放與平移）'}">
-              <span aria-hidden="true">🔍</span> <span class="photo-tool-text">${lang === 'en' ? 'Zoom' : '微觀檢視'}</span>
+              ${icon('search')}<span class="photo-tool-text">${lang === 'en' ? 'Zoom' : '微觀檢視'}</span>
             </button>
           </div>
         </div>
@@ -1015,9 +1026,9 @@ export function renderEngineeringCard(container, markup, labels) {
       const curtainBar = doc.createElement('div');
       curtainBar.className = 'curtain-slider-bar';
       curtainBar.innerHTML = `
-        <span class="curtain-label-left">⚡ ${lang === 'en' ? 'Schematic' : '動態示意'}</span>
+        <span class="curtain-label-left">${icon('play')}${lang === 'en' ? 'Schematic' : '動態示意'}</span>
         <input type="range" min="0" max="100" value="${state.curtainPos || 50}" class="curtain-slider" aria-label="${lang === 'en' ? 'Curtain Split Ratio' : '疊合對照比例'}">
-        <span class="curtain-label-right">📷 ${lang === 'en' ? 'Physical Photo' : '實體照片'}</span>
+        <span class="curtain-label-right">${icon('camera')}${lang === 'en' ? 'Physical Photo' : '實體照片'}</span>
         <span class="curtain-val-badge">${state.curtainPos || 50}%</span>
       `;
       stage.append(curtainBar);
@@ -1029,7 +1040,7 @@ export function renderEngineeringCard(container, markup, labels) {
     note.className = 'eng-reference-note';
     const reference = photo.diagramReference;
     note.innerHTML = `<p>${escapeHtml(lang === 'en' ? reference.noteEn : reference.noteZh)}</p><div>${reference.links.map(link => `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label)}</a>`).join(' · ')}</div>`;
-    next.querySelector('.eng-obj-controls').before(note);
+    next.querySelector('.eng-obj-stage').after(note); // 圖的出處放在圖下方，圖才會早點出現
   }
 
   // 物理速算器與 OCAP 快捷按鈕群
@@ -1041,7 +1052,7 @@ export function renderEngineeringCard(container, markup, labels) {
     btnCalc.type = 'button';
     btnCalc.className = 'tool-cluster-btn btn-open-calc';
     btnCalc.title = lang === 'en' ? 'Open Physics Sandbox Calculator' : '開啟物理定律即時計算沙盒';
-    btnCalc.innerHTML = '<span aria-hidden="true">🧮</span> <span class="cluster-btn-text">' + (lang === 'en' ? 'Physics Sandbox' : '物理速算器') + '</span>';
+    setButton(btnCalc, 'calculator', lang === 'en' ? 'Physics Sandbox' : '物理速算器');
     toolCluster.append(btnCalc);
   }
 
@@ -1050,7 +1061,7 @@ export function renderEngineeringCard(container, markup, labels) {
     btnQuiz.type = 'button';
     btnQuiz.className = 'tool-cluster-btn btn-open-quiz';
     btnQuiz.title = lang === 'en' ? 'Take Concept Quick-Quiz' : '挑戰晶圓製造觀念隨堂快測';
-    btnQuiz.innerHTML = '<span aria-hidden="true">📝</span> <span class="cluster-btn-text">' + (lang === 'en' ? 'Quick Quiz' : '隨堂快測') + '</span>';
+    setButton(btnQuiz, 'practice', lang === 'en' ? 'Quick Quiz' : '隨堂快測');
     toolCluster.append(btnQuiz);
   }
 
@@ -1059,12 +1070,12 @@ export function renderEngineeringCard(container, markup, labels) {
     btnOcap.type = 'button';
     btnOcap.className = 'tool-cluster-btn btn-open-ocap';
     btnOcap.title = lang === 'en' ? 'Inspect OCAP Decision Flowchart' : '檢視 OCAP 異常反應處置決策樹';
-    btnOcap.innerHTML = '<span aria-hidden="true">🚨</span> <span class="cluster-btn-text">' + (lang === 'en' ? 'OCAP Flow' : 'OCAP 決策樹') + '</span>';
+    setButton(btnOcap, 'decision', lang === 'en' ? 'OCAP Flow' : 'OCAP 決策樹');
     toolCluster.append(btnOcap);
   }
 
   if (toolCluster.childNodes.length > 0) {
-    next.querySelector('.eng-obj-badge-row')?.append(toolCluster);
+    toolbar.append(toolCluster);
   }
 
   const hud = doc.createElement('div');
@@ -1078,22 +1089,18 @@ export function renderEngineeringCard(container, markup, labels) {
     button.className = 'eng-obj-hud-btn';
     button.dataset.action = action;
     button.title = text;
-    const span = doc.createElement('span');
-    span.className = 'hud-btn-text';
-    span.textContent = text;
-    button.append(span);
+    setButton(button, action === 'copy-svg' ? 'copy' : state.dialog?.open ? 'close' : 'expand', text);
     if (action === 'fullscreen') {
       button.setAttribute('aria-haspopup', 'dialog');
       button.setAttribute('aria-expanded', String(Boolean(state.dialog?.open)));
     }
     hud.append(button);
   }
-  next.querySelector('.eng-obj-badge-row').append(hud);
 
   const boundary = doc.createElement('p');
   boundary.className = 'eng-obj-boundary';
   boundary.textContent = state.isScopedEnglish ? 'Interactive teaching model: values illustrate model trends and are not calibrated to a specific tool or product. Do not use them as process recipes, production forecasts or release criteria.' : '互動教學示意：數值用於觀察模型趨勢，未經特定設備或產品校準；不能作為製程配方、量產預測或放行依據。';
-  next.querySelector('.eng-obj-header').append(boundary);
+  header.append(boundary, toolbar, hud);
 
   const feedback = doc.createElement('div');
   feedback.className = 'eng-obj-copy-feedback';
@@ -1107,7 +1114,7 @@ export function renderEngineeringCard(container, markup, labels) {
   field.hidden = !state.fallback;
   field.value = state.fallback;
   feedback.append(status, field);
-  next.querySelector('.eng-obj-header').append(feedback);
+  header.append(feedback);
 
   if (state.dialog?.open) next.classList.add('is-fullscreen');
   const previous = container.querySelector('.eng-obj-card');

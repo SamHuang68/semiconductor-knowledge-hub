@@ -897,6 +897,16 @@ async function main() {
         }
 
         // 操作品質訊號實驗室與概念練習
+        // 3.4.0：點流程圖的站點後，畫面須停在該站解說，焦點也須在標題上（3.3.0 以前因判斷條件找錯外框而失效）
+        await page.goto(`${baseUrl}#explore/pattern/film`, { waitUntil: 'networkidle' });
+        await page.locator('.flow-node[href="#explore/pattern/clean"]').click();
+        const revealed = await page.waitForFunction(() => {
+          const title = document.querySelector('#detailTitle');
+          const rect = title?.getBoundingClientRect();
+          return location.hash === '#explore/pattern/clean' && document.activeElement === title && rect.top >= 0 && rect.bottom <= innerHeight;
+        }, null, { timeout: 5000 }).catch(() => null);
+        if (!revealed) exploreFailures.push(`${mountName} #explore 點站點後未捲到該站解說或焦點遺失`);
+
         await page.goto(`${baseUrl}#explore/quality/decision`, { waitUntil: 'networkidle' });
         await page.locator('.signal-toggle').click();
         await page.locator('#signalLab:not([hidden])').waitFor();

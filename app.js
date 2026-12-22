@@ -11,8 +11,8 @@ import { FAB_FLOW_NODES } from './data/fab-flow.js';
 import { loadSearchIndex, searchEntries, cleanSearchText } from './data/search-index.js';
 import { renderInlineMath, inlineMathToText } from './inline-math.js';
 import { icon } from './icons.js';
-import { CHAPTER_ICONS, PART_ICONS } from './data/icon-map.js';
-import { PART_LAYERS, openerArtHtml } from './wafer-scroll.js';
+import { CHAPTER_ICONS, PART_ICONS, STATION_ICONS } from './data/icon-map.js';
+import { PART_LAYERS, openerArtHtml, stationStackSvg } from './wafer-scroll.js';
 
 // 側欄狀態徽章：SVG 取代 ⚡ ★ ✓ 字元（各平台字型顯示不一）；title 與 aria-label 承擔文字意義
 // 附錄 A 維持表格，另給一個前往既有術語卡片頁（可篩選）的入口，不另做一份卡片牆（計畫 §10.1 第 6 項，2026-11-03 核可）
@@ -56,8 +56,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       home_parts_lead: '每一部是一組章節的入口。章節數來自目錄，不是產能或市場數字。',
       home_figure_caption: '無塵室黃光區實景：一名穿全身無塵衣的操作員在不鏽鋼晶圓製程機台前作業，地面為高架穿孔地板（研究實驗室）。<span class="ds-fig-credit">照片：Tvien · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · <a href="https://commons.wikimedia.org/wiki/File:AMIS.JPG" target="_blank" rel="noopener noreferrer">來源 Wikimedia Commons</a></span>',
       explore_hero_kicker: '半導體製造概論 · 互動學習地圖',
-      explore_hero_h1: '先看懂流程<br>再深入每一站',
-      explore_hero_lead: '跟著一片晶圓，串起製程、品質與封裝。<br class="desktop-break">選一個問題，從圖中找到答案。',
+      explore_hero_h1: '先看懂流程，再深入每一站',
+      explore_hero_lead: '跟著一片晶圓，串起製程、品質與封裝。選一個問題，從圖中找到答案。',
       explore_hero_start: '開始晶圓旅程 <span aria-hidden="true">↗</span>',
       explore_hero_read: '閱讀完整教材 →',
       explore_hero_stats: '<span><b>25</b> 章教材</span><span><b>5</b> 種探索情境</span><span><b>12</b> 個製程模組</span>',
@@ -75,12 +75,12 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       theme_amber_label: '黃光',
       sound_label: '音效',
       shortcuts_label: '鍵盤快捷鍵',
-      sidebar_explore: '◎ 情境探索與流程圖 →',
+      sidebar_explore: '情境探索與流程圖 →',
       study_progress: '學習進度',
       study_progress_format: (core, total, pct) => `${core} / ${total} 章 (${pct}%)`,
       tab_all: '全部',
       tab_read: '已讀',
-      tab_starred: '⭐ 收藏',
+      tab_starred: '收藏',
       filter_placeholder: '過濾章節名稱...',
       loading_text: '正在載入半導體製造核心教材...',
       reading_font_size: '閱讀字級',
@@ -88,13 +88,13 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       toc_empty: '本章無次級標題',
       chapter_num_prefix: num => `CH ${num < 10 ? '0' + num : num}`,
       appendix_prefix: '附錄',
-      bookmark_btn_saved: '⭐ 已收藏',
-      bookmark_btn_unsaved: '☆ 收藏此章',
+      bookmark_btn_saved: '已收藏',
+      bookmark_btn_unsaved: '收藏此章',
       copy_link_btn: '複製章節連結',
       copy_link_copied: '已複製連結！',
       prev_chapter: '← 上一章',
       next_chapter: '下一章 →',
-      wafer_track_title: '📍 晶圓位置旅程',
+      wafer_track_title: '晶圓位置旅程',
       wafer_track_badge: '晶圓站點軌跡',
       explore_scenario_return: title => `返回剛才的步驟：${title}`,
       explore_scenario_intro: title => `用流程圖理解：${title}`,
@@ -102,10 +102,12 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.3.0',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.4.0',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜',
       atlas_stream_title: '晶圓多層微觀橫截面動態演變流',
       atlas_stream_aria: '晶圓橫截面演變圖',
+      atlas_stream_hint: '指到或捲到哪一站，剖面就演變到哪一站。教學示意，未按比例',
+      atlas_rail_aria: '選擇站點',
       oht_sim_title: '啟動／暫停無塵室天車自動派工調度模擬',
       qtime_btn_title: '顯示晶圓各製程間 Q-Time 時效管制視窗',
       amhs_status_label: '自動物料搬運（AMHS）狀態：',
@@ -211,8 +213,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       home_parts_lead: 'Each part is an entrance to a group of chapters. Counts come from the catalog, not from capacity or market data.',
       home_figure_caption: 'Cleanroom yellow-light area: a fully gowned operator works at a stainless-steel wafer-processing tool on a raised perforated floor (research laboratory).<span class="ds-fig-credit">Photo: Tvien · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · <a href="https://commons.wikimedia.org/wiki/File:AMIS.JPG" target="_blank" rel="noopener noreferrer">via Wikimedia Commons</a></span>',
       explore_hero_kicker: 'Semiconductor Manufacturing · Interactive Learning Map',
-      explore_hero_h1: 'Understand the Flow First,<br>Deep-Dive Station by Station',
-      explore_hero_lead: 'Follow a silicon wafer to connect fabrication, quality, and packaging.<br class="desktop-break">Choose a question and discover the answers in the map.',
+      explore_hero_h1: 'Understand the Flow First, Deep-Dive Station by Station',
+      explore_hero_lead: 'Follow a silicon wafer to connect fabrication, quality, and packaging. Choose a question and discover the answers in the map.',
       explore_hero_start: 'Start Wafer Journey <span aria-hidden="true">↗</span>',
       explore_hero_read: 'Read Full Curriculum →',
       explore_hero_stats: '<span><b>25</b> Chapters</span><span><b>5</b> Scenarios</span><span><b>12</b> Modules</span>',
@@ -230,12 +232,12 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       theme_amber_label: 'Amber',
       sound_label: 'Sound',
       shortcuts_label: 'Keyboard shortcuts',
-      sidebar_explore: '◎ Scenario Maps & Flowcharts →',
+      sidebar_explore: 'Scenario Maps & Flowcharts →',
       study_progress: 'Learning Progress',
       study_progress_format: (core, total, pct) => `${core} / ${total} Chapters (${pct}%)`,
       tab_all: 'All',
       tab_read: 'Read',
-      tab_starred: '⭐ Starred',
+      tab_starred: 'Starred',
       filter_placeholder: 'Filter chapter title...',
       loading_text: 'Loading semiconductor manufacturing curriculum...',
       reading_font_size: 'Font Size',
@@ -243,13 +245,13 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       toc_empty: 'No subheadings in this chapter',
       chapter_num_prefix: num => `CH ${num < 10 ? '0' + num : num}`,
       appendix_prefix: 'App.',
-      bookmark_btn_saved: '⭐ Starred',
-      bookmark_btn_unsaved: '☆ Star Chapter',
+      bookmark_btn_saved: 'Starred',
+      bookmark_btn_unsaved: 'Star Chapter',
       copy_link_btn: 'Copy Chapter Link',
       copy_link_copied: 'Link Copied!',
       prev_chapter: '← Previous',
       next_chapter: 'Next →',
-      wafer_track_title: '📍 Where the Wafer Is',
+      wafer_track_title: 'Where the Wafer Is',
       wafer_track_badge: 'WAFER TRACK',
       explore_scenario_return: title => `Return to step: ${title}`,
       explore_scenario_intro: title => `Understand with flowchart: ${title}`,
@@ -257,7 +259,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.3.0',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.4.0',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -269,6 +271,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       atlas_title: '12 Core Fab Flow Atlas',
       atlas_stream_title: 'Wafer Multi-Layer Cross-Section Evolution Stream',
       atlas_stream_aria: 'Wafer Cross-Section Stream',
+      atlas_stream_hint: 'Point at or scroll to a station. Illustrative, not to scale',
+      atlas_rail_aria: 'Choose a station',
       oht_sim_title: 'Start or pause overhead hoist transport simulation',
       qtime_btn_title: 'Show Q-Time critical transfer windows',
       amhs_status_label: 'AMHS Status:',
@@ -582,18 +586,16 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     updateBookmarkButtonUI(chId);
   }
 
+  // 收藏鈕：未收藏是空心星、已收藏是實心星，文字不變
+  const bookmarkLabel = (saved, t) => `${icon('star', saved ? 'is-filled' : '')}<span>${saved ? t.bookmark_btn_saved : t.bookmark_btn_unsaved}</span>`;
+
   function updateBookmarkButtonUI(chId) {
     const btn = document.getElementById('toggleBookmarkBtn');
     if (!btn) return;
     const isBookmarked = bookmarkedChapters.has(chId);
     const t = I18N[currentLang] || I18N.zh;
-    if (isBookmarked) {
-      btn.classList.add('is-bookmarked');
-      btn.innerHTML = t.bookmark_btn_saved;
-    } else {
-      btn.classList.remove('is-bookmarked');
-      btn.innerHTML = t.bookmark_btn_unsaved;
-    }
+    btn.classList.toggle('is-bookmarked', isBookmarked);
+    btn.innerHTML = bookmarkLabel(isBookmarked, t);
   }
 
   /**
@@ -727,7 +729,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       trackHtml = `
         <div class="wafer-track-banner">
           <div class="track-info">
-            <span class="track-kicker">${t.wafer_track_title}</span>
+            <span class="track-kicker">${icon('situation')}${t.wafer_track_title}</span>
             <span class="track-title chapter-track-parts">${chapter.waferTrack.split(/\r?\n/).map(line => `<span>${escapeHtml(line.replace(/^-\s*/, '').replace(/\*\*/g, ''))}</span>`).join('')}</span>
           </div>
           <span class="track-badge">${t.wafer_track_badge}</span>
@@ -780,7 +782,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
         </a>
         <div class="article-action-cluster">
           <button type="button" class="article-action-btn ${isBookmarked ? 'is-bookmarked' : ''}" id="toggleBookmarkBtn" title="${isBookmarked ? t.bookmark_btn_saved : t.bookmark_btn_unsaved} (${t.shortcut_label}: B)">
-            ${isBookmarked ? t.bookmark_btn_saved : t.bookmark_btn_unsaved}
+            ${bookmarkLabel(isBookmarked, t)}
           </button>
           <button type="button" class="article-action-btn" id="copyLinkBtn" title="${t.copy_link_btn}">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
@@ -991,11 +993,11 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   // 各站之間的 Q-Time 時窗，鍵為 FAB_FLOW_NODES 的 step 編號。
   // 微影→蝕刻與 OCAP ch23 情境採同一口徑（4 小時）。
   const QTIME_MAP = {
-    'step-02': { zh: '⏱️ Q-Time ≤ 4h: 進入微影 (防原生氧化層生長)', en: '⏱️ Q-Time ≤ 4h: Transfer to Litho (Native oxide control)' },
-    'step-03': { zh: '⏱️ Q-Time ≤ 4h: 進入非等向蝕刻 (防光阻 T-Topping 酸氣中毒)', en: '⏱️ Q-Time ≤ 4h: Transfer to Etch (Resist T-topping prevention)' },
-    'step-04': { zh: '⏱️ Q-Time ≤ 2h: 進入濕式清洗 (防含氯高分子殘留腐蝕)', en: '⏱️ Q-Time ≤ 2h: Transfer to Clean (Polymer residue corrosion prevention)' },
-    'step-06': { zh: '⏱️ Q-Time ≤ 4h: 進入薄膜沉積 (防界面金屬有機污染)', en: '⏱️ Q-Time ≤ 4h: Transfer to Deposition (Airborne amine prevention)' },
-    'step-09': { zh: '⏱️ Q-Time ≤ 6h: 進入化學機械研磨 (防止電鍍銅晶粒非均勻自退火)', en: '⏱️ Q-Time ≤ 6h: Transfer to CMP (Copper grain self-annealing limit)' }
+    'step-02': { zh: 'Q-Time ≤ 4h: 進入微影 (防原生氧化層生長)', en: 'Q-Time ≤ 4h: Transfer to Litho (Native oxide control)' },
+    'step-03': { zh: 'Q-Time ≤ 4h: 進入非等向蝕刻 (防光阻 T-Topping 酸氣中毒)', en: 'Q-Time ≤ 4h: Transfer to Etch (Resist T-topping prevention)' },
+    'step-04': { zh: 'Q-Time ≤ 2h: 進入濕式清洗 (防含氯高分子殘留腐蝕)', en: 'Q-Time ≤ 2h: Transfer to Clean (Polymer residue corrosion prevention)' },
+    'step-06': { zh: 'Q-Time ≤ 4h: 進入薄膜沉積 (防界面金屬有機污染)', en: 'Q-Time ≤ 4h: Transfer to Deposition (Airborne amine prevention)' },
+    'step-09': { zh: 'Q-Time ≤ 6h: 進入化學機械研磨 (防止電鍍銅晶粒非均勻自退火)', en: 'Q-Time ≤ 6h: Transfer to CMP (Copper grain self-annealing limit)' }
   };
   // 模擬與 Q-Time 狀態放在模組層級：renderAtlasModal 會因開啟或切換語言重跑，
   // 若宣告在函式內，每次重跑都會產生新變數，舊的計時器便無法清除。
@@ -1034,184 +1036,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const t = I18N[currentLang] || I18N.zh;
     const waferSvgEl = document.getElementById('atlasWaferSvg');
     const badgeEl = document.getElementById('atlasStreamStepBadge');
-    const titleEl = document.getElementById('atlasStreamTitleText');
-
-    if (titleEl) {
-      titleEl.textContent = t.atlas_stream_title;
-    }
-    if (badgeEl) {
-      badgeEl.textContent = isEn
-        ? 'Hover or focus cards to preview cross-section evolution'
-        : '滑鼠懸停卡片即時預覽剖面演變';
-    }
-
-    function renderAtlasWaferCrossSection(stepNum = 1) {
-      if (!waferSvgEl) return;
-      const progress = Math.max(1, Math.min(12, stepNum));
-
-      let layersHtml = `
-        <defs>
-          <linearGradient id="atlasSiGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#475569"/>
-            <stop offset="100%" stop-color="#1e293b"/>
-          </linearGradient>
-          <linearGradient id="atlasOxideGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#0284c7" stop-opacity="0.85"/>
-            <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.95"/>
-            <stop offset="100%" stop-color="#0284c7" stop-opacity="0.85"/>
-          </linearGradient>
-          <linearGradient id="atlasPrGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#fbbf24"/>
-            <stop offset="100%" stop-color="#d97706"/>
-          </linearGradient>
-          <linearGradient id="atlasDopantGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#34d399" stop-opacity="0.9"/>
-            <stop offset="100%" stop-color="#059669" stop-opacity="0.35"/>
-          </linearGradient>
-          <linearGradient id="atlasCuGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#fcd34d"/>
-            <stop offset="50%" stop-color="#f59e0b"/>
-            <stop offset="100%" stop-color="#b45309"/>
-          </linearGradient>
-          <radialGradient id="atlasBumpGrad" cx="35%" cy="35%" r="65%">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="55%" stop-color="#cbd5e1"/>
-            <stop offset="100%" stop-color="#64748b"/>
-          </radialGradient>
-          <filter id="atlasGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="2" result="blur"/>
-            <feMerge>
-              <feMergeNode in="blur"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
-        </defs>
-      `;
-
-      // Step 1: 單晶矽基底與晶格紋理
-      layersHtml += `
-        <rect x="60" y="70" width="880" height="38" rx="4" fill="url(#atlasSiGrad)" stroke="#475569" stroke-width="1.5"/>
-        <line x1="80" y1="90" x2="920" y2="90" stroke="#334155" stroke-width="0.75" stroke-dasharray="6 6" opacity="0.5"/>
-        <text x="500" y="101" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-weight="600" font-family="sans-serif">${isEn ? 'Single-Crystal Si Substrate (300mm <100>)' : '單晶矽基板（Si）'}</text>
-      `;
-
-      if (progress >= 2) {
-        // Step 2: 熱氧化層 (SiO2)
-        layersHtml += `<rect x="60" y="62" width="880" height="8" rx="1" fill="url(#atlasOxideGrad)"/>`;
-      }
-      if (progress >= 3) {
-        // Step 3: 微影光阻層與曝光開窗
-        layersHtml += `
-          <rect x="60" y="46" width="380" height="16" rx="2" fill="url(#atlasPrGrad)" opacity="0.9"/>
-          <rect x="560" y="46" width="380" height="16" rx="2" fill="url(#atlasPrGrad)" opacity="0.9"/>
-        `;
-        if (progress < 9) {
-          layersHtml += `<text x="500" y="57" text-anchor="middle" fill="#0284c7" font-size="10" font-weight="700">${isEn ? 'Litho Opening (CD)' : '微影光阻開窗'}</text>`;
-        }
-        if (progress === 3) {
-          layersHtml += `
-            <rect x="442" y="4" width="116" height="58" fill="#38bdf8" opacity="0.14"/>
-            <line x1="465" y1="4" x2="465" y2="62" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3" class="anim-beam"/>
-            <line x1="500" y1="4" x2="500" y2="62" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3" class="anim-beam"/>
-            <line x1="535" y1="4" x2="535" y2="62" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3" class="anim-beam"/>
-          `;
-        }
-      }
-      if (progress >= 4) {
-        // Step 4: 非等向性蝕刻深槽
-        layersHtml += `<rect x="440" y="62" width="120" height="24" rx="1" fill="#ffffff" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3 2"/>`;
-        if (progress === 4) {
-          layersHtml += `
-            <line x1="475" y1="12" x2="475" y2="84" stroke="#a855f7" stroke-width="1.8" stroke-dasharray="3 4" class="anim-ion"/>
-            <line x1="525" y1="12" x2="525" y2="84" stroke="#a855f7" stroke-width="1.8" stroke-dasharray="3 4" class="anim-ion"/>
-          `;
-        }
-      }
-      if (progress >= 5) {
-        // Step 5: 離子摻雜區 (Source / Drain)
-        layersHtml += `
-          <rect x="355" y="70" width="80" height="16" rx="3" fill="url(#atlasDopantGrad)" stroke="#10b981" stroke-width="0.8"/>
-          <rect x="565" y="70" width="80" height="16" rx="3" fill="url(#atlasDopantGrad)" stroke="#10b981" stroke-width="0.8"/>
-          <text x="395" y="81" text-anchor="middle" fill="#ecfdf5" font-size="8.5" font-weight="700">S (N+)</text>
-          <text x="605" y="81" text-anchor="middle" fill="#ecfdf5" font-size="8.5" font-weight="700">D (N+)</text>
-        `;
-        if (progress === 5) {
-          layersHtml += `
-            <line x1="395" y1="8" x2="395" y2="70" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3 3" class="anim-ion"/>
-            <line x1="605" y1="8" x2="605" y2="70" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3 3" class="anim-ion"/>
-          `;
-        }
-      }
-      if (progress >= 6) {
-        // Step 6: ALD 高介電常數層與金屬閘極 (HKMG)
-        layersHtml += `
-          <rect x="442" y="68" width="116" height="18" rx="1.5" fill="url(#atlasCuGrad)" stroke="#fde68a" stroke-width="1"/>
-          <text x="500" y="80" text-anchor="middle" fill="#090e17" font-size="8.5" font-weight="800">HKMG</text>
-        `;
-      }
-      if (progress >= 7) {
-        // Step 7: CMP 化學機械平坦化全局基準面
-        layersHtml += `<line x1="60" y1="46" x2="940" y2="46" stroke="#10b981" stroke-width="2.2" filter="url(#atlasGlow)"/>`;
-        if (progress === 7) {
-          layersHtml += `<rect x="320" y="36" width="360" height="8" rx="4" fill="#10b981" opacity="0.45" class="anim-wave"/>`;
-        }
-      }
-      if (progress >= 8) {
-        // Step 8: 濕式清洗與表面超純水兆聲波淨化 (RCA Clean & Contamination Control)
-        layersHtml += `<line x1="60" y1="44" x2="940" y2="44" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="8 4" opacity="0.8"/>`;
-        if (progress === 8) {
-          layersHtml += `
-            <path d="M 180,32 Q 340,24 500,32 T 820,32" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" class="anim-data-flow"/>
-            <circle cx="310" cy="26" r="3" fill="#38bdf8" class="anim-pulse"/>
-            <circle cx="690" cy="26" r="3" fill="#38bdf8" class="anim-pulse"/>
-          `;
-        }
-      }
-      if (progress >= 9) {
-        // Step 9: 多層銅金屬化雙鑲嵌導線 (M1, Via) 與電流路徑
-        layersHtml += `
-          <rect x="200" y="22" width="60" height="24" rx="2" fill="url(#atlasCuGrad)" stroke="#fde68a" stroke-width="0.8"/>
-          <rect x="470" y="22" width="60" height="24" rx="2" fill="url(#atlasCuGrad)" stroke="#fde68a" stroke-width="0.8"/>
-          <rect x="740" y="22" width="60" height="24" rx="2" fill="url(#atlasCuGrad)" stroke="#fde68a" stroke-width="0.8"/>
-          <rect x="495" y="46" width="10" height="22" fill="url(#atlasCuGrad)"/>
-          <text x="510" y="59" text-anchor="start" fill="#fcd34d" font-size="9" font-weight="700">Via</text>
-          <line x1="230" y1="34" x2="770" y2="34" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6 4" class="anim-data-flow" opacity="0.75"/>
-        `;
-      }
-      if (progress >= 10) {
-        // Step 10: 先進製程整合 (FinFET / GAA 奈米片堆疊通道)
-        layersHtml += `
-          <line x1="448" y1="71" x2="478" y2="71" stroke="#38bdf8" stroke-width="2"/>
-          <line x1="522" y1="71" x2="552" y2="71" stroke="#38bdf8" stroke-width="2"/>
-          <line x1="448" y1="83" x2="478" y2="83" stroke="#38bdf8" stroke-width="2"/>
-          <line x1="522" y1="83" x2="552" y2="83" stroke="#38bdf8" stroke-width="2"/>
-        `;
-      }
-      if (progress >= 11) {
-        // Step 11: 量測檢測與良率控制 (CD-SEM / AOI 掃描光錐)
-        layersHtml += `
-          <polygon points="500,2 482,22 518,22" fill="#38bdf8" opacity="0.22"/>
-          <line x1="500" y1="0" x2="500" y2="22" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="3 2" class="anim-beam"/>
-        `;
-      }
-      if (progress >= 12) {
-        // Step 12: 晶圓針測 CP 探針、切割道與先進封裝微凸塊 (CoWoS/SoIC)
-        layersHtml += `
-          <path d="M 218,4 L 230,22 L 236,4" fill="none" stroke="#10b981" stroke-width="1.8"/>
-          <path d="M 488,4 L 500,22 L 506,4" fill="none" stroke="#10b981" stroke-width="1.8"/>
-          <line x1="330" y1="8" x2="330" y2="108" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 2" class="anim-beam"/>
-          <line x1="670" y1="8" x2="670" y2="108" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 2" class="anim-beam"/>
-          <circle cx="230" cy="14" r="8" fill="url(#atlasBumpGrad)" stroke="#38bdf8" stroke-width="1.8" filter="url(#atlasGlow)"/>
-          <circle cx="500" cy="14" r="8" fill="url(#atlasBumpGrad)" stroke="#38bdf8" stroke-width="1.8" filter="url(#atlasGlow)"/>
-          <circle cx="770" cy="14" r="8" fill="url(#atlasBumpGrad)" stroke="#38bdf8" stroke-width="1.8" filter="url(#atlasGlow)"/>
-          <line x1="230" y1="14" x2="770" y2="14" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 3" class="anim-data-flow"/>
-        `;
-      }
-
-      waferSvgEl.innerHTML = layersHtml;
-    }
-
-    renderAtlasWaferCrossSection(1);
+    const railEl = document.getElementById('atlasRail');
 
     const ATLAS_BADGE_ZH = {
       SUBSTRATE: '基板材料',
@@ -1235,13 +1060,13 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       const ocapSig = isEn ? (node.ocapSignatureEn || node.ocapSignatureZh || '') : (node.ocapSignatureZh || '');
       const badgeLabel = isEn ? node.badge : (ATLAS_BADGE_ZH[node.badge] || node.badge);
       const stepLabel = isEn ? `STEP ${node.num}` : `第 ${node.num} 站`;
-      const activeClass = parseInt(node.num, 10) === 1 ? ' is-active-step' : '';
       const qtime = QTIME_MAP[`step-${node.num}`];
 
       html += `
-        <button type="button" class="atlas-card${activeClass}" data-jump-ch="${node.chapterId}" data-step-num="${node.num}">
+        <button type="button" class="atlas-card" data-jump-ch="${node.chapterId}" data-step-num="${node.num}">
           <div>
             <div class="atlas-card-head">
+              ${icon(STATION_ICONS[node.num])}
               <span class="atlas-step-num">${stepLabel}</span>
               <span class="track-badge">${escapeHtml(badgeLabel)}</span>
             </div>
@@ -1255,9 +1080,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
               ${govLaw ? `<div class="atlas-meta-law"><strong>${t.law_label}</strong>${escapeHtml(govLaw)}</div>` : ''}
               ${ocapSig ? `<div class="atlas-meta-ocap"><strong>${t.ocap_label}</strong>${escapeHtml(ocapSig)}</div>` : ''}
             </div>
-            ${qtime ? `<div class="atlas-card-qtime-badge">${escapeHtml(isEn ? qtime.en : qtime.zh)}</div>` : ''}
+            ${qtime ? `<div class="atlas-card-qtime-badge">${icon('clock')}<span>${escapeHtml(isEn ? qtime.en : qtime.zh)}</span></div>` : ''}
             <div class="atlas-jump-badge">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
               <span>${isEn ? 'Explore Microscopic Model →' : '探索微觀工程模型 →'}</span>
             </div>
           </div>
@@ -1265,6 +1089,48 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       `;
     });
     atlasGridEl.innerHTML = html;
+
+    const allCards = [...atlasGridEl.querySelectorAll('.atlas-card')];
+    if (railEl) {
+      railEl.innerHTML = FAB_FLOW_NODES.map(node => {
+        const name = escapeHtml(isEn ? (node.nameEn || node.nameZh) : node.nameZh);
+        return `<button type="button" data-step-num="${node.num}" title="${name}" aria-label="${isEn ? `Station ${node.num}: ${name}` : `第 ${node.num} 站：${name}`}">${node.num}</button>`;
+      }).join('');
+    }
+
+    // 目前這一站：剖面、站名、卡片與數字列一起換；reveal 為真時把卡片捲到清單頂端
+    let shownStation = 0, revealing = false;
+    function showStation(num, reveal = false) {
+      if (num === shownStation && !reveal) return;
+      const node = FAB_FLOW_NODES[num - 1];
+      const card = allCards[num - 1];
+      if (num !== shownStation && waferSvgEl) waferSvgEl.innerHTML = stationStackSvg(num, isEn);
+      shownStation = num;
+      if (badgeEl) badgeEl.textContent = `${isEn ? `STEP ${node.num}` : `第 ${node.num} 站`} · ${isEn ? (node.nameEn || node.nameZh) : node.nameZh}`;
+      allCards.forEach(c => c.classList.toggle('is-active-step', c === card));
+      railEl?.querySelectorAll('button').forEach((b, i) => {
+        if (i === num - 1) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
+      if (reveal) {
+        const before = atlasGridEl.scrollTop;
+        atlasGridEl.scrollTo({ top: card.offsetTop - atlasGridEl.offsetTop });
+        revealing = atlasGridEl.scrollTop !== before;
+      }
+    }
+    showStation(1, true);
+    if (railEl) railEl.onclick = e => {
+      const b = e.target.closest('button');
+      if (b) showStation(Number(b.dataset.stepNum), true);
+    };
+    // 觸控與單欄版面沒有滑鼠懸停，改由捲動決定目前這一站
+    atlasGridEl.onscroll = () => {
+      if (revealing) { revealing = false; return; }
+      if (ohtSimTimer || !window.matchMedia('(hover: none), (max-width: 759px)').matches) return;
+      const line = atlasGridEl.scrollTop + atlasGridEl.offsetTop + 60;
+      const atEnd = atlasGridEl.scrollTop + atlasGridEl.clientHeight >= atlasGridEl.scrollHeight - 2;
+      const i = allCards.findLastIndex(c => c.offsetTop <= line);
+      showStation(atEnd ? allCards.length : Math.max(1, i + 1));
+    };
 
     // 綁定天車自動調度模擬 (AMHS Simulation) 與 Q-Time 矩陣
     const startOhtSimBtn = document.getElementById('startOhtSimBtn');
@@ -1289,14 +1155,9 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
     function stepOhtSim() {
       ohtSimCurrentStep = (ohtSimCurrentStep % 12) + 1;
-      const targetNode = FAB_FLOW_NODES.find(n => parseInt(n.num, 10) === ohtSimCurrentStep);
-      renderAtlasWaferCrossSection(ohtSimCurrentStep);
-      const cards = atlasGridEl.querySelectorAll('.atlas-card');
-      cards.forEach(c => {
-        const s = parseInt(c.getAttribute('data-step-num'), 10);
-        c.classList.toggle('is-oht-focus', s === ohtSimCurrentStep);
-        c.classList.toggle('is-active-step', s === ohtSimCurrentStep);
-      });
+      const targetNode = FAB_FLOW_NODES[ohtSimCurrentStep - 1];
+      showStation(ohtSimCurrentStep, true);
+      allCards.forEach((c, i) => c.classList.toggle('is-oht-focus', i === ohtSimCurrentStep - 1));
       if (ohtTelemetryBadge && ohtTelemetryMsg && targetNode) {
         ohtTelemetryBadge.className = 'atlas-telemetry-badge is-transit';
         ohtTelemetryBadge.textContent = isEn ? `AMHS Transit -> STEP ${targetNode.num}` : `天車調度中 → 第 ${targetNode.num} 站`;
@@ -1326,25 +1187,11 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       if (resumeOhtSim) startOhtSim();
     }
 
-
-    // 綁定 Hover / Focus 晶圓剖面演變與點擊直達
-    const allCards = atlasGridEl.querySelectorAll('.atlas-card');
-    allCards.forEach(card => {
-      const stepNum = parseInt(card.getAttribute('data-step-num'), 10);
+    // 指到、聚焦到哪一站就換剖面；點卡片直達該章模型
+    allCards.forEach((card, i) => {
       const chId = card.getAttribute('data-jump-ch');
-      const node = FAB_FLOW_NODES.find(n => parseInt(n.num, 10) === stepNum);
-
-      const activateStepPreview = () => {
-        allCards.forEach(c => c.classList.remove('is-active-step'));
-        card.classList.add('is-active-step');
-        renderAtlasWaferCrossSection(stepNum);
-        if (badgeEl && node) {
-          badgeEl.textContent = `${isEn ? `STEP ${node.num}` : `第 ${node.num} 站`} · ${isEn ? (node.nameEn || node.nameZh) : node.nameZh}`;
-        }
-      };
-
-      card.addEventListener('mouseenter', activateStepPreview);
-      card.addEventListener('focus', activateStepPreview);
+      card.addEventListener('mouseenter', () => { if (!ohtSimTimer) showStation(i + 1); });
+      card.addEventListener('focus', () => showStation(i + 1));
 
       card.addEventListener('click', () => {
         closeAtlasModal();
@@ -1409,7 +1256,6 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
         if (match) {
           const mainTitle = isEn ? `${g.en}${g.abbr ? ' (' + g.abbr + ')' : ''}` : `${g.zh} (${g.en}${g.abbr ? ' / ' + g.abbr : ''})`;
-          const subTitle = '';
           const desc = isEn ? (g.descEn || g.descZh) : (g.descZh || g.desc);
           const chapterText = g.chapter ? (isEn ? String(g.chapter).replace(/、/g, ', ') : g.chapter) : '';
           const chInfo = chapterText ? (isEn ? `Related: Chapter ${chapterText}` : `主要出現章節：第 ${chapterText} 章`) : '';
@@ -1417,7 +1263,6 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
           items.push({
             type: 'glossary',
             term: mainTitle,
-            sub: subTitle,
             meaning: desc,
             example: chInfo
           });
@@ -1458,7 +1303,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
               type: 'jargon',
               term: isEn ? `[${catDisplay}] ${mainTerm}${twFab}` : `【${catDisplay}】${mainTerm}${twFab}`,
               meaning: meaning,
-              example: example ? (isEn ? `💡 Example: ${example}` : `💬 例句：${example}`) : ''
+              example: example ? (isEn ? `Example: ${example}` : `例句：${example}`) : ''
             });
           }
         }
@@ -1466,7 +1311,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     }
 
     if (items.length === 0) {
-      jargonListEl.innerHTML = `<div style="padding: 24px; text-align: center; color: var(--text-muted);">${t.search_not_found(query)}</div>`;
+      jargonListEl.innerHTML = `<div class="modal-empty">${escapeHtml(t.search_not_found(query))}</div>`;
       return;
     }
 
@@ -1474,12 +1319,11 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     items.forEach(it => {
       html += `
         <div class="jargon-item-card">
-          <div class="jargon-term">
-            ${escapeHtml(it.term)}
-            ${it.sub ? `<span style="font-size: 12px; font-weight: 500; color: var(--text-muted); margin-left: 6px;">${escapeHtml(it.sub)}</span>` : ''}
+          <div class="jargon-term">${escapeHtml(it.term)}</div>
+          <div>
+            <div class="jargon-meaning">${renderInlineMath(escapeHtml(it.meaning))}</div>
+            ${it.example ? `<div class="jargon-example">${icon(it.type === 'jargon' ? 'usage' : 'term')}<span>${renderInlineMath(escapeHtml(it.example))}</span></div>` : ''}
           </div>
-          <div class="jargon-meaning">${renderInlineMath(escapeHtml(it.meaning))}</div>
-          ${it.example ? `<div class="jargon-example">${renderInlineMath(escapeHtml(it.example))}</div>` : ''}
         </div>
       `;
     });
@@ -1508,7 +1352,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const announce = message => { if (searchStatusEl) searchStatusEl.textContent = message; };
 
     if (!keyword || keyword.trim() === '') {
-      searchResultsEl.innerHTML = `<div style="padding: 16px; font-size: 13px; color: var(--text-muted); text-align: center;">${t.search_empty_hint}</div>`;
+      searchResultsEl.innerHTML = `<div class="modal-empty">${t.search_empty_hint}</div>`;
       announce(t.search_empty_hint);
       return;
     }
@@ -1517,7 +1361,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const hits = searchEntries(SEARCH_INDEX, keyword, isEn);
 
     if (hits.length === 0) {
-      searchResultsEl.innerHTML = `<div style="padding: 24px; text-align: center; color: var(--text-muted);">${t.search_not_found(keyword)}</div>`;
+      searchResultsEl.innerHTML = `<div class="modal-empty">${escapeHtml(t.search_not_found(keyword))}</div>`;
       announce(t.search_not_found(keyword));
       return;
     }
@@ -1537,22 +1381,16 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       }
 
       html += `
-        <div class="jargon-item-card search-result-item" style="margin-bottom: 10px; padding: 12px 14px; text-align: left;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
-            <span style="font-size: 11px; font-weight: 700; color: var(--semi-blue);">${escapeHtml(part)}</span>
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <button type="button" class="search-direct-model-btn" data-search-target="${hit.chId}" data-jump-model="true" style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 3px 8px; background: rgba(56, 189, 248, 0.12); color: #0284c7; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 4px; font-weight: 600; cursor: pointer;">
-                ⚡ ${isEn ? 'Direct to Model' : '直達微觀模型'}
-              </button>
-              <button type="button" class="search-read-chapter-btn" data-search-target="${hit.chId}" data-jump-model="false" style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 3px 8px; background: var(--bg-hover); color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 4px; font-weight: 600; cursor: pointer;">
-                📖 ${isEn ? 'Read Chapter' : '閱讀本章'}
-              </button>
-            </div>
-          </div>
+        <div class="jargon-item-card search-result-item">
           <button type="button" class="search-result-jump" data-search-target="${hit.chId}" data-jump-model="false">
+            <span class="search-result-part">${escapeHtml(part)}</span>
             <span class="jargon-term">${escapeHtml(title)}</span>
-            <span class="jargon-meaning" style="font-size: 13px;">${escapeHtml(snippet)}</span>
+            <span class="jargon-meaning">${escapeHtml(snippet)}</span>
           </button>
+          <div class="search-result-actions">
+            <button type="button" class="search-direct-model-btn" data-search-target="${hit.chId}" data-jump-model="true">${icon('microscope')}${isEn ? 'Direct to Model' : '直達微觀模型'}</button>
+            <button type="button" class="search-read-chapter-btn" data-search-target="${hit.chId}" data-jump-model="false">${icon('term')}${isEn ? 'Read Chapter' : '閱讀本章'}</button>
+          </div>
         </div>
       `;
     });
@@ -2195,7 +2033,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       const token = chapterLoadToken;
       import('./scenario-explorer.js').then(({ renderExplorer }) => {
         if (token !== chapterLoadToken) return;
-        renderExplorer(document.getElementById('explore-slot'), `#${hash}`, { skipHero: true });
+        renderExplorer(document.getElementById('explore-slot'), `#${hash}`);
         updateReadingProgress();
       }).catch(err => {
         // 模組下載失敗（離線、部署換版）時沿用找不到頁面的提示，不留空白
@@ -2545,6 +2383,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
     // Esc 關閉所有彈窗
     if (e.key === 'Escape') {
+      if (e.target.closest?.('dialog')) return; // 模型彈窗自己處理 Esc，不連帶收起大綱或側欄
       if (headerEl?.classList.contains('is-more-open')) {
         setHeaderMore(false, true);
         return;
@@ -2618,7 +2457,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     // J 開啟行話字典
     if (e.key === 'j' || e.key === 'J') {
       jargonModalEl.classList.add('is-open');
-      renderJargonModal('', activeJargonTab);
+      e.preventDefault();
+      renderJargonModal(jargonSearchInput ? jargonSearchInput.value : '', activeJargonTab);
       return;
     }
 

@@ -1,7 +1,7 @@
 import { getPreferredLang } from './extended-exploration.js';
 
 // 題目只整理既有教材；不把概念判斷當作生產處置或放行授權。
-const EXERCISES = {
+export const EXERCISES = {
   pattern: {
     node: 'expose',
     chapter: 'ch04',
