@@ -711,6 +711,7 @@
     padding: 16px 16px 12px;
     grid-template-columns: minmax(0, 1fr);
   }
+  .eng-obj-header .eng-obj-title { font-weight: 700; letter-spacing: -0.02em; }
   .eng-obj-header > .eng-obj-hud-actions { grid-area: auto; }
   .eng-obj-controls {
     padding: 10px 16px;
