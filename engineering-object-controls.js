@@ -249,6 +249,17 @@ function createModal(doc) {
   return dialog;
 }
 
+// 重建內容會換掉按鈕，鍵盤焦點跟著掉到視窗外，視窗就收不到方向鍵。
+// 重建後放回同一顆按鈕；按鈕已不在或停用時，放在視窗本身
+function redrawModal(dialog, markup) {
+  const { classList, dataset } = dialog.ownerDocument.activeElement;
+  const names = [...classList].filter(name => !name.startsWith('is-')).join(' ');
+  dialog.innerHTML = markup;
+  if (!dialog.open) return;
+  const same = [...dialog.getElementsByClassName(names)].find(node => node.dataset.idx === dataset.idx && !node.disabled);
+  (same ?? dialog).focus({ preventScroll: true });
+}
+
 /**
  * 實體電顯與機台照片全螢幕高解析 Lightbox 檢視器
  */
@@ -282,7 +293,7 @@ export function openPhotoLightbox(initialId, lang, doc) {
     const fov = metrology['fov' + (lang === 'en' ? 'En' : 'Zh')] ?? metrology.fov ?? '';
     const hotspots = photo.hotspots || [];
 
-    dialog.innerHTML = `
+    redrawModal(dialog, `
       <div class="lightbox-shell">
         <header class="lightbox-header">
           <div class="lightbox-header-info">
@@ -335,7 +346,7 @@ export function openPhotoLightbox(initialId, lang, doc) {
           </div>
         </footer>
       </div>
-    `;
+    `);
 
     bindLightboxEvents();
   }
@@ -641,7 +652,7 @@ export function openQuizModal(chId, lang, doc) {
     const opts = lang === 'en' ? q.optionsEn : q.optionsZh;
     const expText = lang === 'en' ? q.explanationEn : q.explanationZh;
 
-    dialog.innerHTML = `
+    redrawModal(dialog, `
       <div class="quiz-shell">
         <header class="quiz-header">
           <div class="quiz-title-area">
@@ -687,7 +698,7 @@ export function openQuizModal(chId, lang, doc) {
           `}
         </footer>
       </div>
-    `;
+    `);
 
     bindEvents();
   }
