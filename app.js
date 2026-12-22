@@ -12,7 +12,7 @@ import { loadSearchIndex, searchEntries, cleanSearchText } from './data/search-i
 import { renderInlineMath, inlineMathToText } from './inline-math.js';
 import { icon } from './icons.js';
 import { CHAPTER_ICONS, PART_ICONS } from './data/icon-map.js';
-import { PART_LAYERS } from './wafer-scroll.js';
+import { PART_LAYERS, openerArtHtml } from './wafer-scroll.js';
 
 // 側欄狀態徽章：SVG 取代 ⚡ ★ ✓ 字元（各平台字型顯示不一）；title 與 aria-label 承擔文字意義
 // 附錄 A 維持表格，另給一個前往既有術語卡片頁（可篩選）的入口，不另做一份卡片牆（計畫 §10.1 第 6 項，2026-11-03 核可）
@@ -102,7 +102,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.2.0',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.3.0',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜',
       atlas_stream_title: '晶圓多層微觀橫截面動態演變流',
       atlas_stream_aria: '晶圓橫截面演變圖',
@@ -257,7 +257,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.2.0',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.3.0',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -665,6 +665,13 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     sidebarNavEl.innerHTML = html;
   }
 
+  // 章節標題拆成章號、主題、副題，文字不變；--title-em 是較長那一段的估計字寬，chapter.css 依它定字級，讓每章標題排成兩行
+  function headlineHtml(chapter) {
+    const [, number = '', main = chapter.fullTitle, sub = ''] = chapter.fullTitle.match(/^(.+?(?:　|: ))(.+?(?:：| — |$))(.*)$/) || [];
+    const em = text => [...text.trim()].reduce((sum, ch) => sum + (ch > '\u2000' ? 1 : /[A-Z0-9]/.test(ch) ? 0.72 : 0.54), 0);
+    return `<h1 class="article-headline" style="--title-em: ${Math.max(em(main), em(sub)).toFixed(1)}"><span class="headline-number">${icon(CHAPTER_ICONS[chapter.id], 'headline-icon')}${escapeHtml(number)}</span><span class="headline-title"><span>${escapeHtml(main)}</span><span>${escapeHtml(sub)}</span></span></h1>`;
+  }
+
   /**
    * 2. 載入並渲染指定章節
    */
@@ -754,32 +761,40 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const routeDynamicEl = document.getElementById('route-dynamic');
     // 閱讀進度文字與正文同批輸出：若留空等 await 後才填，標題區會長高一行，把本章重點與目錄往下推（CLS）。
     routeDynamicEl.innerHTML = `
-      ${crumb}
-      <p class="reading-meter" id="readingMeter">${escapeHtml(readingProgressText({ isEn, percent: 0, place: currentIndex + 1, total: CHAPTER_CATALOG.length, active: true }))}</p>
-      ${topPager}
-      <a href="#explore/${returnContext ? returnContext.value : relatedScenario.id}${originQuery(origin)}" class="chapter-scenario-link">
-        <span>${returnContext ? t.explore_scenario_return(escapeHtml(returnNodeTitle)) : t.explore_scenario_intro(escapeHtml(scenarioTitle))}</span>
-        <span>${returnContext ? t.explore_continue : t.explore_open}</span>
-      </a>
-      ${trackHtml}
-      <header class="article-header">
-        <div class="article-top-bar">
-          <span class="article-part-label">${icon(PART_ICONS[chapter.partId], 'part-label-icon')}${chapter.part}</span>
-          <div class="article-action-cluster">
-            <button type="button" class="article-action-btn ${isBookmarked ? 'is-bookmarked' : ''}" id="toggleBookmarkBtn" title="${isBookmarked ? t.bookmark_btn_saved : t.bookmark_btn_unsaved} (${t.shortcut_label}: B)">
-              ${isBookmarked ? t.bookmark_btn_saved : t.bookmark_btn_unsaved}
-            </button>
-            <button type="button" class="article-action-btn" id="copyLinkBtn" title="${t.copy_link_btn}">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-              <span>${t.copy_link_btn}</span>
-            </button>
+      <header class="article-header chapter-opener" style="--chapter-layer: ${PART_LAYERS[chapter.partId]}">
+        <div class="opener-title">
+          ${crumb}
+          ${headlineHtml(chapter)}
+        </div>
+        ${openerArtHtml(chapter.id, isEn, icon(CHAPTER_ICONS[chapter.id]))}
+        <div class="opener-base">
+          ${trackHtml}
+          <p class="reading-meter" id="readingMeter">${escapeHtml(readingProgressText({ isEn, percent: 0, place: currentIndex + 1, total: CHAPTER_CATALOG.length, active: true }))}</p>
+        </div>
+      </header>
+      <div class="chapter-reading-tools">
+        ${topPager}
+        <a href="#explore/${returnContext ? returnContext.value : relatedScenario.id}${originQuery(origin)}" class="chapter-scenario-link">
+          <span>${returnContext ? t.explore_scenario_return(escapeHtml(returnNodeTitle)) : t.explore_scenario_intro(escapeHtml(scenarioTitle))}</span>
+          <span>${returnContext ? t.explore_continue : t.explore_open}</span>
+        </a>
+        <div class="article-action-cluster">
+          <button type="button" class="article-action-btn ${isBookmarked ? 'is-bookmarked' : ''}" id="toggleBookmarkBtn" title="${isBookmarked ? t.bookmark_btn_saved : t.bookmark_btn_unsaved} (${t.shortcut_label}: B)">
+            ${isBookmarked ? t.bookmark_btn_saved : t.bookmark_btn_unsaved}
+          </button>
+          <button type="button" class="article-action-btn" id="copyLinkBtn" title="${t.copy_link_btn}">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>${t.copy_link_btn}</span>
+          </button>
+        </div>
+      </div>
+      <div class="chapter-layout">
+        <div class="chapter-content">
+          ${chapter.id === 'app-glossary' ? glossaryCardsLink(currentLang === 'en') : ''}
+          <div class="article-body" style="--ds-fig-prefix: '${figurePrefix(chapter.id, isEn)}'">
+        ${renderInlineMath(cardify(insertSectionDiagrams(insertSourcedCharts(replaceFigureComments(chapter.contentHtml, chapter.id), chapter.id, currentLang), chapter.id, currentLang, diagrams.specs, diagrams.pictorials)))}
           </div>
         </div>
-        <h1 class="article-headline">${icon(CHAPTER_ICONS[chapter.id], 'headline-icon')}<span>${escapeHtml(chapter.fullTitle)}</span></h1>
-      </header>
-      ${chapter.id === 'app-glossary' ? glossaryCardsLink(currentLang === 'en') : ''}
-      <div class="article-body" style="--ds-fig-prefix: '${figurePrefix(chapter.id, isEn)}'">
-        ${renderInlineMath(cardify(insertSectionDiagrams(insertSourcedCharts(replaceFigureComments(chapter.contentHtml, chapter.id), chapter.id, currentLang), chapter.id, currentLang, diagrams.specs, diagrams.pictorials)))}
       </div>
       ${paginationHtml}
     `;
@@ -825,8 +840,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const { renderFurtherReading } = await import('./further-reading.js');
     if (token !== chapterLoadToken || !document.body.classList.contains('is-chapter')) return;
     const readingHtml = renderFurtherReading(chapter.id, currentLang);
-    const pagination = routeDynamicEl.querySelector('#chapterPagerEnd');
-    if (readingHtml && pagination) pagination.insertAdjacentHTML('beforebegin', readingHtml);
+    if (readingHtml) routeDynamicEl.querySelector('.chapter-content')?.insertAdjacentHTML('beforeend', readingHtml);
 
     // 捲動至頁首
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -842,36 +856,69 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     }
   }
 
-  // 重排已核定 CH00–CH24 與附錄的既有節點；章節資料、連結與事件保持原樣。
+  // 重排章節的既有節點：大綱移到正文左側，晶圓位置移到開頭，本章重點與名詞、現場經驗排在該節右側。
+  // 只搬動與分組，教材文字、連結與事件保持原樣；名詞與現場經驗在 DOM 裡仍排在該節文字之後，窄螢幕照原順序往下讀。
   function applyChapterSampleLayout(root) {
     document.body.classList.add('is-chapter-sample');
-    const header = root.querySelector('.article-header');
-    root.querySelector('.route-crumb').after(header);
-    header.append(root.querySelector('#readingMeter'));
     const article = root.querySelector('.article-body');
     const heading = article.querySelector('#key-takeaways, #本章重點');
-    let overview = header;
+    let keys = null;
     if (heading?.nextElementSibling?.matches('ol')) {
       const list = heading.nextElementSibling;
       const separator = heading.previousElementSibling;
       if (separator?.matches('hr.semi-hr')) separator.remove();
-      overview = document.createElement('section');
-      overview.className = 'chapter-key-takeaways';
-      overview.setAttribute('aria-labelledby', heading.id);
-      overview.append(heading, list);
-      header.after(overview);
+      keys = document.createElement('section');
+      keys.className = 'chapter-key-takeaways';
+      keys.setAttribute('aria-labelledby', heading.id);
+      keys.append(heading, list);
     }
+
     const track = article.querySelector('.callout-wafer-pos');
-    const banner = root.querySelector(':scope > .wafer-track-banner');
+    const banner = root.querySelector('.wafer-track-banner');
     const normalized = nodes => [...nodes].map(node => node.textContent.replace(/\s+/g, ' ').trim()).join('|');
     if (track && banner && normalized(track.querySelectorAll('li')) === normalized(banner.querySelectorAll('.chapter-track-parts > span'))) {
       banner.remove(); // 只移除與教材旅程逐字相同的產生式副本。
     }
-    const tools = document.createElement('div');
-    tools.className = 'chapter-reading-tools';
-    tools.append(root.querySelector(':scope > .chapter-pagination.is-compact'), appTocEl);
-    overview.after(tools);
-    tools.after(root.querySelector('.chapter-scenario-link'));
+    if (track) {
+      root.querySelector('.opener-base').prepend(track);
+    }
+    // 章首原本接在晶圓位置後面的分隔線與空段落（英文版），移走晶圓位置後就沒有要分隔的內容。
+    while (article.firstElementChild?.matches('hr.semi-hr, p:empty')) article.firstElementChild.remove();
+
+    // 以分隔線與 h2 分節。有旁註的節包成 .chapter-section：第一節放本章重點，其餘放該節的名詞或現場經驗；
+    // 一節有兩張以上卡片時，直欄會比正文長出一大截，照舊排在該節下方。章首沒有 h2 的引言或圖併入第一節。
+    const sections = [];
+    let current = null;
+    for (const node of article.children) {
+      const isRule = node.matches('hr.semi-hr');
+      const opening = keys && sections.length === 1 && !current?.some(item => item.matches('h2'));
+      if (current && !opening && (isRule || node.matches('h2'))) current = null;
+      if (isRule && !current) continue;
+      if (!current) sections.push(current = []);
+      current.push(node);
+    }
+    const isNote = node => node.matches('.callout-glossary, .callout-knowhow');
+    sections.forEach((nodes, index) => {
+      const lead = index === 0 ? keys : null;
+      const notes = nodes.filter(isNote);
+      const cards = notes.reduce((sum, note) => sum + note.querySelectorAll('.card').length, 0);
+      if (!lead && (!notes.length || cards > 1)) return;
+      const section = document.createElement('div');
+      section.className = 'chapter-section';
+      nodes[0].before(section);
+      if (lead) section.append(lead);
+      let box = null;
+      for (const node of nodes) {
+        const name = isNote(node) ? 'section-notes' : 'section-main';
+        if (box?.className !== name) {
+          box = document.createElement('div');
+          box.className = name;
+          section.append(box);
+        }
+        box.append(node);
+      }
+    });
+    syncChapterTools();
     return heading?.id;
   }
 
@@ -918,11 +965,9 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     if (headingEls.length === 0) return;
 
     let activeId = '';
-    const scrollPos = window.scrollY + 100;
 
     for (let i = 0; i < headingEls.length; i++) {
-      const top = headingEls[i].offsetTop;
-      if (top <= scrollPos) {
+      if (headingEls[i].getBoundingClientRect().top <= 100) {
         activeId = headingEls[i].id;
       } else {
         break;
@@ -1636,7 +1681,10 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const container = document.createElement('div');
     container.className = 'engineering-object-mount';
     if (targetEl) {
-      targetEl.parentNode.insertBefore(container, targetEl);
+      // 模型要用整個正文寬度：排在該節之前；目標在第一節時排在該節之後，本章重點與首段才會先出現
+      const section = targetEl.closest('.chapter-section');
+      if (section?.querySelector('.chapter-key-takeaways')) section.after(container);
+      else (section || targetEl).before(container);
     } else {
       articleBody.prepend(container);
     }
@@ -2659,14 +2707,30 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
   function applyTocChrome() {
     if (!appTocEl || !tocDrawerToggle) return;
-    const open = readChromePref('skh-toc', ['open', 'closed'], 'closed') === 'open';
+    // 大綱有自己的一欄時預設展開，併在工具列下方時預設收合；使用者按過就依使用者的選擇
+    const asColumn = document.body.classList.contains('is-chapter-sample') && mainCanvasEl.clientWidth >= 1320;
+    const open = readChromePref('skh-toc', ['open', 'closed'], asColumn ? 'open' : 'closed') === 'open';
     document.documentElement.dataset.toc = open ? 'open' : 'closed';
     appTocEl.classList.toggle('is-collapsed', !open);
     tocDrawerToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (tocListEl) tocListEl.inert = !open;
   }
 
-  function syncTocDrawer() {
+  // 工具列與大綱：寬螢幕接在開頭之後；手機寬排在本章重點之後，先讓讀者看到重點
+  // 寬度量 .main-canvas：排版時 #route-dynamic 可能還沒顯示，量到的是 0。760 與 1320 對應 chapter.css 的容器寬度
+  function syncChapterTools() {
+    const root = document.getElementById('route-dynamic');
+    const tools = root.querySelector('.chapter-reading-tools');
+    if (tools && document.body.classList.contains('is-chapter-sample')) {
+      const layout = root.querySelector('.chapter-layout');
+      if (!root.contains(appTocEl)) layout.prepend(appTocEl); // 先移進章節，否則它在外面占的寬度會讓下一行量錯
+      const keys = mainCanvasEl.clientWidth < 760 && root.querySelector('.chapter-key-takeaways');
+      if (keys && tools.previousElementSibling !== keys) keys.after(tools, appTocEl);
+      else if (!keys && appTocEl.parentElement !== layout) {
+        layout.before(tools);
+        layout.prepend(appTocEl);
+      }
+    }
     applyTocChrome();
   }
 
@@ -2694,6 +2758,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       } else if (focusInside) tocDrawerToggle.focus();
     });
   }
+  // 左側章節欄收合或展開會改變可用寬度，工具列與大綱的位置要跟著換；下一個畫格才搬動，避免觀察器重複觸發
+  new ResizeObserver(() => requestAnimationFrame(syncChapterTools)).observe(mainCanvasEl);
   if (appSidebarEl) {
     new MutationObserver(syncDrawerA11y).observe(appSidebarEl, { attributes: true, attributeFilter: ['class'] });
   }
@@ -2713,7 +2779,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     syncHeaderOffset();
     applySidebarChrome();
     syncDrawerA11y();
-    syncTocDrawer();
+    syncChapterTools();
   });
 
   // 初始載入與初始化
@@ -2721,7 +2787,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   applyLanguageUI();
   syncHeaderOffset();
   syncDrawerA11y();
-  syncTocDrawer();
+  syncChapterTools();
   renderRoute();
 
 })();

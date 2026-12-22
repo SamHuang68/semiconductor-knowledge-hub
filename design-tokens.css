@@ -111,11 +111,18 @@
   --ds-shadow-hover: 0 6px 16px -4px rgba(120, 53, 15, 0.11), 0 12px 28px -8px rgba(180, 83, 9, 0.12);
 }
 
-/* 3.2.0 Page layout tokens shared by the header and the home page (chapter pages follow in a later release).
+/* 3.2.0 Page layout tokens shared by the header and the home page and the chapter pages (chapter.css).
    Heading font: Noto Serif TC 900 subset, SIL OFL 1.1 (assets/fonts/OFL.txt); rebuild steps in scripts/heading-font-chars.mjs. */
 @font-face {
   font-family: "SKH Heading";
   src: url("assets/fonts/heading-serif.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+/* Extra characters used only by chapter titles and section headings; chapter.css adds this family, so other pages never download it. */
+@font-face {
+  font-family: "SKH Heading Chapters";
+  src: url("assets/fonts/heading-serif-chapters.woff2") format("woff2");
   font-weight: 900;
   font-display: swap;
 }
@@ -135,6 +142,8 @@
   --ds-resist-rule: #a5802c;
   --ds-resist-ink: #54431a;
   --ds-accent: #e88b4c;         /* copper: current item and underline */
+  --ds-note-term: #8dbbe9;      /* margin note rule: terms (oxide blue) */
+  --ds-note-knowhow: #f3c043;   /* margin note rule: fab know-how (resist amber) */
 }
 [data-theme="litho-amber"] {
   --ds-sky: #fbeecb;

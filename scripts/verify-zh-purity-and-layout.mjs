@@ -711,10 +711,17 @@ async function checkLayoutGeometry(page, label, viewport, options = {}) {
     } else if (routeKey === '#part/part-2') {
       assertLineBounds('.chapter-preview strong', width >= 768 ? 2 : 3);
     } else if (/^#(ch04|ch18|ch24)$/.test(routeKey)) {
-      assertLineBounds('.article-headline', width >= 768 ? 2 : 3);
+      // 3.3.0：章號獨立成一行（Sam 2026-12-22 同意章節頁改版），標題本身的行數上限不變
+      assertLineBounds('.article-headline .headline-number', 1, 1);
+      assertLineBounds('.article-headline .headline-title', width >= 768 ? 2 : 3);
       assertLineBounds('.article-body h2', 2);
       assertLineBounds('.chapter-pagination.is-compact .nav-title', width >= 768 ? 1 : 2, width >= 768 ? 1 : null);
       assertLineBounds('#chapterPagerEnd .nav-title', width >= 1280 ? 2 : 3);
+      // 3.3.0：本章重點與旁註在寬螢幕排在正文右側，不得與正文重疊；手機寬則先於正文
+      const keys = document.querySelector('.chapter-key-takeaways')?.getBoundingClientRect();
+      const main = document.querySelector('.section-main')?.getBoundingClientRect();
+      if (!keys || !main) failures.push('章節頁缺少本章重點或第一節正文');
+      else if (width >= 1280 ? keys.left < main.right : keys.bottom > main.top) failures.push(`本章重點與正文重疊 (重點 ${Math.round(keys.left)},${Math.round(keys.bottom)}；正文 ${Math.round(main.right)},${Math.round(main.top)})`);
     }
 
     return failures;
@@ -1371,7 +1378,7 @@ async function main() {
               const hierarchy = await page.evaluate(() => {
                 const h1El = document.querySelector('.article-headline');
                 const h2Els = [...document.querySelectorAll('.article-body h2')];
-                const h3Els = [...document.querySelectorAll('.article-body > h3')].filter(el => el.getBoundingClientRect().height > 0);
+                const h3Els = [...document.querySelectorAll('.article-body > h3, .section-main > h3')].filter(el => el.getBoundingClientRect().height > 0);
                 const bodyEl = document.querySelector('.article-body p.semi-p');
                 return {
                   h1: h1El ? parseFloat(getComputedStyle(h1El).fontSize) : 0,
