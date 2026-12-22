@@ -403,17 +403,17 @@ export function renderChipJourneyObject(container, lang = 'zh') {
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Value Chain & Foundry 2.0 Clauses' : '價值鏈與 Foundry 2.0 條例'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'EDA/IP · Fabless · Foundry 2.0 · OSAT' : 'EDA/IP · Fabless · Foundry 2.0 · OSAT'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'EDA/IP · Fabless · Foundry 2.0 · OSAT' : 'EDA/IP · Fabless · Foundry 2.0 · OSAT'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'EDA/IP, Fabless, Foundry 2.0 (FEOL/BEOL + 2.5D/3D + KGD), IDM 2.0 & OSAT' : 'EDA/IP、無廠設計、Foundry 2.0 (前段+2.5D/3D封裝+KGD)、IDM 2.0 與 OSAT'}</div>
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Area & 3D Yield Teaching Approximations' : '面積與3D良率教學近似'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'GDPW ≈ πR²/A · Y_3D = (∏Y_KGD)·Y_bond^(N-1)' : 'GDPW ≈ πR²/A · Y_3D = (∏Y_KGD)·Y_bond^(N-1)'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #0284c7;">${lang === 'en' ? 'GDPW ≈ πR²/A · Y_3D = (∏Y_KGD)·Y_bond^(N-1)' : 'GDPW ≈ πR²/A · Y_3D = (∏Y_KGD)·Y_bond^(N-1)'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? '858 mm² field example. GDPW above uses area only; the calculator adds perimeter loss. 3D yield assumes simplified factors, not calibrated performance.' : '858 mm²曝光場示例；上式GDPW僅取面積比，計算器另計周界損失。3D良率為簡化因子假設，未經實測校準。'}</div>
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Stitch Open · KGD Escape · Pad Oxide' : '拼接開路 · 已知良品（KGD）逃逸 · 墊氧化層損傷'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? 'Stitch Open · KGD Escape · Pad Oxide' : '拼接開路 · 已知良品（KGD）逃逸 · 墊氧化層損傷'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Illustrative failure mechanisms for investigation; prevention requires process-specific verification.' : '異常機制僅供教學與調查；預防效果須依實際流程驗證。'}</div>
           </div>
         </div>

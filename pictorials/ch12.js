@@ -52,7 +52,7 @@ function planarLeak(spec, en, kit) {
     + `<rect x="70" y="${sy}" width="84" height="32" rx="4" fill="${DOPED_N}" stroke="${DOPED_N_LINE}"/><rect x="246" y="${sy}" width="84" height="32" rx="4" fill="${DOPED_N}" stroke="${DOPED_N_LINE}"/>`
     + `<rect x="150" y="${iy}" width="100" height="4" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".8"/><rect x="150" y="${gy}" width="100" height="30" rx="2" fill="${METAL_GATE}" stroke="${INK}"/>`;
   // 閘極字樣放左半，右半留給往上穿的電子
-  svg += t(178, gy + 19, L('gate'), 11.5, INK, 'middle', 600) + t(112, sy + 21, L('source'), 11, DOPED_N_LINE, 'middle', 600) + t(288, sy + 21, L('drain'), 11, DOPED_N_LINE, 'middle', 600) + `<rect x="154" y="${sy}" width="92" height="3" fill="${BLUE_L}" fill-opacity=".7"/>` + t(184, sy + 12, L('channel'), 10, INK_2);
+  svg += t(178, gy + 19, L('gate'), 11.5, '#ffffff', 'middle', 600) + t(112, sy + 21, L('source'), 11, INK, 'middle', 600) + t(288, sy + 21, L('drain'), 11, INK, 'middle', 600) + `<rect x="154" y="${sy}" width="92" height="3" fill="${BLUE_L}" fill-opacity=".7"/>` + t(184, sy + 12, L('channel'), 10, INK_2);
   svg += lead(250, iy + 2, 270, iy - 14) + t(274, iy - 12, L('insulator'), 10.5, TEAL, 'start', 600);
   // 路徑一：通道下方較深處，電子由源極移到汲極
   const p1 = [[154, sy + 30], [176, sy + 56], [200, sy + 64], [224, sy + 56], [246, sy + 30]];
@@ -244,7 +244,7 @@ function strainHkmg(spec, en, kit) {
   svg += `<rect x="32" y="${sy}" width="180" height="58" fill="${SI_CH}" stroke="${INK_2}"/>`
     + `<path d="M40 ${sy} H92 L100 ${sy + 12} L92 ${sy + 26} H40 Z M204 ${sy} H152 L144 ${sy + 12} L152 ${sy + 26} H204 Z" fill="${EPI}" stroke="${EPI_LINE}"/>`
     + `<rect x="100" y="${sy - 2}" width="44" height="2" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".6"/>`
-    + `<rect x="100" y="${sy - 30}" width="44" height="28" fill="${METAL_GATE}" stroke="${INK}"/>` + t(122, sy - 12, L('gate'), 10.5, INK, 'middle', 700)
+    + `<rect x="100" y="${sy - 30}" width="44" height="28" fill="${METAL_GATE}" stroke="${INK}"/>` + t(122, sy - 12, L('gate'), 10.5, '#ffffff', 'middle', 700)
     + [92, 144].map(x => `<rect x="${x}" y="${sy - 30}" width="8" height="30" fill="${NITRIDE}" stroke="${NITRIDE_LINE}" stroke-width=".7"/>`).join('')
     + arrow(98, sy + 14, 112, sy + 14, RED, 1.6) + arrow(146, sy + 14, 132, sy + 14, RED, 1.6)
     + t(122, sy + 46, L('squeeze'), 11, RED, 'middle', 700);

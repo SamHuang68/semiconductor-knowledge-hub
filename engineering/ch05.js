@@ -128,7 +128,7 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
             <span class="eng-obj-slider-val">${cvdPress.toFixed(1)} Torr</span>
           </div>
           <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 11px; color: #94a3b8; font-family: monospace;">R_dep: <strong style="color: #38bdf8; font-size: 13px;">${rDep.toFixed(1)} nm/min</strong></span>
+            <span style="font-size: 13px; color: #94a3b8; font-variant-numeric: tabular-nums;">R_dep: <strong style="color: #38bdf8; font-size: 13px;">${rDep.toFixed(1)} nm/min</strong></span>
             <span class="ch05-cvd-status" data-regime="${regime}" style="font-size: 11px; padding: 2px 7px; border-radius: 4px; background: rgba(15,23,42,0.6); border: 1px solid ${regimeColor}; color: ${regimeColor}; font-weight: 700;">
               ${lang === 'en' ? (regime === 'surface' ? '✓ SURFACE LIMITED' : '⚠ MASS TRANSPORT LIMITED') : (regime === 'surface' ? '✓ 表面反應受限' : '⚠ 質傳擴散受限')}
             </span>
@@ -195,7 +195,7 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch05_regime_label}</div>
-          <div class="eng-obj-metric-value" style="font-size: 13.5px; color: ${regimeColor};">${regimeLabel}</div>
+          <div class="eng-obj-metric-value" style="font-size: 15px; color: ${regimeColor};">${regimeLabel}</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? (regime === 'surface' ? 'Activation-energy controlled; molecules have time to reach the bottom' : 'Rapid reaction is limited by gas diffusion; pinch-off can form voids') : (regime === 'surface' ? '活化能主導 · 分子有充沛時間擴散至孔底' : '反應極快受限於氣體擴散 · 易封孔形成空洞')}</div>
         </div>
       `;
@@ -337,17 +337,17 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Thin-Film & ECD Clauses' : '六大薄膜與電鍍條例（薄膜關鍵）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'Ox · CVD · ALD · iPVD · EPI · ECD' : 'Ox · CVD · ALD · iPVD · EPI · ECD'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'Ox · CVD · ALD · iPVD · EPI · ECD' : 'Ox · CVD · ALD · iPVD · EPI · ECD'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'ISSG ox, FCVD gap-fill, 100% ALD, iPVD seed, SiGe SEG & ECD Cu superfill' : 'ISSG 氧化、FCVD 填孔、ALD 100% 保形、iPVD 晶種、SiGe 磊晶與 ECD 銅超填'}</div>
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Deal-Grove, ALD & CEAC Superfill Law' : 'Deal-Grove 與超填定律（物理定律）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'xo²+Axo=Bt · t_sat ∝ (L/d)² · CEAC' : 'xo²+Axo=Bt · t_sat ∝ (L/d)² · CEAC'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #0284c7;">${lang === 'en' ? 'xo²+Axo=Bt · t_sat ∝ (L/d)² · CEAC' : 'xo²+Axo=Bt · t_sat ∝ (L/d)² · CEAC'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Linear-parabolic oxidation, ALD (L/d)² dose & CEAC superfill' : '熱氧化線性拋物線律、ALD 深孔擴散平方律與曲率加速電鍍超填'}</div>
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Keyhole Seam · ALD Starve · Cu Void' : '鎖孔中縫空洞 · ALD 底部耗盡 · 銅電鍍空洞'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? 'Keyhole Seam · ALD Starve · Cu Void' : '鎖孔中縫空洞 · ALD 底部耗盡 · 銅電鍍空洞'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Eliminates CVD keyhole seams, high-AR ALD starvation & ECD bottom voids' : '消除 CVD 懸垂夾斷中縫空洞、高深寬比 ALD 底部耗盡與電鍍超填充失效'}</div>
           </div>
         </div>

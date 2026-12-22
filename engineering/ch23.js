@@ -281,17 +281,17 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'CIM Systems & Related Standards' : 'CIM 系統與相關標準'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'MES · EAP/RMS · SECS/GEM300 · RTD' : 'MES · EAP/RMS · SECS/GEM300 · RTD'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'MES · EAP/RMS · SECS/GEM300 · RTD' : 'MES · EAP/RMS · SECS/GEM300 · RTD'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'MES genealogy/Q-time, EAP/RMS zero-touch, SECS/GEM300/Interface A & RTD/YMS' : 'MES 履歷與 Q-time、EAP/RMS 零接觸防呆、SECS/GEM300/Interface A 與 RTD/YMS'}</div>
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Little’s Law, Queueing Approximation & OEE' : '利特爾法則、排隊近似與 OEE'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'WIP = TH × CT · CT_q ∝ u/(1-u) · OEE = A×P×Q' : 'WIP = TH × CT · CT_q ∝ u/(1-u) · OEE = A×P×Q'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #0284c7;">${lang === 'en' ? 'WIP = TH × CT · CT_q ∝ u/(1-u) · OEE = A×P×Q' : 'WIP = TH × CT · CT_q ∝ u/(1-u) · OEE = A×P×Q'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'X-factor ≈ 2.0 and u > 85% are examples, not universal limits; queueing depends on variability and capacity.' : 'X-factor ≈ 2.0 與 u > 85% 為示例，非通用門檻；排隊取決於變異與容量。'}</div>
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Q-Time Kanban · E84 OHB · E90 SlotMap' : 'Q-Time 預警看板 · E84 搬運交握 · E90 晶圓槽位對映'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? 'Q-Time Kanban · E84 OHB · E90 SlotMap' : 'Q-Time 預警看板 · E84 搬運交握 · E90 晶圓槽位對映'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Capacity-aware dispatch, E84 handshakes and slot checks reduce risk; validate exception handling.' : '容量調度、E84 交握與槽位檢查降低風險，仍須驗證例外處理。'}</div>
           </div>
         </div>

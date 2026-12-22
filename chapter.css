@@ -189,14 +189,16 @@ body.is-chapter-sample #tocList li { margin: 0; break-inside: avoid; }
 body.is-chapter-sample .toc-link { display: block; padding: 7px 0 7px 14px; border-left: 2px solid var(--ds-line); font-size: var(--ds-text-ui); line-height: 1.5; color: var(--ds-slate); }
 body.is-chapter-sample .toc-link:is(.is-active, :hover) { border-left-color: var(--ds-accent); color: var(--ds-ink); }
 body.is-chapter-sample .toc-link.is-active { background: none; font-weight: 700; }
+/* 英文加粗會變寬而換行，改用描邊加重，整排不上下跳 */
+html[lang="en"] body.is-chapter-sample .toc-link.is-active { font-weight: 400; -webkit-text-stroke: 0.45px currentColor; }
 
 @container chapter (min-width: 1080px) {
   .chapter-section { display: grid; grid-template: auto 1fr / minmax(0, 1fr) clamp(256px, 18.8cqi, 360px); column-gap: clamp(32px, 6.5cqi - 56px, 64px); }
   .section-main { grid-column: 1; min-width: 0; }
   .section-notes { grid-area: 1 / 2 / span 2; }
   .chapter-key-takeaways { grid-area: 1 / 2; }
-  body.is-chapter-sample .chapter-section > .chapter-key-takeaways,
-  body.is-chapter-sample .section-notes > .callout { margin: 0 0 32px; }
+  body.is-chapter-sample .chapter-section > .chapter-key-takeaways { margin: 0 0 32px; }
+  body.is-chapter-sample .article-body .section-notes > .callout { margin: 0 0 40px; }
   .chapter-key-takeaways ~ .section-main { grid-row: 1 / span 2; }
   .chapter-key-takeaways ~ .section-notes { grid-row: 2; }
 }
@@ -204,16 +206,17 @@ body.is-chapter-sample .toc-link.is-active { background: none; font-weight: 700;
   .chapter-layout { display: grid; grid-template-columns: clamp(172px, 12.6cqi, 240px) minmax(0, 1fr); column-gap: clamp(32px, 6.5cqi - 56px, 64px); padding-top: 44px; }
   body.is-chapter-sample .app-toc {
     position: sticky;
-    top: calc(var(--header-offset, var(--header-height)) + 20px);
+    top: calc(var(--header-offset, var(--header-height)) + 14px);
     align-self: start;
     flex-flow: column nowrap;
     align-items: stretch;
     justify-content: flex-start;
-    max-height: calc(100vh - var(--header-height) - 40px);
-    margin: 0;
-    padding: 0 4px 0 0;
+    max-height: calc(100vh - var(--header-height) - 28px);
+    margin: -6px -12px -6px -6px;
+    padding: 6px; /* 焦點框的位置 */
     overflow-y: auto;
     scrollbar-width: thin;
+    scrollbar-gutter: stable;
     border: 0;
   }
   body.is-chapter-sample .app-toc:not(.is-collapsed) #tocList { flex: 0 0 auto; columns: auto; }
@@ -221,6 +224,7 @@ body.is-chapter-sample .toc-link.is-active { background: none; font-weight: 700;
 }
 
 /* ── 正文 ── */
+body.is-chapter-sample :is(.article-body, .toc-link) { text-wrap: pretty; }
 body.is-chapter-sample :is(.article-body, .section-main) > :is(p, .semi-ul:not(.icon-list), .semi-ol) { max-width: 42em; }
 body.is-chapter-sample :is(.article-body, .section-main, .chapter-key-takeaways) > h2 {
   justify-content: flex-start;
@@ -240,12 +244,21 @@ body.is-chapter-sample :is(.article-body, .section-main) > h3 { font-weight: 700
 /* 段落錨點：平時只留淡色 #，移到標題或用鍵盤聚焦時才加重 */
 body.is-chapter-sample .article-body :is(h2, h3) .anchor-link { margin-left: 10px; font: 500 0.62em/1 var(--ds-font-sans); color: var(--ds-muted); text-decoration: none; border: 0; }
 body.is-chapter-sample .article-body :is(h2, h3) .anchor-link:is(:hover, :focus-visible) { color: var(--ds-link); text-decoration: underline; }
-/* 分節線：一小段刻度尺加「晶圓尺度」 */
-body.is-chapter-sample .article-body hr.semi-hr { display: flex; align-items: center; gap: 10px; height: auto; margin: 52px 0 40px; padding-top: 8px; border-top: 1px solid var(--ds-line); background: none; }
-body.is-chapter-sample .article-body hr.semi-hr::before { content: ""; width: 101px; height: 7px; background: repeating-linear-gradient(90deg, var(--ds-mat-si-line) 0 1px, transparent 1px 10px); }
-body.is-chapter-sample .article-body hr.semi-hr::after { content: "Wafer scale"; position: static; transform: none; padding: 0; border: 0; background: none; font: 500 13px/1.4 var(--ds-font-sans); letter-spacing: 0; color: var(--ds-muted); }
-html[lang^="zh"] body.is-chapter-sample .article-body hr.semi-hr::after { content: "晶圓尺度"; }
 body.is-chapter-sample .article-body .engineering-object-mount { max-width: 80rem; }
+
+/* 表格：上緣一條墨線、下緣一條細線，列與列只用細線分開 */
+body.is-chapter-sample .article-body .table-container { border: 0; border-top: 2px solid var(--ds-ink); border-bottom: 1px solid var(--ds-muted); border-radius: 0; box-shadow: none; }
+body.is-chapter-sample .article-body :is(.table-fold, .sourced-table-details) .table-container { border-block: 0; }
+body.is-chapter-sample .article-body .semi-table thead th { background: var(--ds-surface); border-bottom: 1px solid var(--ds-muted); }
+body.is-chapter-sample .article-body .semi-table tbody tr:not(:hover) td { background: var(--ds-surface); }
+body.is-chapter-sample .article-body .semi-table tbody td { vertical-align: top; }
+
+/* 收合的全文與表格 */
+body.is-chapter-sample .article-body :is(.section-fold, .table-fold) > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; list-style: none; font-size: var(--ds-text-ui); color: var(--ds-ink); }
+body.is-chapter-sample .article-body :is(.section-fold, .table-fold) > summary::-webkit-details-marker { display: none; }
+body.is-chapter-sample .article-body :is(.section-fold, .table-fold) > summary::before { content: ""; flex: none; width: 7px; height: 7px; margin: 0 4px 0 2px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform var(--ds-transition); }
+body.is-chapter-sample .article-body :is(.section-fold, .table-fold)[open] > summary::before { transform: translateY(-2px) rotate(45deg); }
+body.is-chapter-sample .article-body :is(.section-fold, .table-fold) > summary:hover { background: var(--ds-surface-2); }
 
 /* 圖：去掉外框，圖說在圖下；窄螢幕的左右滑動規則在 design-system.css */
 body.is-chapter-sample .article-body .chapter-figure { margin: 22px 0 26px; padding: 0; border: 0; border-radius: 0; }
@@ -274,6 +287,8 @@ body.is-chapter-sample .chapter-key-takeaways ol { max-width: none; }
 .chapter-key-takeaways li::before { content: counter(key); position: absolute; left: 0; font: 900 24px/1.2 var(--ds-font-heading); color: var(--ds-metal); }
 body.is-chapter-sample .article-body .callout-badge { margin-bottom: 4px; font-size: var(--ds-text-note); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ds-slate); }
 .article-body .callout.is-carded .callout-badge .ui-icon { display: none; }
+body.is-chapter-sample .callout.is-carded .card-title { align-items: flex-start; gap: 10px; }
+body.is-chapter-sample .callout.is-carded .card-title .ui-icon { width: 20px; height: 20px; margin-top: 3px; }
 body.is-chapter-sample .article-body .card-title { margin-bottom: 8px; font-size: 18px; line-height: 1.45; color: var(--ds-ink); }
 
 @container chapter (min-width: 1080px) {
@@ -282,7 +297,7 @@ body.is-chapter-sample .article-body .card-title { margin-bottom: 8px; font-size
   .section-notes .card-tiles > li:not([data-label="related"]) { padding: 10px 0; border: 0; border-top: 1px solid var(--ds-line); border-radius: 0; background: none; }
   .section-notes .card-tiles.chain > li:nth-child(-n+3)::after { display: none; }
   .section-notes .card-tiles > li[data-label="related"] { align-items: flex-start; padding: 10px 0 0; border-top: 1px solid var(--ds-line); border-radius: 0; }
-  .section-notes .card-tiles > li[data-label="related"] .ui-icon { margin-top: 5px; }
+  .section-notes .card-tiles > li[data-label="related"] .ui-icon { width: 20px; height: 20px; margin-top: 2px; }
 }
 @container chapter (min-width: 700px) and (max-width: 1079.98px) {
   .chapter-key-takeaways ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
@@ -302,8 +317,15 @@ body.is-chapter-sample #chapterPagerEnd .nav-title { align-items: center; gap: 1
 
 .chapter-opener a:focus-visible,
 :is(.chapter-reading-tools, .chapter-layout) :is(a, button, summary):focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 3px; }
+.chapter-layout :is(.sourced-table-details, .table-fold, .section-fold, .eng-diagram-reader) > summary:focus-visible,
+.chapter-layout :is(.table-container, .view-toggle-btn):focus-visible { outline-offset: -3px; } /* 外框會被裁掉，焦點框畫在裡面 */
 html[lang="en"] body.is-chapter-sample #chapterPagerEnd .nav-title { font-size: clamp(15px, 7px + 0.74cqi, 24px); }
 body.is-chapter-sample #chapterPagerEnd .page-nav-card:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: -5px; }
+
+/* 桌機：回到頂部按鈕縮小，放進正文右側的留白，不蓋住旁註 */
+@media (min-width: 1201px) {
+  body.is-chapter-sample .back-to-top-btn { right: max(2px, calc((3vw - 36px) / 2)); width: 36px; height: 36px; }
+}
 
 /* 手機寬：工具列排在本章重點之後，在正文欄內 */
 @container chapter (max-width: 1079.98px) {
@@ -321,7 +343,6 @@ body.is-chapter-sample .chapter-section > .app-toc { padding: 8px 0; }
   .chapter-reading-tools .chapter-scenario-link { flex-direction: row; }
   .chapter-reading-tools .article-action-cluster { margin: 0; }
   body.is-chapter-sample .controls-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  body.is-chapter-sample .article-body hr.semi-hr { margin: 40px 0 28px; }
 }
 
 @media print {

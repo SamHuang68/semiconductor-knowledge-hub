@@ -42,7 +42,7 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
             <span class="eng-obj-slider-val">${sidewallAngle.toFixed(1)}°</span>
           </div>
           <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 11px; color: #94a3b8; font-family: monospace;">${lang === 'en' ? 'Bottom CD:' : '底部關鍵尺寸（Bottom CD）：'} <strong style="color: #38bdf8; font-size: 13px;">${bottomCD.toFixed(2)} nm</strong></span>
+            <span style="font-size: 13px; color: #94a3b8; font-variant-numeric: tabular-nums;">${lang === 'en' ? 'Bottom CD:' : '底部關鍵尺寸（Bottom CD）：'} <strong style="color: #38bdf8; font-size: 13px;">${bottomCD.toFixed(2)} nm</strong></span>
             <span style="font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #ffffff; border: 1px solid var(--border-subtle); color: #10b981; font-weight: 700;">
               LWR: ${lwr} nm
             </span>
@@ -86,14 +86,14 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
               <!-- 幾何梯形 (動態側壁傾角) -->
               <polygon points="${topOffset},0 ${140 - topOffset},0 140,60 0,60" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
               <text x="70" y="30" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="750">${lang === 'en' ? `Nanoscale line` : `奈米線條圖案`}</text>
-              <text x="70" y="45" text-anchor="middle" fill="#38bdf8" font-size="9.5">${lang === 'en' ? 'Bottom CD' : '底部關鍵尺寸（Bottom CD）'} = ${bottomCD.toFixed(2)} nm</text>
+              <text x="152" y="52" text-anchor="start" fill="#38bdf8" font-size="9.5">${lang === 'en' ? 'Bottom CD' : '底部關鍵尺寸（Bottom CD）'} = ${bottomCD.toFixed(2)} nm</text>
 
               <!-- 側壁二次電子逃逸 (Edge Blooming δ ∝ 1/cosθ) -->
               <circle cx="${topOffset / 2}" cy="30" r="${Math.min(7, 3 + seMultiplier * 0.8)}" fill="#fbbf24"/>
               <line x1="${topOffset / 2}" y1="30" x2="-25" y2="10" stroke="#fbbf24" stroke-width="1.5"/>
               <circle cx="${140 - topOffset / 2}" cy="30" r="${Math.min(7, 3 + seMultiplier * 0.8)}" fill="#fbbf24"/>
               <line x1="${140 - topOffset / 2}" y1="30" x2="165" y2="10" stroke="#fbbf24" stroke-width="1.5"/>
-              <text x="-40" y="8" fill="#fbbf24" font-size="9.5">${lang === 'en' ? `Secondary electron escape (δ/δ₀ = ${seMultiplier.toFixed(2)}×)` : `SE 二次電子逃逸 (δ/δ₀ = ${seMultiplier.toFixed(2)}×)`}</text>
+              <text x="-30" y="12" text-anchor="end" fill="#fbbf24" font-size="9.5">${lang === 'en' ? `Secondary electron escape (δ/δ₀ = ${seMultiplier.toFixed(2)}×)` : `SE 二次電子逃逸 (δ/δ₀ = ${seMultiplier.toFixed(2)}×)`}</text>
             </g>
           </g>
 
@@ -107,7 +107,7 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
             <line x1="180" y1="20" x2="180" y2="88" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2 2"/>
             <line x1="320" y1="20" x2="320" y2="88" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2 2"/>
             <line x1="180" y1="88" x2="320" y2="88" stroke="#f59e0b" stroke-width="2"/>
-            <text x="250" y="84" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="750">${lang === 'en' ? `← Geometric Bottom CD (${bottomCD.toFixed(2)} nm) →` : `← 梯形幾何 底部關鍵尺寸（Bottom CD: ${bottomCD.toFixed(2)} nm） →`}</text>
+            <text x="250" y="100" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="750">${lang === 'en' ? `← Geometric Bottom CD (${bottomCD.toFixed(2)} nm) →` : `← 梯形幾何 底部關鍵尺寸（Bottom CD: ${bottomCD.toFixed(2)} nm） →`}</text>
           </g>
         </svg>
       `;
@@ -317,17 +317,17 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? `In-line & 3D inspection topics` : `在線與 3D 檢測教學議題`}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'CD-SEM/OCD · E-Beam VC · C-SAM/CT' : 'CD-SEM/OCD · E-Beam VC · C-SAM/CT'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'CD-SEM/OCD · E-Beam VC · C-SAM/CT' : 'CD-SEM/OCD · E-Beam VC · C-SAM/CT'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'CD-SEM/OCD/CD-SAXS, bright/dark-field and voltage contrast, 3D packaging C-SAM ultrasound and X-Ray CT' : 'CD-SEM/OCD/CD-SAXS、明暗場與電壓對比、3D 封裝 C-SAM 超音波與 X-Ray CT'}</div>
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? `Ellipsometry, Rayleigh d⁶/λ⁴ & C-SAM teaching relations` : `橢偏、Rayleigh d⁶/λ⁴ 與 C-SAM 教學關係`}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'ρ = tanΨ·e^(iΔ) · R_ac = (Z2-Z1)/(Z2+Z1)' : 'ρ = tanΨ·e^(iΔ) · R_ac = (Z2-Z1)/(Z2+Z1)'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #0284c7;">${lang === 'en' ? 'ρ = tanΨ·e^(iΔ) · R_ac = (Z2-Z1)/(Z2+Z1)' : 'ρ = tanΨ·e^(iΔ) · R_ac = (Z2-Z1)/(Z2+Z1)'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? `Sub-Å, C-SAM 99.99% reflection and P/T ≤ 10% are examples with unverified applicability` : `次埃級、C-SAM 99.99%反射與 P/T ≤ 10% 均為適用性未確認例值`}</div>
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? `Failure & OCAP teaching topics` : `失效與 OCAP 教學議題`}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'SEM Shrinkage · OCD GOF · C-SAM Edge' : '電子束光阻萎縮 · OCD 擬合度 · C-SAM 邊緣遮蔽'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? 'SEM Shrinkage · OCD GOF · C-SAM Edge' : '電子束光阻萎縮 · OCD 擬合度 · C-SAM 邊緣遮蔽'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? `Topics: e-beam resist shrinkage, OCD correlation and coupling, hybrid-metrology feed-forward, C-SAM edge shadows and infrared blind-spot coverage; not operating instructions or guaranteed compensation` : `議題：電子束光阻萎縮、OCD相關性與耦合、混合量測前饋、C-SAM邊緣遮蔽及紅外線補盲；非操作指令或補償效果保證`}</div>
           </div>
         </div>

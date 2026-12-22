@@ -159,10 +159,19 @@ html[lang="en"] .fab-station { font-size: var(--ds-text-note); } /* 「Metalliza
   background: var(--ds-surface);
 }
 #route-home .fab-flow-intro h2 { flex: none; font-size: var(--ds-text-read); }
+@media (max-width: 359px) { html[lang="en"] #route-home .fab-flow-intro h2 { font-size: var(--ds-text-ui); } }
 .fab-flow-intro p { flex: 1 1 30em; font-size: var(--ds-text-note); line-height: 1.7; color: var(--ds-muted); }
+/* 三欄寬度固定，換站時說明不左右跳；下面那行圖註對齊第二欄（英文標題比第一欄寬，維持同列排） */
+@container home (min-width: 821px) {
+  .fab-flow-detail,
+  html:not([lang="en"]) .fab-flow-intro { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr) minmax(0, 4fr); column-gap: 44px; }
+  .fab-flow-detail { min-height: 140px; }
+  .fab-flow-detail a { justify-self: end; text-align: right; text-wrap: balance; }
+  .fab-flow-intro p { grid-column: 2 / -1; max-width: 62em; }
+}
 
 /* ── 目次：左邊是一支岩芯，每一部是一層材料 ── */
-.home-toc { padding: clamp(48px, 6cqi, 88px) var(--home-pad) clamp(48px, 6cqi, 88px); }
+.home-toc { background: var(--ds-surface); padding: clamp(48px, 6cqi, 88px) var(--home-pad) clamp(48px, 6cqi, 88px); }
 .home-toc > p { margin: 12px 0 40px; color: var(--ds-slate); }
 .part-card { display: grid; grid-template-columns: 64px minmax(0, 5fr) minmax(0, 8fr); gap: 0 40px; }
 .part-card-layer { border: solid var(--ds-ink); border-width: 0 1.5px 1.5px; background: var(--layer); }
@@ -181,6 +190,7 @@ html[lang="en"] .fab-station { font-size: var(--ds-text-note); } /* 「Metalliza
   gap: 0 36px;
   align-content: start;
   margin: 0;
+  padding-top: 19px; /* 章名第一行與左邊部名同高 */
   padding-left: 0;
   list-style: none;
 }
@@ -204,7 +214,7 @@ html[lang="en"] .fab-station { font-size: var(--ds-text-note); } /* 「Metalliza
 .home-ask { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); background: var(--ds-resist-wash); }
 .home-ask-media { display: flex; flex-direction: column; margin: 0; }
 .home-ask-media img { flex: 1; width: 100%; height: auto; min-height: 360px; object-fit: cover; }
-.home-ask-media figcaption { padding: 12px 24px 12px var(--home-pad); background: var(--ds-resist-wash-soft); font-size: var(--ds-text-note); line-height: 1.6; color: var(--ds-ink); }
+.home-ask-media figcaption { margin: 0; padding: 12px 24px 12px var(--home-pad); background: var(--ds-resist-wash-soft); font-size: var(--ds-text-note); line-height: 1.6; color: var(--ds-ink); }
 .home-ask-media :is(.illus-badge, .ds-fig-credit) { font-size: var(--ds-text-note); }
 .home-ask-list { padding: clamp(40px, 4.6cqi, 64px) var(--home-pad) clamp(40px, 4.6cqi, 56px) clamp(28px, 4cqi, 72px); }
 .home-ask-list ul { margin: 24px 0 0; padding: 0; list-style: none; }

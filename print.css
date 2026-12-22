@@ -1,4 +1,13 @@
 @media print {
+  /* 開著 8D 報告時只印報告 */
+  body:has(.ocap-8d-panel:not([hidden])) > :not(.ocap-modal[open]),
+  .ocap-modal:has(.ocap-8d-panel:not([hidden])) .ocap-shell > header,
+  .ocap-modal:has(.ocap-8d-panel:not([hidden])) .ocap-body > :not(.ocap-8d-panel),
+  .ocap-8d-actions { display: none !important; }
+  .ocap-modal[open]:has(.ocap-8d-panel:not([hidden])) { display: block !important; position: static !important; width: auto !important; max-width: none !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; animation: none !important; }
+  .ocap-modal:has(.ocap-8d-panel:not([hidden])) :is(.ocap-shell, .ocap-body, .ocap-8d-panel) { display: block; max-height: none; padding: 0; border: 0; overflow: visible; }
+  .ocap-8d-step { break-inside: avoid; }
+
   .app-header,
   .app-sidebar,
   .app-toc,

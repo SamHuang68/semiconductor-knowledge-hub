@@ -54,26 +54,26 @@ export function renderWetCleanObject(container, lang = 'zh') {
 
     if (activeTab === 'megasonic') {
       controlsHtml = `
-        <div class="ch09-acoustic-controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; padding: 12px; background: rgba(15, 23, 42, 0.6); border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.2);">
+        <div class="ch09-acoustic-controls">
           <div>
-            <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
               <span style="color: #94a3b8; font-weight: 600;">${t.ch09_freq_slider}</span>
-              <span style="color: #38bdf8; font-weight: 750; font-family: monospace;">${acousticFreq.toFixed(2)} MHz</span>
+              <span style="color: #38bdf8; font-weight: 750; font-variant-numeric: tabular-nums;">${acousticFreq.toFixed(2)} MHz</span>
             </div>
             <input type="range" id="ch09FreqSlider" min="0.05" max="2.00" step="0.05" value="${acousticFreq}" style="width: 100%; accent-color: #0ea5e9; cursor: pointer;">
-            <div class="ch09-control-ticks" style="display: flex; justify-content: space-between; font-size: 9px; color: #64748b; margin-top: 2px;">
+            <div class="ch09-control-ticks" style="display: flex; justify-content: space-between; font-size: 11px; color: #64748b; margin-top: 2px;">
               <span>${lang === 'en' ? "50 kHz (ultrasonic)" : "50 kHz (超音波)"}</span>
               <span>${lang === 'en' ? "1.0 MHz (standard megasonic)" : "1.0 MHz (兆聲波標準)"}</span>
               <span>${lang === 'en' ? "2.0 MHz (ultrahigh frequency)" : "2.0 MHz (超高頻)"}</span>
             </div>
           </div>
           <div>
-            <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
               <span style="color: #94a3b8; font-weight: 600;">${t.ch09_size_slider}</span>
-              <span style="color: #f59e0b; font-weight: 750; font-family: monospace;">${particleSize} nm</span>
+              <span style="color: #f59e0b; font-weight: 750; font-variant-numeric: tabular-nums;">${particleSize} nm</span>
             </div>
             <input type="range" id="ch09SizeSlider" min="15" max="150" step="5" value="${particleSize}" style="width: 100%; accent-color: #f59e0b; cursor: pointer;">
-            <div class="ch09-control-ticks" style="display: flex; justify-content: space-between; font-size: 9px; color: #64748b; margin-top: 2px;">
+            <div class="ch09-control-ticks" style="display: flex; justify-content: space-between; font-size: 11px; color: #64748b; margin-top: 2px;">
               <span>${lang === 'en' ? "15 nm (advanced-node particles)" : "15 nm (先進節點微粒)"}</span>
               <span>60 nm</span>
               <span>${lang === 'en' ? "150 nm (submicron contaminants)" : "150 nm (次微米雜質)"}</span>
@@ -269,12 +269,12 @@ export function renderWetCleanObject(container, lang = 'zh') {
       dashboardHtml = `
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch09_delta_label}</div>
-          <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark); font-family: monospace;">${deltaAcUm.toFixed(3)} µm</div>
+          <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark);">${deltaAcUm.toFixed(3)} µm</div>
           <div class="eng-obj-metric-note">δ_ac = √(ν / πf)${lang === 'en' ? " · Compression " : " · 壓縮率 "}${(Math.max(0, (1 - deltaAcUm / 2.39) * 100)).toFixed(0)}%</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch09_ratio_label} & PRE</div>
-          <div class="eng-obj-metric-value" style="color: ${removalRatio >= 1.0 ? 'var(--semi-teal)' : '#ef4444'}; font-family: monospace;">
+          <div class="eng-obj-metric-value" style="color: ${removalRatio >= 1.0 ? 'var(--semi-teal)' : '#ef4444'};">
             ${removalRatio.toFixed(2)}x (${prePercent.toFixed(1)}%)
           </div>
           <div class="eng-obj-metric-note">F_drag: ${fDragNn.toFixed(2)} nN / F_vdw: ${fVdwNn.toFixed(2)} nN</div>
@@ -381,17 +381,17 @@ export function renderWetCleanObject(container, lang = 'zh') {
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Wet/Dry Clean & SCCO₂ Clauses' : '濕／乾式清洗與超臨界乾燥條例'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'RCA · DIO₃ · Siconi · SCCO₂ Dry' : 'RCA · DIO₃ · Siconi · SCCO₂ 乾燥'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'RCA · DIO₃ · Siconi · SCCO₂ Dry' : 'RCA · DIO₃ · Siconi · SCCO₂ 乾燥'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'RCA + 1MHz megasonic, Siconi vapor clean, Marangoni & Supercritical CO₂ dry' : 'RCA 四步 + 1MHz 兆聲波、Siconi 氣相除氧化層、Marangoni 與超臨界 CO₂ 零張力乾燥'}</div>
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'DLVO, Megasonic & Laplace Law' : 'DLVO 排斥與零毛細張力律（物理定律）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'δ_ac = √(2ν/ω) · F_cap ∝ γ·(H/S)² = 0' : 'δ_ac = √(2ν/ω) · F_cap ∝ γ·(H/S)² = 0'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #0284c7;">${lang === 'en' ? 'δ_ac = √(2ν/ω) · F_cap ∝ γ·(H/S)² = 0' : 'δ_ac = √(2ν/ω) · F_cap ∝ γ·(H/S)² = 0'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'SC-1 Zeta repulsion, sub-µm acoustic layer & γ=0 SCCO₂ drying' : 'SC-1 Zeta 電位排斥、兆聲波次微米邊界層與 SCCO₂ 零毛細力乾燥'}</div>
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Fin Stiction · Watermark · Galvanic Pit' : '鰭片沾黏 · 水痕殘斑 · 電偶腐蝕孔'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? 'Fin Stiction · Watermark · Galvanic Pit' : '鰭片沾黏 · 水痕殘斑 · 電偶腐蝕孔'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Prevents capillary fin collapse via scCO₂, silica watermarks & galvanic pitting' : '以超臨界 scCO₂ 消除毛細倒塌、除氧氮封防矽酸水痕與緩蝕劑防電偶掏空'}</div>
           </div>
         </div>

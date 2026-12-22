@@ -356,7 +356,7 @@ export function renderSensitivityPlot(chId, params = {}, lang = 'zh', width = 52
     const yPos = toSvgY(y);
     gridLines.push(`
       <line x1="${padLeft}" y1="${yPos.toFixed(1)}" x2="${width - padRight}" y2="${yPos.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3,3" />
-      <text x="${padLeft - 8}" y="${(yPos + 4).toFixed(1)}" text-anchor="end" font-size="${tickSize}" fill="#64748b" font-family="monospace">${label}</text>
+      <text x="${padLeft - 8}" y="${(yPos + 4).toFixed(1)}" text-anchor="end" font-size="${tickSize}" fill="#64748b">${label}</text>
     `);
   }
 
@@ -368,20 +368,20 @@ export function renderSensitivityPlot(chId, params = {}, lang = 'zh', width = 52
     const xText = xVal >= 100 ? xVal.toFixed(0) : xVal.toFixed(xVal < 2 ? 2 : 1);
     xTicks.push(`
       <line x1="${xPos.toFixed(1)}" y1="${padTop + plotH}" x2="${xPos.toFixed(1)}" y2="${padTop + plotH + 5}" stroke="#94a3b8" />
-      <text x="${xPos.toFixed(1)}" y="${padTop + plotH + 18}" text-anchor="middle" font-size="${tickSize}" fill="#64748b" font-family="monospace">${escapeXml(xText)}</text>
+      <text x="${xPos.toFixed(1)}" y="${padTop + plotH + 18}" text-anchor="middle" font-size="${tickSize}" fill="#64748b">${escapeXml(xText)}</text>
     `);
   }
 
   return `
-    <div class="sensitivity-plot-container" style="margin: 16px 0; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-      <div style="display: flex; ${chId === 'ch17' || compact ? 'flex-wrap: wrap; gap: 8px;' : ''} justify-content: space-between; align-items: center; margin-bottom: 6px; padding: 0 4px;">
-        <span style="font-size: 11px; font-weight: 700; color: #0369a1; text-transform: uppercase; letter-spacing: 0.05em; display: inline-flex; align-items: center; gap: 4px;">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <div class="sensitivity-plot-container">
+      <div class="plot-heading">
+        <h3 class="plot-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           ${chId === 'ch17' ? (lang === 'en' ? 'Normal Distribution Teaching Model' : '常態分布教學模型') : (chId === 'ch22' ? (lang === 'en' ? 'Independent Bathtub Illustration' : '獨立浴缸曲線示意') : (lang === 'en' ? 'Live Sensitivity Curve & Operating Point' : '即時參數敏感度曲線與工作點'))}
-        </span>
-        <span style="font-size: 11px; color: #64748b; font-family: monospace;">
+        </h3>
+        <span class="plot-point">
           ${chId === 'ch17' ? (lang === 'en' ? 'Mean / Density:' : '均值／密度：') : (chId === 'ch22' ? (lang === 'en' ? 'Example Marker:' : '示例標記：') : (lang === 'en' ? 'Current Op Point:' : '目前工作點：'))}
-          <strong style="color: #c2410c;">X=${curX.toFixed(2)}, Y=${curYText}</strong>
+          <strong>X=${curX.toFixed(2)}, Y=${curYText}</strong>
         </span>
       </div>
       <svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" style="overflow: visible; display: block;" role="img" aria-label="${escapeXml(yLabel)} vs ${escapeXml(xLabel)}">
@@ -413,7 +413,7 @@ export function renderSensitivityPlot(chId, params = {}, lang = 'zh', width = 52
         <text x="${(padLeft + plotW / 2).toFixed(1)}" y="${height - 6}" text-anchor="middle" font-size="${labelSize}" font-weight="600" fill="#334155">${escapeXml(xLabel)}</text>
         <text x="${yLabelX}" y="${(padTop + plotH / 2).toFixed(1)}" text-anchor="middle" font-size="${labelSize}" font-weight="600" fill="#334155" transform="rotate(-90 ${yLabelX} ${(padTop + plotH / 2).toFixed(1)})">${escapeXml(yLabel)}</text>
       </svg>
-      ${chId === 'ch22' ? `<p class="sensitivity-plot-note" style="font-size:12px;color:#475569;margin:8px 0 0;">${lang === 'en' ? 'Uncalibrated shape only. The marker is illustrative; neither axis is measured hours or FIT. This plot is independent of the AF calculator sliders.' : '僅示意未校準的形狀。標記為示例，兩軸不是實測小時或 FIT；此圖獨立於 AF 計算器滑桿。'}</p>` : ''}
+      ${chId === 'ch22' ? `<p class="sensitivity-plot-note">${lang === 'en' ? 'Uncalibrated shape only. The marker is illustrative; neither axis is measured hours or FIT. This plot is independent of the AF calculator sliders.' : '僅示意未校準的形狀。標記為示例，兩軸不是實測小時或 FIT；此圖獨立於 AF 計算器滑桿。'}</p>` : ''}
     </div>
   `;
 }

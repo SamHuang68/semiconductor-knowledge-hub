@@ -354,17 +354,17 @@ export function renderProcessScalingObject(container, lang = 'zh') {
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'True Scaling & DTCO/STCO Clauses' : '微縮標尺與 DTCO/STCO 條例'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'CPP · M1P · 6T/5T · DTCO · STCO' : 'CPP · M1P · 6T/5T · DTCO · STCO'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'CPP · M1P · 6T/5T · DTCO · STCO' : 'CPP · M1P · 6T/5T · DTCO · STCO'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'CPP gate pitch, M1P metal pitch, 5T cells, DTCO (BPR/BSPDN) & STCO 3D chiplets' : 'CPP 閘極節距、M1P 金屬節距、5T 單元、DTCO (BPR/BSPDN) 與 STCO 3D 小晶片'}</div>
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Standard-Cell Area & Dark-Silicon Law' : '標準單元面積與後丹納德定律（縮放定律）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'A_cell = N_CPP·CPP·N_T·M1P · P = αCV²f + V·I_leak' : 'A_cell = N_CPP·CPP·N_T·M1P · P = αCV²f + V·I_leak'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #0284c7;">${lang === 'en' ? 'A_cell = N_CPP·CPP·N_T·M1P · P = αCV²f + V·I_leak' : 'A_cell = N_CPP·CPP·N_T·M1P · P = αCV²f + V·I_leak'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'CPP×M1P sets true density; dark silicon drives BSPDN & 3D STCO' : 'CPP×M1P 決定真實密度，暗矽效應催生 BSPDN 與 STCO 3D 小晶片'}</div>
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Pin Deadlock · Ru/Mo RC · MEEF/EPE' : '腳位繞線死結 · Ru/Mo 電阻牆 · MEEF／邊緣放置誤差'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? 'Pin Deadlock · Ru/Mo RC · MEEF/EPE' : '腳位繞線死結 · Ru/Mo 電阻牆 · MEEF／邊緣放置誤差'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Solves low-track routing deadlock via BSPDN, Ru/Mo RC wall & High-NA MEEF' : '以背面供電解放矮單元繞線死結、短自由程金屬突破 RC 牆與 High-NA 壓低 MEEF'}</div>
           </div>
         </div>

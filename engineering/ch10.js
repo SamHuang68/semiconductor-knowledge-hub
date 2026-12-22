@@ -303,17 +303,17 @@ export function renderInterconnectObject(container, lang = 'zh') {
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'BEOL Interconnect Clauses' : '後段金屬互連條例（BEOL 關鍵）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'M0 Co/Ru · Cu/ULK · RDL/UBM' : 'M0 Co/Ru · Cu/ULK · RDL/UBM'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'M0 Co/Ru · Cu/ULK · RDL/UBM' : 'M0 Co/Ru · Cu/ULK · RDL/UBM'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Barrierless Co/Ru/Mo, Cu Dual-Damascene + Air-Gap, Ultra-Thick Cu & 3D pads' : '局部無阻障 Co/Ru/Mo、雙鑲嵌銅與 Air-Gap、頂層超厚銅與 3D 鍵合墊'}</div>
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Fuchs-Sondheimer & Black EM Law' : '奈米尺寸效應與電遷移律（物理定律）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'ρ_eff ∝ ρ0·λ0/W · MTTF = A·J^-n·e^(Ea/kT)' : 'ρ_eff ∝ ρ0·λ0/W · MTTF = A·J^-n·e^(Ea/kT)'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #0284c7;">${lang === 'en' ? 'ρ_eff ∝ ρ0·λ0/W · MTTF = A·J^-n·e^(Ea/kT)' : 'ρ_eff ∝ ρ0·λ0/W · MTTF = A·J^-n·e^(Ea/kT)'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? "Teaching overview: <15 nm material trade-offs, Elmore L² delay and Blech/EM limits; no universal Ru/Mo advantage is established." : "教學概覽：<15 nm 材料取捨、Elmore L² 延遲與 Blech／電遷移限制；不證明 Ru/Mo 普遍優於銅。"}</div>
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Via Open/SIV · ULK TDDB · EM Hillock' : '通孔開路／應力遷移 · ULK 介電擊穿 · 電遷移小丘'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? 'Via Open/SIV · ULK TDDB · EM Hillock' : '通孔開路／應力遷移 · ULK 介電擊穿 · 電遷移小丘'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? "Review via integrity, ULK dielectric damage and EM voiding; qualify mitigation for each process." : "檢查通孔完整性、ULK 介電層損傷與電遷移空洞；改善措施須依製程驗證。"}</div>
           </div>
         </div>

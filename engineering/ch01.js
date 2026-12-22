@@ -45,26 +45,26 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
 
     if (activeTab === 'cleanroom') {
       controlsHtml = `
-        <div class="ch01-model-controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; padding: 12px; background: rgba(15, 23, 42, 0.6); border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.2);">
+        <div class="ch01-model-controls">
           <div>
-            <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
               <span style="color: #94a3b8; font-weight: 600;">${t.ch01_iso_slider}</span>
-              <span style="color: #38bdf8; font-weight: 750; font-family: monospace;">${lang === 'en' ? `ISO Class ${isoClass}` : `ISO 第 ${isoClass} 級`}</span>
+              <span style="color: #38bdf8; font-weight: 750; font-variant-numeric: tabular-nums;">${lang === 'en' ? `ISO Class ${isoClass}` : `ISO 第 ${isoClass} 級`}</span>
             </div>
             <input type="range" id="ch01IsoSlider" aria-label="${esc(t.ch01_iso_slider)}" aria-valuenow="${isoClass}" aria-valuetext="${lang === 'en' ? `ISO Class ${isoClass}` : `ISO 第 ${isoClass} 級`}" min="1" max="6" step="1" value="${isoClass}" style="width: 100%; accent-color: #0ea5e9; cursor: pointer;">
-            <div style="display: flex; justify-content: space-between; font-size: 9px; color: #64748b; margin-top: 2px;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #64748b; margin-top: 2px;">
               <span>${lang === 'en' ? "N = 1 (example)" : "N = 1（示例）"}</span>
               <span>${lang === 'en' ? "N = 3 (example)" : "N = 3（示例）"}</span>
               <span>${lang === 'en' ? "N = 6 (example)" : "N = 6（示例）"}</span>
             </div>
           </div>
           <div>
-            <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
               <span style="color: #94a3b8; font-weight: 600;">${t.ch01_velocity_slider}</span>
-              <span style="color: #10b981; font-weight: 750; font-family: monospace;">${laminarVelocity.toFixed(2)} m/s</span>
+              <span style="color: #10b981; font-weight: 750; font-variant-numeric: tabular-nums;">${laminarVelocity.toFixed(2)} m/s</span>
             </div>
             <input type="range" id="ch01VelocitySlider" aria-label="${esc(t.ch01_velocity_slider)}" aria-valuenow="${laminarVelocity}" aria-valuetext="${laminarVelocity.toFixed(2)} m/s" min="0.20" max="0.65" step="0.05" value="${laminarVelocity}" style="width: 100%; accent-color: #10b981; cursor: pointer;">
-            <div style="display: flex; justify-content: space-between; font-size: 9px; color: #64748b; margin-top: 2px;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #64748b; margin-top: 2px;">
               <span>${lang === 'en' ? "0.20 m/s (low end)" : "0.20 m/s（低端）"}</span>
               <span>${lang === 'en' ? "0.45 m/s (reference)" : "0.45 m/s（參考）"}</span>
               <span>${lang === 'en' ? "0.65 m/s (high end)" : "0.65 m/s（高端）"}</span>
@@ -177,14 +177,14 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
       dashboardHtml = `
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label" style="text-transform:none">${t.ch01_cn_label}</div>
-          <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark); font-family: monospace;">
+          <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark);">
             ${lang === 'en' ? `${c01Limit.toLocaleString()} particles/m³` : `${c01Limit.toLocaleString()} 顆/m³`}
           </div>
           <div class="eng-obj-metric-note">${lang === 'en' ? `N=${isoClass}; 0.5µm formula estimate: ${c05Display} particles/m³. ISO table applicability unverified.` : `N=${isoClass}；0.5µm公式估算：${c05Display} 顆/m³。ISO分類表適用組合未確認。`}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? `${t.ch01_ach_label} & Ideal Transit` : `${t.ch01_ach_label}與理想穿越時間`}</div>
-          <div class="eng-obj-metric-value" style="color: var(--semi-teal); font-family: monospace;">
+          <div class="eng-obj-metric-value" style="color: var(--semi-teal);">
             ${lang === 'en' ? `${ach} changes/hr (${residenceTime}s)` : `${ach} 次/hr (${residenceTime}s)`}
           </div>
           <div class="eng-obj-metric-note">${lang === 'en' ? `Assumes 100% FFU coverage and H=3.0m. H/v=${residenceTime}s is ideal transit through H, not complete room-air replacement.` : `假設100%FFU覆蓋、H=3.0m；H/v=${residenceTime}s為理想穿越高度時間，非全室完全置換。`}</div>
@@ -367,17 +367,17 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? "Cleanroom, AMHS & Facility Examples" : "無塵室、AMHS與廠務示例"}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'ISO 1–3 · OHT/FOUP · 18.2 MΩ UPW' : 'ISO 1–3 · OHT/FOUP · 18.2 MΩ UPW'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'ISO 1–3 · OHT/FOUP · 18.2 MΩ UPW' : 'ISO 1–3 · OHT/FOUP · 18.2 MΩ UPW'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? "ULPA, OHT/Stocker/EFEM, 18.2 MΩ·cm UPW, gas and abatement are teaching examples; equipment conditions are uncalibrated." : "ULPA、OHT/Stocker/EFEM、18.2 MΩ·cm UPW、特氣與廢氣處理為教學概覽；設備條件未校準"}</div>
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? "Cleanroom & UPW Teaching Formulas" : "潔淨環境與UPW教學公式"}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'Cn = 10^N(0.1/D)^2.08 · 18.18 MΩ·cm' : 'Cn = 10^N(0.1/D)^2.08 · 18.18 MΩ·cm'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #0284c7;">${lang === 'en' ? 'Cn = 10^N(0.1/D)^2.08 · 18.18 MΩ·cm' : 'Cn = 10^N(0.1/D)^2.08 · 18.18 MΩ·cm'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? "Particle-formula applicability is unverified; FOUP purge RH <1% is an example, not an oxidation-prevention guarantee." : "微粒公式適用域未確認；FOUP吹氣RH <1%為教學條件，不保證抑制氧化"}</div>
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'AMC Haze · UPW Silica · VC-E Vib' : 'AMC 霧霾 · UPW 膠體矽 · VC-E 精密微振動'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? 'AMC Haze · UPW Silica · VC-E Vib' : 'AMC 霧霾 · UPW 膠體矽 · VC-E 精密微振動'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? "AMC <1ppb, UPW colloidal silica and Sub-Fab vibration are diagnostic examples; site-specific thresholds and controls require verification." : "AMC <1ppb、UPW膠體矽及Sub-Fab振動為排查主題；閾值與控制效果依場域驗證"}</div>
           </div>
         </div>

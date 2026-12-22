@@ -386,14 +386,15 @@ export function openPhotoLightbox(initialId, lang, doc) {
       renderContent();
     });
 
-    viewport?.addEventListener('mousedown', e => {
-      if (e.target.closest('.photo-hotspot-pin')) return;
+    viewport?.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.target.closest('.photo-hotspot-pin')) return;
       startX = e.clientX - panX;
       startY = e.clientY - panY;
       viewport.style.cursor = 'grabbing';
-      // 拖曳會移出照片範圍，所以監聽 window；放開滑鼠就移除，否則關閉後的視窗會一直被留住
+      // 拖曳會移出照片範圍，所以監聽 window；放開就移除，否則關閉後的視窗會一直被留住
       const drag = new AbortController();
-      window.addEventListener('mousemove', e => {
+      window.addEventListener('pointermove', e => {
+        if (!e.isPrimary) return;
         panX = e.clientX - startX;
         panY = e.clientY - startY;
         updateTransform();
@@ -401,10 +402,12 @@ export function openPhotoLightbox(initialId, lang, doc) {
       // 拖到標題列或說明時不選取文字；不擋 mousedown，點照片才會照舊把鍵盤焦點帶回視窗
       window.getSelection().removeAllRanges();
       window.addEventListener('selectstart', e => e.preventDefault(), { signal: drag.signal });
-      window.addEventListener('mouseup', () => {
-        viewport.style.cursor = 'grab';
-        drag.abort();
-      }, { signal: drag.signal });
+      for (const end of ['pointerup', 'pointercancel']) {
+        window.addEventListener(end, () => {
+          viewport.style.cursor = 'grab';
+          drag.abort();
+        }, { signal: drag.signal });
+      }
     });
 
     viewport?.addEventListener('wheel', e => {
@@ -451,6 +454,7 @@ export function openPhotoLightbox(initialId, lang, doc) {
 
   dialog.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      e.preventDefault(); // 疊在全螢幕模型上時，一次只關最上層
       dialog.close();
     } else if (e.key === 'ArrowLeft') {
       currentIdx = (currentIdx - 1 + ALL_PHOTO_IDS.length) % ALL_PHOTO_IDS.length;
@@ -611,6 +615,7 @@ export function openPhysicsCalculator(chId, lang, doc) {
 
   dialog.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      e.preventDefault(); // 疊在全螢幕模型上時，一次只關最上層
       dialog.close();
     }
   });
@@ -667,16 +672,22 @@ export function openQuizModal(chId, lang, doc) {
           <div class="quiz-options-list">
             ${opts.map((opt, idx) => {
               let optClass = 'quiz-opt-btn';
+              let mark = ''; // 對錯不只靠顏色
               if (isAnswered) {
-                if (idx === q.answer) optClass += ' is-correct';
-                else if (idx === selectedOption) optClass += ' is-wrong';
+                if (idx === q.answer) {
+                  optClass += ' is-correct';
+                  mark = `<span class="opt-mark">${icon('check')}${lang === 'en' ? 'Correct answer' : '正確答案'}</span>`;
+                } else if (idx === selectedOption) {
+                  optClass += ' is-wrong';
+                  mark = `<span class="opt-mark">${icon('close')}${lang === 'en' ? 'Your answer' : '你的答案'}</span>`;
+                }
               } else if (selectedOption === idx) {
                 optClass += ' is-selected';
               }
               return `
                 <button type="button" class="${optClass}" data-idx="${idx}" ${isAnswered ? 'disabled' : ''}>
                   <span class="opt-prefix">${String.fromCharCode(65 + idx)}.</span>
-                  <span class="opt-text">${escapeHtml(opt)}</span>
+                  <span class="opt-text">${escapeHtml(opt)}</span>${mark}
                 </button>
               `;
             }).join('')}
@@ -735,6 +746,7 @@ export function openQuizModal(chId, lang, doc) {
 
   dialog.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      e.preventDefault(); // 疊在全螢幕模型上時，一次只關最上層
       dialog.close();
     }
   });
@@ -775,7 +787,7 @@ export function openOcapModal(chId, lang, doc) {
           <span class="ocap-badge">${lang === 'en' ? 'OCAP STANDARD PROCEDURE' : 'OCAP 異常處置標準流程'}</span>
           <h2 class="ocap-title">${escapeHtml(title)}</h2>
         </div>
-        <div style="display: flex; align-items: center; gap: 8px;">
+        <div class="ocap-header-actions">
           <button type="button" class="btn-print-8d" aria-expanded="false" title="${lang === 'en' ? 'View, print, or export formal 8D problem solving sheet' : '檢視、列印或匯出標準 8D 異常處置工程表單'}">${icon('printer')}${lang === 'en' ? '8D Sheet' : '8D 異常報告'}</button>
           <button type="button" class="ocap-close-btn" title="${lang === 'en' ? 'Close (Esc)' : '關閉視窗'}">${icon('close')}</button>
         </div>
@@ -837,7 +849,7 @@ export function openOcapModal(chId, lang, doc) {
     if (panel) {
       panel.hidden = !panel.hidden;
       btn8d.setAttribute('aria-expanded', String(!panel.hidden));
-      if (!panel.hidden) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!panel.hidden) panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       return;
     }
     const report = generate8dFromOcap(chId, lang);
@@ -873,7 +885,7 @@ export function openOcapModal(chId, lang, doc) {
     `;
     ocapBody?.append(panel);
     btn8d.setAttribute('aria-expanded', 'true');
-    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 
     panel.querySelector('.btn-close-8d')?.addEventListener('click', () => {
       panel.hidden = true;
@@ -903,6 +915,7 @@ export function openOcapModal(chId, lang, doc) {
 
   dialog.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      e.preventDefault(); // 疊在全螢幕模型上時，一次只關最上層
       dialog.close();
     }
   });
@@ -1013,7 +1026,7 @@ export function renderEngineeringCard(container, markup, labels) {
           </div>
         </div>
 
-        <div class="photo-img-wrap ${state.showHotspots ? 'has-hotspots' : ''}" title="${lang === 'en' ? 'Double click to open Lightbox' : '點擊在模式間切換，雙擊開啟微觀燈箱'}">
+        <div class="photo-img-wrap ${state.showHotspots ? 'has-hotspots' : ''}" style="--photo-ratio: ${photo.width / photo.height}" title="${lang === 'en' ? 'Double click to open Lightbox' : '點擊在模式間切換，雙擊開啟微觀燈箱'}">
           <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(title)}" class="eng-real-photo" width="${photo.width}" height="${photo.height}">
           ${hotspots.length ? `
             <div class="photo-hotspots-layer" role="region" aria-label="${lang === 'en' ? 'Microscopic Hotspots' : '微觀特徵熱點'}">

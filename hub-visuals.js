@@ -109,7 +109,7 @@ export function finfetSvg(isEn) {
   left += ext(277, 200, 352, 200) + ext(340, 270, 352, 270) + tick(348, 200, 348, 270) + txt(354, 240, 'Hfin', 'start', 14, 700);
   left += ext(103, 196, 103, 128) + ext(117, 196, 117, 128) + tick(103, 132, 117, 132) + txt(110, 124, 'Wfin', 'middle', 14, 700);
   left += txt(190, 78, T('A–A′：沿閘極、橫切鰭片', 'A–A′: along the gate, across the fins'), 'middle', 15, 700);
-  left += txt(190, 180, T('金屬閘極包住鰭片三面', 'Metal gate wraps three sides'), 'middle', 13.5, 700, '#ffffff');
+  left += txt(190, 180, T('金屬閘極包住鰭片三面', 'Metal gate wraps three sides'), 'middle', 13.5, 700, '#0f172a');
   left += txt(148, 290, 'STI', 'middle', 13.5, 700, '#1e3a8a');
   left += txt(190, 330, T('矽基板', 'Si substrate'), 'middle', 13.5, 700, '#1e293b');
   // 右：沿單一鰭片

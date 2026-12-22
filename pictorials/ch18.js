@@ -259,7 +259,7 @@ function patScreens(spec, en, kit) {
   a += `<path d="M${cx} ${py + 80} V${yb}" stroke="${TEAL}" stroke-width="1.6"/><path d="M${lo} ${py + 80} V${yb} M${hi} ${py + 80} V${yb}" stroke="${HOT}" stroke-width="1.6" stroke-dasharray="5 3"/><path d="M${usl} ${py + 62} V${yb}" stroke="${INK_2}" stroke-width="2"/>`;
   a += `<rect x="${mx - bw / 2}" y="${yb - 4}" width="${bw}" height="4" fill="${BAD}" stroke="${BAD_S}"/><rect x="${mx - bw / 2 - 4}" y="${yb - 9}" width="${bw + 8}" height="13" rx="2" fill="none" stroke="${RED}" stroke-width="1.6"/>`;
   a += `<path d="M30 ${yb} H306" stroke="${INK_2}"/>` + t(306, yb + 15, L('leak'), 10, MUTED, 'end', 600);
-  a += t(cx, py + 74, L('median'), 10, TEAL, 'middle', 700) + t(hi, py + 74, L('cage'), 10, HOT, 'middle', 700) + t(306, py + 56, L('usl'), 10, INK_2, 'end', 700);
+  a += t(cx, py + 74, L('median'), 10, TEAL, 'middle', 700) + t(hi, py + 74, L('cage'), 10, '#9a3412', 'middle', 700) + t(306, py + 56, L('usl'), 10, INK_2, 'end', 700);
   const m1 = para(36, yb + 36, L('maverick'), 266, 10.5, RED, 'start', 800);
   let my = yb + 36 + m1.height;
   const m2 = para(36, my, L('deviate'), 266, 10, INK_2, 'start'); my += m2.height;

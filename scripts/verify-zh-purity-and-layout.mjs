@@ -910,6 +910,17 @@ async function main() {
         // 操作品質訊號實驗室與概念練習
         // 3.4.0：點流程圖的站點後，畫面須停在該站解說，焦點也須在標題上（3.3.0 以前因判斷條件找錯外框而失效）
         await page.goto(`${baseUrl}#explore/pattern/film`, { waitUntil: 'networkidle' });
+        // 3.5.0：滑過主要動作時底色不得變淺而看不見白字（3.4.6 對比只有 1.17）
+        await page.locator('.step-next').first().hover();
+        await page.waitForTimeout(250);
+        const hoverContrast = await page.locator('.step-next').first().evaluate(el => {
+          const luminance = color => color.match(/[\d.]+/g).slice(0, 3).map(v => v / 255)
+            .map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+            .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+          const [light, dark] = [getComputedStyle(el).color, getComputedStyle(el).backgroundColor].map(luminance).sort((a, b) => b - a);
+          return (light + 0.05) / (dark + 0.05);
+        });
+        if (hoverContrast < 4.5) exploreFailures.push(`${mountName} #explore 滑過「下一站」時文字對比不足：${hoverContrast.toFixed(2)}`);
         await page.locator('.flow-node[href="#explore/pattern/clean"]').click();
         const revealed = await page.waitForFunction(() => {
           const title = document.querySelector('#detailTitle');
@@ -953,13 +964,43 @@ async function main() {
         // 在 #ch04 測試全部互動控制與子彈窗
         await page.goto(`${baseUrl}#ch04`, { waitUntil: 'networkidle' });
         await showEngineeringModel(page, 'ch04');
+        // 3.5.0：捲到互動模型時，大綱仍須標出目前位置（模型自己的小標題不在大綱裡）
+        await page.locator('.eng-obj-card h3').first().evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 60, behavior: 'instant' }));
+        await page.waitForTimeout(300); // 等捲動處理完，否則看到的是上一段留下的標記
+        if (await page.locator('.toc-link.is-active').count() !== 1) chapterFailures.push(`${mountName} #ch04 捲到互動模型時大綱沒有標出目前位置`);
         for (const mode of ['schematic', 'photo', 'overlay', 'split']) {
           const btn = page.locator(`.eng-obj-card [data-view-mode="${mode}"]`);
           if (await btn.count()) {
             await btn.click();
             chapterFailures.push(...(await collectVisibleTextAndAudit(page, `${mountName} #ch04 mode=${mode}`)));
           }
+          // 3.5.0：疊合檢視的標註須落在照片的正確位置且全部看得到（3.4.6 依外框定位，最多偏離照片寬高的 25%）
+          if (mode === 'overlay') {
+            const drift = await page.evaluate(() => {
+              const image = document.querySelector('.photo-img-wrap img');
+              const frame = image.getBoundingClientRect();
+              const scale = Math.min(frame.width / image.naturalWidth, frame.height / image.naturalHeight);
+              const [width, height] = [image.naturalWidth * scale, image.naturalHeight * scale];
+              return Math.max(...[...document.querySelectorAll('.photo-hotspot-pin')].map(pin => {
+                const box = pin.getBoundingClientRect();
+                return Math.hypot((box.left + box.right) / 2 - (frame.right - width + width * parseFloat(pin.style.left) / 100),
+                  (box.top + box.bottom) / 2 - (frame.top + (frame.height - height) / 2 + height * parseFloat(pin.style.top) / 100));
+              }));
+            });
+            if (!(drift < 2)) chapterFailures.push(`${mountName} #ch04 疊合檢視的標註偏離照片 ${drift}px`);
+          }
         }
+
+        // 3.5.0：全螢幕模型上再開視窗，按一次 Esc 只關最上層
+        await page.locator('.eng-obj-card [data-action="fullscreen"]').click();
+        await page.locator('.btn-open-calc').click();
+        const layers = [];
+        for (let press = 0; press < 2; press += 1) {
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(100);
+          layers.push(await page.locator('dialog[open]').count());
+        }
+        if (layers.join() !== '1,0') chapterFailures.push(`${mountName} #ch04 Esc 沒有逐層關閉：${layers.join()}`);
 
         // 物理沙盒
         await page.locator('.btn-open-calc').click();
@@ -1025,6 +1066,17 @@ async function main() {
             chapterFailures.push(`${mountName} #ch04 點擊 .btn-print-8d 後未開啟 8D 報告檢視介面`);
           } else {
             chapterFailures.push(...(await collectVisibleTextAndAudit(page, `${mountName} #ch04 8D 異常報告`)));
+            // 3.5.0：按收合後報告必須真的收起，再按一次可重新展開
+            const report8d = page.locator('.ocap-8d-panel');
+            await page.locator('.btn-close-8d').click();
+            const collapsed = !(await report8d.isVisible());
+            await btn8d.click();
+            if (!collapsed || !(await report8d.isVisible())) chapterFailures.push(`${mountName} #ch04 8D 異常報告 收合或重新展開無效`);
+            // 3.5.0：列印時要印出 8D 報告本身（3.4.6 印出的是章節頁，沒有報告）
+            await page.emulateMedia({ media: 'print' });
+            const printed = [await report8d.isVisible(), await page.locator('.app-container').isVisible()];
+            await page.emulateMedia({ media: 'screen' });
+            if (printed.join() !== 'true,false') chapterFailures.push(`${mountName} #ch04 8D 異常報告 列印內容不正確（報告、章節頁）：${printed.join()}`);
             // 關閉可能額外開啟的 8D dialog
             await page.keyboard.press('Escape');
             await page.waitForTimeout(100);
@@ -1040,6 +1092,8 @@ async function main() {
         chapterFailures.push(...(await collectVisibleTextAndAudit(page, `${mountName} #ch04 實體照片燈箱`)));
         // 3.4.4：照片拖出範圍仍跟著滑鼠、放開就停；換張後按 Esc，頁面與記憶體都不得留下已關閉的視窗
         const photoArea = await page.locator('.lightbox-viewport').boundingBox();
+        // 3.5.0：觸控拖曳靠 pointer 事件，照片區須關掉瀏覽器自己的捲動，手指才拖得動
+        if (await page.locator('.lightbox-viewport').evaluate(area => getComputedStyle(area).touchAction) !== 'none') chapterFailures.push(`${mountName} #ch04 實體照片燈箱 觸控無法拖曳`);
         const photoShift = () => page.locator('.lightbox-transform-layer').evaluate(layer => new DOMMatrix(layer.style.transform).e);
         const [photoX, photoY] = [photoArea.x + photoArea.width / 2, photoArea.y + 8];
         await page.mouse.move(photoX, photoY);

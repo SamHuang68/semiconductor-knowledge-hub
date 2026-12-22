@@ -167,7 +167,7 @@ export function journeyArt(index, isEn = false) {
     const dies = Array.from({ length: 25 }, (_, i) => `<rect x="${210 + (i % 5) * 22}" y="${58 + Math.floor(i / 5) * 22}" width="18" height="18" fill="${i % 7 === 0 ? '#fde68a' : '#99f6e4'}" stroke="#0f766e"/>`).join('');
     drawing = `<rect x="36" y="52" width="140" height="120" fill="#f8fafc" stroke="#334155"/><path d="M52 140 l20 -28 16 12 18 -36 16 10 28 -24" fill="none" stroke="#075985" stroke-width="2"/><text x="106" y="78" text-anchor="middle" fill="#0f172a" font-size="16">WAT</text><text x="106" y="156" text-anchor="middle" fill="#334155" font-size="12">${isEn ? 'Parametric Test' : '製程電性'}</text>${dies}<text x="264" y="184" text-anchor="middle" fill="#334155" font-size="12">${isEn ? 'Illustrative binning only' : '分類示意，非實際良率'}</text>`;
   }
-  return `<svg viewBox="0 0 420 230" role="img" aria-label="${caption}"><text x="16" y="22" fill="#334155" font-size="12">${scaleNote}</text>${drawing}<text x="210" y="218" text-anchor="middle" fill="#334155" font-size="13">${caption}</text></svg>`;
+  return `<svg viewBox="0 0 420 230" role="img" aria-label="${caption}"><text x="16" y="22" fill="#334155" font-size="12">${scaleNote}</text><g transform="translate(${[30, 10, 10, 34][index]})">${drawing}</g><text x="210" y="218" text-anchor="middle" fill="#334155" font-size="13">${caption}</text></svg>`;
 }
 
 /**

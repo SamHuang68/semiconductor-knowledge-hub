@@ -1,7 +1,10 @@
 /* Silicon enterprise tokens. Cleanroom Precision Light Mode (Rule 0003: 100% light surfaces). */
 :root {
   --ds-font-sans: "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
-  --ds-font-mono: "IBM Plex Mono", "SFMono-Regular", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  /* 中文字型要排在 monospace 之前：少了它，等寬字裡的中文在 Windows 會掉到細明體點陣字 */
+  /* 圖中標註與公式：英數與「·」要用窄字形，所以西文字型排在中文之前 */
+  --ds-font-figure: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --ds-font-mono: "IBM Plex Mono", "SFMono-Regular", ui-monospace, Consolas, "Liberation Mono", Menlo, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", monospace;
   --hub-keepout: clamp(1.25rem, 3.6vw, 3.5rem);
   --hub-max-width: 92.5rem;
   --ds-size-1: 12px;

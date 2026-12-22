@@ -19,23 +19,26 @@ import { CHAPTER_CATALOG, loadChapterRecord } from '../data/chapters-data.js';
 import { FAB_FLOW_NODES } from '../data/fab-flow.js';
 import { SCENARIOS } from '../data/scenario-paths.js';
 import { EXERCISES } from '../scenario-practice.js';
+import { PHYSICS_CALCULATORS } from '../data/calculators-data.js';
+import { OCAP_TREES } from '../data/ocap-data.js';
+import { REAL_PHOTOS_DATA } from '../data/real-photos.js';
 
 const listFile = name => fileURLToPath(new URL(`../assets/fonts/${name}`, import.meta.url));
 const FILE = listFile('heading-chars.txt');
 const CHAPTER_FILE = listFile('heading-chars-chapters.txt');
 const { zh } = readI18n();
-// 直接寫在頁面程式裡的標題（scenario-explorer、scenario-diagrams、signal-reading、extended-exploration、hub-visuals、glossary-page），改字時這裡要一起改
+// 直接寫在頁面程式裡的標題（scenario-explorer、scenario-diagrams、signal-reading、extended-exploration、hub-visuals、glossary-page、legend-viewer、404.html），改字時這裡要一起改
 const pageHeadings = [
   '今天想弄懂什麼？', '圖是入口，教材是底稿', '把這一站串起來',
   '：前後有何不同？', '三種封裝結構，一起看', '如果量測曲線變成這樣？',
-  '十二個教學站點', '潔淨室等級', '參考影像', '術語總表'
+  '十二個教學站點', '潔淨室等級', '參考影像', '術語總表', '・', '這本書裡沒有這個頁面'
 ];
 const headings = [
   zh.explore_hero_h1, zh.atlas_title, zh.jargon_title, zh.search_modal_title, zh.shortcuts_modal_title,
   zh.brand_title, zh.brand_short, zh.home_h1, zh.home_parts_title, zh.home_ask_title, zh.fab_flow_title,
   ...FAB_FLOW_NODES.map(node => node.nameZh),
   ...CHAPTER_CATALOG.map(chapter => chapter.part),
-  ...SCENARIOS.flatMap(scenario => [scenario.question, ...scenario.nodes.map(node => node.title)]),
+  ...SCENARIOS.flatMap(scenario => [scenario.question, scenario.label, ...scenario.nodes.map(node => node.title)]),
   ...Object.values(EXERCISES).map(exercise => exercise.zh.title),
   ...pageHeadings
 ];
@@ -43,7 +46,8 @@ const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).
 const need = [...new Set(headings.join('').replace(/<[^>]+>/g, '') + ascii + '，。、？！：；（）「」　·–—’…')].sort().join('');
 
 const records = await Promise.all(CHAPTER_CATALOG.map(chapter => loadChapterRecord(chapter.id)));
-const chapterHeadings = records.flatMap(record => [record.fullTitle, ...record.headings.map(heading => heading.text)]).join('') + '可核對的來源';
+const chapterHeadings = records.flatMap(record => [record.fullTitle, ...record.headings.map(heading => heading.text)]).join('') + '可核對的來源觀念隨堂快測'
+  + [PHYSICS_CALCULATORS, OCAP_TREES, REAL_PHOTOS_DATA].flatMap(data => Object.values(data).map(item => item.titleZh)).join('');
 const needChapters = [...new Set(chapterHeadings)].filter(ch => !need.includes(ch)).sort().join('');
 
 if (process.argv[2] === '--write') {

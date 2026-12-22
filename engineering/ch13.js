@@ -49,7 +49,7 @@ export function renderMemoryTechObject(container, lang = 'zh') {
             <span class="eng-obj-slider-val">${dramTemp}°C</span>
           </div>
           <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 11px; color: #94a3b8; font-family: monospace;">${t.ch13_cap_val}: <strong style="color: #38bdf8; font-size: 13px;">${cCell.toFixed(1)} fF</strong></span>
+            <span style="font-size: 13px; color: #94a3b8; font-variant-numeric: tabular-nums;">${t.ch13_cap_val}: <strong style="color: #38bdf8; font-size: 13px;">${cCell.toFixed(1)} fF</strong></span>
             <span class="ch13-status-badge" data-low="${tRet < refreshWindowMs}" style="font-size: 11px; padding: 2px 7px; border-radius: 4px; background: rgba(15,23,42,0.6); border: 1px solid var(--border-subtle); color: ${tRet < refreshWindowMs ? '#ef4444' : '#10b981'}; font-weight: 700;">
               ${t.ch13_tret_val}: ${tRet.toFixed(0)} ms (${lang === 'en' ? `${retMargin}× margin` : `${retMargin}× 裕度`})
             </span>
@@ -112,7 +112,7 @@ export function renderMemoryTechObject(container, lang = 'zh') {
               <text x="${refiX}" y="122" text-anchor="middle" fill="#fbbf24" font-size="8.5">tREFW</text>
               <!-- 動態電壓衰減軌跡 -->
               <path d="${decayPath}" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
-              <text x="5" y="15" fill="#38bdf8" font-size="8.5" font-family="monospace">1.1V (VDD)</text>
+              <text x="5" y="15" fill="#38bdf8" font-size="8.5">1.1V (VDD)</text>
             </g>
 
             <text x="105" y="210" text-anchor="middle" fill="${retMargin >= 2.0 ? '#34d399' : '#ef4444'}" font-size="10" font-weight="700">
@@ -163,7 +163,7 @@ export function renderMemoryTechObject(container, lang = 'zh') {
             <span class="eng-obj-slider-val">${nandLayers} ${lang === 'en' ? 'layers' : '層'}</span>
           </div>
           <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 11px; color: #94a3b8; font-family: monospace;">${lang === 'en' ? `Total stack height:` : `總堆疊厚度:`} <strong style="color: #38bdf8; font-size: 13px;">${stackH} µm</strong></span>
+            <span style="font-size: 13px; color: #94a3b8; font-variant-numeric: tabular-nums;">${lang === 'en' ? `Total stack height:` : `總堆疊厚度:`} <strong style="color: #38bdf8; font-size: 13px;">${stackH} µm</strong></span>
             <span class="ch13-status-badge" style="font-size: 11px; padding: 2px 7px; border-radius: 4px; background: rgba(15,23,42,0.6); border: 1px solid var(--border-subtle); color: #fbbf24; font-weight: 700;">
               ${lang === 'en' ? `HAR hole aspect ratio:` : `HAR 孔深寬比:`} ${harAR}:1 (${lang === 'en' ? `${decks} Deck${decks > 1 ? 's' : ''}` : `${decks} 疊層`})
             </span>
@@ -325,17 +325,17 @@ export function renderMemoryTechObject(container, lang = 'zh') {
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Memory & Emerging NVM Clauses' : '記憶體全譜系（記憶體譜系）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'DRAM 4F² · CBA · HBM · MRAM/FeRAM' : 'DRAM 4F² · CBA · HBM · MRAM/FeRAM'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'DRAM 4F² · CBA · HBM · MRAM/FeRAM' : 'DRAM 4F² · CBA · HBM · MRAM/FeRAM'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'DRAM 4F² VCT/3D, 3D NAND CBA, HBM MR-MUF/TC-NCF & MRAM/RRAM/FeRAM' : 'DRAM 4F² VCT/3D、3D NAND CBA、HBM MR-MUF/TC-NCF 與 MRAM/RRAM/FeRAM'}</div>
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Charge-Sharing & F-N Tunneling Law' : 'DRAM 電荷分配與 F-N 穿隧律（物理定律）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'ΔV_BL = Vdd/[2(1+C_BL/C_s)] · BW = N·R/8' : 'ΔV_BL = Vdd/[2(1+C_BL/C_s)] · BW = N·R/8'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #0284c7;">${lang === 'en' ? 'ΔV_BL = Vdd/[2(1+C_BL/C_s)] · BW = N·R/8' : 'ΔV_BL = Vdd/[2(1+C_BL/C_s)] · BW = N·R/8'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'DRAM 50:1 capacitor, 3D NAND F-N tunneling & HBM4 2048-bit BW' : 'DRAM 50:1 高深寬比電容、3D NAND F-N 穿隧與 HBM4 2048-bit 頻寬'}</div>
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure & OCAP Teaching Topics' : '失效與 OCAP 教學議題'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'DRAM VRT · WL Mo Void · HBM MR-MUF' : 'DRAM 可變保持時間（VRT）· 字元線鉬空洞 · HBM 模塑底填（MR-MUF）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? 'DRAM VRT · WL Mo Void · HBM MR-MUF' : 'DRAM 可變保持時間（VRT）· 字元線鉬空洞 · HBM 模塑底填（MR-MUF）'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Topics: DRAM VRT and On-Die ECC; word-line fill and fluorine-free Mo; HBM bridges and MR-MUF. No claim of eliminating failures.' : '議題：DRAM VRT 與 On-Die ECC、字元線填孔與無氟鉬、HBM 橋接與 MR-MUF；不宣稱能消除失效。'}</div>
           </div>
         </div>
