@@ -90,7 +90,7 @@ export const PHYSICS_CALCULATORS = {
     id: 'ch03',
     titleZh: 'CZ 偏析與拉速教學估算器',
     titleEn: 'CZ Segregation and Illustrative Pull-Speed Calculator',
-    formulaLatex: 'C_s/C_0 = k_0(1-f_s)^{k_0-1}, \\quad V_{example}[mm/min] = 0.065\\,G[K/cm]',
+    formulaLatex: 'C_s/C_0 = k_0(1-f_s)^{k_0-1}, \\quad V_{example}\\,\\text{[mm/min]} = 0.065\\,G\\,\\text{[K/cm]}',
     descriptionZh: 'Scheil 式以完全混合液相、固相無擴散及固定偏析係數估算相對濃度。拉速欄只計 G × 0.065，係數未校準；不是最大拉速、300mm 製程建議或 Voronkov 合格判定。',
     descriptionEn: 'The Scheil estimate assumes a well-mixed liquid, no solid diffusion and a constant segregation coefficient. Pull speed is only G × 0.065 with an uncalibrated coefficient; it is not a maximum speed, 300mm process recommendation or Voronkov acceptance criterion.',
     params: [
@@ -269,7 +269,7 @@ export const PHYSICS_CALCULATORS = {
     id: 'ch10',
     titleZh: '表面散射電阻率與相對電遷移壽命教學計算器',
     titleEn: 'Surface-Scattering Resistivity & Relative EM Lifetime Teaching Calculator',
-    formulaLatex: '\\rho(d) = \\rho_0 \\left[1 + \\frac{3}{8}\\frac{\\lambda}{d}(1-p)\\right], \\quad \\frac{L}{L_{ref}} = \\left(\\frac{J_{ref}}{J}\\right)^2 \\exp\\left[\\frac{E_a}{k_B}\\left(\\frac{1}{T}-\\frac{1}{T_{ref}}\\right)\\right]',
+    formulaLatex: '\\rho(d) = \\rho_0 \\left[1 + \\frac{3}{8}\\frac{\\lambda}{d}(1-p)\\right], \\quad \\frac{L}{L_{ref}} = \\left(\\frac{J_{ref}}{J}\\right)^2 \\exp\\left[\\frac{E_a}{k_B}\\left(\\frac{1}{T} - \\frac{1}{T_{ref}}\\right)\\right]',
     descriptionZh: '<20nm 導線為教學情境；僅含簡化表面散射，未另計晶界散射。相對壽命以 Jref=2 MA/cm²、Tref=105°C（378.15 K）定義為1；n=2、Ea=0.9 eV 是教學假設。曲線與數值卡共用當前 J、T；參考條件固定，不換算年限或作產品合格判定。',
     descriptionEn: 'Sub-20nm wires are a teaching scenario; surface scattering has no separate grain-boundary term. Relative lifetime is defined as 1 at Jref=2 MA/cm² and Tref=105°C (378.15 K); n=2 and Ea=0.9 eV are teaching assumptions. The curve and card share the current J and T, with fixed reference conditions. No conversion to years or product qualification.',
     params: [
@@ -572,7 +572,7 @@ export const PHYSICS_CALCULATORS = {
     id: 'ch22',
     titleZh: '熱加速因子與 FIT 教學計算器',
     titleEn: 'Thermal Acceleration and Illustrative FIT Calculator',
-    formulaLatex: 'AF = \\exp\\!\\left[\\frac{E_a}{k_B}\\left(\\frac1{T_{use}}-\\frac1{T_{stress}}\\right)\\right],\\quad FIT_{example}=\\frac{0.92\\times10^9}{H_{test}\\,AF}',
+    formulaLatex: 'AF = \\exp\\left[\\frac{E_a}{k_B}\\left(\\frac1{T_{use}} - \\frac1{T_{stress}}\\right)\\right],\\quad FIT_{example} = \\frac{0.92\\times10^9}{H_{test}\\,AF}',
     descriptionZh: '只計 Arrhenius 熱加速，不含濕度／Peck 或電壓項。活化能為教學取值；FIT 欄沿用固定 0.92 示例因子，未由失效件數或信賴水準校準，不能視為實測失效率或資格認證。下方浴缸圖為獨立示意，不隨本計算器滑桿變動。',
     descriptionEn: 'Calculates Arrhenius thermal acceleration only, without humidity/Peck or voltage terms. Activation energies are illustrative. The FIT field retains a fixed 0.92 example factor, not calibrated from failure counts or a confidence level; it is not a measured failure rate or qualification result. The bathtub plot below is a separate illustration and does not follow these sliders.',
     params: [
@@ -624,7 +624,7 @@ export const PHYSICS_CALCULATORS = {
     id: 'ch24',
     titleZh: '供電網路 L·di/dt 與 I·R 壓降教學計算器',
     titleEn: 'PDN L·di/dt and I·R Voltage-Drop Teaching Calculator',
-    formulaLatex: '\\Delta V_{PDN}=L\\frac{di}{dt}+IR',
+    formulaLatex: '\\Delta V_{PDN} = L\\frac{di}{dt} + IR',
     descriptionZh: '計算簡化集中元件模型的電感與電阻壓降及其比例；沒有計算 RowHammer 翻轉。預設值未經元件校準，未包含去耦、頻率相依阻抗或時域響應，輸出不能直接作電源完整性合格判定。',
     descriptionEn: 'Calculate inductive and resistive drop and their shares in a simplified lumped model; RowHammer bit flips are not calculated. Defaults are uncalibrated and omit decoupling, frequency-dependent impedance and time-domain response, so outputs do not establish power-integrity compliance.',
     params: [

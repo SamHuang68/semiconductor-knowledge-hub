@@ -963,7 +963,7 @@ async function main() {
 
         // 物理沙盒
         await page.locator('.btn-open-calc').click();
-        await page.locator('.physics-calc-modal[open]').waitFor();
+        await page.locator('.physics-calc-modal[open] .math-frac').first().waitFor(); // 3.4.1：公式須排版，不得顯示 LaTeX 原始碼
         if (await page.locator('.calc-preset-btn').count()) {
           await page.locator('.calc-preset-btn').first().click();
         }
@@ -1253,7 +1253,7 @@ async function main() {
         }
 
         await enPage.locator('.btn-open-calc').click();
-        await enPage.locator('.physics-calc-modal[open]').waitFor();
+        await enPage.locator('.physics-calc-modal[open] .math-frac').first().waitFor();
         if (await enPage.locator('.calc-preset-btn').count()) {
           await enPage.locator('.calc-preset-btn').first().click();
         }

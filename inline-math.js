@@ -5,6 +5,7 @@
  *   renderInlineMath(html)   HTML 字串 → 只轉文字節點裡的片段（含行內 <code>），標籤屬性與 <pre>／<script>／<style>／<svg>／<textarea> 內容不動
  *   inlineMathToText(text)   純文字（搜尋摘要）→ 去掉「$」、指令改成 Unicode，不含 HTML
  *   texToHtml(tex)／texToText(tex)  單一片段（不含「$」）
+ *   formulaHtml(tex)         獨立一行的公式（物理速算器）：分數排成上下兩層，括號隨高度放大；以「,」或「;」加 \quad 隔開的多條公式各成一塊
  * 支援的 TeX 子集：上下標、希臘字母與常用運算子、\text／\mathrm、\frac（行內 a/b）、\sqrt、\left／\right、函數名、重音、間距。
  * 不認得的指令保留名稱（去掉反斜線），不拋錯。
  */
@@ -67,14 +68,17 @@ const script = (chars, text, mark) => {
 };
 // 只給讀屏念的文字（沿用 styles.css 的 .visually-hidden）：根號內容非簡單式時補上括號
 const srOnly = t => `<span class="visually-hidden">${t}</span>`;
+// 獨立公式裡不可拆成兩行的組合：函數名與括號、括號與次方
+const keep = parts => { const all = join(parts); return node(`<span class="math-keep">${all.html}</span>`, all.text); };
 
 class Parser {
-  constructor(src) { this.src = src; this.i = 0; }
+  constructor(src, display = false) { this.src = src; this.i = 0; this.display = display; }
   peek() { return this.src[this.i]; }
-  // 解析到字串尾或遇到 stop（'}'、']'）為止
+  atRight() { return /^\\right(?![a-zA-Z])/.test(this.src.slice(this.i)); }
+  // 解析到字串尾或遇到 stop（'}'、']'、'\\right'）為止
   parseSeq(stop) {
     const parts = [];
-    while (this.i < this.src.length && this.peek() !== stop) {
+    while (this.i < this.src.length && this.peek() !== stop && !(stop === '\\right' && this.atRight())) {
       const atom = this.parseAtom();
       if (!atom) continue;
       if (parts.at(-1)?.open && /^[\p{L}\p{N}]/u.test(atom.text)) parts.push(node('', ' '));
@@ -172,9 +176,13 @@ class Parser {
     if (!m) { this.i++; return plain(ch); }
     const name = m[0];
     this.i += name.length;
+    if (this.display && name === 'Delta') this.skipSpaces(); // ΔV 的 Δ 緊貼後面的變數
     if (name in SYMBOLS) return plain(SYMBOLS[name]);
     if (name in SPACES) return plain(SPACES[name]);
-    if (FUNCTIONS.has(name)) return node(`<span class="math-up">${name}</span>`, name);
+    if (FUNCTIONS.has(name)) {
+      const fn = node(`<span class="math-up">${name}</span>`, name);
+      return this.display && /^\\left(?![a-zA-Z])/.test(this.src.slice(this.i)) ? keep([fn, this.parseCommand()]) : fn;
+    }
     if (UPRIGHT.has(name)) {
       const arg = this.parseTextArg();
       return node(`<span class="math-up">${arg.html}</span>`, arg.text);
@@ -190,9 +198,9 @@ class Parser {
     if (PASS.has(name)) return this.peek() === '{' || /\s/.test(this.peek() || '') ? this.parseArg() : plain('');
     switch (name) {
       case 'frac': case 'dfrac': case 'tfrac': {
-        const num = wrapParens(this.parseArg());
-        const den = wrapParens(this.parseArg());
-        const frac = join([num, plain('/'), den]);
+        const [top, bottom] = [this.parseArg(), this.parseArg()];
+        const frac = join([wrapParens(top), plain('/'), wrapParens(bottom)]);
+        if (this.display) return node(`<span class="math-frac"><span>${top.html}</span><span>${bottom.html}</span></span>`, frac.text);
         // 後面接乘項或上標（\frac{a}{b}^2 的指數作用在整個分數）時加括號
         const powered = this.src.slice(this.i).trimStart().startsWith('^');
         return powered || this.followedByFactor() ? join([plain('('), frac, plain(')')]) : frac;
@@ -214,7 +222,16 @@ class Parser {
       case 'left': case 'right': case 'middle': {
         this.skipSpaces();
         if (this.peek() === '.') { this.i++; return plain(''); }
-        return this.parseAtom(true) || plain('');
+        const delimiter = this.parseAtom(true) || plain('');
+        if (!this.display || name !== 'left') return delimiter;
+        const inner = this.parseSeq('\\right');
+        const close = this.atRight() ? this.parseCommand() : plain('');
+        const pair = delimiter.text + close.text;
+        const whole = join([delimiter, inner, close]);
+        // 括號裡有上下兩層的分數時，括號改由樣式畫成同高
+        if (!inner.html.includes('math-frac') || (pair !== '()' && pair !== '[]')) return whole;
+        const fence = node(`<span class="math-fence${pair === '[]' ? ' is-square' : ''}">${inner.html.trim()}</span>`, whole.text);
+        return this.peek() === '^' ? keep([fence, this.parseAtom()]) : fence;
       }
       case 'begin': case 'end': // aligned、cases 等環境只留內容，換行由 \\ 處理
         this.parseTextArg();
@@ -240,6 +257,11 @@ export function texToHtml(tex) {
   const { html, text } = new Parser(source).parseSeq();
   const token = !/\s|\\[,:; ]|\\q?quad/.test(source.trim()) && text.trim().length <= TOKEN_MAX;
   return `<span class="math${token ? ' math-token' : ''}">${html.trim()}</span>`;
+}
+
+export function formulaHtml(tex) {
+  const parts = decodeEntities(tex).split(/\s*[,;]\s*\\quad\s*/).map(part => `<span class="math">${new Parser(part, true).parseSeq().html.trim()}</span>`);
+  return `<div class="math-display" role="math" aria-label="${escapeHtml(texToText(tex))}">${parts.join('')}</div>`;
 }
 
 export function texToText(tex) {
