@@ -23,7 +23,9 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // 2.37.8：ch06 蝕刻後標籤與 Resist 錯位、ch08 前批文字與退火後凸墊、ch14 黃框、ch10 介電／阻障／閘極材料色，有意更新此值。
 // 2.37.9：源汲極改摻雜矽灰、STI／閘氧改氧化層色、鎢插塞獨立灰藍 token，有意更新此值。
 // 3.5.0：ch12 閘極／源極／汲極、ch18 動態鐵籠、ch20 覆晶路徑、ch21 訊號路徑標籤改用對比足夠的文字色（逐張比對：424 張中 10 張有差異，全為文字顏色），有意更新此值。
-const FROZEN_DIAGRAM_SHA256 = '2cc3f9e357eea0ec5a3b46b4bf74ddd1c56897839b013b8070e6e55b682fa3e7';
+// 3.5.2：ch05、ch06、ch09、ch10、ch16、ch18、ch21 疊在色塊上的標籤加深文字色，ch15 反射率標籤移離矽的邊線，ch20 圈字母底色改不透明
+// （逐張比對：424 張中 22 張有差異，線條、形狀、文字內容與數值都相同），有意更新此值。
+const FROZEN_DIAGRAM_SHA256 = '98f6cdd6266d5271d3b0c35a8acf819d7d13402edc11deec0b540c1260b4c8be';
 const diagramHash = createHash('sha256');
 let renderCount = 0;
 let specCount = 0;

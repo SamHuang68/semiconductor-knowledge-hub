@@ -118,7 +118,7 @@ export function renderTransistor3DObject(container, lang = 'zh') {
             <polygon points="175,70 235,100 175,130 115,100" fill="#64748b" stroke="#94a3b8"/>
             <polygon points="115,100 175,130 175,145 115,115" fill="#475569" stroke="#64748b"/>
             <polygon points="175,130 235,100 235,115 175,145" fill="#334155" stroke="#64748b"/>
-            <text x="175" y="95" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">${lang === 'en' ? `Gate` : `閘極`}</text>
+            <text x="175" y="95" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700" data-ink="light">${lang === 'en' ? `Gate` : `閘極`}</text>
 
             <!-- 漏電路徑標註 -->
             <path d="M 100,165 Q 180,210 260,135" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="3 3"/>
@@ -246,7 +246,7 @@ export function renderTransistor3DObject(container, lang = 'zh') {
               return `
                 <g>
                   <polygon points="90,${yOffset} ${310 + nsVisualW},${yOffset - 30} ${330 + nsVisualW},${yOffset - 20} 110,${yOffset + 10}" fill="#38bdf8"/>
-                  <text x="75" y="${yOffset + 8}" fill="#38bdf8" font-size="9" font-weight="700">${lang === 'en' ? `Sheet ${nsLayers - idx}` : `第 ${nsLayers - idx} 層`}</text>
+                  <text x="84" y="${yOffset + 4}" text-anchor="end" fill="#38bdf8" font-size="9" font-weight="700" data-ink="halo">${lang === 'en' ? `Sheet ${nsLayers - idx}` : `第 ${nsLayers - idx} 層`}</text>
                 </g>
               `;
             }).join('')}

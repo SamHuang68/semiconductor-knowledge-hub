@@ -63,10 +63,10 @@ export function renderCMOSFlowObject(container, lang = 'zh') {
           <!-- 步驟 2+: 雙井區 (N-Well 左側 PMOS, P-Well 右側 NMOS) -->
           ${activeStep >= 2 ? `
             <rect x="80" y="200" width="220" height="80" fill="#f59e0b" opacity="0.25" stroke="#f59e0b" stroke-dasharray="2 2"/>
-            <text x="190" y="260" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">${lang === 'en' ? `N-well (PMOS region)` : `N-Well（PMOS 區域）`}</text>
+            <text x="190" y="260" text-anchor="middle" fill="#78350f" font-size="12" font-weight="700">${lang === 'en' ? `N-well (PMOS region)` : `N-Well（PMOS 區域）`}</text>
 
             <rect x="380" y="200" width="220" height="80" fill="#10b981" opacity="0.25" stroke="#10b981" stroke-dasharray="2 2"/>
-            <text x="490" y="260" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">${lang === 'en' ? `P-well (NMOS region)` : `P-Well（NMOS 區域）`}</text>
+            <text x="490" y="260" text-anchor="middle" fill="#064e3b" font-size="12" font-weight="700">${lang === 'en' ? `P-well (NMOS region)` : `P-Well（NMOS 區域）`}</text>
           ` : `
             <text x="190" y="225" text-anchor="middle" fill="#64748b" font-size="11">${lang === 'en' ? `Active region 1 (PMOS)` : `活性區 1（PMOS）`}</text>
             <text x="490" y="225" text-anchor="middle" fill="#64748b" font-size="11">${lang === 'en' ? `Active region 2 (NMOS)` : `活性區 2（NMOS）`}</text>

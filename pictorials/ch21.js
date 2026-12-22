@@ -6,6 +6,7 @@ import {
   MUTED,
   LINE,
   TEAL,
+  TEAL_D,
   TEAL_L,
   TEAL_XL,
   BLUE,
@@ -27,7 +28,6 @@ import {
   card,
   tick,
   xmark,
-  HOT,
   BAD,
   BAD_S,
   treeRows,
@@ -287,7 +287,7 @@ function chipletYield(spec, en, kit) {
     const x = sx + 12 + c * (cwd + gx), y = sy + 12 + r * (chh + gy);
     if (c < 3) svg += `<rect x="${x + cwd}" y="${y + chh / 2 - 4}" width="${gx}" height="8" fill="${BLUE_L}" stroke="${BLUE}" stroke-width=".8"/>`;
     if (r === 0) svg += `<rect x="${x + cwd / 2 - 4}" y="${y + chh}" width="8" height="${gy}" fill="${BLUE_L}" stroke="${BLUE}" stroke-width=".8"/>`;
-    svg += `<rect x="${x}" y="${y}" width="${cwd}" height="${chh}" rx="3" fill="${TEAL_L}" stroke="${TEAL}"/>` + t(x + cwd / 2, y + chh / 2 + 5, L('y99'), 12, TEAL, 'middle', 800);
+    svg += `<rect x="${x}" y="${y}" width="${cwd}" height="${chh}" rx="3" fill="${TEAL_L}" stroke="${TEAL}"/>` + t(x + cwd / 2, y + chh / 2 + 5, L('y99'), 12, TEAL_D, 'middle', 800);
   }
   const pb = sy + 2 * chh + gy + 24;
   const lx = sx + 12 + cwd + gx / 2;
@@ -352,7 +352,7 @@ function warpFlip(spec, en, kit) {
   band += aT.svg;
   // B：迴焊高溫，邊緣翹起；平的電路板在下
   const cb = xb + cw / 2, boardY = top + 112, gapC = 8, fb = x => boardY - gapC - 10 - amp * 1.6 * ((x - cb) / half) ** 2;
-  band += t(cb, top + 38, L('reflow'), 10, HOT, 'middle', 700);
+  band += t(cb, top + 38, L('reflow'), 10, RED, 'middle', 700);
   band += `<rect x="${cb - 128}" y="${boardY}" width="256" height="12" fill="${BOARD}" stroke="${GREEN}"/>` + band2(fb, cb, 10) + dieOn(fb, cb);
   for (let k = 0; k < nb; k++) {
     const x = cb - 92 + k * 23, yTop = fb(x) + 10, center = k === 4 || k === 5, corner = k === 0 || k === nb - 1;

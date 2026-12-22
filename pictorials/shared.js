@@ -19,6 +19,8 @@ const AMBER_XL = '#fef3c7';
 const PINK = '#9d174d';
 const PINK_L = '#fce7f3';
 const RED = '#9a3412';
+// 疊在同色系淺色塊上的文字用：線條色 TEAL、RED 直接當文字疊上去，對比不到 4.5（3.5.2）
+const TEAL_D = '#115e59', RED_D = '#7c2d12';
 const SI = '#c7d2dc'; // 2.37.4 對齊 --ds-mat-si-fill
 const LIGHT = '#f8fafc';
 const RESIST = '#fde68a'; // 2.37.7 對齊 --ds-mat-resist-fill（琥珀色，與銅的橘色分開）
@@ -398,6 +400,8 @@ export {
   PINK,
   PINK_L,
   RED,
+  TEAL_D,
+  RED_D,
   SI,
   LIGHT,
   RESIST,

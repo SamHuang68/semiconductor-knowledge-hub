@@ -225,7 +225,7 @@ export function renderInterconnectObject(container, lang = 'zh') {
 
             <!-- 頂部帽層 (SiCN vs Co/Ru) -->
             <rect x="40" y="47" width="460" height="8" fill="${capTech === 'coru' ? '#10b981' : '#bbf7d0'}" filter="${capTech === 'coru' ? 'drop-shadow(0 0 6px #10b981)' : 'none'}"/>
-            <text x="270" y="42" text-anchor="middle" fill="${capTech === 'coru' ? '#10b981' : '#15803d'}" font-size="11" font-weight="700">
+            <text x="270" y="42" text-anchor="middle" fill="${capTech === 'coru' ? '#10b981' : '#166534'}" font-size="11" font-weight="700">
               ${capTech === 'coru' ? (lang === 'en' ? 'Co/Ru cap: assumed Ea = 1.25 eV' : 'Co/Ru 金屬帽層：假設 Ea = 1.25 eV') : (lang === 'en' ? 'SiCN cap: assumed Ea = 0.85 eV' : 'SiCN 介電帽層：假設 Ea = 0.85 eV')}
             </text>
 
@@ -243,7 +243,7 @@ export function renderInterconnectObject(container, lang = 'zh') {
 
             <!-- 下游擠出金屬丘陵 (Hillock - 短路風險) -->
             <path d="M 430,55 Q ${445},${55 - hillockHeight} 460,55 Z" fill="#f4b183" stroke="#c2410c" stroke-width="1.5"/>
-            <text x="445" y="${Math.min(35, 50 - hillockHeight)}" text-anchor="middle" fill="#c2410c" font-size="11" font-weight="700">${lang === 'en' ? "Hillock" : "丘陵 (Hillock)"}</text>
+            <text x="445" y="${Math.min(35, 50 - hillockHeight / 2)}" text-anchor="middle" fill="#9a3412" font-size="11" font-weight="700">${lang === 'en' ? "Hillock" : "丘陵 (Hillock)"}</text>
 
             <text x="270" y="175" text-anchor="middle" fill="#334155" font-size="11">${lang === 'en' ? `Black model: MTTF ∝ J⁻² · exp(Ea / kT) | T: ${tempC}°C (${(tempC + 273.15).toFixed(1)} K)` : `Black 方程：MTTF ∝ J⁻² · exp(Ea / kT) | 當前溫度: ${tempC}°C (${(tempC + 273.15).toFixed(1)} K)`}</text>
           </g>

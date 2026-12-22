@@ -15,6 +15,7 @@ import {
   AMBER_L,
   AMBER_XL,
   RED,
+  RED_D,
   SI,
   LIGHT,
   tools,
@@ -294,7 +295,7 @@ function cleanFailures(spec, en, kit) {
     const lx = x + 58, lw2 = 80, ly = y + 34, lh = 62;
     out += `<rect x="${x + 18}" y="${y + 22}" width="${cw - 36}" height="86" fill="${DIEL_C}" stroke="${INK_2}"/><rect x="${lx - 3}" y="${ly}" width="${lw2 + 6}" height="${lh + 3}" fill="${BARRIER}"/><rect x="${lx}" y="${ly}" width="${lw2}" height="${lh}" fill="${COPPER}"/>`
       + [0, 1, 2, 3].map(k => `<path d="M${lx + lw2} ${ly + 12 + k * 13} a5 5 0 0 0 0 10 Z" fill="#ffffff" stroke="${RED}" stroke-width="1"/>`).join('')
-      + t(lx + lw2 / 2 - 6, ly + lh / 2 + 4, L('lineL'), 9.5, RED, 'middle', 700) + lead(lx - 3, ly + 50, x + 26, y + 120) + t(x + 22, y + 130, L('barL'), 9.5, BARRIER, 'start', 700)
+      + t(lx + lw2 / 2 - 6, ly + lh / 2 + 4, L('lineL'), 9.5, RED_D, 'middle', 700) + lead(lx - 3, ly + 50, x + 26, y + 120) + t(x + 22, y + 130, L('barL'), 9.5, BARRIER, 'start', 700)
       + para(x + cw - 20, y + 130, L('mouse'), 110, 9.5, RED, 'end', 700).svg + lead(lx + lw2 - 4, ly + 47, x + cw - 40, y + 118);
     return out;
   });

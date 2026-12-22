@@ -231,7 +231,7 @@ function contactsVias(spec, en, kit) {
   svg += [103, 205].map(x => `<rect x="${x}" y="160" width="12" height="68" fill="${W_PLUG}" stroke="${INK_2}"/>`).join('')
     + [[86, 46], [188, 64]].map(([x, w]) => `<rect x="${x}" y="140" width="${w}" height="20" fill="${COPPER}" stroke="${RED}"/>`).join('')
     + `<rect x="214" y="100" width="12" height="40" fill="${COPPER}" stroke="${RED}"/><rect x="150" y="80" width="140" height="20" fill="${COPPER}" stroke="${RED}"/>`;
-  svg += para(26, 186, L('insul'), 72, 10, MUTED, 'start').svg;
+  svg += para(26, 186, L('insul'), 72, 10, INK_2, 'start').svg;
   // 右側標籤：由上往下對齊各層
   const LX = 312, NW = 150;
   svg += lead(290, 90, LX - 4, 90) + t(LX, 94, L('upper'), 11, INK, 'start', 700);

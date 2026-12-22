@@ -119,7 +119,7 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
               <!-- 弱風速下之橫向渦流擾動警示 -->
               <g transform="translate(240, 40)">
                 <path d="M 0,20 Q 30,-10 60,20 T 120,20" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 3"/>
-                <text x="60" y="45" text-anchor="middle" fill="#ef4444" font-size="10" font-weight="750">${lang === 'en' ? "Low-speed band illustration" : "低風速區間示意"}</text>
+                <text x="128" y="24" fill="#ef4444" font-size="10" font-weight="750" data-ink="halo">${lang === 'en' ? "Low-speed band illustration" : "低風速區間示意"}</text>
               </g>
             ` : `
               <!-- 均勻層流壓制無擾動 -->
@@ -145,7 +145,7 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
               <circle cx="20" cy="20" r="14" fill="#cbd5e1"/>
               <rect x="5" y="34" width="30" height="76" rx="4" fill="#cbd5e1"/>
               <text x="20" y="-2" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">${lang === 'en' ? "Cleanroom suit" : "無塵衣"}</text>
-              <text x="20" y="130" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? "Operator" : "操作人員"}</text>
+              <text x="-2" y="76" text-anchor="end" fill="#cbd5e1" font-size="10" data-ink="halo">${lang === 'en' ? "Operator" : "操作人員"}</text>
 
               <!-- 人體發塵微粒瞬間被垂直層流壓制向下 -->
               <circle cx="38" cy="45" r="4" fill="#f59e0b"/>

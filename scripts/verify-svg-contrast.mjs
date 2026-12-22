@@ -1,173 +1,302 @@
 /**
  * verify-svg-contrast.mjs
- * 規則 0003 渲染層門禁：實際渲染 28 個工程物件的每個分頁與互動狀態，
- * 以「隱藏文字後的實際像素」作為底色，量測每個 SVG 文字、tspan 與 foreignObject 文字的對比，
- * 並檢查大面積深色填色。verify-light-theme.mjs 的靜態檢查看不到相鄰結構、透明度與版面重疊，由本腳本補上。
+ * 規則 0003 渲染層門禁：實際渲染 _site/ 裡每一張帶文字的圖，逐字量測文字與底色的對比，並檢查模型的大面積深色填色。
+ * 涵蓋章節圖、28 個工程物件的每個分頁與每個按鈕、滑桿兩端、情境探索、首頁、各篇、術語表與全景圖；
+ * 中英文都量，琥珀主題只重量顏色真的不同的畫面。verify-light-theme.mjs 的靜態檢查看不到相鄰結構、透明度與重疊。
  *
- * 用法：PLAYWRIGHT_PACKAGE=<playwright 路徑> node scripts/verify-svg-contrast.mjs [--no-states] [--shots <目錄>] [--report <檔案>]
- * 判準：一般文字 ≥ 4.5:1、大字 ≥ 3:1；不透明且明度 < 0.12 的填色不得覆蓋 6% 以上的圖面。
+ * 量法：同一張圖拍兩次，一次把字全部改成洋紅、一次把字藏起來。兩張不同的像素就是筆畫的位置，
+ * 藏字那張在這些位置的顏色就是筆畫底下真正的底色。只看外框會漏掉「一半的字跑出色塊」，也會誤判圓圈裡的字母。
+ *
+ * 用法：node scripts/verify-svg-contrast.mjs [--dir <已建置的網站>] [--only <畫面名稱片段>] [--no-states] [--shots <目錄>] [--report <檔案>]
+ * 判準：一般文字 ≥ 4.5:1、大字 ≥ 3:1，未達標的筆畫不得超過 10%；不透明且明度 < 0.12 的填色不得覆蓋模型 6% 以上的圖面。
  */
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
+import { resolveBrowserLaunchOptions, resolvePlaywrightPackage } from './playwright-launch.mjs';
 
-assert.ok(process.env.PLAYWRIGHT_PACKAGE, '必須指定 PLAYWRIGHT_PACKAGE');
-const root = fileURLToPath(new URL('../', import.meta.url));
 const arg = name => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : null; };
+const siteDir = path.resolve(arg('--dir') || fileURLToPath(new URL('../_site', import.meta.url)));
+const only = arg('--only');
 const withStates = !process.argv.includes('--no-states');
 const shotDir = arg('--shots');
+const reportFile = arg('--report');
+const MAX_LOW_SHARE = 0.1;
+const BROWSERS = 4, PAGES_EACH = 4; // 截圖在同一個瀏覽器裡會排隊，分成幾個瀏覽器才真的平行
+assert.ok(existsSync(path.join(siteDir, 'index.html')), `找不到已建置的網站（${siteDir}），請先執行 node scripts/build-site.mjs`);
 if (shotDir) await mkdir(shotDir, { recursive: true });
 
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.json': 'application/json' };
 const server = http.createServer(async (req, res) => {
   try {
     const rel = decodeURIComponent(new URL(req.url, 'http://localhost').pathname).replace(/^\/+/, '') || 'index.html';
-    const file = path.resolve(root, rel);
-    if (!file.startsWith(path.resolve(root) + path.sep)) { res.writeHead(403); res.end(); return; }
-    res.setHeader('Content-Type', (types[path.extname(file)] || 'application/octet-stream') + '; charset=utf-8');
-    res.end(await readFile(file));
+    const file = path.resolve(siteDir, rel);
+    if (!file.startsWith(siteDir + path.sep)) { res.writeHead(403); res.end(); return; }
+    const body = await readFile(file);
+    res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
+    res.end(body);
   } catch { res.writeHead(404); res.end(); }
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-const base = `http://127.0.0.1:${server.address().port}/index.html`;
+const base = `http://127.0.0.1:${server.address().port}/`;
 
-const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
-const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const { chromium } = resolvePlaywrightPackage();
+const browsers = await Promise.all(Array.from({ length: BROWSERS }, () => chromium.launch(resolveBrowserLaunchOptions())));
+const pageErrors = new Set();
+const results = [];
+const seen = new Set(); // 內容與顏色都相同的圖只量一次（同一張圖會出現在多個情境，琥珀主題也多半不變色）
 
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PACKAGE);
-const browser = await chromium.launch({ channel: 'msedge', headless: true });
-const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
-page.setDefaultTimeout(10000);
-const pageErrors = [];
-page.on('pageerror', e => pageErrors.push(e.message));
+const PROBE_CSS = `
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .app-header, .back-to-top, .app-sidebar { visibility: hidden !important; }
+  svg[data-probe="mask"] :is(text, tspan) { fill: #ff00ff !important; fill-opacity: 1 !important; stroke: none !important; }
+  svg[data-probe="mask"] foreignObject * { color: #ff00ff !important; }
+  svg[data-probe="hide"] :is(text, tspan, foreignObject *) { visibility: hidden !important; }`;
 
-async function measure(id, state) {
-  const svg = page.locator('.eng-obj-card .eng-obj-viewport svg').first();
-  await svg.scrollIntoViewIfNeeded();
-  const meta = await page.evaluate(() => {
-    if (!document.getElementById('__contrast_freeze')) {
-      const s = document.createElement('style');
-      s.id = '__contrast_freeze';
-      s.textContent = '.eng-obj-viewport *, .eng-obj-viewport *::before { animation: none !important; transition: none !important; }';
-      document.head.append(s);
-    }
-    const svg = document.querySelector('.eng-obj-card .eng-obj-viewport svg');
-    const box = svg.getBoundingClientRect();
-    const scale = svg.viewBox.baseVal && svg.viewBox.baseVal.width ? box.width / svg.viewBox.baseVal.width : 1;
-    const parse = c => { const m = c && c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(',').map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
-    const alphaOf = el => { let a = 1; for (let n = el; n && n !== svg.parentElement; n = n.parentElement) a *= Number(getComputedStyle(n).opacity); return a; };
-    const L = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
-    const htmlText = [...svg.querySelectorAll('foreignObject *')].filter(el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
-    const texts = [];
-    for (const el of [...svg.querySelectorAll('text, tspan[fill]'), ...htmlText]) {
-      const cs = getComputedStyle(el);
-      if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-      const r = el.getBoundingClientRect();
-      if (r.width < 1 || r.height < 1) continue;
-      const isHtml = !(el instanceof SVGElement);
-      const fill = parse(isHtml ? cs.color : cs.fill);
-      if (!fill) continue;
-      const alpha = alphaOf(el) * (isHtml ? 1 : Number(cs.fillOpacity)) * fill[3];
-      if (alpha < 0.05) continue;
-      const halo = !isHtml && cs.paintOrder.startsWith('stroke') && parseFloat(cs.strokeWidth) >= 2 ? parse(cs.stroke) : null;
-      texts.push({ text: (el.textContent || '').trim().slice(0, 40), fill: fill.slice(0, 3), halo: halo && halo.slice(0, 3), alpha, px: parseFloat(cs.fontSize) * scale, bold: Number(cs.fontWeight) >= 700, x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height });
-    }
-    const darkShapes = [];
-    for (const el of svg.querySelectorAll('rect, path, circle, ellipse, polygon')) {
-      const cs = getComputedStyle(el);
-      const f = parse(cs.fill);
-      if (!f || cs.display === 'none' || cs.visibility === 'hidden') continue;
-      const r = el.getBoundingClientRect();
-      const frac = (r.width * r.height) / (box.width * box.height);
-      if (alphaOf(el) * Number(cs.fillOpacity) * f[3] >= 0.5 && L(f) < 0.12 && frac >= 0.06) darkShapes.push({ fill: el.getAttribute('fill'), frac: +frac.toFixed(3) });
-    }
-    svg.querySelectorAll('text, foreignObject *').forEach(el => { el.dataset.contrastVis = el.style.visibility; el.style.visibility = 'hidden'; });
-    return { texts, darkShapes };
-  });
-  const png = await svg.screenshot();
-  await page.evaluate(() => document.querySelectorAll('.eng-obj-card .eng-obj-viewport svg text, .eng-obj-card .eng-obj-viewport svg foreignObject *').forEach(el => { el.style.visibility = el.dataset.contrastVis || ''; }));
-  if (shotDir) await writeFile(path.join(shotDir, `${id}-${state}.png`.replace(/[^\w.@#=-]+/g, '_')), await svg.screenshot());
-  const backgrounds = await page.evaluate(async ({ b64, boxes }) => {
+async function openPage(browser, lang, theme) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+  await context.addInitScript(([lang, theme, css]) => {
+    if (location.protocol === 'about:') return;
+    localStorage.setItem('semi_preferred_lang', lang);
+    localStorage.setItem('semi_preferred_theme', theme);
+    // 控制項的識別：編號或資料屬性，不含會隨選取改變的樣式名稱
+    window.controlKey = el => el.id || Object.entries(el.dataset).filter(([k]) => k !== 'probeControl').map(([k, v]) => `${k}=${v}`).join(' ') || el.getAttribute('class');
+    addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: css })));
+  }, [lang, theme, PROBE_CSS]);
+  const page = await context.newPage();
+  page.setDefaultTimeout(30000);
+  page.on('pageerror', e => pageErrors.add(e.message));
+  return page;
+}
+
+// 頁面內：列出圖裡每一段看得到的文字（直接擁有文字節點的元素才算，外層 text 的顏色可能被 tspan 蓋掉）
+function collect(svg) {
+  const parse = c => { const m = c && c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(',').map(Number); return [p[0], p[1], p[2], p[3] ?? 1]; };
+  const alphaOf = el => { let a = 1; for (let n = el; n && n !== svg.parentElement; n = n.parentElement) a *= Number(getComputedStyle(n).opacity); return a; };
+  const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const box = svg.getBoundingClientRect();
+  if (box.width < 40 || box.height < 20) return null;
+  const scale = svg.viewBox.baseVal?.width ? box.width / svg.viewBox.baseVal.width : 1;
+  const texts = [];
+  for (const el of svg.querySelectorAll('text, tspan, foreignObject *')) {
+    const own = [...el.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
+    if (!own.length || !el.checkVisibility({ checkVisibilityCSS: true })) continue;
+    const cs = getComputedStyle(el), isHtml = !(el instanceof SVGElement), fill = parse(isHtml ? cs.color : cs.fill);
+    if (!fill) continue;
+    const alpha = alphaOf(el) * (isHtml ? 1 : Number(cs.fillOpacity)) * fill[3];
+    if (alpha < 0.05) continue;
+    const halo = !isHtml && cs.paintOrder.startsWith('stroke') && parseFloat(cs.strokeWidth) >= 2 ? parse(cs.stroke) : null;
+    const range = document.createRange();
+    range.setStartBefore(own[0]); range.setEndAfter(own.at(-1));
+    const r = range.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) continue;
+    texts.push({ text: own.map(n => n.textContent).join('').trim().replace(/\s+/g, ' ').slice(0, 40), fill: fill.slice(0, 3), alpha, halo: halo && halo.slice(0, 3), px: parseFloat(cs.fontSize) * scale, bold: Number(cs.fontWeight) >= 700, x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height });
+  }
+  const darkShapes = [], paints = [];
+  for (const el of svg.querySelectorAll('*')) {
+    const cs = getComputedStyle(el);
+    paints.push(cs.fill + cs.stroke + cs.opacity + cs.color);
+    if (!el.matches('rect, path, circle, ellipse, polygon') || !svg.closest('.eng-obj-viewport')) continue;
+    const fill = parse(cs.fill);
+    if (!fill || !el.checkVisibility({ checkVisibilityCSS: true })) continue;
+    const r = el.getBoundingClientRect(), frac = (r.width * r.height) / (box.width * box.height);
+    if (alphaOf(el) * Number(cs.fillOpacity) * fill[3] >= 0.5 && lum(fill) < 0.12 && frac >= 0.06) darkShapes.push({ fill: el.getAttribute('fill'), frac: +frac.toFixed(3) });
+  }
+  // 圖底的顏色：往外找到第一個不透明的底為止
+  let paper = '';
+  for (let n = svg; n && !/^rgb\(/.test(paper.split('|').at(-1)); n = n.parentElement) paper += `|${getComputedStyle(n).backgroundColor}`;
+  return { texts, darkShapes, signature: `${Math.round(box.width)}|${paper}|${svg.outerHTML}|${paints.join()}` };
+}
+
+// 頁面內：比對兩張截圖，算出每段文字未達標的筆畫比例與最差的底色
+async function compare({ mask, hide, texts }) {
+  const load = async b64 => {
     const img = new Image();
     img.src = 'data:image/png;base64,' + b64;
     await img.decode();
-    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
-    const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
-    const L = p => 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2];
-    return boxes.map(t => {
-      const x0 = Math.max(0, Math.floor(t.x)), y0 = Math.max(0, Math.floor(t.y));
-      const x1 = Math.min(c.width, Math.ceil(t.x + t.w)), y1 = Math.min(c.height, Math.ceil(t.y + t.h));
-      if (x1 <= x0 || y1 <= y0) return null;
-      const d = ctx.getImageData(x0, y0, x1 - x0, y1 - y0).data, px = [];
-      for (let k = 0; k < d.length; k += 4) px.push([d[k], d[k + 1], d[k + 2]]);
-      px.sort((a, b) => L(a) - L(b));
-      return px[Math.floor(px.length / 2)];
-    });
-  }, { b64: png.toString('base64'), boxes: meta.texts });
-  const fails = [];
-  meta.texts.forEach((t, k) => {
-    const bg = t.halo || backgrounds[k];
-    if (!bg) return;
-    const ink = t.fill.map((v, j) => v * t.alpha + bg[j] * (1 - t.alpha));
+    const c = Object.assign(document.createElement('canvas'), { width: img.naturalWidth, height: img.naturalHeight });
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    return { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data };
+  };
+  const [A, B] = [await load(mask), await load(hide)];
+  const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  return texts.map(t => {
     const need = t.px >= 24 || (t.px >= 18.66 && t.bold) ? 3 : 4.5;
-    const r = ratio(ink, bg);
-    if (r < need) fails.push({ text: t.text, ratio: +r.toFixed(2), need });
+    const ratioOn = bg => { const a = lum(t.fill.map((v, j) => v * t.alpha + bg[j] * (1 - t.alpha))), b = lum(bg); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+    if (t.halo) { const r = ratioOn(t.halo); return { need, strokes: 1, low: r < need ? 1 : 0, worst: r, bg: t.halo }; }
+    const x0 = Math.max(0, Math.floor(t.x)), y0 = Math.max(0, Math.floor(t.y)), x1 = Math.min(A.w, Math.ceil(t.x + t.w)), y1 = Math.min(A.h, Math.ceil(t.y + t.h));
+    const found = [];
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const k = (y * A.w + x) * 4;
+      if (Math.max(Math.abs(A.d[k] - B.d[k]), Math.abs(A.d[k + 1] - B.d[k + 1]), Math.abs(A.d[k + 2] - B.d[k + 2])) >= 64 * t.alpha) found.push([B.d[k], B.d[k + 1], B.d[k + 2]]);
+    }
+    if (!found.length) return { need, strokes: 0, low: 1, worst: 1, bg: null };
+    const rated = found.map(bg => [ratioOn(bg), bg]).sort((a, b) => a[0] - b[0]);
+    // 最差的底色取第 5 百分位，避免單一反鋸齒像素
+    const worst = rated[Math.floor(rated.length * 0.05)];
+    return { need, strokes: found.length, low: rated.filter(r => r[0] < need).length / found.length, worst: worst[0], bg: worst[1] };
   });
-  return { id, state, texts: meta.texts.length, fails, darkShapes: meta.darkShapes };
 }
 
-const results = [];
-await page.goto(base, { waitUntil: 'domcontentloaded' });
-const ids = await page.evaluate(async () => (await import('./data/chapters-data.js')).CHAPTER_CATALOG.map(c => c.id));
-const STATE_CONTROLS = '[data-sim],[data-mode],[data-q],[data-burst],[data-step],[data-spc-mode],[data-pattern],[data-node],[data-corner],[data-jargon],.ocap-sim-btn,.qtime-btn,.burst-btn,.pvt-btn,.node-btn,.jargon-btn,#rowHammerAttackBtn,#rowHammerTrrBtn,#damaNextBtn,#aldNextBtn';
-try {
-  for (const id of ids) {
-    await page.goto('about:blank');
-    await page.goto(`${base}#${id}`, { waitUntil: 'domcontentloaded' });
+async function measure(page, svg, view) {
+  const meta = await svg.evaluate(collect);
+  if (!meta || !meta.texts.length || seen.has(meta.signature)) return;
+  seen.add(meta.signature);
+  const shot = async probe => { await svg.evaluate((s, probe) => { s.dataset.probe = probe; }, probe); return (await svg.screenshot()).toString('base64'); };
+  const mask = await shot('mask'), hide = await shot('hide');
+  await svg.evaluate(s => { delete s.dataset.probe; });
+  if (shotDir) await writeFile(path.join(shotDir, `${view}.png`.replace(/[^\p{L}\p{N}.@#=-]+/gu, '_')), await svg.screenshot());
+  const rated = await page.evaluate(compare, { mask, hide, texts: meta.texts });
+  const fails = meta.texts.flatMap((t, k) => rated[k].low > MAX_LOW_SHARE ? [{ text: t.text, ratio: +rated[k].worst.toFixed(2), need: rated[k].need, share: +rated[k].low.toFixed(2), strokes: rated[k].strokes, fill: t.fill.join(), bg: rated[k].bg?.join() ?? '' }] : []);
+  results.push({ view, texts: meta.texts.length, fails, darkShapes: meta.darkShapes });
+}
+
+async function measureAll(page, scope, view, exclude) {
+  const all = await page.$$(`${scope} svg`);
+  let n = 0;
+  for (const svg of all) {
+    const usable = await svg.evaluate((s, exclude) => !(exclude && s.closest(exclude)) && !s.parentElement.closest('svg') && s.checkVisibility() && !!s.querySelector('text, foreignObject'), exclude);
+    if (usable) await measure(page, svg, `${view}${exclude ? ` 圖 ${++n}` : ''}`);
+  }
+}
+
+// 模型的操作：不列名單，直接找看得到的按鈕、可用鍵盤操作的圖形與滑桿，新增控制項時才不會漏量。
+// 檢視切換、工具列與閱讀輔助不改變圖面；自動播放的每一格與「下一步」相同。
+const SKIP = '[data-tab], .view-toggle-btn, .tool-cluster-btn, .eng-obj-hud-btn, .eng-obj-viewport, [data-diagram-action], [data-diagram-index], [data-diagram-input], .diagram-reader-tools *, #aldPlayBtn';
+async function nextControl(card, done) {
+  return card.evaluate((card, { skip, done }) => {
+    const list = [...card.querySelectorAll('input[type="range"], select, button, [role="button"], [tabindex="0"]')].filter(e => !e.matches(skip) && e.checkVisibility() && !e.disabled);
+    list.sort((a, b) => b.matches('input') - a.matches('input'));
+    const el = list.find(e => !done.includes(controlKey(e)));
+    if (!el) return null;
+    card.querySelectorAll('[data-probe-control]').forEach(e => e.removeAttribute('data-probe-control'));
+    el.setAttribute('data-probe-control', '');
+    return { key: controlKey(el), range: el.matches('input[type="range"]') ? { id: el.id, min: el.min, max: el.max, value: el.value } : null, repeat: /next/i.test(`${el.id} ${el.dataset.action || ''}`) ? 6 : 1 };
+  }, { skip: SKIP, done });
+}
+
+async function measureStates(page, card, view) {
+  const done = [];
+  for (let c; (c = await nextControl(card, done)); done.push(c.key)) {
+    if (c.range) {
+      for (const value of [c.range.min, c.range.max, c.range.value]) {
+        await card.evaluate((card, { id, value }) => {
+          const el = card.querySelector(`#${id}`);
+          el.value = value;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        }, { id: c.range.id, value });
+        await measureAll(page, '.eng-obj-card .eng-obj-viewport', `${view}@${c.range.id}=${value}`);
+      }
+      continue;
+    }
+    for (let r = 1; r <= c.repeat; r++) {
+      const hit = await card.evaluate((card, key) => {
+        const el = card.querySelector('[data-probe-control]') || [...card.querySelectorAll('button, [role="button"], [tabindex="0"]')].find(e => controlKey(e) === key);
+        el?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        return !!el;
+      }, c.key);
+      if (!hit) break;
+      await measureAll(page, '.eng-obj-card .eng-obj-viewport', `${view}@${c.key.slice(0, 40)}#${r}`);
+    }
+  }
+  return done;
+}
+
+const page0 = await openPage(browsers[0], 'zh', 'light');
+await page0.goto(base);
+const ids = await page0.evaluate(async () => (await import('./data/chapters-data.js')).CHAPTER_CATALOG.map(c => c.id));
+await page0.context().close();
+
+const jobs = [], controls = new Map();
+for (const [mode, lang, theme] of [['中文', 'zh', 'light'], ['英文', 'en', 'light'], ['琥珀', 'zh', 'litho-amber']]) {
+  for (const id of ids) jobs.push([`${mode} ${id}`, async page => {
+    await page.goto(`${base}#${id}`);
+    await page.waitForSelector(`.chapter-nav-link.is-active[data-ch-id="${id}"]`, { state: 'attached' });
+    // 模型捲到附近才載入（0896238）
+    await page.waitForFunction(() => {
+      const card = document.querySelector('.engineering-object-mount .eng-obj-card');
+      if (!card) document.querySelector('.engineering-object-mount')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      return !!card;
+    }, null, { polling: 100 });
+    await page.evaluate(async () => { document.querySelectorAll('details').forEach(d => { d.open = true; }); await document.fonts.ready; });
+    await page.waitForTimeout(150);
+    await measureAll(page, '#route-dynamic', `${mode} ${id}`, '.eng-obj-card');
     const card = page.locator('.eng-obj-card');
-    await card.waitFor();
     await card.locator('[data-view-mode="schematic"]').click();
     const tabs = await card.locator('.eng-obj-tab[data-tab]').evaluateAll(els => els.map(e => e.dataset.tab));
     for (const tab of tabs.length ? tabs : ['default']) {
       if (tab !== 'default') await card.locator(`.eng-obj-tab[data-tab="${tab}"]`).first().click();
-      results.push(await measure(id, tab));
-      if (!withStates) continue;
-      const count = await card.locator(STATE_CONTROLS).count();
-      for (let k = 0; k < count; k++) {
-        const repeat = await card.locator(STATE_CONTROLS).nth(k).evaluate(el => /NextBtn$/.test(el.id) ? 6 : 1).catch(() => 0);
-        for (let r = 0; r < repeat; r++) {
-          const name = await card.locator(STATE_CONTROLS).nth(k).evaluate(el => {
-            const key = Object.keys(el.dataset).find(x => x !== 'contrastVis');
-            el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-            return String(el.id || (key ? `${key}=${el.dataset[key]}` : el.getAttribute('class'))).slice(0, 40);
-          }).catch(() => null);
-          if (!name) break;
-          await page.waitForTimeout(120);
-          results.push(await measure(id, `${tab}@${name}#${r + 1}`));
-        }
-      }
+      const view = `${mode} ${id} 模型 ${tab}`;
+      await measureAll(page, '.eng-obj-card .eng-obj-viewport', view);
+      if (withStates && theme === 'light') controls.set(view, await measureStates(page, card, view));
     }
-  }
+  }]);
+  jobs.push([`${mode} 情境探索`, async page => {
+    await page.goto(`${base}#explore`);
+    await page.locator('.diagram-launch').first().waitFor();
+    const links = () => page.$$eval('a[href^="#explore/"]', as => as.map(a => a.getAttribute('href')));
+    const queue = await links(), visited = new Set();
+    while (queue.length) {
+      const hash = queue.shift();
+      if (visited.has(hash)) continue;
+      visited.add(hash);
+      await page.evaluate(h => { location.hash = h; }, hash);
+      await page.waitForTimeout(120);
+      queue.push(...(await links()).filter(h => !visited.has(h)));
+      await measureAll(page, '.route-panel:not([hidden])', `${mode} ${hash}`);
+    }
+    assert.ok(visited.size > 100, `情境探索只走到 ${visited.size} 頁`);
+  }]);
+  jobs.push([`${mode} 首頁與各篇`, async page => {
+    for (const hash of ['#home', ...Array.from({ length: 8 }, (_, i) => `#part/part-${i}`), '#glossary']) {
+      await page.goto('about:blank');
+      await page.goto(base + hash);
+      await page.waitForTimeout(900);
+      await measureAll(page, 'main', `${mode} ${hash}`);
+    }
+    await page.evaluate(() => document.getElementById('openAtlasBtn').click());
+    for (let i = 1; i <= 12; i++) {
+      await page.locator(`#atlasRail [data-step-num="${String(i).padStart(2, '0')}"]`).click();
+      await page.waitForTimeout(120);
+      await measureAll(page, '#atlasModal', `${mode} 全景圖 ${i}`);
+    }
+  }]);
+}
+
+// 最久的先跑（情境探索要逐頁走，其次是首頁與各篇），總時間才不會被最後一個拖長
+const weight = name => name.includes('情境') ? 0 : name.includes('首頁') ? 1 : 2;
+const failedJobs = [], queue = jobs.filter(([name]) => !only || name.includes(only)).sort((a, b) => weight(a[0]) - weight(b[0]));
+const modeOf = name => ({ 中文: ['zh', 'light'], 英文: ['en', 'light'], 琥珀: ['zh', 'litho-amber'] })[name.slice(0, 2)];
+try {
+  await Promise.all(browsers.flatMap(b => Array(PAGES_EACH).fill(b)).map(async browser => {
+    for (let job; (job = queue.shift());) {
+      const page = await openPage(browser, ...modeOf(job[0]));
+      await job[1](page).catch(e => failedJobs.push(`${job[0]}：${e.message.split('\n')[0]}`));
+      await page.context().close();
+    }
+  }));
 } finally {
-  await browser.close();
+  await Promise.all(browsers.map(b => b.close()));
   server.close();
 }
 
-const textCount = results.reduce((n, v) => n + v.texts, 0);
-const fails = results.flatMap(v => v.fails.map(f => ({ view: `${v.id}/${v.state}`, ...f })));
-const dark = results.flatMap(v => v.darkShapes.map(s => ({ view: `${v.id}/${v.state}`, ...s })));
-const report = { views: results.length, texts: textCount, contrastFails: fails, largeDarkShapes: dark, pageErrors };
-const reportFile = arg('--report');
-if (reportFile) await writeFile(reportFile, JSON.stringify(report, null, 1));
-for (const f of fails) console.error(`[FAIL] ${f.view} 「${f.text}」對比 ${f.ratio}:1 < ${f.need}:1`);
+const texts = results.reduce((n, v) => n + v.texts, 0);
+const fails = results.flatMap(v => v.fails.map(f => ({ view: v.view, ...f })));
+const dark = results.flatMap(v => v.darkShapes.map(s => ({ view: v.view, ...s })));
+if (reportFile) await writeFile(reportFile, JSON.stringify({ views: results.length, texts, contrastFails: fails, largeDarkShapes: dark, failedJobs, pageErrors: [...pageErrors], controls: Object.fromEntries(controls) }, null, 1));
+for (const f of fails) console.error(`[FAIL] ${f.view}「${f.text}」對比 ${f.ratio}:1 < ${f.need}:1（${Math.round(f.share * 100)}% 的筆畫）`);
 for (const d of dark) console.error(`[FAIL] ${d.view} 深色填色 ${d.fill} 覆蓋 ${(d.frac * 100).toFixed(1)}% 圖面`);
+for (const j of failedJobs) console.error(`[FAIL] 沒量完：${j}`);
 for (const e of pageErrors) console.error(`[FAIL] 頁面錯誤：${e}`);
-console.log(`量測 ${results.length} 個畫面（${withStates ? '含' : '不含'}互動狀態）、${textCount} 個文字元素`);
-if (fails.length || dark.length || pageErrors.length) {
-  console.error(`=== SVG 對比門禁失敗：對比 ${fails.length}、深色面板 ${dark.length}、頁面錯誤 ${pageErrors.length} ===`);
-  process.exit(1);
+console.log(`量測 ${results.length} 個不同的畫面（${withStates ? '含' : '不含'}互動狀態）、${texts} 段文字`);
+if (fails.length || dark.length || failedJobs.length || pageErrors.size || !results.length) {
+  console.error(`=== 圖內文字對比門禁失敗：對比 ${fails.length}、深色填色 ${dark.length}、沒量完 ${failedJobs.length}、頁面錯誤 ${pageErrors.size} ===`);
+  process.exitCode = 1;
+} else {
+  console.log('[PASS] 圖內文字全部達 WCAG AA，模型無大面積深色填色');
 }
-console.log('=== SVG 對比門禁通過：全部文字達 WCAG AA，無大面積深色填色 ===');

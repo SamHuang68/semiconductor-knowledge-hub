@@ -834,7 +834,7 @@ function cowos(en) {
 }
 
 function bathtub(en) {
-  return `<path d="M48 170 v-120 h540" fill="none" stroke="#334155"/><path d="M70 70 C140 70 160 130 230 140 S360 140 420 140 500 80 570 60" fill="none" stroke="#9a3412" stroke-width="2.5"/><text x="110" y="60" fill="#9a3412" font-size="12">${L(en, '早期失效', 'Early')}</text><text x="300" y="128" fill="#0f766e" font-size="12">${L(en, '穩定', 'Stable')}</text><text x="500" y="52" fill="#9a3412" font-size="12">${L(en, '老化', 'Wear-out')}</text><text x="48" y="196" fill="#334155" font-size="12">${L(en, '曲線只有形狀，沒有失效率數字', 'Shape only, no failure-rate numbers')}</text>`;
+  return `<path d="M48 50 v120 h540" fill="none" stroke="#334155"/><path d="M70 70 C140 70 160 130 230 140 S360 140 420 140 500 80 570 60" fill="none" stroke="#9a3412" stroke-width="2.5"/><text x="110" y="60" fill="#9a3412" font-size="12">${L(en, '早期失效', 'Early')}</text><text x="300" y="128" fill="#0f766e" font-size="12">${L(en, '穩定', 'Stable')}</text><text x="500" y="52" fill="#9a3412" font-size="12">${L(en, '老化', 'Wear-out')}</text><text x="48" y="196" fill="#334155" font-size="12">${L(en, '曲線只有形狀，沒有失效率數字', 'Shape only, no failure-rate numbers')}</text>`;
 }
 
 function labeledBox(x, y, w, h, label) {

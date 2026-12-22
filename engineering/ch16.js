@@ -260,7 +260,7 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
             <!-- 頂部保護性鉑沉積層 (Pt Protective Cap) -->
             <rect x="190" y="10" width="20" height="10" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
             <text x="200" y="0" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="750">${lang === 'en' ? "Pt protective cap" : "Pt 保護帽層"}</text>
-            <text x="200" y="70" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700" transform="rotate(-90 200 70)">${lang === 'en' ? 'TEM Lamella (&lt; 25nm)' : 'TEM 薄片（TEM Lamella，&lt; 25nm）'}</text>
+            <text x="200" y="126" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">${lang === 'en' ? 'TEM Lamella (&lt; 25nm)' : 'TEM 薄片（TEM Lamella，&lt; 25nm）'}</text>
 
             <!-- 奈米機械手鎢探針 (Omniprobe Needle) 提取薄片 -->
             <path d="M 380,0 L 210,18" stroke="#10b981" stroke-width="3"/>
