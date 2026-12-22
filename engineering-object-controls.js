@@ -241,20 +241,26 @@ async function copySvg(container) {
   feedback.hidden = false;
 }
 
+// 關閉的方式有按鈕、Esc 與瀏覽器自行關閉（例如手機返回鍵），移除一律掛在 close 事件，視窗才不會留在頁面上
+function createModal(doc) {
+  const dialog = doc.createElement('dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  return dialog;
+}
+
 /**
  * 實體電顯與機台照片全螢幕高解析 Lightbox 檢視器
  */
 export function openPhotoLightbox(initialId, lang, doc) {
   let currentIdx = Math.max(0, ALL_PHOTO_IDS.indexOf(initialId));
-  const dialog = doc.createElement('dialog');
+  const dialog = createModal(doc);
   dialog.className = 'photo-lightbox-modal';
-  dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-label', lang === 'en' ? 'Authentic Semiconductor Micrograph Lightbox' : '半導體微觀實體圖鑑燈箱');
 
   let zoom = 1;
   let panX = 0;
   let panY = 0;
-  let isDragging = false;
   let startX = 0;
   let startY = 0;
   let showHotspots = true;
@@ -335,7 +341,6 @@ export function openPhotoLightbox(initialId, lang, doc) {
   }
 
   function bindLightboxEvents() {
-    const layer = dialog.querySelector('.lightbox-transform-layer');
     const viewport = dialog.querySelector('.lightbox-viewport');
     const card = dialog.querySelector('.lightbox-hotspot-card');
 
@@ -357,7 +362,6 @@ export function openPhotoLightbox(initialId, lang, doc) {
     });
     dialog.querySelector('.lb-btn-close')?.addEventListener('click', () => {
       dialog.close();
-      dialog.remove();
     });
 
     dialog.querySelector('.lb-prev')?.addEventListener('click', () => {
@@ -373,21 +377,20 @@ export function openPhotoLightbox(initialId, lang, doc) {
 
     viewport?.addEventListener('mousedown', e => {
       if (e.target.closest('.photo-hotspot-pin')) return;
-      isDragging = true;
       startX = e.clientX - panX;
       startY = e.clientY - panY;
       viewport.style.cursor = 'grabbing';
-    });
-    window.addEventListener('mousemove', e => {
-      if (!isDragging) return;
-      panX = e.clientX - startX;
-      panY = e.clientY - startY;
-      updateTransform();
-    });
-    window.addEventListener('mouseup', () => {
-      if (!isDragging) return;
-      isDragging = false;
-      if (viewport) viewport.style.cursor = 'grab';
+      // 拖曳會移出照片範圍，所以監聽 window；放開滑鼠就移除，否則關閉後的視窗會一直被留住
+      const drag = new AbortController();
+      window.addEventListener('mousemove', e => {
+        panX = e.clientX - startX;
+        panY = e.clientY - startY;
+        updateTransform();
+      }, { signal: drag.signal });
+      window.addEventListener('mouseup', () => {
+        viewport.style.cursor = 'grab';
+        drag.abort();
+      }, { signal: drag.signal });
     });
 
     viewport?.addEventListener('wheel', e => {
@@ -427,6 +430,7 @@ export function openPhotoLightbox(initialId, lang, doc) {
     });
 
     function updateTransform() {
+      const layer = dialog.querySelector('.lightbox-transform-layer');
       if (layer) layer.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
     }
   }
@@ -434,7 +438,6 @@ export function openPhotoLightbox(initialId, lang, doc) {
   dialog.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       dialog.close();
-      dialog.remove();
     } else if (e.key === 'ArrowLeft') {
       currentIdx = (currentIdx - 1 + ALL_PHOTO_IDS.length) % ALL_PHOTO_IDS.length;
       zoom = 1; panX = 0; panY = 0;
@@ -469,9 +472,8 @@ export function openPhotoLightbox(initialId, lang, doc) {
 export function openPhysicsCalculator(chId, lang, doc) {
   const calc = PHYSICS_CALCULATORS[chId];
   if (!calc) return;
-  const dialog = doc.createElement('dialog');
+  const dialog = createModal(doc);
   dialog.className = chId === 'ch21' ? 'physics-calc-modal ch21-physics-calc-modal' : ['ch05', 'ch06'].includes(chId) ? 'physics-calc-modal b3-physics-calc-modal' : ['ch08', 'ch09'].includes(chId) ? 'physics-calc-modal b4-physics-calc-modal' : ['ch07', 'ch10'].includes(chId) ? 'physics-calc-modal b5-physics-calc-modal' : ['ch11', 'ch12'].includes(chId) ? 'physics-calc-modal b6-physics-calc-modal' : ['ch13', 'ch14'].includes(chId) ? 'physics-calc-modal b7-physics-calc-modal' : ['ch15', 'ch16'].includes(chId) ? 'physics-calc-modal b8-physics-calc-modal' : ['ch17', 'ch18'].includes(chId) ? 'physics-calc-modal b9-physics-calc-modal' : ['ch00', 'ch01'].includes(chId) ? 'physics-calc-modal b10-physics-calc-modal' : ['ch02', 'ch03', 'ch22', 'ch23', 'ch24'].includes(chId) ? 'physics-calc-modal finish-physics-calc-modal' : 'physics-calc-modal';
-  dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-label', lang === 'en' ? calc.titleEn : calc.titleZh);
 
   const paramState = {};
@@ -573,7 +575,6 @@ export function openPhysicsCalculator(chId, lang, doc) {
   function bindEvents() {
     bindEngineeringEvent(dialog.querySelector('.calc-close-btn'), 'click', () => {
       dialog.close();
-      dialog.remove();
     });
 
     dialog.querySelectorAll('.calc-slider').forEach(slider => {
@@ -597,7 +598,6 @@ export function openPhysicsCalculator(chId, lang, doc) {
   dialog.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       dialog.close();
-      dialog.remove();
     }
   });
 
@@ -624,9 +624,8 @@ export function openPhysicsCalculator(chId, lang, doc) {
 export function openQuizModal(chId, lang, doc) {
   const quizList = CONCEPT_QUIZZES[chId] || CONCEPT_QUIZZES.ch00;
   if (!quizList || !quizList.length) return;
-  const dialog = doc.createElement('dialog');
+  const dialog = createModal(doc);
   dialog.className = 'quiz-modal';
-  dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-label', lang === 'en' ? 'Wafer Fabrication Concept Quick-Quiz' : '半導體晶圓製造觀念隨堂快測');
 
   let currentQ = 0;
@@ -693,7 +692,6 @@ export function openQuizModal(chId, lang, doc) {
   function bindEvents() {
     dialog.querySelector('.quiz-close-btn')?.addEventListener('click', () => {
       dialog.close();
-      dialog.remove();
     });
 
     dialog.querySelectorAll('.quiz-opt-btn:not([disabled])').forEach(btn => {
@@ -717,7 +715,6 @@ export function openQuizModal(chId, lang, doc) {
         render();
       } else {
         dialog.close();
-        dialog.remove();
       }
     });
   }
@@ -725,7 +722,6 @@ export function openQuizModal(chId, lang, doc) {
   dialog.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       dialog.close();
-      dialog.remove();
     }
   });
 
@@ -738,9 +734,8 @@ export function openOcapModal(chId, lang, doc) {
   const ocap = OCAP_TREES[chId];
   if (!ocap) return;
   playSound('alarm');
-  const dialog = doc.createElement('dialog');
+  const dialog = createModal(doc);
   dialog.className = 'ocap-modal';
-  dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-label', lang === 'en' ? ocap.titleEn : ocap.titleZh);
 
   const title = lang === 'en' ? ocap.titleEn : ocap.titleZh;
@@ -890,13 +885,11 @@ export function openOcapModal(chId, lang, doc) {
 
   dialog.querySelector('.ocap-close-btn')?.addEventListener('click', () => {
     dialog.close();
-    dialog.remove();
   });
 
   dialog.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       dialog.close();
-      dialog.remove();
     }
   });
 

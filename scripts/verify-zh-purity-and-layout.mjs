@@ -1031,7 +1031,47 @@ async function main() {
         await page.locator('.btn-open-lightbox').click();
         await page.locator('.photo-lightbox-modal[open]').waitFor();
         chapterFailures.push(...(await collectVisibleTextAndAudit(page, `${mountName} #ch04 實體照片燈箱`)));
+        // 3.4.4：照片拖出範圍仍跟著滑鼠、放開就停；換張後按 Esc，頁面與記憶體都不得留下已關閉的視窗
+        const photoArea = await page.locator('.lightbox-viewport').boundingBox();
+        const photoShift = () => page.locator('.lightbox-transform-layer').evaluate(layer => layer.style.transform);
+        const [photoX, photoY] = [photoArea.x + photoArea.width / 2, photoArea.y + 8];
+        await page.mouse.move(photoX, photoY);
+        await page.mouse.down();
+        await page.mouse.move(photoX + 40, 2, { steps: 4 });
+        const dragged = await photoShift();
+        await page.mouse.up();
+        await page.mouse.move(photoX - 60, photoY, { steps: 4 });
+        if (!dragged.includes('translate(40px') || (await photoShift()) !== dragged) {
+          chapterFailures.push(`${mountName} #ch04 實體照片燈箱 拖曳不正確：${dragged} → ${await photoShift()}`);
+        }
+        await page.locator('.lb-next').click();
+        await page.evaluate(() => { window.closedPhoto = new WeakRef(document.querySelector('.photo-lightbox-modal')); });
         await page.keyboard.press('Escape');
+        // 瀏覽器會暫時記住最後操作的視窗，所以再開關一次，確認前一個已釋放
+        await page.locator('.btn-open-lightbox').click();
+        await page.locator('.photo-lightbox-modal[open]').waitFor();
+        await page.keyboard.press('Escape');
+        let photoKept = true;
+        for (let i = 0; i < 10 && photoKept; i += 1) {
+          await page.waitForTimeout(100);
+          await page.requestGC();
+          photoKept = await page.evaluate(() => Boolean(window.closedPhoto.deref()));
+        }
+        if (photoKept) chapterFailures.push(`${mountName} #ch04 實體照片燈箱 關閉後仍留在記憶體`);
+        // 瀏覽器自行關閉（例如手機返回鍵）時，四種彈窗都須從頁面移除
+        const stuckModals = await page.evaluate(async () => {
+          const modals = await import('./engineering-object-controls.js');
+          const stuck = [];
+          for (const open of ['openPhysicsCalculator', 'openQuizModal', 'openOcapModal', 'openPhotoLightbox']) {
+            modals[open]('ch04', 'zh', document);
+            const dialog = document.querySelector('dialog[open]');
+            dialog.close();
+            await new Promise(resolve => setTimeout(resolve, 50));
+            if (dialog.isConnected) stuck.push(open);
+          }
+          return stuck;
+        });
+        if (stuckModals.length) chapterFailures.push(`${mountName} #ch04 關閉後仍留在頁面：${stuckModals.join('、')}`);
 
         chapterFailures.push(...drainRuntimeFailures(`${mountName} 章節與工程物件`));
         record(`${mountName} 9 篇代表章節與工程互動彈窗（含 8D）`, chapterFailures);
