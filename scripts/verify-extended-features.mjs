@@ -371,7 +371,7 @@ const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
 const appJs = fs.readFileSync(path.join(ROOT_DIR, 'app.js'), 'utf8');
 const pkgJson = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
 
-assert.equal(pkgJson.version, '3.4.5', 'package.json 版本號必須為 3.4.5');
+assert.equal(pkgJson.version, '3.4.6', 'package.json 版本號必須為 3.4.6');
 // 3.0.0 起預設語言改為繁體中文（與 I18N.zh 同步），頁尾版本以繁體中文格式出現
 assert.ok(indexHtml.includes(`版本 ${pkgJson.version}`), 'index.html 頁尾版本必須與 package.json 一致');
 assert.ok(appJs.includes(`版本 ${pkgJson.version}`), 'app.js 中文頁尾版本必須與 package.json 一致');

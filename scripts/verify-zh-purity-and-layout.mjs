@@ -995,7 +995,14 @@ async function main() {
         await page.locator('.btn-open-quiz').click();
         await page.locator('.quiz-modal[open]').waitFor();
         await page.locator('.quiz-opt-btn').first().click();
+        // 3.4.6：選答與提交都會重建內容，鍵盤焦點不得掉到視窗外
+        const quizFocus = () => page.evaluate(() => document.activeElement.closest('.quiz-modal') ? document.activeElement.dataset.idx ?? '視窗' : '視窗外');
+        const focusAfterPick = await quizFocus();
         await page.locator('.quiz-submit-btn').click();
+        const focusAfterSubmit = await quizFocus();
+        if (focusAfterPick !== '0' || focusAfterSubmit !== '視窗') {
+          chapterFailures.push(`${mountName} #ch04 隨堂快測 鍵盤焦點不正確：選答後 ${focusAfterPick}，提交後 ${focusAfterSubmit}`);
+        }
         chapterFailures.push(...(await collectVisibleTextAndAudit(page, `${mountName} #ch04 隨堂快測`)));
         await page.locator('.quiz-close-btn').click();
 
@@ -1059,6 +1066,15 @@ async function main() {
           chapterFailures.push(`${mountName} #ch04 實體照片燈箱 拖曳不正確：${firstShift} → ${secondShift} → ${finalShift}`);
         }
         await page.locator('.lb-next').click();
+        // 3.4.6：換張會重建內容，按鈕與方向鍵都要能連續使用
+        const photoSteps = [];
+        for (const key of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'Enter']) {
+          await page.keyboard.press(key);
+          photoSteps.push(await page.locator('.lightbox-badge').innerText());
+        }
+        if (photoSteps.join() !== 'CH06,CH07,CH06,CH07') {
+          chapterFailures.push(`${mountName} #ch04 實體照片燈箱 連續按鍵換張不正確：${photoSteps.join()}`);
+        }
         await page.evaluate(() => { window.closedPhoto = new WeakRef(document.querySelector('.photo-lightbox-modal')); });
         await page.keyboard.press('Escape');
         // 瀏覽器會暫時記住最後操作的視窗，所以再開關一次，確認前一個已釋放
