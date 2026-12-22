@@ -35,15 +35,19 @@ const DEFS = `<defs>
 <linearGradient id="waferScroll-rainbow" x1="0" x2="1"><stop offset="0" stop-color="#f59ab5"/><stop offset=".35" stop-color="#f8d568"/><stop offset=".65" stop-color="#8fdcb0"/><stop offset="1" stop-color="#8db8f4"/></linearGradient>
 </defs>`;
 
-function base() {
-  const n = rng(77); let g = r(0, S, 2400, 290, 'url(#waferScroll-si)');
-  // 左端是石英砂，往右排成晶格
+// 左端的石英砂，往右漸少
+function sand() {
+  const n = rng(77); let g = '';
   for (let i = 0; i < 260; i++) {
     const x = n() * 190, y = S + 8 + n() * 270, k = x / 190;
     if (n() < k * .75) continue;
     g += c(x.toFixed(1), y.toFixed(1), (2.2 + n() * 5.5 * (1 - k * .5)).toFixed(1), ['#e9d3a0', '#d9b877', '#f4e6c3', '#c9a567'][i % 4], '', 'opacity=".95"');
   }
-  let d = '';
+  return g;
+}
+
+function base() {
+  let g = r(0, S, 2400, 290, 'url(#waferScroll-si)') + sand(), d = '';
   for (let x = 140; x < 2200; x += 20) for (let y = S + 118; y < S + 290; y += 20) d += `M${x} ${y}h.01`;
   g += `<path d="${d}" stroke="#7f91a3" stroke-width="2.6" stroke-linecap="round" opacity=".42"/>`;
   g += `<path d="M0 ${S}H2400" stroke="${M.siL}" stroke-width="2"/>`;
@@ -111,7 +115,8 @@ const st = [
     + p(`M${x + 100} ${S - 60}L${x + 12} 356L${x + 44} 326Z`, 'url(#waferScroll-rainbow)', '', 'opacity=".75"') + p(`M${x + 100} ${S - 60}L${x + 188} 356L${x + 156} 326Z`, 'url(#waferScroll-rainbow)', '', 'opacity=".75"')
     + [14, 44, 74, 104, 134, 164].map(a => r(x + a, S - 58, 18, 58, M.si, M.siL)).join(''),
   // 12 先進封裝：HBM、SoC、中介層、基板
-  x => { let g = r(x - 2, S - 4, 204, 296, M.bg); g += [16, 44, 72, 100, 128, 156, 184].map(a => c(x + a, S + 16, 11, '#cfd8e1', M.siL)).join('');
+  // 封裝已離開矽晶圓：長卷先用底色蓋掉腳下的矽塊，章節開頭的矽底帶由 CSS 畫，不用蓋
+  (x, inOpener) => { let g = inOpener ? '' : r(x - 2, S - 4, 204, 296, M.bg); g += [16, 44, 72, 100, 128, 156, 184].map(a => c(x + a, S + 16, 11, '#cfd8e1', M.siL)).join('');
     g += r(x + 2, S - 38, 196, 44, M.org, '#2f6d3a') + [S - 28, S - 16, S - 5].map(y => p(`M${x + 12} ${y}H${x + 188}`, '', M.cuL, 'opacity=".8"')).join('');
     g += [22, 42, 62, 82, 102, 122, 142, 162, 178].map(a => c(x + a, S - 45, 7, '#cfd8e1', M.siL)).join('');
     g += r(x + 10, S - 84, 180, 32, M.si, M.siL) + [26, 46, 66, 86, 106, 126, 146, 166].map(a => r(x + a, S - 84, 7, 32, 'url(#waferScroll-cu)', M.cuL)).join('');
@@ -123,3 +128,16 @@ const st = [
 
 /** 長卷的 SVG 內容，搭配 viewBox="0 80 2400 580" */
 export const waferScrollSvg = () => DEFS + base() + st.map((draw, i) => draw(i * 200)).join('');
+
+// 章節開頭放大長卷的哪一站（置中，連同左右鄰站）；沒有對應站的章節改放晶圓圓盤
+const OPENER_STATION = { ch02: 5, ch03: 1, ch04: 3, ch05: 6, ch06: 4, ch07: 5, ch08: 7, ch09: 8, ch10: 9, ch12: 10, ch14: 10, ch15: 11, ch21: 12 };
+
+/** 章節開頭的圖。矽塊由 chapter.css 的底帶畫，這裡只畫表面上下的結構；viewBox 有 23.44% 在矽表面以下，與 CSS 的位移一致。 */
+export function openerArtHtml(chapterId, isEn, chapterIcon) {
+  const station = OPENER_STATION[chapterId];
+  if (!station) return `<div class="opener-art" aria-hidden="true"><div class="opener-wafer">${chapterIcon}</div></div>`;
+  const first = Math.min(9, Math.max(0, station - 2));
+  const drawing = (DEFS + (first ? '' : sand()) + st.slice(first, first + 3).map((draw, i) => draw((first + i) * 200, true)).join('')).replaceAll('waferScroll-', 'opener-');
+  return `<div class="opener-art" aria-hidden="true"><svg viewBox="${first * 200 - 4} 128 608 512">${drawing}</svg></div>
+    <p class="opener-note">${isEn ? 'Process cross-section, illustrative, not to scale' : '製程剖面示意，未按比例'}</p>`;
+}
