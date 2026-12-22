@@ -1494,6 +1494,18 @@ figcaption {
   transform: translateY(-2px);
 }
 
+/* 任何視窗或手機目錄開著時，背後的頁面不捲動；保留捲軸的寬度，版面才不會左右跳。
+   鎖 body 而不是 html：body 有 overflow-x: hidden，鎖 html 會讓它自成捲動區，頁首就不再固定在頂端 */
+@media screen {
+  html:has(dialog:modal, .atlas-modal.is-open, .jargon-modal.is-open) { scrollbar-gutter: stable; }
+  html:has(.eng-obj-dialog:modal) { scrollbar-gutter: auto; } /* 全螢幕模型蓋住整頁，維持滿版 */
+  body:has(dialog:modal, .atlas-modal.is-open, .jargon-modal.is-open) { overflow: hidden; }
+}
+@media screen and (max-width: 860px) {
+  html:has(.app-sidebar.is-open) { scrollbar-gutter: stable; }
+  body:has(.app-sidebar.is-open) { overflow: hidden; }
+}
+
 /* ══════════════════════════════════════════════════════════════════════════════
    3. 互動製程全景流視窗 (FAB FLOW ATLAS MODAL)
    ══════════════════════════════════════════════════════════════════════════════ */

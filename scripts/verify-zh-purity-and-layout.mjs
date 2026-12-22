@@ -502,6 +502,18 @@ const ALL_CHAPTER_IDS = [
   'ch20', 'ch21', 'ch22', 'ch23', 'ch24', 'app-glossary', 'app-jargon', 'app-reading'
 ];
 
+// 3.5.1：視窗開著時，在右緣的遮罩上滾動，背後的頁面不得移動，頁首也要留在頂端。
+// 原生視窗在 Chromium 本來就擋得住滾輪，在 Firefox 與 WebKit 擋不住，所以也要確認頁面確實鎖住
+async function pageScrollsBehind(page) {
+  const { width, height } = page.viewportSize();
+  const before = await page.evaluate(() => window.scrollY);
+  await page.mouse.move(width - 4, height / 2);
+  await page.mouse.wheel(0, 400);
+  await page.waitForTimeout(150);
+  return page.evaluate(y => window.scrollY !== y || getComputedStyle(document.body).overflowY !== 'hidden'
+    || Math.round(document.querySelector('.app-header').getBoundingClientRect().top) !== 0, before);
+}
+
 /**
  * 捲到指定章節的互動模型並等它掛好。
  * 章節換好後會再回到頁首一次；只捲一次可能剛好被蓋掉，模型離視窗太遠就不會載入，因此持續捲到模型出現為止。
@@ -945,6 +957,7 @@ async function main() {
         await page.locator('.diagram-launch').click();
         await page.locator('.diagram-dialog[open]').waitFor();
         exploreFailures.push(...(await collectVisibleTextAndAudit(page, `${mountName} 圖例檢視燈箱`)));
+        if (await pageScrollsBehind(page)) exploreFailures.push(`${mountName} #explore 圖例檢視開著時背後的頁面仍可捲動`);
         await page.locator('#diagramClose').click();
 
         exploreFailures.push(...drainRuntimeFailures(`${mountName} #explore`));
@@ -1156,6 +1169,19 @@ async function main() {
           return stuck;
         });
         if (stuckModals.length) chapterFailures.push(`${mountName} #ch04 關閉後仍留在頁面：${stuckModals.join('、')}`);
+        const scrollsBehind = [];
+        await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }));
+        for (const opener of ['#openAtlasBtn', '#openJargonBtn', '#openSearchBtn', '#openShortcutsBtn', '[data-action="fullscreen"]', '.btn-open-calc', '.btn-open-quiz', '.btn-open-ocap', '.btn-open-lightbox']) {
+          await page.locator(opener).first().evaluate(button => button.click());
+          await page.locator('dialog[open], .atlas-modal.is-open, .jargon-modal.is-open').waitFor();
+          if (await pageScrollsBehind(page)) scrollsBehind.push(opener);
+          await page.keyboard.press('Escape');
+          await page.waitForFunction(() => !document.querySelector('dialog[open], .atlas-modal.is-open, .jargon-modal.is-open'));
+        }
+        if (scrollsBehind.length) chapterFailures.push(`${mountName} #ch04 視窗開著時背後的頁面仍可捲動：${scrollsBehind.join('、')}`);
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+        await pageScrollsBehind(page);
+        if (!(await page.evaluate(() => window.scrollY))) chapterFailures.push(`${mountName} #ch04 視窗全部關閉後頁面無法捲動`);
 
         chapterFailures.push(...drainRuntimeFailures(`${mountName} 章節與工程物件`));
         record(`${mountName} 9 篇代表章節與工程互動彈窗（含 8D）`, chapterFailures);
@@ -1632,6 +1658,7 @@ async function main() {
         await page.locator('.route-panel:not([hidden]) h1').first().waitFor();
         await page.setViewportSize({ width: 768, height: 1024 });
         await page.waitForTimeout(100);
+        await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
         await page.locator('#mobileToggleBtn').click();
         await page.waitForTimeout(100);
         const drawerState = await page.evaluate(() => {
@@ -1653,6 +1680,7 @@ async function main() {
         if (drawerState.ariaHidden === 'true') {
           resizeFailures.push('1024×900 -> 768×1024 點擊 #mobileToggleBtn 後 #sidebarPanel[aria-hidden] 仍為 true');
         }
+        if (await pageScrollsBehind(page)) resizeFailures.push('768×1024 章節目錄開著時背後的頁面仍可捲動');
         if (drawerState.activeId !== 'chapterFilter') {
           resizeFailures.push(`1024×900 -> 768×1024 點擊 #mobileToggleBtn 後焦點應移至 #chapterFilter，實際為 ${JSON.stringify(drawerState.activeId)}`);
         }
