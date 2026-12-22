@@ -1,5 +1,6 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
 import { esc, svgTextLines, TEXTS } from './shared.js';
+import { icon } from '../icons.js';
 
 export function renderDepositionMechanismObject(container, lang = 'zh') {
   const t = TEXTS[lang] || TEXTS.zh;
@@ -274,7 +275,7 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
         <div class="eng-obj-stepper-bar">
           <div class="eng-obj-stepper-actions">
             <button type="button" class="eng-obj-btn eng-obj-btn-primary" id="aldNextBtn">${t.btn_next_step}</button>
-            <button type="button" class="eng-obj-btn" id="aldPlayBtn">${isAutoPlaying ? t.btn_pause : t.btn_auto_play}</button>
+            <button type="button" class="eng-obj-btn" id="aldPlayBtn">${isAutoPlaying ? icon('pause') + t.btn_pause : icon('play') + t.btn_auto_play}</button>
             <button type="button" class="eng-obj-btn" id="aldResetBtn">${t.btn_reset}</button>
           </div>
           <div class="eng-obj-stepper-info">

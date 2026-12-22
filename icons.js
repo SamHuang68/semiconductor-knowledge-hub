@@ -154,7 +154,23 @@ const PATHS = {
   deposit: '<rect x="3" y="15.5" width="18" height="5" rx="1"/><path d="M3 13.5h18"/><path d="M7 3v7M12 3v7M17 3v7M5.5 8.5 7 10l1.5-1.5M10.5 8.5 12 10l1.5-1.5M15.5 8.5 17 10l1.5-1.5"/>',
   'fill-up': '<path d="M3 6h6v13h6V6h6"/><path d="M9.8 18.2V14h4.4v4.2z" fill="currentColor" fill-opacity=".35"/><path d="M12 12V7.5M10.5 9 12 7.5 13.5 9"/>',
   tag: '<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8.5-9 9z"/><circle cx="8" cy="8" r="1.5"/>',
-  lattice: '<path d="M6 6h12M6 12h12M6 18h12M6 6v12M12 6v12M18 6v12" stroke-opacity=".45"/><circle cx="6" cy="6" r="1.8"/><circle cx="12" cy="6" r="1.8"/><circle cx="18" cy="6" r="1.8"/><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="18" cy="12" r="1.8"/><circle cx="6" cy="18" r="1.8"/><circle cx="12" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/>'
+  lattice: '<path d="M6 6h12M6 12h12M6 18h12M6 6v12M12 6v12M18 6v12" stroke-opacity=".45"/><circle cx="6" cy="6" r="1.8"/><circle cx="12" cy="6" r="1.8"/><circle cx="18" cy="6" r="1.8"/><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="18" cy="12" r="1.8"/><circle cx="6" cy="18" r="1.8"/><circle cx="12" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/>',
+  // 3.4.0 按鈕圖示：取代互動模型與彈窗原本的表情符號
+  columns: '<rect x="3" y="4.5" width="18" height="15" rx="1.5"/><path d="M12 4.5v15"/>',
+  play: '<path d="M7 4.5v15l12-7.5z"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>',
+  camera: '<path d="M3.5 7.5H8L9.5 5h5L16 7.5h4.5v12h-17z"/><circle cx="12" cy="13" r="3.5"/>',
+  contrast: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+  calculator: '<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 6.5h8v3H8zM8.5 13.2v.1M12 13.2v.1M15.5 13.2v.1M8.5 17.2v.1M12 17.2v.1M15.5 17.2v.1"/>',
+  decision: '<path d="M12 3 16 7l-4 4-4-4zM12 11v3M5.5 17v-3h13v3"/><rect x="3" y="17" width="5" height="4" rx=".6"/><rect x="16" y="17" width="5" height="4" rx=".6"/>',
+  target: '<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/>',
+  expand: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  copy: '<rect x="8" y="8" width="12" height="12.5" rx="1.5"/><path d="M16 8V3.5H4V16h4"/>',
+  close: '<path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/>',
+  'zoom-in': '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5M10.5 7.8v5.4M7.8 10.5h5.4"/>',
+  'zoom-out': '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5M7.8 10.5h5.4"/>',
+  printer: '<path d="M7 9V3.5h10V9M7 17H3.5V9h17v8H17"/><path d="M7 14h10v6.5H7z"/>',
+  scales: '<path d="M12 3.5v17M8 20.5h8M4.5 6.5h15"/><path d="M4.5 6.5 2 13a2.6 2.6 0 0 0 5 0zM19.5 6.5 17 13a2.6 2.6 0 0 0 5 0z"/>'
 };
 
 // 裝飾用圖示一律 aria-hidden，文字意義由旁邊的文字承擔

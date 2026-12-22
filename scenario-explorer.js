@@ -4,7 +4,7 @@ import { SCENARIOS, getScenario } from './data/scenario-paths.js';
 import { icon } from './icons.js';
 import { CHAPTER_ICONS, SCENARIO_ICONS, SCENARIO_NODE_ICONS } from './data/icon-map.js';
 import { CHAPTER_CATALOG as CHAPTERS_DATA } from './data/chapters-data.js';
-import { waferArt, crossSection, packageArt, journeyArt, dispatchArt, renderComparison, bindComparison, comparisonIsOpen } from './scenario-diagrams.js';
+import { crossSection, packageArt, journeyArt, dispatchArt, renderComparison, bindComparison, comparisonIsOpen } from './scenario-diagrams.js';
 import { renderExploreVisuals, bindIllustrationSlots } from './hub-visuals.js';
 import { signalPreview, renderSignalLab, bindSignalLab, signalIsOpen } from './signal-reading.js';
 import { hasPractice, renderPractice, bindPractice } from './scenario-practice.js';
@@ -12,14 +12,17 @@ import { hasPractice, renderPractice, bindPractice } from './scenario-practice.j
 const esc = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const route = (scenario, node) => `#explore/${scenario}/${node}`;
 let pendingView = null;
+let shownHash = null;
 
 function reveal(container, view) {
-  const target = container.querySelector(view === 'signal' ? '#signalLab' : view === 'map' ? '#workbenchHeading' : view === 'practice' ? '#practiceTitle' : view === 'compare' ? '#diagramComparison' : '#nodeDetail');
+  const target = container.querySelector(view === 'signal' ? '#signalLab' : view === 'map' ? '#workbenchHeading' : view === 'practice' ? '#practiceTitle' : view === 'compare' ? '#diagramComparison' : view === 'visuals' ? '#fabFlowStripTitle' : '#nodeDetail');
   if (!target) return;
   const header = document.querySelector('.app-header');
   const fixedHeader = ['fixed', 'sticky'].includes(getComputedStyle(header).position) ? header.getBoundingClientRect().height : 0;
   const toolbar = container.querySelector('.explorer-toolbar');
-  const offset = Math.max(fixedHeader, parseFloat(getComputedStyle(toolbar).top) || 0) + toolbar.getBoundingClientRect().height + 18;
+  // 手機上工具列不固定，不必預留它的高度
+  const toolbarHeight = getComputedStyle(toolbar).position === 'sticky' ? toolbar.getBoundingClientRect().height : 0;
+  const offset = fixedHeader + toolbarHeight + 18;
   const focusTarget = view === 'signal' ? container.querySelector('#signalTitle') : view === 'detail' ? container.querySelector('#detailTitle') : view === 'compare' ? container.querySelector('#comparisonTitle') : target;
   let top = target.getBoundingClientRect().top;
   // 視窗足夠時一起呈現圖與解說；短視窗優先保留焦點標題及閱讀空間。
@@ -39,9 +42,9 @@ function bindNavigation(container, s, n, origin) {
   container.onclick = e => {
     const jump = e.target.closest('[data-explorer-view]');
     if (jump) { reveal(container, jump.dataset.explorerView); return; }
-    const link = e.target.closest('a[href^="#explore/"]');
+    const link = e.target.closest('a[href^="#explore/"], .explore-visuals-link');
     if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    const view = link.matches('.scenario-choice, .hero-links a') ? 'map' : link.closest('.visual-comparison') ? 'compare' : 'detail';
+    const view = link.matches('.explore-visuals-link') ? 'visuals' : link.matches('.scenario-choice') ? 'map' : link.closest('.visual-comparison') ? 'compare' : 'detail';
     if (link.getAttribute('href') === location.hash) { e.preventDefault(); reveal(container, view); }
     else pendingView = view;
   };
@@ -76,25 +79,26 @@ function flowMap(s, active, isEn = false) {
   const label = isEn ? (s.labelEn || s.label) : s.label;
   if (s.kind === 'branch') {
     const branchAria = isEn ? 'Quality Excursion Decision Flow' : '品質異常分支圖';
-    const splitLeft = isEn ? 'In Control ↙' : '未觸發 ↙';
-    const splitRight = isEn ? '↘ Out-of-Control' : '↘ 已觸發';
+    const splitLeft = isEn ? 'In Control' : '未觸發';
+    const splitRight = isEn ? 'Out-of-Control' : '已觸發';
+    const arrow = name => `<div class="branch-arrow ${name}" aria-hidden="true">${icon('arrow-right')}</div>`;
     const noteNormal = isEn ? 'Normal Path<br>Continue Metrology & SPC' : '正常路徑<br>回到量測與持續監控';
     const returnNote = isEn ? 'Unresolved → Return to Analysis / Resolved & Approved → Continuous Monitoring' : '未符合 → 回到分析　／　符合且核准 → 持續監控';
     return `<div class="branch-map" aria-label="${branchAria}">
-      ${item(s.nodes[0], 0, 'branch-start')}<div class="branch-arrow branch-start-arrow" aria-hidden="true">↓</div>
-      ${item(s.nodes[1], 1, 'branch-decision')}<div class="branch-split"><span>${splitLeft}</span><span>${splitRight}</span></div>
+      ${item(s.nodes[0], 0, 'branch-start')}${arrow('branch-start-arrow')}
+      ${item(s.nodes[1], 1, 'branch-decision')}<div class="branch-split"><span>${splitLeft}${icon('arrow-right')}</span><span>${splitRight}${icon('arrow-right')}</span></div>
       ${item(s.nodes[2], 2, 'branch-normal')}${item(s.nodes[3], 3, 'branch-hold')}
-      <p class="branch-note">${noteNormal}</p><div class="branch-arrow branch-investigate-arrow" aria-hidden="true">↓</div>
-      ${item(s.nodes[4], 4, 'branch-cause')}<div class="branch-arrow branch-release-arrow" aria-hidden="true">↓</div>${item(s.nodes[5], 5, 'branch-release')}
+      <p class="branch-note">${noteNormal}</p>${arrow('branch-investigate-arrow')}
+      ${item(s.nodes[4], 4, 'branch-cause')}${arrow('branch-release-arrow')}${item(s.nodes[5], 5, 'branch-release')}
       <p class="branch-return">${returnNote}</p></div>`;
   }
   const cycleReturn = isEn
     ? '↶ If metrology passes, proceed to next layer per routing; if out-of-control, trigger excursion containment.'
     : '↶ 量測合格後，依製程路徑展開下一層；不合格則進入異常處理。';
-  return `<div class="flow-map ${s.kind === 'compare' ? 'comparison-map' : ''}" aria-label="${esc(label)}">${s.nodes.map((n, i) => `<div class="flow-step">${item(n, i)}${i < s.nodes.length - 1 && s.kind !== 'compare' ? `<span class="flow-arrow" aria-hidden="true">${icon('arrow-right')}</span>` : ''}</div>`).join('')}</div>${s.kind === 'cycle' ? `<div class="cycle-return">${cycleReturn}</div>` : ''}`;
+  return `<div class="flow-map ${s.kind === 'compare' ? 'comparison-map' : ''}" style="--steps:${s.nodes.length}" aria-label="${esc(label)}">${s.nodes.map((n, i) => `<div class="flow-step">${item(n, i)}${i < s.nodes.length - 1 && s.kind !== 'compare' ? `<span class="flow-arrow" aria-hidden="true">${icon('arrow-right')}</span>` : ''}</div>`).join('')}</div>${s.kind === 'cycle' ? `<div class="cycle-return">${cycleReturn}</div>` : ''}`;
 }
 
-export function renderExplorer(container, hash, options = {}) {
+export function renderExplorer(container, hash) {
   const isEn = getPreferredLang() === 'en';
   const [pathname, query = ''] = hash.split('?');
   const [, scenarioId, nodeId] = pathname.split('/');
@@ -103,6 +107,9 @@ export function renderExplorer(container, hash, options = {}) {
   const origin = connectionOrigin(s.id, new URLSearchParams(query).get('via'));
   const index = s.nodes.indexOf(n);
   const source = CHAPTERS_DATA.find(c => c.id === n.chapter);
+  // 停在同一步只換語言時，保留捲動位置與焦點
+  const isRelabel = !pendingView && hash === shownHash && document.body.classList.contains('is-exploring');
+  shownHash = hash;
   const view = pendingView || (s.nodes.some(node => node.id === nodeId) ? 'detail' : scenarioId ? 'map' : null);
   pendingView = null;
   document.body.classList.add('is-exploring');
@@ -131,15 +138,6 @@ export function renderExplorer(container, hash, options = {}) {
 
   const art = s.id === 'pattern' ? crossSection(index, isEn) : s.id === 'packaging' ? packageArt(index, isEn) : s.id === 'quality' ? signalPreview() : s.id === 'dispatch' ? dispatchArt(s, index, isEn) : journeyArt(index, isEn);
 
-  const heroKicker = isEn ? 'Semiconductor Manufacturing · Interactive Learning Map' : '半導體製造概論 · 互動學習地圖';
-  const heroH1 = isEn ? 'Understand the Flow First,<br>Deep-Dive Station by Station' : '先看懂流程<br>再深入每一站';
-  const heroP = isEn ? 'Follow a silicon wafer to connect fabrication, quality, and packaging.<br class="desktop-break">Choose a question and discover the answers in the map.' : '跟著一片晶圓，串起製程、品質與封裝。<br class="desktop-break">選一個問題，從圖中找到答案。';
-  const heroLink1 = isEn ? 'Start Wafer Journey' : '開始晶圓旅程';
-  const heroLink2 = isEn ? 'Read Full Curriculum →' : '閱讀完整教材 →';
-  const heroStats = isEn
-    ? '<span><b>25</b> Chapters</span><span><b>5</b> Scenarios</span><span><b>12</b> Modules</span>'
-    : '<span><b>25</b> 章教材</span><span><b>5</b> 種探索情境</span><span><b>12</b> 個製程模組</span>';
-  const heroWaferCaption = isEn ? 'From blank wafer to individual dies' : '從晶圓，到每一顆晶粒';
   const scenarioKicker = isEn ? 'Start from Your Questions' : '從你的問題出發';
   const scenarioHeading = isEn ? 'What would you like to explore today?' : '今天想弄懂什麼？';
   const scenarioIndex1 = isEn ? '01 / Choose Scenario' : '01 / 選情境';
@@ -159,8 +157,8 @@ export function renderExplorer(container, hash, options = {}) {
     ? (s.id === 'pattern' ? 'Material Cross-Section · Step by Step' : s.id === 'packaging' ? 'Packaging Architectures · Side-by-Side' : s.id === 'quality' ? 'Process Signals · Metrology Showcase' : s.id === 'dispatch' ? 'System Roles · Dispatch Focus' : 'Wafer Journey · Phase Overview')
     : (s.id === 'pattern' ? '材料剖面 · 隨步驟變化' : s.id === 'packaging' ? '封裝結構 · 切換比較' : s.id === 'quality' ? '製程訊號 · 所選教學示例' : s.id === 'dispatch' ? '系統角色 · 本節焦點' : '晶圓旅程 · 階段示意');
   const materialLegend = isEn
-    ? (s.id === 'pattern' ? '<span>■ Silicon Substrate</span><span>■ Target Film</span><span>■ Photoresist</span>' : s.id === 'dispatch' ? '<span>Dashed: Info Query/Log</span><span>Solid: FOUP Transport</span>' : '<span>Schematics not to scale, non-commercial structure</span>')
-    : (s.id === 'pattern' ? '<span>■ 矽基板</span><span>■ 目標薄膜</span><span>■ 光阻</span>' : s.id === 'dispatch' ? '<span>虛線：資訊核對與回寫</span><span>實線：晶圓盒搬運</span>' : '<span>示意未按比例，非特定產品結構</span>');
+    ? (s.id === 'pattern' ? '<span><i></i>Silicon Substrate</span><span><i></i>Target Film</span><span><i></i>Photoresist</span>' : s.id === 'dispatch' ? '<span>Dashed: Info Query/Log</span><span>Solid: FOUP Transport</span>' : '<span>Schematics not to scale, non-commercial structure</span>')
+    : (s.id === 'pattern' ? '<span><i></i>矽基板</span><span><i></i>目標薄膜</span><span><i></i>光阻</span>' : s.id === 'dispatch' ? '<span>虛線：資訊核對與回寫</span><span>實線：晶圓盒搬運</span>' : '<span>示意未按比例，非特定產品結構</span>');
   const nodeKicker = isEn
     // 2.37.4：寫成「第 n／共 m」，避免「Station #5」被誤讀成第 5 章（下方另有教材依據的章節連結）
     ? `${esc(nTag)} · ${s.kind === 'compare' ? 'Option' : 'Station'} ${index + 1} of ${s.nodes.length}`
@@ -178,12 +176,12 @@ export function renderExplorer(container, hash, options = {}) {
   const libraryKicker = isEn ? 'Curriculum Reference' : '延伸 / 深入理解';
   const libraryH2 = isEn ? 'Flow is the gateway, curriculum is the foundation' : '圖是入口，教材是底稿';
   const libraryP = isEn ? 'Return to the full chapters for in-depth engineering details, fab practices, and further reading.' : '回到完整章節，繼續查看技術細節、現場實務與延伸閱讀。';
+  const visualsLink = `<a class="explore-visuals-link" href="#explore">${isEn ? 'Twelve stations, cleanroom classes and photos →' : '十二個教學站點、潔淨室等級與參考影像 →'}</a>`;
   const libraryLinks = isEn
     ? '<a href="#ch00">Start from Chapter 0 →</a><a href="#app-glossary">View Glossary →</a><a href="#app-reading">Further Reading & References →</a>'
     : '<a href="#ch00">從第 0 章開始 →</a><a href="#app-glossary">查看術語總表 →</a><a href="#app-reading">延伸閱讀與來源 →</a>';
 
-  const heroBlock = options.skipHero ? '' : `<header class="explorer-hero"><div class="hero-copy"><p class="explorer-kicker">${heroKicker}</p><h1>${heroH1}</h1><p>${heroP}</p><div class="hero-links"><a href="#explore/journey/wafer">${heroLink1} <span aria-hidden="true">↗</span></a><a href="#ch00">${heroLink2}</a></div><div class="hero-stats">${heroStats}</div></div><div class="hero-wafer">${waferArt(isEn)}<span>${heroWaferCaption}</span></div></header>`;
-  const explorerBody = `${heroBlock}
+  container.innerHTML = `
     <section class="scenario-section" aria-labelledby="scenarioHeading"><div class="section-heading"><div><p class="explorer-kicker">${scenarioKicker}</p><h2 id="scenarioHeading">${scenarioHeading}</h2></div><span class="section-index">${scenarioIndex1}</span></div><nav class="scenario-nav" aria-label="${isEn ? 'Scenarios' : '探索情境'}">${SCENARIOS.map((item, i) => `<a href="${route(item.id, item.nodes[0].id)}" class="scenario-choice ${item.id === s.id ? 'is-selected' : ''}" ${item.id === s.id ? 'aria-current="page"' : ''}><span class="scenario-number">0${i + 1} ${icon(SCENARIO_ICONS[item.id], 'scenario-icon')}</span><strong>${esc(isEn ? (item.titleEn || item.title) : item.title)}</strong><span>${esc(isEn ? (item.labelEn || item.label) : item.label)}</span></a>`).join('')}</nav></section>
     <nav class="explorer-toolbar" aria-label="${isEn ? 'Scenario Toolbar' : '情境操作'}"><label for="scenarioSelect">${toolbarLabel}<select id="scenarioSelect">${SCENARIOS.map(item => `<option value="${item.id}" ${item.id === s.id ? 'selected' : ''}>${esc(isEn ? (item.titleEn || item.title) : item.title)}</option>`).join('')}</select></label><div class="explorer-tools"><button type="button" data-explorer-view="map">${viewMapText}</button><button type="button" data-explorer-view="detail">${viewDetailText}</button>${hasPractice(s.id) ? `<button type="button" data-explorer-view="practice">${viewPracticeText}</button>` : ''}<button type="button" id="shareStep">${copyStepText}</button></div>
     <p id="shareStatus" class="share-status" role="status" aria-live="polite"></p><div id="manualShare" class="manual-share" hidden><label for="stepUrl">${manualShareLabel}</label><input id="stepUrl" type="url" readonly></div></nav>
@@ -193,15 +191,9 @@ export function renderExplorer(container, hash, options = {}) {
     ${renderComparison(s, n, isEn)}
     ${s.id === 'quality' ? renderSignalLab() : ''}
     <p class="scenario-boundary"><strong>${boundaryLead}</strong>${esc(sBoundary)}</p><p class="explorer-status" role="status" aria-live="polite">${statusViewing}</p></section>
-    ${renderConnections(s, n)}
-    ${renderPractice(s.id)}
-    ${renderExploreVisuals(isEn)}
-    <section class="explorer-library"><div><p class="explorer-kicker">${libraryKicker}</p><h2>${libraryH2}</h2><p>${libraryP}</p></div><div class="library-links">${libraryLinks}</div></section>`;
-  container.innerHTML = options.skipHero ? explorerBody : `<div class="explorer">${explorerBody}</div>`;
-  if (options.skipHero) {
-    const waferFrame = document.querySelector('#explore-hero-wafer .hero-wafer-frame');
-    if (waferFrame && !waferFrame.querySelector('svg')) waferFrame.innerHTML = waferArt(isEn);
-  }
+    <div class="explore-next">${renderPractice(s.id)}${renderConnections(s, n)}</div>
+    ${scenarioId ? '' : renderExploreVisuals(isEn)}
+    <section class="explorer-library"><div><p class="explorer-kicker">${libraryKicker}</p><h2>${libraryH2}</h2><p>${libraryP}</p></div><div class="library-links">${scenarioId ? visualsLink : ''}${libraryLinks}</div></section>`;
   bindIllustrationSlots(container);
   container.querySelector('#detailTitle').insertAdjacentHTML('afterend', renderConnectionReturn(origin));
   carryConnectionOrigin(container, s, origin);
@@ -211,7 +203,9 @@ export function renderExplorer(container, hash, options = {}) {
   bindPractice(container, s.id);
   bindSignalLab(container, () => reveal(container, 'signal'));
   bindComparison(container, s.id, () => reveal(container, 'compare'));
-  if (view) requestAnimationFrame(() => { if (container.querySelector('.explorer')) reveal(container, view); });
+  if (isRelabel) return { scenario: s, node: n };
+  // 換頁後才輪到這一格時不再捲動；外框 .explorer 在 index.html，不在 container 內
+  if (view) requestAnimationFrame(() => { if (document.body.classList.contains('is-exploring') && container.querySelector('.scenario-workbench')) reveal(container, view); });
   else window.scrollTo({ top: 0, behavior: 'instant' });
   return { scenario: s, node: n };
 }

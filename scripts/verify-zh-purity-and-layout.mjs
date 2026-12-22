@@ -502,15 +502,26 @@ const ALL_CHAPTER_IDS = [
   'ch20', 'ch21', 'ch22', 'ch23', 'ch24', 'app-glossary', 'app-jargon', 'app-reading'
 ];
 
+/**
+ * 捲到指定章節的互動模型並等它掛好。
+ * 章節換好後會再回到頁首一次；只捲一次可能剛好被蓋掉，模型離視窗太遠就不會載入，因此持續捲到模型出現為止。
+ */
+async function showEngineeringModel(page, chId) {
+  await page.locator(`.chapter-nav-link.is-active[data-ch-id="${chId}"]`).waitFor({ state: 'attached' });
+  await page.waitForFunction(() => {
+    const card = document.querySelector('.engineering-object-mount .eng-obj-card');
+    if (!card) document.querySelector('.engineering-object-mount')?.scrollIntoView({ behavior: 'instant', block: 'center' });
+    return Boolean(card);
+  }, null, { polling: 100 });
+}
+
 async function auditAll28ChaptersZhPhotosAndHotspots(page, baseUrl, mountName) {
   const failures = [];
   for (const chId of ALL_CHAPTER_IDS) {
     await page.goto(`${baseUrl}#${chId}`, { waitUntil: 'networkidle' });
     await page.locator(`.chapter-nav-link.is-active[data-ch-id="${chId}"]`).waitFor({ state: 'attached' });
     await page.locator('.article-headline, #route-dynamic h1').first().waitFor();
-    await page.waitForFunction(() => Boolean(document.querySelector('.engineering-object-mount')));
-    await page.evaluate(() => document.querySelector('.engineering-object-mount')?.scrollIntoView({ behavior: 'instant', block: 'center' }));
-    await page.locator('.eng-obj-card').waitFor();
+    await showEngineeringModel(page, chId);
     const photoPanel = page.locator('.eng-obj-photo-panel');
     await photoPanel.waitFor();
 
@@ -897,6 +908,16 @@ async function main() {
         }
 
         // 操作品質訊號實驗室與概念練習
+        // 3.4.0：點流程圖的站點後，畫面須停在該站解說，焦點也須在標題上（3.3.0 以前因判斷條件找錯外框而失效）
+        await page.goto(`${baseUrl}#explore/pattern/film`, { waitUntil: 'networkidle' });
+        await page.locator('.flow-node[href="#explore/pattern/clean"]').click();
+        const revealed = await page.waitForFunction(() => {
+          const title = document.querySelector('#detailTitle');
+          const rect = title?.getBoundingClientRect();
+          return location.hash === '#explore/pattern/clean' && document.activeElement === title && rect.top >= 0 && rect.bottom <= innerHeight;
+        }, null, { timeout: 5000 }).catch(() => null);
+        if (!revealed) exploreFailures.push(`${mountName} #explore 點站點後未捲到該站解說或焦點遺失`);
+
         await page.goto(`${baseUrl}#explore/quality/decision`, { waitUntil: 'networkidle' });
         await page.locator('.signal-toggle').click();
         await page.locator('#signalLab:not([hidden])').waitFor();
@@ -924,18 +945,14 @@ async function main() {
         for (const hash of chapterRoutes) {
           await page.goto(`${baseUrl}${hash}`, { waitUntil: 'networkidle' });
           await page.locator('.article-headline, #route-dynamic h1').first().waitFor();
-          await page.waitForFunction(() => Boolean(document.querySelector('.engineering-object-mount')));
-          await page.evaluate(() => document.querySelector('.engineering-object-mount')?.scrollIntoView({ behavior: 'instant', block: 'center' }));
-          await page.locator('.eng-obj-card').waitFor();
+          await showEngineeringModel(page, hash.slice(1));
           chapterFailures.push(...(await collectVisibleTextAndAudit(page, `${mountName} ${hash}`)));
           chapterFailures.push(...(await checkLayoutGeometry(page, `${mountName} ${hash}`, { width: 1440, height: 900 })));
         }
 
         // 在 #ch04 測試全部互動控制與子彈窗
         await page.goto(`${baseUrl}#ch04`, { waitUntil: 'networkidle' });
-        await page.waitForFunction(() => Boolean(document.querySelector('.engineering-object-mount')));
-        await page.evaluate(() => document.querySelector('.engineering-object-mount')?.scrollIntoView({ behavior: 'instant', block: 'center' }));
-        await page.locator('.eng-obj-card').waitFor();
+        await showEngineeringModel(page, 'ch04');
         for (const mode of ['schematic', 'photo', 'overlay', 'split']) {
           const btn = page.locator(`.eng-obj-card [data-view-mode="${mode}"]`);
           if (await btn.count()) {
@@ -1007,6 +1024,21 @@ async function main() {
         await page.waitForTimeout(150);
         modalFailures.push(...(await collectVisibleTextAndAudit(page, `${mountName} #atlasModal`)));
         await page.locator('#startOhtSimBtn').click();
+        // 3.4.0：矮螢幕（橫放手機、又窄又矮）選站點後卡片須捲到清單頂端，捲清單時目前這一站須跟著換
+        for (const size of [{ width: 667, height: 375 }, { width: 390, height: 540 }]) {
+          await page.setViewportSize(size);
+          await page.locator('#atlasRail [data-step-num="08"]').click();
+          const atStation = num => page.waitForFunction(n => {
+            const list = document.querySelector('#atlasGrid').getBoundingClientRect();
+            const card = document.querySelector('#atlasGrid .is-active-step');
+            const offset = card.getBoundingClientRect().top - list.top;
+            return card.dataset.stepNum === n && Math.abs(offset) <= 2 && list.top < innerHeight - 60;
+          }, num, { timeout: 5000 }).then(() => true, () => false);
+          const picked = await atStation('08');
+          await page.locator('#atlasGrid').evaluate(list => { list.scrollTop = list.querySelector('[data-step-num="05"]').offsetTop - list.offsetTop; });
+          if (!picked || !(await atStation('05'))) modalFailures.push(`${mountName} #atlasModal ${size.width}×${size.height} 選站點或捲動清單後，卡片與目前這一站不一致`);
+        }
+        await page.setViewportSize({ width: 1440, height: 900 });
         await page.locator('#closeAtlasBtn').click();
 
         await page.locator('#openJargonBtn').click();
@@ -1199,17 +1231,13 @@ async function main() {
           await enPage.goto(`${rootUrl}${hash}`, { waitUntil: 'networkidle' });
           await enPage.locator(`.chapter-nav-link.is-active[data-ch-id="${chId}"]`).waitFor({ state: 'attached' });
           await enPage.locator('.article-headline, #route-dynamic h1').first().waitFor();
-          await enPage.waitForFunction(() => Boolean(document.querySelector('.engineering-object-mount')));
-          await enPage.evaluate(() => document.querySelector('.engineering-object-mount')?.scrollIntoView({ behavior: 'instant', block: 'center' }));
-          await enPage.locator('.eng-obj-card').waitFor();
+          await showEngineeringModel(enPage, chId);
           enFailures.push(...(await collectVisibleEnTextAndAudit(enPage, `EN ${hash}`)));
         }
 
         // EN #ch04 工程物件四視圖、熱點、物理沙盒、隨堂快測、OCAP + 8D、照片燈箱 + 熱點
         await enPage.goto(`${rootUrl}#ch04`, { waitUntil: 'networkidle' });
-        await enPage.waitForFunction(() => Boolean(document.querySelector('.engineering-object-mount')));
-        await enPage.evaluate(() => document.querySelector('.engineering-object-mount')?.scrollIntoView({ behavior: 'instant', block: 'center' }));
-        await enPage.locator('.eng-obj-card').waitFor();
+        await showEngineeringModel(enPage, 'ch04');
         for (const mode of ['schematic', 'photo', 'overlay', 'split']) {
           const btn = enPage.locator(`.eng-obj-card [data-view-mode="${mode}"]`);
           if (await btn.count()) {

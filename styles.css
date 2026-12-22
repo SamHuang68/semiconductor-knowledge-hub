@@ -138,13 +138,6 @@
   color: #9a3412;
 }
 
-[data-theme="litho-amber"] .atlas-sim-btn.is-active,
-[data-theme="litho-amber"] .eng-obj-metric-value {
-  background-color: #9a3412;
-  color: #ffffff !important;
-  border-color: #7c2d12;
-}
-
 [data-theme="litho-amber"] .eng-obj-metric-value {
   background-color: transparent;
   color: #7c2d12 !important;
@@ -172,8 +165,7 @@
   color: #7c2d12 !important;
 }
 
-[data-theme="litho-amber"] .photo-category-badge,
-[data-theme="litho-amber"] .search-direct-model-btn {
+[data-theme="litho-amber"] .photo-category-badge {
   color: #7c2d12 !important;
   background: #fef3c7 !important;
   border-color: #9a3412 !important;
@@ -187,21 +179,18 @@
 /* 製程全景圖譜天車調度模擬條 (Atlas OHT Simulation Bar) */
 .atlas-sim-bar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 20px;
-  background: var(--bg-surface-alt);
-  border-bottom: 1px solid var(--border-subtle);
-  font-family: var(--font-mono);
-  font-size: 12px;
   flex-wrap: wrap;
-  color: var(--text-main);
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 24px;
+  background: var(--ds-surface-2);
+  border-top: 1px solid var(--ds-line-subtle);
+  color: var(--ds-ink);
+  font-size: 13px;
 }
 
 .atlas-sim-left {
   display: flex;
-  align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
@@ -210,75 +199,67 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--semi-blue);
-  background: var(--bg-surface);
-  color: var(--semi-blue-dark);
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--ds-radius);
+  border: 1px solid var(--ds-line);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
   cursor: pointer;
-  font-size: 11.5px;
-  font-weight: 600;
-  transition: all 0.2s ease;
-  font-family: var(--font-sans);
+  font: 600 13px/1.4 var(--ds-font-sans);
+  transition: background-color var(--ds-transition), border-color var(--ds-transition);
 }
 
 .atlas-sim-btn:hover {
-  background: rgba(14, 165, 233, 0.3);
-  border-color: #38bdf8;
+  border-color: var(--ds-ink);
 }
 
 .atlas-sim-btn.is-active {
-  background: #0284c7;
+  background: var(--ds-silicon);
   color: #ffffff;
-  border-color: #38bdf8;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+  border-color: var(--ds-silicon);
 }
 
 .atlas-telemetry {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  color: #334155;
-  font-size: 11px;
+  gap: 4px 8px;
+  color: var(--ds-slate);
+  min-height: 24px;
 }
 
 .atlas-telemetry-badge {
-  background: #d1fae5;
-  color: #065f46;
-  padding: 2px 8px;
-  border-radius: 4px;
-  border: 1px solid #6ee7b7;
+  color: var(--ds-wafer);
   font-weight: 700;
 }
 
 .atlas-telemetry-badge.is-transit {
-  background: rgba(245, 158, 11, 0.2);
-  color: #fbbf24;
-  border-color: rgba(245, 158, 11, 0.4);
+  color: var(--ds-metal);
 }
 
 .atlas-card.is-oht-focus {
-  outline: 2px solid #38bdf8 !important;
-  box-shadow: 0 0 24px rgba(56, 189, 248, 0.6) !important;
-  transform: translateY(-4px);
-  border-color: #38bdf8 !important;
+  background: var(--ds-surface-tint);
 }
 
 .atlas-card-qtime-badge {
   display: none;
-  margin-top: 8px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 10px;
-  font-weight: 700;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: var(--ds-radius);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
   background: #fef3c7;
-  border: 1px solid #fcd34d;
-  color: #92400e;
-  font-family: var(--font-mono);
+  color: #7c2d12;
 }
 
+.atlas-card-qtime-badge .ui-icon { width: 16px; height: 16px; margin-top: 2px; }
+
 .show-qtime .atlas-card-qtime-badge {
-  display: block !important;
+  display: flex;
 }
 
 .atlas-card-photo-thumb {
@@ -1521,92 +1502,74 @@ figcaption {
   display: flex;
 }
 
+/* 寬螢幕：左邊是剖面、站點列與模擬，右邊是十二站清單；窄螢幕：剖面固定在上，清單在下方捲動 */
 .atlas-dialog {
-  background: #ffffff;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  max-width: 1200px;
+  background: var(--ds-surface);
+  border-radius: var(--ds-radius-lg);
+  max-width: 1360px;
   width: 100%;
-  max-height: 90vh;
-  display: flex;
-  flex-direction: column;
+  height: min(920px, 100%);
+  display: grid;
+  grid-template: "head head" auto "stage list" minmax(0, 1fr) "sim list" auto / minmax(0, 1.08fr) minmax(0, 1fr);
   box-shadow: var(--shadow-popup);
   overflow: hidden;
 }
 
+.atlas-dialog > .atlas-header { grid-area: head; }
+.atlas-dialog > .atlas-stream-banner { grid-area: stage; }
+.atlas-dialog > .atlas-sim-bar { grid-area: sim; }
+.atlas-dialog > .atlas-body { grid-area: list; }
+
 .atlas-header {
-  padding: 20px 28px;
-  border-bottom: 1px solid var(--border-subtle);
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--ds-line-subtle);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
 }
 
 .atlas-title {
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--text-main);
+  font: 900 22px/1.35 var(--ds-font-heading);
+  color: var(--ds-ink);
+  text-wrap: balance;
 }
 
-/* Atlas 2.0 晶圓微觀橫截面演變展示帶 (Surgical Cleanroom System) */
+.atlas-header .tool-btn { flex: none; }
+
 .atlas-stream-banner {
-  background: #f8fafc;
-  border-bottom: 1px solid var(--border-subtle);
-  padding: 14px 28px;
+  background: #f4f7fa;
+  padding: 20px 24px 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
+  min-height: 0;
 }
 
-.atlas-stream-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
+[data-theme="litho-amber"] .atlas-stream-banner { background: var(--ds-surface-2); }
+
+.atlas-stream-step-badge {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--ds-ink);
 }
 
 .atlas-stream-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  color: #0369a1;
-}
-
-.atlas-stream-pulse {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 8px #10b981;
-  animation: pulse 1.8s infinite;
-}
-
-.atlas-stream-step-badge {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: #475569;
-  background: #e2e8f0;
-  padding: 2px 8px;
-  border-radius: 4px;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ds-muted);
 }
 
 .atlas-stream-canvas-wrap {
-  width: 100%;
-  height: 108px;
-  background-color: #ffffff;
-  background-image:
-    radial-gradient(ellipse at 50% 0%, rgba(2, 132, 199, 0.05) 0%, transparent 70%),
-    linear-gradient(#f1f5f9 1px, transparent 1px),
-    linear-gradient(90deg, #f1f5f9 1px, transparent 1px);
-  background-size: 100% 100%, 20px 20px, 20px 20px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 6px;
-  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.03);
-  overflow: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  background: #ffffff;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
+  overflow: hidden;
+  container-type: inline-size;
 }
 
 .atlas-stream-canvas-wrap svg {
@@ -1614,108 +1577,170 @@ figcaption {
   height: 100%;
 }
 
-.atlas-jump-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 8px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--semi-blue);
-  background: rgba(56, 189, 248, 0.1);
-  padding: 3px 8px;
-  border-radius: 4px;
-  transition: all 0.18s;
+.atlas-stream-canvas-wrap text {
+  font: 600 15px var(--ds-font-sans);
 }
 
-.atlas-card:hover .atlas-jump-badge,
-.atlas-card.is-active-step .atlas-jump-badge {
-  background: var(--semi-blue);
-  color: #ffffff;
+/* 圖縮小時字放大，畫面上維持約 12px */
+@container (max-width: 520px) {
+  .atlas-stream-canvas-wrap text { font-size: 21px; }
 }
+
+.atlas-stream-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ds-muted);
+}
+
+.atlas-rail {
+  display: flex;
+  gap: 2px;
+}
+
+.atlas-rail button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-bottom: 3px solid var(--ds-line);
+  background: transparent;
+  color: var(--ds-slate);
+  font: 600 14px/1 var(--ds-font-sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.atlas-rail button:hover { color: var(--ds-ink); border-color: var(--ds-slate); }
+.atlas-rail button[aria-current] { color: var(--ds-ink); font-weight: 800; border-color: var(--ds-metal); }
 
 .atlas-body {
-  padding: 28px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 18px;
+  border-left: 1px solid var(--ds-line-subtle);
 }
 
 .atlas-card {
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 20px;
-  background: #f8fafc;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  display: block;
+  padding: 20px 24px 22px;
+  border: 0;
+  border-bottom: 1px solid var(--ds-line-subtle);
+  box-shadow: inset 4px 0 0 transparent;
+  background: transparent;
   cursor: pointer;
-  transition: all 0.2s var(--ease-smooth);
+  transition: background-color var(--ds-transition), box-shadow var(--ds-transition);
 }
 
-.atlas-card:hover,
+.atlas-card:focus-visible { outline-offset: -3px; }
+
 .atlas-card.is-active-step {
-  transform: translateY(-3px);
-  border-color: var(--semi-blue);
-  background: #f0f9ff;
-  box-shadow: var(--shadow-md), 0 0 0 1px rgba(2, 132, 199, 0.2);
-}
-
-.atlas-step-num {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--semi-blue);
+  background: var(--ds-surface-2);
+  box-shadow: inset 4px 0 0 var(--ds-metal);
 }
 
 .atlas-card-head {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--ds-muted);
 }
 
 .atlas-card-head .track-badge {
-  font-size: 10.5px;
-  padding: 2px 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
 }
 
-.atlas-meta-law {
-  color: var(--semi-blue-dark);
-}
-
-.atlas-meta-ocap {
-  color: var(--semi-amber);
-}
-
-[data-theme="litho-amber"] .atlas-meta-law,
-[data-theme="litho-amber"] .atlas-meta-ocap {
-  color: #7c2d12;
+.atlas-step-num {
+  font-weight: 700;
+  color: var(--ds-ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .atlas-card-title {
-  font-size: 16px;
-  font-weight: 700;
-  margin: 6px 0 10px 0;
-  color: var(--text-main);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.4;
+  margin: 6px 0;
+  color: var(--ds-ink);
 }
 
 .atlas-card-desc {
-  font-size: 13px;
-  color: var(--text-secondary);
-  line-height: 1.6;
-  margin-bottom: 14px;
+  font-size: 14px;
+  color: var(--ds-slate);
+  line-height: 1.7;
+  margin: 0 0 12px;
 }
 
 .atlas-card-meta {
-  font-size: 11.5px;
-  color: var(--text-muted);
-  border-top: 1px dashed var(--border-subtle);
-  padding-top: 10px;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ds-slate);
+}
+
+.atlas-card-meta strong { color: var(--ds-ink); }
+.atlas-meta-ocap { color: var(--ds-metal); }
+
+.atlas-jump-badge {
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ds-link);
+}
+
+.atlas-card:hover .atlas-jump-badge { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 559px), (max-width: 759px) and (min-height: 561px) {
+  .atlas-modal { padding: 0; }
+  .atlas-dialog {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: 0;
+  }
+  .atlas-header { padding: 10px 14px; }
+  .atlas-title { font-size: 18px; }
+  .atlas-stream-banner { flex: none; padding: 10px 14px 0; gap: 6px; }
+  .atlas-stream-step-badge { font-size: 16px; }
+  .atlas-stream-title { display: none; }
+  .atlas-stream-canvas-wrap { flex: none; aspect-ratio: 640 / 440; max-height: 34vh; }
+  .atlas-stream-hint { font-size: 12px; }
+  .atlas-sim-bar { gap: 4px 12px; padding: 8px 14px; border-top: 0; border-bottom: 1px solid var(--ds-line); }
+  .atlas-sim-left { gap: 6px; }
+  .atlas-sim-btn { padding: 6px 9px; font-size: 12px; }
+  .atlas-body { flex: 1 1 auto; min-height: 0; border-left: 0; }
+  .atlas-card { padding: 16px 14px 18px; }
+}
+
+/* 橫放手機：省下留白，模擬列移到清單下方，把高度讓給剖面 */
+@media (min-width: 560px) and (max-height: 560px) {
+  .atlas-modal { padding: 0; }
+  .atlas-dialog {
+    grid-template: "head head" auto "stage list" minmax(0, 1fr) "stage sim" auto / minmax(0, 1.08fr) minmax(0, 1fr);
+    border-radius: 0;
+  }
+  .atlas-header { padding: 6px 16px; }
+  .atlas-title { font-size: 18px; }
+  .atlas-stream-banner { padding: 8px 16px 6px; gap: 4px; }
+  .atlas-stream-step-badge { font-size: 15px; }
+  .atlas-stream-title { display: none; }
+  .atlas-stream-hint { font-size: 12px; }
+  .atlas-rail button { min-height: 28px; }
+  .atlas-sim-bar { gap: 2px 12px; padding: 6px 16px; border-left: 1px solid var(--ds-line-subtle); font-size: 12px; }
+  .atlas-sim-btn { min-height: 30px; padding: 4px 10px; font-size: 12px; }
+}
+
+/* 又窄又矮：清單至少留 220px，放不下就讓整個視窗再捲一段；換站與捲動跟隨仍由清單負責 */
+@media (max-width: 559px) and (max-height: 560px) {
+  .atlas-dialog { overflow-y: auto; }
+  .atlas-stream-canvas-wrap { max-height: 24vh; }
+  .atlas-body { flex: 1 0 220px; overscroll-behavior: auto; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -1739,8 +1764,8 @@ figcaption {
 }
 
 .jargon-dialog {
-  background: #ffffff;
-  border-radius: var(--radius-lg);
+  background: var(--ds-surface);
+  border-radius: var(--ds-radius-lg);
   max-width: 960px;
   width: 100%;
   max-height: 88vh;
@@ -1751,98 +1776,115 @@ figcaption {
 }
 
 .jargon-search-bar {
-  padding: 16px 24px;
-  border-bottom: 1px solid var(--border-subtle);
+  padding: 16px 24px 12px;
   display: flex;
-  gap: 12px;
 }
 
 .jargon-input {
   flex: 1;
-  padding: 10px 14px;
-  font-size: 15px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 16px;
+  font: 500 16px/1.5 var(--ds-font-sans);
+  border: 2px solid var(--ds-ink);
+  border-radius: var(--ds-radius);
   background: #ffffff;
-  color: var(--text-main);
+  color: var(--ds-ink);
 }
 
 .jargon-input:focus {
-  border-color: var(--semi-blue);
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+  outline: none;
+  border-color: var(--ds-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-focus) 22%, transparent);
 }
 
 .jargon-tabs {
+  flex: none;
   display: flex;
   gap: 8px;
-  padding: 12px 24px;
-  background: var(--bg-app);
-  border-bottom: 1px solid var(--border-subtle);
+  padding: 4px 24px 14px;
+  border-bottom: 1px solid var(--ds-line-subtle);
   overflow-x: auto;
   scroll-snap-type: x proximity;
 }
 
 .tab-pill {
   scroll-snap-align: start;
+  flex: none;
+  min-height: 36px;
   padding: 6px 14px;
-  font-size: 12.5px;
-  font-weight: 600;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border-subtle);
-  background: #ffffff;
-  color: var(--text-secondary);
+  font: 600 13px/1.4 var(--ds-font-sans);
+  border-radius: var(--ds-radius);
+  border: 1px solid var(--ds-line);
+  background: var(--ds-surface);
+  color: var(--ds-slate);
   cursor: pointer;
   white-space: nowrap;
 }
 
+.tab-pill:hover { border-color: var(--ds-ink); color: var(--ds-ink); }
+
 .tab-pill.is-active {
-  background: var(--semi-blue);
+  background: var(--ds-silicon);
   color: #ffffff;
-  border-color: var(--semi-blue);
+  border-color: var(--ds-silicon);
 }
 
 .jargon-list {
-  padding: 24px;
+  padding: 0 24px 24px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
 }
 
+/* 術語在左、解釋在右，與術語總表頁同一種讀法 */
 .jargon-item-card {
-  padding: 14px 18px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background: #ffffff;
-}
-
-.jargon-item-card:hover {
-  background: #f8fafc;
-  border-color: var(--border-strong);
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  gap: 4px 28px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--ds-line-subtle);
 }
 
 .jargon-term {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
-  color: var(--text-main);
-  margin-bottom: 4px;
+  line-height: 1.5;
+  color: var(--ds-ink);
+  overflow-wrap: anywhere;
 }
 
 .jargon-meaning {
-  font-size: 13.5px;
-  color: var(--text-secondary);
-  line-height: 1.6;
+  font-size: 14px;
+  color: var(--ds-slate);
+  line-height: 1.7;
 }
 
 .jargon-example {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
   margin-top: 6px;
-  font-size: 12.5px;
-  color: var(--semi-amber);
-  background: #fffbeb;
-  padding: 4px 8px;
-  border-radius: 4px;
-  display: inline-block;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ds-metal);
+}
+
+.jargon-example .ui-icon { width: 16px; height: 16px; margin-top: 2px; }
+
+.modal-empty {
+  padding: 28px 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--ds-muted);
+}
+
+@media screen and (max-width: 640px) {
+  .jargon-modal { padding: 12px; }
+  .jargon-dialog { max-height: 100%; }
+  .jargon-search-bar { padding: 12px 14px 8px; }
+  .jargon-tabs { padding: 4px 14px 12px; }
+  .jargon-list { padding: 0 14px 16px; }
+  .jargon-item-card { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -1974,8 +2016,12 @@ figcaption {
   display: none;
 }
 
+/* 檢索結果：整塊可點進章節，下方兩個動作 */
+.search-result-item { display: block; }
+
 .search-result-jump {
-  display: block;
+  display: grid;
+  gap: 2px;
   width: 100%;
   margin: 0;
   padding: 0;
@@ -1987,8 +2033,34 @@ figcaption {
   cursor: pointer;
 }
 
+.search-result-jump:hover .jargon-term { color: var(--ds-link); text-decoration: underline; text-underline-offset: 3px; }
+.search-result-part { font-size: 13px; color: var(--ds-muted); }
+
+.search-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.search-result-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+  color: var(--ds-link);
+  font: 600 13px/1.4 var(--ds-font-sans);
+  cursor: pointer;
+}
+
+.search-result-actions button:hover { border-color: var(--ds-link); }
+.search-result-actions .ui-icon { width: 16px; height: 16px; }
+
 /* 亮色主題：工程模型與檢索裡的淺色內聯字改成同色相深字，小字達到 4.5:1。黃光主題另有覆寫。 */
-html:not([data-theme="litho-amber"]) .search-direct-model-btn,
 html:not([data-theme="litho-amber"]) .photo-category-badge,
 html:not([data-theme="litho-amber"]) .eng-obj-card [style*="color: #0284c7"],
 html:not([data-theme="litho-amber"]) .eng-obj-card [style*="color:#0284c7"],
@@ -2463,8 +2535,7 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .explored-model-badge,
-  .atlas-stream-pulse { animation: none; }
+  .explored-model-badge { animation: none; }
 }
 
 .flash-highlight {

@@ -25,15 +25,11 @@ export function waferArt(isEn = false) {
   const aria = isEn
     ? 'Illustrative 300 mm silicon wafer: die grid and bottom notch, not to scale'
     : '300 mm 晶圓示意：晶粒格與下方缺口，未按比例';
-  const note = isEn
-    ? 'Not to scale · 300 mm wafer: notch only, no flat'
-    : '未按比例 · 300 mm 晶圓只有缺口，沒有平邊';
-  return `<svg viewBox="0 0 360 280" role="img" aria-label="${aria}" data-i18n-aria="explore_wafer_aria">
+  return `<svg viewBox="70 16 220 220" role="img" aria-label="${aria}" data-i18n-aria="explore_wafer_aria">
     <path d="${waferPathWithNotch(180, 126, 104, 7, 10)}" fill="#e2e8f0" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
     <circle cx="180" cy="126" r="92" fill="#f8fafc" stroke="#64748b"/>
     ${dies.join('')}
     <text x="180" y="130" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Si</text>
-    <text x="180" y="262" text-anchor="middle" fill="#334155" font-size="12" data-i18n="explore_wafer_note">${note}</text>
   </svg>`;
 }
 

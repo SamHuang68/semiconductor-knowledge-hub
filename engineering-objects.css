@@ -19,87 +19,97 @@
   box-shadow: 0 8px 26px -4px rgba(2, 132, 199, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
 }
 
-/* 頂部標題區 */
+/* 頂部標題區：標題、說明、一列工具 */
 .eng-obj-header {
-  padding: 20px 24px 16px;
-  background: linear-gradient(180deg, rgba(241, 245, 249, 0.7) 0%, rgba(255, 255, 255, 0.95) 100%);
-  border-bottom: 1px solid var(--border-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  padding: 22px 24px 16px;
+  border-bottom: 1px solid var(--ds-line-subtle);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 24px;
 }
+
+.eng-obj-header > * { grid-column: 1 / -1; }
+.eng-obj-header > :is(.eng-obj-title, .eng-obj-badge-row) { grid-column: 1; }
+.eng-obj-header > .eng-obj-hud-actions { grid-area: 1 / 2 / span 2; align-self: start; }
 
 .eng-obj-badge-row {
   display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ds-muted);
+}
+
+.eng-obj-header .eng-obj-title {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  font: 800 clamp(1.125rem, 1.7vw, 1.4rem)/1.4 var(--ds-font-sans);
+  letter-spacing: 0;
+  color: var(--ds-ink);
+}
+
+.eng-obj-header :is(.eng-obj-subtitle, .eng-obj-boundary) {
+  margin: 0;
+  max-width: none;
+  line-height: 1.6;
+}
+
+.eng-obj-header .eng-obj-subtitle { font-size: 15px; color: var(--ds-slate); }
+.eng-obj-header .eng-obj-boundary { font-size: 13px; color: var(--ds-muted); }
+
+/* 工具列：檢視方式、學習工具、輸出，全部同一種按鈕 */
+.eng-obj-toolbar {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.eng-obj-tool-cluster,
+.eng-obj-hud-actions {
+  display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.eng-obj-badge {
+.tool-cluster-btn,
+.eng-obj-hud-btn,
+.photo-tool-btn,
+.lightbox-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--semi-blue-dark);
-  background: var(--semi-blue-light);
-  padding: 3px 10px;
-  border-radius: var(--radius-full);
-  border: 1px solid rgba(2, 132, 199, 0.25);
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font: 600 13px/1.4 var(--ds-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--ds-transition), border-color var(--ds-transition), color var(--ds-transition);
 }
 
-.eng-obj-status {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--semi-teal);
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+:is(.tool-cluster-btn, .eng-obj-hud-btn, .photo-tool-btn, .lightbox-btn):hover {
+  border-color: var(--ds-link);
+  color: var(--ds-link);
 }
 
-@keyframes statusPulseRing {
-  0%, 100% {
-    transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.55), 0 0 6px rgba(15, 118, 110, 0.6);
-  }
-  50% {
-    transform: scale(1.12);
-    box-shadow: 0 0 0 4px rgba(15, 118, 110, 0), 0 0 10px rgba(20, 184, 166, 0.85);
-  }
+:is(.photo-tool-btn, .lightbox-btn).is-active {
+  border-color: var(--ds-link);
+  background: var(--ds-surface-tint);
+  color: var(--ds-link);
 }
 
-.eng-obj-status::before {
-  content: '';
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--semi-teal);
-  box-shadow: 0 0 6px rgba(15, 118, 110, 0.6);
-  animation: statusPulseRing 2.4s ease-in-out infinite;
-}
-
-.eng-obj-title {
-  margin: 0;
-  font-size: clamp(1rem, 1.6vw, 1.25rem);
-  font-weight: 700;
-  color: var(--text-main);
-  line-height: 1.35;
-  letter-spacing: -0.015em;
-}
-
-.eng-obj-subtitle {
-  margin: 0;
-  font-size: 13.5px;
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
+:is(.eng-obj-card, .photo-lightbox-modal, .ocap-modal, .quiz-modal, .physics-calc-modal) button .ui-icon { width: 18px; height: 18px; }
+:is(.curtain-slider-bar, .alert-tag, .sub-title, .feedback-verdict) .ui-icon { width: 16px; height: 16px; margin-right: 5px; vertical-align: -3px; }
 
 /* 控制列與選項按鈕 */
 .eng-obj-controls {
@@ -114,9 +124,9 @@
 
 .eng-obj-tab-group {
   display: inline-flex;
-  background: #e2e8f0;
+  background: var(--ds-line-subtle);
   padding: 3px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--ds-radius);
   gap: 2px;
   flex-wrap: wrap;
   max-width: 100%;
@@ -187,7 +197,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 14px 24px 6px;
+  padding: 10px 24px 8px;
   background: var(--bg-surface);
 }
 .eng-diagram-toolbar button {
@@ -204,13 +214,13 @@
   cursor: pointer;
 }
 .eng-diagram-toolbar button[aria-pressed="true"] {
-  color: #075985;
-  border-color: #0284c7;
-  background: #e0f2fe;
+  border-color: var(--ds-link);
+  background: var(--ds-surface-tint);
+  color: var(--ds-link);
 }
 .eng-diagram-toolbar button:disabled { opacity: .45; cursor: default; }
 .eng-diagram-scale { font: 600 .875rem var(--font-mono); color: var(--text-secondary); }
-.eng-diagram-help { margin: 0; padding: 8px 24px 14px; color: var(--text-secondary); font-size: .875rem; line-height: 1.65; }
+.eng-diagram-help { align-self: center; margin: 0; padding: 6px 24px 8px; color: var(--ds-muted); font-size: 13px; line-height: 1.55; }
 .eng-diagram-reader { padding: 18px 24px; border-top: 1px solid var(--border-strong); background: var(--bg-surface); scroll-margin-top: calc(var(--header-height, 64px) + 12px); }
 .eng-diagram-reader summary { font-size: 1rem; font-weight: 700; cursor: pointer; line-height: 1.6; scroll-margin-top: 128px; }
 .eng-diagram-reader > p { font-size: .875rem; line-height: 1.65; margin: 8px 0 18px; color: var(--text-secondary); }
@@ -566,7 +576,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .eng-obj-status::before,
   .anim-beam,
   .anim-plasma,
   .anim-ion,
@@ -656,43 +665,6 @@
   font-size: 12.5px;
 }
 
-/* HUD 控制按鈕群 (全螢幕 + SVG 複製/匯出) */
-.eng-obj-hud-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-left: auto;
-  max-width: 100%;
-}
-
-.eng-obj-hud-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 9px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-
-.eng-obj-hud-btn:hover {
-  color: #0f172a;
-  background: #f1f5f9;
-  border-color: #0284c7;
-  transform: translateY(-1px);
-}
-
-.eng-obj-hud-btn svg {
-  width: 12px;
-  height: 12px;
-}
-
 /* 全螢幕沉浸檢視模式 */
 .eng-obj-card.is-fullscreen {
   width: 100%;
@@ -726,7 +698,6 @@
 
 .eng-obj-dialog::backdrop { background: rgba(9, 19, 27, .7); }
 .eng-obj-dialog .engineering-object-mount { margin: 0; min-height: 100%; }
-.eng-obj-boundary { margin: 4px 0 0; color: var(--text-secondary); font-size: 12px; line-height: 1.6; }
 .eng-obj-copy-feedback { padding: 8px; border: 1px solid var(--border-strong); border-radius: 6px; }
 .eng-obj-copy-feedback p { margin: 0; font-size: 13px; }
 .eng-obj-copy-feedback textarea { width: 100%; min-height: 100px; margin-top: 8px; resize: vertical; }
@@ -738,7 +709,10 @@
 @media (max-width: 768px) {
   .eng-obj-header {
     padding: 16px 16px 12px;
+    grid-template-columns: minmax(0, 1fr);
   }
+  .eng-obj-header .eng-obj-title { font-weight: 700; letter-spacing: -0.02em; }
+  .eng-obj-header > .eng-obj-hud-actions { grid-area: auto; }
   .eng-obj-controls {
     padding: 10px 16px;
   }
@@ -755,9 +729,11 @@
     flex-direction: column;
     align-items: flex-start;
   }
-  .eng-obj-hud-actions {
-    margin-left: 0;
-  }
+  .eng-obj-toolbar { margin-top: 4px; }
+  .eng-obj-toolbar, .eng-obj-tool-cluster, .eng-obj-hud-actions { gap: 6px; }
+  .tool-cluster-btn, .eng-obj-hud-btn { gap: 4px; padding: 6px 8px; font-size: 12px; }
+  .eng-obj-toolbar button .ui-icon, .eng-obj-hud-btn .ui-icon { width: 16px; height: 16px; }
+  .eng-obj-toolbar .view-toggle-btn { gap: 4px; padding: 4px 5px; font-size: 12px; }
 }
 
 
@@ -768,12 +744,11 @@
 .eng-obj-view-toggle {
   display: inline-flex;
   align-items: center;
-  background: rgba(226, 232, 240, 0.85);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-full);
+  background: var(--ds-surface-2);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
   padding: 2px;
   gap: 2px;
-  margin-left: auto;
   max-width: 100%;
   min-width: 0;
 }
@@ -781,16 +756,15 @@
 .view-toggle-btn {
   border: none;
   background: transparent;
-  color: var(--text-secondary);
-  font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 3px 10px;
-  border-radius: var(--radius-full);
+  color: var(--ds-slate);
+  font: 600 13px/1.4 var(--ds-font-sans);
+  min-height: 30px;
+  padding: 4px 11px;
+  border-radius: 6px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   transition: all 0.15s ease;
   white-space: nowrap;
 }
@@ -954,34 +928,6 @@
   display: flex;
   align-items: center;
   gap: 6px;
-}
-
-.photo-tool-btn {
-  background: #f1f5f9;
-  border: 1px solid var(--border-subtle);
-  color: #475569;
-  padding: 3px 8px;
-  border-radius: 4px;
-  font-size: 11px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: var(--font-sans);
-}
-
-.photo-tool-btn:hover {
-  background: #e0f2fe;
-  border-color: #38bdf8;
-  color: #0369a1;
-}
-
-.photo-tool-btn.is-active {
-  background: #e0f2fe;
-  border-color: #0284c7;
-  color: #0369a1;
-  font-weight: 700;
 }
 
 .photo-category-badge {
@@ -1278,31 +1224,6 @@
   gap: 8px;
 }
 
-.lightbox-btn {
-  background: var(--bg-surface-alt);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-  padding: 5px 12px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-family: var(--font-mono);
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.lightbox-btn:hover {
-  background: #e0f2fe;
-  border-color: #0284c7;
-  color: #075985;
-}
-
-.lightbox-btn.is-active {
-  background: #e0f2fe;
-  border-color: #0284c7;
-  color: #075985;
-}
-
 /* 淺色量測台：中心偏白、四周淺板岩，疊加細格線，避免純白素面 */
 .lightbox-canvas-wrap {
   position: relative;
@@ -1459,7 +1380,6 @@
   .eng-obj-view-toggle {
     width: 100%;
     justify-content: space-between;
-    margin-left: 0;
     /* 放不下時橫向捲動而不是截掉，邊緣淡出由 bindScrollFade 標記（2.36.11） */
     overflow-x: auto;
     scroll-snap-type: x proximity;
@@ -1513,59 +1433,8 @@
 }
 
 /* -------------------------------------------------------------
-   物理速算器與 OCAP 工具群 (Tool Cluster & Modals)
+   物理速算器、隨堂快測與 OCAP 彈窗 (Modals)
 ------------------------------------------------------------- */
-.eng-obj-tool-cluster {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 0;
-  flex-wrap: wrap;
-  max-width: 100%;
-}
-
-.tool-cluster-btn {
-  background: #f8fafc;
-  border: 1px solid var(--border-subtle);
-  color: #475569;
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.tool-cluster-btn:hover {
-  background: #f1f5f9;
-  border-color: #0284c7;
-  color: #0369a1;
-  transform: translateY(-1px);
-}
-
-.btn-open-calc {
-  border-color: rgba(52, 211, 153, 0.35);
-  color: #34d399;
-}
-.btn-open-calc:hover {
-  background: rgba(16, 185, 129, 0.15);
-  border-color: #34d399;
-  box-shadow: 0 0 10px rgba(52, 211, 153, 0.3);
-}
-
-.btn-open-ocap {
-  border-color: rgba(239, 68, 68, 0.35);
-  color: #f87171;
-}
-.btn-open-ocap:hover {
-  background: rgba(239, 68, 68, 0.15);
-  border-color: #f87171;
-  box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
-}
 
 /* 物理定量速算器彈窗 (Physics Sandbox Modal) */
 .physics-calc-modal {
@@ -1755,7 +1624,7 @@
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 700;
-  color: #0284c7;
+  color: #0369a1;
 }
 
 .calc-slider {
@@ -1837,12 +1706,12 @@
 .output-unit {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #64748b;
+  color: #475569;
 }
 
 .output-note {
   font-size: 11px;
-  color: #0284c7;
+  color: #0369a1;
   line-height: 1.4;
 }
 
@@ -1852,7 +1721,7 @@
   inset: 0;
   width: 92vw;
   max-width: 1020px;
-  height: auto;
+  height: fit-content;
   max-height: 90vh;
   margin: auto;
   padding: 0;
@@ -1969,8 +1838,8 @@
   margin-bottom: 6px;
 }
 
-.trigger-tag { color: #dc2626; }
-.containment-tag { color: #d97706; }
+.trigger-tag { color: #b91c1c; }
+.containment-tag { color: #b45309; }
 
 .alert-desc {
   margin: 0;
@@ -2023,7 +1892,7 @@
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
-  color: #0284c7;
+  color: #0369a1;
   margin-bottom: 6px;
 }
 
@@ -2041,6 +1910,12 @@
   color: #94a3b8;
   font-size: 14px;
   z-index: 5;
+}
+
+/* 手機上步驟直排，箭頭改朝下 */
+@media (max-width: 480px) {
+  .ocap-flow-grid { grid-template-columns: 1fr; gap: 16px; }
+  .step-connector-arrow { top: auto; right: auto; bottom: -17px; left: 50%; transform: translateX(-50%) rotate(90deg); line-height: 1; }
 }
 
 .ocap-bottom-panels {
@@ -2070,23 +1945,13 @@
   line-height: 1.5;
 }
 
-/* 隨堂快測按鈕與彈窗 (Quick-Quiz Modal) */
-.btn-open-quiz {
-  border-color: rgba(168, 85, 247, 0.35);
-  color: #c084fc;
-}
-.btn-open-quiz:hover {
-  background: rgba(168, 85, 247, 0.15);
-  border-color: #c084fc;
-  box-shadow: 0 0 10px rgba(168, 85, 247, 0.3);
-}
-
+/* 隨堂快測彈窗 (Quick-Quiz Modal) */
 .quiz-modal {
   position: fixed;
   inset: 0;
   width: 90vw;
   max-width: 680px;
-  height: auto;
+  height: fit-content;
   max-height: 85vh;
   margin: auto;
   padding: 0;
@@ -2493,35 +2358,6 @@
 }
 
 
-/* 淺色潔淨室膠囊按鈕 (Pale Cleanroom Action Pills) */
-.btn-open-calc {
-  background: #e0f2fe !important;
-  color: #0369a1 !important;
-  border: 1px solid #7dd3fc !important;
-  box-shadow: 0 1px 2px rgba(2, 132, 199, 0.1) !important;
-}
-.btn-open-calc:hover {
-  background: #bae6fd !important;
-}
-.btn-open-quiz {
-  background: #f3e8ff !important;
-  color: #6b21a8 !important;
-  border: 1px solid #d8b4fe !important;
-  box-shadow: 0 1px 2px rgba(147, 51, 234, 0.1) !important;
-}
-.btn-open-quiz:hover {
-  background: #e9d5ff !important;
-}
-.btn-open-ocap {
-  background: #fef2f2 !important;
-  color: #991b1b !important;
-  border: 1px solid #fca5a5 !important;
-  box-shadow: 0 1px 2px rgba(220, 38, 38, 0.1) !important;
-}
-.btn-open-ocap:hover {
-  background: #fee2e2 !important;
-}
-
 /* SVG 淺色調色盤（2.6.1）
    工程物件 SVG 的原始配色是「深色面板＋淺色字」。淺色外框下依屬性值逐色對應：
    深色填色換成淺色材質（原色越深、換後越淺，保留層次），淺色字換成同色相的深色字，
@@ -2592,7 +2428,7 @@
 
 
 /* Stage 2: only source-verified CH04/CH21 reference blocks opt in. */
-.photo-source-note, .eng-reference-note {
+.photo-source-note {
   padding: 12px 14px;
   border: 1px solid #b9d8d1;
   border-radius: 8px;
@@ -2603,8 +2439,20 @@
   overflow-wrap: anywhere;
 }
 .photo-source-note { margin: 12px 0; display: grid; gap: 4px; }
-.eng-reference-note { margin: 0 20px 16px; }
-.photo-source-note p, .eng-reference-note p { margin: 0 0 4px; }
+.photo-source-note p { margin: 0 0 4px; }
+/* 圖下方的說明與出處：一行小字，不加框 */
+.eng-reference-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--ds-line-subtle);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ds-slate);
+  overflow-wrap: anywhere;
+}
+.eng-reference-note p { margin: 0; max-width: none; }
 .photo-source-note a, .eng-reference-note a { color: #0f766e; text-decoration: underline; text-underline-offset: 3px; }
 .has-photo-reference > .photo-hotspot-tooltip {
   position: static;

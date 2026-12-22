@@ -1,7 +1,7 @@
 /**
  * heading-font-chars.mjs
  * 標題字型是 Noto Serif TC（SIL OFL 1.1）900 字重的子集，只含標題會用到的字，分成兩檔：
- *   heading-serif.woff2           全站共用（首頁、各部名稱、情境提問），由 heading-chars.txt 列字
+ *   heading-serif.woff2           全站共用（首頁、各部名稱、情境探索、術語總表、彈窗標題），由 heading-chars.txt 列字
  *   heading-serif-chapters.woff2  章節標題與節標題多出來的字，只有章節頁會下載，由 heading-chars-chapters.txt 列字
  * 標題文字改了卻沒重做子集，缺的字會掉到系統字型，同一行出現兩種字；本腳本列出需要的字並檢查有沒有漏。
  *
@@ -18,16 +18,26 @@ import { readI18n } from './sync-static-shell.mjs';
 import { CHAPTER_CATALOG, loadChapterRecord } from '../data/chapters-data.js';
 import { FAB_FLOW_NODES } from '../data/fab-flow.js';
 import { SCENARIOS } from '../data/scenario-paths.js';
+import { EXERCISES } from '../scenario-practice.js';
 
 const listFile = name => fileURLToPath(new URL(`../assets/fonts/${name}`, import.meta.url));
 const FILE = listFile('heading-chars.txt');
 const CHAPTER_FILE = listFile('heading-chars-chapters.txt');
 const { zh } = readI18n();
+// 直接寫在頁面程式裡的標題（scenario-explorer、scenario-diagrams、signal-reading、extended-exploration、hub-visuals、glossary-page），改字時這裡要一起改
+const pageHeadings = [
+  '今天想弄懂什麼？', '圖是入口，教材是底稿', '把這一站串起來',
+  '：前後有何不同？', '三種封裝結構，一起看', '如果量測曲線變成這樣？',
+  '十二個教學站點', '潔淨室等級', '參考影像', '術語總表'
+];
 const headings = [
+  zh.explore_hero_h1, zh.atlas_title, zh.jargon_title, zh.search_modal_title, zh.shortcuts_modal_title,
   zh.brand_title, zh.brand_short, zh.home_h1, zh.home_parts_title, zh.home_ask_title, zh.fab_flow_title,
   ...FAB_FLOW_NODES.map(node => node.nameZh),
   ...CHAPTER_CATALOG.map(chapter => chapter.part),
-  ...SCENARIOS.map(scenario => scenario.question)
+  ...SCENARIOS.flatMap(scenario => [scenario.question, ...scenario.nodes.map(node => node.title)]),
+  ...Object.values(EXERCISES).map(exercise => exercise.zh.title),
+  ...pageHeadings
 ];
 const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('');
 const need = [...new Set(headings.join('').replace(/<[^>]+>/g, '') + ascii + '，。、？！：；（）「」　·–—’…')].sort().join('');
