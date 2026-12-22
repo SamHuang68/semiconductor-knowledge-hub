@@ -141,7 +141,6 @@ function openFullscreen(container) {
   state.placeholder = placeholder;
   state.dialog = dialog;
   state.scroll = { x: window.scrollX, y: window.scrollY };
-  state.overflow = doc.body.style.overflow;
   state.returnFocus = true;
   dialog.append(container);
   doc.body.append(dialog);
@@ -162,7 +161,6 @@ function openFullscreen(container) {
     restored = true;
     card.classList.remove('is-fullscreen');
     if (placeholder.isConnected) placeholder.replaceWith(container);
-    doc.body.style.overflow = state.overflow;
     dialog.remove();
     state.dialog = null;
     state.placeholder = null;
@@ -179,7 +177,6 @@ function openFullscreen(container) {
     event.preventDefault();
     closeFullscreen(container);
   });
-  doc.body.style.overflow = 'hidden';
   dialog.showModal();
   const button = container.querySelector('[data-action="fullscreen"]');
   button.setAttribute('aria-expanded', 'true');
