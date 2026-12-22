@@ -387,6 +387,9 @@ export function openPhotoLightbox(initialId, lang, doc) {
         panY = e.clientY - startY;
         updateTransform();
       }, { signal: drag.signal });
+      // 拖到標題列或說明時不選取文字；不擋 mousedown，點照片才會照舊把鍵盤焦點帶回視窗
+      window.getSelection().removeAllRanges();
+      window.addEventListener('selectstart', e => e.preventDefault(), { signal: drag.signal });
       window.addEventListener('mouseup', () => {
         viewport.style.cursor = 'grab';
         drag.abort();
