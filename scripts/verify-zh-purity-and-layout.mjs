@@ -1033,16 +1033,30 @@ async function main() {
         chapterFailures.push(...(await collectVisibleTextAndAudit(page, `${mountName} #ch04 實體照片燈箱`)));
         // 3.4.4：照片拖出範圍仍跟著滑鼠、放開就停；換張後按 Esc，頁面與記憶體都不得留下已關閉的視窗
         const photoArea = await page.locator('.lightbox-viewport').boundingBox();
-        const photoShift = () => page.locator('.lightbox-transform-layer').evaluate(layer => layer.style.transform);
+        const photoShift = () => page.locator('.lightbox-transform-layer').evaluate(layer => new DOMMatrix(layer.style.transform).e);
         const [photoX, photoY] = [photoArea.x + photoArea.width / 2, photoArea.y + 8];
         await page.mouse.move(photoX, photoY);
         await page.mouse.down();
-        await page.mouse.move(photoX + 40, 2, { steps: 4 });
-        const dragged = await photoShift();
+        await page.mouse.move(3, 3, { steps: 4 });
+        // 3.4.5：拖到標題列不得選取文字，否則下一次拖曳會變成拖走文字；按下照片後鍵盤焦點要回到視窗，方向鍵才能用
+        const [pickedText, photoFocused] = await page.evaluate(() => {
+          const selection = window.getSelection();
+          return [selection.rangeCount ? selection.getRangeAt(0).toString().trim() : '', document.activeElement.matches('.photo-lightbox-modal')];
+        });
+        if (pickedText || !photoFocused) {
+          chapterFailures.push(`${mountName} #ch04 實體照片燈箱 拖曳時選取了「${pickedText.slice(0, 20)}」，焦點在視窗：${photoFocused}`);
+        }
         await page.mouse.up();
+        const firstShift = await photoShift();
+        await page.mouse.move(photoX, photoY, { steps: 4 });
+        await page.mouse.down();
+        await page.mouse.move(photoX + 40, 2, { steps: 4 });
+        await page.mouse.up();
+        const secondShift = await photoShift();
         await page.mouse.move(photoX - 60, photoY, { steps: 4 });
-        if (!dragged.includes('translate(40px') || (await photoShift()) !== dragged) {
-          chapterFailures.push(`${mountName} #ch04 實體照片燈箱 拖曳不正確：${dragged} → ${await photoShift()}`);
+        const finalShift = await photoShift();
+        if (firstShift >= 0 || secondShift !== firstShift + 40 || finalShift !== secondShift) {
+          chapterFailures.push(`${mountName} #ch04 實體照片燈箱 拖曳不正確：${firstShift} → ${secondShift} → ${finalShift}`);
         }
         await page.locator('.lb-next').click();
         await page.evaluate(() => { window.closedPhoto = new WeakRef(document.querySelector('.photo-lightbox-modal')); });
