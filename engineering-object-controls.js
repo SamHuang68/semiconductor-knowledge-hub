@@ -478,13 +478,15 @@ export function openPhysicsCalculator(chId, lang, doc) {
   for (const p of calc.params) {
     paramState[p.id] = p.default;
   }
+  let plotWidth = 520;
 
   function render() {
     const title = lang === 'en' ? calc.titleEn : calc.titleZh;
     const desc = lang === 'en' ? calc.descriptionEn : calc.descriptionZh;
     const outputs = calc.calculate(paramState);
 
-    dialog.innerHTML = `
+    const template = doc.createElement('template');
+    template.innerHTML = `
       <div class="calc-modal-shell">
         <header class="calc-modal-header">
           <div class="calc-title-area">
@@ -501,7 +503,7 @@ export function openPhysicsCalculator(chId, lang, doc) {
             <p class="formula-desc">${escapeHtml(desc)}</p>
           </div>
 
-          ${renderSensitivityPlot(chId, paramState, lang)}
+          ${renderSensitivityPlot(chId, paramState, lang, plotWidth)}
 
           <div class="calc-grid">
             <div class="calc-inputs-pane">
@@ -560,18 +562,22 @@ export function openPhysicsCalculator(chId, lang, doc) {
         </div>
       </div>
     `;
+    // 沿用 syncNode：保留正在拖曳或聚焦的滑桿，只更新變動的部分
+    const next = template.content.firstElementChild;
+    if (dialog.firstElementChild) syncNode(dialog.firstElementChild, next);
+    else dialog.append(next);
 
     bindEvents();
   }
 
   function bindEvents() {
-    dialog.querySelector('.calc-close-btn')?.addEventListener('click', () => {
+    bindEngineeringEvent(dialog.querySelector('.calc-close-btn'), 'click', () => {
       dialog.close();
       dialog.remove();
     });
 
     dialog.querySelectorAll('.calc-slider').forEach(slider => {
-      slider.addEventListener('input', () => {
+      bindEngineeringEvent(slider, 'input', () => {
         const pId = slider.id.replace('param-', '');
         paramState[pId] = parseFloat(slider.value);
         render();
@@ -579,7 +585,7 @@ export function openPhysicsCalculator(chId, lang, doc) {
     });
 
     dialog.querySelectorAll('.calc-preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
+      bindEngineeringEvent(btn, 'click', () => {
         const pId = btn.dataset.param;
         const val = parseFloat(btn.dataset.val);
         paramState[pId] = val;
@@ -598,6 +604,14 @@ export function openPhysicsCalculator(chId, lang, doc) {
   doc.body.append(dialog);
   render();
   dialog.showModal();
+  // 圖面依實際寬度繪製（最寬 520），手機上圖內的字才不會跟著縮小；轉向或改視窗大小時重畫
+  new ResizeObserver(() => {
+    const shown = Math.round(dialog.querySelector('.sensitivity-plot-container > svg')?.getBoundingClientRect().width ?? 0);
+    const width = Math.min(520, shown);
+    if (!width || width === plotWidth) return;
+    plotWidth = width;
+    render();
+  }).observe(dialog);
 }
 
 /**

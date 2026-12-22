@@ -251,7 +251,7 @@ export const SENSITIVITY_CURVE_MODELS = {
  * @param {string} chId 章節模組 ID (例如 'ch04')
  * @param {Record<string, number>} params 目前滑桿參數鍵值
  * @param {'zh'|'en'} lang 介面語系
- * @param {number} [width=520] SVG 寬度
+ * @param {number} [width=520] SVG 寬度；小於 520 時以窄版繪製，圖內字級加大
  * @param {number} [height=220] SVG 高度
  * @returns {string} 完整的 SVG 標記字串
  */
@@ -260,8 +260,12 @@ export function renderSensitivityPlot(chId, params = {}, lang = 'zh', width = 52
   if (!model) return '';
   if (chId === 'ch17' && !Number.isFinite(normalDefectPpm(params))) return `<p class="sensitivity-plot-invalid" role="status">${lang === 'en' ? 'Invalid example: require USL > LSL and positive standard deviation.' : '示例無效：須 USL > LSL 且標準差為正。'}</p>`;
 
+  const compact = width < 520;
+  const tickSize = compact ? 12 : 10;
+  const labelSize = compact ? 12 : 11;
+  const yLabelX = compact ? 12 : 16;
   const padLeft = 65;
-  const padRight = 30;
+  const padRight = compact ? 16 : 30;
   const padTop = 32;
   const padBottom = 42;
   const plotW = width - padLeft - padRight;
@@ -320,7 +324,9 @@ export function renderSensitivityPlot(chId, params = {}, lang = 'zh', width = 52
   // CH17 only: specification boundaries; the orange marker is the current mean.
   const specLines = chId === 'ch17' ? ['lsl', 'usl'].map(id => {
     const x = toSvgX(params[id]).toFixed(1);
-    return `<line data-spec-limit="${id}" x1="${x}" x2="${x}" y1="${padTop}" y2="${padTop + plotH}" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5,3"/><text x="${x}" y="${padTop - 8}" text-anchor="${id === 'lsl' ? 'end' : 'start'}" font-size="10" fill="#0f766e">${id.toUpperCase()} ${params[id]}</text>`;
+    const text = `${id.toUpperCase()} ${params[id]}`;
+    const textX = id === 'lsl' ? x : Math.min(x, width + 10 - text.length * tickSize * 0.6).toFixed(1); // 窄版時不超出右緣
+    return `<line data-spec-limit="${id}" x1="${x}" x2="${x}" y1="${padTop}" y2="${padTop + plotH}" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5,3"/><text x="${textX}" y="${padTop - 8}" text-anchor="${id === 'lsl' ? 'end' : 'start'}" font-size="${tickSize}" fill="#0f766e">${text}</text>`;
   }).join('') : '';
 
   // 百萬以上改用科學記號（工作點與結果卡同寫法，例如 1.31e+20），其餘維持原格式
@@ -338,7 +344,7 @@ export function renderSensitivityPlot(chId, params = {}, lang = 'zh', width = 52
     const first = Math.ceil(yDispMin);
     const last = Math.floor(yDispMax);
     const step = Math.max(1, Math.ceil((last - first) / 5));
-    for (let e = first; e <= last; e += step) yTicks.push({ y: 10 ** e, label: `10<tspan dy="-4" font-size="8">${e}</tspan>` });
+    for (let e = first; e <= last; e += step) yTicks.push({ y: 10 ** e, label: `10<tspan dy="-4" font-size="${tickSize - 2}">${e}</tspan>` });
   } else {
     for (let g = 0; g <= 4; g++) {
       const y = yDispMin + (g / 4) * (yDispMax - yDispMin);
@@ -350,7 +356,7 @@ export function renderSensitivityPlot(chId, params = {}, lang = 'zh', width = 52
     const yPos = toSvgY(y);
     gridLines.push(`
       <line x1="${padLeft}" y1="${yPos.toFixed(1)}" x2="${width - padRight}" y2="${yPos.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3,3" />
-      <text x="${padLeft - 8}" y="${(yPos + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b" font-family="monospace">${label}</text>
+      <text x="${padLeft - 8}" y="${(yPos + 4).toFixed(1)}" text-anchor="end" font-size="${tickSize}" fill="#64748b" font-family="monospace">${label}</text>
     `);
   }
 
@@ -362,13 +368,13 @@ export function renderSensitivityPlot(chId, params = {}, lang = 'zh', width = 52
     const xText = xVal >= 100 ? xVal.toFixed(0) : xVal.toFixed(xVal < 2 ? 2 : 1);
     xTicks.push(`
       <line x1="${xPos.toFixed(1)}" y1="${padTop + plotH}" x2="${xPos.toFixed(1)}" y2="${padTop + plotH + 5}" stroke="#94a3b8" />
-      <text x="${xPos.toFixed(1)}" y="${padTop + plotH + 18}" text-anchor="middle" font-size="10" fill="#64748b" font-family="monospace">${escapeXml(xText)}</text>
+      <text x="${xPos.toFixed(1)}" y="${padTop + plotH + 18}" text-anchor="middle" font-size="${tickSize}" fill="#64748b" font-family="monospace">${escapeXml(xText)}</text>
     `);
   }
 
   return `
     <div class="sensitivity-plot-container" style="margin: 16px 0; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-      <div style="display: flex; ${chId === 'ch17' ? 'flex-wrap: wrap; gap: 8px;' : ''} justify-content: space-between; align-items: center; margin-bottom: 6px; padding: 0 4px;">
+      <div style="display: flex; ${chId === 'ch17' || compact ? 'flex-wrap: wrap; gap: 8px;' : ''} justify-content: space-between; align-items: center; margin-bottom: 6px; padding: 0 4px;">
         <span style="font-size: 11px; font-weight: 700; color: #0369a1; text-transform: uppercase; letter-spacing: 0.05em; display: inline-flex; align-items: center; gap: 4px;">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           ${chId === 'ch17' ? (lang === 'en' ? 'Normal Distribution Teaching Model' : '常態分布教學模型') : (chId === 'ch22' ? (lang === 'en' ? 'Independent Bathtub Illustration' : '獨立浴缸曲線示意') : (lang === 'en' ? 'Live Sensitivity Curve & Operating Point' : '即時參數敏感度曲線與工作點'))}
@@ -391,7 +397,7 @@ export function renderSensitivityPlot(chId, params = {}, lang = 'zh', width = 52
         <line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${padTop + plotH}" stroke="#94a3b8" stroke-width="1.5" />
 
         ${specLines}
-        ${model.logY ? `<text x="${padLeft}" y="${padTop - 8}" text-anchor="middle" font-size="10" fill="#64748b">${lang === 'en' ? 'Log scale' : '對數刻度'}</text>` : ''}
+        ${model.logY ? `<text x="${padLeft}" y="${padTop - 8}" text-anchor="middle" font-size="${tickSize}" fill="#64748b">${lang === 'en' ? 'Log scale' : '對數刻度'}</text>` : ''}
         <!-- 曲線繪製 -->
         <path d="${pathD}" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
 
@@ -404,8 +410,8 @@ export function renderSensitivityPlot(chId, params = {}, lang = 'zh', width = 52
         <circle cx="${curSvgX.toFixed(1)}" cy="${curSvgY.toFixed(1)}" r="9" fill="none" stroke="#ea580c" stroke-width="1.5" opacity="0.4" />
 
         <!-- 軸標籤 -->
-        <text x="${(padLeft + plotW / 2).toFixed(1)}" y="${height - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">${escapeXml(xLabel)}</text>
-        <text x="16" y="${(padTop + plotH / 2).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="#334155" transform="rotate(-90 16 ${(padTop + plotH / 2).toFixed(1)})">${escapeXml(yLabel)}</text>
+        <text x="${(padLeft + plotW / 2).toFixed(1)}" y="${height - 6}" text-anchor="middle" font-size="${labelSize}" font-weight="600" fill="#334155">${escapeXml(xLabel)}</text>
+        <text x="${yLabelX}" y="${(padTop + plotH / 2).toFixed(1)}" text-anchor="middle" font-size="${labelSize}" font-weight="600" fill="#334155" transform="rotate(-90 ${yLabelX} ${(padTop + plotH / 2).toFixed(1)})">${escapeXml(yLabel)}</text>
       </svg>
       ${chId === 'ch22' ? `<p class="sensitivity-plot-note" style="font-size:12px;color:#475569;margin:8px 0 0;">${lang === 'en' ? 'Uncalibrated shape only. The marker is illustrative; neither axis is measured hours or FIT. This plot is independent of the AF calculator sliders.' : '僅示意未校準的形狀。標記為示例，兩軸不是實測小時或 FIT；此圖獨立於 AF 計算器滑桿。'}</p>` : ''}
     </div>

@@ -968,6 +968,27 @@ async function main() {
           await page.locator('.calc-preset-btn').first().click();
         }
         chapterFailures.push(...(await collectVisibleTextAndAudit(page, `${mountName} #ch04 物理沙盒`)));
+        // 3.4.3：用真實滑鼠拖曳，重畫時不得換掉正在拖的滑桿；手機上圖內文字須依實際寬度繪製，不得跟著縮小
+        const calcSlider = page.locator('#param-wavelength');
+        await calcSlider.scrollIntoViewIfNeeded();
+        const track = await calcSlider.boundingBox();
+        const dragValues = new Set();
+        await page.mouse.move(track.x + track.width * 0.2, track.y + track.height / 2);
+        await page.mouse.down();
+        for (const part of [0.4, 0.6, 0.8]) {
+          await page.mouse.move(track.x + track.width * part, track.y + track.height / 2, { steps: 3 });
+          dragValues.add(await page.locator('#val-wavelength').innerText());
+        }
+        await page.mouse.up();
+        if (dragValues.size < 3) chapterFailures.push(`${mountName} #ch04 物理沙盒 滑桿無法連續拖曳：${[...dragValues].join('、')}`);
+        await page.setViewportSize({ width: 390, height: 844 });
+        const readable = await page.waitForFunction(() => {
+          const svg = document.querySelector('.physics-calc-modal[open] .sensitivity-plot-container > svg');
+          const smallest = Math.min(...[...svg.querySelectorAll('text')].map(text => Number(text.getAttribute('font-size'))));
+          return smallest * svg.getScreenCTM().a >= 11.5;
+        }, null, { timeout: 5000 }).then(() => true, () => false);
+        if (!readable) chapterFailures.push(`${mountName} #ch04 物理沙盒 手機寬度時圖內文字小於 12px`);
+        await page.setViewportSize({ width: 1440, height: 900 });
         await page.locator('.calc-close-btn').click();
 
         // 隨堂快測
