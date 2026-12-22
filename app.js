@@ -102,7 +102,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.4.6',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.5.0',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜',
       atlas_stream_title: '晶圓多層微觀橫截面動態演變流',
       atlas_stream_aria: '晶圓橫截面演變圖',
@@ -259,7 +259,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.4.6',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.5.0',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -963,28 +963,27 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     }
 
     // TOC ScrollSpy
-    const headingEls = mainCanvasEl.querySelectorAll('h2[id], h3[id]');
+    // 只看大綱列出的標題；互動模型自己的小標題不在大綱裡，算進去會讓整份大綱沒有目前位置
+    const headingEls = [...document.querySelectorAll('.toc-link')]
+      .map(link => document.getElementById(link.getAttribute('data-toc-target')))
+      .filter(Boolean);
     if (headingEls.length === 0) return;
 
     let activeId = '';
+    const readingLine = Math.max(100, window.innerHeight * 0.3);
 
     for (let i = 0; i < headingEls.length; i++) {
-      if (headingEls[i].getBoundingClientRect().top <= 100) {
+      if (headingEls[i].getBoundingClientRect().top <= readingLine) {
         activeId = headingEls[i].id;
       } else {
         break;
       }
     }
 
-    if (activeId) {
-      document.querySelectorAll('.toc-link').forEach(link => {
-        if (link.getAttribute('data-toc-target') === activeId) {
-          link.classList.add('is-active');
-        } else {
-          link.classList.remove('is-active');
-        }
-      });
-    }
+    // 回到頁首時沒有標題越過閱讀線，也要清掉前一個標示
+    document.querySelectorAll('.toc-link').forEach(link => {
+      link.classList.toggle('is-active', link.getAttribute('data-toc-target') === activeId);
+    });
   }, { passive: true });
 
   /**
@@ -1366,6 +1365,11 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       return;
     }
     announce(t.search_result_count(hits.length));
+    // 標出查詢字；四字以內的英文縮寫只標整個字，和 searchEntries 的比對方式一致
+    const query = keyword.trim();
+    const literal = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const pattern = new RegExp(/^[a-z0-9]{1,4}$/i.test(query) ? `(?<![a-z0-9])(${literal})(?![a-z0-9])` : `(${literal})`, 'gi');
+    const mark = text => String(text).split(pattern).map((piece, i) => (i % 2 ? `<mark>${escapeHtml(piece)}</mark>` : escapeHtml(piece))).join('');
 
     let html = '';
     hits.forEach(hit => {
@@ -1379,13 +1383,17 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
           .replace(/\s{2,}/g, ' ')
           .trim();
       }
+      // 摘要從章名開始時不重念一次標題（標題就在上一行）
+      const flatTitle = title.replace(/\s+/g, ' ').trim();
+      snippet = snippet.replace(/📍\s*/gu, '');
+      if (snippet.startsWith(flatTitle)) snippet = snippet.slice(flatTitle.length).trim();
 
       html += `
         <div class="jargon-item-card search-result-item">
           <button type="button" class="search-result-jump" data-search-target="${hit.chId}" data-jump-model="false">
             <span class="search-result-part">${escapeHtml(part)}</span>
-            <span class="jargon-term">${escapeHtml(title)}</span>
-            <span class="jargon-meaning">${escapeHtml(snippet)}</span>
+            <span class="jargon-term">${mark(title)}</span>
+            <span class="jargon-meaning">${mark(snippet)}</span>
           </button>
           <div class="search-result-actions">
             <button type="button" class="search-direct-model-btn" data-search-target="${hit.chId}" data-jump-model="true">${icon('microscope')}${isEn ? 'Direct to Model' : '直達微觀模型'}</button>

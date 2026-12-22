@@ -273,17 +273,17 @@ export function renderExcursionControlObject(container, lang = 'zh') {
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'OCAP, MRB, 8D & PCN Clauses' : 'OCAP、MRB、8D 與 PCN 變更條例'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'OCAP/Octopus · MRB/PAT · 8D · PCN' : 'OCAP/章魚防堵 · MRB/PAT · 8D · PCN'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'OCAP/Octopus · MRB/PAT · 8D · PCN' : 'OCAP/章魚防堵 · MRB/PAT · 8D · PCN'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? "OCAP Octopus containment, MRB and automotive PAT screening, 8D (D1–D8) interlocks and J-STD-046 PCN" : "OCAP 章魚防堵、MRB 與車用 PAT 篩選、8D (D1–D8) 防呆互鎖與 J-STD-046 PCN"}</div>
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Hypergeometric P-Value & IQR DPAT Law' : '超幾何共性檢定與動態 PAT 律（物理定律）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'P(X≥k) < 10^-3 · DPAT = Q50 ± 6·IQR/1.35' : 'P(X≥k) < 10^-3 · DPAT = Q50 ± 6·IQR/1.35'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #0284c7;">${lang === 'en' ? 'P(X≥k) < 10^-3 · DPAT = Q50 ± 6·IQR/1.35' : 'P(X≥k) < 10^-3 · DPAT = Q50 ± 6·IQR/1.35'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? "Hypergeometric commonality testing supports chamber and sister-lot investigation; IQR DPAT screens outliers without guaranteeing localization within seconds or zero escapes." : "超幾何共性檢定協助調查異常腔體與姊妹批；IQR DPAT 篩選離群晶粒，不保證秒級定位或零漏失。"}</div>
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Octopus Hold · AEC DPAT · ECN Matrix' : '章魚防堵鎖批 · 車規動態 PAT（DPAT）· ECN 跨站審查矩陣'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? 'Octopus Hold · AEC DPAT · ECN Matrix' : '章魚防堵鎖批 · 車規動態 PAT（DPAT）· ECN 跨站審查矩陣'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? "15 minutes is an uncalibrated containment scenario. Sister-lot holds, DPAT screening and cross-step ECN review follow approved procedures; complete interception within that time is not guaranteed." : "15 分鐘僅為未校準防堵情境；姊妹批 Hold、DPAT 篩選及 ECN 跨站審查依核准流程執行，不保證時限內全數攔截。"}</div>
           </div>
         </div>

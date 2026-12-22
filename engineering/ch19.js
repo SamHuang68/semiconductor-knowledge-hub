@@ -56,7 +56,7 @@ export function renderWaferTestObject(container, lang = 'zh') {
             <span class="eng-obj-slider-val">${leadResistance.toFixed(1)} Ω</span>
           </div>
           <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 11px; color: #94a3b8; font-family: monospace;">${t.ch19_rdut_label}: <strong style="color: #38bdf8; font-size: 13px;">${rDUT} Ω</strong></span>
+            <span style="font-size: 13px; color: #94a3b8; font-variant-numeric: tabular-nums;">${t.ch19_rdut_label}: <strong style="color: #38bdf8; font-size: 13px;">${rDUT} Ω</strong></span>
             <span class="ch19-test-status" data-status="error" style="font-size: 11px; padding: 2px 7px; border-radius: 4px; background: rgba(15,23,42,0.6); border: 1px solid var(--border-subtle); color: #ef4444; font-weight: 700;">
               2-Wire: ${r2Wire.toFixed(2)} Ω (+${err2Wire}%)
             </span>
@@ -153,14 +153,15 @@ export function renderWaferTestObject(container, lang = 'zh') {
             <g transform="translate(80, 205)">
               <rect x="0" y="0" width="200" height="50" rx="4" fill="#0b1329" stroke="#38bdf8" stroke-width="1.5"/>
               <text x="100" y="22" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="750">${lang === 'en' ? "High-Z voltmeter (I_sense ≈ 0)" : "高阻抗電壓計（I_sense ≈ 0）"}</text>
-              <text x="100" y="38" text-anchor="middle" fill="#34d399" font-size="10.5" font-family="monospace" font-weight="700">V_sense = ${vSense} mV</text>
+              <text x="100" y="38" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">V_sense = ${vSense} mV</text>
             </g>
 
             <!-- 比較結論看板 -->
             <g transform="translate(25, 275)">
               <rect x="0" y="0" width="310" height="65" rx="4" fill="#020617" stroke="#334155" stroke-width="1"/>
               <text x="15" y="24" fill="#ef4444" font-size="10.5" font-weight="700">${lang === 'en' ? "2-Wire:" : "傳統兩線式（2-Wire）："} ${r2Wire.toFixed(2)} Ω ${lang === 'en' ? "(lead drop; error +" : "(包含導線壓降，誤差 +"}${err2Wire}%)</text>
-              <text x="15" y="48" fill="#10b981" font-size="11" font-weight="800">Kelvin 4-Wire: ${r4Wire.toFixed(2)} Ω ${lang === 'en' ? "(zero sense current, no lead-resistance error)" : "(Sense 無電流，不含引線電阻誤差)"}</text>
+              <text x="15" y="${lang === 'en' ? 41 : 48}" fill="#10b981" font-size="11" font-weight="800">Kelvin 4-Wire: ${r4Wire.toFixed(2)} Ω ${lang === 'en' ? '' : "(Sense 無電流，不含引線電阻誤差)"}</text>
+              ${lang === 'en' ? '<text x="15" y="56" fill="#10b981" font-size="10.5" font-weight="700">(zero sense current, no lead-resistance error)</text>' : ''}
             </g>
           </g>
         </svg>
@@ -194,7 +195,7 @@ export function renderWaferTestObject(container, lang = 'zh') {
             <span class="eng-obj-slider-val">${probeOD} µm</span>
           </div>
           <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 11px; color: #94a3b8; font-family: monospace;">${lang === 'en' ? "Contact force:" : "下壓力:"} <strong style="color: #38bdf8; font-size: 13px;">${contactForce} gf/pin</strong></span>
+            <span style="font-size: 13px; color: #94a3b8; font-variant-numeric: tabular-nums;">${lang === 'en' ? "Contact force:" : "下壓力:"} <strong style="color: #38bdf8; font-size: 13px;">${contactForce} gf/pin</strong></span>
             <span class="ch19-test-status" data-status="${cpStatus}" style="font-size: 11px; padding: 2px 7px; border-radius: 4px; background: rgba(15,23,42,0.6); border: 1px solid var(--border-subtle); color: ${cpStatus === 'pass' ? '#10b981' : (cpStatus === 'false_open' ? '#ef4444' : '#f59e0b')}; font-weight: 700;">
               ${t.ch19_rc_label}: ${rcProbe} Ω (${cpStatus === 'pass' ? (lang === 'en' ? "✓ Good contact" : '✓ 良好接觸') : (cpStatus === 'false_open' ? (lang === 'en' ? "⚠️ False open (oxide intact)" : '⚠️ 假開路 (未破氧化膜)') : (lang === 'en' ? "⚠️ Excess pressure (bump damage)" : '⚠️ 過壓 (刮傷凸塊)'))})
             </span>
@@ -320,7 +321,7 @@ export function renderWaferTestObject(container, lang = 'zh') {
 
               <!-- Bin 2 -->
               <rect x="0" y="35" width="20" height="20" fill="#f59e0b" rx="2"/>
-              <text x="30" y="50" fill="#fbbf24" font-size="11" font-weight="750">${lang === 'en' ? "Bin 2: Lower speed / partial cores · 3.1%" : "分類 Bin 2：速度分級（降頻／部分核心可用 · 3.1%）"}</text>
+              <text x="30" y="50" fill="#fbbf24" font-size="10.5" font-weight="750">${lang === 'en' ? "Bin 2: Lower speed / partial cores · 3.1%" : "分類 Bin 2：速度分級（降頻／部分核心可用 · 3.1%）"}</text>
 
               <!-- Bin 7 -->
               <rect x="0" y="70" width="20" height="20" fill="#ef4444" rx="2"/>
@@ -394,17 +395,17 @@ export function renderWaferTestObject(container, lang = 'zh') {
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Wafer Probe & KGD Clauses' : '晶圓針測與 KGD 規格'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'WAT · Cobra · MEMS · 3D KGD' : 'WAT · Cobra · MEMS · 3D KGD'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'WAT · Cobra · MEMS · 3D KGD' : 'WAT · Cobra · MEMS · 3D KGD'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? '4-wire Kelvin WAT, C4 Cobra, 20µm MEMS micro-bump probe & bumpless 3D BIST' : 'Kelvin 四線 WAT、C4 垂直探針、20µm 微凸塊 MEMS 探針與無凸塊 3D BIST'}</div>
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Kelvin 4-Wire, Holm & Williams-Brown Law' : 'Kelvin 四線與 3D 測試逃逸率律（物理定律）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'R_DUT = V_sense/I_force · DL = 1 - Y^(1-FC)' : 'R_DUT = V_sense/I_force · DL = 1 - Y^(1-FC)'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #0284c7;">${lang === 'en' ? 'R_DUT = V_sense/I_force · DL = 1 - Y^(1-FC)' : 'R_DUT = V_sense/I_force · DL = 1 - Y^(1-FC)'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Nullifies lead resistance, probes micro-bumps at ~50 µm OD with low force & bounds 3D DL' : '消除探針引線電阻、微凸塊 OD 約 50 µm 搭配低針壓與 KGD 逃逸率壓縮'}</div>
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Auto-Polish Rc · PMI Cratering · Decap' : '自動清針降阻 · 焊墊裂紋（PMI）· 針尖去耦防壓降'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? 'Auto-Polish Rc · PMI Cratering · Decap' : '自動清針降阻 · 焊墊裂紋（PMI）· 針尖去耦防壓降'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Eliminates high-Rc false fails, sub-pad ULK cratering & multi-site bounce' : '自動清針與重測消除假死粒誤殺、低針壓 MEMS 防焊墊裂紋與針尖電容抑制壓降'}</div>
           </div>
         </div>

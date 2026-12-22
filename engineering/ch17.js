@@ -287,17 +287,17 @@ export function renderProcessControlObject(container, lang = 'zh') {
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'SPC, Cpk & APC Concepts' : 'SPC 判異、Cpk 與 APC 概念'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'Nelson Rules · Cpk ≥ 1.67 (Example)' : 'Nelson 規則 · Cpk ≥ 1.67 (示例)'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'Nelson Rules · Cpk ≥ 1.67 (Example)' : 'Nelson 規則 · Cpk ≥ 1.67 (示例)'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Nelson detection, illustrative Cpk threshold; APC: R2R feedback/feedforward, FDC, VM, PdM' : 'Nelson 判異、示範 Cpk 門檻；APC：R2R 回饋前饋、FDC、VM、PdM'}</div>
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Cpk & EWMA Relations' : 'Cpk 與 EWMA 關係式'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">Cpk = min[(USL-μ)/3σ, (μ-LSL)/3σ]<br>z<sub>t</sub> = λy<sub>t</sub>+(1-λ)z<sub>t-1</sub></div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #0284c7;">Cpk = min[(USL-μ)/3σ, (μ-LSL)/3σ]<br>z<sub>t</sub> = λy<sub>t</sub>+(1-λ)z<sub>t-1</sub></div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Automotive/3D KGD capability context; EWMA lot feedback and FDC Mahalanobis T²' : '車規／3D KGD 能力管理情境；EWMA 批次回饋與 FDC 馬氏距離 T²'}</div>
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Anti-Tampering · R2R Gate · FDC T²/Q' : '防過度調機 · R2R 離群值閘門 · FDC 異常指標（T²/Q）'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? 'Anti-Tampering · R2R Gate · FDC T²/Q' : '防過度調機 · R2R 離群值閘門 · FDC 異常指標（T²/Q）'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'OCAP concepts: limit overadjustment, gate R2R outliers, adapt FDC baselines after PM' : 'OCAP 概念：限制過度調機、R2R 離群值閘門、PM 後 FDC 基準自適應'}</div>
           </div>
         </div>

@@ -36,6 +36,9 @@ export function renderCMOSFlowObject(container, lang = 'zh') {
       sectionTag = t.ch11_tab_beol;
     }
 
+    // 第 5 步起介電層蓋住閘極，字樣改在介電層之後才畫
+    const gateLabel = (x, y) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="700">${lang === 'en' ? 'Gate' : '閘極'}</text>`;
+
     const viewportHtml = `
       <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? `CMOS process cross-section schematic; not to scale` : `CMOS 製程剖面示意；非按比例`}">
         <!-- 頂部步進標示 -->
@@ -78,7 +81,7 @@ export function renderCMOSFlowObject(container, lang = 'zh') {
               <!-- Spacers -->
               <rect x="-8" y="15" width="8" height="40" fill="#bbf7d0"/>
               <rect x="60" y="15" width="8" height="40" fill="#bbf7d0"/>
-              <text x="30" y="38" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="700">${lang === 'en' ? 'Gate' : '閘極'}</text>
+              ${activeStep >= 5 ? '' : gateLabel(30, 38)}
             </g>
             <!-- NMOS 閘極 -->
             <g transform="translate(460, 145)">
@@ -87,7 +90,7 @@ export function renderCMOSFlowObject(container, lang = 'zh') {
               <!-- Spacers -->
               <rect x="-8" y="15" width="8" height="40" fill="#bbf7d0"/>
               <rect x="60" y="15" width="8" height="40" fill="#bbf7d0"/>
-              <text x="30" y="38" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="700">${lang === 'en' ? 'Gate' : '閘極'}</text>
+              ${activeStep >= 5 ? '' : gateLabel(30, 38)}
             </g>
           ` : ''}
 
@@ -111,6 +114,7 @@ export function renderCMOSFlowObject(container, lang = 'zh') {
             <!-- ILD0 介電層 -->
             <!-- 2.37.4：ILD0 覆蓋閘極到矽表面；源汲極插塞落在磊晶上（y=190），閘極插塞落在閘極頂（y=160） -->
             <rect x="0" y="80" width="680" height="110" fill="#dbeafe" opacity="0.7" stroke="#3b82f6" stroke-dasharray="2 2"/>
+            ${gateLabel(190, 183)}${gateLabel(490, 183)}
             ${[[117, 190], [190, 160], [262, 190], [417, 190], [490, 160], [562, 190]].map(([x, y]) => `
               <rect x="${x - 5}" y="80" width="10" height="${y - 80}" fill="#6e879c" stroke="#1e3a4f" stroke-width="1"/>
             `).join('')}
@@ -183,17 +187,17 @@ export function renderCMOSFlowObject(container, lang = 'zh') {
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? `Cross-tier CMOS integration overview` : `跨層製程整合概覽`}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'FEOL · MOL · BEOL · BSPDN · 3D' : 'FEOL · MOL · BEOL · BSPDN · 3D'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'FEOL · MOL · BEOL · BSPDN · 3D' : 'FEOL · MOL · BEOL · BSPDN · 3D'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'STI/HKMG/GAA → COAG/SAC/BPR → Multi-tier Cu → Backside nTSV & 3D WLP' : 'STI/HKMG/GAA → COAG/SAC/BPR → 多層銅線 → 背面 nTSV 與 3D WLP'}</div>
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? `Thermal-budget and contact-resistivity examples` : `熱預算與接觸電阻教學例示`}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'T_FEOL(1050°C) > T_MOL(500°C) > T_BEOL(400°C)' : 'T_FEOL(1050°C) > T_MOL(500°C) > T_BEOL(400°C)'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #0284c7;">${lang === 'en' ? 'T_FEOL(1050°C) > T_MOL(500°C) > T_BEOL(400°C)' : 'T_FEOL(1050°C) > T_MOL(500°C) > T_BEOL(400°C)'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? `Temperatures and <10⁻⁹ Ω·cm² are illustrative; thermal history and TLM contact resistance are not calculated` : `溫度與 <10⁻⁹ Ω·cm² 為例示；此圖未計算熱歷程或 TLM 接觸電阻`}</div>
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? '400°C Ceiling · SAC Short · STI Hump' : '400°C 熱預算上限 · SAC 自對準接觸短路 · STI 轉角駝峰'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? '400°C Ceiling · SAC Short · STI Hump' : '400°C 熱預算上限 · SAC 自對準接觸短路 · STI 轉角駝峰'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? `Review thermal history, SAC insulation margins and STI corners; qualify mitigation for each process` : `檢查熱歷程、SAC 絕緣裕度與 STI 轉角；改善措施須依製程驗證`}</div>
           </div>
         </div>

@@ -103,7 +103,7 @@ function flipChipBumps(spec, en, kit) {
   svg += `<rect x="348" y="${yv}" width="40" height="40" fill="${TEAL_L}" stroke="${TEAL}"/>` + Array.from({ length: 25 }, (_, k) => `<circle cx="${354 + (k % 5) * 7}" cy="${yv + 6 + Math.floor(k / 5) * 7}" r="2.2" fill="${BLUE}"/>`).join('');
   const area = para(400, yv + 14, L('area'), 212, 10.5, INK, 'start', 600);
   let yr = yv + 14 + area.height + 4;
-  const short = para(424, yr, L('shorter'), 188, 10.5, PATH, 'start', 700);
+  const short = para(424, yr, L('shorter'), 188, 10.5, '#9a3412', 'start', 700);
   svg += area.svg + `<path d="M400 ${yr - 4} h18" stroke="${PATH}" stroke-width="3" stroke-opacity=".8"/>` + short.svg;
   yr = Math.max(yr + short.height, yv + 46) + 4;
   const bumpLine = para(362, yr, `${L('bumps')}${en ? ': ' : '：'}${L('bumpsDo')}`, 250, 10, BLUE, 'start'), ballLine = para(362, yr + bumpLine.height + 2, `${L('balls')}${en ? ': ' : '：'}${L('ballsDo')}`, 250, 10, INK_2, 'start');

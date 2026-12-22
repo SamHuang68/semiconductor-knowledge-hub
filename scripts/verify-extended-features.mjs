@@ -364,6 +364,17 @@ assert.ok(!styles.includes('[data-theme="dark"]'), 'styles.css 嚴格遵守規�
 assert.ok(styles.includes('.theme-switch-cluster'), 'styles.css 必須包含主題切換器樣式');
 assert.ok(styles.includes('.atlas-sim-bar'), 'styles.css 必須包含全景圖譜天車調度模擬條樣式');
 assert.ok(styles.includes('@media print'), 'styles.css 必須包含出版級列印排版樣式');
+// 3.5.0：次方須為上標。`× 10${n}` 會把 10²⁰ 印成 1020（ch07 峰值濃度曾如此顯示）
+const ch07Metric = fs.readFileSync(path.join(ROOT_DIR, 'engineering/ch07.js'), 'utf8').match(/class="eng-obj-metric-value"[^\n]*× 10[^\n]*/)?.[0] ?? '';
+assert.ok(ch07Metric.includes("'⁰¹²³⁴⁵⁶⁷⁸⁹'"), 'ch07 峰值濃度的次方必須以上標顯示');
+
+// 3.5.0：等寬字一律走 --ds-font-mono（中文字型排在 monospace 之前），否則 Windows 會用點陣字顯示中文
+const monoToken = fs.readFileSync(path.join(ROOT_DIR, 'design-tokens.css'), 'utf8').match(/--ds-font-mono:([^;]+);/)?.[1] ?? '';
+assert.ok(monoToken.includes('Noto Sans TC') && monoToken.indexOf('Noto Sans TC') < monoToken.lastIndexOf('monospace'), '--ds-font-mono 必須把中文字型排在 monospace 之前');
+for (const file of [...fs.readdirSync(path.join(ROOT_DIR, 'engineering')).map(name => `engineering/${name}`), 'data/curve-plotter.js', 'engineering-objects.css', 'styles.css', 'chapter.css', 'scenario-explorer.css', 'legend-viewer.css']) {
+  const bare = fs.readFileSync(path.join(ROOT_DIR, file), 'utf8').match(/font-family\s*[:=]\s*["']?[^;"'>]*\bmonospace/g)?.filter(rule => !rule.includes('--ds-font-mono')) ?? [];
+  assert.deepEqual(bare, [], `${file} 的等寬字必須使用 --ds-font-mono`);
+}
 console.log('[PASS] 樣式與無障礙門禁: 500nm 琥珀黃光淡色主題 (規則 0003)、天車模擬條與出版級列印樣式全數就緒');
 
 // 31. 檢驗版本號與全站契約 (Stage 38 / Rounds 186-190: Release v2.9.0)
@@ -371,7 +382,7 @@ const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
 const appJs = fs.readFileSync(path.join(ROOT_DIR, 'app.js'), 'utf8');
 const pkgJson = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
 
-assert.equal(pkgJson.version, '3.4.6', 'package.json 版本號必須為 3.4.6');
+assert.equal(pkgJson.version, '3.5.0', 'package.json 版本號必須為 3.5.0');
 // 3.0.0 起預設語言改為繁體中文（與 I18N.zh 同步），頁尾版本以繁體中文格式出現
 assert.ok(indexHtml.includes(`版本 ${pkgJson.version}`), 'index.html 頁尾版本必須與 package.json 一致');
 assert.ok(appJs.includes(`版本 ${pkgJson.version}`), 'app.js 中文頁尾版本必須與 package.json 一致');

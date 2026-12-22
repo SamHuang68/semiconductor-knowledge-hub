@@ -47,10 +47,10 @@ function sand() {
 }
 
 function base() {
-  let g = r(0, S, 2400, 290, 'url(#waferScroll-si)') + sand(), d = '';
+  let g = r(0, S, 2198, 290, 'url(#waferScroll-si)') + sand(), d = '';
   for (let x = 140; x < 2200; x += 20) for (let y = S + 118; y < S + 290; y += 20) d += `M${x} ${y}h.01`;
   g += `<path d="${d}" stroke="#7f91a3" stroke-width="2.6" stroke-linecap="round" opacity=".42"/>`;
-  g += `<path d="M0 ${S}H2400" stroke="${M.siL}" stroke-width="2"/>`;
+  g += `<path d="M0 ${S}H2198" stroke="${M.siL}" stroke-width="2"/>`;
   return g;
 }
 
@@ -115,8 +115,8 @@ const st = [
     + p(`M${x + 100} ${S - 60}L${x + 12} 356L${x + 44} 326Z`, 'url(#waferScroll-rainbow)', '', 'opacity=".75"') + p(`M${x + 100} ${S - 60}L${x + 188} 356L${x + 156} 326Z`, 'url(#waferScroll-rainbow)', '', 'opacity=".75"')
     + [14, 44, 74, 104, 134, 164].map(a => r(x + a, S - 58, 18, 58, M.si, M.siL)).join(''),
   // 12 先進封裝：HBM、SoC、中介層、基板
-  // 封裝已離開矽晶圓：長卷先用底色蓋掉腳下的矽塊，章節開頭的矽底帶由 CSS 畫，不用蓋
-  (x, inOpener) => { let g = inOpener ? '' : r(x - 2, S - 4, 204, 296, M.bg); g += [16, 44, 72, 100, 128, 156, 184].map(a => c(x + a, S + 16, 11, '#cfd8e1', M.siL)).join('');
+  // 封裝已離開矽晶圓：長卷的矽塊只畫到這一站之前（見 base）
+  x => { let g = [16, 44, 72, 100, 128, 156, 184].map(a => c(x + a, S + 16, 11, '#cfd8e1', M.siL)).join('');
     g += r(x + 2, S - 38, 196, 44, M.org, '#2f6d3a') + [S - 28, S - 16, S - 5].map(y => p(`M${x + 12} ${y}H${x + 188}`, '', M.cuL, 'opacity=".8"')).join('');
     g += [22, 42, 62, 82, 102, 122, 142, 162, 178].map(a => c(x + a, S - 45, 7, '#cfd8e1', M.siL)).join('');
     g += r(x + 10, S - 84, 180, 32, M.si, M.siL) + [26, 46, 66, 86, 106, 126, 146, 166].map(a => r(x + a, S - 84, 7, 32, 'url(#waferScroll-cu)', M.cuL)).join('');
@@ -215,7 +215,7 @@ export function openerArtHtml(chapterId, isEn, chapterIcon) {
   const station = OPENER_STATION[chapterId];
   if (!station) return `<div class="opener-art" aria-hidden="true"><div class="opener-wafer">${chapterIcon}</div></div>`;
   const first = Math.min(9, Math.max(0, station - 2));
-  const drawing = (DEFS + (first ? '' : sand()) + st.slice(first, first + 3).map((draw, i) => draw((first + i) * 200, true)).join('')).replaceAll('waferScroll-', 'opener-');
+  const drawing = (DEFS + (first ? '' : sand()) + st.slice(first, first + 3).map((draw, i) => draw((first + i) * 200)).join('')).replaceAll('waferScroll-', 'opener-');
   return `<div class="opener-art" aria-hidden="true"><svg viewBox="${first * 200 - 4} 128 608 512">${drawing}</svg></div>
     <p class="opener-note">${isEn ? 'Process cross-section, illustrative, not to scale' : '製程剖面示意，未按比例'}</p>`;
 }

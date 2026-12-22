@@ -31,26 +31,26 @@ export function renderTransistor3DObject(container, lang = 'zh') {
       ssMvDec = 62.0 + 1.1 * (finWidth - 4) + 0.08 * (65 - finHeight);
       ionRatio = (weffNm / 100) * Math.pow(85 / ssMvDec, 1.1);
       controlsHtml = `
-        <div class="ch12-geometry-controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; padding: 12px; background: rgba(15, 23, 42, 0.6); border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.2);">
+        <div class="ch12-geometry-controls">
           <div>
-            <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
               <span style="color: #94a3b8; font-weight: 600;">${t.ch12_fin_height_slider}</span>
-              <span style="color: #38bdf8; font-weight: 750; font-family: monospace;">${finHeight} nm</span>
+              <span style="color: #38bdf8; font-weight: 750; font-variant-numeric: tabular-nums;">${finHeight} nm</span>
             </div>
             <input type="range" id="ch12FinHeightSlider" min="30" max="65" step="1" value="${finHeight}" style="width: 100%; accent-color: #0ea5e9; cursor: pointer;">
-            <div style="display: flex; justify-content: space-between; font-size: 9px; color: #64748b; margin-top: 2px;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #64748b; margin-top: 2px;">
               <span>${lang === 'en' ? `30 nm (height example)` : `30 nm（高度例值）`}</span>
               <span>${lang === 'en' ? `45 nm (default height)` : `45 nm（預設高度）`}</span>
               <span>${lang === 'en' ? `65 nm (height example)` : `65 nm（高度例值）`}</span>
             </div>
           </div>
           <div>
-            <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
               <span style="color: #94a3b8; font-weight: 600;">${t.ch12_fin_width_slider}</span>
-              <span style="color: #10b981; font-weight: 750; font-family: monospace;">${finWidth} nm</span>
+              <span style="color: #10b981; font-weight: 750; font-variant-numeric: tabular-nums;">${finWidth} nm</span>
             </div>
             <input type="range" id="ch12FinWidthSlider" min="4" max="12" step="1" value="${finWidth}" style="width: 100%; accent-color: #10b981; cursor: pointer;">
-            <div style="display: flex; justify-content: space-between; font-size: 9px; color: #64748b; margin-top: 2px;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #64748b; margin-top: 2px;">
               <span>${lang === 'en' ? `4 nm (width example)` : `4 nm（寬度例值）`}</span>
               <span>${lang === 'en' ? `6 nm (illustrative 3nm node)` : `6 nm（3nm 節點例示）`}</span>
               <span>${lang === 'en' ? `12 nm (illustrative 16nm node)` : `12 nm（16nm 節點例示）`}</span>
@@ -64,26 +64,26 @@ export function renderTransistor3DObject(container, lang = 'zh') {
       ssMvDec = 60.5 + 35.0 / nsWidth;
       ionRatio = (weffNm / 100) * Math.pow(85 / ssMvDec, 1.25);
       controlsHtml = `
-        <div class="ch12-geometry-controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; padding: 12px; background: rgba(15, 23, 42, 0.6); border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.2);">
+        <div class="ch12-geometry-controls">
           <div>
-            <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
               <span style="color: #94a3b8; font-weight: 600;">${t.ch12_ns_width_slider}</span>
-              <span style="color: #38bdf8; font-weight: 750; font-family: monospace;">${nsWidth} nm</span>
+              <span style="color: #38bdf8; font-weight: 750; font-variant-numeric: tabular-nums;">${nsWidth} nm</span>
             </div>
             <input type="range" id="ch12NsWidthSlider" min="20" max="55" step="1" value="${nsWidth}" style="width: 100%; accent-color: #0ea5e9; cursor: pointer;">
-            <div style="display: flex; justify-content: space-between; font-size: 9px; color: #64748b; margin-top: 2px;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #64748b; margin-top: 2px;">
               <span>${lang === 'en' ? `20 nm (narrow-sheet example)` : `20 nm（窄片例值）`}</span>
               <span>${lang === 'en' ? `35 nm (default sheet width)` : `35 nm（預設片寬）`}</span>
               <span>${lang === 'en' ? `55 nm (wide-sheet example)` : `55 nm（寬片例值）`}</span>
             </div>
           </div>
           <div>
-            <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
               <span style="color: #94a3b8; font-weight: 600;">${t.ch12_ns_layers_slider}</span>
-              <span style="color: #f59e0b; font-weight: 750; font-family: monospace;">${lang === 'en' ? `${nsLayers} sheets` : `${nsLayers} 層`}</span>
+              <span style="color: #f59e0b; font-weight: 750; font-variant-numeric: tabular-nums;">${lang === 'en' ? `${nsLayers} sheets` : `${nsLayers} 層`}</span>
             </div>
             <input type="range" id="ch12NsLayersSlider" min="2" max="4" step="1" value="${nsLayers}" style="width: 100%; accent-color: #f59e0b; cursor: pointer;">
-            <div style="display: flex; justify-content: space-between; font-size: 9px; color: #64748b; margin-top: 2px;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #64748b; margin-top: 2px;">
               <span>${lang === 'en' ? `2 sheets (example)` : `2 層（例示）`}</span>
               <span>${lang === 'en' ? `3 sheets (A16/N2 teaching example)` : `3 層（A16/N2 教學例示）`}</span>
               <span>${lang === 'en' ? `4 sheets (example)` : `4 層（例示）`}</span>
@@ -139,7 +139,7 @@ export function renderTransistor3DObject(container, lang = 'zh') {
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch12_ss_calc_label}</div>
-          <div class="eng-obj-metric-value" style="color: #ef4444; font-family: monospace;">${ssMvDec.toFixed(1)} mV/dec</div>
+          <div class="eng-obj-metric-value" style="color: #ef4444;">${ssMvDec.toFixed(1)} mV/dec</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? `Teaching SS value; off-state leakage and standby power are not calculated` : `SS 為教學例值；未計算關態漏電或待機功耗`}</div>
         </div>
         <div class="eng-obj-metric-card">
@@ -208,14 +208,14 @@ export function renderTransistor3DObject(container, lang = 'zh') {
       dashboardHtml = `
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch12_weff_label}</div>
-          <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark); font-family: monospace;">
+          <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark);">
             ${weffNm} nm (${ionRatio.toFixed(2)}x Ion)
           </div>
           <div class="eng-obj-metric-note">${lang === 'en' ? `Weff = 2·H_fin + W_fin; Ion ratio is an uncalibrated teaching model` : `Weff = 2·H_fin + W_fin；Ion 比值為未校準教學模型`}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch12_ss_calc_label}</div>
-          <div class="eng-obj-metric-value" style="color: var(--semi-teal); font-family: monospace;">
+          <div class="eng-obj-metric-value" style="color: var(--semi-teal);">
             ${ssMvDec.toFixed(1)} mV/dec
           </div>
           <div class="eng-obj-metric-note">${lang === 'en' ? `Three-sided gate control; 10x leakage improvement is an original teaching example, not calculated here` : `三面閘極控制；10 倍漏電改善為原教學例示，非本模型輸出`}</div>
@@ -277,14 +277,14 @@ export function renderTransistor3DObject(container, lang = 'zh') {
       dashboardHtml = `
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch12_weff_label}</div>
-          <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark); font-family: monospace;">
+          <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark);">
             ${weffNm} nm (${ionRatio.toFixed(2)}x Ion)
           </div>
           <div class="eng-obj-metric-note">${lang === 'en' ? `Weff = N·(2W_ns + 2T_ns); Ion ratio is an uncalibrated teaching model` : `Weff = N·(2W_ns + 2T_ns)；Ion 比值為未校準教學模型`}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch12_ss_calc_label}</div>
-          <div class="eng-obj-metric-value" style="color: var(--semi-teal); font-family: monospace;">
+          <div class="eng-obj-metric-value" style="color: var(--semi-teal);">
             ${ssMvDec.toFixed(1)} mV/dec
           </div>
           <div class="eng-obj-metric-note">${lang === 'en' ? `60 mV/dec is the original teaching reference; this model neither calculates nor guarantees zero leakage` : `60 mV/dec 為原教學參考值；本模型不計算或保證零漏電`}</div>
@@ -326,17 +326,17 @@ export function renderTransistor3DObject(container, lang = 'zh') {
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'BSPDN & 3D Device Clauses' : '背面供電與單石 3D 電晶體條例'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">PowerVia · SPR · BSPDN · CFET</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">PowerVia · SPR · BSPDN · CFET</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Intel PowerVia (nTSV), TSMC SPR (A16), Samsung BSPDN, 3D CFET' : '含 Intel PowerVia (nTSV)、TSMC SPR、Samsung BSPDN、CFET 垂直堆疊'}</div>
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? `Natural-length and effective-width concepts` : `自然長度與有效通道寬度概念`}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'λ_GAA < λ_Fin < λ_Planar · Weff = 2N(W+T)' : 'λ_GAA < λ_Fin < λ_Planar · Weff = 2N(W+T)'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #0284c7;">${lang === 'en' ? 'λ_GAA < λ_Fin < λ_Planar · Weff = 2N(W+T)' : 'λ_GAA < λ_Fin < λ_Planar · Weff = 2N(W+T)'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? `Lg ≥ 5λN is a teaching guideline; λN and DIBL are not calculated; N-sheet geometry sets Weff` : `Lg ≥ 5λN 為教學準則；本圖未計算 λN 或 DIBL，N 層幾何用於 Weff`}</div>
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'Dry SiGe Release · BDI · nTSV Overlay' : '乾式 SiGe 釋放 · 底部介電隔離（BDI）· 背面 nTSV 對準'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? 'Dry SiGe Release · BDI · nTSV Overlay' : '乾式 SiGe 釋放 · 底部介電隔離（BDI）· 背面 nTSV 對準'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? `Review sheet stiction, bottom leakage and backside overlay; qualify dry release, BDI and alignment measures` : `檢查奈米片沾黏、底部漏電及背面對準；乾式釋放、BDI 與對準改善須依製程驗證`}</div>
           </div>
         </div>

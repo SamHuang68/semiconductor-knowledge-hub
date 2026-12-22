@@ -39,26 +39,26 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
 
     if (activeTab === 'flipchip' || activeTab === 'underfill') {
       controlsHtml = `
-        <div class="ch20-model-controls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; padding: 12px; background: rgba(15, 23, 42, 0.6); border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.2);">
+        <div class="ch20-model-controls">
           <div>
-            <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
               <span style="color: #94a3b8; font-weight: 600;">${t.ch20_dnp_slider}</span>
-              <span style="color: #38bdf8; font-weight: 750; font-family: monospace;">${dnpRadiusMm.toFixed(1)} mm</span>
+              <span style="color: #38bdf8; font-weight: 750; font-variant-numeric: tabular-nums;">${dnpRadiusMm.toFixed(1)} mm</span>
             </div>
             <input type="range" id="ch20DnpSlider" min="4.0" max="20.0" step="1.0" value="${dnpRadiusMm}" style="width: 100%; accent-color: #0ea5e9; cursor: pointer;">
-            <div style="display: flex; justify-content: space-between; font-size: 9px; color: #64748b; margin-top: 2px;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #64748b; margin-top: 2px;">
               <span>${lang === 'en' ? "4 mm (small die)" : "4 mm (小晶粒)"}</span>
               <span>${lang === 'en' ? "10 mm (medium SoC)" : "10 mm (中型 SoC)"}</span>
               <span>${lang === 'en' ? "20 mm (large AI compute die)" : "20 mm (巨大 AI 運算晶粒)"}</span>
             </div>
           </div>
           <div>
-            <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
               <span style="color: #94a3b8; font-weight: 600;">${t.ch20_bump_height_slider}</span>
-              <span style="color: #10b981; font-weight: 750; font-family: monospace;">${bumpHeightUm} µm</span>
+              <span style="color: #10b981; font-weight: 750; font-variant-numeric: tabular-nums;">${bumpHeightUm} µm</span>
             </div>
             <input type="range" id="ch20BumpSlider" min="40" max="110" step="5" value="${bumpHeightUm}" style="width: 100%; accent-color: #10b981; cursor: pointer;">
-            <div style="display: flex; justify-content: space-between; font-size: 9px; color: #64748b; margin-top: 2px;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #64748b; margin-top: 2px;">
               <span>${lang === 'en' ? "40 µm (small, dense bumps)" : "40 µm (微型高密凸塊)"}</span>
               <span>${lang === 'en' ? "75 µm (standard C4 bumps)" : "75 µm (標準 C4 凸塊)"}</span>
               <span>${lang === 'en' ? "110 µm (tall collapsed bumps)" : "110 µm (高坍塌厚凸塊)"}</span>
@@ -130,7 +130,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? 'Leadframe & 3D Wire-Bond Clauses' : '導線架與打線 3D 堆疊條例'}</div>
-          <div class="eng-obj-metric-value" style="font-size: 13.5px;">DIP/SOP/QFP · QFN/DFN · MCP/PoP</div>
+          <div class="eng-obj-metric-value" style="font-size: 15px;">DIP/SOP/QFP · QFN/DFN · MCP/PoP</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? 'Includes TO-220/247, Clip-Bond QFN, DDP/QDP 3D multi-die wire-bond stack' : '含 TO-220/247、Clip-Bond QFN、MCP/DDP/QDP 多晶粒階梯 3D 堆疊'}</div>
         </div>
       `;
@@ -214,21 +214,21 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
       dashboardHtml = `
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch20_strain_label}</div>
-          <div class="eng-obj-metric-value" style="color: #ef4444; font-family: monospace;">
+          <div class="eng-obj-metric-value" style="color: #ef4444;">
             ${shearStrainPct}% (Δu: ${deltaUMicrons.toFixed(2)} µm)
           </div>
           <div class="eng-obj-metric-note">Δγ = (L · Δα · ΔT) / h${lang === 'en' ? " · Corner stress concentration" : " · 角落應力集中"}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch20_fatigue_label}</div>
-          <div class="eng-obj-metric-value" style="color: var(--semi-teal); font-family: monospace;">
+          <div class="eng-obj-metric-value" style="color: var(--semi-teal);">
             ~${nfBare}${lang === 'en' ? " cycles" : " 次循環"}
           </div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "No underfill protection · Fatigue microcracks at the bump neck" : "無 Underfill 保護 · 焊球頸部疲勞微裂紋"}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? 'Bump & Substrate Package Clauses' : '凸塊與陣列基板封裝條例'}</div>
-          <div class="eng-obj-metric-value" style="font-size: 13.5px;">C4 · Cu Pillar · FCBGA · FCCSP</div>
+          <div class="eng-obj-metric-value" style="font-size: 15px;">C4 · Cu Pillar · FCBGA · FCCSP</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? 'Includes PBGA, LGA/PGA, Fan-In WLCSP, SiP with EMI Shielding' : '含 PBGA、LGA/PGA、Fan-In WLCSP 與 SiP 系統級封裝'}</div>
         </div>
       `;
@@ -291,21 +291,21 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
       dashboardHtml = `
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? "Strain before vs after underfill" : "充填前 vs 充填後應變"}</div>
-          <div class="eng-obj-metric-value" style="color: var(--semi-teal); font-family: monospace;">
+          <div class="eng-obj-metric-value" style="color: var(--semi-teal);">
             ${shearStrainPct}% ⇨ ${(shearStrain * UF_STRAIN_RATIO * 100).toFixed(1)}%
           </div>
           <div class="eng-obj-metric-note">${lang === 'en' ? `Local shear strain decreases about ${stressDropPct}%` : `局部剪切應變下降約 ${stressDropPct}%`}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch20_fatigue_label} (Underfill)</div>
-          <div class="eng-obj-metric-value" style="color: var(--semi-teal); font-family: monospace;">
+          <div class="eng-obj-metric-value" style="color: var(--semi-teal);">
             &gt; ${nfUnderfill.toLocaleString()}${lang === 'en' ? " cycles" : " 次循環"}
           </div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "16.5 times the life without underfill" : "相較無填膠約 16.5 倍壽命"}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? 'Underfill Process Clauses' : '底部填充製程三大條例'}</div>
-          <div class="eng-obj-metric-value" style="font-size: 13.5px;">CUF · TC-NCF · MR-MUF</div>
+          <div class="eng-obj-metric-value" style="font-size: 15px;">CUF · TC-NCF · MR-MUF</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? 'Capillary Underfill (CUF), Non-Conductive Film (NCF), Molded Underfill (MUF)' : '毛細點膠 (CUF)、熱壓非導電膜 (NCF) 與巨量回焊模塑填膠 (MR-MUF)'}</div>
         </div>
       `;
@@ -341,12 +341,12 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Coffin-Manson DNP & Washburn Flow Law' : 'Coffin-Manson 疲勞與毛細底填律（物理定律）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'Δγ ∝ L_DNP·Δα·ΔT/h · t_fill ∝ η·L²/h_gap' : 'Δγ ∝ L_DNP·Δα·ΔT/h · t_fill ∝ η·L²/h_gap'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #0284c7;">${lang === 'en' ? 'Δγ ∝ L_DNP·Δα·ΔT/h · t_fill ∝ η·L²/h_gap' : 'Δγ ∝ L_DNP·Δα·ΔT/h · t_fill ∝ η·L²/h_gap'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Corner bump strain, underfill stress relief & MR-MUF transition' : '角落焊球應變集中、Underfill 應力分散與微米間隙改採 MR-MUF'}</div>
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'CPI White-Bump · MSL Bake · Pd-Cu IMC' : '晶片封裝互動（CPI）白凸塊 · MSL 防潮烘烤 · 鍍鈀銅介金屬化合物'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? 'CPI White-Bump · MSL Bake · Pd-Cu IMC' : '晶片封裝互動（CPI）白凸塊 · MSL 防潮烘烤 · 鍍鈀銅介金屬化合物'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Prevents corner CPI white-bumps, MSL reflow popcorning & Kirkendall voids' : '四角緩衝與底膠防低介電層撕裂、防潮袋烘烤杜絕爆米花脫層與鍍鈀銅線防空洞'}</div>
           </div>
         </div>

@@ -48,8 +48,8 @@ export function renderIngotWaferObject(container, lang = 'zh') {
             <span class="eng-obj-slider-val">${tempGrad.toFixed(1)} °C/mm</span>
           </div>
           <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 11px; color: #94a3b8; font-family: monospace;">(V/G) = <strong style="color: ${regimeColor}; font-size: 13px;">${xi.toFixed(3)}</strong></span>
-            <span style="font-size: 11px; padding: 2px 7px; border-radius: 4px; background: rgba(15,23,42,0.6); border: 1px solid ${regimeColor}; color: ${regimeColor}; font-weight: 700;">
+            <span style="font-size: 13px; color: #94a3b8; font-variant-numeric: tabular-nums;">(V/G) = <strong style="color: ${regimeColor}; font-size: 13px;">${xi.toFixed(3)}</strong></span>
+            <span style="font-size: 13px; padding: 2px 8px; border-radius: 4px; background: var(--ds-surface); border: 1px solid ${regimeColor}; color: ${regimeColor}; font-weight: 700;">
               ${regime === 'pure' ? tx("低風險示例區間", "LOW-RISK EXAMPLE") : (regime === 'vacancy' ? tx("空位主導示例", "VACANCY-RICH EXAMPLE") : tx("自間隙主導示例", "INTERSTITIAL-RICH EXAMPLE"))}
             </span>
           </div>
@@ -114,7 +114,7 @@ export function renderIngotWaferObject(container, lang = 'zh') {
 
           <!-- 爐體外壁 (Water-Cooled Double Chamber Wall) -->
           <rect x="120" y="20" width="560" height="380" rx="16" fill="#0f172a" stroke="#334155" stroke-width="2"/>
-          <text x="140" y="42" fill="#64748b" font-size="11" font-family="monospace">${tx('CZ 長晶爐真空腔體 · Ar 吹掃 10–30 Torr · Voronkov 準則', 'CZ FURNACE VACUUM CHAMBER · Ar PURGE 10-30 Torr · VORONKOV ENGINE')}</text>
+          <text x="140" y="42" fill="#64748b" font-size="11">${tx('CZ 長晶爐真空腔體 · Ar 吹掃 10–30 Torr · Voronkov 準則', 'CZ FURNACE VACUUM CHAMBER · Ar PURGE 10-30 Torr · VORONKOV ENGINE')}</text>
 
           <!-- 外圍超導磁體線圈 (MCZ Coils: 產生水平/尖峰磁場抑制對流) -->
           <g transform="translate(60, 160)">
@@ -191,12 +191,12 @@ export function renderIngotWaferObject(container, lang = 'zh') {
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch03_defect_regime}</div>
-          <div class="eng-obj-metric-value" style="font-size: 13.5px; color: ${regimeColor};">${regimeLabel}</div>
+          <div class="eng-obj-metric-value" style="font-size: 15px; color: ${regimeColor};">${regimeLabel}</div>
           <div class="eng-obj-metric-note">${regime === 'pure' ? tx("模型區間不等於零缺陷保證；需搭配熱場與冷卻條件", "The model regime is not a zero-defect guarantee; thermal field and cooling also matter") : (regime === 'vacancy' ? tx("空位聚集可能形成微孔，取決於冷卻與雜質條件", "Vacancy clusters may form voids, depending on cooling and impurities") : tx("自間隙原子聚集可能形成缺陷環", "Self-interstitial clustering may form defect loops"))}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch03_yield_impact}</div>
-          <div class="eng-obj-metric-value" style="font-size: 13.5px; color: ${regime === 'pure' ? 'var(--semi-teal)' : '#f87171'};">${regime === 'pure' ? tx("低缺陷風險示例", "Low-defect-risk example") : (regime === 'vacancy' ? tx("可能影響氧化層完整性", "Possible oxide-integrity risk") : tx("可能增加接面漏電", "Possible junction-leakage risk"))}</div>
+          <div class="eng-obj-metric-value" style="font-size: 15px; color: ${regime === 'pure' ? 'var(--semi-teal)' : '#f87171'};">${regime === 'pure' ? tx("低缺陷風險示例", "Low-defect-risk example") : (regime === 'vacancy' ? tx("可能影響氧化層完整性", "Possible oxide-integrity risk") : tx("可能增加接面漏電", "Possible junction-leakage risk"))}</div>
           <div class="eng-obj-metric-note">${impactLabel}</div>
         </div>
       `;
@@ -376,17 +376,17 @@ export function renderIngotWaferObject(container, lang = 'zh') {
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Wafer Substrate Overview' : '晶圓基板概覽'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: var(--semi-teal);">${lang === 'en' ? 'CZ/Epi · SOI · SiC/GaN · Carrier' : 'CZ/Epi · SOI · SiC/GaN · 3D載片'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'CZ/Epi · SOI · SiC/GaN · Carrier' : 'CZ/Epi · SOI · SiC/GaN · 3D載片'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? '11N CZ/FZ Si, FD/RF/SiPh SOI, 4H-SiC/GaN WBG & 3D LTHC carrier wafers' : '11N CZ/FZ 單晶矽、FD/RF/SiPh SOI、4H-SiC/GaN 寬能隙與 3D 暫時鍵合載片'}</div>
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Crystal-Growth Models' : '晶體生長模型'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #0284c7;">${lang === 'en' ? 'V/G ≈ 0.134 · Cs = k0·C0(1-fs)^(k0-1)' : 'V/G ≈ 0.134 · Cs = k0·C0(1-fs)^(k0-1)'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #0284c7;">${lang === 'en' ? 'V/G ≈ 0.134 · Cs = k0·C0(1-fs)^(k0-1)' : 'V/G ≈ 0.134 · Cs = k0·C0(1-fs)^(k0-1)'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Illustrative V/G setting, Scheil assumptions and application-specific TTV targets' : 'V/G 示例設定、Scheil 假設與依用途訂定的 TTV 目標'}</div>
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 13.5px; color: #d97706;">${lang === 'en' ? 'COP GOI · Slip Line · Backgrind SSD' : '結晶原生顆粒（COP）氧化層損傷 · 熱滑移線 · 背磨次表面裂紋'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? 'COP GOI · Slip Line · Backgrind SSD' : '結晶原生顆粒（COP）氧化層損傷 · 熱滑移線 · 背磨次表面裂紋'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Investigates COP oxide damage, thermal slip and backgrind cracks; mitigation requires qualification' : '調查 COP 氧化層損傷、熱滑移及背磨裂紋；改善措施須經製程驗證'}</div>
           </div>
         </div>
