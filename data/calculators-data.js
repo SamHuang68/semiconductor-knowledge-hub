@@ -4,7 +4,10 @@
  * 滿貫覆蓋全站 25 正式章 (Ch 00 ~ 24) 與 3 篇附錄 (A/B/C) 共 28 大經典定量物理沙盒
  */
 
-import { relativeEmLifetime, normalDefectPpm } from './curve-plotter.js';
+import {
+  relativeEmLifetime, normalDefectPpm, depthOfFocus, depositionRate,
+  ardeLagFactor, implantProfile, prestonRemovalRate, interconnectDensity
+} from './curve-plotter.js';
 
 export const PHYSICS_CALCULATORS = {
   // Ch 00: 晶片一生與晶圓經濟學
@@ -125,7 +128,7 @@ export const PHYSICS_CALCULATORS = {
     ],
     calculate: (p) => {
       const R = p.k1 * (p.wavelength / p.na);
-      const DoF = p.k2 * (p.wavelength / (p.na * p.na));
+      const DoF = depthOfFocus(p);
       return [
         { labelZh: '最小線寬解析度 (R)', labelEn: 'Resolution (R)', value: R.toFixed(2), unit: 'nm', highlight: true, noteZh: '若 R < 20nm 需搭配多重曝光 (SADP/SAQP) 或 EUV', noteEn: 'R < 20nm requires multi-patterning or EUV' },
         { labelZh: '光學景深 (DoF)', labelEn: 'Depth of Focus (DoF)', value: DoF.toFixed(1), unit: 'nm', highlight: false, noteZh: 'DoF 越窄對晶圓平坦度與聚焦控制要求越極端', noteEn: 'Narrower DoF requires ultra-flat wafers & focal tracking' }
@@ -148,9 +151,7 @@ export const PHYSICS_CALCULATORS = {
       { id: 'a', nameZh: '指前頻率因子 (A)', nameEn: 'Pre-exponential Factor (A)', min: 1e6, max: 1e9, step: 1e6, default: 2.5e7, unit: 'nm/min' }
     ],
     calculate: (p) => {
-      const kB = 8.617333262e-5; // eV / K
-      const T_kelvin = p.temp + 273.15;
-      const rate = p.a * Math.exp(-p.ea / (kB * T_kelvin));
+      const rate = depositionRate(p);
       const thickness = rate * p.time;
       return [
         { labelZh: '沉積生長速率 (Rate)', labelEn: 'Deposition Rate', value: rate < 0.01 ? rate.toExponential(2) : rate.toFixed(2), unit: 'nm/min', highlight: true, noteZh: '溫度每上升 50°C 速率呈現指數級劇增', noteEn: 'Rate surges exponentially with temperature' },
@@ -175,7 +176,7 @@ export const PHYSICS_CALCULATORS = {
     ],
     calculate: (p) => {
       const selectivity = (p.erTarget / p.erMask).toFixed(1);
-      const lagFactor = 1 / (1 + p.beta * p.ar);
+      const lagFactor = ardeLagFactor(p);
       const bottomRate = (p.erTarget * lagFactor).toFixed(1);
       return [
         { labelZh: '蝕刻選擇比 (Selectivity)', labelEn: 'Etch Selectivity', value: selectivity, unit: ':1', highlight: true, noteZh: '選擇比 > 10:1 確保遮罩不被過度打穿', noteEn: 'Selectivity > 10:1 prevents mask punch-through' },
@@ -198,13 +199,7 @@ export const PHYSICS_CALCULATORS = {
       { id: 'ion', nameZh: '離子種類 (Species)', nameEn: 'Ion Species', min: 1, max: 3, step: 1, default: 2, presets: [{ label: 'Boron (B, Light)', labelZh: '硼（B，輕離子）', labelEn: 'Boron (B, Light)', val: 1 }, { label: 'Phosphorus (P, Med)', labelZh: '磷（P，中等）', labelEn: 'Phosphorus (P, Med)', val: 2 }, { label: 'Arsenic (As, Heavy)', labelZh: '砷（As，重離子）', labelEn: 'Arsenic (As, Heavy)', val: 3 }] }
     ],
     calculate: (p) => {
-      let rpCoeff = 3.5, deltaCoeff = 1.2;
-      if (p.ion === 1) { rpCoeff = 3.8; deltaCoeff = 1.5; }
-      else if (p.ion === 3) { rpCoeff = 0.8; deltaCoeff = 0.3; }
-      const Rp = rpCoeff * Math.pow(p.energy, 0.75); // nm
-      const deltaRp = deltaCoeff * Math.pow(p.energy, 0.65); // nm
-      const deltaRp_cm = deltaRp * 1e-7;
-      const peakC = p.dose / (Math.sqrt(2 * Math.PI) * deltaRp_cm);
+      const { Rp, deltaRp, peakC } = implantProfile(p);
       return [
         { labelZh: '投影射程深度 (Rp)', labelEn: 'Projected Range (Rp)', value: Rp.toFixed(1), unit: 'nm', highlight: true, noteZh: '摻雜分佈最高峰所在深度', noteEn: 'Depth of peak concentration profile' },
         { labelZh: '分佈離散度 (ΔRp)', labelEn: 'Range Straggle (ΔRp)', value: deltaRp.toFixed(1), unit: 'nm', highlight: false, noteZh: '標準差寬度', noteEn: 'Gaussian standard deviation' },
@@ -227,7 +222,7 @@ export const PHYSICS_CALCULATORS = {
       { id: 'kp', nameZh: '普雷斯頓常數 (Preston Kp)', nameEn: 'Preston Constant (Kp)', min: 50, max: 250, step: 10, default: 120, unit: 'Å/(min·psi·m/s)', presets: [{ label: 'Oxide Slurry (80)', labelZh: '氧化層研磨液（80）', labelEn: 'Oxide Slurry (80)', val: 80 }, { label: 'Copper Slurry (140)', labelZh: '銅研磨液（140）', labelEn: 'Copper Slurry (140)', val: 140 }, { label: 'Tungsten (110)', labelZh: '鎢研磨液（110）', labelEn: 'Tungsten (110)', val: 110 }] }
     ],
     calculate: (p) => {
-      const mrr_A = p.kp * p.pressure * p.velocity;
+      const mrr_A = prestonRemovalRate(p);
       const mrr_nm = mrr_A / 10;
       return [
         { labelZh: '材料移除速率 (MRR)', labelEn: 'Removal Rate (MRR)', value: mrr_nm.toFixed(1), unit: 'nm/min', highlight: true, noteZh: '約合 ' + mrr_A.toFixed(0) + ' Å/min', noteEn: 'Equivalent to ' + mrr_A.toFixed(0) + ' Å/min' },
@@ -556,7 +551,7 @@ export const PHYSICS_CALCULATORS = {
     ],
     calculate: (p) => {
       const pitch_mm = p.pitch / 1000;
-      const density = Math.round(1 / (pitch_mm * pitch_mm)); // bumps / mm²
+      const density = Math.round(interconnectDensity(p)); // bumps / mm²
       const linesPerMm = 1 / pitch_mm;
       const totalLines = linesPerMm * p.shoreline;
       const bandwidthTbps = (totalLines * p.datarate) / 8000; // TB/s

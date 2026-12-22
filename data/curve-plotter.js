@@ -53,6 +53,42 @@ export function normalDefectPpm(p) {
   return Math.max(0, Math.min(1, below + above)) * 1e6;
 }
 
+/*
+ * CH04–CH08、CH21：結果卡（calculators-data.js）與曲線共用同一組算式。
+ * 刻意不設預設值：參數名稱對不上時算不出數值，關卡會直接擋下，不會靜默畫出另一套數字。
+ */
+/** CH04 Rayleigh 焦深 (nm)。 */
+export const depthOfFocus = p => p.k2 * (p.wavelength / (p.na * p.na));
+
+/** CH05 Arrhenius 沉積速率 (nm/min)；temp 為 °C。 */
+export function depositionRate(p) {
+  const kB = 8.617333262e-5; // eV / K
+  return p.a * Math.exp(-p.ea / (kB * (p.temp + 273.15)));
+}
+
+/** CH06 ARDE：深孔底部相對於表面的蝕刻率 (R/R₀)。 */
+export const ardeLagFactor = p => 1 / (1 + p.beta * p.ar);
+
+/** CH07 高斯教學近似：Rp、ΔRp (nm) 與峰值濃度 (cm⁻³)。 */
+export function implantProfile(p) {
+  let rpCoeff = 3.5, deltaCoeff = 1.2;
+  if (p.ion === 1) { rpCoeff = 3.8; deltaCoeff = 1.5; }
+  else if (p.ion === 3) { rpCoeff = 0.8; deltaCoeff = 0.3; }
+  const Rp = rpCoeff * Math.pow(p.energy, 0.75); // nm
+  const deltaRp = deltaCoeff * Math.pow(p.energy, 0.65); // nm
+  const peakC = p.dose / (Math.sqrt(2 * Math.PI) * deltaRp * 1e-7);
+  return { Rp, deltaRp, peakC };
+}
+
+/** CH08 Preston 移除率 (Å/min)。 */
+export const prestonRemovalRate = p => p.kp * p.pressure * p.velocity;
+
+/** CH21 面互連密度 (接點 / mm²)；pitch 為 µm。 */
+export function interconnectDensity(p) {
+  const pitchMm = p.pitch / 1000;
+  return 1 / (pitchMm * pitchMm);
+}
+
 export const SENSITIVITY_CURVE_MODELS = {
   // Ch 04: Rayleigh 光學微影焦深 (DOF vs NA)
   ch04: {
@@ -62,29 +98,21 @@ export const SENSITIVITY_CURVE_MODELS = {
     yLabelEn: 'Depth of Focus DOF (nm)',
     xMin: 0.25,
     xMax: 1.35,
-    compute: (x, p) => {
-      const lambda = p.lambda || 193;
-      const k2 = p.k2 || 0.6;
-      const n = p.n || 1.44;
-      return (k2 * lambda * n) / (x * x);
-    },
-    getCurrentX: p => p.na || 0.85
+    compute: (x, p) => depthOfFocus({ ...p, na: x }),
+    getCurrentX: p => p.na
   },
 
   // Ch 05: Arrhenius 化學反應速率 (Rate vs Temperature)
   ch05: {
-    xLabelZh: '製程溫度 T (K)',
-    xLabelEn: 'Temperature T (K)',
-    yLabelZh: '反應速率 k (相對比值)',
-    yLabelEn: 'Reaction Rate k (Relative)',
-    xMin: 400,
-    xMax: 1200,
-    compute: (x, p) => {
-      const ea = (p.ea || 1.2) * 1.602e-19; // eV to J
-      const kb = 1.38e-23;
-      return Math.exp(-ea / (kb * x));
-    },
-    getCurrentX: p => (p.tempC ? p.tempC + 273.15 : 673.15)
+    xLabelZh: '沉積溫度 T (°C)',
+    xLabelEn: 'Deposition Temperature T (°C)',
+    yLabelZh: '沉積速率 (nm/min)',
+    yLabelEn: 'Deposition Rate (nm/min)',
+    xMin: 200,
+    xMax: 900,
+    logY: true, // 滑桿範圍內速率跨多個數量級，線性縱軸會把工作點壓在底部
+    compute: (x, p) => depositionRate({ ...p, temp: x }),
+    getCurrentX: p => p.temp
   },
 
   // Ch 06: ARDE 蝕刻寬深比延遲 (Etch Rate vs Aspect Ratio)
@@ -95,28 +123,23 @@ export const SENSITIVITY_CURVE_MODELS = {
     yLabelEn: 'Normalized Etch Rate (R/R₀)',
     xMin: 1,
     xMax: 60,
-    compute: (x, p) => {
-      const s = p.selectivity || 1.0;
-      return 1 / (1 + 0.08 * Math.pow(x, 0.85));
-    },
-    getCurrentX: p => (p.depth && p.cd ? p.depth / p.cd : 15)
+    compute: (x, p) => ardeLagFactor({ ...p, ar: x }),
+    getCurrentX: p => p.ar
   },
 
   // Ch 07: LSS 高斯離子佈植縱深濃度 (Concentration vs Depth)
   ch07: {
     xLabelZh: '晶圓深度 x (nm)',
     xLabelEn: 'Wafer Depth x (nm)',
-    yLabelZh: '摻雜濃度 N(x) (相對值)',
-    yLabelEn: 'Dopant Concentration N(x) (arb.)',
+    yLabelZh: '摻雜濃度 C(x) (cm⁻³)',
+    yLabelEn: 'Concentration C(x) (cm⁻³)',
     xMin: 0,
-    xMax: 300,
+    xMax: 400, // 滑桿範圍內最深的硼 200 keV：Rp + 4ΔRp ≈ 390 nm
     compute: (x, p) => {
-      const rp = p.rp || 80; // nm
-      const drp = p.drp || 25; // nm
-      const diff = (x - rp) / drp;
-      return Math.exp(-0.5 * diff * diff);
+      const { Rp, deltaRp, peakC } = implantProfile(p);
+      return peakC * Math.exp(-0.5 * ((x - Rp) / deltaRp) ** 2);
     },
-    getCurrentX: p => p.rp || 80
+    getCurrentX: p => implantProfile(p).Rp
   },
 
   // Ch 08: Preston CMP 研磨移除率 (Removal Rate vs Pressure)
@@ -126,13 +149,9 @@ export const SENSITIVITY_CURVE_MODELS = {
     yLabelZh: '研磨速率 RR (nm/min)',
     yLabelEn: 'Removal Rate RR (nm/min)',
     xMin: 0.5,
-    xMax: 8.0,
-    compute: (x, p) => {
-      const v = p.speed || 1.2;
-      const kp = p.prestonK || 45;
-      return kp * x * v;
-    },
-    getCurrentX: p => p.pressure || 3.0
+    xMax: 5.0,
+    compute: (x, p) => prestonRemovalRate({ ...p, pressure: x }) / 10, // Å → nm
+    getCurrentX: p => p.pressure
   },
 
   // Ch 10: Black 電遷移 MTTF 曲線 (MTTF vs Current Density)
@@ -204,12 +223,11 @@ export const SENSITIVITY_CURVE_MODELS = {
     xLabelEn: 'Interconnect Pitch (µm)',
     yLabelZh: '互連密度 (I/O / mm²)',
     yLabelEn: 'Interconnect Density (I/O / mm²)',
-    xMin: 1,
-    xMax: 100,
-    compute: x => {
-      return (1e6) / (x * x);
-    },
-    getCurrentX: p => p.bumpPitch || 10
+    xMin: 0.5,
+    xMax: 150,
+    logY: true, // 44 至 4×10⁶，線性縱軸看不出 10 µm 以上的差異
+    compute: x => interconnectDensity({ pitch: x }),
+    getCurrentX: p => p.pitch
   },
 
   // Ch 22: Weibull 浴缸故障率曲線 (Hazard Rate vs Lifetime)
@@ -254,8 +272,8 @@ export function renderSensitivityPlot(chId, params = {}, lang = 'zh', width = 52
   const xLabel = lang === 'en' ? model.xLabelEn : model.xLabelZh;
   const yLabel = lang === 'en' ? model.yLabelEn : model.yLabelZh;
 
-  // 取樣 50 個點計算 Y 範圍
-  const steps = chId === 'ch17' ? Math.min(2400, Math.max(100, Math.ceil((xMax - xMin) / (params.sigma / 8)))) : 50;
+  // 取樣計算 Y 範圍；200 段約每 2 px 一點，陡降的曲線與窄峰才不會被折線削平
+  const steps = chId === 'ch17' ? Math.min(2400, Math.max(100, Math.ceil((xMax - xMin) / (params.sigma / 8)))) : 200;
   const pts = [];
   let yMin = Infinity;
   let yMax = -Infinity;
@@ -270,31 +288,32 @@ export function renderSensitivityPlot(chId, params = {}, lang = 'zh', width = 52
     }
   }
 
-  if (chId === 'ch17') {
-    const peak = { x: params.mean, y: compute(params.mean, params) };
-    pts.push(peak);
-    pts.sort((a, b) => a.x - b.x);
-    yMax = Math.max(yMax, peak.y);
-  }
   if (pts.length < 2) return '';
+
+  // 目前工作點也納入取樣，標記必定落在曲線上，峰值（CH07、CH17）不會被漏掉
+  const curX = Math.max(xMin, Math.min(xMax, getCurrentX(params)));
+  const curY = compute(curX, params);
+  pts.push({ x: curX, y: curY });
+  pts.sort((a, b) => a.x - b.x);
+  yMin = Math.min(yMin, curY);
+  yMax = Math.max(yMax, curY);
 
   // 防止 yMin == yMax
   if (yMax <= yMin) {
     yMax = yMin + 1;
   }
-  const yRange = yMax - yMin;
-  const yDispMin = Math.max(0, yMin - yRange * 0.05);
-  const yDispMax = yMax + yRange * 0.08;
+  const scaleY = model.logY ? Math.log10 : y => y;
+  const yRange = scaleY(yMax) - scaleY(yMin);
+  const yDispMin = model.logY ? scaleY(yMin) - yRange * 0.05 : Math.max(0, yMin - yRange * 0.05);
+  const yDispMax = scaleY(yMax) + yRange * 0.08;
 
   // 轉換成 SVG 座標
   const toSvgX = x => padLeft + ((x - xMin) / (xMax - xMin)) * plotW;
-  const toSvgY = y => padTop + plotH - ((y - yDispMin) / (yDispMax - yDispMin)) * plotH;
+  const toSvgY = y => padTop + plotH - ((scaleY(y) - yDispMin) / (yDispMax - yDispMin)) * plotH;
 
   const pathD = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${toSvgX(p.x).toFixed(1)} ${toSvgY(p.y).toFixed(1)}`).join(' ');
 
-  // 計算當前操作點
-  const curX = Math.max(xMin, Math.min(xMax, getCurrentX(params)));
-  const curY = compute(curX, params);
+  // 當前操作點座標
   const curSvgX = toSvgX(curX);
   const curSvgY = toSvgY(curY);
 
@@ -304,15 +323,34 @@ export function renderSensitivityPlot(chId, params = {}, lang = 'zh', width = 52
     return `<line data-spec-limit="${id}" x1="${x}" x2="${x}" y1="${padTop}" y2="${padTop + plotH}" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5,3"/><text x="${x}" y="${padTop - 8}" text-anchor="${id === 'lsl' ? 'end' : 'start'}" font-size="10" fill="#0f766e">${id.toUpperCase()} ${params[id]}</text>`;
   }).join('') : '';
 
-  // 網格線 (4 條橫線)
+  // 百萬以上改用科學記號（工作點與結果卡同寫法，例如 1.31e+20），其餘維持原格式
+  const sciAxis = yDispMax >= 1e6;
+  const axisText = v => {
+    if (sciAxis) return v === 0 ? '0' : v.toExponential(1).replace('e+', 'e');
+    return v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v.toFixed(v < 10 ? 2 : 0);
+  };
+  const curYText = curY >= 1e6 || (curY > 0 && curY < 0.01) ? curY.toExponential(2)
+    : curY >= 1000 ? (curY / 1000).toFixed(1) + 'k' : curY.toFixed(2);
+
+  // 網格線：線性縱軸取 5 等分，對數縱軸取整數次方
+  const yTicks = [];
+  if (model.logY) {
+    const first = Math.ceil(yDispMin);
+    const last = Math.floor(yDispMax);
+    const step = Math.max(1, Math.ceil((last - first) / 5));
+    for (let e = first; e <= last; e += step) yTicks.push({ y: 10 ** e, label: `10<tspan dy="-4" font-size="8">${e}</tspan>` });
+  } else {
+    for (let g = 0; g <= 4; g++) {
+      const y = yDispMin + (g / 4) * (yDispMax - yDispMin);
+      yTicks.push({ y, label: escapeXml(axisText(y)) });
+    }
+  }
   const gridLines = [];
-  for (let g = 0; g <= 4; g++) {
-    const yVal = yDispMin + (g / 4) * (yDispMax - yDispMin);
-    const yPos = toSvgY(yVal);
-    const label = yVal >= 1000 ? (yVal / 1000).toFixed(1) + 'k' : yVal.toFixed(yVal < 10 ? 2 : 0);
+  for (const { y, label } of yTicks) {
+    const yPos = toSvgY(y);
     gridLines.push(`
       <line x1="${padLeft}" y1="${yPos.toFixed(1)}" x2="${width - padRight}" y2="${yPos.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3,3" />
-      <text x="${padLeft - 8}" y="${(yPos + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b" font-family="monospace">${escapeXml(label)}</text>
+      <text x="${padLeft - 8}" y="${(yPos + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b" font-family="monospace">${label}</text>
     `);
   }
 
@@ -337,7 +375,7 @@ export function renderSensitivityPlot(chId, params = {}, lang = 'zh', width = 52
         </span>
         <span style="font-size: 11px; color: #64748b; font-family: monospace;">
           ${chId === 'ch17' ? (lang === 'en' ? 'Mean / Density:' : '均值／密度：') : (chId === 'ch22' ? (lang === 'en' ? 'Example Marker:' : '示例標記：') : (lang === 'en' ? 'Current Op Point:' : '目前工作點：'))}
-          <strong style="color: #c2410c;">X=${curX.toFixed(2)}, Y=${curY >= 1000 ? (curY / 1000).toFixed(1) + 'k' : curY.toFixed(2)}</strong>
+          <strong style="color: #c2410c;">X=${curX.toFixed(2)}, Y=${curYText}</strong>
         </span>
       </div>
       <svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" style="overflow: visible; display: block;" role="img" aria-label="${escapeXml(yLabel)} vs ${escapeXml(xLabel)}">
@@ -353,6 +391,7 @@ export function renderSensitivityPlot(chId, params = {}, lang = 'zh', width = 52
         <line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${padTop + plotH}" stroke="#94a3b8" stroke-width="1.5" />
 
         ${specLines}
+        ${model.logY ? `<text x="${padLeft}" y="${padTop - 8}" text-anchor="middle" font-size="10" fill="#64748b">${lang === 'en' ? 'Log scale' : '對數刻度'}</text>` : ''}
         <!-- 曲線繪製 -->
         <path d="${pathD}" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
 

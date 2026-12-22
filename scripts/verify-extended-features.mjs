@@ -65,9 +65,70 @@ console.log(`[PASS] Stage 2 (Rounds 8-10): 28 篇全站 OCAP 異常處置決策�
 const { SENSITIVITY_CURVE_MODELS, renderSensitivityPlot } = await import(`file://${ROOT_DIR}/data/curve-plotter.js`);
 const curveModelKeys = Object.keys(SENSITIVITY_CURVE_MODELS);
 assert.ok(curveModelKeys.length >= 8, '靈敏度曲線模型必須涵蓋至少 8 大經典章節');
-const samplePlotSvg = renderSensitivityPlot('ch04', { lambda: 193, na: 0.85, k2: 0.6, n: 1.44 }, 'zh');
+const samplePlotSvg = renderSensitivityPlot('ch04', { wavelength: 193, na: 0.85, k2: 0.6 }, 'zh');
 assert.ok(samplePlotSvg.includes('<svg'), 'renderSensitivityPlot 必須輸出有效 SVG 元素');
 assert.ok(samplePlotSvg.includes('circle'), 'renderSensitivityPlot 必須包含工作點指示標記');
+
+// 3.4.2：曲線與結果卡必須同一套計算。3.4.1 以前有 6 章的曲線讀不存在的參數名稱，靜默退回預設值，
+// 滑桿拉了圖不變、工作點也與結果卡不同。以下逐章核對參數名稱、工作點數值與每個相關滑桿。
+// card：對應的結果卡；sliders：必須反映在圖上的滑桿。CH06 結果卡以百分比寫在說明文字內。
+const CURVE_CONTRACT = {
+  ch04: { card: 1, sliders: ['wavelength', 'na', 'k2'] },
+  ch05: { card: 0, sliders: ['temp', 'ea', 'a'] },
+  ch06: { percentNote: 1, sliders: ['ar', 'beta'] },
+  ch07: { card: 2, sliders: ['energy', 'dose', 'ion'] },
+  ch08: { card: 0, sliders: ['pressure', 'velocity', 'kp'] },
+  ch10: { card: 1, sliders: ['currentJ', 'tempC'] },
+  ch14: { card: 1, sliders: ['kappa', 'vScale', 'fScale'] },
+  ch16: { card: 0, sliders: ['area', 'd0', 'clusterAlpha'] },
+  ch17: { sliders: ['usl', 'lsl', 'mean', 'sigma'] }, // 縱軸是機率密度，沒有對應的結果卡
+  ch21: { card: 0, sliders: ['pitch'] }
+};
+// CH22 是畫面上已註明、與滑桿無關的獨立示意曲線
+assert.deepEqual(Object.keys(CURVE_CONTRACT), curveModelKeys.filter(id => id !== 'ch22'), '每條曲線都必須列入核對表');
+let curvePointCount = 0;
+for (const [id, contract] of Object.entries(CURVE_CONTRACT)) {
+  const calc = PHYSICS_CALCULATORS[id];
+  const model = SENSITIVITY_CURVE_MODELS[id];
+  const defaults = Object.fromEntries(calc.params.map(p => [p.id, p.default]));
+  const guarded = values => new Proxy(values, {
+    get(target, key) {
+      if (typeof key === 'string') assert.ok(key in target, `${id} 曲線讀取了速算器沒有的參數 ${key}`);
+      return target[key];
+    }
+  });
+  const settings = [defaults];
+  for (const p of calc.params) {
+    for (const value of new Set([p.min, p.max, ...(p.presets ?? []).map(preset => preset.val)])) {
+      settings.push({ ...defaults, [p.id]: value });
+    }
+  }
+  for (const values of settings) {
+    const label = `${id} ${JSON.stringify(values)}`;
+    const params = guarded(values);
+    const { xMin, xMax } = model.getRange ? model.getRange(params) : model;
+    const x = model.getCurrentX(params);
+    const y = model.compute(x, params);
+    assert.ok(Number.isFinite(x) && x >= xMin && x <= xMax, `${label} 的工作點 X=${x} 超出圖面範圍`);
+    assert.ok(Number.isFinite(y), `${label} 的工作點沒有數值`);
+    const outputs = calc.calculate(values);
+    if (contract.percentNote !== undefined) {
+      assert.ok(outputs[contract.percentNote].noteZh.includes(`${(y * 100).toFixed(0)}%`), `${label} 的曲線與結果卡不同`);
+    } else if (contract.card !== undefined) {
+      const shown = String(outputs[contract.card].value).replaceAll(',', '');
+      const [mantissa, exponent = 0] = shown.split('e');
+      const lastDigit = 10 ** (Number(exponent) - (mantissa.split('.')[1] ?? '').length);
+      assert.ok(Math.abs(y - Number(shown)) <= lastDigit * 0.5001, `${label} 的曲線為 ${y}，結果卡為 ${shown}`);
+    }
+    curvePointCount += 1;
+  }
+  for (const slider of contract.sliders) {
+    const { min, max } = calc.params.find(p => p.id === slider);
+    const plots = [min, max].map(value => renderSensitivityPlot(id, guarded({ ...defaults, [slider]: value }), 'zh'));
+    assert.ok(plots.every(plot => plot.includes('<svg')) && plots[0] !== plots[1], `${id} 的滑桿 ${slider} 沒有反映在曲線上`);
+  }
+}
+console.log(`[PASS] 曲線與結果卡同一套計算：${Object.keys(CURVE_CONTRACT).length} 條曲線、${curvePointCount} 組滑桿設定一致`);
 console.log(`[PASS] Stage 9 (Rounds 41-45): 物理速算器 2D 靈敏度曲線繪圖儀與 ${curveModelKeys.length} 個物理模型全數通過`);
 
 // 5. 檢驗 Stage 10 (Rounds 46-50): 晶圓缺陷圖譜 16 模式矩陣 (data/defect-patterns-data.js)
@@ -310,7 +371,7 @@ const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
 const appJs = fs.readFileSync(path.join(ROOT_DIR, 'app.js'), 'utf8');
 const pkgJson = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
 
-assert.equal(pkgJson.version, '3.4.1', 'package.json 版本號必須為 3.4.1');
+assert.equal(pkgJson.version, '3.4.2', 'package.json 版本號必須為 3.4.2');
 // 3.0.0 起預設語言改為繁體中文（與 I18N.zh 同步），頁尾版本以繁體中文格式出現
 assert.ok(indexHtml.includes(`版本 ${pkgJson.version}`), 'index.html 頁尾版本必須與 package.json 一致');
 assert.ok(appJs.includes(`版本 ${pkgJson.version}`), 'app.js 中文頁尾版本必須與 package.json 一致');
