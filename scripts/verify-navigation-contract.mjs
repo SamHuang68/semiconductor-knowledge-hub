@@ -95,7 +95,9 @@ const chapterDigest = createHash('sha256').update(CHAPTERS_DATA.map(c => JSON.st
 // 3.0.0：全站繁體中文統一（R2），將 data/chapters/ 與 data/search/ 中 29 個檔案的 3 組 callout-badge 字串統一為純繁體中文
 // （📍 WAFER TRACK 晶圓站點 → 📍 晶圓站點軌跡、📖 GLOSSARY 核心名詞 → 📖 核心名詞解析、🔧 FAB KNOW-HOW 現場實務 → 🔧 現場實務經驗）；
 // 已逐字比對 HEAD 與工作樹差異，確認其餘正文與英文 contentHtmlEn 完全未動、零內容刪減，基準由 10bceba9… 更新。
-assert.equal(chapterDigest, '2a7cac79d28ca5b08d7e99589ea21eabf5b6eada70d76b47b62f5c63fd029148', '章節正文必須與 3.0.0 核可基準一致');
+// 3.5.3：ch23 時序圖的畫圖屬性（data-mermaid）加上換行標記，中文 2 處、英文 8 處，讓圖變窄、字變大；頁面顯示的原始文字與其他正文未動
+// （把標記換回原來的空格或刪除後，雜湊等於 2a7cac79…），基準由 2a7cac79… 更新。
+assert.equal(chapterDigest, '852095ec53086fa344c3ff4caa26aec246c9199c08a6e4c888a4c521608e1773', '章節正文必須與 3.5.3 基準一致');
 const SEARCH_INDEX = await loadSearchIndex();
 const searchDigest = createHash('sha256').update(SEARCH_INDEX.map(e => JSON.stringify([e.chId, e.keywords, e.title, e.titleEn])).join('\n')).digest('hex');
 // 2.36.1：同一提案 C7。檢索全文自拆檔（0896238）後未隨正文校勘同步，搜尋會找到並顯示改前的句子。依已核可的 2.36.0 替換，
