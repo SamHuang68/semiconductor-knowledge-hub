@@ -178,7 +178,7 @@ export function renderIngotWaferObject(container, lang = 'zh') {
             <text x="78" y="101" fill="${regimeColor}" font-size="10" font-weight="700" data-ink="halo">${tx("提拉 V", "Pull V")} = ${pullSpeed.toFixed(2)} mm/min · G = ${tempGrad.toFixed(1)} °C/mm</text>
             <!-- 2.37.4：引線從彎月面右端點往外拉，折線全程在晶棒外側（x > 62），不穿過、不擦過晶棒 -->
             <path d="M 69,149 H 84 V 121 H 90" fill="none" stroke="#fbbf24" stroke-width="1"/>
-            <text x="93" y="124" fill="#fbbf24" font-size="10">${tx("熔湯彎月面（生長界面）", "Meniscus (growth interface)")}</text>
+            <text x="93" y="115" fill="#fbbf24" font-size="10">${svgTextLines(tx("熔湯彎月面\n（生長界面）", "Meniscus\n(growth interface)"), 93, 115, 12)}</text>
           </g>
         </svg>
       `;
@@ -243,8 +243,8 @@ export function renderIngotWaferObject(container, lang = 'zh') {
             ${Array.from({ length: 20 }, (_, i) => `
               <rect x="${i * 18 + 25}" y="15" width="8" height="60" rx="1.5" fill="#94a3b8" stroke="#38bdf8" stroke-width="1"/>
             `).join('')}
-            <text x="200" y="48" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">${tx("一次切出 400+ 片（示例）", "400+ wafers per pass (example)")}</text>
-            <text x="200" y="66" text-anchor="middle" fill="#38bdf8" font-size="11">${tx("厚度約 775 µm · 切縫約 110 µm（示例）", "Thickness ~775 µm · kerf ~110 µm (example)")}</text>
+            <text x="200" y="48" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" data-ink="halo">${tx("一次切出 400+ 片（示例）", "400+ wafers per pass (example)")}</text>
+            <text x="200" y="66" text-anchor="middle" fill="#38bdf8" font-size="11" data-ink="halo">${tx("厚度約 775 µm · 切縫約 110 µm（示例）", "Thickness ~775 µm · kerf ~110 µm (example)")}</text>
           </g>
         </svg>
       `;

@@ -158,7 +158,7 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
               <rect x="170" y="10" width="40" height="30" fill="#64748b"/>
               <!-- 缺陷短路橋 (Bridging Pattern Defect) -->
               <rect x="70" y="20" width="100" height="15" fill="#ef4444" stroke="#f87171" stroke-width="1"/>
-              <text x="120" y="14" text-anchor="middle" fill="#f87171" font-size="10" font-weight="700">${lang === 'en' ? `Shorting bridge defect` : `短路橋接缺陷 (Bridge Defect)`}</text>
+              <text x="120" y="4" text-anchor="middle" fill="#f87171" font-size="10" font-weight="700">${lang === 'en' ? `Shorting bridge defect` : `短路橋接缺陷 (Bridge Defect)`}</text>
               <text x="120" y="90" text-anchor="middle" fill="#38bdf8" font-size="10">${lang === 'en' ? `Reflection intensity changes → Grayscale contrast` : `反射光強度改變 → 灰階影像對比抓取`}</text>
             </g>
           </g>

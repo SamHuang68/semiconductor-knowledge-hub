@@ -97,7 +97,7 @@ export function renderIonImplantObject(container, lang = 'zh') {
           <!-- 3. 質量分析狹縫 (Resolving Slit) -->
           <rect x="250" y="215" width="${activeSpecies === 'b' ? 16 : (activeSpecies === 'p' ? 46 : 76)}" height="10" fill="#64748b"/>
           <rect x="${activeSpecies === 'b' ? 284 : (activeSpecies === 'p' ? 314 : 344)}" y="215" width="80" height="10" fill="#64748b"/>
-          <text x="390" y="223" fill="#e2e8f0" font-size="10.5">${lang === 'en' ? `Mass-resolving slit: ${cur.name}` : `狹縫質量分離：${cur.name}`}</text>
+          <text x="${activeSpecies === 'as' ? 432 : 402}" y="223" fill="#e2e8f0" font-size="10.5">${lang === 'en' ? `Mass-resolving slit: ${cur.name}` : `狹縫質量分離：${cur.name}`}</text>
 
           <!-- 選中目標離子束向下進入加速管 -->
           <line x1="${activeSpecies === 'b' ? 275 : (activeSpecies === 'p' ? 305 : 335)}" y1="225" x2="440" y2="330" stroke="${cur.color}" stroke-width="3" stroke-dasharray="4 2" class="anim-beam"/>

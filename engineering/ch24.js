@@ -251,7 +251,7 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
                 <path d="M 0,55 L 80,55 Q 110,55 130,150 Q 150,170 170,165 Q 210,130 250,60 L 360,55" fill="none" stroke="#ef4444" stroke-width="3.5"/>
                 <!-- 壓降標記 -->
                 <line x1="150" y1="55" x2="150" y2="165" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2,2"/>
-                <text x="160" y="115" fill="#ef4444" font-size="12" font-weight="800">${L("示例下陷：−120 mV", "Example sag: −120 mV")}</text>
+                <text x="157" y="78" fill="#ef4444" font-size="12" font-weight="800" data-ink="halo">${svgTextLines(L("示例下陷：\n−120 mV", "Example sag:\n−120 mV"), 157, 78, 15)}</text>
                 <text x="180" y="195" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="700">${L("示例瞬態電壓 0.63V", "Example transient voltage: 0.63V")}</text>
               `}
             </g>

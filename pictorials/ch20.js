@@ -204,7 +204,7 @@ function packageFamilies(spec, en, kit) {
       const [dx, dy, tx, ty] = anchors[k];
       if (tx !== undefined) svg += lead(ax + tx, ay + ty, ax + dx, ay + dy);
       svg += `<circle cx="${x + 13}" cy="${yy - 4}" r="5.5" fill="#ffffff" stroke="${TEAL}"/>` + t(x + 13, yy - 0.5, String.fromCharCode(97 + j), 8.5, TEAL, 'middle', 700)
-        + `<circle cx="${ax + dx}" cy="${ay + dy}" r="5.5" fill="#ffffff" stroke="${TEAL}" fill-opacity=".9"/>` + t(ax + dx, ay + dy + 3.5, String.fromCharCode(97 + j), 8.5, TEAL, 'middle', 700) + p.svg;
+        + `<circle cx="${ax + dx}" cy="${ay + dy}" r="5.5" fill="#ffffff" stroke="${TEAL}"/>` + t(ax + dx, ay + dy + 3.5, String.fromCharCode(97 + j), 8.5, TEAL, 'middle', 700) + p.svg;
       yy += p.height + 2;
     });
   });

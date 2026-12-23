@@ -307,7 +307,7 @@ function metrologyLaws(spec, en, kit) {
   band += `<ellipse cx="${xv}" cy="${yi}" rx="30" ry="5" fill="#ffffff" stroke="${INK_2}" stroke-width="1.2"/>`
     + arrow(xv - 12, yw + 4, xv - 12, yi - 6, BLUE, 1.6) + `<path d="M${xv + 10} ${yi - 6} V${yw + 16}" stroke="${RED}" stroke-width="3.4"/><path d="M${xv + 10} ${yw + 3} l-7 13 h14 z" fill="${RED}"/>`;
   const refl = en ? `${L('v')}${L('pct')} ${L('refl')}` : `${L('refl')} ${L('v')}${L('pct')}`;
-  band += t(xv + 22, ys + 6, refl, 11.5, RED, 'start', 800);
+  band += t(xv + 22, ys + 24, refl, 11.5, RED, 'start', 800);
   band += lead(xv + 30, yi + 2, xv + 58, ye + 16) + t(xv + 60, ye + 20, L('bondVoid'), 11, INK, 'start', 700) + t(xv + 60, ye + 34, L('void'), 10.5, INK_2, 'start');
   const bottom = ye + 46;
   svg += card(16, py, 608, bottom - py, '#ffffff', AMBER) + band;

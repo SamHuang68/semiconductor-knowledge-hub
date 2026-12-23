@@ -6,6 +6,7 @@ import {
   MUTED,
   LINE,
   TEAL,
+  TEAL_D,
   TEAL_L,
   TEAL_XL,
   BLUE,
@@ -91,7 +92,7 @@ function thermalOxidation(spec, en, kit) {
       + `<rect x="${x + 16}" y="${top}" width="100" height="${bottom - top}" fill="${TEAL_L}" stroke="${TEAL}"/>`
       + `<path d="M${x + 10} 130 h112" stroke="${INK}" stroke-width="1.2" stroke-dasharray="5 3"/><path d="M${x + 16} ${bottom} h100" stroke="${TEAL}" stroke-width="2.4"/>`
       + t(x + 66, 168, L('silicon'), 11, INK);
-    out += total > 30 ? t(x + 66, top + 16, L('sio2'), 10.5, TEAL, 'middle', 600) : '';
+    out += total > 30 ? t(x + 66, top + 16, L('sio2'), 10.5, TEAL_D, 'middle', 600) : '';
     if (consumed) out += `<path d="M${x + 120} 130 h5 v${bottom - 130} h-5" fill="none" stroke="${TEAL}" stroke-width="1.4"/>` + para(x + 130, 136, L('consumed'), 64, 10, TEAL, 'start', 600).svg;
     let ty = 196;
     const r = para(x + 98, ty, L(rate), 180, 12, INK, 'middle', 700); ty += r.height;

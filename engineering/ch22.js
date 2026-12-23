@@ -38,7 +38,7 @@ export function renderReliabilityTestingObject(container, lang = 'zh') {
 
             <!-- 預燒篩截標註 (Burn-In Truncation Cutoff Line) -->
             <line x1="160" y1="30" x2="160" y2="260" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 2"/>
-            <text x="160" y="140" fill="#fbbf24" font-size="10.5" font-weight="800" transform="rotate(-90 160 140)">${l(`⇦ 預燒篩選示意`, `⇦ Burn-in screen`)}</text>
+            <text x="154" y="140" fill="#fbbf24" font-size="10.5" font-weight="800" transform="rotate(-90 154 140)">${l(`⇦ 預燒篩選示意`, `⇦ Burn-in screen`)}</text>
 
             <!-- 區域 2: 正常使用期 (Useful Life) -->
             <rect x="180" y="30" width="280" height="230" fill="#10b981" opacity="0.15"/>

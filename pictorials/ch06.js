@@ -6,6 +6,7 @@ import {
   MUTED,
   LINE,
   TEAL,
+  TEAL_D,
   TEAL_L,
   TEAL_XL,
   BLUE,
@@ -149,7 +150,7 @@ function etchMetrics(spec, en, kit) {
     + dim(192, 140, 228, 140, RED) + t(252, 158, L('afterEtch'), 9.5, RED, 'start', 600) + mark(282, 66, 'E');
   // 選擇比：對光阻的選擇比與對下層材料的選擇比是兩個不同的數字
   const selResist = para(30, 50, L('selResist'), 140, 10, AMBER, 'start', 600);
-  const target = para(342, 132, L('targetMat'), 84, 10.5, TEAL, 'middle', 600);
+  const target = para(342, 132, L('targetMat'), 84, 10.5, TEAL_D, 'middle', 600);
   svg += selResist.svg + target.svg + mark(292, 128, 'C') + `<circle cx="110" cy="165" r="2" fill="${BLUE}"/>` + lead(110, 166, 110, 198)
     + para(110, 212, `${L('notWanted')}${en ? ': ' : '：'}${L('selUnder')}`, 220, 10.5, BLUE, 'middle', 600).svg;
   svg += mark(258, 124, 'D');
@@ -185,7 +186,7 @@ function endpointTrace(spec, en, kit) {
     if (i === 2) svg += `<rect x="${cx - o + 0.5}" y="${nl - 0.6}" width="${2 * o - 1}" height="3.1" fill="#ffffff"/><path d="M${cx - o} ${nl} V${nl + 2.5} H${cx + o} V${nl}" fill="none" stroke="${BLUE}"/>`;
     const stopY = i ? nl - 1 : tm + depth - 1;
     svg += [-8, 0, 8].map(d => thinArrow(cx + d, gy + gh + 3, cx + d, i === 1 && d > 0 ? nl - 4 : stopY, VIOLET)).join('') + mark(x + 2, 14, 'ABC'[i]);
-    if (i === 0) svg += t(cx, gy + 21, L('plasma'), 10.5, VIOLET, 'middle', 700) + t(cx, tm + 30, L('target'), 9.5, TEAL, 'middle', 700) + t(cx, nl + 10.5, L('nextLayer'), 9, BLUE, 'middle', 700);
+    if (i === 0) svg += t(cx, gy + 21, L('plasma'), 10.5, VIOLET, 'middle', 700) + t(cx, tm + 30, L('target'), 9.5, TEAL_D, 'middle', 700) + t(cx, nl + 10.5, L('nextLayer'), 9, BLUE, 'middle', 700);
     if (i === 1) {
       const p = para(0, 0, L('chem'), w - 28, 10, BLUE, 'middle', 700);
       svg += para(cx, midY(gy + gh / 2, p.height, 10), L('chem'), w - 28, 10, BLUE, 'middle', 700).svg

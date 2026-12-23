@@ -291,8 +291,9 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
             <path d="M 60,95 Q 75,80 90,95 T 120,95 T 150,95" fill="none" stroke="#f59e0b" stroke-width="2"/>
             <!-- 光阻層與擴散 -->
             <rect x="15" y="150" width="180" height="60" fill="#fde68a" opacity="0.85"/>
-            <rect x="73" y="150" width="64" height="60" fill="${isPos ? '#0284c7' : '#047857'}" opacity="0.95"/>
-            <text x="105" y="185" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? (isCar ? '1 H⁺ catalyzes 100+ bonds' : (isPos ? 'Solubility-multiplied region' : 'Insoluble cross-linked region')) : (isCar ? '1 個 H⁺ 催化 100+ 鍵' : (isPos ? '溶解度倍增區' : '耐溶交聯區'))}</text>
+            <rect x="73" y="150" width="64" height="60" fill="${isPos ? '#0369a1' : '#047857'}" opacity="0.95"/>
+            <!-- 標籤寫在感光區正上方：文字比色塊寬，疊在上面時兩端的白字會落在淡黃光阻上看不見（3.5.2） -->
+            <text x="105" y="142" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">${lang === 'en' ? (isCar ? '1 H⁺ catalyzes 100+ bonds' : (isPos ? 'Solubility-multiplied region' : 'Insoluble cross-linked region')) : (isCar ? '1 個 H⁺ 催化 100+ 鍵' : (isPos ? '溶解度倍增區' : '耐溶交聯區'))}</text>
             <rect x="15" y="210" width="180" height="40" fill="#c7d2dc"/>
             <text x="105" y="235" text-anchor="middle" fill="#334155" font-size="11">${lang === 'en' ? "Si substrate" : "矽基板"}</text>
           </g>

@@ -17,6 +17,7 @@ import {
   PINK,
   PINK_L,
   RED,
+  RED_D,
   SI,
   LIGHT,
   tools,
@@ -302,7 +303,7 @@ function chamberMask(spec, en, kit) {
   band += t(36, py + 24, L('lot'), 12, INK, 'start', 800);
   for (let k = 0; k < 25; k++) {
     const ch = 'abcd'[k % 4], cx = 50 + (k % 5) * 28, cy = py + 46 + Math.floor(k / 5) * 26;
-    band += `<circle cx="${cx}" cy="${cy}" r="10.5" fill="${FILL[ch]}" stroke="${STROKE[ch]}" stroke-width="${ch === 'c' ? 1.6 : 1}"/>` + t(cx, cy + 4, L(ch), 10, ch === 'c' ? RED : INK, 'middle', 700);
+    band += `<circle cx="${cx}" cy="${cy}" r="10.5" fill="${FILL[ch]}" stroke="${STROKE[ch]}" stroke-width="${ch === 'c' ? 1.6 : 1}"/>` + t(cx, cy + 4, L(ch), 10, ch === 'c' ? RED_D : INK, 'middle', 700);
   }
   const yl = py + 46 + 4 * 26 + 30;
   band += t(36, yl, en ? `${L('four')} (${L('abcd')})` : `${L('four')}（${L('abcd')}）`, 10.5, INK_2, 'start', 600)
