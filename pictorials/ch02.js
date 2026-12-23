@@ -309,7 +309,7 @@ function bandgapBars(spec, en, kit) {
     let yy = y, out = '';
     for (const key of keys) {
       const note = key.endsWith('n');
-      const p = para(x + (note ? 22 : 14), yy, L(key), cw - (note ? 34 : 26), note ? 10 : 10.5, note ? MUTED : INK, 'start', note ? 400 : 600);
+      const p = para(x + (note ? 22 : 14), yy, L(key), cw - (note ? 34 : 32), note ? 10 : 10.5, note ? MUTED : INK, 'start', note ? 400 : 600);
       if (draw) out += (note ? '' : `<circle cx="${x + 7}" cy="${yy - 3.5}" r="2.4" fill="${INK_2}"/>`) + p.svg;
       yy += p.height + (note ? 6 : 4);
     }

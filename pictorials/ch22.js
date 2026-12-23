@@ -53,14 +53,15 @@ function finalTest(spec, en, kit) {
   const bins = [[402, TEAL_L, TEAL], [446, BLUE_L, BLUE], [490, AMBER_XL, AMBER]];
   svg += bins.map(([x, f, s], i) => `<path d="M${x} ${y0 + 66} V${y0 + 100} H${x + 38} V${y0 + 66}" fill="${f}" stroke="${s}" stroke-width="1.4"/>` + Array.from({ length: 3 - i }, (_, k) => chip(x + 12, y0 + 90 - k * 10)).join('')).join('');
   const sp = para(465, y0 + 118, L('speedPower'), 150, 10, INK_2);
-  svg += t(465, y0 + 10, L('binning'), 11.5, INK, 'middle', 700) + sp.svg + para(465, y0 + 118 + sp.height + 2, L('sold'), 150, 10.5, TEAL, 'middle', 600).svg;
+  const sold = para(465, y0 + 118 + sp.height + 2, L('sold'), 150, 11, TEAL, 'middle', 600);
+  svg += t(465, y0 + 10, L('binning'), 11.5, INK, 'middle', 700) + sp.svg + sold.svg;
   // 系統級測試：從分級之後另外拉出（不是只有某一級要做），放進接近真實產品的環境，執行實際的軟體
   const sx = 546;
   svg += `<path d="M465 ${y0 + 104} V${y0 + 108} H585 V${y0 + 104}" fill="none" stroke="${MUTED}" stroke-dasharray="3 3"/>` + arrow(585, y0 + 106, 585, y0 + 101, MUTED, 1.2)
     + `<rect x="${sx}" y="${y0 + 66}" width="78" height="34" rx="3" fill="${PINK_L}" stroke="${PINK}"/>` + chip(sx + 6, y0 + 78)
     + `<rect x="${sx + 26}" y="${y0 + 70}" width="46" height="26" rx="2" fill="#ffffff" stroke="${PINK}"/>` + [0, 1, 2].map(k => `<path d="M${sx + 31} ${y0 + 77 + k * 6} h${30 - k * 8}" stroke="${PINK}" stroke-width="1.4"/>`).join('');
   svg += breakAt(585, y0 + 44, L('slt'), '（', 78, 10.5, PINK, 'middle', 700).svg + para(585, y0 + 130, L('sltDo'), 78, 10, INK_2).svg + '</g>';
-  return { svg, height: y0 + 186 };
+  return { svg, height: Math.max(y0 + 186, y0 + 14 + 118 + sp.height + 2 + sold.height + 2) };
 }
 
 // ch22 晶片怎麼老化：四種機制各畫一格小剖面，取代原本四分支的方框圖（四個機制名稱與結果都保留，改用正文原句）

@@ -3,7 +3,8 @@ function diagrams(card) { return [...card.querySelectorAll('.eng-obj-viewport > 
 function textOf(node) { return node.textContent.replace(/\s+/g, ' ').trim(); }
 
 function readingState(state) {
-  return state.reading ||= { view: 'fit', scale: 1, open: true, observer: null, width: 0 };
+  // auto：放得下就顯示全圖；窄螢幕會把字縮到看不清時，先放大到最小字約 12px，左右滑動看其餘部分。
+  return state.reading ||= { view: 'auto', shown: 'fit', scale: 1, open: true, observer: null, width: 0 };
 }
 
 function afterDiagramLayout(container, reading, action) {
@@ -45,6 +46,11 @@ function ensureSharedSvgDefs(svgs, doc) {
   }
 }
 
+function helpText(shown, isEn) {
+  if (shown === 'auto') return isEn ? 'Enlarged so the labels are readable. Swipe or scroll sideways to see the rest, or choose Fit diagram for the whole picture. Diagram text is listed below.' : '圖已放大到看得清字，左右滑動可看其餘部分；按「看全圖」可看整張。圖中文字另列於卡片下方。';
+  return isEn ? 'Start with the full diagram, then use Reading size for details. Scroll or use arrow keys to pan. Diagram text is listed below.' : '先看全圖，再用閱讀比例查看細節；放大後可捲動或用方向鍵平移。圖中文字另列於卡片下方。';
+}
+
 export function prepareDiagramReading(next, previous, state, lang = 'zh') {
   const isEn = lang === 'en' && ['engObjCh00Title', 'engObjCh01Title', 'engObjCh02Title', 'engObjCh03Title', 'engObjCh04Title', 'engObjCh05Title', 'engObjCh06Title', 'engObjCh07Title', 'engObjCh08Title', 'engObjCh09Title', 'engObjCh10Title', 'engObjCh11Title', 'engObjCh12Title', 'engObjCh13Title', 'engObjCh14Title', 'engObjCh15Title', 'engObjCh16Title', 'engObjCh17Title', 'engObjCh18Title', 'engObjCh19Title', 'engObjCh20Title', 'engObjCh21Title', 'engObjCh22Title', 'engObjCh23Title', 'engObjCh24Title', 'engObjGlossaryTitle', 'engObjJargonTitle', 'engObjReadingTitle'].includes(next.getAttribute('aria-labelledby'));
   const reading = readingState(state);
@@ -58,9 +64,9 @@ export function prepareDiagramReading(next, previous, state, lang = 'zh') {
   viewport.tabIndex = 0;
   viewport.setAttribute('role', 'region');
   viewport.setAttribute('aria-label', isEn ? 'Interactive diagram; scroll or use arrow keys to pan when zoomed in' : '互動圖面；放大後可捲動或用方向鍵平移');
-  viewport.dataset.view = reading.view;
+  viewport.dataset.view = reading.shown;
   viewport.dataset.scale = String(reading.scale);
-  if (reading.view !== 'fit') {
+  if (reading.shown !== 'fit') {
     // 在 DOM 同步前維持尺寸，避免連續調整數值時捲動位置被瀏覽器夾回原點。
     svgs.forEach(svg => sizeSvg(svg, reading.scale));
   }
@@ -82,7 +88,8 @@ export function prepareDiagramReading(next, previous, state, lang = 'zh') {
   toolbar.append(scale);
   const help = doc.createElement('p');
   help.className = 'eng-diagram-help';
-  help.textContent = isEn ? 'Start with the full diagram, then use Reading size for details. Scroll or use arrow keys to pan. Diagram text is listed below.' : '先看全圖，再用閱讀比例查看細節；放大後可捲動或用方向鍵平移。圖中文字另列於卡片下方。';
+  help.textContent = helpText(reading.shown, isEn);
+  help.dataset.lang = isEn ? 'en' : 'zh';
   viewport.before(toolbar, help);
 
   const reader = doc.createElement('details');
@@ -129,7 +136,7 @@ function fitScale(viewport, svgs) {
   return viewport.clientWidth / Math.max(...svgs.map(svg => svg.viewBox.baseVal.width));
 }
 
-function readScale(svgs) {
+function smallestText(svgs) {
   let minimum = Infinity;
   for (const svg of svgs) {
     const outer = svg.getScreenCTM();
@@ -141,9 +148,18 @@ function readScale(svgs) {
       if (size > 0) minimum = Math.min(minimum, size);
     }
   }
+  return minimum;
+}
+
+function readScale(minimum) {
   // 閱讀比例以畫面最小 16px 為目標；字級設定變大時同步提高。
   const target = Math.max(16, parseFloat(getComputedStyle(document.documentElement).fontSize));
   return Number.isFinite(minimum) ? Math.max(1, target / minimum) : 1;
+}
+
+function autoScale(minimum, fit) {
+  // 只差 5% 以內（約 11.4px 以上）就維持全圖，不為了幾個像素多出橫向捲動。
+  return !Number.isFinite(minimum) || fit * minimum >= 11.4 ? fit : 12 / minimum;
 }
 
 function updateView(container, state, view, requestedScale, center = true, refresh = false) {
@@ -155,22 +171,30 @@ function updateView(container, state, view, requestedScale, center = true, refre
   const oldScale = reading.scale || fit;
   const x = (viewport.scrollLeft + viewport.clientWidth / 2) / oldScale;
   const y = (viewport.scrollTop + viewport.clientHeight / 2) / oldScale;
-  const read = readScale(svgs);
+  const minimum = smallestText(svgs);
+  const read = readScale(minimum);
   const maximum = Math.max(4, read);
-  const scale = view === 'fit' ? fit : view === 'read' ? Math.max(fit, read) : Math.max(fit, Math.min(maximum, requestedScale));
-  const changed = reading.view !== view || Math.abs(reading.scale - scale) > .00001;
+  const scale = view === 'fit' ? fit : view === 'auto' ? autoScale(minimum, fit) : view === 'read' ? Math.max(fit, read) : Math.max(fit, Math.min(maximum, requestedScale));
+  const shown = view === 'auto' && scale === fit ? 'fit' : view;
+  const changed = reading.shown !== shown || Math.abs(reading.scale - scale) > .00001;
   const originalScroll = {left: viewport.scrollLeft, top: viewport.scrollTop};
+  // 第一次放大時從圖的中央開始，兩側都露出未完的部分，看得出可以左右滑動。
+  const start = shown === 'auto' && reading.shown !== 'auto';
   reading.view = view;
+  reading.shown = shown;
   reading.scale = scale;
-  viewport.dataset.view = view;
+  viewport.dataset.view = shown;
   viewport.dataset.scale = String(scale);
   svgs.forEach(svg => sizeSvg(svg, scale));
   const output = container.querySelector('.eng-diagram-scale');
   output.textContent = `${Math.round(scale * 100)}%`;
   container.querySelector('[data-diagram-action="out"]').disabled = scale <= fit + .001;
   container.querySelector('[data-diagram-action="in"]').disabled = scale >= maximum - .001;
-  for (const action of ['fit', 'read']) container.querySelector(`[data-diagram-action="${action}"]`).setAttribute('aria-pressed', String(view === action));
-  const position = view === 'fit' || !center ? {left: 0, top: 0} : changed ? {left: x * scale - viewport.clientWidth / 2, top: y * scale - viewport.clientHeight / 2} : originalScroll;
+  for (const action of ['fit', 'read']) container.querySelector(`[data-diagram-action="${action}"]`).setAttribute('aria-pressed', String(shown === action));
+  const help = container.querySelector('.eng-diagram-help');
+  const message = help && helpText(shown, help.dataset.lang === 'en');
+  if (help && help.textContent !== message) help.textContent = message;
+  const position = shown === 'fit' || !center ? {left: 0, top: 0} : start ? {left: (Math.max(...svgs.map(svg => svg.viewBox.baseVal.width)) * scale - viewport.clientWidth) / 2, top: 0} : changed ? {left: x * scale - viewport.clientWidth / 2, top: y * scale - viewport.clientHeight / 2} : originalScroll;
   viewport.scrollTo({...position, behavior: 'instant'});
   if (reading.frame && (!refresh || changed)) {
     cancelAnimationFrame(reading.frame);
@@ -197,9 +221,11 @@ export function bindDiagramReading(container, state, bind) {
   }
   bind(viewport, 'keydown', event => {
     if (event.target !== viewport) return;
-    if (reading.view === 'fit' && viewport.scrollWidth <= viewport.clientWidth + 1 && viewport.scrollHeight <= viewport.clientHeight + 1) return;
     const offsets = {ArrowLeft: [-60, 0], ArrowRight: [60, 0], ArrowUp: [0, -60], ArrowDown: [0, 60], PageUp: [0, -viewport.clientHeight * .8], PageDown: [0, viewport.clientHeight * .8]};
     if (!offsets[event.key] && !['Home', 'End'].includes(event.key)) return;
+    // 該方向沒有可捲動的內容時，把按鍵留給頁面。
+    const wide = viewport.scrollWidth > viewport.clientWidth + 1, tall = viewport.scrollHeight > viewport.clientHeight + 1;
+    if (offsets[event.key] ? !(offsets[event.key][0] ? wide : tall) : !(wide || tall)) return;
     event.preventDefault();
     event.stopPropagation();
     if (offsets[event.key]) viewport.scrollBy({left: offsets[event.key][0], top: offsets[event.key][1], behavior: 'instant'});
@@ -317,6 +343,8 @@ export function applyCleanroomPalette(svg) {
         el.setAttribute('stroke', '#f8fafc');
         el.setAttribute('stroke-width', '3px');
         el.setAttribute('stroke-linejoin', 'round');
+        const haloFill = TEXT_FILL_MAP[(el.getAttribute('fill') || '').toLowerCase()];
+        if (haloFill) el.setAttribute('fill', haloFill);
       } else {
         const prev = el.previousElementSibling;
         const prevFill = prev?.getAttribute('fill')?.toLowerCase();

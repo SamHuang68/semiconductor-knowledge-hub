@@ -104,30 +104,30 @@ export function renderTransistor3DObject(container, lang = 'zh') {
 
             <!-- 源極 (Source N+) 與汲極 (Drain N+) -->
             <polygon points="60,120 120,150 90,165 30,135" fill="#f59e0b"/>
-            <text x="50" y="145" fill="#09131b" font-size="10.5" font-weight="700">${lang === 'en' ? 'Source (N⁺)' : '源極 (N⁺)'}</text>
+            <text x="50" y="145" fill="#09131b" font-size="13" font-weight="700">${lang === 'en' ? 'Source (N⁺)' : '源極 (N⁺)'}</text>
 
             <polygon points="280,100 340,130 310,145 250,115" fill="#f59e0b"/>
-            <text x="310" y="125" fill="#09131b" font-size="10.5" font-weight="700">${lang === 'en' ? 'Drain (N⁺)' : '汲極 (N⁺)'}</text>
+            <text x="310" y="125" fill="#09131b" font-size="13" font-weight="700">${lang === 'en' ? 'Drain (N⁺)' : '汲極 (N⁺)'}</text>
 
             <!-- 2D 通道 (Channel - 僅限表面單一平面薄層) -->
             <polygon points="140,110 240,160 210,175 110,125" fill="#0284c7" opacity="0.85"/>
             <path d="M 175,168 L 175,154" fill="none" stroke="#0284c7" stroke-width="1"/>
-            <text x="175" y="180" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? `2D surface channel (top-gate control)` : `2D 表面通道（單面控制）`}</text>
+            <text x="175" y="180" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? `2D surface channel (top-gate control)` : `2D 表面通道（單面控制）`}</text>
 
             <!-- 閘極氧化層與金屬閘極 (Gate Electrode) -->
             <polygon points="175,70 235,100 175,130 115,100" fill="#64748b" stroke="#94a3b8"/>
             <polygon points="115,100 175,130 175,145 115,115" fill="#475569" stroke="#64748b"/>
             <polygon points="175,130 235,100 235,115 175,145" fill="#334155" stroke="#64748b"/>
-            <text x="175" y="95" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700" data-ink="light">${lang === 'en' ? `Gate` : `閘極`}</text>
+            <text x="175" y="95" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" data-ink="light">${lang === 'en' ? `Gate` : `閘極`}</text>
 
             <!-- 漏電路徑標註 -->
             <path d="M 100,165 Q 180,210 260,135" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="3 3"/>
-            <text x="180" y="205" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="700">${lang === 'en' ? `Short-channel leakage schematic` : `短通道漏電示意`}</text>
+            <text x="180" y="205" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? `Short-channel leakage schematic` : `短通道漏電示意`}</text>
 
             <!-- 物理標籤浮水印 -->
-            <rect x="230" y="20" width="180" height="42" rx="4" fill="#0f172a" opacity="0.85" stroke="#ef4444" stroke-width="1"/>
-            <text x="320" y="38" text-anchor="middle" fill="#f87171" font-size="10.5" font-weight="750">SS = ln(10)·(kT/q)·(1+Cd/Cox)</text>
-            <text x="320" y="52" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${lang === 'en' ? `SS ≈ ${ssMvDec.toFixed(1)} mV/dec (teaching value)` : `SS ≈ ${ssMvDec.toFixed(1)} mV/dec（教學例值）`}</text>
+            <rect x="212" y="16" width="216" height="46" rx="4" fill="#0f172a" opacity="0.85" stroke="#ef4444" stroke-width="1"/>
+            <text x="320" y="35" text-anchor="middle" fill="#f87171" font-size="13" font-weight="750">SS = ln(10)·(kT/q)·(1+Cd/Cox)</text>
+            <text x="320" y="53" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? `SS ≈ ${ssMvDec.toFixed(1)} mV/dec (teaching value)` : `SS ≈ ${ssMvDec.toFixed(1)} mV/dec（教學例值）`}</text>
           </g>
         </svg>
       `;
@@ -171,12 +171,12 @@ export function renderTransistor3DObject(container, lang = 'zh') {
       const zTop = base + H;
       const lab = (pt, dx, dy, text, fill, anchor = 'start', end = null) => {
         const [x, y] = Q(...pt);
-        return `<path d="M${x.toFixed(1)},${y.toFixed(1)} L${(x + dx).toFixed(1)},${(y + dy).toFixed(1)}" stroke="#64748b" stroke-width="1" stroke-dasharray="3 3"/><text x="${(x + dx + (anchor === 'end' ? -4 : 4)).toFixed(1)}" y="${(y + dy + 4).toFixed(1)}" text-anchor="${anchor}" fill="${fill}" font-size="12" font-weight="700">${text}</text>`;
+        return `<path d="M${x.toFixed(1)},${y.toFixed(1)} L${(x + dx).toFixed(1)},${(y + dy).toFixed(1)}" stroke="#64748b" stroke-width="1" stroke-dasharray="3 3"/><text x="${(x + dx + (anchor === 'end' ? -4 : 4)).toFixed(1)}" y="${(y + dy + 4).toFixed(1)}" text-anchor="${anchor}" fill="${fill}" font-size="13" font-weight="700">${text}</text>`;
       };
       viewportHtml = `
         <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? `FinFET (Tri-Gate) isometric schematic: tall narrow fin from source to drain, gate wrapping top and both sidewalls; fin height and width drawn to the same scale` : `FinFET（Tri-Gate）等角示意：高窄鰭片由源極延伸到汲極，閘極包覆頂面與兩側壁；鰭高與鰭寬同比例繪製`}">
           <text x="24" y="28" fill="#0f172a" font-size="13" font-weight="700">${lang === 'en' ? `Tri-Gate wrap (H_fin=${finHeight}nm, W_fin=${finWidth}nm, H:W = ${(finHeight / finWidth).toFixed(1)} : 1)` : `Tri-Gate 三面包覆（H_fin=${finHeight}nm，W_fin=${finWidth}nm，高寬比 ${(finHeight / finWidth).toFixed(1)} : 1）`}</text>
-          <text x="24" y="46" fill="#475569" font-size="11.5">${lang === 'en' ? 'The Si fin is continuous with the substrate and passes through STI; only H_fin protrudes. Gate length is schematic.' : '鰭片與矽基底連續一體，穿過 STI，只有 H_fin 露出表面；閘極長度為示意。'}</text>
+          <text x="24" y="46" fill="#475569" font-size="13">${lang === 'en' ? 'The Si fin is continuous with the substrate and passes through STI; only H_fin protrudes. Gate length is schematic.' : '鰭片與矽基底連續一體，穿過 STI，只有 H_fin 露出表面；閘極長度為示意。'}</text>
           <!-- 矽基底：寬板在 STI 底部；鰭片同色、從基底頂面連續向上穿過 STI -->
           ${box(-30, L + 30, -80, 80, -26, 0, SI)}
           <!-- 遠側 STI（鰭片槽的遠壁） -->
@@ -200,7 +200,7 @@ export function renderTransistor3DObject(container, lang = 'zh') {
           ${lab([g1, 0, zTop + hk / 2], 46, -44, lang === 'en' ? 'High-k dielectric' : 'High-k 介電層', '#6d28d9')}
           ${lab([L + 20, -60, base], 26, -14, 'STI (SiO₂)', '#1d4ed8')}
           ${lab([L + 20, 60, -13], 26, 18, lang === 'en' ? 'Si substrate' : '矽基底', '#334155')}
-          <text x="400" y="420" text-anchor="middle" fill="#0f766e" font-size="11.5" font-weight="750">
+          <text x="400" y="420" text-anchor="middle" fill="#0f766e" font-size="13" font-weight="750">
             ${lang === 'en' ? `Effective gate width W_eff = 2·H_fin + W_fin = 2×${finHeight} + ${finWidth} = ${weffNm} nm` : `有效閘極寬度 W_eff = 2·H_fin + W_fin = 2×${finHeight} + ${finWidth} = ${weffNm} nm`}
           </text>
         </svg>
@@ -246,7 +246,7 @@ export function renderTransistor3DObject(container, lang = 'zh') {
               return `
                 <g>
                   <polygon points="90,${yOffset} ${310 + nsVisualW},${yOffset - 30} ${330 + nsVisualW},${yOffset - 20} 110,${yOffset + 10}" fill="#38bdf8"/>
-                  <text x="84" y="${yOffset + 4}" text-anchor="end" fill="#38bdf8" font-size="9" font-weight="700" data-ink="halo">${lang === 'en' ? `Sheet ${nsLayers - idx}` : `第 ${nsLayers - idx} 層`}</text>
+                  <text x="84" y="${yOffset + 4}" text-anchor="end" fill="#38bdf8" font-size="13" font-weight="700" data-ink="halo">${lang === 'en' ? `Sheet ${nsLayers - idx}` : `第 ${nsLayers - idx} 層`}</text>
                 </g>
               `;
             }).join('')}
@@ -259,18 +259,18 @@ export function renderTransistor3DObject(container, lang = 'zh') {
               return `<rect x="195" y="${yRect}" width="30" height="7" fill="#10b981" opacity="0.9"/>`;
             }).join('')}
 
-            <text x="210" y="20" text-anchor="middle" fill="#10b981" font-size="12" font-weight="750">
+            <text x="210" y="20" text-anchor="middle" fill="#10b981" font-size="13" font-weight="750">
               ${lang === 'en' ? `GAA 360° wrap (${nsLayers} sheets, width ${nsWidth}nm)` : `GAA 360° 包覆（${nsLayers} 層，寬 ${nsWidth}nm）`}
             </text>
-            <text x="355" y="45" fill="#38bdf8" font-size="11" font-weight="700">
+            <text x="355" y="45" fill="#38bdf8" font-size="13" font-weight="700">
               W_eff = ${nsLayers}×(2×${nsWidth}+10) = ${weffNm} nm
             </text>
 
             <!-- 次世代背面供電網路 (BSPDN) -->
             <path d="M 100,240 L 100,275 M 260,190 L 260,275" stroke="#f59e0b" stroke-width="3"/>
             <path d="M 100,275 L 100,238 M 260,275 L 260,188" stroke="#fde047" stroke-width="2" stroke-dasharray="5 5" class="anim-data-flow"/>
-            <text x="180" y="260" text-anchor="middle" fill="#f59e0b" font-size="11.5" font-weight="700">${lang === 'en' ? `Backside power concept (BSPDN / SuperPower Rail)` : `背面供電概念（BSPDN / SuperPower Rail）`}</text>
-            <text x="180" y="278" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? `Backside power can free frontside routing; implementation varies` : `背面供電可釋放正面繞線資源；實際架構依製程而異`}</text>
+            <text x="180" y="260" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="700">${lang === 'en' ? `Backside power concept (BSPDN / SuperPower Rail)` : `背面供電概念（BSPDN / SuperPower Rail）`}</text>
+            <text x="180" y="278" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? `Backside power can free frontside routing; implementation varies` : `背面供電可釋放正面繞線資源；實際架構依製程而異`}</text>
           </g>
         </svg>
       `;

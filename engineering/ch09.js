@@ -94,68 +94,68 @@ export function renderWetCleanObject(container, lang = 'zh') {
           <!-- 區域 1: SC-1 (RCA-1) 鹼性去微粒 -->
           <g transform="translate(30, 30)">
             <text x="110" y="25" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "1. SC-1 (RCA-1 clean)" : "1. SC-1 (RCA-1 清洗)"}</text>
-            <text x="110" y="45" text-anchor="middle" fill="#94a3b8" font-size="10.5">NH₄OH : H₂O₂ : H₂O @ 70°C</text>
+            <text x="110" y="45" text-anchor="middle" fill="#94a3b8" font-size="13">NH₄OH : H₂O₂ : H₂O @ 70°C</text>
 
             <!-- 晶圓矽基板 -->
             <rect x="10" y="230" width="200" height="40" fill="#c7d2dc" rx="3"/>
-            <text x="110" y="255" text-anchor="middle" fill="#334155" font-size="11">${lang === 'en' ? svgTextLines("Si substrate\nNegative charge: ζ ≈ -40mV", 110, 248, 14) : "Si 基底 (帶負電 ζ ≈ -40mV)"}</text>
+            <text x="110" y="255" text-anchor="middle" fill="#334155" font-size="13">${lang === 'en' ? svgTextLines("Si substrate\nNegative charge: ζ ≈ -40mV", 110, 247, 16) : "Si 基底 (帶負電 ζ ≈ -40mV)"}</text>
 
             <!-- 表面微蝕刻氧化層與 Zeta 電位排斥機制（2.37.6：氧化層說明移進色帶內，箭頭與文字分開不重疊） -->
-            <rect x="10" y="215" width="200" height="15" fill="#dbeafe" opacity="0.85" stroke="#3b82f6"/>
-            <text x="110" y="226" text-anchor="middle" fill="#1e3a8a" font-size="10">${lang === 'en' ? "Micro-etch removes oxide (~0.5 nm)" : "微蝕刻脫落氧化層 (~0.5 nm)"}</text>
+            <rect x="0" y="212" width="220" height="18" fill="#dbeafe" opacity="0.85" stroke="#3b82f6"/>
+            <text x="110" y="226" text-anchor="middle" fill="#1e3a8a" font-size="13">${lang === 'en' ? "Micro-etch removes oxide (~0.5 nm)" : "微蝕刻脫落氧化層 (~0.5 nm)"}</text>
             <!-- 表面負電荷（與微粒同號，所以相斥） -->
-            <text x="110" y="211" text-anchor="middle" fill="#f87171" font-size="11" font-weight="700" letter-spacing="9">− − − − − −</text>
+            <text x="110" y="208" text-anchor="middle" fill="#f87171" font-size="13" font-weight="700" letter-spacing="9">− − − − − −</text>
 
             <!-- 漂浮顆粒與排斥電場 -->
-            <circle cx="110" cy="105" r="24" fill="#f87171" stroke="#ffffff" stroke-width="1.5"/>
-            <text x="110" y="110" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">${lang === 'en' ? svgTextLines("Particle\n(-)", 110, 101, 12) : "微粒 (-)"}</text>
+            <circle cx="110" cy="102" r="30" fill="#f87171" stroke="#ffffff" stroke-width="1.5"/>
+            <text x="110" y="107" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Particle\n(-)", 110, 100, 15) : "微粒 (-)"}</text>
             <!-- 負電排斥箭頭 (Repulsion)：同號電荷把微粒推離表面，箭頭只朝上，標籤放在箭頭右側 -->
-            <path d="M 110,200 L 110,140" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrow)"/>
-            <text x="122" y="168" text-anchor="start" fill="#fbbf24" font-size="11" font-weight="700">${lang === 'en' ? svgTextLines("Electrostatic\nrepulsion", 122, 168, 13) : "靜電排斥力"}</text>
-            <text x="110" y="320" text-anchor="middle" fill="#38bdf8" font-size="10.5">${lang === 'en' ? "Removes organics and submicron particles" : "去除有機物與次微米微粒"}</text>
+            <path d="M 110,194 L 110,140" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrow)"/>
+            <text x="122" y="168" text-anchor="start" fill="#fbbf24" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Electrostatic\nrepulsion", 122, 164, 15) : "靜電排斥力"}</text>
+            <text x="110" y="320" text-anchor="middle" fill="#38bdf8" font-size="13">${lang === 'en' ? svgTextLines("Removes organics and\nsubmicron particles", 110, 312, 16) : "去除有機物與次微米微粒"}</text>
           </g>
 
           <!-- 區域 2: DHF 稀氫氟酸洗去原生氧化層 -->
           <g transform="translate(290, 30)">
             <text x="110" y="25" text-anchor="middle" fill="#34d399" font-size="13" font-weight="750">${lang === 'en' ? "2. DHF (dilute HF dip)" : "2. DHF 稀氫氟酸浸泡"}</text>
-            <text x="110" y="45" text-anchor="middle" fill="#94a3b8" font-size="10.5">HF : H₂O (1:50 ~ 1:100)</text>
+            <text x="110" y="45" text-anchor="middle" fill="#94a3b8" font-size="13">HF : H₂O (1:50 ~ 1:100)</text>
 
             <!-- 晶圓矽基板 -->
             <rect x="10" y="230" width="200" height="40" fill="#c7d2dc" rx="3"/>
-            <text x="110" y="255" text-anchor="middle" fill="#334155" font-size="11">${lang === 'en' ? "Si substrate (Si-H passivation)" : "Si 基底 (氫鍵鈍化 Si-H)"}</text>
+            <text x="110" y="255" text-anchor="middle" fill="#334155" font-size="13">${lang === 'en' ? "Si substrate (Si-H passivation)" : "Si 基底 (氫鍵鈍化 Si-H)"}</text>
 
             <!-- SiO2 溶解消失動態 -->
             <g transform="translate(20, 140)">
-              <text x="100" y="20" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">SiO₂ + 6HF → H₂SiF₆ + 2H₂O</text>
-              <text x="100" y="45" text-anchor="middle" fill="#94a3b8" font-size="10">${lang === 'en' ? "Chemical oxide dissolves rapidly" : "化學氧化層快速被溶解咬除"}</text>
+              <text x="100" y="20" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">SiO₂ + 6HF → H₂SiF₆ + 2H₂O</text>
+              <text x="100" y="45" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Chemical oxide dissolves rapidly" : "化學氧化層快速被溶解咬除"}</text>
               <line x1="20" y1="65" x2="180" y2="65" stroke="#10b981" stroke-width="2" stroke-dasharray="4 3"/>
-              <text x="100" y="85" text-anchor="middle" fill="#34d399" font-size="11">${lang === 'en' ? "Forms a hydrophobic surface" : "形成疏水性 (Hydrophobic) 表面"}</text>
+              <text x="100" y="85" text-anchor="middle" fill="#34d399" font-size="13">${lang === 'en' ? "Forms a hydrophobic surface" : "形成疏水性 (Hydrophobic) 表面"}</text>
             </g>
-            <text x="110" y="320" text-anchor="middle" fill="#34d399" font-size="10.5">${lang === 'en' ? "Removes residual impurities in the oxide" : "移除氧化層中之殘留雜質"}</text>
+            <text x="110" y="320" text-anchor="middle" fill="#34d399" font-size="13">${lang === 'en' ? svgTextLines("Removes residual impurities\nin the oxide", 110, 312, 16) : "移除氧化層中之殘留雜質"}</text>
           </g>
 
           <!-- 區域 3: SC-2 (RCA-2) 酸性金屬離子錯化 -->
           <g transform="translate(550, 30)">
             <text x="110" y="25" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="750">${lang === 'en' ? "3. SC-2 (RCA-2 clean)" : "3. SC-2 (RCA-2 清洗)"}</text>
-            <text x="110" y="45" text-anchor="middle" fill="#94a3b8" font-size="10.5">HCl : H₂O₂ : H₂O @ 70°C</text>
+            <text x="110" y="45" text-anchor="middle" fill="#94a3b8" font-size="13">HCl : H₂O₂ : H₂O @ 70°C</text>
 
             <!-- 晶圓矽基板 -->
             <rect x="10" y="230" width="200" height="40" fill="#c7d2dc" rx="3"/>
-            <text x="110" y="255" text-anchor="middle" fill="#334155" font-size="11">${lang === 'en' ? svgTextLines("Si substrate:\nclean passivating oxide", 110, 248, 14) : "Si 基底 (生成潔淨鈍化氧化膜)"}</text>
+            <text x="110" y="255" text-anchor="middle" fill="#334155" font-size="13">${lang === 'en' ? svgTextLines("Si substrate:\nclean passivating oxide", 110, 247, 16) : "Si 基底 (生成潔淨鈍化氧化膜)"}</text>
 
             <!-- 金屬離子螯合絡合物反應 -->
             <g transform="translate(20, 110)">
               <!-- 2.37.4：Fe³⁺、Cu²⁺ 各自與 Cl⁻ 形成可溶性錯離子（原圖以一條線把 Fe³⁺ 連到 Cu²⁺，看起來像兩者互相反應） -->
               <circle cx="22" cy="14" r="14" fill="#e11d48"/>
-              <text x="22" y="18" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700">Fe³⁺</text>
-              <text x="42" y="18" fill="#fbbf24" font-size="10.5" font-weight="700">+ 6Cl⁻ → [FeCl₆]³⁻</text>
+              <text x="22" y="18" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Fe³⁺</text>
+              <text x="42" y="18" fill="#fbbf24" font-size="13" font-weight="700">+ 6Cl⁻ → [FeCl₆]³⁻</text>
               <circle cx="22" cy="48" r="14" fill="#e11d48"/>
-              <text x="22" y="52" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700">Cu²⁺</text>
-              <text x="42" y="52" fill="#fbbf24" font-size="10.5" font-weight="700">+ 4Cl⁻ → [CuCl₄]²⁻</text>
-              <text x="100" y="78" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">${lang === 'en' ? "Soluble chloride complexes" : "可溶性氯錯離子"}</text>
-              <text x="100" y="90" text-anchor="middle" fill="#94a3b8" font-size="10">${lang === 'en' ? "Stays dissolved; no redeposition" : "永遠溶入清洗液，不再沉積"}</text>
+              <text x="22" y="52" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Cu²⁺</text>
+              <text x="42" y="52" fill="#fbbf24" font-size="13" font-weight="700">+ 4Cl⁻ → [CuCl₄]²⁻</text>
+              <text x="100" y="80" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">${lang === 'en' ? "Soluble chloride complexes" : "可溶性氯錯離子"}</text>
+              <text x="100" y="96" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Stays dissolved; no redeposition" : "永遠溶入清洗液，不再沉積"}</text>
             </g>
-            <text x="110" y="320" text-anchor="middle" fill="#f59e0b" font-size="10.5">${lang === 'en' ? "Metal residue &lt; 1E10 atoms/cm²" : "金屬離子殘留 &lt; 1E10 atoms/cm²"}</text>
+            <text x="110" y="320" text-anchor="middle" fill="#f59e0b" font-size="13">${lang === 'en' ? "Metal residue &lt; 1E10 atoms/cm²" : "金屬離子殘留 &lt; 1E10 atoms/cm²"}</text>
           </g>
         </svg>
       `;
@@ -189,7 +189,7 @@ export function renderWetCleanObject(container, lang = 'zh') {
           <!-- 上方兆聲波石英發振器 (Megasonic Transducer Array) -->
           <g transform="translate(80, 25)">
             <rect x="0" y="0" width="640" height="38" rx="5" fill="#1e293b" stroke="#0ea5e9" stroke-width="2"/>
-            <text x="320" y="24" text-anchor="middle" fill="#38bdf8" font-size="12.5" font-weight="750">
+            <text x="320" y="24" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">
               ${lang === 'en' ? "Megasonic piezoelectric transducer array (f =" : "兆聲波壓電換能器陣列 (Megasonic Transducer: f ="} ${acousticFreq.toFixed(2)} MHz)
             </text>
           </g>
@@ -202,8 +202,8 @@ export function renderWetCleanObject(container, lang = 'zh') {
               return `<line x1="10" y1="${yPos}" x2="610" y2="${yPos}" stroke="#0ea5e9" stroke-width="1.8" stroke-dasharray="8 4" opacity="${0.9 - i * 0.12}"/>`;
             }).join('')}
             </g>
-            <text x="310" y="105" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="600">
-              ${lang === 'en' ? svgTextLines('High-frequency longitudinal sound-pressure field\nAcoustic microstreaming drag: F_drag = ' + fDragNn.toFixed(2) + ' nN', 310, 88) : `高頻縱波聲壓場 · 聲微流剪切 (Acoustic Microstreaming Drag: F_drag = ${fDragNn.toFixed(2)} nN)`}
+            <text x="310" y="105" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="600">
+              ${lang === 'en' ? svgTextLines('High-frequency longitudinal sound-pressure field\nAcoustic microstreaming drag: F_drag = ' + fDragNn.toFixed(2) + ' nN', 310, 91, 15) : `高頻縱波聲壓場 · 聲微流剪切 (Acoustic Microstreaming Drag: F_drag = ${fDragNn.toFixed(2)} nN)`}
             </text>
           </g>
 
@@ -214,54 +214,54 @@ export function renderWetCleanObject(container, lang = 'zh') {
 
             <!-- 聲學邊界層 δ_ac 動態高度矩形 -->
             <rect x="20" y="${160 - blHeight}" width="600" height="${blHeight}" fill="#0284c7" opacity="0.32" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4 2"/>
-            <text x="40" y="205" fill="#38bdf8" font-size="11" font-weight="700">
+            <text x="40" y="205" fill="#38bdf8" font-size="13" font-weight="700">
               ${lang === 'en' ? "Acoustic boundary-layer thickness:" : "聲學邊界層厚度:"} δ_ac = √(ν / πf) = ${deltaAcUm.toFixed(3)} µm ${lang === 'en' ? (acousticFreq >= 0.8 ? '(compressed >75%)' : '(layer too thick)') : (acousticFreq >= 0.8 ? '(壓縮 >75%)' : '(邊界層過厚)')}
             </text>
 
             <!-- 晶圓矽基板 (Wafer Substrate) -->
             <rect x="20" y="160" width="600" height="25" fill="#334155" stroke="#64748b" stroke-width="1.5" rx="3"/>
-            <text x="320" y="177" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">${lang === 'en' ? "Wafer surface · Si substrate" : "晶圓矽表面 (Wafer Surface · Si Substrate)"}</text>
+            <text x="320" y="177" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="700">${lang === 'en' ? "Wafer surface · Si substrate" : "晶圓矽表面 (Wafer Surface · Si Substrate)"}</text>
 
             <!-- 微粒物理動力學行為動態渲染 -->
             ${isDetached ? `
               <!-- 成功脫附：微粒向上剝離飛出 -->
               <g transform="translate(320, ${160 - blHeight - 25})" class="anim-particle-lift">
                 <circle cx="0" cy="0" r="${pRadius}" fill="#34d399" stroke="#ffffff" stroke-width="2"/>
-                <text x="-40" y="4" text-anchor="end" fill="#e2e8f0" font-size="9" font-weight="800">${particleSize}nm</text>
+                <text x="-40" y="4" text-anchor="end" fill="#e2e8f0" font-size="13" font-weight="800">${particleSize}nm</text>
 
                 <!-- 向上剪切曳力向量 F_drag -->
                 <path d="M 0,-${pRadius} L 30,-${pRadius + 35}" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrow)"/>
-                <text x="45" y="-${pRadius + 20}" fill="#34d399" font-size="11" font-weight="750">F_drag = ${fDragNn.toFixed(2)} nN ↗</text>
+                <text x="45" y="-${pRadius + 20}" fill="#34d399" font-size="13" font-weight="750">F_drag = ${fDragNn.toFixed(2)} nN ↗</text>
 
                 <!-- 凡得瓦爾吸附力向下衰退向量 -->
                 <path d="M 0,${pRadius} L 0,${pRadius + 16}" stroke="#f87171" stroke-width="1.5" stroke-dasharray="2 2"/>
-                <text x="25" y="${pRadius + 12}" fill="#f87171" font-size="9.5">F_vdw = ${fVdwNn.toFixed(2)} nN</text>
+                <text x="25" y="${pRadius + 12}" fill="#f87171" font-size="13">F_vdw = ${fVdwNn.toFixed(2)} nN</text>
 
               </g>
-              <text x="320" y="232" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="750"><tspan x="320" y="232">${lang === 'en' ? "Particle overcomes adhesion and is swept away " : "微粒克服吸附脫附捲走 "}</tspan><tspan x="320" dy="18">(${lang === 'en' ? "Removal ratio:" : "剝離比:"} ${removalRatio.toFixed(2)}x · PRE: ${prePercent.toFixed(1)}%)</tspan></text>
+              <text x="320" y="232" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750"><tspan x="320" y="232">${lang === 'en' ? "Particle overcomes adhesion and is swept away " : "微粒克服吸附脫附捲走 "}</tspan><tspan x="320" dy="18">(${lang === 'en' ? "Removal ratio:" : "剝離比:"} ${removalRatio.toFixed(2)}x · PRE: ${prePercent.toFixed(1)}%)</tspan></text>
             ` : `
               <!-- 未達剝離條件：微粒困於滯留死區 -->
               <g transform="translate(320, ${160 - pRadius})">
                 <circle cx="0" cy="0" r="${pRadius}" fill="#ef4444" stroke="#ffffff" stroke-width="2"/>
-                <text x="-40" y="4" text-anchor="end" fill="#ffffff" font-size="9" font-weight="800">${particleSize}nm</text>
+                <text x="-40" y="4" text-anchor="end" fill="#ffffff" font-size="13" font-weight="800">${particleSize}nm</text>
 
                 <!-- 向下凡得瓦爾力主導 -->
                 <path d="M 0,${pRadius} L 0,${pRadius + 18}" stroke="#ef4444" stroke-width="2.5" marker-end="url(#arrow)"/>
                 <path d="M -35,-43 L -15,-43 L 0,${pRadius + 18}" fill="none" stroke="#ef4444" stroke-width="1" stroke-dasharray="3 2"/>
-                <text x="-45" y="-40" text-anchor="end" fill="#ef4444" font-size="10.5" font-weight="700">F_vdw = ${fVdwNn.toFixed(2)} nN ${lang === 'en' ? "(strong adhesion)" : "(強吸附)"}</text>
+                <text x="-45" y="-40" text-anchor="end" fill="#ef4444" font-size="13" font-weight="700">F_vdw = ${fVdwNn.toFixed(2)} nN ${lang === 'en' ? "(strong adhesion)" : "(強吸附)"}</text>
 
                 <!-- 微弱剪切力 -->
                 <path d="M 0,-${pRadius} L 15,-${pRadius + 10}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="2 2"/>
-                <text x="25" y="-${pRadius}" fill="#94a3b8" font-size="9.5">F_drag = ${fDragNn.toFixed(2)} nN ${lang === 'en' ? "(trapped)" : "(受困)"}</text>
+                <text x="25" y="-${pRadius}" fill="#94a3b8" font-size="13">F_drag = ${fDragNn.toFixed(2)} nN ${lang === 'en' ? "(trapped)" : "(受困)"}</text>
 
               </g>
-              <text x="320" y="232" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="750"><tspan x="320" y="232">${lang === 'en' ? "Particle is trapped in the stagnant layer " : "微粒深陷死區停滯層無法沖刷 "}</tspan><tspan x="320" dy="18">(${lang === 'en' ? "Removal ratio:" : "剝離比:"} ${removalRatio.toFixed(2)}x &lt; 1.0 · PRE: ${prePercent.toFixed(1)}%)</tspan></text>
+              <text x="320" y="232" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="750"><tspan x="320" y="232">${lang === 'en' ? "Particle is trapped in the stagnant layer " : "微粒深陷死區停滯層無法沖刷 "}</tspan><tspan x="320" dy="18">(${lang === 'en' ? "Removal ratio:" : "剝離比:"} ${removalRatio.toFixed(2)}x &lt; 1.0 · PRE: ${prePercent.toFixed(1)}%)</tspan></text>
             `}
 
             <!-- 物理定律標籤浮水印 -->
             <rect x="20" y="15" width="200" height="42" rx="4" fill="#0f172a" opacity="0.85" stroke="#38bdf8" stroke-width="1"/>
-            <text x="120" y="32" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">δ_ac = √(ν / πf)</text>
-            <text x="120" y="47" text-anchor="middle" fill="#cbd5e1" font-size="9.5">F_vdw = (A_H · d_p) / (12 z_0²)</text>
+            <text x="120" y="32" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">δ_ac = √(ν / πf)</text>
+            <text x="120" y="47" text-anchor="middle" fill="#cbd5e1" font-size="13">F_vdw = (A_H · d_p) / (12 z_0²)</text>
           </g>
         </svg>
       `;
@@ -297,7 +297,7 @@ export function renderWetCleanObject(container, lang = 'zh') {
           <!-- 頂部注入 IPA 蒸氣 (IPA Vapor Injection) -->
           <g transform="translate(180, 30)">
             <rect x="0" y="0" width="440" height="30" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
-            <text x="220" y="20" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">${lang === 'en' ? "Inject IPA (isopropanol vapor) + N₂ carrier gas" : "IPA (異丙醇蒸氣) + N₂ 載氣噴入"}</text>
+            <text x="220" y="20" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">${lang === 'en' ? "Inject IPA (isopropanol vapor) + N₂ carrier gas" : "IPA (異丙醇蒸氣) + N₂ 載氣噴入"}</text>
             <!-- IPA 氣流向下流動 -->
             <path d="M 120,35 L 120,75" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 3"/>
             <path d="M 220,35 L 220,75" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 3"/>
@@ -307,9 +307,9 @@ export function renderWetCleanObject(container, lang = 'zh') {
           <!-- 緩慢向上提拉的晶圓 (Wafer Slow Pulling Up) -->
           <g transform="translate(360, 60)">
             <rect x="0" y="0" width="80" height="260" rx="3" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/>
-            <text x="40" y="100" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" transform="rotate(-90 40 100)">${lang === 'en' ? "Wafer rises slowly ↑ (1-2 mm/s)" : "晶圓緩慢向上提拉 ↑ (1-2 mm/s)"}</text>
+            <text x="40" y="100" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" transform="rotate(-90 40 100)">${lang === 'en' ? "Wafer rises slowly ↑ (1-2 mm/s)" : "晶圓緩慢向上提拉 ↑ (1-2 mm/s)"}</text>
             <path d="M -15,57 L 0,57" fill="none" stroke="#34d399" stroke-width="1"/>
-            <text x="-25" y="60" text-anchor="end" fill="#34d399" font-size="10.5">${lang === 'en' ? "100% clean and dry" : "100% 潔淨乾爽"}</text>
+            <text x="-25" y="60" text-anchor="end" fill="#34d399" font-size="13">${lang === 'en' ? "100% clean and dry" : "100% 潔淨乾爽"}</text>
           </g>
 
           <!-- 彎月面 (Meniscus) 表面張力差驅動微觀流動 (Marangoni Effect) -->
@@ -319,15 +319,15 @@ export function renderWetCleanObject(container, lang = 'zh') {
             <path d="M 0,20 Q 30,30 60,60" fill="none" stroke="#38bdf8" stroke-width="4"/>
             </g>
             <!-- IPA 融入使得頂部表面張力低 -->
-            <text x="75" y="25" fill="#fbbf24" font-size="11" font-weight="700">${lang === 'en' ? "Top: low surface tension (γ_low ≈ 22 mN/m)" : "頂部低表面張力 (γ_low ≈ 22 mN/m)"}</text>
+            <text x="75" y="25" fill="#fbbf24" font-size="13" font-weight="700">${lang === 'en' ? "Top: low surface tension (γ_low ≈ 22 mN/m)" : "頂部低表面張力 (γ_low ≈ 22 mN/m)"}</text>
             <!-- 底部純水表面張力高 -->
-            <text x="75" y="70" fill="#38bdf8" font-size="11" font-weight="700">${lang === 'en' ? "Bath: high surface tension (γ_high ≈ 72 mN/m)" : "槽內高表面張力 (γ_high ≈ 72 mN/m)"}</text>
+            <text x="75" y="70" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Bath: high surface tension\n(γ_high ≈ 72 mN/m)", 75, 86, 16) : svgTextLines("槽內高表面張力\n(γ_high ≈ 72 mN/m)", 75, 70, 16)}</text>
             <!-- Marangoni 向下拉力箭頭 -->
             <g class="anim-liquid-flow">
               <path d="M 25,25 L 45,55" stroke="#10b981" stroke-width="3" marker-end="url(#arrow)"/>
             </g>
-            <text x="75" y="48" fill="#34d399" font-size="11.5" font-weight="750">${lang === 'en' ? "⇓ Marangoni surface-tension-gradient force" : "⇓ Marangoni 表面張力梯度拉回力"}</text>
-            <text x="75" y="95" fill="#cbd5e1" font-size="10">${lang === 'en' ? svgTextLines("Water film returns down to the bath;\nno droplets remain to evaporate", 75, 95, 17) : "水膜自發被向下吸回水槽，無水滴殘留蒸發"}</text>
+            <text x="75" y="48" fill="#34d399" font-size="13" font-weight="750">${lang === 'en' ? svgTextLines("⇓ Marangoni force\n(surface-tension gradient)", 75, 48, 16) : "⇓ Marangoni 表面張力梯度拉回力"}</text>
+            <text x="75" y="95" fill="#cbd5e1" font-size="13">${lang === 'en' ? svgTextLines("Water film returns down\nto the bath; no droplets\nremain to evaporate", 75, 124, 16) : svgTextLines("水膜自發被向下吸回水槽，\n無水滴殘留蒸發", 75, 110, 16)}</text>
           </g>
         </svg>
       `;

@@ -2,7 +2,9 @@ export const esc = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;'
 const L = (en, zh, enText) => (en ? enText : zh);
 
 // 文字與箭頭小工具：箭頭頭直接畫成三角形，不依賴 <defs>，複製單張 SVG 時也完整
-const tx = (x, y, label, size = 12, fill = '#0f172a', anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${size}">${esc(label)}</text>`;
+// 圖內文字下限（3.5.4）：較小的字級一律提高到 11，手機以 700px 寬顯示時才有 12px
+const MIN_TEXT = 11;
+const tx = (x, y, label, size = 12, fill = '#0f172a', anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${Math.max(size, MIN_TEXT)}">${esc(label)}</text>`;
 function arrow(x1, y1, x2, y2, color = '#0f766e', width = 1.5) {
   const a = Math.atan2(y2 - y1, x2 - x1), h = 6;
   const p = (r, s) => `${(x2 - h * Math.cos(a + s * r)).toFixed(1)} ${(y2 - h * Math.sin(a + s * r)).toFixed(1)}`;
@@ -183,7 +185,7 @@ function cz(en) {
 }
 
 // 粗體文字（章節圖用）
-const tb = (x, y, label, size = 12, fill = '#0f172a', anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${size}" font-weight="700">${esc(label)}</text>`;
+const tb = (x, y, label, size = 12, fill = '#0f172a', anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${Math.max(size, MIN_TEXT)}" font-weight="700">${esc(label)}</text>`;
 // 多行置中文字（章節圖用）
 const rowsAt = (x, y, rows, size = 10.5, fill = '#334155', anchor = 'middle', gap = 13) => rows.map((row, i) => tx(x, y + i * gap, row, size, fill, anchor)).join('');
 
@@ -220,7 +222,7 @@ function photoVsLitho(en) {
     + `<rect x="${(cx[0] + cx[2]) / 2 - 84}" y="${by + 12}" width="20" height="13" rx="2" fill="#ffffff" stroke="#0f766e"/><circle cx="${(cx[0] + cx[2]) / 2 - 74}" cy="${by + 18.5}" r="4" fill="none" stroke="#0f766e"/><rect x="${(cx[0] + cx[2]) / 2 - 80}" y="${by + 9}" width="7" height="3" fill="#0f766e"/>`
     + tb((cx[0] + cx[2]) / 2 - 58, by + 23, L(en, '曝光機就像相機', 'The scanner is like the camera'), 11.5, '#0f766e', 'start')
     + tx((cx[0] + cx[2]) / 2, by + 40, L(en, '把光罩上的圖形縮小投影到晶圓上', 'projecting a reduced image of the mask onto the wafer'), 10.5, '#334155')
-    + `<path d="M${(cx[0] + cx[2]) / 2 + (en ? 152 : 82)} ${by + 36} L${(cx[2] + cx[3]) / 2} ${y2 + 10}" stroke="#64748b" stroke-dasharray="2 2"/>`
+    + `<path d="M${(cx[0] + cx[2]) / 2 + (en ? 160 : 90)} ${by + 36} L${(cx[2] + cx[3]) / 2} ${y2 + 10}" stroke="#64748b" stroke-dasharray="2 2"/>`
     + rowsAt(cx[3], by + 2, en ? ['Changing chemically', 'wherever light hits it'] : ['照到光的地方', '會起化學變化'], 10.5, '#92400e');
   return svg;
 }
@@ -242,7 +244,7 @@ function lithoFlow(en) {
     (x, y) => wafer(x, y + 16) + `<rect x="${x - 6}" y="${y}" width="12" height="5" fill="#334155"/>` + [-6, 0, 6].map(d => `<circle cx="${x + d}" cy="${y + 10}" r="1.3" fill="#075985"/>`).join(''),
     (x, y) => wafer(x, y + 16) + `<circle cx="${x + 2}" cy="${y + 6}" r="6" fill="none" stroke="#0f766e" stroke-width="1.6"/><path d="M${x + 6} ${y + 10} l5 5" stroke="#0f766e" stroke-width="2"/>`
   ];
-  const mk = (x, y, letter) => `<circle cx="${x}" cy="${y}" r="8" fill="#ffffff" stroke="#0f766e"/><text x="${x}" y="${y + 3.5}" text-anchor="middle" fill="#0f766e" font-size="10" font-weight="700">${letter}</text>`;
+  const mk = (x, y, letter) => `<circle cx="${x}" cy="${y}" r="8" fill="#ffffff" stroke="#0f766e"/><text x="${x}" y="${y + 3.5}" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="700">${letter}</text>`;
   let svg = '';
   // 括號：塗佈到顯影由同一組機台連著曝光機
   svg += `<path d="M${xs[1]} 33 v-5 H${xs[5] + w} v5" fill="none" stroke="#0f766e" stroke-width="1.3"/>`
@@ -260,7 +262,7 @@ function lithoFlow(en) {
     + tx(c(1) + 8, top + 115, L(en, '底下的材料還沒被動過', 'The material underneath has not been touched'), 10, '#64748b', 'start')
     + `<path d="M${c(6) + 16} ${top + 58} V${top + 120}" stroke="#64748b" stroke-width="1.4"/>` + arrow(c(6) + 16, top + 112, c(6) + 16, top + 121, '#64748b', 1.4)
     + `<rect x="${xs[6] + 8}" y="${top + 122}" width="${w - 8}" height="22" rx="4" fill="#e2e8f0" stroke="#64748b"/>` + tx(c(6) + 4, top + 137, L(en, '蝕刻', 'Etching'), 10.5, '#334155')
-    + rowsAt(xs[6] + 2, top + 134, en ? ['Once the wafer goes through etching, the wrong pattern', 'is permanently carved into the material'] : ['一旦進入蝕刻，錯誤的圖形就會永久刻進材料裡'], 10, '#64748b', 'end');
+    + rowsAt(xs[6] + (en ? 5 : 2), top + 134, en ? ['Once the wafer goes through etching, the wrong pattern is', 'permanently carved into the material'] : ['一旦進入蝕刻，錯誤的圖形就會永久刻進材料裡'], 10, '#64748b', 'end');
   // 下帶：塗佈、曝光、顯影三格剖面，以圈字母對到上帶
   const sy = top + 172, pw = 150;
   const panel = (i, stage, letter) => {
@@ -399,10 +401,10 @@ function cmpTool(en) {
   // 文字
   svg += tx(240, 40, L(en, '研磨頭', 'Polishing head'), 11.5, '#0f172a')
     + `<path d="M186 110 L150 96" stroke="${MUTED}" stroke-dasharray="2 2"/>` + rowsAt(148, 86, en ? ['pressure on', 'different zones'] : ['不同區域的壓力'], 10, BLUE, 'end')
-    + `<path d="M196 136 L150 124" stroke="${MUTED}" stroke-dasharray="2 2"/>` + rowsAt(148, 122, en ? ['wafer face down'] : ['晶圓正面朝下'], 10, INK2, 'end')
+    + `<path d="M196 136 L150 124" stroke="${MUTED}" stroke-dasharray="2 2"/>` + rowsAt(148, en ? 117 : 122, en ? ['wafer', 'face down'] : ['晶圓正面朝下'], 10, INK2, 'end')
     + tx(364, 80, L(en, '研磨液（Slurry）', 'Slurry'), 11, BLUE, 'end')
     + tx(500, 44, L(en, '修整器', 'Conditioner'), 11.5, '#0f172a', 'start') + `<path d="M488 136 L540 124" stroke="${MUTED}" stroke-dasharray="2 2"/>` + tx(542, 126, L(en, '鑽石顆粒', 'diamond grit'), 10, INK2, 'start')
-    + `<path d="M100 144 L70 122" stroke="${MUTED}" stroke-dasharray="2 2"/>` + tx(66, 118, L(en, '研磨墊', 'Polishing pad'), 10.5, INK2, 'end')
+    + `<path d="M100 144 L${en ? '86 131' : '70 122'}" stroke="${MUTED}" stroke-dasharray="2 2"/>` + tx(en ? 84 : 66, en ? 128 : 118, L(en, '研磨墊', 'Polishing pad'), 10.5, INK2, 'end')
     + tx(342, 212, L(en, '旋轉平台', 'rotating platen'), 10.5, '#0f766e', 'start');
   return svg;
 }
@@ -550,7 +552,7 @@ function damascene(en) {
     out += `<path d="M${x + 40} ${y + 80} V${y + 98} H${x + 100} V${y + 80}" fill="none" stroke="${LINER}" stroke-width="1.6"/>`;
     if (i === 4) out += [18, 28, 112, 122].map(dx => `<path d="M${x + dx} ${y + 24} q-4 -4 0 -8 q4 -4 0 -8" fill="none" stroke="#92400e" stroke-width="1.3"/>`).join('');
     if (i === 6) out += `<rect x="${x + 10}" y="${y + 30}" width="120" height="4" fill="${CAP}" stroke="${CAP_LINE}" stroke-width=".8"/>`;
-    if (i === 1) out += tx(x + 70, y + 49, L(en, '溝槽', 'Trench'), 9.5, '#334155') + tx(x + 101, y + 70, L(en, '導通孔', 'Via'), 9, '#334155') + `<path d="M${x + 88} ${y + 67} H${x + 82}" stroke="#64748b"/>`;
+    if (i === 1) out += tx(x + 70, y + 49, L(en, '溝槽', 'Trench'), 9.5, '#334155') + tx(x + (en ? 101 : 108), y + 70, L(en, '導通孔', 'Via'), 11, '#334155') + `<path d="M${x + 89} ${y + 67} H${x + 82}" stroke="#64748b"/>`;
     return out;
   };
   let svg = xs.map((x, i) => panel(i, x, i < 4 ? 12 : 154)).join('');
@@ -606,7 +608,7 @@ function feol(en) {
       out += [24, 36, 48, 60].map(dx => arrow(x + dx, s - 27, x + dx, s - (dx > 30 && dx < 54 ? 18 : 2), '#9a3412', i === 3 ? 1 : 1.8)).join('');
     }
     // ⑥ 佈植後整片晶圓退火活化：記號與「退火」放在剖面下方，橫跨整格
-    if (i === 5) out += [20, 28].map(dx => `<path d="M${x + dx} ${top + 124} q-3 -3 0 -6 q3 -3 0 -6" fill="none" stroke="#92400e" stroke-width="1.2"/>`).join('') + tx(x + 36, top + 122, L(en, '接著退火活化', 'then anneal to activate'), 9, '#92400e', 'start');
+    if (i === 5) out += (en ? [6, 13] : [20, 28]).map(dx => `<path d="M${x + dx} ${top + 124} q-3 -3 0 -6 q3 -3 0 -6" fill="none" stroke="#92400e" stroke-width="1.2"/>`).join('') + tx(x + (en ? 19 : 36), top + 122, L(en, '接著退火活化', 'then anneal to activate'), 9, '#92400e', 'start');
     if (i === 1) out += tx(x + 40, s + 56, L(en, 'P 井', 'P-well'), 9.5, P_LINE) + tx(x + 100, s + 56, L(en, 'N 井', 'N-well'), 9.5, N_LINE);
     if (i === 2) out += tx(gl, s + 56, 'NMOS', 9.5, '#0f172a') + tx(gr, s + 56, 'PMOS', 9.5, '#0f172a');
     return out;
@@ -702,7 +704,7 @@ function pitch(en) {
   const GATE = '#94a3b8', GATE_S = '#1e293b', CU = '#f4b183', CU_S = '#c2410c', INK = '#0f172a', INK_2 = '#334155', MUTED = '#64748b', TEAL = '#0f766e';
   const gx = [52, 107, 162, 217, 272], gw = 18, my = [74, 104, 134, 164], mh = 13;
   const dim = (x1, y1, x2, y2, c = INK_2) => arrow((x1 + x2) / 2, (y1 + y2) / 2, x1, y1, c, 1.1) + arrow((x1 + x2) / 2, (y1 + y2) / 2, x2, y2, c, 1.1);
-  const bold = (x, y, s, size = 12, fill = INK, anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${size}" font-weight="700">${esc(s)}</text>`;
+  const bold = (x, y, s, size = 12, fill = INK, anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${Math.max(size, MIN_TEXT)}" font-weight="700">${esc(s)}</text>`;
   let s = gx.map(x => `<rect x="${x - gw / 2}" y="46" width="${gw}" height="160" fill="${GATE}" stroke="${GATE_S}"/>`).join('')
     + my.map(y => `<rect x="34" y="${y - mh / 2}" width="256" height="${mh}" rx="1.5" fill="${CU}" stroke="${CU_S}"/>`).join('');
   // 閘極間距：兩根閘極的中心線

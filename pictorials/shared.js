@@ -26,15 +26,18 @@ const LIGHT = '#f8fafc';
 const RESIST = '#fde68a'; // 2.37.7 對齊 --ds-mat-resist-fill（琥珀色，與銅的橘色分開）
 
 // 共用工具：標籤取用、單行與多行文字、箭頭
+// 圖內文字下限（3.5.4）：各圖傳入較小的字級一律提高到 11，手機以 700px 寬顯示時才有 12px
+const MIN_TEXT = 11;
 function tools(spec, en, kit) {
   const L = key => {
     const label = spec.labels.find(item => item.key === key);
     if (!label) throw new Error(`${spec.draw} 缺少標籤 ${key}`);
     return en ? label.en : label.zh;
   };
-  const t = (x, y, text, size = 12, fill = INK, anchor = 'middle', weight = 400) => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${size}"${weight > 400 ? ` font-weight="${weight}"` : ''}>${kit.esc(text)}</text>`;
+  const t = (x, y, text, size = 12, fill = INK, anchor = 'middle', weight = 400) => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${Math.max(size, MIN_TEXT)}"${weight > 400 ? ` font-weight="${weight}"` : ''}>${kit.esc(text)}</text>`;
   // 依寬度斷行；y 是第一行基線，回傳圖與實際高度
-  const para = (x, y, text, width, size = 11, fill = INK_2, anchor = 'middle', weight = 400) => {
+  const para = (x, y, text, width, wanted = 11, fill = INK_2, anchor = 'middle', weight = 400) => {
+    const size = Math.max(wanted, MIN_TEXT);
     const lines = kit.wrap(text, width, size, en, 8);
     const lh = size * 1.3;
     return { svg: lines.map((line, i) => t(x, y + i * lh, line, size, fill, anchor, weight)).join(''), height: lines.length * lh };
@@ -45,7 +48,7 @@ function tools(spec, en, kit) {
     return `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${color}" stroke-width="${width}" fill="none"/><path d="M${x2} ${y2} L${p(1)} L${p(-1)} Z" fill="${color}"/>`;
   };
   // 步驟或圖例用的圈字母（圖內不用阿拉伯數字當序號）
-  const mark = (x, y, letter) => `<circle cx="${x}" cy="${y}" r="9" fill="#ffffff" stroke="${TEAL}"/><text x="${x}" y="${y + 3.6}" text-anchor="middle" fill="${TEAL}" font-size="10.5" font-weight="700">${letter}</text>`;
+  const mark = (x, y, letter) => `<circle cx="${x}" cy="${y}" r="9" fill="#ffffff" stroke="${TEAL}"/><text x="${x}" y="${y + 3.6}" text-anchor="middle" fill="${TEAL}" font-size="11" font-weight="700">${letter}</text>`;
   // 尺寸線：兩端都有箭頭；引線：虛線
   const dim = (x1, y1, x2, y2, color = INK_2) => arrow((x1 + x2) / 2, (y1 + y2) / 2, x1, y1, color, 1.1) + arrow((x1 + x2) / 2, (y1 + y2) / 2, x2, y2, color, 1.1);
   const lead = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${MUTED}" stroke-dasharray="2 2"/>`;
@@ -180,16 +183,16 @@ const midY = (cy, height, size) => cy - height / 2 + size;
 // 用同一個琥珀色把分支和第二列的面板連起來，面板標題也沿用同一個分支名稱
 function treeRow(L, para, arrow, y0, rootKey, rows, hi) {
   const rx = 16, rw = 132, bx = 176, bw = 200, lx = 404, lw = 220, gap = 8;
-  const bh = rows.map(([b, l]) => Math.max(para(0, 0, L(b), bw - 20, 11, INK, 'middle', 700).height, para(0, 0, L(l), lw - 20, 10.5).height) + 16);
+  const bh = rows.map(([b, l]) => Math.max(para(0, 0, L(b), bw - 20, 11, INK, 'middle', 700).height, para(0, 0, L(l), lw - 20, 11).height) + 16);
   let y = y0, svg = '', hb = 0;
   const mids = [];
   rows.forEach(([b, l], i) => {
     const h = bh[i], on = i === hi, cy = y + h / 2;
     if (on) hb = y + h;
-    const bp = para(0, 0, L(b), bw - 20, 11, INK, 'middle', 700), lp = para(0, 0, L(l), lw - 20, 10.5);
+    const bp = para(0, 0, L(b), bw - 20, 11, INK, 'middle', 700), lp = para(0, 0, L(l), lw - 20, 11);
     svg += card(bx, y, bw, h, on ? AMBER_XL : '#ffffff', on ? AMBER : LINE, 6) + card(lx, y, lw, h, LIGHT, LINE, 6)
       + para(bx + bw / 2, midY(cy, bp.height, 11), L(b), bw - 20, 11, on ? AMBER : INK, 'middle', 700).svg
-      + para(lx + lw / 2, midY(cy, lp.height, 10.5), L(l), lw - 20, 10.5, INK_2).svg
+      + para(lx + lw / 2, midY(cy, lp.height, 11), L(l), lw - 20, 11, INK_2).svg
       + arrow(bx + bw + 2, cy, lx - 2, cy, TEAL, 1.3);
     mids.push(cy);
     y += h + gap;
@@ -211,13 +214,13 @@ function lawColumns(L, para, y0, rootKey, cols, bodyH, body) {
   let svg = card(180, y0, 280, rh, TEAL_XL, TEAL, 6) + para(320, y0 + 8 + 12, L(rootKey), 260, 12, INK, 'middle', 800).svg;
   const top = y0 + rh + 22;
   const heads = cols.map(([b]) => para(0, 0, L(b), cw - 20, 11.5, INK, 'middle', 700)), hh = Math.max(...heads.map(h => h.height)) + 14;
-  const leaves = cols.map(([, l]) => para(0, 0, L(l), cw - 20, 10.5)), lh = Math.max(...leaves.map(h => h.height)) + 14;
+  const leaves = cols.map(([, l]) => para(0, 0, L(l), cw - 20, 11)), lh = Math.max(...leaves.map(h => h.height)) + 14;
   const ch = hh + bodyH + lh;
   xs.forEach((x, i) => {
     svg += `<path d="M320 ${y0 + rh} V${y0 + rh + 10} H${x + cw / 2} V${top}" fill="none" stroke="${TEAL}" stroke-width="1.3"/>`
       + card(x, top, cw, ch, '#ffffff', LINE) + `<path d="M${x + 1} ${top + hh} H${x + cw - 1}" stroke="${LINE}"/><rect x="${x + 1}" y="${top + hh + bodyH}" width="${cw - 2}" height="${lh - 1}" rx="7" fill="${LIGHT}"/>`
       + para(x + cw / 2, midY(top + hh / 2, heads[i].height, 11.5), L(cols[i][0]), cw - 20, 11.5, AMBER, 'middle', 700).svg
-      + para(x + cw / 2, midY(top + hh + bodyH + lh / 2, leaves[i].height, 10.5), L(cols[i][1]), cw - 20, 10.5, INK_2).svg
+      + para(x + cw / 2, midY(top + hh + bodyH + lh / 2, leaves[i].height, 11), L(cols[i][1]), cw - 20, 11, INK_2).svg
       + body(i, x, top + hh, cw);
   });
   return { svg, bottom: top + ch };
@@ -330,11 +333,11 @@ function treeRows(L, para, arrow, mark, y0, rootKey, rows, his) {
   let y = y0, svg = '';
   const mids = [];
   rows.forEach(([b, l], i) => {
-    const bp = para(0, 0, L(b), bw - 44, 11, INK, 'middle', 700), lp = para(0, 0, L(l), lw - 20, 10.5);
+    const bp = para(0, 0, L(b), bw - 44, 11, INK, 'middle', 700), lp = para(0, 0, L(l), lw - 20, 11);
     const h = Math.max(bp.height, lp.height) + 16, k = his.indexOf(i), on = k >= 0, cy = y + h / 2;
     svg += card(bx, y, bw, h, on ? AMBER_XL : '#ffffff', on ? AMBER : LINE, 6) + card(lx, y, lw, h, LIGHT, LINE, 6)
       + para(bx + bw / 2 + 10, midY(cy, bp.height, 11), L(b), bw - 44, 11, on ? AMBER : INK, 'middle', 700).svg
-      + para(lx + lw / 2, midY(cy, lp.height, 10.5), L(l), lw - 20, 10.5, INK_2).svg
+      + para(lx + lw / 2, midY(cy, lp.height, 11), L(l), lw - 20, 11, INK_2).svg
       + arrow(bx + bw + 2, cy, lx - 2, cy, TEAL, 1.3) + (on ? mark(bx + 15, cy, 'AB'[k]) : '');
     mids.push(cy);
     y += h + gap;

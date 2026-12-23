@@ -93,8 +93,9 @@ body {
   height: auto;
 }
 
-/* 窄螢幕：圖面維持可讀寬度（圖內字約 10.5px 以上），圖框可左右滑動並附柔和捲動邊緣提示，圖說仍依螢幕寬度換行 */
-@media screen and (max-width: 640px) {
+/* 窄螢幕：圖面維持可讀寬度（圖內字 12px 以上），圖框可左右滑動並附柔和捲動邊緣提示，圖說仍依螢幕寬度換行。
+   3.5.4：最小寬度 600 → 700px，套用範圍 640 → 760px，讓圖內最小的 11 級字在手機與窄視窗都有 12px */
+@media screen and (max-width: 760px) {
   .chapter-figure {
     overflow-x: auto;
     max-width: 100%;
@@ -110,7 +111,7 @@ body {
     background-attachment: local, local, scroll, scroll;
   }
   .chapter-figure svg {
-    min-width: 600px;
+    min-width: 700px;
   }
   /* 圖說固定在圖框左緣：左右滑動圖面時，示意標章與圖說仍留在畫面內 */
   .chapter-figure figcaption {
@@ -977,6 +978,11 @@ body.is-glossary #route-dynamic { container: glossary / inline-size; }
   border-radius: 8px;
   background: var(--ds-surface, #ffffff);
 }
+/* 公開數據圖在窄視窗同樣維持可讀寬度，圖框內左右捲動（3.5.4；原本縮到與螢幕同寬，字只有 4px 多） */
+@media screen and (max-width: 860px) {
+  .sourced-plot { overflow-x: auto; }
+  .sourced-svg-chart { min-width: 702px; }
+}
 .sourced-table-details {
   margin: 12px 0 8px;
   border: 1px solid var(--ds-line-subtle, #e2e8f0);
@@ -1166,8 +1172,8 @@ body.is-glossary #route-dynamic { container: glossary / inline-size; }
 }
 
 /* 章節頁版面見 chapter.css */
-@media (min-width: 981px) {
-  .eng-obj-card:is([aria-labelledby="engObjCh00Title"], [aria-labelledby="engObjCh01Title"], [aria-labelledby="engObjCh02Title"], [aria-labelledby="engObjCh03Title"], [aria-labelledby="engObjCh04Title"], [aria-labelledby="engObjCh05Title"], [aria-labelledby="engObjCh06Title"], [aria-labelledby="engObjCh07Title"], [aria-labelledby="engObjCh08Title"], [aria-labelledby="engObjCh09Title"], [aria-labelledby="engObjCh10Title"], [aria-labelledby="engObjCh11Title"], [aria-labelledby="engObjCh12Title"], [aria-labelledby="engObjCh13Title"], [aria-labelledby="engObjCh14Title"], [aria-labelledby="engObjCh15Title"], [aria-labelledby="engObjCh16Title"], [aria-labelledby="engObjCh17Title"], [aria-labelledby="engObjCh18Title"], [aria-labelledby="engObjCh19Title"], [aria-labelledby="engObjCh20Title"], [aria-labelledby="engObjCh21Title"], [aria-labelledby="engObjCh22Title"], [aria-labelledby="engObjCh23Title"], [aria-labelledby="engObjCh24Title"]) .eng-obj-stage.is-view-split { grid-template-columns: minmax(0, 1.6fr) minmax(280px, .7fr); }
+@media (min-width: 1180px) {
+  .eng-obj-card:is([aria-labelledby="engObjCh00Title"], [aria-labelledby="engObjCh01Title"], [aria-labelledby="engObjCh02Title"], [aria-labelledby="engObjCh03Title"], [aria-labelledby="engObjCh04Title"], [aria-labelledby="engObjCh05Title"], [aria-labelledby="engObjCh06Title"], [aria-labelledby="engObjCh07Title"], [aria-labelledby="engObjCh08Title"], [aria-labelledby="engObjCh09Title"], [aria-labelledby="engObjCh10Title"], [aria-labelledby="engObjCh11Title"], [aria-labelledby="engObjCh12Title"], [aria-labelledby="engObjCh13Title"], [aria-labelledby="engObjCh14Title"], [aria-labelledby="engObjCh15Title"], [aria-labelledby="engObjCh16Title"], [aria-labelledby="engObjCh17Title"], [aria-labelledby="engObjCh18Title"], [aria-labelledby="engObjCh19Title"], [aria-labelledby="engObjCh20Title"], [aria-labelledby="engObjCh21Title"], [aria-labelledby="engObjCh22Title"], [aria-labelledby="engObjCh23Title"], [aria-labelledby="engObjCh24Title"]) .eng-obj-stage.is-view-split { grid-template-columns: minmax(740px, 16fr) minmax(280px, 7fr); }
 }
 /* B2 review follow-up: only CH19 status badges. */
 .eng-obj-card[aria-labelledby="engObjCh19Title"] .ch19-test-status {
@@ -1381,9 +1387,9 @@ body.is-glossary #route-dynamic { container: glossary / inline-size; }
   font-weight: 700;
 }
 .finfet-figure .ds-figure-svg { display: block; width: 100%; height: auto; border-radius: 4px; }
-@media screen and (max-width: 640px) {
+@media screen and (max-width: 760px) {
   .finfet-figure { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .finfet-figure .ds-figure-svg { min-width: 600px; }
+  .finfet-figure .ds-figure-svg { min-width: 700px; }
   .finfet-figure figcaption { position: sticky; left: 0; }
 }
 

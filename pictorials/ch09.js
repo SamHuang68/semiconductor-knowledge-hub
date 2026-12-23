@@ -82,7 +82,7 @@ function crossContamination(spec, en, kit) {
   const head = para(320, 20, `${L('classes')}${en ? ', ' : '，'}${L('colorTag')}`, 560, 11.5, INK, 'middle', 700);
   let svg = head.svg;
   const top = 20 + head.height + 8;
-  const zone = (x, fill, stroke, key) => `<rect x="${x}" y="${top}" width="296" height="150" rx="8" fill="${fill}" stroke="${stroke}"/>` + t(x + 148, top + 20, L(key), 12, stroke, 'middle', 700);
+  const zone = (x, fill, stroke, key) => `<rect x="${x}" y="${top}" width="296" height="154" rx="8" fill="${fill}" stroke="${stroke}"/>` + t(x + 148, top + 20, L(key), 12, stroke, 'middle', 700);
   svg += zone(16, TEAL_XL, TEAL, 'frontEnd') + zone(328, AMBER_XL, AMBER, 'copperProc');
   // 機台、Load Port 與晶圓盒；晶圓盒上的色條代表污染等級
   const tool = (x, tag) => `<rect x="${x}" y="${top + 46}" width="110" height="80" rx="6" fill="#ffffff" stroke="${INK_2}" stroke-width="1.3"/><rect x="${x + 10}" y="${top + 56}" width="40" height="8" rx="2" fill="${tag}"/>`
@@ -94,7 +94,7 @@ function crossContamination(spec, en, kit) {
     + `<circle cx="442" cy="${top + 62}" r="12" fill="#ffffff" stroke="${GREEN}" stroke-width="1.6"/>` + icon('check', 432, top + 52, 20, GREEN);
   const block = para(84, top + 132, L('block'), 150, 10.5, RED, 'middle', 700);
   svg += block.svg + t(205, top + 144, L('tool'), 10.5, INK_2) + t(442, top + 136, L('carrier'), 10.5, INK_2) + t(517, top + 144, L('tool'), 10.5, INK_2);
-  let y = top + 150 + 22;
+  let y = top + 154 + 22;
   svg += icon('network', 40, y - 14, 20, BLUE);
   const check = para(68, y, L('check'), 540, 11, INK, 'start', 600);
   // 補回原句的主語：銅製程使用的機台、晶圓盒，甚至鑷子和手套（審查意見）
@@ -159,7 +159,7 @@ function qtimeBar(spec, en, kit) {
     + `<path d="M${bx} ${by - 6} V${by - 10} H${yEnd - 4} V${by - 6}" fill="none" stroke="${GREEN}" stroke-width="1.4"/>` + t((bx + yEnd) / 2, by - 14, L('b1'), 10.5, GREEN, 'middle', 800);
   // 三種處理
   const ly = by + 30;
-  svg += arrow(170, by + 18, 170, ly + 6, GREEN, 1.4) + para(170, ly + 20, L('l1'), 200, 10.5, INK, 'middle', 700).svg
+  svg += arrow(170, by + 18, 170, ly + 22, GREEN, 1.4) + para(170, ly + 36, L('l1'), 200, 10.5, INK, 'middle', 700).svg
     + t(360, ly + 6, L('b2'), 10.5, AMBER, 'middle', 800) + arrow(360, ly + 10, 360, ly + 22, AMBER, 1.3) + para(360, ly + 36, L('l2'), 110, 10.5, INK, 'middle', 700).svg
     + t(510, ly + 6, L('b3'), 10.5, RED, 'middle', 800) + arrow(510, ly + 10, 510, ly + 22, RED, 1.3);
   const hd = para(510, ly + 36, L('held'), 170, 10.5, INK, 'middle', 700), dc = para(510, ly + 36 + hd.height, L('decide'), 170, 10, INK_2), yy = ly + 36 + hd.height + dc.height + 4;

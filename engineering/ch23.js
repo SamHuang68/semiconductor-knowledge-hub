@@ -25,13 +25,13 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
           <!-- 上方狀態切換按鈕 -->
           <g transform="translate(100, 20)">
             <rect x="0" y="0" width="180" height="26" rx="4" class="qtime-btn" data-q="safe" role="button" tabindex="0" aria-pressed="${qtimeState === 'safe'}" aria-label="${esc(L("安全示例", "Safe example"))}" fill="${qtimeState === 'safe' ? '#10b981' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="90" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" pointer-events="none">${L("模擬安全進度", "Safe example")}</text>
+            <text x="90" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" pointer-events="none">${L("模擬安全進度", "Safe example")}</text>
 
             <rect x="210" y="0" width="180" height="26" rx="4" class="qtime-btn" data-q="warning" role="button" tabindex="0" aria-pressed="${qtimeState === 'warning'}" aria-label="${esc(L("警報示例", "Warning example"))}" fill="${qtimeState === 'warning' ? '#f59e0b' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="300" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" pointer-events="none">${L("模擬臨界警報", "Warning example")}</text>
+            <text x="300" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" pointer-events="none">${L("模擬臨界警報", "Warning example")}</text>
 
             <rect x="420" y="0" width="180" height="26" rx="4" class="qtime-btn" data-q="expired" role="button" tabindex="0" aria-pressed="${qtimeState === 'expired'}" aria-label="${esc(L("逾時示例", "Expired example"))}" fill="${qtimeState === 'expired' ? '#ef4444' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="510" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" pointer-events="none">${L("模擬逾時鎖機", "Expired example")}</text>
+            <text x="510" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" pointer-events="none">${L("模擬逾時鎖機", "Expired example")}</text>
           </g>
 
           <!-- 中央：Q-Time 動態倒數計時鐘與物理機制對比 -->
@@ -42,11 +42,11 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
             <g transform="translate(80, 50)">
               <circle cx="100" cy="100" r="85" fill="#0f172a" stroke="#334155" stroke-width="12"/>
               <circle cx="100" cy="100" r="85" fill="none" stroke="${circleStroke}" stroke-width="12" stroke-dasharray="${strokeDash}" stroke-linecap="round" transform="rotate(-90 100 100)"/>
-              <text x="100" y="80" text-anchor="middle" fill="#94a3b8" font-size="11">${L("Q-Time 剩餘時間", "Q-time remaining")}</text>
+              <text x="100" y="80" text-anchor="middle" fill="#94a3b8" font-size="13">${L("Q-Time 剩餘時間", "Q-time remaining")}</text>
               <text x="100" y="108" text-anchor="middle" fill="${circleStroke}" font-size="18" font-weight="800">${timeRemaining}</text>
               <!-- 2.37.5：步驟說明改兩行、縮小字級，三種狀態與中英文都留在圓環內緣之內 -->
-              <text x="100" y="132" text-anchor="middle" fill="#64748b" font-size="10">${L("清洗 → 進爐", "Clean → furnace")}</text>
-              <text x="100" y="146" text-anchor="middle" fill="#64748b" font-size="10">${L("（示例上限 4h）", "(example: 4h)")}</text>
+              <text x="100" y="132" text-anchor="middle" fill="#64748b" font-size="13">${L("清洗 → 進爐", "Clean → furnace")}</text>
+              <text x="100" y="146" text-anchor="middle" fill="#64748b" font-size="13">${L("（示例上限 4h）", "(example: 4h)")}</text>
             </g>
 
             <!-- 右側：氧化層物理厚度與系統處置動作 -->
@@ -57,25 +57,25 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
 
               <!-- 矽晶圓表面自然氧化層生長狀況 -->
               <g transform="translate(20, 60)">
-                <text x="0" y="15" fill="#cbd5e1" font-size="11" font-weight="700">${L("矽表面自然氧化層（示意）：", "Native oxide (schematic):")}</text>
+                <text x="0" y="15" fill="#cbd5e1" font-size="13" font-weight="700">${L("矽表面自然氧化層（示意）：", "Native oxide (schematic):")}</text>
                 <rect x="0" y="25" width="280" height="40" rx="3" fill="#1e293b"/>
                 <!-- 矽基底 -->
                 <!-- 2.37.4：矽用材料色票的灰色（--ds-mat-si-fill），不再用氧化層慣用的淺藍 -->
                 <rect x="0" y="45" width="280" height="20" fill="#c7d2dc" stroke="#475569" stroke-width="1"/>
-                <text x="140" y="60" text-anchor="middle" fill="#09131b" font-size="10" font-weight="700">${L("單晶矽基板", "Silicon substrate")}</text>
+                <text x="140" y="60" text-anchor="middle" fill="#09131b" font-size="13" font-weight="700">${L("單晶矽基板", "Silicon substrate")}</text>
                 <!-- 氧化層根據狀態變厚 -->
                 <rect x="0" y="${qtimeState === 'safe' ? 40 : qtimeState === 'warning' ? 34 : 26}" width="280" height="${qtimeState === 'safe' ? 5 : qtimeState === 'warning' ? 11 : 19}" fill="${circleStroke}"/>
               </g>
 
               <g transform="translate(20, 150)">
-                <text x="0" y="15" fill="#94a3b8" font-size="11">${L("示例厚度：", "Example thickness:")}</text>
-                <text x="120" y="15" fill="${circleStroke}" font-size="11" font-weight="800">${qtimeState === 'safe' ? L("&lt; 0.2 nm（示例）", "&lt; 0.2 nm (example)") : qtimeState === 'warning' ? L("0.6 nm（示例）", "0.6 nm (example)") : L("&gt; 1.5 nm（示例）", "&gt; 1.5 nm (example)")}</text>
+                <text x="0" y="15" fill="#94a3b8" font-size="13">${L("示例厚度：", "Example thickness:")}</text>
+                <text x="120" y="15" fill="${circleStroke}" font-size="13" font-weight="800">${qtimeState === 'safe' ? L("&lt; 0.2 nm（示例）", "&lt; 0.2 nm (example)") : qtimeState === 'warning' ? L("0.6 nm（示例）", "0.6 nm (example)") : L("&gt; 1.5 nm（示例）", "&gt; 1.5 nm (example)")}</text>
 
-                <text x="0" y="40" fill="#94a3b8" font-size="11">${L("MES 處置：", "MES action:")}</text>
-                <text x="120" y="40" fill="${circleStroke}" font-size="11" font-weight="800">${qtimeState === 'safe' ? L("正常排程派工", "Normal dispatch") : qtimeState === 'warning' ? L("提高搬運優先級", "Priority transfer") : L("鎖批待工程處置", "Hold for disposition")}</text>
+                <text x="0" y="40" fill="#94a3b8" font-size="13">${L("MES 處置：", "MES action:")}</text>
+                <text x="120" y="40" fill="${circleStroke}" font-size="13" font-weight="800">${qtimeState === 'safe' ? L("正常排程派工", "Normal dispatch") : qtimeState === 'warning' ? L("提高搬運優先級", "Priority transfer") : L("鎖批待工程處置", "Hold for disposition")}</text>
 
-                <text x="0" y="65" fill="#94a3b8" font-size="11">${L("示例接阻變化：", "Example resistance:")}</text>
-                <text x="120" y="65" fill="${circleStroke}" font-size="11" font-weight="700">${qtimeState === 'safe' ? L("示例基準", "Example baseline") : qtimeState === 'warning' ? L("+15%（示例）", "+15% (example)") : L("&gt;+300%（示例）", "&gt;+300% (example)")}</text>
+                <text x="0" y="65" fill="#94a3b8" font-size="13">${L("示例接阻變化：", "Example resistance:")}</text>
+                <text x="120" y="65" fill="${circleStroke}" font-size="13" font-weight="700">${qtimeState === 'safe' ? L("示例基準", "Example baseline") : qtimeState === 'warning' ? L("+15%（示例）", "+15% (example)") : L("&gt;+300%（示例）", "&gt;+300% (example)")}</text>
               </g>
             </g>
           </g>
@@ -110,51 +110,51 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
             <!-- 左側：FOUP 到達 Load Port -->
             <g transform="translate(40, 60)">
               <rect x="0" y="0" width="180" height="200" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
-              <text x="90" y="30" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">${L("300mm FOUP 晶圓盒", "300 mm FOUP")}</text>
+              <text x="90" y="30" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${L("300mm FOUP 晶圓盒", "300 mm FOUP")}</text>
               <rect x="30" y="50" width="120" height="80" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
               <text x="90" y="95" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">Lot #P30912</text>
               <!-- RFID 標籤與射頻光波 -->
               <circle cx="90" cy="155" r="14" fill="#f59e0b" opacity="0.4"/>
-              <text x="90" y="160" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="800">${L("RFID 標籤", "RFID tag")}</text>
+              <text x="90" y="160" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="800">${L("RFID 標籤", "RFID tag")}</text>
             </g>
 
             <!-- 中間：MES 伺服器校驗三重檢核 -->
             <g transform="translate(260, 60)">
               <rect x="0" y="0" width="220" height="200" rx="6" fill="#09131b" stroke="#10b981" stroke-width="2"/>
-              <text x="110" y="28" text-anchor="middle" fill="#10b981" font-size="12" font-weight="800">${L("MES 校驗", "MES checks")}</text>
+              <text x="110" y="28" text-anchor="middle" fill="#10b981" font-size="13" font-weight="800">${L("MES 校驗", "MES checks")}</text>
 
               <!-- 檢核項 1 -->
               <g transform="translate(15, 45)">
                 <circle cx="12" cy="12" r="9" fill="#10b981"/>
-                <text x="12" y="16" text-anchor="middle" fill="#ffffff" font-size="10">✓</text>
-                <text x="30" y="16" fill="#cbd5e1" font-size="10.5" font-weight="700">${L("1. 工單合法性驗證", "1. Authorized lot route")}</text>
+                <text x="12" y="16" text-anchor="middle" fill="#ffffff" font-size="13">✓</text>
+                <text x="30" y="16" fill="#cbd5e1" font-size="13" font-weight="700">${L("1. 工單合法性驗證", "1. Authorized lot route")}</text>
               </g>
 
               <!-- 檢核項 2 -->
               <g transform="translate(15, 85)">
                 <circle cx="12" cy="12" r="9" fill="#10b981"/>
-                <text x="12" y="16" text-anchor="middle" fill="#ffffff" font-size="10">✓</text>
-                <text x="30" y="16" fill="#cbd5e1" font-size="10.5" font-weight="700">${L("2. 配方版本與校驗碼", "2. Recipe / checksum")}</text>
+                <text x="12" y="16" text-anchor="middle" fill="#ffffff" font-size="13">✓</text>
+                <text x="30" y="16" fill="#cbd5e1" font-size="13" font-weight="700">${L("2. 配方版本與校驗碼", "2. Recipe / checksum")}</text>
               </g>
 
               <!-- 檢核項 3 -->
               <g transform="translate(15, 125)">
                 <circle cx="12" cy="12" r="9" fill="#10b981"/>
-                <text x="12" y="16" text-anchor="middle" fill="#ffffff" font-size="10">✓</text>
-                <text x="30" y="16" fill="#cbd5e1" font-size="10.5" font-weight="700">${L("3. 腔體 PM 有效期驗證", "3. Chamber PM validity")}</text>
+                <text x="12" y="16" text-anchor="middle" fill="#ffffff" font-size="13">✓</text>
+                <text x="30" y="16" fill="#cbd5e1" font-size="13" font-weight="700">${L("3. 腔體 PM 有效期驗證", "3. Chamber PM validity")}</text>
               </g>
 
               <rect x="15" y="155" width="190" height="30" rx="4" fill="#10b981" opacity="0.2"/>
-              <text x="110" y="175" text-anchor="middle" fill="#34d399" font-size="11" font-weight="800">${L("三項符合 · 允許繼續", "All checks pass · proceed")}</text>
+              <text x="110" y="175" text-anchor="middle" fill="#34d399" font-size="13" font-weight="800">${L("三項符合 · 允許繼續", "All checks pass · proceed")}</text>
             </g>
 
             <!-- 右側：機台開門允許動作 -->
             <g transform="translate(520, 60)">
               <rect x="0" y="0" width="150" height="200" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
-              <text x="75" y="30" text-anchor="middle" fill="#10b981" font-size="12" font-weight="750">${L("Load Port 門", "Load-port door")}</text>
-              <rect x="25" y="60" width="100" height="90" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+              <text x="75" y="30" text-anchor="middle" fill="#10b981" font-size="13" font-weight="750">${L("Load Port 門", "Load-port door")}</text>
+              <rect x="8" y="60" width="134" height="90" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
               <text x="75" y="105" text-anchor="middle" fill="#34d399" font-size="13" font-weight="800">${L("允許開門 🔓", "Open permitted 🔓")}</text>
-              <text x="75" y="175" text-anchor="middle" fill="#cbd5e1" font-size="10">${L("機器手臂搬運晶圓", "Robot transfers wafers")}</text>
+              <text x="75" y="175" text-anchor="middle" fill="#cbd5e1" font-size="13">${L("機器手臂搬運晶圓", "Robot transfers wafers")}</text>
             </g>
           </g>
         </svg>
@@ -190,12 +190,12 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
             <!-- 1. 可用率 (Availability) -->
             <g transform="translate(40, 60)">
               <rect x="0" y="0" width="180" height="200" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
-              <text x="90" y="30" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">${L("可用率 (Availability)", "Availability")}</text>
+              <text x="90" y="30" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${L("可用率 (Availability)", "Availability")}</text>
               <text x="90" y="70" text-anchor="middle" fill="#38bdf8" font-size="28" font-weight="800">92.5%</text>
               <line x1="20" y1="90" x2="160" y2="90" stroke="#334155"/>
-              <text x="90" y="115" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${L("運轉時間 / 計畫生產時間", "Run time / planned time")}</text>
-              <text x="90" y="140" text-anchor="middle" fill="#94a3b8" font-size="9.5">${L("• 停機分類須明確", "• Define downtime scope")}</text>
-              <text x="90" y="160" text-anchor="middle" fill="#94a3b8" font-size="9.5">${L("• 計入非計畫停機", "• Include unplanned stops")}</text>
+              <text x="90" y="115" text-anchor="middle" fill="#cbd5e1" font-size="13">${L("運轉時間 / 計畫生產時間", "Run time / planned time")}</text>
+              <text x="90" y="140" text-anchor="middle" fill="#94a3b8" font-size="13">${L("• 停機分類須明確", "• Define downtime scope")}</text>
+              <text x="90" y="160" text-anchor="middle" fill="#94a3b8" font-size="13">${L("• 計入非計畫停機", "• Include unplanned stops")}</text>
             </g>
 
             <text x="245" y="160" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="800">×</text>
@@ -203,12 +203,12 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
             <!-- 2. 表現效率 (Performance) -->
             <g transform="translate(270, 60)">
               <rect x="0" y="0" width="180" height="200" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
-              <text x="90" y="30" text-anchor="middle" fill="#10b981" font-size="12" font-weight="750">${L("表現效率 (Performance)", "Performance")}</text>
+              <text x="90" y="30" text-anchor="middle" fill="#10b981" font-size="13" font-weight="750">${L("表現效率 (Performance)", "Performance")}</text>
               <text x="90" y="70" text-anchor="middle" fill="#10b981" font-size="28" font-weight="800">98.2%</text>
               <line x1="20" y1="90" x2="160" y2="90" stroke="#334155"/>
-              <text x="90" y="115" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${L("實際產出 / 理想產能", "Actual / ideal output")}</text>
-              <text x="90" y="140" text-anchor="middle" fill="#94a3b8" font-size="9.5">${L("• 搬運延遲損失", "• Transfer-delay losses")}</text>
-              <text x="90" y="160" text-anchor="middle" fill="#94a3b8" font-size="9.5">${L("• 降速損失", "• Reduced-speed losses")}</text>
+              <text x="90" y="115" text-anchor="middle" fill="#cbd5e1" font-size="13">${L("實際產出 / 理想產能", "Actual / ideal output")}</text>
+              <text x="90" y="140" text-anchor="middle" fill="#94a3b8" font-size="13">${L("• 搬運延遲損失", "• Transfer-delay losses")}</text>
+              <text x="90" y="160" text-anchor="middle" fill="#94a3b8" font-size="13">${L("• 降速損失", "• Reduced-speed losses")}</text>
             </g>
 
             <text x="475" y="160" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="800">×</text>
@@ -216,12 +216,12 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
             <!-- 3. 品質良率 (Quality) -->
             <g transform="translate(500, 60)">
               <rect x="0" y="0" width="180" height="200" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
-              <text x="90" y="30" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="750">${L("品質良率 (Quality)", "Quality")}</text>
+              <text x="90" y="30" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="750">${L("品質良率 (Quality)", "Quality")}</text>
               <text x="90" y="70" text-anchor="middle" fill="#f59e0b" font-size="28" font-weight="800">99.4%</text>
               <line x1="20" y1="90" x2="160" y2="90" stroke="#334155"/>
-              <text x="90" y="115" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${L("良品數 / 總產出數", "Good units / total units")}</text>
-              <text x="90" y="140" text-anchor="middle" fill="#94a3b8" font-size="9.5">${L("• 扣除破片與刮傷", "• Breakage / scratches")}</text>
-              <text x="90" y="160" text-anchor="middle" fill="#94a3b8" font-size="9.5">${L("• 扣除微粒超標瑕疵", "• Particle defects")}</text>
+              <text x="90" y="115" text-anchor="middle" fill="#cbd5e1" font-size="13">${L("良品數 / 總產出數", "Good units / total units")}</text>
+              <text x="90" y="140" text-anchor="middle" fill="#94a3b8" font-size="13">${L("• 扣除破片與刮傷", "• Breakage / scratches")}</text>
+              <text x="90" y="160" text-anchor="middle" fill="#94a3b8" font-size="13">${L("• 扣除微粒超標瑕疵", "• Particle defects")}</text>
             </g>
 
             <!-- 下方：綜合 OEE 得分 -->

@@ -52,7 +52,7 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
             <circle cx="280" cy="40" r="2.5"/><circle cx="320" cy="40" r="2.5"/><circle cx="360" cy="40" r="2.5"/>
             <circle cx="400" cy="40" r="2.5"/><circle cx="440" cy="40" r="2.5"/><circle cx="480" cy="40" r="2.5"/><circle cx="520" cy="40" r="2.5"/>
           </g>
-          <text x="400" y="13" text-anchor="middle" fill="#94a3b8" font-size="11" data-ink="halo">${t.ch06_showerhead}</text>
+          <text x="400" y="13" text-anchor="middle" fill="#94a3b8" font-size="13" data-ink="halo">${t.ch06_showerhead}</text>
 
           <!-- ICP 高頻感應線圈 (13.56 MHz Coil) -->
           <g stroke="#f59e0b" stroke-width="3" fill="none">
@@ -61,17 +61,17 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
             <circle cx="580" cy="110" r="14" opacity="${0.4 + (rfSourcePower / 1500) * 0.6}"/>
             <circle cx="580" cy="150" r="14" opacity="${0.4 + (rfSourcePower / 1500) * 0.6}"/>
           </g>
-          <text x="160" y="135" text-anchor="end" fill="#f59e0b" font-size="11.5" font-weight="700">${lang === 'en' ? 'ICP RF Source Coil' : 'ICP 高頻感應線圈'}</text>
-          <text x="160" y="150" text-anchor="end" fill="#94a3b8" font-size="10.5">13.56 MHz (${rfSourcePower} W)</text>
+          <text x="160" y="135" text-anchor="end" fill="#f59e0b" font-size="13" font-weight="700">${lang === 'en' ? 'ICP RF Source Coil' : 'ICP 高頻感應線圈'}</text>
+          <text x="160" y="150" text-anchor="end" fill="#94a3b8" font-size="13">13.56 MHz (${rfSourcePower} W)</text>
 
           <!-- 高密度電漿輝光區 (Plasma Glow Discharge) -->
           <ellipse cx="400" cy="170" rx="${140 + (rfSourcePower / 1500) * 45}" ry="${70 + (rfSourcePower / 1500) * 25}" fill="rgba(113, 236, 227, ${plasmaBrightness})" filter="drop-shadow(0 0 18px rgba(56, 189, 248, 0.75))" class="anim-plasma"/>
           <text x="400" y="165" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">${t.ch06_plasma_glow}</text>
-          <text x="400" y="185" text-anchor="middle" fill="#e0f2fe" font-size="11.5">${lang === 'en' ? "Ion density:" : "離子密度:"} ${ionFlux} × 10¹¹ cm⁻³ | ${lang === 'en' ? "Radicals:" : "自由基:"} F*, Cl*</text>
+          <text x="400" y="185" text-anchor="middle" fill="#e0f2fe" font-size="13">${lang === 'en' ? "Ion density:" : "離子密度:"} ${ionFlux} × 10¹¹ cm⁻³ | ${lang === 'en' ? "Radicals:" : "自由基:"} F*, Cl*</text>
 
           <!-- 電漿鞘層 (Plasma Sheath - 暗區電壓降) -->
           <rect x="240" y="${295 - sheathThickness}" width="320" height="${sheathThickness}" fill="rgba(15, 23, 42, 0.75)" stroke="#0284c7" stroke-dasharray="4 3"/>
-          <text x="630" y="230" fill="#38bdf8" font-size="11">${svgTextLines(t.ch06_sheath.replace(' (', '\n(') + '\n(-Vdc: ' + biasVoltage + ' V)', 630, 230)}</text>
+          <text x="630" y="230" fill="#38bdf8" font-size="13">${svgTextLines(t.ch06_sheath.replace(/ ?([(（])/, '\n$1').replace('space ', 'space\n') + '\n(-Vdc: ' + biasVoltage + ' V)', 630, 230)}</text>
 
           <!-- 離子加速垂直箭頭 -->
           <g stroke="#71ece3" stroke-width="${1.5 + (rfBiasPower / 600) * 2.0}" opacity="0.9">
@@ -84,15 +84,15 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
 
           <!-- 300mm 晶圓載台與靜電吸盤 (ESC) -->
           <rect x="250" y="295" width="300" height="8" rx="2" fill="#38bdf8"/>
-          <text x="160" y="302" text-anchor="end" fill="#38bdf8" font-size="12" font-weight="700">${lang === 'en' ? "300mm wafer" : "300mm 晶圓"}</text>
+          <text x="160" y="302" text-anchor="end" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? "300mm wafer" : "300mm 晶圓"}</text>
           
           <rect x="230" y="305" width="340" height="45" rx="3" fill="#1e293b" stroke="#0284c7" stroke-width="1.5"/>
-          <text x="400" y="325" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">${t.ch06_esc}</text>
-          <text x="400" y="342" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Backside He cooling (10 Torr, 25°C)" : "He 背面氦氣冷卻 (10 Torr, 25°C)"}</text>
+          <text x="400" y="325" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${t.ch06_esc}</text>
+          <text x="400" y="342" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Backside He cooling (10 Torr, 25°C)" : "He 背面氦氣冷卻 (10 Torr, 25°C)"}</text>
 
           <!-- 下方 RF 偏壓產生器 (RF Bias Generator) -->
           <rect x="330" y="365" width="140" height="30" rx="3" fill="#0f172a" stroke="#0284c7"/>
-          <text x="400" y="384" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">${lang === 'en' ? `RF Bias (${rfBiasPower} W)` : `射頻偏壓（${rfBiasPower} W）`}</text>
+          <text x="400" y="384" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? `RF Bias (${rfBiasPower} W)` : `射頻偏壓（${rfBiasPower} W）`}</text>
           <path d="M 400,350 L 400,365" stroke="#0284c7" stroke-width="2"/>
         </svg>
       `;
@@ -173,16 +173,16 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
             <!-- 光阻遮罩 (Photoresist Mask) -->
             <rect x="30" y="0" width="${leftMaskEdge - 30}" height="40" fill="#fde68a" stroke="#b45309" opacity="0.95"/>
             <rect x="${rightMaskEdge}" y="0" width="${450 - rightMaskEdge}" height="40" fill="#fde68a" stroke="#b45309" opacity="0.95"/>
-            <text x="100" y="25" text-anchor="middle" fill="#09131b" font-size="12" font-weight="700">${lang === 'en' ? "Photoresist mask (PR)" : "光阻遮罩 (PR)"}</text>
-            <text x="380" y="25" text-anchor="middle" fill="#09131b" font-size="12" font-weight="700">${lang === 'en' ? "Photoresist mask (PR)" : "光阻遮罩 (PR)"}</text>
+            <text x="100" y="25" text-anchor="middle" fill="#09131b" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Photoresist\nmask (PR)", 100, 17, 15) : "光阻遮罩 (PR)"}</text>
+            <text x="380" y="25" text-anchor="middle" fill="#09131b" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Photoresist\nmask (PR)", 380, 17, 15) : "光阻遮罩 (PR)"}</text>
 
             <!-- 側壁鈍化聚合物膜 (Passivation Film, 如 CFx) -->
             ${anisotropy > 0.65 ? `
               <path d="M ${leftMaskEdge},${trenchTopY} C ${leftMaskEdge - undercutOffset},${trenchTopY + 30} ${leftMaskEdge + botOffset},${trenchBottomY - 40} ${leftMaskEdge + botOffset},${trenchBottomY}" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
               <path d="M ${rightMaskEdge},${trenchTopY} C ${rightMaskEdge + undercutOffset},${trenchTopY + 30} ${rightMaskEdge - botOffset},${trenchBottomY - 40} ${rightMaskEdge - botOffset},${trenchBottomY}" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
-              <text x="${leftMaskEdge - 34}" y="150" text-anchor="end" fill="#10b981" font-size="11" font-weight="700">${lang === 'en' ? svgTextLines("CFx sidewall\npassivation", leftMaskEdge - 34, 150, 14) : "側壁 CFx 鈍化膜"}</text>
+              <text x="${leftMaskEdge - 74}" y="150" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("CFx sidewall\npassivation", leftMaskEdge - 74, 150, 16) : "側壁 CFx 鈍化膜"}</text>
             ` : `
-              <text x="${leftMaskEdge - 34}" y="144" text-anchor="end" fill="#ef4444" font-size="11" font-weight="700">${lang === 'en' ? svgTextLines("Weak\npassivation:\nundercut", leftMaskEdge - 34, 144, 14) : "鈍化不足 (底切)"}</text>
+              <text x="${leftMaskEdge - 34}" y="144" text-anchor="end" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Weak\npassivation:\nundercut", leftMaskEdge - 34, 144, 14) : "鈍化不足 (底切)"}</text>
             `}
 
             <!-- 垂直高能離子轟擊 (打擊底部) -->
@@ -191,10 +191,10 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
               <line x1="240" y1="10" x2="240" y2="255" stroke-dasharray="5 3"/>
               <line x1="270" y1="10" x2="270" y2="255" stroke-dasharray="5 3"/>
             </g>
-            <text x="${rightMaskEdge + 32}" y="96" text-anchor="start" fill="#38bdf8" font-size="11.5" font-weight="700">${lang === 'en' ? svgTextLines("Vertical ion\nimpact\n(Ar⁺, CF₃⁺)", rightMaskEdge + 32, 96, 14) : "垂直離子轟擊 (Ar⁺, CF₃⁺)"}</text>
+            <text x="${rightMaskEdge + 32}" y="96" text-anchor="start" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Vertical ion\nimpact\n(Ar⁺, CF₃⁺)", rightMaskEdge + 32, 96, 14) : svgTextLines("垂直離子轟擊\n(Ar⁺, CF₃⁺)", rightMaskEdge + 32, 96, 16)}</text>
 
             <!-- 底部化學揮發反應 (SiF4) -->
-            <text x="240" y="${trenchBottomY + 22}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Product desorption (SiF₄ ↑)" : "反應脫附 (SiF₄ ↑)"}</text>
+            <text x="240" y="${trenchBottomY + 22}" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Product desorption (SiF₄ ↑)" : "反應脫附 (SiF₄ ↑)"}</text>
             
             <!-- 垂直度與角度標註 -->
             <text x="${rightMaskEdge + 12}" y="${trenchBottomY - 12}" fill="${anisotropy > 0.85 ? '#10b981' : '#f59e0b'}" font-size="13" font-weight="750">
@@ -229,7 +229,7 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
         <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Etch Anomalies' : '蝕刻異常缺陷示意'}">
           <!-- 1. 正常垂直 (Ideal) -->
           <g transform="translate(60, 70)">
-            <text text-anchor="middle" fill="#10b981" font-size="12" font-weight="700">${svgTextLines(t.ch06_profile_ideal.replace(' Anisotropic ', '\nAnisotropic ').replace(' (', '\n('), 70, -35)}</text>
+            <text text-anchor="middle" fill="#10b981" font-size="13" font-weight="700">${svgTextLines(t.ch06_profile_ideal.replace(' Anisotropic ', '\nAnisotropic ').replace(/ ?([(（])/, '\n$1'), 70, -35)}</text>
             <path d="M 10,40 L 45,40 L 45,220 L 95,220 L 95,40 L 130,40 L 130,240 L 10,240 Z" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
             <rect x="10" y="25" width="35" height="15" fill="#fde68a" stroke="#b45309"/>
             <rect x="95" y="25" width="35" height="15" fill="#fde68a" stroke="#b45309"/>
@@ -237,7 +237,7 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
 
           <!-- 2. 底切掏空 (Undercut) -->
           <g transform="translate(240, 70)">
-            <text text-anchor="middle" fill="#ef4444" font-size="12" font-weight="700">${svgTextLines(t.ch06_profile_undercut.replace(' (', '\n('), 70, -35)}</text>
+            <text text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${svgTextLines(t.ch06_profile_undercut.replace(/ ?([(（])/, '\n$1'), 70, -35)}</text>
             <path d="M 10,40 L 45,40 Q 20,110 45,220 L 95,220 Q 120,110 95,40 L 130,40 L 130,240 L 10,240 Z" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
             <rect x="10" y="25" width="35" height="15" fill="#fde68a" stroke="#b45309"/>
             <rect x="95" y="25" width="35" height="15" fill="#fde68a" stroke="#b45309"/>
@@ -245,7 +245,7 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
 
           <!-- 3. 側壁鼓出 (Bowing) -->
           <g transform="translate(420, 70)">
-            <text text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="700">${svgTextLines(t.ch06_profile_bowing.replace(' (', '\n('), 70, -35)}</text>
+            <text text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="700">${svgTextLines(t.ch06_profile_bowing.replace(/ ?([(（])/, '\n$1'), 70, -35)}</text>
             <path d="M 10,40 L 45,40 Q 30,100 45,220 L 95,220 Q 110,100 95,40 L 130,40 L 130,240 L 10,240 Z" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
             <rect x="10" y="25" width="35" height="15" fill="#fde68a" stroke="#b45309"/>
             <rect x="95" y="25" width="35" height="15" fill="#fde68a" stroke="#b45309"/>
@@ -253,11 +253,11 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
 
           <!-- 4. RIE 延遲 (RIE Lag) -->
           <g transform="translate(600, 70)">
-            <text text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">${svgTextLines(t.ch06_profile_lag.replace(' / ', '\n/ ').replace(' (', '\n('), 70, -35)}</text>
+            <text text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${svgTextLines(t.ch06_profile_lag.replace(' / ', '\n/ ').replace(/ ?([(（])/, '\n$1'), 70, -35)}</text>
             <!-- 寬槽 (深) -->
             <path d="M 10,40 L 30,40 L 30,220 L 70,220 L 70,40 L 85,40 L 85,150 L 105,150 L 105,40 L 130,40 L 130,240 L 10,240 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="10" y="258" text-anchor="start" fill="#38bdf8" font-size="10">${lang === 'en' ? "Wide trench: deep" : "寬槽深"}</text>
-            <text x="10" y="273" text-anchor="start" fill="#ef4444" font-size="10">${lang === 'en' ? "Narrow trench: shallow" : "窄孔淺"}</text>
+            <text x="10" y="258" text-anchor="start" fill="#38bdf8" font-size="13">${lang === 'en' ? "Wide trench: deep" : "寬槽深"}</text>
+            <text x="10" y="273" text-anchor="start" fill="#ef4444" font-size="13">${lang === 'en' ? "Narrow trench: shallow" : "窄孔淺"}</text>
           </g>
         </svg>
       `;

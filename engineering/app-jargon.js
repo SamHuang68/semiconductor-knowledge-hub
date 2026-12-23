@@ -25,49 +25,49 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
     if (activeTab === 'scenarios') {
       viewportHtml = `
         <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('晶圓廠現場高頻真實情境圖', 'Fab High-Frequency Real Scenarios')}">
-          <g transform="translate(60, 40)">
+          <g transform="translate(50, 40)">
             <!-- 情境 1: 交接班 Handover -->
             <g transform="translate(0, 0)">
-              <rect x="0" y="0" width="330" height="140" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
-              <rect x="0" y="0" width="330" height="32" rx="6" fill="#38bdf8"/>
-              <text x="165" y="21" text-anchor="middle" fill="#09131b" font-size="12" font-weight="800">${tx("1. 四班二輪交接班 (Shift Handover)", "1. Four-Team, Two-Shift Handover")}</text>
-              <text x="15" y="55" fill="#f59e0b" font-size="11" font-weight="750">${tx("「卡批狀況與機台 Alarm 請務必逐項交接」", "\"Hand over every held lot and tool alarm.\"")}</text>
-              <text x="15" y="78" fill="#cbd5e1" font-size="10">${tx("• 交代在線 WIP、當機機台 (Tool Down) 與等待 PM", "• Review WIP, down tools and pending PM")}</text>
-              <text x="15" y="98" fill="#cbd5e1" font-size="10">${tx("• 確認 Hot Lot (急件批) 當前站點與天車優先級", "• Confirm hot-lot station and transport priority")}</text>
-              <text x="15" y="118" fill="#34d399" font-size="10" font-weight="700">${tx("✓ 核心原則：不留隱患給下一班，交接不清是最大殺手", "✓ Principle: leave no unresolved risk unreported")}</text>
+              <rect x="0" y="0" width="345" height="140" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+              <rect x="0" y="0" width="345" height="32" rx="6" fill="#38bdf8"/>
+              <text x="172" y="21" text-anchor="middle" fill="#09131b" font-size="13" font-weight="800">${tx("1. 四班二輪交接班 (Shift Handover)", "1. Four-Team, Two-Shift Handover")}</text>
+              <text x="15" y="55" fill="#f59e0b" font-size="13" font-weight="750">${tx("「卡批狀況與機台 Alarm 請務必逐項交接」", "\"Hand over every held lot and tool alarm.\"")}</text>
+              <text x="15" y="78" fill="#cbd5e1" font-size="13">${tx("• 交代在線 WIP、當機機台 (Tool Down) 與等待 PM", "• Review WIP, down tools and pending PM")}</text>
+              <text x="15" y="98" fill="#cbd5e1" font-size="13">${tx("• 確認 Hot Lot (急件批) 當前站點與天車優先級", "• Confirm hot-lot station and transport priority")}</text>
+              <text x="15" y="118" fill="#34d399" font-size="13" font-weight="700">${tx("✓ 核心原則：不留隱患給下一班，交接不清是最大殺手", "✓ Principle: leave no unresolved risk unreported")}</text>
             </g>
 
             <!-- 情境 2: 帶線催貨 Expediting -->
-            <g transform="translate(350, 0)">
-              <rect x="0" y="0" width="330" height="140" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
-              <rect x="0" y="0" width="330" height="32" rx="6" fill="#10b981"/>
-              <text x="165" y="21" text-anchor="middle" fill="#09131b" font-size="12" font-weight="800">${tx("2. 帶線跑貨 (Lot Expediting)", "2. Lot Expediting")}</text>
-              <text x="15" y="55" fill="#38bdf8" font-size="11" font-weight="750">${tx("「這批 Super Hot Run 客戶在催，一路綠燈通行」", "\"The customer needs this super-hot lot expedited.\"")}</text>
-              <text x="15" y="78" fill="#cbd5e1" font-size="10">${tx("• OHT 天車插隊搶先搬運，不進 Stocker 緩存倉", "• Prioritize OHT moves and bypass stocker buffering")}</text>
-              <text x="15" y="98" fill="#cbd5e1" font-size="10">${tx("• 預先預約機台 Load Port，到站零等待直接進機", "• Reserve the load port for direct loading on arrival")}</text>
-              <text x="15" y="118" fill="#38bdf8" font-size="10" font-weight="700">${tx("✓ 核心指標：極限壓縮 Cycle Time (生產週期)", "✓ Metric: minimize cycle time")}</text>
+            <g transform="translate(355, 0)">
+              <rect x="0" y="0" width="345" height="140" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+              <rect x="0" y="0" width="345" height="32" rx="6" fill="#10b981"/>
+              <text x="172" y="21" text-anchor="middle" fill="#09131b" font-size="13" font-weight="800">${tx("2. 帶線跑貨 (Lot Expediting)", "2. Lot Expediting")}</text>
+              <text x="15" y="55" fill="#38bdf8" font-size="13" font-weight="750">${tx("「這批 Super Hot Run 客戶在催，一路綠燈通行」", "\"The customer needs this super-hot lot expedited.\"")}</text>
+              <text x="15" y="78" fill="#cbd5e1" font-size="13">${tx("• OHT 天車插隊搶先搬運，不進 Stocker 緩存倉", "• Prioritize OHT moves and bypass stocker buffering")}</text>
+              <text x="15" y="98" fill="#cbd5e1" font-size="13">${tx("• 預先預約機台 Load Port，到站零等待直接進機", "• Reserve the load port for direct loading on arrival")}</text>
+              <text x="15" y="118" fill="#38bdf8" font-size="13" font-weight="700">${tx("✓ 核心指標：極限壓縮 Cycle Time (生產週期)", "✓ Metric: minimize cycle time")}</text>
             </g>
 
             <!-- 情境 3: 機台警報 Tool Alarm -->
             <g transform="translate(0, 160)">
-              <rect x="0" y="0" width="330" height="140" rx="6" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
-              <rect x="0" y="0" width="330" height="32" rx="6" fill="#ef4444"/>
-              <text x="165" y="21" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">${tx("3. 機台警報排除 (Tool Alarm)", "3. Tool Alarm Response")}</text>
-              <text x="15" y="55" fill="#ef4444" font-size="11" font-weight="750">${tx("「Alarm 狂響先下 Hold，絕對不要盲目按 Clear。」", "\"Hold first; never clear an alarm blindly.\"")}</text>
-              <text x="15" y="78" fill="#cbd5e1" font-size="10">${tx("• 檢查真空值 (Vacuum)、射頻反射波 (Reflected Power)", "• Check vacuum and reflected RF power")}</text>
-              <text x="15" y="98" fill="#cbd5e1" font-size="10">${tx("• 若懷疑破片 (Wafer Breakage) 立即停機，不可移動晶圓", "• Suspected wafer break: stop; do not move wafers")}</text>
-              <text x="15" y="118" fill="#ef4444" font-size="10" font-weight="700">${tx("✓ 核心原則：保全現場第一證據，啟動 OCAP 流程", "✓ Preserve evidence and initiate OCAP")}</text>
+              <rect x="0" y="0" width="345" height="140" rx="6" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
+              <rect x="0" y="0" width="345" height="32" rx="6" fill="#ef4444"/>
+              <text x="172" y="21" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">${tx("3. 機台警報排除 (Tool Alarm)", "3. Tool Alarm Response")}</text>
+              <text x="15" y="55" fill="#ef4444" font-size="13" font-weight="750">${tx("「Alarm 狂響先下 Hold，絕對不要盲目按 Clear。」", "\"Hold first; never clear an alarm blindly.\"")}</text>
+              <text x="15" y="78" fill="#cbd5e1" font-size="13">${tx("• 檢查真空值 (Vacuum)、射頻反射波 (Reflected Power)", "• Check vacuum and reflected RF power")}</text>
+              <text x="15" y="98" fill="#cbd5e1" font-size="13">${tx("• 若懷疑破片 (Wafer Breakage) 立即停機，不可移動晶圓", "• Suspected wafer break: stop; do not move wafers")}</text>
+              <text x="15" y="118" fill="#ef4444" font-size="13" font-weight="700">${tx("✓ 核心原則：保全現場第一證據，啟動 OCAP 流程", "✓ Preserve evidence and initiate OCAP")}</text>
             </g>
 
             <!-- 情境 4: Q-Time 壓線急救 -->
-            <g transform="translate(350, 160)">
-              <rect x="0" y="0" width="330" height="140" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
-              <rect x="0" y="0" width="330" height="32" rx="6" fill="#f59e0b"/>
-              <text x="165" y="21" text-anchor="middle" fill="#09131b" font-size="12" font-weight="800">${tx("4. Q-Time 逾時壓線 (Q-Time Rush)", "4. Q-Time Rush")}</text>
-              <text x="15" y="55" fill="#f59e0b" font-size="11" font-weight="750">${tx("示例：Q-Time 剩 15 分鐘，依規定調度", "Example: 15 min remain; follow dispatch rules.")}</text>
-              <text x="15" y="78" fill="#cbd5e1" font-size="10">${tx("• 清洗至進爐上限示例：4 小時，依製程核定", "• Example clean-to-furnace limit: 4 h; validate.")}</text>
-              <text x="15" y="98" fill="#cbd5e1" font-size="10">${tx("• 倒數可觸發 MES 優先調度，依現場設定", "• MES priority dispatch depends on configuration.")}</text>
-              <text x="15" y="118" fill="#10b981" font-size="10" font-weight="700">${tx("✓ 逾時 1 秒示例：鎖批，依核准程序評估重洗", "✓ Example: 1 s overdue; hold; assess reclean.")}</text>
+            <g transform="translate(355, 160)">
+              <rect x="0" y="0" width="345" height="140" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+              <rect x="0" y="0" width="345" height="32" rx="6" fill="#f59e0b"/>
+              <text x="172" y="21" text-anchor="middle" fill="#09131b" font-size="13" font-weight="800">${tx("4. Q-Time 逾時壓線 (Q-Time Rush)", "4. Q-Time Rush")}</text>
+              <text x="15" y="55" fill="#f59e0b" font-size="13" font-weight="750">${tx("示例：Q-Time 剩 15 分鐘，依規定調度", "Example: 15 min remain; follow dispatch rules.")}</text>
+              <text x="15" y="78" fill="#cbd5e1" font-size="13">${tx("• 清洗至進爐上限示例：4 小時，依製程核定", "• Example clean-to-furnace limit: 4 h; validate.")}</text>
+              <text x="15" y="98" fill="#cbd5e1" font-size="13">${tx("• 倒數可觸發 MES 優先調度，依現場設定", "• MES priority dispatch depends on configuration.")}</text>
+              <text x="15" y="118" fill="#10b981" font-size="13" font-weight="700">${tx("✓ 逾時 1 秒示例：鎖批，依核准程序評估重洗", "✓ Example: 1 s overdue; hold; assess reclean.")}</text>
             </g>
           </g>
         </svg>
@@ -101,23 +101,23 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
 
             <!-- 上半圓：日班 Day Shift (07:30 - 19:30) -->
             <path d="M -135,0 A 135,135 0 0,1 135,0" fill="none" stroke="#f59e0b" stroke-width="12"/>
-            <text x="0" y="-80" text-anchor="middle" fill="#f59e0b" font-size="14" font-weight="800">${tx("日班 (Day Shift) 07:30 ~ 19:30", "Day Shift 07:30 ~ 19:30")}</text>
-            <text x="0" y="-60" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${tx("晨會 · 帶線 · 異常批處置 · 製程實驗 (Split)", "Morning meeting · Expedite · Excursions · Splits")}</text>
+            <text x="0" y="-76" text-anchor="middle" fill="#f59e0b" font-size="14" font-weight="800">${tx("日班 (Day Shift) 07:30 ~ 19:30", "Day Shift 07:30 ~ 19:30")}</text>
+            <text x="0" y="-57" text-anchor="middle" fill="#cbd5e1" font-size="13">${svgTextLines(tx("晨會 · 帶線 ·\n異常批處置 · 製程實驗 (Split)", "Morning meeting · Expedite ·\nExcursions · Splits"), 0, -57, 16)}</text>
 
             <!-- 下半圓：夜班 Night Shift (19:30 - 07:30) -->
             <path d="M 135,0 A 135,135 0 0,1 -135,0" fill="none" stroke="#38bdf8" stroke-width="12"/>
             <text x="0" y="70" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="800">${tx("夜班 (Night Shift) 19:30 ~ 07:30", "Night Shift 19:30 ~ 07:30")}</text>
-            <text x="0" y="90" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${tx("全力跑貨 · 機台 PM 定期保養 · 突發除錯", "Production · Tool PM · Troubleshooting")}</text>
+            <text x="0" y="88" text-anchor="middle" fill="#cbd5e1" font-size="13">${svgTextLines(tx("全力跑貨 · 機台 PM 定期保養 ·\n突發除錯", "Production · Tool PM ·\nTroubleshooting"), 0, 88, 17)}</text>
 
             <!-- 交接班交接點 (07:30 & 19:30) -->
             <circle cx="-135" cy="0" r="10" fill="#ef4444"/>
-            <text x="-155" y="5" text-anchor="end" fill="#ef4444" font-size="11" font-weight="800">${tx("07:30 早交接", "07:30 Handover")}</text>
+            <text x="-155" y="5" text-anchor="end" fill="#ef4444" font-size="13" font-weight="800">${tx("07:30 早交接", "07:30 Handover")}</text>
 
             <circle cx="135" cy="0" r="10" fill="#ef4444"/>
-            <text x="155" y="5" text-anchor="start" fill="#ef4444" font-size="11" font-weight="800">${tx("19:30 晚交接", "19:30 Handover")}</text>
+            <text x="155" y="5" text-anchor="start" fill="#ef4444" font-size="13" font-weight="800">${tx("19:30 晚交接", "19:30 Handover")}</text>
 
-            <circle cx="0" cy="0" r="24" fill="#38bdf8"/>
-            <text x="0" y="4" text-anchor="middle" fill="#09131b" font-size="9.5" font-weight="800">${tx("365天", "365 days")}</text>
+            <circle cx="0" cy="0" r="32" fill="#38bdf8"/>
+            <text x="0" y="4" text-anchor="middle" fill="#09131b" font-size="13" font-weight="800">${tx("365天", "365 days")}</text>
           </g>
         </svg>
       `;
@@ -158,7 +158,7 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
             ${Object.keys(jargons).map((k, i) => `
               <g class="jargon-btn" data-jargon="${k}" role="button" tabindex="0" aria-pressed="${selectedJargon === k}" aria-label="${esc(jargons[k].name)}" style="cursor: pointer;" transform="translate(${i * 175}, 0)">
                 <rect x="0" y="0" width="165" height="30" rx="4" fill="${selectedJargon === k ? '#38bdf8' : '#1e293b'}" stroke="${selectedJargon === k ? '#ffffff' : '#334155'}" stroke-width="1.5"/>
-                <text x="82" y="19" text-anchor="middle" fill="${selectedJargon === k ? '#09131b' : '#cbd5e1'}" font-size="11.5" font-weight="750">${lang === 'en' ? jargons[k].name : jargons[k].name.split(' ')[0]}</text>
+                <text x="82" y="19" text-anchor="middle" fill="${selectedJargon === k ? '#09131b' : '#cbd5e1'}" font-size="13" font-weight="750">${lang === 'en' ? jargons[k].name : jargons[k].name.split(' ')[0]}</text>
               </g>
             `).join('')}
           </g>
@@ -170,14 +170,14 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
             <text x="40" y="45" fill="#f59e0b" font-size="18" font-weight="800">${tx("現場口頭語", "Fab expression")}: ${cur.name}</text>
 
             <rect x="40" y="70" width="560" height="75" rx="4" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
-            <text x="60" y="95" fill="#10b981" font-size="12" font-weight="750">${tx("工程實質真義：", "Engineering Meaning:")}</text>
-            <text x="60" y="119" fill="#cbd5e1" font-size="11.5">${svgTextLines(wrap(cur.real, 83), 60, 119, 15)}</text>
+            <text x="60" y="95" fill="#10b981" font-size="13" font-weight="750">${tx("工程實質真義：", "Engineering Meaning:")}</text>
+            <text x="60" y="119" fill="#cbd5e1" font-size="13">${svgTextLines(wrap(cur.real, 83), 60, 119, 15)}</text>
 
             <rect x="40" y="165" width="560" height="75" rx="4" fill="#0f172a" stroke="#ef4444" stroke-width="1"/>
-            <text x="60" y="190" fill="#ef4444" font-size="12" font-weight="750">${tx("背後物理與品質風險：", "Physical and Quality Risks:")}</text>
-            <text x="60" y="214" fill="#cbd5e1" font-size="11.5">${svgTextLines(wrap(cur.risk, 83), 60, 214, 15)}</text>
+            <text x="60" y="190" fill="#ef4444" font-size="13" font-weight="750">${tx("背後物理與品質風險：", "Physical and Quality Risks:")}</text>
+            <text x="60" y="214" fill="#cbd5e1" font-size="13">${svgTextLines(wrap(cur.risk, 83), 60, 214, 15)}</text>
 
-            <text x="320" y="270" text-anchor="middle" fill="#64748b" font-size="11">${tx("晶圓廠黑話不是無聊的密碼，而是千錘百鍊、防止百萬美元損失的工業安全防線", "Fab terminology communicates safeguards against costly failures")}</text>
+            <text x="320" y="270" text-anchor="middle" fill="#64748b" font-size="13">${tx("晶圓廠黑話不是無聊的密碼，而是千錘百鍊、防止百萬美元損失的工業安全防線", "Fab terminology communicates safeguards against costly failures")}</text>
           </g>
         </svg>
       `;

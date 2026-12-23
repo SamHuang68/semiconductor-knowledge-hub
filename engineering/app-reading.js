@@ -26,8 +26,8 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
       const levels = [
         { lvl: 'L1', title: tx("零基礎新手入門 (Freshman)", "Fundamentals"), desc: tx("矽晶圓長晶切拋、Class 1 無塵室規範、基礎物理與 CMOS 電晶體基本運作原理", "Silicon growth and wafer finishing; Class 1 cleanrooms; device physics and CMOS."), ch: 'Ch 00 ~ Ch 03' },
         { lvl: 'L2', title: tx("製程模組工程師 (Module Engineer)", "Process Module Engineer"), desc: tx("微影光路與光阻化學、薄膜沉積 (ALD/PVD/CVD)、電漿蝕刻腔體、CMP 運動學與離子佈植", "Lithography and resist; ALD/PVD/CVD; plasma etching; CMP and implantation."), ch: 'Ch 04 ~ Ch 10' },
-        { lvl: 'L3', title: tx("製程整合與良率專家 (PIE / Yield)", "Process Integration / Yield"), desc: tx("完整 CMOS 整合迴路、WAT 劃線道 PCM 測試、CP 針測、SPC 3σ 管制、缺陷圖譜與 OCAP 應變", "CMOS integration; WAT/PCM and CP; SPC 3σ control; defect maps and OCAP."), ch: 'Ch 11 ~ Ch 19' },
-        { lvl: 'L4', title: tx("首席晶片架構師 (Chief Architect)", "Chief Chip Architect"), desc: tx("2.5D CoWoS 與 3D SoIC 先進封裝、DTCO 微縮設計、智慧製造 MES 調度、DVFS 與軟韌體硬體真相", "2.5D CoWoS and 3D SoIC; DTCO; MES dispatch; DVFS and hardware/firmware limits."), ch: 'Ch 20 ~ Ch 24' }
+        { lvl: 'L3', title: tx("製程整合與良率專家 (PIE / Yield)", "Process Integration / Yield"), desc: tx("完整 CMOS 整合迴路、WAT 劃線道 PCM 測試、CP 針測、SPC 3σ 管制、\n缺陷圖譜與 OCAP 應變", "CMOS integration; WAT/PCM and CP; SPC 3σ control; defect maps and OCAP."), ch: 'Ch 11 ~ Ch 19' },
+        { lvl: 'L4', title: tx("首席晶片架構師 (Chief Architect)", "Chief Chip Architect"), desc: tx("2.5D CoWoS 與 3D SoIC 先進封裝、DTCO 微縮設計、\n智慧製造 MES 調度、DVFS 與軟韌體硬體真相", "2.5D CoWoS and 3D SoIC; DTCO; MES dispatch; DVFS and hardware/firmware limits."), ch: 'Ch 20 ~ Ch 24' }
       ];
 
       viewportHtml = `
@@ -47,9 +47,9 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
                     <rect x="15" y="12" width="48" height="40" rx="4" fill="${isSelected ? '#38bdf8' : '#334155'}"/>
                     <text x="39" y="37" text-anchor="middle" fill="${isSelected ? '#09131b' : '#cbd5e1'}" font-size="16" font-weight="800">${item.lvl}</text>
                     <!-- 標題與對應章節 -->
-                    <text x="75" y="28" fill="${isSelected ? '#38bdf8' : '#ffffff'}" font-size="12" font-weight="750">${item.title}</text>
-                    <text x="580" y="28" text-anchor="end" fill="#f59e0b" font-size="11" font-weight="700">${item.ch}</text>
-                    <text x="75" y="45" fill="#94a3b8" font-size="10.5">${svgTextLines(wrap(item.desc, 83), 75, 45, 13)}</text>
+                    <text x="75" y="25" fill="${isSelected ? '#38bdf8' : '#ffffff'}" font-size="13" font-weight="750">${item.title}</text>
+                    <text x="580" y="25" text-anchor="end" fill="#f59e0b" font-size="13" font-weight="700">${item.ch}</text>
+                    <text x="75" y="45" fill="#94a3b8" font-size="13">${svgTextLines(wrap(item.desc, 83), 75, 44, 15)}</text>
                   </g>
                 `;
               }).join('')}
@@ -97,9 +97,9 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
                     <rect x="0" y="0" width="680" height="65" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
                     <rect x="15" y="12" width="36" height="40" rx="3" fill="#10b981"/>
                     <text x="33" y="36" text-anchor="middle" fill="#09131b" font-size="14" font-weight="800">#${idx + 1}</text>
-                    <text x="65" y="20" fill="#38bdf8" font-size="12" font-weight="750">${svgTextLines(wrap(b.title, 76), 65, 20, 13)}</text>
-                    <text x="65" y="45" fill="#cbd5e1" font-size="10.5">${b.zh}</text>
-                    <text x="660" y="54" text-anchor="end" fill="#f59e0b" font-size="11" font-weight="700">${b.author}</text>
+                    <text x="65" y="20" fill="#38bdf8" font-size="13" font-weight="750">${svgTextLines(wrap(b.title, 76), 65, 20, 15)}</text>
+                    <text x="65" y="45" fill="#cbd5e1" font-size="13">${b.zh}</text>
+                    <text x="660" y="54" text-anchor="end" fill="#f59e0b" font-size="13" font-weight="700">${b.author}</text>
                   </g>
                 `;
               }).join('')}
@@ -134,41 +134,41 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
           <g transform="translate(60, 40)">
             <text x="340" y="20" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${tx("半導體工程師的核心第一性原理思維藍圖", "First-Principles Thinking for Semiconductor Engineers")}</text>
 
-            <g transform="translate(20, 50)">
+            <g transform="translate(0, 50)">
               <!-- 維度 1 -->
               <g transform="translate(0, 0)">
-                <rect x="0" y="0" width="300" height="110" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
-                <text x="20" y="28" fill="#38bdf8" font-size="12" font-weight="750">${tx("1. 微觀物理熱力學第一性原理", "1. Microscopic Physics and Thermodynamics")}</text>
-                <text x="20" y="52" fill="#cbd5e1" font-size="10">${tx("• 能帶量子穿隧、化學反應活化能 (Arrhenius)", "• Band tunneling and Arrhenius activation energy")}</text>
-                <text x="20" y="72" fill="#cbd5e1" font-size="10">${tx("• Preston CMP 摩擦磨削動能平衡", "• Preston CMP and mechanical removal")}</text>
-                <text x="20" y="92" fill="#94a3b8" font-size="10">${tx("⇒ 任何異常都可以拆解為微觀力熱光電反應", "⇒ Relate excursions to physical mechanisms")}</text>
+                <rect x="0" y="0" width="330" height="114" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                <text x="12" y="28" fill="#38bdf8" font-size="13" font-weight="750">${tx("1. 微觀物理熱力學第一性原理", "1. Microscopic Physics and Thermodynamics")}</text>
+                <text x="12" y="52" fill="#cbd5e1" font-size="13">${tx("• 能帶量子穿隧、化學反應活化能 (Arrhenius)", "• Band tunneling and Arrhenius activation energy")}</text>
+                <text x="12" y="72" fill="#cbd5e1" font-size="13">${tx("• Preston CMP 摩擦磨削動能平衡", "• Preston CMP and mechanical removal")}</text>
+                <text x="12" y="92" fill="#94a3b8" font-size="13">${tx("⇒ 任何異常都可以拆解為微觀力熱光電反應", "⇒ Relate excursions to physical mechanisms")}</text>
               </g>
 
               <!-- 維度 2 -->
-              <g transform="translate(340, 0)">
-                <rect x="0" y="0" width="300" height="110" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
-                <text x="20" y="28" fill="#10b981" font-size="12" font-weight="750">${tx("2. 天文尺度下的統計管制紀律", "2. Statistical Process-Control Discipline")}</text>
-                <text x="20" y="52" fill="#cbd5e1" font-size="10">${tx("• 單片 300mm 晶圓含數兆個電晶體", "• Trillions of transistors per 300mm wafer")}</text>
-                <text x="20" y="72" fill="#cbd5e1" font-size="10">${tx("• Cpk ≥ 1.67 為示例；SPC 規則須指定規則集", "• Example Cpk ≥ 1.67; SPC rule set must be specified")}</text>
-                <text x="20" y="92" fill="#94a3b8" font-size="10">${tx("⇒ 不相信運氣，只相信數據與常態分佈", "⇒ Use data and examine distribution assumptions")}</text>
+              <g transform="translate(350, 0)">
+                <rect x="0" y="0" width="330" height="114" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+                <text x="12" y="28" fill="#10b981" font-size="13" font-weight="750">${tx("2. 天文尺度下的統計管制紀律", "2. Statistical Process-Control Discipline")}</text>
+                <text x="12" y="52" fill="#cbd5e1" font-size="13">${tx("• 單片 300mm 晶圓含數兆個電晶體", "• Trillions of transistors per 300mm wafer")}</text>
+                <text x="12" y="72" fill="#cbd5e1" font-size="13">${tx("• Cpk ≥ 1.67 為示例；SPC 規則須指定規則集", "• Example Cpk ≥ 1.67; SPC rule set must be specified")}</text>
+                <text x="12" y="92" fill="#94a3b8" font-size="13">${tx("⇒ 不相信運氣，只相信數據與常態分佈", "⇒ Use data and examine distribution assumptions")}</text>
               </g>
 
               <!-- 維度 3 -->
               <g transform="translate(0, 130)">
-                <rect x="0" y="0" width="300" height="110" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
-                <text x="20" y="28" fill="#f59e0b" font-size="12" font-weight="750">${tx("3. 跨模組製程協同效應 (DTCO)", "3. Cross-Module Process Interaction (DTCO)")}</text>
-                <text x="20" y="52" fill="#cbd5e1" font-size="10">${tx("• 微影解析度受限於蝕刻側壁鈍化", "• Lithography interacts with etch passivation")}</text>
-                <text x="20" y="72" fill="#cbd5e1" font-size="10">${tx("• 封裝應力反向影響矽晶片電晶體遷移率", "• Package stress affects transistor mobility")}</text>
-                <text x="20" y="92" fill="#94a3b8" font-size="10">${tx("⇒ 絕不能只守著自己的單一站台當井底之蛙", "⇒ Look beyond one process station")}</text>
+                <rect x="0" y="0" width="330" height="114" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+                <text x="12" y="28" fill="#f59e0b" font-size="13" font-weight="750">${tx("3. 跨模組製程協同效應 (DTCO)", "3. Cross-Module Process Interaction (DTCO)")}</text>
+                <text x="12" y="52" fill="#cbd5e1" font-size="13">${tx("• 微影解析度受限於蝕刻側壁鈍化", "• Lithography interacts with etch passivation")}</text>
+                <text x="12" y="72" fill="#cbd5e1" font-size="13">${tx("• 封裝應力反向影響矽晶片電晶體遷移率", "• Package stress affects transistor mobility")}</text>
+                <text x="12" y="92" fill="#94a3b8" font-size="13">${tx("⇒ 絕不能只守著自己的單一站台當井底之蛙", "⇒ Look beyond one process station")}</text>
               </g>
 
               <!-- 維度 4 -->
-              <g transform="translate(340, 130)">
-                <rect x="0" y="0" width="300" height="110" rx="6" fill="#0f172a" stroke="#ec4899" stroke-width="1.5"/>
-                <text x="20" y="28" fill="#ec4899" font-size="12" font-weight="750">${tx("4. 軟韌體與硬體真實物理邊界", "4. Software, Firmware and Physical Limits")}</text>
-                <text x="20" y="52" fill="#cbd5e1" font-size="10">${tx("• DRAM Row Hammer 漏電翻轉真實存在", "• DRAM RowHammer can cause bit flips")}</text>
-                <text x="20" y="72" fill="#cbd5e1" font-size="10">${tx("• IR Drop 壓降與 PVT 工藝角決定軟體極限", "• IR drop and PVT corners constrain operation")}</text>
-                <text x="20" y="92" fill="#94a3b8" font-size="10">${tx("⇒ 優秀架構師必須穿透抽象層看見矽晶片本體", "⇒ Connect abstractions to physical silicon")}</text>
+              <g transform="translate(350, 130)">
+                <rect x="0" y="0" width="330" height="114" rx="6" fill="#0f172a" stroke="#ec4899" stroke-width="1.5"/>
+                <text x="12" y="28" fill="#ec4899" font-size="13" font-weight="750">${tx("4. 軟韌體與硬體真實物理邊界", "4. Software, Firmware and Physical Limits")}</text>
+                <text x="12" y="52" fill="#cbd5e1" font-size="13">${tx("• DRAM Row Hammer 漏電翻轉真實存在", "• DRAM RowHammer can cause bit flips")}</text>
+                <text x="12" y="72" fill="#cbd5e1" font-size="13">${tx("• IR Drop 壓降與 PVT 工藝角決定軟體極限", "• IR drop and PVT corners constrain operation")}</text>
+                <text x="12" y="92" fill="#94a3b8" font-size="13">${tx("⇒ 優秀架構師必須穿透抽象層看見矽晶片本體", "⇒ Connect abstractions to physical silicon")}</text>
               </g>
             </g>
           </g>

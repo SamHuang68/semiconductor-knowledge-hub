@@ -1,6 +1,6 @@
 /**
  * verify-svg-contrast.mjs
- * 規則 0003 渲染層門禁：實際渲染 _site/ 裡每一張帶文字的圖，逐字量測文字與底色的對比，並檢查模型的大面積深色填色。
+ * 規則 0003 渲染層門禁：實際渲染 _site/ 裡每一張帶文字的圖，逐字量測文字與底色的對比、畫面上的字級、有沒有跑出圖框、互相重疊或被後面的圖形蓋住，並檢查模型的大面積深色填色。
  * 涵蓋章節圖、28 個工程物件的每個分頁與每個按鈕、滑桿兩端、情境探索、首頁、各篇、術語表與全景圖；
  * 中英文都量，琥珀主題只重量顏色真的不同的畫面。verify-light-theme.mjs 的靜態檢查看不到相鄰結構、透明度與重疊。
  *
@@ -8,8 +8,9 @@
  * 藏字那張在這些位置的顏色就是筆畫底下真正的底色。只看外框會漏掉「一半的字跑出色塊」，也會誤判圓圈裡的字母。
  *
  * 用法：node scripts/verify-svg-contrast.mjs [--dir <已建置的網站>] [--only <畫面名稱片段>] [--no-states] [--shots <目錄>] [--report <檔案>]
- * 第 23 章的時序圖由外部套件繪製（需要網路），另外確認桌機、平板、手機顯示的字都不小於 12px。
- * 判準：一般文字 ≥ 4.5:1、大字 ≥ 3:1，未達標的筆畫不得超過 10%；不透明且明度 < 0.12 的填色不得覆蓋模型 6% 以上的圖面。
+ * 第 23 章的時序圖由外部套件繪製，需要網路。
+ * 字級（3.5.4）：圖會跟著欄寬縮小，字也跟著縮小，所以量的是畫面上的大小。手機、平板、窄視窗與桌機各量每張圖、模型每個分頁與情境探索每一步，模型用打開時的預設畫面；量對比的每個畫面也一起量。
+ * 判準：圖內文字 ≥ 12px（模型整張放得下時 ≥ 11.4px，見 engineering-diagram-reader.js）；一般文字 ≥ 4.5:1、大字 ≥ 3:1，未達標的筆畫不得超過 10%；不透明且明度 < 0.12 的填色不得覆蓋模型 6% 以上的圖面。
  */
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -26,6 +27,8 @@ const withStates = !process.argv.includes('--no-states');
 const shotDir = arg('--shots');
 const reportFile = arg('--report');
 const MAX_LOW_SHARE = 0.1;
+const MIN_PX = 12, MIN_MODEL_PX = 11.4;
+const WIDTHS = [390, 768, 1200, 1440]; // 手機、平板、窄視窗、桌機
 const BROWSERS = 4, PAGES_EACH = 4; // 截圖在同一個瀏覽器裡會排隊，分成幾個瀏覽器才真的平行
 assert.ok(existsSync(path.join(siteDir, 'index.html')), `找不到已建置的網站（${siteDir}），請先執行 node scripts/build-site.mjs`);
 if (shotDir) await mkdir(shotDir, { recursive: true });
@@ -48,7 +51,8 @@ const { chromium } = resolvePlaywrightPackage();
 const browsers = await Promise.all(Array.from({ length: BROWSERS }, () => chromium.launch(resolveBrowserLaunchOptions())));
 const pageErrors = new Set();
 const results = [];
-const smallText = [];
+const sizeFails = new Set();
+let sizedViews = 0;
 const seen = new Set(); // 內容與顏色都相同的圖只量一次（同一張圖會出現在多個情境，琥珀主題也多半不變色）
 
 const PROBE_CSS = `
@@ -81,8 +85,12 @@ function collect(svg) {
   const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
   const box = svg.getBoundingClientRect();
   if (box.width < 40 || box.height < 20) return null;
-  const scale = svg.viewBox.baseVal?.width ? box.width / svg.viewBox.baseVal.width : 1;
-  const texts = [];
+  const scaleOf = el => { const m = (el instanceof SVGGraphicsElement ? el : svg).getScreenCTM(); return Math.hypot(m.a, m.b); };
+  const texts = [], covered = [];
+  const solids = [...svg.querySelectorAll('rect, path, circle, ellipse, polygon')].filter(el => !el.closest('defs, clipPath, mask, marker, pattern') && el.checkVisibility({ checkVisibilityCSS: true })).flatMap(el => {
+    const cs = getComputedStyle(el), fill = parse(cs.fill);
+    return fill && alphaOf(el) * Number(cs.fillOpacity) * fill[3] >= 0.5 ? [{ el, r: el.getBoundingClientRect(), m: el.getScreenCTM().inverse() }] : [];
+  });
   for (const el of svg.querySelectorAll('text, tspan, foreignObject *')) {
     const own = [...el.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
     if (!own.length || !el.checkVisibility({ checkVisibilityCSS: true })) continue;
@@ -95,8 +103,21 @@ function collect(svg) {
     range.setStartBefore(own[0]); range.setEndAfter(own.at(-1));
     const r = range.getBoundingClientRect();
     if (r.width < 1 || r.height < 1) continue;
-    texts.push({ text: own.map(n => n.textContent).join('').trim().replace(/\s+/g, ' ').slice(0, 40), fill: fill.slice(0, 3), alpha, halo: halo && halo.slice(0, 3), px: parseFloat(cs.fontSize) * scale, bold: Number(cs.fontWeight) >= 700, x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height });
+    // 後畫的不透明圖形蓋住字：沿著字的中線每 3px 取一點
+    const y = r.top + r.height * 0.55;
+    const over = solids.filter(s => s.r.left < r.right && s.r.right > r.left && s.r.top < y && s.r.bottom > y && el.compareDocumentPosition(s.el) & Node.DOCUMENT_POSITION_FOLLOWING);
+    let hidden = 0;
+    for (let x = r.left + 1; over.length && x < r.right - 1; x += 3) if (over.some(s => s.el.isPointInFill(new DOMPoint(x, y).matrixTransform(s.m)))) hidden += 3;
+    if (hidden >= 4) covered.push(`${own.map(n => n.textContent).join('').trim().slice(0, 40)}」有 ${hidden}px`);
+    texts.push({ text: own.map(n => n.textContent).join('').trim().replace(/\s+/g, ' ').slice(0, 40), fill: fill.slice(0, 3), alpha, halo: halo && halo.slice(0, 3), px: parseFloat(cs.fontSize) * scaleOf(el), bold: Number(cs.fontWeight) >= 700, x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height });
   }
+  const outside = texts.filter(t => t.x < -1 || t.y < -2 || t.x + t.w > box.width + 1 || t.y + t.h > box.height + 2).map(t => t.text);
+  // 兩段字疊在一起：左右、上下都重疊超過字高的三成（同一行相接、上下行的行距重疊不算）
+  const clash = [];
+  texts.forEach((a, i) => texts.slice(i + 1).forEach(b => {
+    const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y), size = Math.min(a.px, b.px);
+    if (w > size * 0.3 && h > size * 0.5) clash.push(`${a.text}」與「${b.text}`);
+  }));
   const darkShapes = [], paints = [];
   for (const el of svg.querySelectorAll('*')) {
     const cs = getComputedStyle(el);
@@ -110,7 +131,7 @@ function collect(svg) {
   // 圖底的顏色：往外找到第一個不透明的底為止
   let paper = '';
   for (let n = svg; n && !/^rgb\(/.test(paper.split('|').at(-1)); n = n.parentElement) paper += `|${getComputedStyle(n).backgroundColor}`;
-  return { texts, darkShapes, signature: `${Math.round(box.width)}|${paper}|${svg.outerHTML}|${paints.join()}` };
+  return { texts, outside, covered, clash, darkShapes, signature: `${Math.round(box.width)}|${paper}|${svg.outerHTML}|${paints.join()}` };
 }
 
 // 頁面內：比對兩張截圖，算出每段文字未達標的筆畫比例與最差的底色
@@ -144,10 +165,27 @@ async function compare({ mask, hide, texts }) {
   });
 }
 
+// 字級與出框：每張圖只報最小的一段字
+function checkSize(meta, view) {
+  const min = view.includes(' 模型 ') ? MIN_MODEL_PX : MIN_PX;
+  const t = meta.texts.reduce((a, b) => b.px < a.px ? b : a);
+  if (t.px < min - 0.05) sizeFails.add(`${view}「${t.text}」只有 ${t.px.toFixed(1)}px，不得小於 ${min}px`);
+  for (const text of meta.outside) sizeFails.add(`${view}「${text}」跑出圖框`);
+  for (const pair of meta.clash) sizeFails.add(`${view}「${pair}」疊在一起`);
+  for (const text of meta.covered) sizeFails.add(`${view}「${text} 被後面的圖形蓋住`);
+}
+
+// 只量字級，不拍圖
+async function checkSizes(page, scope, view) {
+  const metas = await Promise.all((await page.$$(`${scope} svg`)).map(async svg => await svg.evaluate(s => s.checkVisibility() && !s.parentElement.closest('svg')) ? svg.evaluate(collect) : null));
+  for (const meta of metas) if (meta?.texts.length) { checkSize(meta, view); sizedViews++; }
+}
+
 async function measure(page, svg, view) {
   const meta = await svg.evaluate(collect);
   if (!meta || !meta.texts.length || seen.has(meta.signature)) return;
   seen.add(meta.signature);
+  checkSize(meta, view);
   const shot = async probe => { await svg.evaluate((s, probe) => { s.dataset.probe = probe; }, probe); return (await svg.screenshot()).toString('base64'); };
   const mask = await shot('mask'), hide = await shot('hide');
   await svg.evaluate(s => { delete s.dataset.probe; });
@@ -209,6 +247,47 @@ async function measureStates(page, card, view) {
   return done;
 }
 
+async function openChapter(page, id) {
+  await page.goto(`${base}#${id}`);
+  await page.waitForSelector(`.chapter-nav-link.is-active[data-ch-id="${id}"]`, { state: 'attached' });
+  // 模型捲到附近才載入（0896238）
+  await page.waitForFunction(() => {
+    const card = document.querySelector('.engineering-object-mount .eng-obj-card');
+    if (!card) document.querySelector('.engineering-object-mount')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return !!card;
+  }, null, { polling: 100 });
+  if (await page.locator('.mermaid-diagram').count()) await page.locator('.mermaid-rendered svg').first().waitFor(); // 外部套件畫好才量
+  await page.evaluate(async () => { document.querySelectorAll('details').forEach(d => { d.open = true; }); await document.fonts.ready; });
+  await page.waitForTimeout(150);
+}
+
+async function* modelTabs(page) {
+  const card = page.locator('.eng-obj-card');
+  const tabs = await card.locator('.eng-obj-tab[data-tab]').evaluateAll(els => els.map(e => e.dataset.tab));
+  for (const tab of tabs.length ? tabs : ['default']) {
+    if (tab !== 'default') await card.locator(`.eng-obj-tab[data-tab="${tab}"]`).first().click();
+    yield [card, tab];
+  }
+}
+
+// 情境探索：從第一頁沿著連結走完每一頁；?via 只改返回連結，圖相同
+async function eachScenario(page, visit, withVia = true) {
+  await page.goto(`${base}#explore`);
+  await page.locator('.diagram-launch').first().waitFor();
+  const links = () => page.$$eval('a[href^="#explore/"]', as => as.map(a => a.getAttribute('href'))).then(all => all.filter(h => withVia || !h.includes('?')));
+  const queue = await links(), visited = new Set();
+  while (queue.length) {
+    const hash = queue.shift();
+    if (visited.has(hash)) continue;
+    visited.add(hash);
+    await page.evaluate(h => { location.hash = h; }, hash);
+    await page.waitForTimeout(120);
+    queue.push(...(await links()).filter(h => !visited.has(h)));
+    await visit(hash);
+  }
+  assert.ok(visited.size >= (withVia ? 100 : 20), `情境探索只走到 ${visited.size} 頁`);
+}
+
 const page0 = await openPage(browsers[0], 'zh', 'light');
 await page0.goto(base);
 const ids = await page0.evaluate(async () => (await import('./data/chapters-data.js')).CHAPTER_CATALOG.map(c => c.id));
@@ -217,53 +296,32 @@ await page0.context().close();
 const jobs = [], controls = new Map();
 for (const [mode, lang, theme] of [['中文', 'zh', 'light'], ['英文', 'en', 'light'], ['琥珀', 'zh', 'litho-amber']]) {
   for (const id of ids) jobs.push([`${mode} ${id}`, async page => {
-    await page.goto(`${base}#${id}`);
-    await page.waitForSelector(`.chapter-nav-link.is-active[data-ch-id="${id}"]`, { state: 'attached' });
-    // 模型捲到附近才載入（0896238）
-    await page.waitForFunction(() => {
-      const card = document.querySelector('.engineering-object-mount .eng-obj-card');
-      if (!card) document.querySelector('.engineering-object-mount')?.scrollIntoView({ block: 'center', behavior: 'instant' });
-      return !!card;
-    }, null, { polling: 100 });
-    if (await page.locator('.mermaid-diagram').count()) {
-      // 3.5.3：等圖畫好才量；圖會縮到內文欄寬，字跟著縮小（3.5.2 在 1440px 寬時中文 9.3px、英文 7.3px）
-      const flow = page.locator('.mermaid-rendered svg').first();
-      await flow.waitFor();
-      for (const width of [390, 768, 1440]) {
-        await page.setViewportSize({ width, height: 1000 });
-        const px = await flow.evaluate(svg => Math.min(...[...svg.querySelectorAll('text')].map(t => parseFloat(getComputedStyle(t).fontSize) * t.getScreenCTM().a)));
-        if (!(px >= 12)) smallText.push(`${mode} ${id} 時序圖在 ${width}px 寬時字只有 ${px.toFixed(1)}px`);
-      }
-    }
-    await page.evaluate(async () => { document.querySelectorAll('details').forEach(d => { d.open = true; }); await document.fonts.ready; });
-    await page.waitForTimeout(150);
+    await openChapter(page, id);
     await measureAll(page, '#route-dynamic', `${mode} ${id}`, '.eng-obj-card');
-    const card = page.locator('.eng-obj-card');
-    await card.locator('[data-view-mode="schematic"]').click();
-    const tabs = await card.locator('.eng-obj-tab[data-tab]').evaluateAll(els => els.map(e => e.dataset.tab));
-    for (const tab of tabs.length ? tabs : ['default']) {
-      if (tab !== 'default') await card.locator(`.eng-obj-tab[data-tab="${tab}"]`).first().click();
+    await page.locator('.eng-obj-card [data-view-mode="schematic"]').click();
+    for await (const [card, tab] of modelTabs(page)) {
       const view = `${mode} ${id} 模型 ${tab}`;
       await measureAll(page, '.eng-obj-card .eng-obj-viewport', view);
       if (withStates && theme === 'light') controls.set(view, await measureStates(page, card, view));
     }
   }]);
-  jobs.push([`${mode} 情境探索`, async page => {
-    await page.goto(`${base}#explore`);
-    await page.locator('.diagram-launch').first().waitFor();
-    const links = () => page.$$eval('a[href^="#explore/"]', as => as.map(a => a.getAttribute('href')));
-    const queue = await links(), visited = new Set();
-    while (queue.length) {
-      const hash = queue.shift();
-      if (visited.has(hash)) continue;
-      visited.add(hash);
-      await page.evaluate(h => { location.hash = h; }, hash);
-      await page.waitForTimeout(120);
-      queue.push(...(await links()).filter(h => !visited.has(h)));
-      await measureAll(page, '.route-panel:not([hidden])', `${mode} ${hash}`);
-    }
-    assert.ok(visited.size > 100, `情境探索只走到 ${visited.size} 頁`);
-  }]);
+  jobs.push([`${mode} 情境探索`, page => eachScenario(page, hash => measureAll(page, '.route-panel:not([hidden])', `${mode} ${hash}`))]);
+  if (theme === 'light') for (const width of WIDTHS) {
+    // 七章共用一個分頁，省下重複載入
+    for (let i = 0; i < ids.length; i += 7) jobs.push([`${mode} ${ids.slice(i, i + 7).join(' ')}（${width}px 寬）`, async page => {
+      await page.setViewportSize({ width, height: 1000 });
+      for (const id of ids.slice(i, i + 7)) {
+        await page.goto('about:blank');
+        await openChapter(page, id);
+        await checkSizes(page, '#route-dynamic :is(figure, .mermaid-diagram)', `${mode} ${id}（${width}px 寬）`);
+        for await (const [, tab] of modelTabs(page)) await checkSizes(page, '.eng-obj-card .eng-obj-viewport', `${mode} ${id} 模型 ${tab}（${width}px 寬）`);
+      }
+    }]);
+    jobs.push([`${mode} 情境探索（${width}px 寬）`, async page => {
+      await page.setViewportSize({ width, height: 1000 });
+      await eachScenario(page, hash => checkSizes(page, '.route-panel:not([hidden])', `${mode} ${hash}（${width}px 寬）`), false);
+    }]);
+  }
   jobs.push([`${mode} 首頁與各篇`, async page => {
     for (const hash of ['#home', ...Array.from({ length: 8 }, (_, i) => `#part/part-${i}`), '#glossary']) {
       await page.goto('about:blank');
@@ -281,7 +339,7 @@ for (const [mode, lang, theme] of [['中文', 'zh', 'light'], ['英文', 'en', '
 }
 
 // 最久的先跑（情境探索要逐頁走，其次是首頁與各篇），總時間才不會被最後一個拖長
-const weight = name => name.includes('情境') ? 0 : name.includes('首頁') ? 1 : 2;
+const weight = name => name.includes('情境') ? 0 : name.includes('首頁') || name.includes('px 寬') ? 1 : 2;
 const failedJobs = [], queue = jobs.filter(([name]) => !only || name.includes(only)).sort((a, b) => weight(a[0]) - weight(b[0]));
 const modeOf = name => ({ 中文: ['zh', 'light'], 英文: ['en', 'light'], 琥珀: ['zh', 'litho-amber'] })[name.slice(0, 2)];
 try {
@@ -300,16 +358,16 @@ try {
 const texts = results.reduce((n, v) => n + v.texts, 0);
 const fails = results.flatMap(v => v.fails.map(f => ({ view: v.view, ...f })));
 const dark = results.flatMap(v => v.darkShapes.map(s => ({ view: v.view, ...s })));
-if (reportFile) await writeFile(reportFile, JSON.stringify({ views: results.length, texts, contrastFails: fails, largeDarkShapes: dark, failedJobs, pageErrors: [...pageErrors], controls: Object.fromEntries(controls) }, null, 1));
+if (reportFile) await writeFile(reportFile, JSON.stringify({ views: results.length, texts, contrastFails: fails, largeDarkShapes: dark, sizeFails: [...sizeFails], failedJobs, pageErrors: [...pageErrors], controls: Object.fromEntries(controls) }, null, 1));
 for (const f of fails) console.error(`[FAIL] ${f.view}「${f.text}」對比 ${f.ratio}:1 < ${f.need}:1（${Math.round(f.share * 100)}% 的筆畫）`);
 for (const d of dark) console.error(`[FAIL] ${d.view} 深色填色 ${d.fill} 覆蓋 ${(d.frac * 100).toFixed(1)}% 圖面`);
-for (const t of smallText) console.error(`[FAIL] ${t}，不得小於 12px`);
+for (const t of sizeFails) console.error(`[FAIL] ${t}`);
 for (const j of failedJobs) console.error(`[FAIL] 沒量完：${j}`);
 for (const e of pageErrors) console.error(`[FAIL] 頁面錯誤：${e}`);
-console.log(`量測 ${results.length} 個不同的畫面（${withStates ? '含' : '不含'}互動狀態）、${texts} 段文字`);
-if (fails.length || dark.length || smallText.length || failedJobs.length || pageErrors.size || !results.length) {
-  console.error(`=== 圖內文字對比門禁失敗：對比 ${fails.length}、深色填色 ${dark.length}、字太小 ${smallText.length}、沒量完 ${failedJobs.length}、頁面錯誤 ${pageErrors.size} ===`);
+console.log(`量測 ${results.length} 個不同的畫面（${withStates ? '含' : '不含'}互動狀態）、${texts} 段文字；${WIDTHS.join('、')}px 寬另量 ${sizedViews} 張圖的字級`);
+if (fails.length || dark.length || sizeFails.size || failedJobs.length || pageErrors.size || !results.length) {
+  console.error(`=== 圖內文字對比門禁失敗：對比 ${fails.length}、深色填色 ${dark.length}、字級與出框 ${sizeFails.size}、沒量完 ${failedJobs.length}、頁面錯誤 ${pageErrors.size} ===`);
   process.exitCode = 1;
 } else {
-  console.log('[PASS] 圖內文字全部達 WCAG AA，模型無大面積深色填色');
+  console.log('[PASS] 圖內文字全部達 WCAG AA、各種寬度都看得清楚且在圖框內，模型無大面積深色填色');
 }

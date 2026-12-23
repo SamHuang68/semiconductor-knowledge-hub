@@ -90,8 +90,8 @@ const labelSize = en => (en ? 11.5 : 12.5);
 function boxHeight(w, label, note, en, icon) {
   const textW = w - 12 - (icon ? ICON_W : 0);
   const labelLines = wrap(label, textW, labelSize(en), en, MAX_LINES).length;
-  const noteLines = note ? wrap(note, textW, 10.5, en, MAX_LINES).length : 0;
-  return 16 + labelLines * labelSize(en) * 1.25 + (noteLines ? 6 + noteLines * 10.5 * 1.25 : 0);
+  const noteLines = note ? wrap(note, textW, 11, en, MAX_LINES).length : 0;
+  return 16 + labelLines * labelSize(en) * 1.25 + (noteLines ? 6 + noteLines * 11 * 1.25 : 0);
 }
 
 function box(x, y, w, h, tone, label, note, en, icon) {
@@ -99,15 +99,15 @@ function box(x, y, w, h, tone, label, note, en, icon) {
   const textW = w - 12 - (icon ? ICON_W : 0);
   const cx = x + w / 2 + (icon ? ICON_W / 2 : 0);
   const labelLines = wrap(label, textW, size, en, MAX_LINES);
-  const noteLines = note ? wrap(note, textW, 10.5, en, MAX_LINES) : [];
-  const block = labelLines.length * size * 1.25 + (noteLines.length ? 6 + noteLines.length * 10.5 * 1.25 : 0);
+  const noteLines = note ? wrap(note, textW, 11, en, MAX_LINES) : [];
+  const block = labelLines.length * size * 1.25 + (noteLines.length ? 6 + noteLines.length * 11 * 1.25 : 0);
   const top = y + (h - block) / 2;
   const labelCy = top + (labelLines.length * size * 1.25) / 2;
-  const noteCy = top + labelLines.length * size * 1.25 + 6 + (noteLines.length * 10.5 * 1.25) / 2;
+  const noteCy = top + labelLines.length * size * 1.25 + 6 + (noteLines.length * 11 * 1.25) / 2;
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${tone.fill}" stroke="${tone.stroke}" stroke-width="1.2"/>`
     + (icon ? iconAt(icon, x + 7, y + h / 2 - 9, 18, tone.stroke) : '')
     + textBlock(cx, labelCy, labelLines, size, INK, 600)
-    + (noteLines.length ? textBlock(cx, noteCy, noteLines, 10.5, INK_2) : '');
+    + (noteLines.length ? textBlock(cx, noteCy, noteLines, 11, INK_2) : '');
 }
 
 const arrowHead = (x, y, dir) => {
@@ -133,7 +133,7 @@ function flow(spec, en) {
     const x = 16 + col * (w + gap);
     const y = 32 + row * (h + rowGap);
     svg += box(x, y, w, h, TONES[i % TONES.length], pick(step, en), noteOf(step), en, step.icon);
-    svg += `<circle cx="${x + 2}" cy="${y + 2}" r="8.5" fill="#ffffff" stroke="${LINE}"/><text x="${x + 2}" y="${y + 5.5}" text-anchor="middle" fill="${LINE}" font-size="10" font-weight="700">${stepMark(i)}</text>`;
+    svg += `<circle cx="${x + 2}" cy="${y + 2}" r="8.5" fill="#ffffff" stroke="${LINE}"/><text x="${x + 2}" y="${y + 5.5}" text-anchor="middle" fill="${LINE}" font-size="11" font-weight="700">${stepMark(i)}</text>`;
     if (i < steps.length - 1) {
       const nextRow = Math.floor((i + 1) / perRow);
       if (nextRow === row) {
@@ -181,7 +181,7 @@ function cycle(spec, en) {
   steps.forEach((step, i) => {
     const [x, y] = pts[i];
     svg += box(x - w / 2, y - h / 2, w, h, TONES[i % TONES.length], pick(step, en), noteOf(step), en, step.icon);
-    svg += `<circle cx="${x - w / 2 + 2}" cy="${y - h / 2 + 2}" r="8.5" fill="#ffffff" stroke="${LINE}"/><text x="${x - w / 2 + 2}" y="${y - h / 2 + 5.5}" text-anchor="middle" fill="${LINE}" font-size="10" font-weight="700">${stepMark(i)}</text>`;
+    svg += `<circle cx="${x - w / 2 + 2}" cy="${y - h / 2 + 2}" r="8.5" fill="#ffffff" stroke="${LINE}"/><text x="${x - w / 2 + 2}" y="${y - h / 2 + 5.5}" text-anchor="middle" fill="${LINE}" font-size="11" font-weight="700">${stepMark(i)}</text>`;
   });
   if (spec.centerZh) svg += textBlock(cx, cy, wrap(pick({ zh: spec.centerZh, en: spec.centerEn }, en), 200, 13, en, 2), 13, INK_2, 600);
   return { svg, height: Math.ceil(cy + ry + h / 2 + 16) };
@@ -214,7 +214,7 @@ function compare(spec, en) {
   const gap = 18;
   const w = (608 - gap * (cols.length - 1)) / cols.length;
   const maxItems = Math.max(...cols.map(c => c.items.length));
-  const SMALL = 10.5;
+  const SMALL = 11;
   // 條目有圖示時以 16px 圖示取代項目圓點，文字再往右讓出 4px
   const indent = item => (item.icon ? 28 : 24);
   const partsOf = item => [

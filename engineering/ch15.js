@@ -60,15 +60,15 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
         <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'CD-SEM teaching schematic: trapezoid geometry and illustrative SE profile' : 'CD-SEM 教學示意：梯形幾何與 SE 波形'}">
           <!-- 上方低能電子槍與磁透鏡組 (FEG) -->
           <g transform="translate(300, 15)">
-            <rect x="50" y="0" width="100" height="32" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="100" y="21" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="750">${lang === 'en' ? `Field-emission gun (FEG)` : `場發射電子槍 (FEG)`}</text>
-            <text x="100" y="45" text-anchor="middle" fill="#94a3b8" font-size="9.5">${lang === 'en' ? `Landing energy ${landingEnergy} eV · SNR ${snr} dB` : `著陸能量 ${landingEnergy} eV · SNR ${snr} dB`}</text>
+            <rect x="10" y="0" width="180" height="32" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="100" y="21" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? `Field-emission gun (FEG)` : `場發射電子槍 (FEG)`}</text>
+            <text x="100" y="45" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? `Landing energy ${landingEnergy} eV · SNR ${snr} dB` : `著陸能量 ${landingEnergy} eV · SNR ${snr} dB`}</text>
 
             <!-- 電磁聚焦透鏡與偏轉掃描極板 (Deflection Plates) -->
             <polygon points="70,50 130,50 110,75 90,75" fill="#334155" stroke="#cbd5e1" stroke-width="1"/>
             <rect x="65" y="80" width="15" height="18" fill="#f59e0b"/>
             <rect x="120" y="80" width="15" height="18" fill="#f59e0b"/>
-            <text x="100" y="93" text-anchor="middle" fill="#ffffff" font-size="9">${lang === 'en' ? `X-Y deflection scan` : `X-Y 偏轉掃描`}</text>
+            <text x="146" y="93" text-anchor="start" fill="#ffffff" font-size="13">${lang === 'en' ? `X-Y deflection scan` : `X-Y 偏轉掃描`}</text>
 
             <!-- 聚焦電子束微探針 (Focused E-Beam Probe: 直徑 < 1nm) -->
             <line x1="100" y1="100" x2="100" y2="175" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 2" class="anim-beam"/>
@@ -79,35 +79,35 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
           <g transform="translate(150, 175)">
             <!-- 矽基底 -->
             <rect x="0" y="60" width="500" height="40" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
-            <text x="250" y="85" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? `Silicon substrate · θ = ${sidewallAngle.toFixed(1)}°` : `矽晶圓基板 · θ = ${sidewallAngle.toFixed(1)}°`}</text>
+            <text x="250" y="85" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? `Silicon substrate · θ = ${sidewallAngle.toFixed(1)}°` : `矽晶圓基板 · θ = ${sidewallAngle.toFixed(1)}°`}</text>
 
             <!-- 奈米線條光阻/金屬圖案 (Line/Space Pattern with dynamic sidewall angle) -->
             <g transform="translate(180, 0)">
               <!-- 幾何梯形 (動態側壁傾角) -->
               <polygon points="${topOffset},0 ${140 - topOffset},0 140,60 0,60" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
-              <text x="70" y="30" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="750">${lang === 'en' ? `Nanoscale line` : `奈米線條圖案`}</text>
-              <text x="152" y="52" text-anchor="start" fill="#38bdf8" font-size="9.5">${lang === 'en' ? 'Bottom CD' : '底部關鍵尺寸（Bottom CD）'} = ${bottomCD.toFixed(2)} nm</text>
+              <text x="70" y="30" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${lang === 'en' ? `Nanoscale line` : `奈米線條圖案`}</text>
+              <text x="152" y="52" text-anchor="start" fill="#38bdf8" font-size="13">${lang === 'en' ? 'Bottom CD' : '底部關鍵尺寸（Bottom CD）'} = ${bottomCD.toFixed(2)} nm</text>
 
               <!-- 側壁二次電子逃逸 (Edge Blooming δ ∝ 1/cosθ) -->
               <circle cx="${topOffset / 2}" cy="30" r="${Math.min(7, 3 + seMultiplier * 0.8)}" fill="#fbbf24"/>
               <line x1="${topOffset / 2}" y1="30" x2="-25" y2="10" stroke="#fbbf24" stroke-width="1.5"/>
               <circle cx="${140 - topOffset / 2}" cy="30" r="${Math.min(7, 3 + seMultiplier * 0.8)}" fill="#fbbf24"/>
               <line x1="${140 - topOffset / 2}" y1="30" x2="165" y2="10" stroke="#fbbf24" stroke-width="1.5"/>
-              <text x="-30" y="12" text-anchor="end" fill="#fbbf24" font-size="9.5">${lang === 'en' ? `Secondary electron escape (δ/δ₀ = ${seMultiplier.toFixed(2)}×)` : `SE 二次電子逃逸 (δ/δ₀ = ${seMultiplier.toFixed(2)}×)`}</text>
+              <text x="-30" y="12" text-anchor="end" fill="#fbbf24" font-size="13">${lang === 'en' ? `Secondary electron escape (δ/δ₀ = ${seMultiplier.toFixed(2)}×)` : `SE 二次電子逃逸 (δ/δ₀ = ${seMultiplier.toFixed(2)}×)`}</text>
             </g>
           </g>
 
           <!-- 下方：二次電子信號強度波形圖 (SE Intensity Profile: 經典雙峰曲線) -->
           <g transform="translate(150, 285)">
             <rect x="0" y="0" width="500" height="105" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
-            <text x="250" y="18" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">${lang === 'en' ? `Schematic SE profile · Not a measured fit` : `SE 波形示意 · 非實測擬合`}</text>
+            <text x="14" y="20" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Schematic SE profile ·\nNot a measured fit", 14, 20, 16) : `SE 波形示意 · 非實測擬合`}</text>
             <!-- 動態雙峰波形曲線 (Peaks at edges due to blooming) -->
             <path d="M 20,72 L ${180 - peakSpread * 3},72 Q ${180 - peakSpread},72 180,${peakY} Q ${180 + peakSpread},75 ${180 + peakSpread * 2},68 L ${320 - peakSpread * 2},68 Q ${320 - peakSpread},75 320,${peakY} Q ${320 + peakSpread},72 ${320 + peakSpread * 3},72 L 480,72" fill="none" stroke="#10b981" stroke-width="2.5"/>
             <!-- 標註兩峰值與量測 CD -->
-            <line x1="180" y1="20" x2="180" y2="88" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2 2"/>
-            <line x1="320" y1="20" x2="320" y2="88" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2 2"/>
-            <line x1="180" y1="88" x2="320" y2="88" stroke="#f59e0b" stroke-width="2"/>
-            <text x="250" y="100" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="750">${lang === 'en' ? `← Geometric Bottom CD (${bottomCD.toFixed(2)} nm) →` : `← 梯形幾何 底部關鍵尺寸（Bottom CD: ${bottomCD.toFixed(2)} nm） →`}</text>
+            <line x1="180" y1="20" x2="180" y2="84" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2 2"/>
+            <line x1="320" y1="20" x2="320" y2="84" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2 2"/>
+            <line x1="180" y1="84" x2="320" y2="84" stroke="#f59e0b" stroke-width="2"/>
+            <text x="250" y="100" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? `← Geometric Bottom CD (${bottomCD.toFixed(2)} nm) →` : `← 梯形幾何 底部關鍵尺寸（Bottom CD: ${bottomCD.toFixed(2)} nm） →`}</text>
           </g>
         </svg>
       `;
@@ -137,14 +137,14 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
           <!-- 左側：明場光學檢測 (Bright-field Inspection) -->
           <g transform="translate(60, 30)">
             <rect x="0" y="0" width="320" height="350" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" rx="6"/>
-            <text x="160" y="28" text-anchor="middle" fill="#38bdf8" font-size="12.5" font-weight="750">${lang === 'en' ? `Bright-field inspection (normal incidence)` : `明場檢測（垂直入射）`}</text>
-            <text x="160" y="46" text-anchor="middle" fill="#94a3b8" font-size="10">${lang === 'en' ? `High-NA lens · Normal reflection · Pattern deformation` : `高 NA 透鏡 · 收集正向反射光 · 偵測圖案變形`}</text>
+            <text x="160" y="28" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? `Bright-field inspection (normal incidence)` : `明場檢測（垂直入射）`}</text>
+            <text x="160" y="46" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? `High-NA lens · Normal reflection · Pattern deformation` : `高 NA 透鏡 · 收集正向反射光 · 偵測圖案變形`}</text>
 
             <!-- 光路結構 -->
             <g transform="translate(160, 60)">
               <!-- 光源與物鏡 -->
-              <rect x="-40" y="0" width="80" height="30" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" rx="3"/>
-              <text x="0" y="18" text-anchor="middle" fill="#ffffff" font-size="10">${lang === 'en' ? `Bright-field objective (NA 0.95)` : `明場物鏡 (NA 0.95)`}</text>
+              <rect x="${lang === 'en' ? -106 : -68}" y="0" width="${lang === 'en' ? 212 : 136}" height="30" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" rx="3"/>
+              <text x="0" y="18" text-anchor="middle" fill="#ffffff" font-size="13">${lang === 'en' ? `Bright-field objective (NA 0.95)` : `明場物鏡 (NA 0.95)`}</text>
               <!-- 垂直光線 -->
               <line x1="0" y1="35" x2="0" y2="120" stroke="#38bdf8" stroke-width="3"/>
               <line x1="-15" y1="35" x2="-15" y2="120" stroke="#38bdf8" stroke-width="1.5"/>
@@ -158,29 +158,29 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
               <rect x="170" y="10" width="40" height="30" fill="#64748b"/>
               <!-- 缺陷短路橋 (Bridging Pattern Defect) -->
               <rect x="70" y="20" width="100" height="15" fill="#ef4444" stroke="#f87171" stroke-width="1"/>
-              <text x="120" y="4" text-anchor="middle" fill="#f87171" font-size="10" font-weight="700">${lang === 'en' ? `Shorting bridge defect` : `短路橋接缺陷 (Bridge Defect)`}</text>
-              <text x="120" y="90" text-anchor="middle" fill="#38bdf8" font-size="10">${lang === 'en' ? `Reflection intensity changes → Grayscale contrast` : `反射光強度改變 → 灰階影像對比抓取`}</text>
+              <text x="120" y="4" text-anchor="middle" fill="#f87171" font-size="13" font-weight="700">${lang === 'en' ? `Shorting bridge defect` : `短路橋接缺陷 (Bridge Defect)`}</text>
+              <text x="120" y="90" text-anchor="middle" fill="#38bdf8" font-size="13">${lang === 'en' ? `Reflection intensity changes → Grayscale contrast` : `反射光強度改變 → 灰階影像對比抓取`}</text>
             </g>
           </g>
 
           <!-- 右側：暗場雷射散射檢測 (Dark-field Inspection) -->
           <g transform="translate(420, 30)">
             <rect x="0" y="0" width="320" height="350" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" rx="6"/>
-            <text x="160" y="28" text-anchor="middle" fill="#fbbf24" font-size="12.5" font-weight="750">${lang === 'en' ? `Dark-field inspection (grazing incidence)` : `暗場檢測（斜角掠射）`}</text>
-            <text x="160" y="46" text-anchor="middle" fill="#94a3b8" font-size="10">${lang === 'en' ? `Oblique laser · Specular light excluded · Small particles` : `雷射斜射 · 鏡面反射避開透鏡 · 偵測微小微粒`}</text>
+            <text x="160" y="28" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? `Dark-field inspection (grazing incidence)` : `暗場檢測（斜角掠射）`}</text>
+            <text x="160" y="46" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? `Oblique laser · Specular light excluded · Small particles` : `雷射斜射 · 鏡面反射避開透鏡 · 偵測微小微粒`}</text>
 
             <!-- 斜入射雷射 (Grazing Angle Laser) -->
             <line x1="20" y1="70" x2="150" y2="210" stroke="#f59e0b" stroke-width="2.5"/>
-            <text x="40" y="65" fill="#fbbf24" font-size="10">${lang === 'en' ? `Oblique laser ↘` : `雷射斜入射 ↘`}</text>
+            <text x="12" y="196" fill="#fbbf24" font-size="13">${lang === 'en' ? `Oblique laser ↘` : `雷射斜入射 ↘`}</text>
 
             <!-- 鏡面反射光被傾斜擋板濾除 -->
             <line x1="150" y1="210" x2="280" y2="70" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3 3"/>
-            <text x="270" y="65" fill="#64748b" font-size="9.5">${lang === 'en' ? `Specular light (excluded)` : `鏡面反射光 (不入透鏡)`}</text>
+            <text x="204" y="180" fill="#64748b" font-size="13">${svgTextLines(lang === 'en' ? "Specular light\n(excluded)" : "鏡面反射光\n(不入透鏡)", 204, 180, 16)}</text>
 
             <!-- 頂部高靈敏光學收集透鏡與 PMT -->
             <g transform="translate(160, 60)">
-              <rect x="-40" y="0" width="80" height="30" fill="#1e293b" stroke="#10b981" stroke-width="1.5" rx="3"/>
-              <text x="0" y="18" text-anchor="middle" fill="#34d399" font-size="10">${lang === 'en' ? `Dark-field detector (PMT)` : `暗場收集器 (PMT)`}</text>
+              <rect x="${lang === 'en' ? -84 : -62}" y="0" width="${lang === 'en' ? 168 : 124}" height="30" fill="#1e293b" stroke="#10b981" stroke-width="1.5" rx="3"/>
+              <text x="0" y="18" text-anchor="middle" fill="#34d399" font-size="13">${lang === 'en' ? `Dark-field detector (PMT)` : `暗場收集器 (PMT)`}</text>
             </g>
 
             <!-- 表面微粒與瑞利散射 (Rayleigh Scattering) -->
@@ -192,8 +192,8 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
               <path d="M 110,0 L 110,-120" stroke="#34d399" stroke-width="2.5"/>
               <path d="M 110,0 L 95,-120" stroke="#34d399" stroke-width="1.5"/>
               <path d="M 110,0 L 125,-120" stroke="#34d399" stroke-width="1.5"/>
-              <text x="110" y="-40" text-anchor="middle" fill="#34d399" font-size="10" font-weight="700">${lang === 'en' ? `Rayleigh-scattered light ⇡` : `瑞利散射光 ⇡`}</text>
-              <text x="120" y="55" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="750">${lang === 'en' ? `15nm particle example · No detection guarantee` : `15nm 微粒示意 · 非檢出保證`}</text>
+              <text x="110" y="-88" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700" data-ink="halo">${lang === 'en' ? `Rayleigh-scattered light ⇡` : `瑞利散射光 ⇡`}</text>
+              <text x="120" y="55" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? `15nm particle example · No detection guarantee` : `15nm 微粒示意 · 非檢出保證`}</text>
             </g>
           </g>
         </svg>
@@ -223,28 +223,28 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
         <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Static ellipsometry teaching schematic, separate from calculator outputs' : '靜態橢偏教學示意，與計算器輸出分開'}">
           <!-- 入射光源與起偏器 (Polarizer @ 70° Brewster Angle) -->
           <g transform="translate(100, 50)">
-            <rect x="0" y="0" width="120" height="35" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="60" y="22" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">${lang === 'en' ? `Broadband light + polarizer` : `寬頻光源 + 起偏器`}</text>
+            <rect x="${lang === 'en' ? -34 : 0}" y="0" width="${lang === 'en' ? 188 : 120}" height="35" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="60" y="22" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? `Broadband light + polarizer` : `寬頻光源 + 起偏器`}</text>
             <!-- 照射光線 -->
             <line x1="120" y1="35" x2="300" y2="220" stroke="#38bdf8" stroke-width="2.5"/>
-            <text x="170" y="110" fill="#38bdf8" font-size="10">${lang === 'en' ? `Linearly polarized light` : `線偏振光`}</text>
+            <text x="206" y="106" fill="#38bdf8" font-size="13">${lang === 'en' ? `Linearly polarized light` : `線偏振光`}</text>
             <path d="M 170,145 L 240,158" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 2"/>
-            <text x="120" y="150" fill="#f59e0b" font-size="11" font-weight="700">θ = 70°</text>
+            <text x="120" y="150" fill="#f59e0b" font-size="13" font-weight="700">θ = 70°</text>
           </g>
 
           <!-- 晶圓多層薄膜微觀干涉區 (Thin Film Stack) -->
           <g transform="translate(250, 220)">
             <!-- 頂部超薄介電薄膜 (Film to measure: 例如 1.8nm HfO2) -->
             <rect x="0" y="0" width="300" height="20" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="150" y="14" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">${lang === 'en' ? `Static high-k example: d = 1.82 nm, n = 2.05` : `靜態高k示例：d = 1.82 nm, n = 2.05`}</text>
+            <text x="150" y="14" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? `Static high-k example: d = 1.82 nm, n = 2.05` : `靜態高k示例：d = 1.82 nm, n = 2.05`}</text>
 
             <!-- 中間介面層 (Interfacial SiO2 layer) -->
-            <rect x="0" y="20" width="300" height="15" fill="#334155"/>
-            <text x="150" y="31" text-anchor="middle" fill="#94a3b8" font-size="9">${lang === 'en' ? `Interfacial oxide (IL SiO₂ ~0.8 nm)` : `介面氧化層 (IL SiO₂ ~0.8 nm)`}</text>
+            <rect x="0" y="20" width="300" height="18" fill="#334155"/>
+            <text x="150" y="33" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? `Interfacial oxide (IL SiO₂ ~0.8 nm)` : `介面氧化層 (IL SiO₂ ~0.8 nm)`}</text>
 
             <!-- 矽基底 (Si Substrate) -->
-            <rect x="0" y="35" width="300" height="40" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
-            <text x="150" y="60" text-anchor="middle" fill="#cbd5e1" font-size="11">${lang === 'en' ? `Silicon substrate` : `矽晶圓基板`}</text>
+            <rect x="0" y="38" width="300" height="37" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+            <text x="150" y="62" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? `Silicon substrate` : `矽晶圓基板`}</text>
           </g>
 
           <!-- 反射光路、檢偏器與光譜儀 (Analyzer & Spectrometer) -->
@@ -252,18 +252,18 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
             <line x1="-150" y1="170" x2="30" y2="35" stroke="#f59e0b" stroke-width="2.5"/>
             <!-- 橢圓偏振光標示 -->
             <ellipse cx="-50" cy="110" rx="14" ry="7" fill="none" stroke="#f59e0b" stroke-width="1.5" transform="rotate(-35 -50 110)"/>
-            <text x="-40" y="90" fill="#fbbf24" font-size="10">${lang === 'en' ? `Elliptically polarized light` : `橢圓偏振光`}</text>
+            <text x="-20" y="92" fill="#fbbf24" font-size="13">${lang === 'en' ? `Elliptically polarized light` : `橢圓偏振光`}</text>
 
-            <rect x="30" y="10" width="130" height="40" rx="3" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
-            <text x="95" y="28" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="750">${lang === 'en' ? `Analyzer + CCD spectrometer` : `檢偏器 + CCD 光譜儀`}</text>
-            <text x="95" y="42" text-anchor="middle" fill="#94a3b8" font-size="9.5">${lang === 'en' ? `Measure Ψ (amplitude) and Δ (phase)` : `測量 Ψ (振幅) 與 Δ (相位)`}</text>
+            <rect x="${lang === 'en' ? -24 : 15}" y="10" width="${lang === 'en' ? 238 : 160}" height="42" rx="3" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="95" y="27" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? `Analyzer + CCD spectrometer` : `檢偏器 + CCD 光譜儀`}</text>
+            <text x="95" y="44" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? `Measure Ψ (amplitude) and Δ (phase)` : `測量 Ψ (振幅) 與 Δ (相位)`}</text>
           </g>
 
           <!-- 下方：擬合曲線說明 -->
           <g transform="translate(180, 320)">
             <rect x="0" y="0" width="440" height="60" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-            <text x="220" y="24" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">${lang === 'en' ? `tan(Ψ)·e^(iΔ) = R_p / R_s (concept reference)` : `tan(Ψ)·e^(iΔ) = R_p / R_s（概念參考）`}</text>
-            <text x="220" y="45" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? `d and (n, k) are concepts here; no multilayer fit is performed` : `d 與 (n, k) 為概念說明；此圖未執行多層擬合`}</text>
+            <text x="220" y="24" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">${lang === 'en' ? `tan(Ψ)·e^(iΔ) = R_p / R_s (concept reference)` : `tan(Ψ)·e^(iΔ) = R_p / R_s（概念參考）`}</text>
+            <text x="220" y="45" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? `d and (n, k) are concepts here; no multilayer fit is performed` : `d 與 (n, k) 為概念說明；此圖未執行多層擬合`}</text>
           </g>
         </svg>
       `;

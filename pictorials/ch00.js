@@ -133,7 +133,7 @@ function frontBack(spec, en, kit) {
     x => `<rect x="${x + 6}" y="${sy + 6}" width="36" height="24" rx="2" fill="#475569"/>` + [12, 20, 28, 36].map(d => `<path d="M${x + d} ${sy + 30} v4 M${x + d} ${sy + 6} v-4" stroke="${INK_2}" stroke-width="1.4"/>`).join('')
   ];
   ['test', 'cut', 'pack'].forEach((k, i) => { const x = rx + 14 + i * 64; svg += steps[i](x) + t(x + 24, sy + 52, L(k), 10.5, INK, 'middle', 600) + arrow(x + 50, sy + 18, x + 62, sy + 18, AMBER, 1.3); });
-  svg += steps[3](rx + 206) + para(rx + 232, sy + 52, L('chip'), 100, 10, INK, 'middle', 600).svg;
+  svg += steps[3](rx + 212) + para(rx + 238, sy + 52, L('chip'), 104, 11, INK, 'middle', 600).svg;
   // 放大框：從前段的晶圓拉出剖面，說明晶圓廠內部的 FEOL／BEOL
   const y2 = y1 + ph + 26, zh2 = 124;
   svg += `<path d="M${wx - 24} ${wy + 24} L16 ${y2} M${wx + 24} ${wy + 24} L132 ${y2}" stroke="${MUTED}" stroke-dasharray="3 3"/>`

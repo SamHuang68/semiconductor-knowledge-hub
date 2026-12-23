@@ -5,7 +5,6 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
   const t = TEXTS[lang] || TEXTS.zh;
   const tx = (zh, en) => lang === 'en' ? en : zh;
   const wrap = (text, width) => {
-    if (lang !== 'en') return text;
     const lines = [''];
     for (const word of text.split(' ')) {
       const last = lines.length - 1;
@@ -63,28 +62,28 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
 
             <!-- 6 大頂點文字標記 -->
             <!-- 0 (頂部): 微影技術 -->
-            <text x="400" y="45" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="800">${tx("微影與圖形化 (Litho & Patterning)", "Lithography & Patterning")}</text>
-            <text x="400" y="60" text-anchor="middle" fill="#94a3b8" font-size="10">${tx("EUV / NA / CD / Overlay (48 詞)", "EUV / NA / CD / Overlay (48 terms)")}</text>
+            <text x="400" y="45" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="800">${tx("微影與圖形化 (Litho & Patterning)", "Lithography & Patterning")}</text>
+            <text x="400" y="60" text-anchor="middle" fill="#94a3b8" font-size="13">${tx("EUV / NA / CD / Overlay (48 詞)", "EUV / NA / CD / Overlay (48 terms)")}</text>
 
             <!-- 1 (右上): 薄膜沉積 -->
-            <text x="560" y="130" text-anchor="start" fill="#10b981" font-size="12" font-weight="800">${tx("薄膜沉積 (Thin Films)", "Thin-Film Deposition")}</text>
-            <text x="560" y="145" text-anchor="start" fill="#94a3b8" font-size="10">${tx("ALD / PVD / CVD / CMP (42 詞)", "ALD / PVD / CVD / CMP (42 terms)")}</text>
+            <text x="560" y="130" text-anchor="start" fill="#10b981" font-size="13" font-weight="800">${tx("薄膜沉積 (Thin Films)", "Thin-Film Deposition")}</text>
+            <text x="560" y="145" text-anchor="start" fill="#94a3b8" font-size="13">${tx("ALD / PVD / CVD / CMP (42 詞)", "ALD / PVD / CVD / CMP (42 terms)")}</text>
 
             <!-- 2 (右下): 電漿蝕刻 -->
-            <text x="560" y="275" text-anchor="start" fill="#f59e0b" font-size="12" font-weight="800">${tx("電漿蝕刻 (Plasma Etch)", "Plasma Etching")}</text>
-            <text x="560" y="290" text-anchor="start" fill="#94a3b8" font-size="10">${tx("ICP / RIE / Selectivity (38 詞)", "ICP / RIE / Selectivity (38 terms)")}</text>
+            <text x="560" y="275" text-anchor="start" fill="#f59e0b" font-size="13" font-weight="800">${tx("電漿蝕刻 (Plasma Etch)", "Plasma Etching")}</text>
+            <text x="560" y="290" text-anchor="start" fill="#94a3b8" font-size="13">${tx("ICP / RIE / Selectivity (38 詞)", "ICP / RIE / Selectivity (38 terms)")}</text>
 
             <!-- 3 (底部): 擴散佈植 -->
-            <text x="400" y="360" text-anchor="middle" fill="#c084fc" font-size="12" font-weight="800">${tx("佈植與熱處理 (Implant & Thermal)", "Implantation & Thermal Processing")}</text>
-            <text x="400" y="375" text-anchor="middle" fill="#94a3b8" font-size="10">${tx("RTA / Junction / Channelling (32 詞)", "RTA / Junction / Channelling (32 terms)")}</text>
+            <text x="400" y="360" text-anchor="middle" fill="#c084fc" font-size="13" font-weight="800">${tx("佈植與熱處理 (Implant & Thermal)", "Implantation & Thermal Processing")}</text>
+            <text x="400" y="375" text-anchor="middle" fill="#94a3b8" font-size="13">${tx("RTA / Junction / Channelling (32 詞)", "RTA / Junction / Channelling (32 terms)")}</text>
 
             <!-- 4 (左下): 量測良率 -->
-            <text x="240" y="275" text-anchor="end" fill="#34d399" font-size="12" font-weight="800">${tx("線上量測與良率 (Metrology & Yield)", "Metrology & Yield")}</text>
-            <text x="240" y="290" text-anchor="end" fill="#94a3b8" font-size="10">${tx("CD-SEM / SPC / FIB / TEM (50 詞)", "CD-SEM / SPC / FIB / TEM (50 terms)")}</text>
+            <text x="240" y="275" text-anchor="end" fill="#34d399" font-size="13" font-weight="800">${tx("線上量測與良率 (Metrology & Yield)", "Metrology & Yield")}</text>
+            <text x="240" y="290" text-anchor="end" fill="#94a3b8" font-size="13">${tx("CD-SEM / SPC / FIB / TEM (50 詞)", "CD-SEM / SPC / FIB / TEM (50 terms)")}</text>
 
             <!-- 5 (左上): 先進封裝 -->
-            <text x="240" y="130" text-anchor="end" fill="#ec4899" font-size="12" font-weight="800">${tx("先進封裝 (Advanced Packaging)", "Advanced Packaging")}</text>
-            <text x="240" y="145" text-anchor="end" fill="#94a3b8" font-size="10">${tx("2.5D CoWoS / SoIC / TSV (35 詞)", "2.5D CoWoS / SoIC / TSV (35 terms)")}</text>
+            <text x="240" y="130" text-anchor="end" fill="#ec4899" font-size="13" font-weight="800">${tx("先進封裝 (Advanced Packaging)", "Advanced Packaging")}</text>
+            <text x="240" y="145" text-anchor="end" fill="#94a3b8" font-size="13">${tx("2.5D CoWoS / SoIC / TSV (35 詞)", "2.5D CoWoS / SoIC / TSV (35 terms)")}</text>
           </g>
         </svg>
       `;
@@ -118,7 +117,7 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
         { name: tx("3D 異質封裝", "3D Packaging"), color: '#ec4899', angle: 300, r: 160 }
       ].map(sat => ({ ...sat, cos: Math.cos(sat.angle * Math.PI / 180), sin: Math.sin(sat.angle * Math.PI / 180) }));
       // 輻條只畫在中心圓邊緣與衛星圓邊緣之間，不穿過中心標字（2.37.7）
-      const galaxySpokes = galaxySats.map(sat => `<line x1="${(42 * sat.cos).toFixed(1)}" y1="${(42 * sat.sin).toFixed(1)}" x2="${((sat.r - 28) * sat.cos).toFixed(1)}" y2="${((sat.r - 28) * sat.sin).toFixed(1)}" stroke="${sat.color}" stroke-width="1.5" opacity="0.4"/>`).join('');
+      const galaxySpokes = galaxySats.map(sat => `<line x1="${(50 * sat.cos).toFixed(1)}" y1="${(50 * sat.sin).toFixed(1)}" x2="${((sat.r - 40) * sat.cos).toFixed(1)}" y2="${((sat.r - 40) * sat.sin).toFixed(1)}" stroke="${sat.color}" stroke-width="1.5" opacity="0.4"/>`).join('');
       const galaxyNodes = galaxySats.map(sat => {
         const x = sat.r * sat.cos;
         const y = sat.r * sat.sin;
@@ -127,9 +126,9 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
         const sub = sp < 0 ? '' : sat.name.slice(sp + 1);
         return `
                 <g transform="translate(${x.toFixed(1)}, ${y.toFixed(1)})">
-                  <circle cx="0" cy="0" r="28" fill="#09131b" stroke="${sat.color}" stroke-width="2"/>
-                  <text x="0" y="${sub ? 4 : 8}" text-anchor="middle" fill="${sat.color}" font-size="9.5" font-weight="750">${head}</text>
-                  ${sub ? `<text x="0" y="16" text-anchor="middle" fill="#cbd5e1" font-size="8.5">${sub}</text>` : ''}
+                  <circle cx="0" cy="0" r="44" fill="#09131b" stroke="${sat.color}" stroke-width="2"/>
+                  <text x="0" y="${sub ? -3 : 5}" text-anchor="middle" fill="${sat.color}" font-size="13" font-weight="750">${head}</text>
+                  ${sub ? `<text x="0" y="14" text-anchor="middle" fill="#cbd5e1" font-size="13">${sub}</text>` : ''}
                 </g>
               `;
       }).join('');
@@ -143,9 +142,9 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
             ${galaxySpokes}
 
             <!-- 中心太陽：300mm 晶圓實體 -->
-            <circle cx="0" cy="0" r="42" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
-            <text x="0" y="5" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="800">${tx("300mm 晶圓", "300mm wafer")}</text>
-            <text x="0" y="20" text-anchor="middle" fill="#94a3b8" font-size="9">${tx("全域拓撲核心", "Network hub")}</text>
+            <circle cx="0" cy="0" r="50" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+            <text x="0" y="-2" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="800">${tx("300mm 晶圓", "300mm wafer")}</text>
+            <text x="0" y="16" text-anchor="middle" fill="#94a3b8" font-size="13">${tx("全域拓撲核心", "Network hub")}</text>
 
             <!-- 環繞衛星節點 (6大星系群) -->
             ${galaxyNodes}
@@ -198,8 +197,8 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
                     <rect x="0" y="0" width="165" height="120" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
                     <rect x="0" y="0" width="165" height="36" rx="6" fill="#1e293b"/>
                     <text x="82" y="24" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="800">${item.ac}</text>
-                    <text x="82" y="54" text-anchor="middle" fill="#10b981" font-size="10.5" font-weight="700">${svgTextLines(wrap(item.full, 25), 82, 54, 13)}</text>
-                    <text x="82" y="90" text-anchor="middle" fill="#cbd5e1" font-size="10" data-bilingual-term="zh" lang="zh-Hant">${item.zh}</text>
+                    <text x="82" y="54" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700">${svgTextLines(wrap(item.full, 22), 82, 54, 15)}</text>
+                    <text x="82" y="94" text-anchor="middle" fill="#cbd5e1" font-size="13" data-bilingual-term="zh" lang="zh-Hant">${item.zh}</text>
                   </g>
                 `;
               }).join('')}

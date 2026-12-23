@@ -104,7 +104,7 @@ function plasma(spec, en, kit) {
   svg += rf.svg;
   // 右側標籤欄：真空腔體、微弱的光
   const vac = para(254, top + 14, L('vacuum'), 96, 10.5, INK_2, 'start', 600);
-  const glow = para(254, top + 60, L('glow'), 96, 10.5, VIOLET, 'start', 600);
+  const glow = para(254, top + 60, L('glow'), 108, 11, VIOLET, 'start', 600);
   svg += vac.svg + lead(244, top + 10, 252, top + 10) + glow.svg + lead(218, top + 56, 252, top + 56);
   // 圖例
   let ly = rfY + 4 + Math.max(rf.height, 20) + 12;
@@ -190,7 +190,7 @@ function endpointTrace(spec, en, kit) {
     if (i === 1) {
       const p = para(0, 0, L('chem'), w - 28, 10, BLUE, 'middle', 700);
       svg += para(cx, midY(gy + gh / 2, p.height, 10), L('chem'), w - 28, 10, BLUE, 'middle', 700).svg
-        + lead(cx + o - 3, nl - 2, cx + o + 6, nl - 9) + t(cx + o + 8, nl - 8, L('residue'), 9.5, RED, 'start', 700);
+        + lead(cx + o - 3, nl - 2, cx + o + 2, nl - 8) + t(cx + o + 4, nl - 8, L('residue'), 9.5, RED, 'start', 700);
     }
     if (i) {
       const a = para(cx, 158, L(i === 1 ? 'etchA' : 'oe'), w, 11, i === 1 ? INK : AMBER, 'middle', 700), b = para(cx, 158 + a.height + 1, L(i === 1 ? 'next' : 'clear'), w, 10.5, INK_2);
@@ -418,7 +418,7 @@ function etchLaws(spec, en, kit) {
 // B 硬遮罩邊緣被削斜，離子小角度散射打到中上段側壁，鼓出成桶狀，孔底略偏（扭曲）；C 密集窄孔停在半途，孤立寬孔已打穿下層
 function etchFailures(spec, en, kit) {
   const { L, t, para, lead } = tools(spec, en, kit);
-  const cols = [['b1', 'l1'], ['b2', 'l2'], ['b3', 'l3']], bodyH = 200;
+  const cols = [['b1', 'l1'], ['b2', 'l2'], ['b3', 'l3']], bodyH = 208;
   const tree = lawColumns(L, para, 12, 'root', cols, bodyH, (i, x, y, cw) => {
     let out = '';
     if (i === 0) {
@@ -438,7 +438,7 @@ function etchFailures(spec, en, kit) {
       return out;
     }
     if (i === 1) {
-      const cx = x + 58, top = y + 56, D = 124, n = 31, l = [], r = [];
+      const cx = x + 58, top = y + 64, D = 124, n = 31, l = [], r = [];
       for (let k = 0; k <= n; k++) {
         const f = k / n, half = 9 + 7 * Math.exp(-(((f - 0.32) / 0.15) ** 2)), off = f > 0.72 ? 7 * ((f - 0.72) / 0.28) ** 1.5 : 0;
         l.push([cx + off - half, top + f * D]); r.push([cx + off + half, top + f * D]);
@@ -447,7 +447,7 @@ function etchFailures(spec, en, kit) {
         + `<path d="M${x + 8} ${top - 12} H${cx - 16} L${cx - 9} ${top} H${x + 8} Z M${x + 108} ${top - 12} H${cx + 16} L${cx + 9} ${top} H${x + 108} Z" fill="${METAL_GATE}"/>`
         + thinArrow(cx - 13, top - 30, cx - 13, top - 5, VIOLET, 1.1) + thinArrow(cx - 13, top - 5, cx + 15, top + 0.32 * D, VIOLET, 1.1)
         + thinArrow(cx + 13, top - 30, cx + 13, top - 5, VIOLET, 1.1) + thinArrow(cx + 13, top - 5, cx - 15, top + 0.32 * D, VIOLET, 1.1)
-        + para(x + cw / 2, y + 14, L('facet'), cw - 16, 9.5, INK_2, 'middle', 600).svg
+        + para(x + cw / 2, y + 13, L('facet'), cw - 16, 9.5, INK_2, 'middle', 600).svg
         + lead(cx + 17, top + 0.32 * D, x + 116, top + 0.32 * D - 4) + para(x + 118, top + 0.32 * D - 8, L('bow'), 72, 9.5, RED, 'start', 700).svg
         + lead(cx + 15, top + D - 4, x + 116, top + D - 10) + para(x + 118, top + D - 12, L('twist'), 72, 9.5, RED, 'start', 700).svg;
       return out;

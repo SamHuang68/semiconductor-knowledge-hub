@@ -62,7 +62,7 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
           <g opacity="0.85">
             <!-- Ar+ 離子向上轟擊 -->
             <path d="M 320,110 L 340,65 M 480,110 L 460,65" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 3" class="anim-beam"/>
-            <text x="310" y="125" fill="#38bdf8" font-size="11">${lang === 'en' ? "Ar⁺ bombardment" : "Ar⁺ 離子轟擊"}</text>
+            <text x="336" y="128" text-anchor="end" fill="#38bdf8" font-size="13">${lang === 'en' ? "Ar⁺ bombardment" : "Ar⁺ 離子轟擊"}</text>
             <!-- 濺射原子向下噴發 (視線直進) -->
             <path d="M 350,60 L 370,220 M 400,60 L 400,220 M 450,60 L 430,220" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3" class="anim-ion"/>
           </g>
@@ -89,10 +89,10 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
             <rect x="100" y="204" width="100" height="6" fill="#f59e0b" opacity="0.7"/>
 
             <!-- 標註懸垂與空洞風險 -->
-            <text x="320" y="50" fill="#f59e0b" font-size="12" font-weight="700">${lang === 'en' ? "Aperture overhang" : "開口懸垂 (Overhang)"}</text>
+            <text x="320" y="50" fill="#f59e0b" font-size="13" font-weight="700">${lang === 'en' ? "Aperture overhang" : "開口懸垂 (Overhang)"}</text>
             <path d="M 310,47 L 215,35" stroke="#f59e0b" stroke-width="1.2"/>
-            <text x="150" y="140" text-anchor="middle" fill="#ef4444" font-size="12" font-weight="700">${lang === 'en' ? "Void risk" : "空洞風險 (Void)"}</text>
-            <text x="320" y="200" fill="#94a3b8" font-size="11.5">${lang === 'en' ? "Bottom coverage: only 15-20%" : "孔底覆蓋率僅 15-20%"}</text>
+            <text x="150" y="140" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? "Void risk" : svgTextLines("空洞風險\n(Void)", 150, 140, 17)}</text>
+            <text x="320" y="200" fill="#94a3b8" font-size="13">${lang === 'en' ? "Bottom coverage: only 15-20%" : "孔底覆蓋率僅 15-20%"}</text>
           </g>
         </svg>
       `;
@@ -141,7 +141,7 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
           <!-- 上方氣體前驅物分子雲 -->
           <g transform="translate(250, 30)">
             <rect x="0" y="0" width="300" height="35" rx="3" fill="#0284c7" stroke="#38bdf8"/>
-            <text x="150" y="22" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">${lang === 'en' ? "Precursors: SiH₄ + O₂ / WF₆ + H₂" : "前驅反應氣體 (SiH₄ + O₂ / WF₆ + H₂)"}</text>
+            <text x="150" y="22" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Precursors: SiH₄ + O₂ / WF₆ + H₂" : "前驅反應氣體 (SiH₄ + O₂ / WF₆ + H₂)"}</text>
           </g>
 
           <!-- 擴散氣體分子 (擴散進孔內) -->
@@ -172,12 +172,12 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
             <rect x="100" y="${210 - bottomThickPx}" width="100" height="${bottomThickPx}" fill="#0284c7"/>
 
             <!-- 狀態標註 -->
-            <text x="310" y="60" fill="${regimeColor}" font-size="12" font-weight="700">${lang === 'en' ? (regime === 'surface' ? 'Surface-limited: ks < hg' : 'Transport-limited: ks ≥ hg') : (regime === 'surface' ? '表面反應受限：ks < hg' : '質傳擴散受限：ks ≥ hg')}</text>
-            <text x="310" y="85" fill="${regimeColor}" font-size="11.5" font-weight="700">${lang === 'en' ? "Step coverage:" : "階梯覆蓋率 Step Coverage:"} ${stepCoverage}%</text>
-            <text x="310" y="108" fill="#94a3b8" font-size="11">R_dep = ${rDep.toFixed(1)} nm/min · Ea = 1.35 eV</text>
+            <text x="310" y="60" fill="${regimeColor}" font-size="13" font-weight="700">${lang === 'en' ? (regime === 'surface' ? 'Surface-limited: ks < hg' : 'Transport-limited: ks ≥ hg') : (regime === 'surface' ? '表面反應受限：ks < hg' : '質傳擴散受限：ks ≥ hg')}</text>
+            <text x="310" y="85" fill="${regimeColor}" font-size="13" font-weight="700">${lang === 'en' ? "Step coverage:" : "階梯覆蓋率 Step Coverage:"} ${stepCoverage}%</text>
+            <text x="310" y="108" fill="#94a3b8" font-size="13">R_dep = ${rDep.toFixed(1)} nm/min · Ea = 1.35 eV</text>
 
             ${regime === 'mass' ? `
-              <text x="150" y="130" text-anchor="middle" fill="#ef4444" font-size="10.5" font-weight="700">${lang === 'en' ? "⚠️ Early pinch-off: void risk" : "⚠️ 孔口早閉空洞 (Void Risk)"}</text>
+              <text x="150" y="130" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? "⚠️ Early pinch-off: void risk" : "⚠️ 孔口早閉空洞 (Void Risk)"}</text>
             ` : ''}
           </g>
         </svg>
@@ -236,8 +236,8 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
                 <circle cx="196" cy="60" r="4"/><circle cx="196" cy="120" r="4"/><circle cx="196" cy="180" r="4"/>
                 <circle cx="130" cy="226" r="4"/><circle cx="170" cy="226" r="4"/>
               </g>
-              <text x="310" y="80" fill="#f59e0b" font-size="12" font-weight="700">${lang === 'en' ? "A: self-limiting monolayer adsorption" : "前驅物 A 自限單分子吸附"}</text>
-              <text x="310" y="105" fill="#94a3b8" font-size="11.5">${lang === 'en' ? "Stops when surface sites saturate" : "表面活性位點飽和後反應自動停止"}</text>
+              <text x="310" y="80" fill="#f59e0b" font-size="13" font-weight="700">${lang === 'en' ? "A: self-limiting monolayer adsorption" : "前驅物 A 自限單分子吸附"}</text>
+              <text x="310" y="105" fill="#94a3b8" font-size="13">${lang === 'en' ? "Stops when surface sites saturate" : "表面活性位點飽和後反應自動停止"}</text>
             ` : ''}
 
             ${aldStep === 2 ? `
@@ -245,8 +245,8 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
               <g stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 3">
                 <line x1="150" y1="50" x2="150" y2="200"/>
               </g>
-              <text x="310" y="80" fill="#38bdf8" font-size="12" font-weight="700">${lang === 'en' ? "N₂ purges unadsorbed molecules" : "N₂ 吹除未吸附多餘分子"}</text>
-              <text x="310" y="105" fill="#94a3b8" font-size="11.5">${lang === 'en' ? "Prevents early gas-phase reaction" : "避免前驅物在氣相中提早反應"}</text>
+              <text x="310" y="80" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? "N₂ purges unadsorbed molecules" : "N₂ 吹除未吸附多餘分子"}</text>
+              <text x="310" y="105" fill="#94a3b8" font-size="13">${lang === 'en' ? "Prevents early gas-phase reaction" : "避免前驅物在氣相中提早反應"}</text>
             ` : ''}
 
             ${aldStep === 3 ? `
@@ -256,17 +256,17 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
                 <circle cx="196" cy="80" r="4"/><circle cx="196" cy="140" r="4"/>
                 <circle cx="150" cy="226" r="4"/>
               </g>
-              <text x="310" y="80" fill="#14b8a6" font-size="12" font-weight="700">${lang === 'en' ? "Precursor B bonds to form film" : "前驅物 B 化學鍵結成膜"}</text>
-              <text x="310" y="105" fill="#94a3b8" font-size="11.5">${lang === 'en' ? "Forms one Al-O atomic layer" : "反應生成 Al-O 單一原子層"}</text>
+              <text x="310" y="80" fill="#14b8a6" font-size="13" font-weight="700">${lang === 'en' ? "Precursor B bonds to form film" : "前驅物 B 化學鍵結成膜"}</text>
+              <text x="310" y="105" fill="#94a3b8" font-size="13">${lang === 'en' ? "Forms one Al-O atomic layer" : "反應生成 Al-O 單一原子層"}</text>
             ` : ''}
 
             ${aldStep === 4 ? `
               <!-- Purge B 吹掃副產物 -->
-              <text x="310" y="80" fill="#10b981" font-size="12" font-weight="700">${lang === 'en' ? "Purge CH₄ byproducts" : "吹除反應副產物 (CH₄)"}</text>
-              <text x="310" y="105" fill="#94a3b8" font-size="11.5">${lang === 'en' ? "Restore hydroxyl sites; 1 cycle done" : "恢復表面活性羥基，完成 1 循環"}</text>
+              <text x="310" y="80" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "Purge CH₄ byproducts" : "吹除反應副產物 (CH₄)"}</text>
+              <text x="310" y="105" fill="#94a3b8" font-size="13">${lang === 'en' ? "Restore hydroxyl sites; 1 cycle done" : "恢復表面活性羥基，完成 1 循環"}</text>
             ` : ''}
 
-            <text x="150" y="160" text-anchor="middle" fill="#14b8a6" font-size="12" font-weight="700">${lang === 'en' ? "100% conformal step coverage" : "100% 完美保形階梯覆蓋"}</text>
+            <text x="150" y="160" text-anchor="middle" fill="#14b8a6" font-size="13" font-weight="700">${svgTextLines(lang === 'en' ? "100%\nconformal\nstep coverage" : "100%\n完美保形\n階梯覆蓋", 150, 82, 16)}</text>
           </g>
         </svg>
       `;

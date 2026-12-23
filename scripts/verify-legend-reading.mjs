@@ -46,7 +46,12 @@ try {
     // 強制重新載入，確保每個原版狀態從模型預設值起始。
     await page.goto('about:blank');
     await page.goto(`${base.split('#')[0]}#${chapter}`, { waitUntil: 'domcontentloaded' });
-    await card.waitFor();
+    // 模型捲到附近才載入（0896238）
+    await page.waitForFunction(() => {
+      const loaded = document.querySelector('.engineering-object-mount .eng-obj-card');
+      if (!loaded) document.querySelector('.engineering-object-mount')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      return !!loaded;
+    }, null, { polling: 100 });
     if (selector) await card.locator(`.eng-obj-tab${selector}`).click();
     await settle();
     assert.equal(await card.count(), 1, `${chapter} 必須有一個實際工程物件`);

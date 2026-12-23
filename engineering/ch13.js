@@ -76,7 +76,7 @@ export function renderMemoryTechObject(container, lang = 'zh') {
           <!-- 上方超高深寬比圓柱電容陣列 (動態深寬比) -->
           <g transform="translate(50, 25)">
             <rect x="0" y="0" width="470" height="285" fill="#0f172a" stroke="#0ea5e9" stroke-width="1.5" rx="6"/>
-            <text x="235" y="24" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">${lang === 'en' ? `DRAM cylinder capacitors (AR ${dramAR}:1 · C = ${cCell.toFixed(1)} fF)` : `DRAM 圓柱立體電容（深寬比 ${dramAR}:1 · C = ${cCell.toFixed(1)} fF）`}</text>
+            <text x="235" y="24" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? `DRAM cylinder capacitors (AR ${dramAR}:1 · C = ${cCell.toFixed(1)} fF)` : `DRAM 圓柱立體電容（深寬比 ${dramAR}:1 · C = ${cCell.toFixed(1)} fF）`}</text>
 
             <!-- 垂直圓柱電容結構 (動態視覺高度) -->
             ${[45, 115, 185, 255, 325, 395].map((x, idx) => `
@@ -88,35 +88,35 @@ export function renderMemoryTechObject(container, lang = 'zh') {
                 <!-- 內層金屬電極 (Inner TiN Node) -->
                 <rect x="-5" y="4" width="10" height="${capVisH - 8}" rx="2" fill="#ea580c"/>
                 <!-- 電荷儲存指示 (+) -->
-                <text x="0" y="${Math.round(capVisH / 2)}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">Q</text>
-                <text x="0" y="${capVisH + 14}" text-anchor="middle" fill="#38bdf8" font-size="9">C${idx + 1}</text>
+                <text x="0" y="${Math.round(capVisH / 2)}" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">Q</text>
+                <text x="0" y="${capVisH + 14}" text-anchor="middle" fill="#38bdf8" font-size="13">C${idx + 1}</text>
               </g>
             `).join('')}
-            <text x="235" y="268" text-anchor="middle" fill="#94a3b8" font-size="10">${lang === 'en' ? `TiN + 2nm ZrO₂/Al₂O₃/ZrO₂ high-k · Leakage ${iLeak.toFixed(1)} fA @ ${dramTemp}°C` : `TiN 電極 + 2nm ZrO₂/Al₂O₃/ZrO₂ 高介電質 · 漏電 ${iLeak.toFixed(1)} fA @ ${dramTemp}°C`}</text>
+            <text x="235" y="268" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? `TiN + 2nm ZrO₂/Al₂O₃/ZrO₂ high-k · Leakage ${iLeak.toFixed(1)} fA @ ${dramTemp}°C` : `TiN 電極 + 2nm ZrO₂/Al₂O₃/ZrO₂ 高介電質 · 漏電 ${iLeak.toFixed(1)} fA @ ${dramTemp}°C`}</text>
           </g>
 
           <!-- 右側：電容電荷漏電動力學示波器 (Charge Retention Decay) -->
           <g transform="translate(540, 25)">
             <rect x="0" y="0" width="210" height="235" fill="#0b1329" stroke="#334155" stroke-width="1.5" rx="6"/>
-            <text x="105" y="22" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="750">${lang === 'en' ? `Constant-leakage V(t)` : `固定漏電放電曲線 V(t)`}</text>
-            <text x="105" y="36" text-anchor="middle" fill="#94a3b8" font-size="9">t_ret = ${tRet.toFixed(0)} ms · tREFW = ${refreshWindowMs} ms</text>
+            <text x="105" y="22" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? `Constant-leakage V(t)` : `固定漏電放電曲線 V(t)`}</text>
+            <text x="105" y="36" text-anchor="middle" fill="#94a3b8" font-size="13">t_ret = ${tRet.toFixed(0)} ms · tREFW = ${refreshWindowMs} ms</text>
 
             <!-- 示波器座標系 (X: 0~128ms, Y: 0~1.2V) -->
             <g transform="translate(25, 55)">
               <rect x="0" y="0" width="160" height="110" fill="#020617" stroke="#1e293b" stroke-width="1"/>
               <!-- 感測臨界電壓下限線 (0.7V) -->
               <line x1="0" y1="53" x2="160" y2="53" stroke="#ef4444" stroke-width="1" stroke-dasharray="3 2"/>
-              <text x="155" y="50" text-anchor="end" fill="#ef4444" font-size="8">V_min=0.7V</text>
+              <text x="155" y="50" text-anchor="end" fill="#ef4444" font-size="13">V_min=0.7V</text>
               <!-- 刷新時間垂直標記線 -->
               <line x1="${refiX}" y1="0" x2="${refiX}" y2="110" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="2 2"/>
-              <text x="${refiX}" y="122" text-anchor="middle" fill="#fbbf24" font-size="8.5">tREFW</text>
+              <text x="${refiX}" y="122" text-anchor="middle" fill="#fbbf24" font-size="13">tREFW</text>
               <!-- 動態電壓衰減軌跡 -->
               <path d="${decayPath}" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
-              <text x="5" y="15" fill="#38bdf8" font-size="8.5">1.1V (VDD)</text>
+              <text x="5" y="15" fill="#38bdf8" font-size="13">1.1V (VDD)</text>
             </g>
 
-            <text x="105" y="210" text-anchor="middle" fill="${retMargin >= 2.0 ? '#34d399' : '#ef4444'}" font-size="10" font-weight="700">
-              ${retMargin >= 2.0 ? (lang === 'en' ? svgTextLines('Model retention exceeds\nreference window', 105, 204, 14) : '模型保持時間大於參考刷新視窗') : (lang === 'en' ? svgTextLines('Low model margin;\ncheck device specs', 105, 204, 14) : '模型裕度較低，須查核實際記憶體規格')}
+            <text x="105" y="210" text-anchor="middle" fill="${retMargin >= 2.0 ? '#34d399' : '#ef4444'}" font-size="13" font-weight="700">
+              ${retMargin >= 2.0 ? (lang === 'en' ? svgTextLines('Model retention exceeds\nreference window', 105, 204, 16) : '模型保持時間大於參考刷新視窗') : (lang === 'en' ? svgTextLines('Low model margin;\ncheck device specs', 105, 204, 16) : '模型裕度較低，須查核實際記憶體規格')}
             </text>
           </g>
 
@@ -125,11 +125,11 @@ export function renderMemoryTechObject(container, lang = 'zh') {
             <rect x="0" y="0" width="700" height="115" fill="#1e293b" stroke="#334155" stroke-width="1.5" rx="6"/>
             <!-- 埋入式字元線 (bWL) -->
             <rect x="50" y="40" width="270" height="32" rx="3" fill="#475569" stroke="#f59e0b" stroke-width="1.5"/>
-            <text x="185" y="61" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">${lang === 'en' ? `Buried word-line (bWL)` : `埋入式字元線（bWL）`}</text>
+            <text x="185" y="61" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">${lang === 'en' ? `Buried word-line (bWL)` : `埋入式字元線（bWL）`}</text>
             <!-- 位元線 (Bit-Line BL) -->
             <rect x="380" y="40" width="270" height="32" rx="3" fill="#475569" stroke="#10b981" stroke-width="1.5"/>
-            <text x="515" y="61" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">${lang === 'en' ? `Vertical bit-line (BL)` : `垂直位元線（BL）`}</text>
-            <text x="350" y="98" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? svgTextLines('The word-line controls the access transistor, connecting the cell capacitor to the bit-line.\nThe sense amplifier reads the small voltage difference.', 350, 90, 13) : svgTextLines('字元線控制存取電晶體，使儲存電容與位元線連接。\n感測放大器讀取微小電壓差。', 350, 90, 13)}</text>
+            <text x="515" y="61" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">${lang === 'en' ? `Vertical bit-line (BL)` : `垂直位元線（BL）`}</text>
+            <text x="350" y="98" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? svgTextLines('The word-line controls the access transistor, connecting the cell capacitor to the bit-line.\nThe sense amplifier reads the small voltage difference.', 350, 89, 16) : svgTextLines('字元線控制存取電晶體，使儲存電容與位元線連接。\n感測放大器讀取微小電壓差。', 350, 89, 16)}</text>
           </g>
         </svg>
       `;
@@ -181,7 +181,7 @@ export function renderMemoryTechObject(container, lang = 'zh') {
           <!-- 左側：交替疊層與垂直通道孔 (Alternating Stack & HAR Etch) -->
           <g transform="translate(50, 25)">
             <rect x="0" y="0" width="350" height="360" fill="#0f172a" stroke="#0ea5e9" stroke-width="1.5" rx="6"/>
-            <text x="175" y="24" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">${lang === 'en' ? `${nandLayers} alternating tiers · ${stackH} µm total` : `${nandLayers} 層交替堆疊 · 總厚度 ${stackH} µm`}</text>
+            <text x="175" y="24" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? `${nandLayers} alternating tiers · ${stackH} µm total` : `${nandLayers} 層交替堆疊 · 總厚度 ${stackH} µm`}</text>
 
             <!-- 多層交替氧化層與鎢閘極 (SiO2 / W pairs) -->
             ${Array.from({ length: visualTiers }, (_, i) => `
@@ -198,15 +198,15 @@ export function renderMemoryTechObject(container, lang = 'zh') {
             ${[90, 175, 260].map(x => `
               <rect x="${x - 6}" y="35" width="12" height="290" rx="3" fill="#38bdf8" stroke="#ffffff" stroke-width="1"/>
             `).join('')}
-            ${decks > 1 ? `<rect x="226" y="${deckSeamY - 15}" width="106" height="13" rx="2" fill="#0f172a" opacity="0.92"/><text x="329" y="${deckSeamY - 5}" text-anchor="end" fill="#fbbf24" font-size="9" font-weight="700" data-ink="halo">${lang === 'en' ? `Deck joint (${decks}-Stack)` : `Deck 拼接介面 (${decks}-Stack)`}</text>` : ''}
-            <text x="175" y="340" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="700">${lang === 'en' ? `HAR channel holes (AR ${harAR}:1 · diameter 95nm)` : `HAR 垂直通道孔 (深寬比 ${harAR}:1 · 直徑 95nm)`}</text>
-            <text x="175" y="353" text-anchor="middle" fill="#94a3b8" font-size="9">${lang === 'en' ? `Charge-trap layer (CTF: ONO) + hollow poly-Si channel` : `電荷陷阱層 (CTF: ONO) + 多晶矽中空通道`}</text>
+            ${decks > 1 ? `<rect x="${lang === 'en' ? 204 : 180}" y="${deckSeamY - 18}" width="${lang === 'en' ? 128 : 152}" height="16" rx="2" fill="#0f172a" opacity="0.92"/><text x="329" y="${deckSeamY - 6}" text-anchor="end" fill="#fbbf24" font-size="13" font-weight="700" data-ink="halo">${lang === 'en' ? `Deck joint (${decks}-Stack)` : `Deck 拼接介面 (${decks}-Stack)`}</text>` : ''}
+            <text x="175" y="338" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? `HAR channel holes (AR ${harAR}:1 · diameter 95nm)` : `HAR 垂直通道孔 (深寬比 ${harAR}:1 · 直徑 95nm)`}</text>
+            <text x="175" y="354" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? `Charge-trap layer (CTF: ONO) + hollow poly-Si channel` : `電荷陷阱層 (CTF: ONO) + 多晶矽中空通道`}</text>
           </g>
 
           <!-- 右側：金字塔階梯狀接點引出 (Word-Line Staircase Contact Pads) -->
           <g transform="translate(420, 25)">
             <rect x="0" y="0" width="330" height="360" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" rx="6"/>
-            <text x="165" y="24" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="750">${lang === 'en' ? `Word-line staircase (${nandLayers} tiers)` : `字元線階梯狀引出（${nandLayers} 層階梯）`}</text>
+            <text x="165" y="24" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? `Word-line staircase (${nandLayers} tiers)` : `字元線階梯狀引出（${nandLayers} 層階梯）`}</text>
 
             <!-- 階梯幾何形狀：由下往上逐層縮短，上層不會擋住下層的接觸面（2.37.7 修正方向：原本上層最長，接觸插塞會穿過上面的層） -->
             ${Array.from({ length: 8 }, (_, i) => `
@@ -215,8 +215,8 @@ export function renderMemoryTechObject(container, lang = 'zh') {
               <line x1="${285 - (7 - i) * 29}" y1="35" x2="${285 - (7 - i) * 29}" y2="${i * 32 + 45}" stroke="#cbd5e1" stroke-width="2.5"/>
               <circle cx="${285 - (7 - i) * 29}" cy="${i * 32 + 45}" r="3" fill="#ffffff"/>
             `).join('')}
-            <text x="165" y="338" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="750">${lang === 'en' ? `Lithographic trimming forms the staircase` : `微影「修切 (Trim)」工藝製成微型階梯`}</text>
-            <text x="165" y="352" text-anchor="middle" fill="#94a3b8" font-size="9">${lang === 'en' ? `TLC die capacity: ${(dieCapacity / 1000).toFixed(2)} Tb (${dieCapacity} Gb)` : `單顆晶粒 TLC 裸晶容量: ${(dieCapacity / 1000).toFixed(2)} Tb (${dieCapacity} Gb)`}</text>
+            <text x="165" y="336" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? `Lithographic trimming forms the staircase` : `微影「修切 (Trim)」工藝製成微型階梯`}</text>
+            <text x="165" y="352" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? `TLC die capacity: ${(dieCapacity / 1000).toFixed(2)} Tb (${dieCapacity} Gb)` : `單顆晶粒 TLC 裸晶容量: ${(dieCapacity / 1000).toFixed(2)} Tb (${dieCapacity} Gb)`}</text>
           </g>
         </svg>
       `;
@@ -247,7 +247,7 @@ export function renderMemoryTechObject(container, lang = 'zh') {
           <g transform="translate(150, 310)">
             <rect x="0" y="0" width="500" height="64" rx="4" fill="#0f172a" stroke="#0ea5e9" stroke-width="2"/>
             <text x="250" y="30" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${lang === 'en' ? `Base logic die / buffer die` : `底層邏輯控制晶粒（Base Die）`}</text>
-            <text x="250" y="54" text-anchor="middle" fill="#38bdf8" font-size="10">${lang === 'en' ? `BIST self-test, repair circuits and 1024-bit PHY` : `內建 BIST 自我檢測、修復電路與 1024-bit PHY 介面`}</text>
+            <text x="250" y="54" text-anchor="middle" fill="#38bdf8" font-size="13">${lang === 'en' ? `BIST self-test, repair circuits and 1024-bit PHY` : `內建 BIST 自我檢測、修復電路與 1024-bit PHY 介面`}</text>
           </g>
 
           <!-- 垂直堆疊 4 層 DRAM Core Dies (以 TSV 貫穿) -->
@@ -261,17 +261,17 @@ export function renderMemoryTechObject(container, lang = 'zh') {
                 <circle cx="${tx}" cy="46" r="3" fill="#fbbf24"/>
               `).join('')}
               <!-- 標字放在 TSV 之後，底下墊一塊與晶粒同色的底板，TSV 柱不再穿過文字 -->
-              <rect x="104" y="9" width="232" height="24" rx="3" fill="#1e293b"/>
-              <text x="220" y="24" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">${lang === 'en' ? `DRAM core die #${5 - layer} (~30 µm thinning)` : `DRAM 核心晶粒 #${5 - layer}（~30 µm 超薄削磨）`}</text>
+              <rect x="90" y="9" width="260" height="24" rx="3" fill="#1e293b"/>
+              <text x="220" y="24" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? `DRAM core die #${5 - layer} (~30 µm thinning)` : `DRAM 核心晶粒 #${5 - layer}（~30 µm 超薄削磨）`}</text>
             </g>
           `).join('')}
 
           <!-- 側邊標記與匯流排流向 -->
           <g transform="translate(640, 100)">
             <path d="M 10,20 L 40,20 L 40,220 L 10,220" fill="none" stroke="#38bdf8" stroke-width="2"/>
-            <text x="50" y="120" fill="#38bdf8" font-size="11.5" font-weight="700">1024-bit</text>
-            <text x="50" y="136" fill="#38bdf8" font-size="10">${lang === 'en' ? `Ultra-wide parallel bus` : `超寬並行總線`}</text>
-            <text x="50" y="152" fill="#34d399" font-size="11" font-weight="700">&gt; 1.2 TB/s</text>
+            <text x="50" y="120" fill="#38bdf8" font-size="13" font-weight="700">1024-bit</text>
+            <text x="50" y="137" fill="#38bdf8" font-size="13">${lang === 'en' ? svgTextLines(`Ultra-wide\nparallel bus`, 50, 137, 16) : `超寬並行總線`}</text>
+            <text x="50" y="${lang === 'en' ? 170 : 154}" fill="#34d399" font-size="13" font-weight="700">&gt; 1.2 TB/s</text>
           </g>
         </svg>
       `;

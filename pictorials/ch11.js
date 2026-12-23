@@ -243,8 +243,8 @@ function maskCount(spec, en, kit) {
   svg += card(cx, cy, cw, ch, '#ffffff', AMBER) + t(cx + cw / 2, cy + 20, L('neck'), 11.5, AMBER, 'middle', 800);
   const foup = (x, y, c, s) => `<rect x="${x}" y="${y}" width="16" height="11" rx="2" fill="${c}" stroke="${s}" stroke-width=".8"/><path d="M${x + 5} ${y} v-2 h6 v2" fill="none" stroke="${s}" stroke-width=".8"/>`;
   const pile = (y0, c, s, cols) => cols.map((n, i) => Array.from({ length: n }, (_, j) => foup(cx + 14 + i * 20, y0 - j * 14, c, s)).join('')).join('');
-  const tx = cx + cw - 68;
-  svg += `<rect x="${tx}" y="${cy + 70}" width="60" height="56" rx="5" fill="${AMBER_XL}" stroke="${AMBER}" stroke-width="2.6"/>` + t(tx + 30, cy + 102, L('litho'), 9.5, INK, 'middle', 700);
+  const tx = cx + cw - 78;
+  svg += `<rect x="${tx}" y="${cy + 70}" width="72" height="56" rx="5" fill="${AMBER_XL}" stroke="${AMBER}" stroke-width="2.6"/>` + t(tx + 36, cy + 102, L('litho'), 9.5, INK, 'middle', 700);
   svg += t(cx + 14, cy + 42, L('newW'), 10.5, BLUE, 'start', 700) + pile(cy + 80, BLUE_L, BLUE, [3, 2, 3, 2, 1]);
   svg += pile(cy + 146, AMBER_L, AMBER, [2, 3, 2, 3, 1]) + t(cx + 14, cy + 174, L('oldW'), 10.5, AMBER, 'start', 700);
   svg += `<path d="M${cx + 116} ${cy + 86} C ${tx - 16} ${cy + 86}, ${tx - 16} ${cy + 94}, ${tx - 4} ${cy + 94}" fill="none" stroke="${BLUE}" stroke-width="1.4"/><path d="M${cx + 116} ${cy + 140} C ${tx - 16} ${cy + 140}, ${tx - 16} ${cy + 102}, ${tx - 4} ${cy + 102}" fill="none" stroke="${AMBER}" stroke-width="1.4"/>`

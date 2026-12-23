@@ -118,7 +118,7 @@ function systemVsPhysical(spec, en, kit) {
   let svg = `<rect x="16" y="${sy - 26}" width="${le - 16}" height="52" rx="8" fill="${BLUE_XL}" stroke="${BLUE}" stroke-opacity=".5"/><rect x="16" y="${py - 26}" width="${le - 16}" height="52" rx="8" fill="${TEAL_XL}" stroke="${TEAL}" stroke-opacity=".5"/>`;
   const pl = para(0, 0, L('physical'), 118, 10.5);
   svg += icon('modules', 22, sy - 11, 22, BLUE) + t(48, sy + 4, L('system'), 11, BLUE, 'start', 700) + icon('foup', 22, py - 11, 22, TEAL) + para(48, py + 4 - (pl.height - 13.65) / 2, L('physical'), 118, 10.5, TEAL, 'start', 700).svg;
-  const node = (x, y, k, c, w = 78) => { return `<rect x="${x - w / 2}" y="${y - 14}" width="${w}" height="28" rx="14" fill="#ffffff" stroke="${c}" stroke-width="1.4"/>` + para(x, y + 4 - (para(0, 0, L(k), w - 8, 10).height > 14 ? 6 : 0), L(k), w - 8, 10, INK, 'middle', 700).svg; };
+  const node = (x, y, k, c, w = 78) => { return `<rect x="${x - w / 2}" y="${y - 14}" width="${w}" height="28" rx="14" fill="#ffffff" stroke="${c}" stroke-width="1.4"/>` + para(x, y + 4 - (para(0, 0, L(k), w - 8, 10).height - 14.3) / 2, L(k), w - 8, 10, INK, 'middle', 700).svg; };
   // 派工 → 進站 →（實際跑貨）→ 出站 → Q-Time 沙漏 → 下一站進站
   svg += node(134, sy, 'dispatch', BLUE, 70) + arrow(169, sy, 183, sy, BLUE) + node(222, sy, 'trackIn', BLUE);
   svg += arrow(222, sy + 14, 222, py - 14, INK_2, 1.2) + node(222, py, 'run', TEAL) + arrow(222, py - 14, 296, sy + 13, INK_2, 1.2) + node(314, sy, 'trackOut', BLUE);
@@ -136,7 +136,7 @@ function systemVsPhysical(spec, en, kit) {
   // 帳實不符：右側獨立插圖，系統顯示已出站，晶圓卻還在機台裡
   const mx = 559, c = (sy + py) / 2, ex = para(mx, py + 44, L('mismatchEx'), 114, 10, RED, 'middle', 600);
   svg += `<rect x="494" y="${hy - 16}" width="130" height="${py + 39 + ex.height - (hy - 16)}" rx="8" fill="#ffffff" stroke="${RED}" stroke-opacity=".55"/>` + t(mx, hy + 4, L('mismatch'), 11, RED, 'middle', 800);
-  svg += `<rect x="${mx - 57}" y="${sy - 14}" width="114" height="28" rx="14" fill="#ffffff" stroke="${BLUE}"/>` + t(mx - 7, sy + 4, L('trackOut'), 9.5, BLUE, 'middle', 700) + tick(mx + 45, sy - 1, 0.8);
+  svg += `<rect x="${mx - 61}" y="${sy - 14}" width="122" height="28" rx="14" fill="#ffffff" stroke="${BLUE}"/>` + t(mx - 9, sy + 4, L('trackOut'), 11, BLUE, 'middle', 700) + tick(mx + 49, sy - 1, 0.8);
   svg += `<path d="M${mx} ${sy + 14} V${c - 12} M${mx} ${c + 12} V${py - 20}" stroke="${RED}" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M${mx - 8} ${c - 4} h16 M${mx - 8} ${c + 4} h16 M${mx + 6} ${c - 9} l-12 18" stroke="${RED}" stroke-width="1.8"/>`;
   svg += `<rect x="${mx - 32}" y="${py - 20}" width="64" height="40" rx="5" fill="${LIGHT}" stroke="${INK_2}" stroke-width="1.3"/><rect x="${mx - 24}" y="${py - 13}" width="48" height="26" rx="3" fill="#ffffff" stroke="${INK_2}"/>` + [-4, 4].map(d => `<ellipse cx="${mx}" cy="${py + d}" rx="17" ry="3" fill="#fee2e2" stroke="${RED}"/>`).join('');
   return { svg: svg + ex.svg, height: Math.max(py + 34, py + 39 + ex.height) + 6 };
@@ -156,8 +156,8 @@ function oocOos(spec, en, kit) {
   };
   let svg = chart(16, y0 + 30, 'cl') + chart(16, y0 + 150, 'spec');
   svg += t(16, y0 + 22, L('cl'), 10.5, AMBER, 'start', 700) + t(16, y0 + 142, L('spec'), 10.5, INK_2, 'start', 700);
-  svg += t(176, y0 + 52, L('ooc'), 13, RED, 'start', 800) + para(176, y0 + 68, L('oocDef'), 120, 10, INK_2, 'start').svg + arrow(232, y0 + 48, 262, y0 + 48, RED) + `<rect x="266" y="${y0 + 34}" width="110" height="28" rx="6" fill="${AMBER_XL}" stroke="${AMBER}"/>` + t(321, y0 + 52, L('ocap'), 10.5, AMBER, 'middle', 700);
-  svg += t(176, y0 + 172, L('oos'), 13, RED, 'start', 800) + para(176, y0 + 188, L('oosDef'), 120, 10, INK_2, 'start').svg + arrow(232, y0 + 168, 262, y0 + 168, RED);
+  svg += t(176, y0 + 52, L('ooc'), 13, RED, 'start', 800) + para(176, y0 + 71, L('oocDef'), 120, 10, INK_2, 'start').svg + arrow(232, y0 + 48, 262, y0 + 48, RED) + `<rect x="266" y="${y0 + 34}" width="110" height="28" rx="6" fill="${AMBER_XL}" stroke="${AMBER}"/>` + t(321, y0 + 52, L('ocap'), 10.5, AMBER, 'middle', 700);
+  svg += t(176, y0 + 172, L('oos'), 13, RED, 'start', 800) + para(176, y0 + 191, L('oosDef'), 120, 10, INK_2, 'start').svg + arrow(232, y0 + 168, 262, y0 + 168, RED);
   // MRB：圓桌加座位，三個出口
   const mx = 300, my = y0 + 168;
   svg += `<circle cx="${mx}" cy="${my}" r="20" fill="${PINK_L}" stroke="${PINK}"/>` + [0, 72, 144, 216, 288].map(a => `<circle cx="${(mx + 26 * Math.cos(a * Math.PI / 180)).toFixed(1)}" cy="${(my + 26 * Math.sin(a * Math.PI / 180)).toFixed(1)}" r="4" fill="#ffffff" stroke="${PINK}"/>`).join('') + t(mx, my + 4, L('mrb'), 10.5, PINK, 'middle', 800);
@@ -165,7 +165,7 @@ function oocOos(spec, en, kit) {
   svg += exits.map(([k, c, dy]) => arrow(mx + 32, my + dy * 0.3, mx + 66, my + dy, c, 1.4) + t(mx + 72, my + dy + 4, L(k), 10.5, c, 'start', 700)).join('');
   // 右上：Excursion 閃電
   const ex = 470;
-  svg += `<path d="M${ex} ${y0 + 20} l-12 22 h10 l-8 20 l20 -26 h-10 l8 -16 z" fill="${AMBER_L}" stroke="${RED}" stroke-width="1.4" stroke-linejoin="round"/>` + t(ex + 20, y0 + 38, L('excursion'), 12, RED, 'start', 800) + para(ex + 20, y0 + 56, L('excDef'), 130, 10, INK_2, 'start').svg;
+  svg += `<path d="M${ex} ${y0 + 20} l-12 22 h10 l-8 20 l20 -26 h-10 l8 -16 z" fill="${AMBER_L}" stroke="${RED}" stroke-width="1.4" stroke-linejoin="round"/>` + t(ex + 20, y0 + 38, L('excursion'), 12, RED, 'start', 800) + para(ex + 20, y0 + 56, L('excDef'), 148, 11, INK_2, 'start').svg;
   // 右下：整片晶圓圖叫 Map，上面的刮痕與微粒是圖樣；微粒的引線從右下方進來，避開缺口
   const wx = 548, wy = y0 + 124;
   svg += waferTop(wx, wy, 44, '#f8fafc') + `<path d="M${wx - 26} ${wy - 16} q22 8 40 30" fill="none" stroke="${INK}" stroke-width="1.6"/>` + [[14, -20], [22, -6], [-10, 18], [6, 26], [-24, 6]].map(([dx, dy]) => `<circle cx="${wx + dx}" cy="${wy + dy}" r="2" fill="${RED}"/>`).join('');

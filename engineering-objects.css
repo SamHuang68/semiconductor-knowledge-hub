@@ -178,6 +178,8 @@
   overscroll-behavior: contain;
 }
 .eng-obj-viewport:not([data-view="fit"]) > svg { margin: 0; }
+/* 窄螢幕預設：高度跟著圖走，只能左右滑動，上下滑動仍捲動頁面 */
+.eng-obj-viewport[data-view="auto"] { height: auto; overscroll-behavior: contain auto; }
 
 .eng-diagram-toolbar {
   scroll-margin-top: calc(var(--header-height, 64px) + 12px);
@@ -750,10 +752,11 @@
 
 /* 視圖模式 1：並列對照 (Side-by-Side Split View)。左圖右照片，說明橫跨下方，兩邊高度不同也不會留下整片空格線 */
 .eng-obj-stage.is-view-split {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(740px, 23fr) minmax(0, 17fr);
 }
 
-@media (max-width: 980px) {
+/* 並列時圖至少 740px 寬，圖中最小的 13 單位字才不會縮到 12px 以下；放不下就上下排列 */
+@media (max-width: 1179px) {
   .eng-obj-stage.is-view-split {
     grid-template-columns: 1fr;
   }
@@ -762,7 +765,7 @@
   }
 }
 
-@media (min-width: 981px) {
+@media (min-width: 1180px) {
   .eng-obj-stage.is-view-split { grid-template-rows: auto auto auto minmax(0, 1fr) auto; align-items: start; }
   .is-view-split > .eng-obj-viewport { grid-area: 2 / 1 / span 3; align-self: stretch; border-right: 1px solid var(--ds-line-subtle); }
   .is-view-split .photo-panel-header { grid-area: 2 / 2; }
@@ -793,6 +796,10 @@
 .eng-obj-stage:is(.is-view-split, .is-view-photo) .eng-real-photo { height: auto; max-height: none; }
 .eng-obj-stage.is-view-photo .photo-img-wrap { width: fit-content; max-width: 100%; margin-inline: auto; }
 .eng-obj-stage.is-view-photo .eng-real-photo { width: auto; max-width: 100%; max-height: max(480px, 100vh - 160px); }
+@media (max-width: 1179px) {
+  .eng-obj-stage.is-view-split .photo-img-wrap { width: fit-content; max-width: 100%; margin-inline: auto; }
+  .eng-obj-stage.is-view-split .eng-real-photo { width: auto; max-width: 100%; max-height: max(480px, 100vh - 160px); }
+}
 
 /* 視圖模式 4：疊合滑塊對照 (Curtain Overlay Split)。只有圖與照片疊在同一格，工具、滑桿與說明各占一列，不互相遮住 */
 .eng-obj-stage.is-view-overlay {
@@ -872,7 +879,7 @@
 }
 /* 並列與疊合時面板本身不成格，照片與說明各自排進舞台的格線 */
 .is-view-overlay > .eng-obj-photo-panel { display: contents; }
-@media (min-width: 981px) { .is-view-split > .eng-obj-photo-panel { display: contents; } }
+@media (min-width: 1180px) { .is-view-split > .eng-obj-photo-panel { display: contents; } }
 
 .photo-panel-header {
   padding: 10px 24px;

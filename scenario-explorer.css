@@ -278,6 +278,11 @@ html[lang="en"] #route-explore h1 { font-size: clamp(22px, 2.8cqi, 44px); }
 .node-detail { display: grid; gap: 24px; margin-top: 24px; }
 .detail-visual { display: flex; flex-direction: column; justify-content: center; padding: 14px; border: 1px solid var(--ds-line); background: #ffffff; color: #1e293b; }
 .detail-visual svg { width: 100%; max-height: 420px; margin: 8px auto; }
+/* 圖欄比圖面窄時字會跟著縮小：按圖寬放大，畫面上維持 12px 以上 */
+@container explore ((max-width: 639px) or ((min-width: 860px) and (max-width: 1199px))) {
+  .detail-visual > svg text { font-size: 16px; }
+  .detail-visual > svg[viewBox^="0 0 520"] text { font-size: 20px; }
+}
 .visual-label { font-size: var(--ds-text-note); font-weight: 600; text-align: center; color: #334155; }
 .material-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font-size: var(--ds-text-note); line-height: 1.6; color: #334155; }
 .material-legend span { display: inline-flex; align-items: center; gap: 7px; }
@@ -405,6 +410,8 @@ html[lang="en"] #route-explore h1 { font-size: clamp(22px, 2.8cqi, 44px); }
 /* 每張圖依自己的寬高比分配寬度，同一列的圖等高 */
 #explore-slot .illus-grid { display: flex; flex-wrap: wrap; gap: 28px 24px; max-width: 1360px; }
 #explore-slot .illus-slot { flex: var(--ratio) 1 calc(var(--ratio) * 250px); max-width: calc(var(--ratio) * 430px); padding: 0; border: 0; background: none; }
+/* 並排時電晶體圖的字會小於 12px：改成自己一列，整張看得到 */
+@container explore (max-width: 1340px) { #explore-slot .finfet-figure { flex-basis: 700px; } }
 #explore-slot .illus-slot :is(img, .ds-figure-svg) { border: 1px solid var(--ds-line); border-radius: 0; }
 #explore-slot .illus-slot figcaption { font-size: var(--ds-text-ui); line-height: 1.65; }
 #explore-slot .photo-badge { top: 10px; left: 10px; font-size: var(--ds-text-note); }

@@ -25,7 +25,9 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // 3.5.0：ch12 閘極／源極／汲極、ch18 動態鐵籠、ch20 覆晶路徑、ch21 訊號路徑標籤改用對比足夠的文字色（逐張比對：424 張中 10 張有差異，全為文字顏色），有意更新此值。
 // 3.5.2：ch05、ch06、ch09、ch10、ch16、ch18、ch21 疊在色塊上的標籤加深文字色，ch15 反射率標籤移離矽的邊線，ch20 圈字母底色改不透明
 // （逐張比對：424 張中 22 張有差異，線條、形狀、文字內容與數值都相同），有意更新此值。
-const FROZEN_DIAGRAM_SHA256 = '98f6cdd6266d5271d3b0c35a8acf819d7d13402edc11deec0b540c1260b4c8be';
+// 3.5.4：圖內最小字級提高到 11（桌機與手機畫面上都有 12px 以上），放大後會碰到的標籤、方塊與圖高跟著調整
+// （492 張章節圖新舊逐張比對：文字內容與數值相同，沒有截斷、出框或互相重疊），有意更新此值。
+const FROZEN_DIAGRAM_SHA256 = 'c60fd3669e27f2ab644cc01e4dd031c2cc0c491bff4d84fd1d383dbc6dd1d02a';
 const diagramHash = createHash('sha256');
 let renderCount = 0;
 let specCount = 0;
