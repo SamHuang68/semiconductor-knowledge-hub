@@ -35,6 +35,25 @@ jobs:
         with:
           path: _site
 
+  # 在瀏覽器裡把每一頁真的打開一次（3.5.5）。和上面同時進行，不擋部署；確認在這個環境不會誤報後，再加進 deploy 的 needs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright (pinned, uses the preinstalled Chrome)
+        run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.62.1
+
+      - name: Open every page
+        run: node scripts/build-site.mjs && node scripts/verify-routes.mjs
+
   deploy:
     needs: verify
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

@@ -7,7 +7,10 @@ let pending = null;
 
 export function loadSearchIndex() {
   if (!pending) {
-    pending = Promise.all(SEARCH_IDS.map(id => import(`./search/${id}.js`).then(mod => mod.entry)));
+    pending = Promise.all(SEARCH_IDS.map(id => import(`./search/${id}.js`).then(mod => mod.entry))).catch(err => {
+      pending = null;
+      throw err;
+    });
   }
   return pending;
 }

@@ -103,6 +103,18 @@ export function notFoundHtml(isEn) {
   </article>`;
 }
 
+/** 下載失敗的說明與重試；inline 用在頁內的一塊（互動模型、搜尋結果、行話字典） */
+export function loadErrorHtml(isEn, inline = false) {
+  const hint = isEn ? 'The download failed. Check your network connection, then try again.' : '下載沒有完成。請檢查網路連線，再試一次。';
+  const retry = `<button type="button" class="home-action is-primary" data-reload>${isEn ? 'Try again' : '再試一次'}</button>`;
+  if (inline) return `<div class="load-error" role="status"><p>${hint}</p>${retry}</div>`;
+  return `<article class="not-found">
+    <h1>${isEn ? 'This page did not load' : '這一頁沒有載入'}</h1>
+    <p class="home-lead">${hint}</p>
+    <div class="home-actions">${retry}<a class="home-action" href="#home">${isEn ? 'Back to the home page' : '回到首頁'}</a></div>
+  </article>`;
+}
+
 export function readingProgressText({ isEn, percent, place, total, active }) {
   if (!active) return isEn ? 'Not reading a chapter' : '尚未閱讀章節';
   return isEn

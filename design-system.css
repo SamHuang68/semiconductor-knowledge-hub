@@ -313,7 +313,8 @@ html.boot-explore .app-toc,
 body.is-home .app-toc,
 body.is-part .app-toc,
 body.is-glossary .app-toc,
-body.is-missing .app-toc {
+body.is-missing .app-toc,
+body.is-failed .app-toc {
   display: none;
 }
 
@@ -369,6 +370,11 @@ body.is-chapter:not(.is-chapter-sample) .app-toc {
   text-decoration: none;
   box-shadow: var(--ds-shadow-sm);
 }
+
+button.home-action { font: inherit; font-weight: 650; cursor: pointer; }
+
+.load-error { display: grid; justify-items: start; gap: 12px; padding: 24px 0; }
+.load-error p { margin: 0; }
 
 .home-action:visited {
   color: var(--ds-silicon-ink, #0c4a6e);
