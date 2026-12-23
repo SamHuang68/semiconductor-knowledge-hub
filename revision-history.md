@@ -11,15 +11,16 @@
 - 修改：
   - 互動模型（28 個 `engineering/*.js`）：字級一律 13 以上，碰到圖形或別的字的標籤移開或換行。
   - `engineering-diagram-reader.js`：打開時先看整張圖放得下、字又夠大就顯示全圖；否則放大到字約 12px，左右滑動看其餘部分。「看全圖」「閱讀比例」按鈕保留，按「看全圖」就回到原本的樣子。
-  - `engineering-objects.css`、`design-system.css`：圖與照片並排時，圖欄至少 740px；改成上下排列的門檻從 980px 提高到 1180px。
+  - `engineering-objects.css`、`design-system.css`：圖與照片並排時，圖欄至少 740px。並排或上下排列改看模型本身的寬度，滿 1020px 才並排，不再看視窗寬度；`engineering-object-controls.js` 為此多包一層外框來量寬度。
   - 章節圖（`pictorials/`、`section-diagrams.js`、`chapter-figures.js`）：最小字級 11，標籤與方塊跟著調整；760px 以下圖面寬度 600 → 700px，在圖框裡左右滑動。
   - 第 0 章資料圖（`sourced-charts.js`）：字級 13；860px 以下圖面至少 702px 寬，在圖框裡左右滑動。
   - 情境探索：手機與雙欄較窄時放大步驟圖的字，不需要左右滑動；1024–1400px 寬時鰭式電晶體圖加大；晶圓圖示的「Si」加大。
 - 一併修好原本就看不全的字：第 0 章「亞太」被切成「太」、第 5 章英文「Silicon germanium」、第 22 章英文「different specifications」。
 - 結果：390、768、1200、1440px 寬，中英文的章節圖、資料圖與情境圖都在 12px 以上；模型在 11.4px 以上（只差一點就放得下時維持整張圖，不多出左右捲動）。逐張比對新舊文字：章節圖 492 張相同；模型 160 個畫面有 157 個相同，另外 3 個是排版調整（第 3 章中英文的「·」改成換行，第 9 章英文「Marangoni surface-tension-gradient force」改寫成「Marangoni force (surface-tension gradient)」）。
-- 取捨：手機上模型一打開是放大的局部，要左右滑動或按「看全圖」才看得到整張；章節圖與第 0 章資料圖在手機上要滑動的距離變長；寬度 981–1179px 的視窗，模型的圖與照片從並排改為上下排列，頁面變長。
-- 測試：`scripts/verify-svg-contrast.mjs` 加上四項檢查：字級、跑出圖框、互相重疊、被後面的圖形蓋住。字級用讀者打開時的預設畫面量，四種寬度共 2,936 張圖。同一檢查在 3.5.3 有 1,838 筆不通過。`scripts/test-chapter-loading.mjs` 的圖面指紋更新，理由寫在檔內。`scripts/verify-bilingual-ui.mjs` 比對前先把分行的標籤併回同一段字，規則不變。`scripts/verify-legend-reading.mjs` 補上「捲到模型附近才載入」，否則等不到模型。
-- 驗證：`npm run verify` 21 項門禁、`node scripts/build-site.mjs`（335 檔、2,606 個相對參照）與 `npm run verify:browser`（版面 27 組、圖面 1,341 個畫面與 19,831 段文字、四種寬度 2,936 張圖）全數通過。圖例閱讀的「操作」「交錯」案例通過；「畫面」案例與 `verify-engineering-object-operations.mjs` 在 3.5.3 就不通過，原因相同，未處理。只在 Chromium 量測，未在 Firefox、WebKit 與實體手機測試。
+- 取捨：手機上模型一打開是放大的局部，要左右滑動或按「看全圖」才看得到整張；章節圖與第 0 章資料圖在手機上要滑動的距離變長；模型寬度不到 1020px 時，圖與照片從並排改為上下排列，頁面變長。以視窗寬度來說，章節目錄收合時約在 981–1150px，展開時約在 981–1400px。
+- 測試：`scripts/verify-svg-contrast.mjs` 加上五項檢查：字級、跑出圖框、互相重疊、被後面的圖形蓋住，以及模型的圖或照片被卡片切掉。字級用讀者打開時的預設畫面量，四種寬度加上 1200px 寬展開章節目錄，共 3,592 張圖。前四項在 3.5.3 有 1,838 筆不通過。`scripts/test-chapter-loading.mjs` 的圖面指紋更新，理由寫在檔內。`scripts/verify-bilingual-ui.mjs` 比對前先把分行的標籤併回同一段字，規則不變。`scripts/verify-legend-reading.mjs` 補上「捲到模型附近才載入」，否則等不到模型。
+- 上線前審查發現並修好：章節目錄展開時內文變窄，視窗寬 1180–1400px 之間，模型的照片右側被切掉最多 156px。原本的檢查只量目錄收合的畫面，所以沒有發現；加上展開的畫面後，修正前有 142 筆不通過，修正後是 0。
+- 驗證：`npm run verify` 21 項門禁、`node scripts/build-site.mjs`（335 檔、2,606 個相對參照）與 `npm run verify:browser`（版面 27 組、圖面 1,341 個畫面與 19,831 段文字、字級 3,592 張圖）全數通過。圖例閱讀的「操作」「交錯」案例通過；「畫面」案例與 `verify-engineering-object-operations.mjs` 在 3.5.3 就不通過，原因相同，未處理。自動檢查只用 Chromium；Firefox 與 WebKit 另外量過全部章節的中文手機寬度，以及第 4、20 章中英文的手機與桌機寬度，字級都符合，並確認第 4 章模型的四種檢視與全螢幕。未在實體手機測試。
 - 未處理：視窗窄到 320px 時，情境探索步驟圖的字約 10.6px。
 
 ## 3.5.3 · 2026-12-23 · 第 23 章時序圖的字放大

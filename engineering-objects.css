@@ -743,6 +743,8 @@
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
 }
 
+.eng-obj-stage-frame { container: model / inline-size; }
+
 .eng-obj-stage {
   position: relative;
   width: 100%;
@@ -755,8 +757,9 @@
   grid-template-columns: minmax(740px, 23fr) minmax(0, 17fr);
 }
 
-/* 並列時圖至少 740px 寬，圖中最小的 13 單位字才不會縮到 12px 以下；放不下就上下排列 */
-@media (max-width: 1179px) {
+/* 並列時圖至少 740px 寬，圖中最小的 13 單位字才不會縮到 12px 以下；連同照片 280px 放不下就上下排列。
+   看模型的實際寬度，不看視窗寬度：章節目錄展開時模型會變窄 */
+@container model (max-width: 1019.98px) {
   .eng-obj-stage.is-view-split {
     grid-template-columns: 1fr;
   }
@@ -765,7 +768,7 @@
   }
 }
 
-@media (min-width: 1180px) {
+@container model (min-width: 1020px) {
   .eng-obj-stage.is-view-split { grid-template-rows: auto auto auto minmax(0, 1fr) auto; align-items: start; }
   .is-view-split > .eng-obj-viewport { grid-area: 2 / 1 / span 3; align-self: stretch; border-right: 1px solid var(--ds-line-subtle); }
   .is-view-split .photo-panel-header { grid-area: 2 / 2; }
@@ -796,7 +799,7 @@
 .eng-obj-stage:is(.is-view-split, .is-view-photo) .eng-real-photo { height: auto; max-height: none; }
 .eng-obj-stage.is-view-photo .photo-img-wrap { width: fit-content; max-width: 100%; margin-inline: auto; }
 .eng-obj-stage.is-view-photo .eng-real-photo { width: auto; max-width: 100%; max-height: max(480px, 100vh - 160px); }
-@media (max-width: 1179px) {
+@container model (max-width: 1019.98px) {
   .eng-obj-stage.is-view-split .photo-img-wrap { width: fit-content; max-width: 100%; margin-inline: auto; }
   .eng-obj-stage.is-view-split .eng-real-photo { width: auto; max-width: 100%; max-height: max(480px, 100vh - 160px); }
 }
@@ -879,7 +882,7 @@
 }
 /* 並列與疊合時面板本身不成格，照片與說明各自排進舞台的格線 */
 .is-view-overlay > .eng-obj-photo-panel { display: contents; }
-@media (min-width: 1180px) { .is-view-split > .eng-obj-photo-panel { display: contents; } }
+@container model (min-width: 1020px) { .is-view-split > .eng-obj-photo-panel { display: contents; } }
 
 .photo-panel-header {
   padding: 10px 24px;

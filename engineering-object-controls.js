@@ -986,7 +986,10 @@ export function renderEngineeringCard(container, markup, labels) {
       const stage = doc.createElement('div');
       stage.className = 'eng-obj-stage is-view-' + state.viewMode;
       stage.style.setProperty('--curtain-pos', (state.curtainPos || 50) + '%');
-      viewport.before(stage);
+      const frame = doc.createElement('div'); // 只用來量寬度：並排或上下排列看模型的實際寬度，見 engineering-objects.css
+      frame.className = 'eng-obj-stage-frame';
+      viewport.before(frame);
+      frame.append(stage);
       stage.append(viewport);
 
       const photoPanel = doc.createElement('aside');

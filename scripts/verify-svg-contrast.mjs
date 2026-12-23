@@ -9,7 +9,7 @@
  *
  * 用法：node scripts/verify-svg-contrast.mjs [--dir <已建置的網站>] [--only <畫面名稱片段>] [--no-states] [--shots <目錄>] [--report <檔案>]
  * 第 23 章的時序圖由外部套件繪製，需要網路。
- * 字級（3.5.4）：圖會跟著欄寬縮小，字也跟著縮小，所以量的是畫面上的大小。手機、平板、窄視窗與桌機各量每張圖、模型每個分頁與情境探索每一步，模型用打開時的預設畫面；量對比的每個畫面也一起量。
+ * 字級（3.5.4）：圖會跟著欄寬縮小，字也跟著縮小，所以量的是畫面上的大小。手機、平板、窄視窗與桌機各量每張圖、模型每個分頁與情境探索每一步，窄視窗再展開章節目錄量一次，模型用打開時的預設畫面；量對比的每個畫面也一起量。
  * 判準：圖內文字 ≥ 12px（模型整張放得下時 ≥ 11.4px，見 engineering-diagram-reader.js）；一般文字 ≥ 4.5:1、大字 ≥ 3:1，未達標的筆畫不得超過 10%；不透明且明度 < 0.12 的填色不得覆蓋模型 6% 以上的圖面。
  */
 import assert from 'node:assert/strict';
@@ -29,6 +29,7 @@ const reportFile = arg('--report');
 const MAX_LOW_SHARE = 0.1;
 const MIN_PX = 12, MIN_MODEL_PX = 11.4;
 const WIDTHS = [390, 768, 1200, 1440]; // 手機、平板、窄視窗、桌機
+const OPEN_NAV_WIDTH = 1200; // 這個寬度另外展開章節目錄再量一次：內文變窄，視窗寬度不變
 const BROWSERS = 4, PAGES_EACH = 4; // 截圖在同一個瀏覽器裡會排隊，分成幾個瀏覽器才真的平行
 assert.ok(existsSync(path.join(siteDir, 'index.html')), `找不到已建置的網站（${siteDir}），請先執行 node scripts/build-site.mjs`);
 if (shotDir) await mkdir(shotDir, { recursive: true });
@@ -181,6 +182,12 @@ async function checkSizes(page, scope, view) {
   for (const meta of metas) if (meta?.texts.length) { checkSize(meta, view); sizedViews++; }
 }
 
+// 模型的圖與照片不得超出卡片，超出的部分會被切掉
+async function checkCut(page, view) {
+  const cut = await page.$$eval('.eng-obj-card :is(.eng-obj-viewport, .photo-img-wrap)', els => els.filter(e => e.checkVisibility()).map(e => [e.matches('.photo-img-wrap') ? '照片' : '圖', Math.round(e.getBoundingClientRect().right - e.closest('.eng-obj-card').getBoundingClientRect().right)]).filter(([, over]) => over > 1));
+  for (const [what, over] of cut) sizeFails.add(`${view} 的${what}被切掉 ${over}px`);
+}
+
 async function measure(page, svg, view) {
   const meta = await svg.evaluate(collect);
   if (!meta || !meta.texts.length || seen.has(meta.signature)) return;
@@ -306,18 +313,24 @@ for (const [mode, lang, theme] of [['中文', 'zh', 'light'], ['英文', 'en', '
     }
   }]);
   jobs.push([`${mode} 情境探索`, page => eachScenario(page, hash => measureAll(page, '.route-panel:not([hidden])', `${mode} ${hash}`))]);
-  if (theme === 'light') for (const width of WIDTHS) {
+  if (theme === 'light') for (const [width, openNav] of [...WIDTHS.map(w => [w, false]), [OPEN_NAV_WIDTH, true]]) {
+    const at = `（${width}px 寬${openNav ? '、目錄展開' : ''}）`;
     // 七章共用一個分頁，省下重複載入
-    for (let i = 0; i < ids.length; i += 7) jobs.push([`${mode} ${ids.slice(i, i + 7).join(' ')}（${width}px 寬）`, async page => {
+    for (let i = 0; i < ids.length; i += 7) jobs.push([`${mode} ${ids.slice(i, i + 7).join(' ')}${at}`, async page => {
       await page.setViewportSize({ width, height: 1000 });
+      if (openNav) await page.addInitScript(() => { if (location.protocol !== 'about:') localStorage.setItem('skh-sidebar', 'open'); });
       for (const id of ids.slice(i, i + 7)) {
         await page.goto('about:blank');
         await openChapter(page, id);
-        await checkSizes(page, '#route-dynamic :is(figure, .mermaid-diagram)', `${mode} ${id}（${width}px 寬）`);
-        for await (const [, tab] of modelTabs(page)) await checkSizes(page, '.eng-obj-card .eng-obj-viewport', `${mode} ${id} 模型 ${tab}（${width}px 寬）`);
+        assert.equal(await page.evaluate(() => document.documentElement.dataset.sidebar), openNav ? 'open' : 'rail', '章節目錄的狀態不對');
+        await checkSizes(page, '#route-dynamic :is(figure, .mermaid-diagram)', `${mode} ${id}${at}`);
+        for await (const [, tab] of modelTabs(page)) {
+          await checkSizes(page, '.eng-obj-card .eng-obj-viewport', `${mode} ${id} 模型 ${tab}${at}`);
+          await checkCut(page, `${mode} ${id} 模型 ${tab}${at}`);
+        }
       }
     }]);
-    jobs.push([`${mode} 情境探索（${width}px 寬）`, async page => {
+    if (!openNav) jobs.push([`${mode} 情境探索（${width}px 寬）`, async page => {
       await page.setViewportSize({ width, height: 1000 });
       await eachScenario(page, hash => checkSizes(page, '.route-panel:not([hidden])', `${mode} ${hash}（${width}px 寬）`), false);
     }]);
@@ -364,7 +377,7 @@ for (const d of dark) console.error(`[FAIL] ${d.view} 深色填色 ${d.fill} 覆
 for (const t of sizeFails) console.error(`[FAIL] ${t}`);
 for (const j of failedJobs) console.error(`[FAIL] 沒量完：${j}`);
 for (const e of pageErrors) console.error(`[FAIL] 頁面錯誤：${e}`);
-console.log(`量測 ${results.length} 個不同的畫面（${withStates ? '含' : '不含'}互動狀態）、${texts} 段文字；${WIDTHS.join('、')}px 寬另量 ${sizedViews} 張圖的字級`);
+console.log(`量測 ${results.length} 個不同的畫面（${withStates ? '含' : '不含'}互動狀態）、${texts} 段文字；${WIDTHS.join('、')}px 寬與目錄展開時另量 ${sizedViews} 張圖的字級`);
 if (fails.length || dark.length || sizeFails.size || failedJobs.length || pageErrors.size || !results.length) {
   console.error(`=== 圖內文字對比門禁失敗：對比 ${fails.length}、深色填色 ${dark.length}、字級與出框 ${sizeFails.size}、沒量完 ${failedJobs.length}、頁面錯誤 ${pageErrors.size} ===`);
   process.exitCode = 1;
