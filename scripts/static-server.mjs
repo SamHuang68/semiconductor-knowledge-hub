@@ -94,6 +94,11 @@ export async function startStaticServer() {
   });
 
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  // Chrome 不連 10080 以下的部分連接埠（例如 6669），抽到就換一個
+  while (server.address().port <= 10080) {
+    await new Promise(resolve => server.close(resolve));
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  }
   const { port } = server.address();
   return {
     server,

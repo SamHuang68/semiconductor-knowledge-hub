@@ -1040,6 +1040,7 @@ async function main() {
             return card.dataset.stepNum === n && Math.abs(offset) <= 2 && list.top < innerHeight - 60;
           }, num, { timeout: 5000 }).then(() => true, () => false);
           const picked = await atStation('08');
+          await page.evaluate(() => new Promise(requestAnimationFrame)); // 等這次捲動的事件送出：同一格畫面裡再捲一次會被略過，機器忙時就會誤報；真人不會這麼快
           await page.locator('#atlasGrid').evaluate(list => { list.scrollTop = list.querySelector('[data-step-num="05"]').offsetTop - list.offsetTop; });
           if (!picked || !(await atStation('05'))) modalFailures.push(`${mountName} #atlasModal ${size.width}×${size.height} 選站點或捲動清單後，卡片與目前這一站不一致`);
         }
