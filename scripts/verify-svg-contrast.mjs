@@ -8,6 +8,7 @@
  * 藏字那張在這些位置的顏色就是筆畫底下真正的底色。只看外框會漏掉「一半的字跑出色塊」，也會誤判圓圈裡的字母。
  *
  * 用法：node scripts/verify-svg-contrast.mjs [--dir <已建置的網站>] [--only <畫面名稱片段>] [--no-states] [--shots <目錄>] [--report <檔案>]
+ * 第 23 章的時序圖由外部套件繪製（需要網路），另外確認桌機、平板、手機顯示的字都不小於 12px。
  * 判準：一般文字 ≥ 4.5:1、大字 ≥ 3:1，未達標的筆畫不得超過 10%；不透明且明度 < 0.12 的填色不得覆蓋模型 6% 以上的圖面。
  */
 import assert from 'node:assert/strict';
@@ -47,6 +48,7 @@ const { chromium } = resolvePlaywrightPackage();
 const browsers = await Promise.all(Array.from({ length: BROWSERS }, () => chromium.launch(resolveBrowserLaunchOptions())));
 const pageErrors = new Set();
 const results = [];
+const smallText = [];
 const seen = new Set(); // 內容與顏色都相同的圖只量一次（同一張圖會出現在多個情境，琥珀主題也多半不變色）
 
 const PROBE_CSS = `
@@ -223,6 +225,16 @@ for (const [mode, lang, theme] of [['中文', 'zh', 'light'], ['英文', 'en', '
       if (!card) document.querySelector('.engineering-object-mount')?.scrollIntoView({ block: 'center', behavior: 'instant' });
       return !!card;
     }, null, { polling: 100 });
+    if (await page.locator('.mermaid-diagram').count()) {
+      // 3.5.3：等圖畫好才量；圖會縮到內文欄寬，字跟著縮小（3.5.2 在 1440px 寬時中文 9.3px、英文 7.3px）
+      const flow = page.locator('.mermaid-rendered svg').first();
+      await flow.waitFor();
+      for (const width of [390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 1000 });
+        const px = await flow.evaluate(svg => Math.min(...[...svg.querySelectorAll('text')].map(t => parseFloat(getComputedStyle(t).fontSize) * t.getScreenCTM().a)));
+        if (!(px >= 12)) smallText.push(`${mode} ${id} 時序圖在 ${width}px 寬時字只有 ${px.toFixed(1)}px`);
+      }
+    }
     await page.evaluate(async () => { document.querySelectorAll('details').forEach(d => { d.open = true; }); await document.fonts.ready; });
     await page.waitForTimeout(150);
     await measureAll(page, '#route-dynamic', `${mode} ${id}`, '.eng-obj-card');
@@ -291,11 +303,12 @@ const dark = results.flatMap(v => v.darkShapes.map(s => ({ view: v.view, ...s })
 if (reportFile) await writeFile(reportFile, JSON.stringify({ views: results.length, texts, contrastFails: fails, largeDarkShapes: dark, failedJobs, pageErrors: [...pageErrors], controls: Object.fromEntries(controls) }, null, 1));
 for (const f of fails) console.error(`[FAIL] ${f.view}「${f.text}」對比 ${f.ratio}:1 < ${f.need}:1（${Math.round(f.share * 100)}% 的筆畫）`);
 for (const d of dark) console.error(`[FAIL] ${d.view} 深色填色 ${d.fill} 覆蓋 ${(d.frac * 100).toFixed(1)}% 圖面`);
+for (const t of smallText) console.error(`[FAIL] ${t}，不得小於 12px`);
 for (const j of failedJobs) console.error(`[FAIL] 沒量完：${j}`);
 for (const e of pageErrors) console.error(`[FAIL] 頁面錯誤：${e}`);
 console.log(`量測 ${results.length} 個不同的畫面（${withStates ? '含' : '不含'}互動狀態）、${texts} 段文字`);
-if (fails.length || dark.length || failedJobs.length || pageErrors.size || !results.length) {
-  console.error(`=== 圖內文字對比門禁失敗：對比 ${fails.length}、深色填色 ${dark.length}、沒量完 ${failedJobs.length}、頁面錯誤 ${pageErrors.size} ===`);
+if (fails.length || dark.length || smallText.length || failedJobs.length || pageErrors.size || !results.length) {
+  console.error(`=== 圖內文字對比門禁失敗：對比 ${fails.length}、深色填色 ${dark.length}、字太小 ${smallText.length}、沒量完 ${failedJobs.length}、頁面錯誤 ${pageErrors.size} ===`);
   process.exitCode = 1;
 } else {
   console.log('[PASS] 圖內文字全部達 WCAG AA，模型無大面積深色填色');
