@@ -45,7 +45,7 @@ export function renderCMPObject(container, lang = 'zh') {
               <line x1="-180" y1="0" x2="180" y2="0" stroke="#38bdf8" stroke-width="1.2" opacity="0.6"/>
               <line x1="0" y1="-180" x2="0" y2="180" stroke="#38bdf8" stroke-width="1.2" opacity="0.6"/>
             </g>
-            <text x="0" y="206" text-anchor="middle" fill="#94a3b8" font-size="11.5">${t.ch08_pad_label}</text>
+            <text x="0" y="206" text-anchor="middle" fill="#94a3b8" font-size="13">${t.ch08_pad_label}</text>
           </g>
 
           <!-- 2. 晶圓研磨頭 (Carrier Head, 倒扣 300mm 晶圓) -->
@@ -58,8 +58,8 @@ export function renderCMPObject(container, lang = 'zh') {
               <circle cx="0" cy="0" r="8" fill="#f59e0b"/>
             </g>
             <line x1="80" y1="0" x2="120" y2="0" stroke="#0284c7" stroke-width="1.2"/>
-            <text x="135" y="-8" text-anchor="start" fill="#38bdf8" font-size="12" font-weight="700">${svgTextLines(t.ch08_head_label.replace(' (', '\n('), 135, -8)}</text>
-            <text x="0" y="98" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? svgTextLines(`300mm wafer\n(down-force P: ${pressure.toFixed(1)} psi)`, 0, 98, 13) : `300mm 晶圓 (下向壓 P: ${pressure.toFixed(1)} psi)`}</text>
+            <text x="135" y="-8" text-anchor="start" fill="#38bdf8" font-size="13" font-weight="700">${svgTextLines(t.ch08_head_label.replace(' (', '\n('), 135, -8)}</text>
+            <text x="0" y="98" text-anchor="middle" fill="#94a3b8" font-size="13" data-ink="halo">${lang === 'en' ? svgTextLines(`300mm wafer\n(down-force P:\n${pressure.toFixed(1)} psi)`, 0, 92, 15) : svgTextLines(`300mm 晶圓\n(下向壓 P: ${pressure.toFixed(1)} psi)`, 0, 98, 15)}</text>
           </g>
 
           <!-- 3. 研磨液滴注臂 (Slurry Delivery Arm) -->
@@ -69,14 +69,14 @@ export function renderCMPObject(container, lang = 'zh') {
             <!-- 滴落研磨液滴 -->
             <circle cx="150" cy="30" r="4" fill="#38bdf8" opacity="0.8"/>
             <circle cx="150" cy="60" r="5" fill="#38bdf8" opacity="0.85"/>
-            <text x="0" y="-40" fill="#38bdf8" font-size="11">${t.ch08_slurry_arm}</text>
+            <text x="0" y="-40" fill="#38bdf8" font-size="13">${t.ch08_slurry_arm}</text>
           </g>
 
           <!-- 4. 鑽石修整器 (Diamond Conditioner Disk) -->
           <g transform="translate(190, 290)">
-            <circle cx="0" cy="0" r="38" fill="#334155" stroke="#f59e0b" stroke-width="1.5"/>
-            <text x="0" y="4" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="700">${lang === 'en' ? svgTextLines("Diamond\nconditioner\ndisk", 0, -12, 14) : "鑽石修整盤"}</text>
-            <text x="44" y="4" fill="#94a3b8" font-size="9.5">${svgTextLines(lang === 'en' ? "Deglaze /\nroughen" : "去除釉質 /\n粗糙化", 44, 4, 12)}</text>
+            <circle cx="0" cy="0" r="42" fill="#334155" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="0" y="4" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Diamond\nconditioner\ndisk", 0, -11, 15) : "鑽石修整盤"}</text>
+            <text x="46" y="4" fill="#94a3b8" font-size="13" data-ink="halo">${svgTextLines(lang === 'en' ? "Deglaze /\nroughen" : "去除釉質 /\n粗糙化", 46, 4, 15)}</text>
           </g>
 
           <!-- 速度與 Preston 標註 -->
@@ -113,7 +113,7 @@ export function renderCMPObject(container, lang = 'zh') {
             <rect x="0" y="0" width="600" height="40" fill="#334155" stroke="#64748b"/>
             <!-- 墊表面粗糙微峰 (Asperities) -->
             <path d="M 0,40 Q 50,55 100,40 Q 150,55 200,40 Q 250,55 300,40 Q 350,55 400,40 Q 450,55 500,40 Q 550,55 600,40 Z" fill="#475569"/>
-            <text x="300" y="24" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="700">${lang === 'en' ? "Polyurethane polishing pad asperities press down for abrasion" : "聚氨酯研磨墊粗糙微峰 (Pad Asperities 下壓磨削)"}</text>
+            <text x="300" y="24" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="700">${lang === 'en' ? "Polyurethane polishing pad asperities press down for abrasion" : "聚氨酯研磨墊粗糙微峰 (Pad Asperities 下壓磨削)"}</text>
           </g>
 
           <!-- 研磨液納米磨粒 (CeO2 / SiO2 Abrasive Particles) -->
@@ -121,7 +121,7 @@ export function renderCMPObject(container, lang = 'zh') {
             <circle cx="220" cy="115" r="7"/><circle cx="350" cy="118" r="7"/><circle cx="480" cy="116" r="7"/>
             <circle cx="280" cy="140" r="6"/><circle cx="410" cy="142" r="6"/>
           </g>
-          <text x="650" y="125" fill="#38bdf8" font-size="11">${lang === 'en' ? svgTextLines("Nano-abrasives\n(SiO₂ / CeO₂)", 650, 125, 17) : "奈米磨粒 (SiO₂ / CeO₂)"}</text>
+          <text x="650" y="125" fill="#38bdf8" font-size="13">${lang === 'en' ? svgTextLines("Nano-abrasives\n(SiO₂ / CeO₂)", 650, 125, 17) : "奈米磨粒 (SiO₂ / CeO₂)"}</text>
 
           <!-- 下方晶圓表面微觀輪廓：突出高點 vs 低窪處 -->
           <g transform="translate(100, 180)">
@@ -136,9 +136,9 @@ export function renderCMPObject(container, lang = 'zh') {
             <rect x="0" y="76" width="150" height="6" fill="#10b981"/>
             <rect x="300" y="76" width="150" height="6" fill="#10b981"/>
 
-            <text x="225" y="25" text-anchor="middle" fill="#ef4444" font-size="12" font-weight="700">${lang === 'en' ? svgTextLines("High spots under pressure:\nmechanical oxide removal", 225, 8, 17) : "高點受壓：機械磨除氧化層"}</text>
-            <text x="75" y="115" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">${lang === 'en' ? svgTextLines("Low areas: no pressure;\npassivation protection", 75, 115, 17) : "低處不承受壓力：鈍化保護"}</text>
-            <text x="375" y="115" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">${lang === 'en' ? svgTextLines("Low areas: no pressure;\npassivation protection", 375, 115, 17) : "低處不承受壓力：鈍化保護"}</text>
+            <text x="225" y="25" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("High spots under pressure:\nmechanical oxide removal", 225, 8, 17) : "高點受壓：機械磨除氧化層"}</text>
+            <text x="79" y="115" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Low areas: no pressure;\npassivation protection", 79, 115, 17) : svgTextLines("低處不承受壓力：\n鈍化保護", 79, 115, 17)}</text>
+            <text x="375" y="115" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Low areas: no pressure;\npassivation protection", 375, 115, 17) : svgTextLines("低處不承受壓力：\n鈍化保護", 375, 115, 17)}</text>
           </g>
         </svg>
       `;
@@ -175,7 +175,7 @@ export function renderCMPObject(container, lang = 'zh') {
             <rect x="215" y="80" width="70" height="140" fill="#dbeafe"/>
             <!-- 寬銅導線中央下陷 -->
             <path d="M 95,80 Q 155,105 215,80 L 215,220 L 95,220 Z" fill="#f4b183"/>
-            <text x="155" y="125" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="700" data-ink="halo">${lang === 'en' ? svgTextLines("Elastic pad bends down,\ndepressing the center", 155, 125, 17) : "研磨墊彈性下彎造成中央凹陷"}</text>
+            <text x="155" y="125" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700" data-ink="halo">${lang === 'en' ? svgTextLines("Elastic pad bends down,\ndepressing the center", 155, 125, 17) : "研磨墊彈性下彎造成中央凹陷"}</text>
           </g>
 
           <!-- 2. 假圖形填補 (Dummy Metal Fill) -->
@@ -190,7 +190,7 @@ export function renderCMPObject(container, lang = 'zh') {
               <rect x="125" y="80" width="25" height="140"/><rect x="165" y="80" width="25" height="140"/>
               <rect x="205" y="80" width="25" height="140"/><rect x="245" y="80" width="25" height="140"/>
             </g>
-            <text x="155" y="238" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? svgTextLines("Dummy fill balances pattern density\nSchematic; not a flatness guarantee", 155, 238, 15) : "虛設填補平衡圖形密度 · 示意非平坦度保證"}</text>
+            <text x="155" y="238" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Dummy fill balances pattern density\nSchematic; not a flatness guarantee", 155, 238, 15) : "虛設填補平衡圖形密度 · 示意非平坦度保證"}</text>
           </g>
         </svg>
       `;

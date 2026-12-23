@@ -23,13 +23,13 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
           <!-- 上方互動控制按鈕 -->
           <g transform="translate(100, 20)">
             <rect x="0" y="0" width="190" height="26" rx="4" id="rowHammerAttackBtn" role="button" tabindex="0" aria-label="${esc(L("激發攻擊行 25000 次", "Activate aggressor 25,000 times"))}" fill="#ef4444" style="cursor: pointer;"/>
-            <text x="95" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="750" pointer-events="none">${L("激發攻擊行 (+25,000次)", "Activate row (+25,000)")}</text>
+            <text x="95" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750" pointer-events="none">${L("激發攻擊行 (+25,000次)", "Activate row (+25,000)")}</text>
 
             <rect x="210" y="0" width="170" height="26" rx="4" id="rowHammerTrrBtn" role="button" tabindex="0" aria-label="${esc(L("刷新並重設教學示例", "Refresh and reset the teaching example"))}" fill="#10b981" style="cursor: pointer;"/>
-            <text x="295" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="750" pointer-events="none">${L("刷新／重設示例 ↺", "Refresh / reset demo ↺")}</text>
+            <text x="295" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750" pointer-events="none">${L("刷新／重設示例 ↺", "Refresh / reset demo ↺")}</text>
 
             <rect x="400" y="0" width="160" height="26" rx="4" id="rowHammerResetBtn" role="button" tabindex="0" aria-label="${esc(L("重設教學計數器", "Reset the teaching counter"))}" fill="#1e293b" stroke="#475569" stroke-width="1" style="cursor: pointer;"/>
-            <text x="480" y="17" text-anchor="middle" fill="#cbd5e1" font-size="11" pointer-events="none">${L("重置計數器", "Reset counter")}</text>
+            <text x="480" y="17" text-anchor="middle" fill="#cbd5e1" font-size="13" pointer-events="none">${L("重置計數器", "Reset counter")}</text>
           </g>
 
           <!-- 中央：三相鄰字元線 (Wordlines) 微觀物理剖面 -->
@@ -39,50 +39,50 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
             <!-- 1. 上方受害行 (Victim Row N-1) -->
             <g transform="translate(40, 25)">
               <rect x="0" y="0" width="340" height="65" rx="4" fill="#0f172a" stroke="${isFlipped ? '#ef4444' : '#334155'}" stroke-width="${isFlipped ? 2 : 1}"/>
-              <text x="20" y="25" fill="${isFlipped ? '#ef4444' : '#38bdf8'}" font-size="11" font-weight="750">${L("受害行 N−1 儲存電容", "Victim row N−1 capacitors")}</text>
+              <text x="20" y="25" fill="${isFlipped ? '#ef4444' : '#38bdf8'}" font-size="13" font-weight="750">${L("受害行 N−1 儲存電容", "Victim row N−1 capacitors")}</text>
               <!-- 電荷狀態條 -->
               <rect x="20" y="35" width="190" height="16" rx="3" fill="#1e293b"/>
               <rect x="20" y="35" width="${(chargeLevel / 100) * 190}" height="16" rx="3" fill="${isFlipped ? '#ef4444' : '#10b981'}"/>
-              <text x="220" y="48" fill="${isFlipped ? '#ef4444' : '#cbd5e1'}" font-size="10.5" font-weight="700">${L("電荷", "Charge")}: ${chargeLevel}%</text>
-              <text x="325" y="25" text-anchor="end" fill="${isFlipped ? '#ef4444' : '#34d399'}" font-size="12" font-weight="800">${isFlipped ? L("位元 0（翻轉）", "Bit 0 (flipped)") : L("位元 1", "Bit 1")}</text>
+              <text x="220" y="48" fill="${isFlipped ? '#ef4444' : '#cbd5e1'}" font-size="13" font-weight="700">${L("電荷", "Charge")}: ${chargeLevel}%</text>
+              <text x="325" y="25" text-anchor="end" fill="${isFlipped ? '#ef4444' : '#34d399'}" font-size="13" font-weight="800">${isFlipped ? L("位元 0（翻轉）", "Bit 0 (flipped)") : L("位元 1", "Bit 1")}</text>
             </g>
 
             <!-- 2. 中間攻擊行 (Aggressor Row N - 被高頻頻繁開關) -->
             <g transform="translate(40, 110)">
               <rect x="0" y="0" width="340" height="85" rx="4" fill="#1e1b4b" stroke="#f59e0b" stroke-width="2"/>
-              <text x="20" y="25" fill="#f59e0b" font-size="12" font-weight="800">${L("⚡ 攻擊行 N 字元線", "⚡ Aggressor row N")}</text>
-              <text x="20" y="45" fill="#cbd5e1" font-size="10.5">${L("累計激發", "Activations")}: <tspan fill="#f59e0b" font-weight="800">${hammerActivations.toLocaleString()}</tspan></text>
+              <text x="20" y="25" fill="#f59e0b" font-size="13" font-weight="800">${L("⚡ 攻擊行 N 字元線", "⚡ Aggressor row N")}</text>
+              <text x="20" y="45" fill="#cbd5e1" font-size="13">${L("累計激發", "Activations")}: <tspan fill="#f59e0b" font-weight="800">${hammerActivations.toLocaleString()}</tspan></text>
               <!-- 頻繁震盪的電壓方波示意 -->
               <path d="M 20,70 L 40,70 L 40,55 L 60,55 L 60,70 L 80,70 L 80,55 L 100,55 L 100,70 L 120,70 L 120,55 L 140,55 L 140,70 L 160,70" fill="none" stroke="#f59e0b" stroke-width="2"/>
-              <text x="180" y="68" fill="#f59e0b" font-size="10">${L("示例 V_WL: 1.2V ↔ 0V", "Example V_WL: 1.2V ↔ 0V")}</text>
+              <text x="180" y="68" fill="#f59e0b" font-size="13">${L("示例 V_WL: 1.2V ↔ 0V", "Example V_WL: 1.2V ↔ 0V")}</text>
             </g>
 
             <!-- 3. 下方受害行 (Victim Row N+1) -->
             <g transform="translate(40, 215)">
               <rect x="0" y="0" width="340" height="65" rx="4" fill="#0f172a" stroke="${isFlipped ? '#ef4444' : '#334155'}" stroke-width="${isFlipped ? 2 : 1}"/>
-              <text x="20" y="25" fill="${isFlipped ? '#ef4444' : '#38bdf8'}" font-size="11" font-weight="750">${L("受害行 N+1 儲存電容", "Victim row N+1 capacitors")}</text>
+              <text x="20" y="25" fill="${isFlipped ? '#ef4444' : '#38bdf8'}" font-size="13" font-weight="750">${L("受害行 N+1 儲存電容", "Victim row N+1 capacitors")}</text>
               <!-- 電荷狀態條 -->
               <rect x="20" y="35" width="190" height="16" rx="3" fill="#1e293b"/>
               <rect x="20" y="35" width="${(chargeLevel / 100) * 190}" height="16" rx="3" fill="${isFlipped ? '#ef4444' : '#10b981'}"/>
-              <text x="220" y="48" fill="${isFlipped ? '#ef4444' : '#cbd5e1'}" font-size="10.5" font-weight="700">${L("電荷", "Charge")}: ${chargeLevel}%</text>
-              <text x="325" y="25" text-anchor="end" fill="${isFlipped ? '#ef4444' : '#34d399'}" font-size="12" font-weight="800">${isFlipped ? L("位元 0（翻轉）", "Bit 0 (flipped)") : L("位元 1", "Bit 1")}</text>
+              <text x="220" y="48" fill="${isFlipped ? '#ef4444' : '#cbd5e1'}" font-size="13" font-weight="700">${L("電荷", "Charge")}: ${chargeLevel}%</text>
+              <text x="325" y="25" text-anchor="end" fill="${isFlipped ? '#ef4444' : '#34d399'}" font-size="13" font-weight="800">${isFlipped ? L("位元 0（翻轉）", "Bit 0 (flipped)") : L("位元 1", "Bit 1")}</text>
             </g>
 
             <!-- 右側：物理原理與資安警示看板 -->
-            <g transform="translate(400, 25)">
-              <rect x="0" y="0" width="255" height="255" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-              <text x="127" y="25" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">${L("RowHammer 示意", "RowHammer illustration")}</text>
+            <g transform="translate(394, 25)">
+              <rect x="0" y="0" width="270" height="255" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+              <text x="135" y="25" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${L("RowHammer 示意", "RowHammer illustration")}</text>
               <line x1="20" y1="35" x2="235" y2="35" stroke="#334155"/>
 
-              <text x="15" y="60" fill="#cbd5e1" font-size="10.5">${L("• 幾何：示意，非按比例", "• Geometry: not to scale")}</text>
-              <text x="15" y="85" fill="#cbd5e1" font-size="10.5">${L("• 機制：反覆激發擾動鄰近儲存格", "• Repeated activation disturbs nearby cells")}</text>
-              <text x="15" y="110" fill="#cbd5e1" font-size="10.5">${L("• 此模型於 100,000 次激發翻轉", "• Demo flips at 100,000 activations")}</text>
-              <text x="15" y="135" fill="#cbd5e1" font-size="10.5">${L("• 風險：資料損毀與安全漏洞", "• Risk: corruption and security flaws")}</text>
+              <text x="12" y="60" fill="#cbd5e1" font-size="13">${L("• 幾何：示意，非按比例", "• Geometry: not to scale")}</text>
+              <text x="12" y="85" fill="#cbd5e1" font-size="13">${L("• 機制：反覆激發擾動鄰近儲存格", "• Repeated activation disturbs nearby cells")}</text>
+              <text x="12" y="110" fill="#cbd5e1" font-size="13">${L("• 此模型於 100,000 次激發翻轉", "• Demo flips at 100,000 activations")}</text>
+              <text x="12" y="135" fill="#cbd5e1" font-size="13">${L("• 風險：資料損毀與安全漏洞", "• Risk: corruption and security flaws")}</text>
 
-              <rect x="15" y="155" width="225" height="85" rx="4" fill="${isFlipped ? '#450a0a' : '#064e3b'}" stroke="${isFlipped ? '#ef4444' : '#10b981'}" stroke-width="1.5"/>
-              <text x="127" y="180" text-anchor="middle" fill="${isFlipped ? '#ef4444' : '#34d399'}" font-size="11" font-weight="800">${isFlipped ? L("⚠ 位元翻轉（示例）", "⚠ Bit flip (demo)") : L("尚未達示例門檻", "Below demo threshold")}</text>
-              <text x="127" y="200" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${isFlipped ? L("示例中鄰近行資料已改變", "Nearby data changed in this demo") : L("電荷比例為示意，非實測", "Charge scale is illustrative")}</text>
-              <text x="127" y="222" text-anchor="middle" fill="${isFlipped ? '#fca5a5' : '#a7f3d0'}" font-size="9.5">${isFlipped ? L("刷新不能恢復已遺失資料", "Refresh cannot recover lost data") : L("TRR 防護能力依實作而異", "TRR effectiveness varies by design")}</text>
+              <rect x="12" y="155" width="246" height="85" rx="4" fill="${isFlipped ? '#450a0a' : '#064e3b'}" stroke="${isFlipped ? '#ef4444' : '#10b981'}" stroke-width="1.5"/>
+              <text x="135" y="180" text-anchor="middle" fill="${isFlipped ? '#ef4444' : '#34d399'}" font-size="13" font-weight="800">${isFlipped ? L("⚠ 位元翻轉（示例）", "⚠ Bit flip (demo)") : L("尚未達示例門檻", "Below demo threshold")}</text>
+              <text x="135" y="200" text-anchor="middle" fill="#cbd5e1" font-size="13">${isFlipped ? L("示例中鄰近行資料已改變", "Nearby data changed in this demo") : L("電荷比例為示意，非實測", "Charge scale is illustrative")}</text>
+              <text x="135" y="222" text-anchor="middle" fill="${isFlipped ? '#fca5a5' : '#a7f3d0'}" font-size="13">${isFlipped ? L("刷新不能恢復已遺失資料", "Refresh cannot recover lost data") : L("TRR 防護能力依實作而異", "TRR effectiveness varies by design")}</text>
             </g>
           </g>
         </svg>
@@ -122,7 +122,7 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
             ${Object.keys(pvtData).map((c, i) => `
               <g class="pvt-btn" data-corner="${c}" role="button" tabindex="0" aria-pressed="${pvtCorner === c}" aria-label="${esc(`${c} ${L("製程角示例", "corner example")}`)}" style="cursor: pointer;" transform="translate(${i * 200}, 0)">
                 <rect x="0" y="0" width="180" height="28" rx="4" fill="${pvtCorner === c ? (c === 'SS' ? '#ef4444' : c === 'TT' ? '#10b981' : '#38bdf8') : '#1e293b'}" stroke="${pvtCorner === c ? '#ffffff' : '#334155'}" stroke-width="1.5"/>
-                <text x="90" y="18" text-anchor="middle" fill="${pvtCorner === c ? '#09131b' : '#cbd5e1'}" font-size="11.5" font-weight="800">${c} ${L('製程角', 'Corner')} (${c === 'SS' ? L("慢速", "slow") : c === 'TT' ? L("典型", "typical") : L("快速", "fast")})</text>
+                <text x="90" y="18" text-anchor="middle" fill="${pvtCorner === c ? '#09131b' : '#cbd5e1'}" font-size="13" font-weight="800">${c} ${L('製程角', 'Corner')} (${c === 'SS' ? L("慢速", "slow") : c === 'TT' ? L("典型", "typical") : L("快速", "fast")})</text>
               </g>
             `).join('')}
           </g>
@@ -146,15 +146,15 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
               <!-- 區間標記 -->
               <!-- SS 區 (左) -->
               <rect x="20" y="20" width="100" height="160" fill="#ef4444" opacity="${pvtCorner === 'SS' ? '0.35' : '0.08'}"/>
-              <text x="70" y="195" text-anchor="middle" fill="#ef4444" font-size="10" font-weight="700">${L("SS（慢製程角）", "SS (slow corner)")}</text>
+              <text x="70" y="195" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${L("SS（慢製程角）", "SS (slow corner)")}</text>
 
               <!-- TT 區 (中) -->
               <rect x="120" y="20" width="120" height="160" fill="#10b981" opacity="${pvtCorner === 'TT' ? '0.35' : '0.08'}"/>
-              <text x="180" y="195" text-anchor="middle" fill="#10b981" font-size="10" font-weight="700">${L("TT（典型製程角）", "TT (typical corner)")}</text>
+              <text x="180" y="195" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700">${L("TT（典型製程角）", "TT (typical corner)")}</text>
 
               <!-- FF 區 (右) -->
               <rect x="240" y="20" width="100" height="160" fill="#38bdf8" opacity="${pvtCorner === 'FF' ? '0.35' : '0.08'}"/>
-              <text x="290" y="195" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">${L("FF（快製程角）", "FF (fast corner)")}</text>
+              <text x="290" y="195" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${L("FF（快製程角）", "FF (fast corner)")}</text>
 
               <!-- 當前點指針 -->
               ${(() => {
@@ -167,26 +167,26 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
             </g>
 
             <!-- 右側：DVFS 軟韌體調校策略看板 -->
-            <g transform="translate(420, 50)">
-              <rect x="0" y="0" width="230" height="240" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-              <text x="115" y="25" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">${L("PVT 教學情境", "PVT teaching scenarios")}</text>
+            <g transform="translate(412, 50)">
+              <rect x="0" y="0" width="250" height="240" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+              <text x="125" y="25" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${L("PVT 教學情境", "PVT teaching scenarios")}</text>
               <line x1="20" y1="35" x2="210" y2="35" stroke="#334155"/>
 
-              <text x="15" y="60" fill="#94a3b8" font-size="10.5">${L("示例結溫 Tj：", "Example Tj:")}</text>
-              <text x="115" y="60" fill="#ffffff" font-size="11" font-weight="700">${cur.temp}</text>
+              <text x="15" y="60" fill="#94a3b8" font-size="13">${L("示例結溫 Tj：", "Example Tj:")}</text>
+              <text x="115" y="60" fill="#ffffff" font-size="13" font-weight="700">${cur.temp}</text>
 
-              <text x="15" y="85" fill="#94a3b8" font-size="10.5">${L("示例 Vcore：", "Example Vcore:")}</text>
-              <text x="115" y="85" fill="#ffffff" font-size="11" font-weight="700">${cur.volt}</text>
+              <text x="15" y="85" fill="#94a3b8" font-size="13">${L("示例 Vcore：", "Example Vcore:")}</text>
+              <text x="115" y="85" fill="#ffffff" font-size="13" font-weight="700">${cur.volt}</text>
 
-              <text x="15" y="110" fill="#94a3b8" font-size="10.5">${L("示例速度：", "Example speed:")}</text>
-              <text x="115" y="110" fill="#f59e0b" font-size="11" font-weight="800">${cur.speed}</text>
+              <text x="15" y="110" fill="#94a3b8" font-size="13">${L("示例速度：", "Example speed:")}</text>
+              <text x="115" y="110" fill="#f59e0b" font-size="13" font-weight="800">${cur.speed}</text>
 
-              <text x="15" y="135" fill="#94a3b8" font-size="10.5">${L("可能時序風險：", "Potential risk:")}</text>
-              <text x="115" y="135" fill="#ef4444" font-size="10" font-weight="700">${cur.risk}</text>
+              <text x="15" y="135" fill="#94a3b8" font-size="13">${L("可能時序風險：", "Potential risk:")}</text>
+              <text x="115" y="135" fill="#ef4444" font-size="13" font-weight="700">${cur.risk}</text>
 
-              <rect x="15" y="155" width="200" height="65" rx="3" fill="#1e293b"/>
-              <text x="115" y="175" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="750">${L("DVFS 調校方向（需驗證）：", "DVFS options (validate first):")}</text>
-              <text x="115" y="195" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${pvtCorner === 'SS' ? L("僅在核准範圍內調壓或降頻", "Use approved voltage / frequency") : pvtCorner === 'TT' ? L("使用經驗證的 P-State", "Use validated P-states") : L("驗證降低電壓後的時序", "Validate timing at lower voltage")}</text>
+              <rect x="10" y="155" width="230" height="65" rx="3" fill="#1e293b"/>
+              <text x="125" y="175" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${L("DVFS 調校方向（需驗證）：", "DVFS options (validate first):")}</text>
+              <text x="125" y="195" text-anchor="middle" fill="#cbd5e1" font-size="13">${pvtCorner === 'SS' ? L("僅在核准範圍內調壓或降頻", "Use approved voltage / frequency") : pvtCorner === 'TT' ? L("使用經驗證的 P-State", "Use validated P-states") : L("驗證降低電壓後的時序", "Validate timing at lower voltage")}</text>
             </g>
           </g>
         </svg>
@@ -218,10 +218,10 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
           <!-- 上方控制切換 -->
           <g transform="translate(240, 20)">
             <rect x="0" y="0" width="160" height="26" rx="4" class="burst-btn" data-burst="false" role="button" tabindex="0" aria-pressed="${isBurst === false}" aria-label="${esc(L("閒置負載示例", "Idle-load example"))}" fill="${!isBurst ? '#10b981' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="80" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="750" pointer-events="none">${L("穩定閒置負載", "Idle example")}</text>
+            <text x="80" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750" pointer-events="none">${L("穩定閒置負載", "Idle example")}</text>
 
             <rect x="180" y="0" width="160" height="26" rx="4" class="burst-btn" data-burst="true" role="button" tabindex="0" aria-pressed="${isBurst === true}" aria-label="${esc(L("突發負載示例", "Burst-load example"))}" fill="${isBurst ? '#ef4444' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="260" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="750" pointer-events="none">${L("⚡ 突發負載", "⚡ Burst example")}</text>
+            <text x="260" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750" pointer-events="none">${L("⚡ 突發負載", "⚡ Burst example")}</text>
           </g>
 
           <g transform="translate(60, 65)">
@@ -240,41 +240,41 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
 
               <!-- 標稱電壓參考線 0.75V -->
               <line x1="0" y1="55" x2="360" y2="55" stroke="#10b981" stroke-dasharray="4,4"/>
-              <text x="10" y="45" fill="#10b981" font-size="10">${L("示例基準 Vdd = 0.75V", "Example baseline Vdd = 0.75V")}</text>
+              <text x="10" y="45" fill="#10b981" font-size="13" data-ink="halo">${L("示例基準 Vdd = 0.75V", "Example baseline Vdd = 0.75V")}</text>
 
               <!-- 動態電壓波形 -->
               ${!isBurst ? `
                 <path d="M 0,55 Q 90,53 180,56 T 360,55" fill="none" stroke="#10b981" stroke-width="3"/>
-                <text x="180" y="100" text-anchor="middle" fill="#10b981" font-size="12" font-weight="700">${L("穩定基準示意，非零電阻壓降", "Stable baseline; not zero resistive drop")}</text>
+                <text x="180" y="100" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700" data-ink="halo">${L("穩定基準示意，非零電阻壓降", "Stable baseline; not zero resistive drop")}</text>
               ` : `
                 <!-- 突發瞬間的深刻下凹 (Voltage Sag) -->
                 <path d="M 0,55 L 80,55 Q 110,55 130,150 Q 150,170 170,165 Q 210,130 250,60 L 360,55" fill="none" stroke="#ef4444" stroke-width="3.5"/>
                 <!-- 壓降標記 -->
                 <line x1="150" y1="55" x2="150" y2="165" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2,2"/>
-                <text x="157" y="78" fill="#ef4444" font-size="12" font-weight="800" data-ink="halo">${svgTextLines(L("示例下陷：\n−120 mV", "Example sag:\n−120 mV"), 157, 78, 15)}</text>
-                <text x="180" y="195" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="700">${L("示例瞬態電壓 0.63V", "Example transient voltage: 0.63V")}</text>
+                <text x="157" y="78" fill="#ef4444" font-size="13" font-weight="800" data-ink="halo">${svgTextLines(L("示例下陷：\n−120 mV", "Example sag:\n−120 mV"), 157, 78, 15)}</text>
+                <text x="180" y="195" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${L("示例瞬態電壓 0.63V", "Example transient voltage: 0.63V")}</text>
               `}
             </g>
 
             <!-- 右側：時序崩潰分析 -->
-            <g transform="translate(440, 50)">
-              <rect x="0" y="0" width="210" height="220" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-              <text x="105" y="25" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">${L("時序影響示例", "Illustrative timing impact")}</text>
+            <g transform="translate(420, 50)">
+              <rect x="0" y="0" width="250" height="220" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+              <text x="125" y="25" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${L("時序影響示例", "Illustrative timing impact")}</text>
               <line x1="20" y1="35" x2="190" y2="35" stroke="#334155"/>
 
-              <text x="15" y="60" fill="#94a3b8" font-size="10.5">${L("示例電流：", "Example current:")}</text>
-              <text x="115" y="60" fill="${isBurst ? '#ef4444' : '#10b981'}" font-size="11" font-weight="750">${isBurst ? L("85 A（突發）", "85 A (burst)") : L("12 A（閒置）", "12 A (idle)")}</text>
+              <text x="15" y="60" fill="#94a3b8" font-size="13">${L("示例電流：", "Example current:")}</text>
+              <text x="236" y="60" text-anchor="end" fill="${isBurst ? '#ef4444' : '#10b981'}" font-size="13" font-weight="750">${isBurst ? L("85 A（突發）", "85 A (burst)") : L("12 A（閒置）", "12 A (idle)")}</text>
 
-              <text x="15" y="85" fill="#94a3b8" font-size="10.5">${L("示例電阻：", "Example resistance:")}</text>
-              <text x="115" y="85" fill="#ffffff" font-size="11">~ 1.4 mΩ</text>
+              <text x="15" y="85" fill="#94a3b8" font-size="13">${L("示例電阻：", "Example resistance:")}</text>
+              <text x="236" y="85" text-anchor="end" fill="#ffffff" font-size="13">~ 1.4 mΩ</text>
 
-              <text x="15" y="110" fill="#94a3b8" font-size="10.5">${L("示例延遲：", "Example delay:")}</text>
-              <text x="115" y="110" fill="${isBurst ? '#ef4444' : '#10b981'}" font-size="11" font-weight="800">${isBurst ? '310 ps (+55%)' : L("200 ps（基準）", "200 ps (baseline)")}</text>
+              <text x="15" y="110" fill="#94a3b8" font-size="13">${L("示例延遲：", "Example delay:")}</text>
+              <text x="236" y="110" text-anchor="end" fill="${isBurst ? '#ef4444' : '#10b981'}" font-size="13" font-weight="800">${isBurst ? '310 ps (+55%)' : L("200 ps（基準）", "200 ps (baseline)")}</text>
 
-              <rect x="15" y="130" width="180" height="75" rx="4" fill="${isBurst ? '#450a0a' : '#064e3b'}" stroke="${isBurst ? '#ef4444' : '#10b981'}" stroke-width="1.5"/>
-              <text x="105" y="155" text-anchor="middle" fill="${isBurst ? '#ef4444' : '#34d399'}" font-size="11" font-weight="800">${isBurst ? L("⚠ 可能時序違規", "⚠ Possible violation") : L("示例基準時序", "Example baseline timing")}</text>
-              <text x="105" y="175" text-anchor="middle" fill="#cbd5e1" font-size="9">${isBurst ? L("結果依路徑與防護而異", "Outcome depends on path / protection") : L("仍須驗證建立時間裕量", "Validate setup margin")}</text>
-              <text x="105" y="195" text-anchor="middle" fill="${isBurst ? '#fca5a5' : '#a7f3d0'}" font-size="9">${isBurst ? L("選項：評估去耦與負載斜率", "Assess decoupling / load ramp") : L("12 A × 1.4 mΩ ≈ 16.8 mV", "12 A × 1.4 mΩ ≈ 16.8 mV")}</text>
+              <rect x="5" y="130" width="240" height="75" rx="4" fill="${isBurst ? '#450a0a' : '#064e3b'}" stroke="${isBurst ? '#ef4444' : '#10b981'}" stroke-width="1.5"/>
+              <text x="125" y="155" text-anchor="middle" fill="${isBurst ? '#ef4444' : '#34d399'}" font-size="13" font-weight="800">${isBurst ? L("⚠ 可能時序違規", "⚠ Possible violation") : L("示例基準時序", "Example baseline timing")}</text>
+              <text x="125" y="175" text-anchor="middle" fill="#cbd5e1" font-size="13">${isBurst ? L("結果依路徑與防護而異", "Outcome depends on path / protection") : L("仍須驗證建立時間裕量", "Validate setup margin")}</text>
+              <text x="125" y="195" text-anchor="middle" fill="${isBurst ? '#fca5a5' : '#a7f3d0'}" font-size="13">${isBurst ? L("選項：評估去耦與負載斜率", "Assess decoupling / load ramp") : L("12 A × 1.4 mΩ ≈ 16.8 mV", "12 A × 1.4 mΩ ≈ 16.8 mV")}</text>
             </g>
           </g>
         </svg>

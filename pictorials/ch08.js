@@ -205,25 +205,25 @@ function cmpStop(spec, en, kit) {
     + `<rect x="${x + 6}" y="${y + 36}" width="84" height="10" rx="2" fill="#cbd5e1" stroke="${INK_2}"/>` + arrow(x + 48, y + 14, x + 48, y + 34, INK_2, 1.3);
   const gx = x + 104, gy = y + 70, gw = 80;
   svg += arrow(gx, gy, gx + gw, gy, INK_2, 1) + arrow(gx, gy, gx, y + 4, INK_2, 1)
-    + `<path d="M${gx + 2} ${y + 46} H${gx + 44} L${gx + 50} ${y + 30} H${gx + gw - 4}" fill="none" stroke="${RED}" stroke-width="1.6"/>`
-    + `<path d="M${gx + 2} ${y + 20} H${gx + 44} L${gx + 50} ${y + 58} H${gx + gw - 4}" fill="none" stroke="${BLUE}" stroke-width="1.6"/>`
-    + `<path d="M${gx + 47} ${y + 6} V${gy}" stroke="${MUTED}" stroke-dasharray="3 2"/>`
-    + `<path d="M${x + 48} ${y + 57} H${gx + 47}" stroke="${MUTED}" stroke-dasharray="3 2"/>`
+    + `<path d="M${gx + 2} ${y + 46} H${gx + 50} L${gx + 56} ${y + 30} H${gx + gw - 4}" fill="none" stroke="${RED}" stroke-width="1.6"/>`
+    + `<path d="M${gx + 2} ${y + 20} H${gx + 50} L${gx + 56} ${y + 58} H${gx + gw - 4}" fill="none" stroke="${BLUE}" stroke-width="1.6"/>`
+    + `<path d="M${gx + 53} ${y + 20} V${gy}" stroke="${MUTED}" stroke-dasharray="3 2"/>`
+    + `<path d="M${x + 48} ${y + 57} H${gx + 53}" stroke="${MUTED}" stroke-dasharray="3 2"/>`
     + t(gx + 4, y + 42, L('friction'), 9, RED, 'start', 700) + t(gx + 4, y + 16, L('reflect'), 9, BLUE, 'start', 700)
     + t(gx + gw, gy + 12, L('ptime'), 9, MUTED, 'end', 600);
   // 停止層：被磨材料中的向下箭頭長，到停止層變短
   x = xs[1];
-  svg += `<rect x="${x + 16}" y="${y + 70}" width="164" height="10" fill="${SI}" stroke="${INK_2}"/><rect x="${x + 16}" y="${y + 60}" width="164" height="10" fill="#94a3b8" stroke="${INK_2}"/>`
-    + `<rect x="${x + 16}" y="${y + 36}" width="82" height="24" fill="${TEAL_L}" stroke="${TEAL}"/>`
-    + arrow(x + 57, y + 4, x + 57, y + 34, RED, 2) + arrow(x + 139, y + 46, x + 139, y + 58, RED, 2)
-    + t(x + 22, y + 68.5, L('t2'), 8.5, INK, 'start', 700);
+  svg += `<rect x="${x + 16}" y="${y + 72}" width="164" height="10" fill="${SI}" stroke="${INK_2}"/><rect x="${x + 16}" y="${y + 58}" width="164" height="14" fill="#94a3b8" stroke="${INK_2}"/>`
+    + `<rect x="${x + 16}" y="${y + 34}" width="82" height="24" fill="${TEAL_L}" stroke="${TEAL}"/>`
+    + arrow(x + 57, y + 2, x + 57, y + 32, RED, 2) + arrow(x + 139, y + 44, x + 139, y + 56, RED, 2)
+    + t(x + 22, y + 69, L('t2'), 11, INK, 'start', 700);
   // 微調研磨時間：研磨速度隨研磨墊用久慢慢漂移；量測後回饋到下一批
   x = xs[2];
   const cx0 = x + 16, cy0 = y + 44;
   const stack = (cx, cy, c) => [0, 5, 10].map(d => `<ellipse cx="${cx}" cy="${cy + d}" rx="15" ry="4" fill="#e2e8f0" stroke="${c}"/>`).join('');
   svg += arrow(cx0, cy0, cx0 + 164, cy0, INK_2, 1) + arrow(cx0, cy0, cx0, y + 2, INK_2, 1)
     + `<path d="M${cx0 + 4} ${y + 16} C${cx0 + 60} ${y + 19}, ${cx0 + 110} ${y + 28}, ${cx0 + 160} ${y + 36}" fill="none" stroke="${TEAL}" stroke-width="1.8"/>`
-    + t(cx0 + 6, y + 9, L('rate'), 9, MUTED, 'start', 600) + t(cx0 + 150, y + 22, L('wear'), 9.5, TEAL, 'end', 700)
+    + t(cx0 + 6, y + 9, L('rate'), 9, MUTED, 'start', 600) + t(cx0 + 168, y + 14, L('wear'), 11, TEAL, 'end', 700)
     + stack(x + 56, y + 58, INK_2) + t(x + 56, y + 86, L('prev'), 9, INK_2, 'middle', 700)
     + arrow(x + 52, y + 68, x + 80, y + 68, AMBER, 1.4) + icon('ruler', x + 86, y + 57, 22, INK_2)
     + arrow(x + 114, y + 68, x + 142, y + 68, AMBER, 1.4) + stack(x + 162, y + 62, TEAL) + t(x + 162, y + 92, L('next'), 9.5, TEAL, 'middle', 700);
@@ -300,7 +300,7 @@ function cmpClauses(spec, en, kit) {
   // 材料標籤（第一格）
   const x0 = sx[0];
   band += lead(x0 + 30, top + 12, x0 + 30, top + 50) + t(x0 + 30, top + 60, L('cuL'), 9.5, RED, 'middle', 700)
-    + lead(x0 + 86, top + 24, x0 + 86, top + 50) + t(x0 + 86, top + 60, L('bar'), 9.5, BARRIER, 'middle', 700)
+    + lead(x0 + 86, top + 24, x0 + 86, top + 50) + t(x0 + (en ? 100 : 86), top + 60, L('bar'), 11, BARRIER, 'middle', 700)
     + t(x0 + sw / 2, top + 80, L('die'), 9.5, INK_2, 'middle', 700) + lead(x0 + sw / 2, top + 36, x0 + sw / 2, top + 70);
   const bottom = top + 92;
   svg += card(16, py, 608, bottom - py, '#ffffff', AMBER) + band;
@@ -327,11 +327,11 @@ function bondRecess(spec, en, kit) {
     let o = `<rect x="${x + 18}" y="${uTop}" width="${cw - 36}" height="${uBot - uTop}" fill="${DIEL_C}" stroke="${INK_2}"/><rect x="${x + 18}" y="${lTop}" width="${cw - 36}" height="${lBot - lTop}" fill="${DIEL_C}" stroke="${INK_2}"/>`;
     o += `<rect x="${cx - pw / 2}" y="${uTop + 10}" width="${pw}" height="${uBot - (pr > 0 ? pr : 0) - uTop - 10 + (pr < 0 ? -pr : 0)}" fill="${COPPER}" stroke="${RED}" stroke-width=".9"/>`
       + `<rect x="${cx - pw / 2}" y="${lTop + (pr > 0 ? pr : 0) - (pr < 0 ? -pr : 0)}" width="${pw}" height="${lBot - 10 - lTop - (pr > 0 ? pr : 0) + (pr < 0 ? -pr : 0)}" fill="${COPPER}" stroke="${RED}" stroke-width=".9"/>`;
-    if (expand) o += thinArrow(cx - pw / 2 - 8, lBot - 16, cx - pw / 2 - 8, lTop + 4, RED, 1.2) + thinArrow(cx - pw / 2 - 8, uTop + 16, cx - pw / 2 - 8, uBot - 4, RED, 1.2)
-      + (first === 'up' ? para(cx - pw / 2 - 14, lTop + 16, L('up'), 52, 9, RED, 'end', 700).svg : '');
+    if (expand) o += thinArrow(cx - pw / 2 - 5, lBot - 16, cx - pw / 2 - 5, lTop + 4, RED, 1.2) + thinArrow(cx - pw / 2 - 5, uTop + 16, cx - pw / 2 - 5, uBot - 4, RED, 1.2)
+      + (first === 'up' ? para(cx - pw / 2 - 9, lTop + 16, L('up'), 52, 11, RED, 'end', 700).svg : '');
     if (expand && pr > 0) o += `<path d="M${cx - pw / 2 - 4} ${mid} H${cx + pw / 2 + 4}" stroke="${RED}" stroke-width="1.4" stroke-dasharray="2 2"/>`;
     if (recess < 0) o += `<path d="M${x + 18} ${mid} H${cx - pw / 2 - 2} M${cx + pw / 2 + 2} ${mid} H${x + cw - 18}" stroke="${RED}" stroke-width="1.4" stroke-dasharray="2 2"/>`;
-    if (first === true) o += t(x + 24, uTop + 15, L('die'), 9, INK_2, 'start', 700) + lead(cx + pw / 2 - 6, lBot - 14, cx + pw / 2 + 24, lBot + 4) + t(cx + pw / 2 + 26, lBot + 12, L('pad'), 9, RED, 'start', 700);
+    if (first === true) o += t(x + 21, uTop + 15, L('die'), 9, INK_2, 'start', 700) + lead(cx + pw / 2 - 6, lBot - 14, cx + pw / 2 + 24, lBot + 4) + t(cx + pw / 2 + 26, lBot + 12, L('pad'), 9, RED, 'start', 700);
     return o;
   };
   const cases = [[-3, 0], [3, 0], [7, 0]];

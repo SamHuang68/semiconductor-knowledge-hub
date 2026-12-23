@@ -202,7 +202,7 @@ function faSteps(spec, en, kit) {
   let svg = fa.svg + ev.svg + `<path d="M${xs[1] + 4} ${yt + 6} V${yt} H${xs[4] + ws[4] - 4} V${yt + 6}" fill="none" stroke="${PINK}" stroke-width="1.4"/>`;
   const ya = y0 + 34 + th, ah = 80, yd = ya + ah + 12;
   const dh = Math.max(...keys.map(([, k], i) => (k ? para(0, 0, L(k), ws[i] - 12, 10).height : 0)), para(0, 0, L('fib'), ws[3] - 12, 10).height + para(0, 0, L('cutAt'), ws[3] - 12, 10).height);
-  const H = Math.max(yd - y0 + dh + 6, ya + 108 - y0);
+  const H = Math.max(yd - y0 + dh + 6, ya + 113 - y0);
   const art = [
     (x, w) => { // 晶圓圖上，壞晶粒聚在一區，虛線圈出可能的位置
       const cx = x + w / 2, cy = ya + 38, rnd = seeded(5);
@@ -241,8 +241,8 @@ function faSteps(spec, en, kit) {
         ['void', g => `<rect x="${g}" y="0" width="22" height="10" fill="${COPPER}"/><ellipse cx="${g + 11}" cy="5" rx="5" ry="3" fill="#ffffff"/>`],
         ['contam', g => `<rect x="${g}" y="0" width="22" height="10" fill="#e2e8f0" stroke="${INK_2}" stroke-width=".6"/>` + [[4, 3], [10, 7], [16, 4], [7, 6]].map(([a, b]) => `<circle cx="${g + a}" cy="${b}" r="1.3" fill="${INK}"/>`).join('')]];
       icons.forEach(([k, draw], i) => {
-        const gx = x + 27 + (i % 2) * 74, gy = ya + 52 + Math.floor(i / 2) * 28;
-        o += `<g transform="translate(0 ${gy})">${draw(gx)}</g>` + t(gx + 11, gy + 21, L(k), 9.5, INK, 'middle', 600);
+        const gx = x + 27 + (i % 2) * 68, gy = ya + 52 + Math.floor(i / 2) * 30;
+        o += `<g transform="translate(0 ${gy})">${draw(gx)}</g>` + t(gx + 11, gy + 23, L(k), 11, INK, 'middle', 600);
       });
       return o;
     }

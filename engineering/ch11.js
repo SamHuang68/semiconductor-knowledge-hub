@@ -37,39 +37,39 @@ export function renderCMOSFlowObject(container, lang = 'zh') {
     }
 
     // 第 5 步起介電層蓋住閘極，字樣改在介電層之後才畫
-    const gateLabel = (x, y) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="700">${lang === 'en' ? 'Gate' : '閘極'}</text>`;
+    const gateLabel = (x, y) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="700">${lang === 'en' ? 'Gate' : '閘極'}</text>`;
 
     const viewportHtml = `
       <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? `CMOS process cross-section schematic; not to scale` : `CMOS 製程剖面示意；非按比例`}">
         <!-- 頂部步進標示 -->
-        <rect x="40" y="15" width="720" height="35" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
-        <text x="60" y="28" fill="#38bdf8" font-size="10" font-weight="750">${sectionTag}</text>
-        <text x="60" y="43" fill="#38bdf8" font-size="11.5" font-weight="750">${stepTitle}</text>
-        <text x="730" y="28" text-anchor="end" fill="#94a3b8" font-size="11">${lang === 'en' ? `Step ${activeStep} / 6` : `工步 ${activeStep} / 6`}</text>
+        <rect x="40" y="8" width="720" height="44" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+        <text x="60" y="26" fill="#38bdf8" font-size="13" font-weight="750">${sectionTag}</text>
+        <text x="60" y="44" fill="#38bdf8" font-size="13" font-weight="750">${stepTitle}</text>
+        <text x="740" y="35" text-anchor="end" fill="#94a3b8" font-size="13">${lang === 'en' ? `Step ${activeStep} / 6` : `工步 ${activeStep} / 6`}</text>
 
         <!-- 矽基底本體 (P-Substrate @ 底部) -->
         <g transform="translate(60, 60)">
           <!-- 矽基板 -->
           <rect x="0" y="200" width="680" height="130" fill="#c7d2dc" stroke="#475569" stroke-width="1.5"/>
-          <text x="340" y="295" text-anchor="middle" fill="#334155" font-size="12">${lang === 'en' ? `P-type silicon substrate (&lt;100&gt;)` : `P 型矽基底 (&lt;100&gt;)`}</text>
+          <text x="340" y="295" text-anchor="middle" fill="#334155" font-size="13">${lang === 'en' ? `P-type silicon substrate (&lt;100&gt;)` : `P 型矽基底 (&lt;100&gt;)`}</text>
 
           <!-- 步驟 1+: STI 隔離槽 (中間與兩側) -->
           <!-- 2.37.4：STI 是蝕入矽基底的溝槽再填 SiO₂（頂面與矽表面齊平，y=200 為矽表面），不是放在基底上的方塊 -->
           <path d="M0,200 H74 L66,250 H0 Z" fill="#dbeafe" stroke="#3b82f6" stroke-width="1"/>
           <path d="M300,200 H380 L372,250 H308 Z" fill="#dbeafe" stroke="#3b82f6" stroke-width="1"/>
           <path d="M606,200 H680 V250 H614 Z" fill="#dbeafe" stroke="#3b82f6" stroke-width="1"/>
-          <text x="340" y="225" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="700">STI (SiO₂)</text>
+          <text x="340" y="225" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="700">STI (SiO₂)</text>
 
           <!-- 步驟 2+: 雙井區 (N-Well 左側 PMOS, P-Well 右側 NMOS) -->
           ${activeStep >= 2 ? `
             <rect x="80" y="200" width="220" height="80" fill="#f59e0b" opacity="0.25" stroke="#f59e0b" stroke-dasharray="2 2"/>
-            <text x="190" y="260" text-anchor="middle" fill="#78350f" font-size="12" font-weight="700">${lang === 'en' ? `N-well (PMOS region)` : `N-Well（PMOS 區域）`}</text>
+            <text x="190" y="260" text-anchor="middle" fill="#78350f" font-size="13" font-weight="700">${lang === 'en' ? `N-well (PMOS region)` : `N-Well（PMOS 區域）`}</text>
 
             <rect x="380" y="200" width="220" height="80" fill="#10b981" opacity="0.25" stroke="#10b981" stroke-dasharray="2 2"/>
-            <text x="490" y="260" text-anchor="middle" fill="#064e3b" font-size="12" font-weight="700">${lang === 'en' ? `P-well (NMOS region)` : `P-Well（NMOS 區域）`}</text>
+            <text x="490" y="260" text-anchor="middle" fill="#064e3b" font-size="13" font-weight="700">${lang === 'en' ? `P-well (NMOS region)` : `P-Well（NMOS 區域）`}</text>
           ` : `
-            <text x="190" y="225" text-anchor="middle" fill="#64748b" font-size="11">${lang === 'en' ? `Active region 1 (PMOS)` : `活性區 1（PMOS）`}</text>
-            <text x="490" y="225" text-anchor="middle" fill="#64748b" font-size="11">${lang === 'en' ? `Active region 2 (NMOS)` : `活性區 2（NMOS）`}</text>
+            <text x="190" y="225" text-anchor="middle" fill="#64748b" font-size="13">${lang === 'en' ? `Active region 1 (PMOS)` : `活性區 1（PMOS）`}</text>
+            <text x="490" y="225" text-anchor="middle" fill="#64748b" font-size="13">${lang === 'en' ? `Active region 2 (NMOS)` : `活性區 2（NMOS）`}</text>
           `}
 
           <!-- 步驟 3+: HKMG 閘極堆疊 -->
@@ -99,14 +99,14 @@ export function renderCMOSFlowObject(container, lang = 'zh') {
             <!-- PMOS SiGe S/D -->
             <rect x="90" y="190" width="55" height="15" fill="#a7c4dd" stroke="#1e3a5f" rx="2"/>
             <rect x="235" y="190" width="55" height="15" fill="#a7c4dd" stroke="#1e3a5f" rx="2"/>
-            <text x="117" y="202" text-anchor="middle" fill="#1e293b" font-size="9" font-weight="700">SiGe S</text>
-            <text x="262" y="202" text-anchor="middle" fill="#1e293b" font-size="9" font-weight="700">SiGe D</text>
+            <text x="117" y="202" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="700">SiGe S</text>
+            <text x="262" y="202" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="700">SiGe D</text>
 
             <!-- NMOS Si:C S/D -->
             <rect x="390" y="190" width="55" height="15" fill="#a7c4dd" stroke="#1e3a5f" rx="2"/>
             <rect x="535" y="190" width="55" height="15" fill="#a7c4dd" stroke="#1e3a5f" rx="2"/>
-            <text x="417" y="202" text-anchor="middle" fill="#1e293b" font-size="9" font-weight="700">Si:C S</text>
-            <text x="562" y="202" text-anchor="middle" fill="#1e293b" font-size="9" font-weight="700">Si:C D</text>
+            <text x="417" y="202" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="700">Si:C S</text>
+            <text x="562" y="202" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="700">Si:C D</text>
           ` : ''}
 
           <!-- 步驟 5+: MOL 接觸孔與鎢插塞 (W-Plugs) -->
@@ -118,7 +118,7 @@ export function renderCMOSFlowObject(container, lang = 'zh') {
             ${[[117, 190], [190, 160], [262, 190], [417, 190], [490, 160], [562, 190]].map(([x, y]) => `
               <rect x="${x - 5}" y="80" width="10" height="${y - 80}" fill="#6e879c" stroke="#1e3a4f" stroke-width="1"/>
             `).join('')}
-            <text x="340" y="115" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="750">${lang === 'en' ? `MOL contacts: W plugs` : `MOL 接觸：鎢插塞`}</text>
+            <text x="340" y="115" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? `MOL contacts: W plugs` : `MOL 接觸：鎢插塞`}</text>
           ` : ''}
 
           <!-- 步驟 6+: BEOL 銅導線 (M1) -->
@@ -130,7 +130,7 @@ export function renderCMOSFlowObject(container, lang = 'zh') {
               <rect x="230" y="10" width="100" height="40" rx="3" fill="#f4b183" stroke="#c2410c" stroke-width="1.5"/>
               <rect x="400" y="10" width="120" height="40" rx="3" fill="#f4b183" stroke="#c2410c" stroke-width="1.5"/>
               <rect x="550" y="10" width="60" height="40" rx="3" fill="#f4b183" stroke="#c2410c" stroke-width="1.5"/>
-              <text x="340" y="35" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">${lang === 'en' ? `BEOL M1 / M2 dual-damascene Cu` : `BEOL M1 / M2 雙鑲嵌銅線`}</text>
+              <text x="340" y="35" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">${lang === 'en' ? `BEOL M1 / M2 dual-damascene Cu` : `BEOL M1 / M2 雙鑲嵌銅線`}</text>
             </g>
           ` : ''}
         </g>

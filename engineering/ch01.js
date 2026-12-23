@@ -83,12 +83,12 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
           <!-- 上方天花板 Plenum 靜壓箱與 FFU (Fan Filter Units) -->
           <g transform="translate(60, 20)">
             <rect x="0" y="0" width="680" height="50" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="340" y="24" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">
+            <text x="340" y="21" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">
               ${lang === 'en' ? "Plenum & FFU Array · Coverage Example 95–100%" : "靜壓箱與FFU陣列 · 覆蓋率示例 95–100%"}
             </text>
             <!-- ULPA 濾網層 (0.12µm 過濾效率 99.99995%) -->
-            <rect x="0" y="38" width="680" height="12" fill="#0284c7" stroke="#38bdf8" stroke-width="1"/>
-            <text x="340" y="47" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">
+            <rect x="0" y="32" width="680" height="18" fill="#0284c7" stroke="#38bdf8" stroke-width="1"/>
+            <text x="340" y="46" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">
               ${lang === 'en' ? "ULPA Filter Example: 99.99995% @ 0.12µm" : "ULPA濾網示例：99.99995% @ 0.12µm"}
             </text>
           </g>
@@ -97,10 +97,10 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
           <g transform="translate(60, 75)">
             <!-- 兩側回風夾道 (Return Air Chases) -->
             <rect x="0" y="0" width="30" height="200" fill="#09131b" stroke="#475569" stroke-width="1.5"/>
-            <text x="15" y="100" text-anchor="middle" fill="#94a3b8" font-size="10" transform="rotate(-90 15 100)">${lang === 'en' ? "Return-air chase ↑" : "回風夾道 ↑"}</text>
+            <text x="15" y="100" text-anchor="middle" fill="#94a3b8" font-size="13" transform="rotate(-90 15 100)">${lang === 'en' ? "Return-air chase ↑" : "回風夾道 ↑"}</text>
 
             <rect x="650" y="0" width="30" height="200" fill="#09131b" stroke="#475569" stroke-width="1.5"/>
-            <text x="665" y="100" text-anchor="middle" fill="#94a3b8" font-size="10" transform="rotate(90 665 100)">${lang === 'en' ? "Return-air chase ↑" : "回風夾道 ↑"}</text>
+            <text x="665" y="100" text-anchor="middle" fill="#94a3b8" font-size="13" transform="rotate(90 665 100)">${lang === 'en' ? "Return-air chase ↑" : "回風夾道 ↑"}</text>
 
             <!-- 垂直氣流動態流線 (Laminar Streamlines) -->
             ${Array.from({ length: 14 }, (_, i) => {
@@ -119,13 +119,13 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
               <!-- 弱風速下之橫向渦流擾動警示 -->
               <g transform="translate(240, 40)">
                 <path d="M 0,20 Q 30,-10 60,20 T 120,20" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 3"/>
-                <text x="128" y="24" fill="#ef4444" font-size="10" font-weight="750" data-ink="halo">${lang === 'en' ? "Low-speed band illustration" : "低風速區間示意"}</text>
+                <text x="128" y="24" fill="#ef4444" font-size="13" font-weight="750" data-ink="halo">${lang === 'en' ? "Low-speed band illustration" : "低風速區間示意"}</text>
               </g>
             ` : `
               <!-- 均勻層流壓制無擾動 -->
               <g transform="translate(260, 20)">
                 <rect x="0" y="0" width="220" height="24" rx="4" fill="#0f172a" opacity="0.8" stroke="#10b981" stroke-width="1"/>
-                <text x="110" y="16" text-anchor="middle" fill="#34d399" font-size="10" font-weight="700">
+                <text x="110" y="16" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">
                   ${lang === 'en' ? `ACH ${ach}/h · H/v ${residenceTime}s` : `ACH ${ach}/h · H/v ${residenceTime}s`}
                 </text>
               </g>
@@ -134,23 +134,23 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
             <!-- 機台設備與無塵衣操作員 (Equipment in clean zone) -->
             <g transform="translate(180, 70)">
               <rect x="0" y="0" width="160" height="130" rx="4" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
-              <text x="80" y="35" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">${lang === 'en' ? "Lithography / Etch Tool" : "微影 / 蝕刻機台"}</text>
-              <rect x="25" y="55" width="110" height="55" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
-              <text x="80" y="80" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">${lang === 'en' ? "Load Port" : "裝載埠（Load Port）"}</text>
-              <text x="80" y="94" text-anchor="middle" fill="#94a3b8" font-size="9.5">${lang === 'en' ? svgTextLines("Positive-pressure\nN₂ curtain", 80, 94, 11) : "微正壓 N₂ 氣幕保護"}</text>
+              <text x="80" y="35" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Lithography / Etch Tool" : "微影 / 蝕刻機台"}</text>
+              <rect x="12" y="55" width="136" height="58" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+              <text x="80" y="74" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? "Load Port" : "裝載埠（Load Port）"}</text>
+              <text x="80" y="91" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? svgTextLines("Positive-pressure\nN₂ curtain", 80, 91, 15) : "微正壓 N₂ 氣幕保護"}</text>
             </g>
 
             <!-- 無塵衣工程師與微粒下壓軌跡 -->
             <g transform="translate(420, 90)">
               <circle cx="20" cy="20" r="14" fill="#cbd5e1"/>
               <rect x="5" y="34" width="30" height="76" rx="4" fill="#cbd5e1"/>
-              <text x="20" y="-2" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">${lang === 'en' ? "Cleanroom suit" : "無塵衣"}</text>
-              <text x="-2" y="76" text-anchor="end" fill="#cbd5e1" font-size="10" data-ink="halo">${lang === 'en' ? "Operator" : "操作人員"}</text>
+              <text x="20" y="-2" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">${lang === 'en' ? "Cleanroom suit" : "無塵衣"}</text>
+              <text x="-2" y="76" text-anchor="end" fill="#cbd5e1" font-size="13" data-ink="halo">${lang === 'en' ? "Operator" : "操作人員"}</text>
 
               <!-- 人體發塵微粒瞬間被垂直層流壓制向下 -->
               <circle cx="38" cy="45" r="4" fill="#f59e0b"/>
               <path d="M 38,45 L 38,95" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3 2" marker-end="url(#arrow)"/>
-              <text x="50" y="75" fill="#fbbf24" font-size="9">${lang === 'en' ? "Particles carried down ↓" : "微粒被流線下壓 ↓"}</text>
+              <text x="50" y="75" fill="#fbbf24" font-size="13" data-ink="halo">${lang === 'en' ? "Particles carried down ↓" : "微粒被流線下壓 ↓"}</text>
             </g>
           </g>
 
@@ -160,7 +160,7 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
             ${Array.from({ length: 34 }, (_, i) => `
               <circle cx="${i * 20 + 10}" cy="12" r="4.5" fill="#09131b"/>
             `).join('')}
-            <text x="340" y="44" text-anchor="middle" fill="#cbd5e1" font-size="11">
+            <text x="340" y="44" text-anchor="middle" fill="#cbd5e1" font-size="13">
               ${lang === 'en' ? "Perforated Floor & Return Path; Validate Actual Airflow" : "穿孔地板與回風路徑示意；實際氣流須驗證"}
             </text>
           </g>
@@ -168,8 +168,8 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
           <!-- 物理定律浮水印標籤 -->
           <g transform="translate(480, 335)">
             <rect x="0" y="0" width="260" height="42" rx="4" fill="#0f172a" opacity="0.85" stroke="#38bdf8" stroke-width="1"/>
-            <text x="130" y="18" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="750">C_n = 10^N · (0.1 / D)^2.08</text>
-            <text x="130" y="33" text-anchor="middle" fill="#cbd5e1" font-size="9.5">ACH = (v × 3600) / H · ΔP = +${deltaP} Pa</text>
+            <text x="130" y="18" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">C_n = 10^N · (0.1 / D)^2.08</text>
+            <text x="130" y="33" text-anchor="middle" fill="#cbd5e1" font-size="13">ACH = (v × 3600) / H · ΔP = +${deltaP} Pa</text>
           </g>
         </svg>
       `;
@@ -205,31 +205,31 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
           <!-- 天花板 OHT 單軌空中軌道 (Ceiling Monorail Track) -->
           <g transform="translate(60, 30)">
             <rect x="0" y="0" width="680" height="20" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
-            <text x="340" y="14" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? "OHT Ceiling Monorail" : "OHT 空中高速單軌"}</text>
+            <text x="340" y="14" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "OHT Ceiling Monorail" : "OHT 空中高速單軌"}</text>
           </g>
 
           <!-- OHT 天車本體與昇降吊具 (OHT Vehicle with Hoist) -->
           <g transform="translate(300, 50)">
             <!-- 天車小車 (OHT Vehicle: 300 m/min 高速驅動) -->
             <rect x="0" y="0" width="200" height="50" rx="4" fill="#0f172a" stroke="#0ea5e9" stroke-width="2"/>
-            <text x="100" y="28" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">${lang === 'en' ? "OHT Example: 300 m/min" : "OHT速度示例：300 m/min"}</text>
+            <text x="100" y="28" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "OHT Example: 300 m/min" : "OHT速度示例：300 m/min"}</text>
 
             <!-- 垂直升降纜繩 (Hoist Belts) -->
             <line x1="40" y1="50" x2="40" y2="130" stroke="#e2e8f0" stroke-width="2.5"/>
             <line x1="160" y1="50" x2="160" y2="130" stroke="#e2e8f0" stroke-width="2.5"/>
 
             <!-- 300mm FOUP (Front Opening Unified Pod: 盛裝 25 片晶圓) -->
-            <g transform="translate(25, 130)">
-              <rect x="0" y="0" width="150" height="110" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+            <g transform="translate(13, 130)">
+              <rect x="0" y="0" width="174" height="110" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
               <!-- 晶圓盒把手 -->
-              <rect x="50" y="-12" width="50" height="12" rx="2" fill="#475569" stroke="#cbd5e1" stroke-width="1"/>
+              <rect x="62" y="-12" width="50" height="12" rx="2" fill="#475569" stroke="#cbd5e1" stroke-width="1"/>
               <!-- 內部充氮 N2 與 25 片晶圓橫線 -->
               ${Array.from({ length: 9 }, (_, i) => `
-                <line x1="20" y1="${i * 10 + 20}" x2="130" y2="${i * 10 + 20}" stroke="#38bdf8" stroke-width="1.5"/>
+                <line x1="20" y1="${i * 10 + 20}" x2="154" y2="${i * 10 + 20}" stroke="#38bdf8" stroke-width="1.5"/>
               `).join('')}
-              <rect x="14" y="66" width="122" height="38" rx="3" fill="#1e293b"/>
-              <text x="75" y="82" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="750">300mm FOUP</text>
-              <text x="75" y="97" text-anchor="middle" fill="#ffffff" font-size="9.5">${lang === 'en' ? "N₂-Purged Pod (25 Wafers)" : "充氮 N₂ 氣密盒 (25片裝)"}</text>
+              <rect x="6" y="66" width="162" height="38" rx="3" fill="#1e293b"/>
+              <text x="87" y="80" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">300mm FOUP</text>
+              <text x="87" y="95" text-anchor="middle" fill="#ffffff" font-size="13">${lang === 'en' ? "N₂-Purged Pod (25 Wafers)" : "充氮 N₂ 氣密盒 (25片裝)"}</text>
             </g>
           </g>
 
@@ -240,9 +240,9 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
             <polygon points="40,0 46,-8 34,-8" fill="#fbbf24"/>
             <polygon points="160,0 166,-8 154,-8" fill="#fbbf24"/>
             <polygon points="280,0 286,-8 274,-8" fill="#fbbf24"/>
-            <text x="160" y="35" text-anchor="middle" fill="#34d399" font-size="12.5" font-weight="750">${lang === 'en' ? "Equipment Load Port" : "機台裝載埠"}</text>
-            <text x="160" y="55" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${lang === 'en' ? "Automated Door & Controlled Transfer" : "自動開門與受控傳送示意"}</text>
-            <text x="160" y="75" text-anchor="middle" fill="#38bdf8" font-size="10">${lang === 'en' ? "Mini-Environment Example: ISO 1; Verify Specs" : "迷你環境示例：ISO 1；實際規格須驗證"}</text>
+            <text x="160" y="35" text-anchor="middle" fill="#34d399" font-size="13" font-weight="750">${lang === 'en' ? "Equipment Load Port" : "機台裝載埠"}</text>
+            <text x="160" y="55" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "Automated Door & Controlled Transfer" : "自動開門與受控傳送示意"}</text>
+            <text x="160" y="75" text-anchor="middle" fill="#38bdf8" font-size="13">${lang === 'en' ? "Mini-Environment Example: ISO 1; Verify Specs" : "迷你環境示例：ISO 1；實際規格須驗證"}</text>
           </g>
         </svg>
       `;
@@ -273,21 +273,21 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
           <g transform="translate(60, 40)">
             <rect x="0" y="0" width="320" height="340" fill="#0f172a" stroke="#0ea5e9" stroke-width="1.5" rx="6"/>
             <text x="160" y="32" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "Ultrapure Water System (UPW)" : "超純水系統（UPW）"}</text>
-            <text x="160" y="52" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? "TOC Example Condition: &lt; 1 ppb" : "TOC示例條件：&lt; 1 ppb"}</text>
+            <text x="160" y="52" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "TOC Example Condition: &lt; 1 ppb" : "TOC示例條件：&lt; 1 ppb"}</text>
 
             <!-- 淨化流程模組 (RO → EDI → UV 185nm → 脫氣膜) -->
             <g transform="translate(30, 75)">
               <rect x="0" y="0" width="260" height="40" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
-              <text x="130" y="25" text-anchor="middle" fill="#ffffff" font-size="11">${lang === 'en' ? "1. Reverse Osmosis + EDI" : "1. RO 逆滲透 + EDI 電去離子"}</text>
+              <text x="130" y="25" text-anchor="middle" fill="#ffffff" font-size="13">${lang === 'en' ? "1. Reverse Osmosis + EDI" : "1. RO 逆滲透 + EDI 電去離子"}</text>
 
               <rect x="0" y="60" width="260" height="40" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
-              <text x="130" y="85" text-anchor="middle" fill="#ffffff" font-size="11">${lang === 'en' ? "2. 185nm UV TOC Breakdown" : "2. 185nm 紫外線 (UV) TOC 降解"}</text>
+              <text x="130" y="85" text-anchor="middle" fill="#ffffff" font-size="13">${lang === 'en' ? "2. 185nm UV TOC Breakdown" : "2. 185nm 紫外線 (UV) TOC 降解"}</text>
 
               <rect x="0" y="120" width="260" height="40" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
-              <text x="130" y="145" text-anchor="middle" fill="#ffffff" font-size="11">${lang === 'en' ? "3. Degassing Example: DO &lt; 1 ppb" : "3. 脫氣示例：DO &lt; 1 ppb"}</text>
+              <text x="130" y="145" text-anchor="middle" fill="#ffffff" font-size="13">${lang === 'en' ? "3. Degassing Example: DO &lt; 1 ppb" : "3. 脫氣示例：DO &lt; 1 ppb"}</text>
 
               <rect x="0" y="180" width="260" height="40" rx="3" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
-              <text x="130" y="205" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="750">${lang === 'en' ? "To Tool: 18.2 MΩ·cm (@25°C)" : "送至機台: 18.2 MΩ·cm (@25°C)"}</text>
+              <text x="130" y="205" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${lang === 'en' ? "To Tool: 18.2 MΩ·cm (@25°C)" : "送至機台: 18.2 MΩ·cm (@25°C)"}</text>
             </g>
           </g>
 
@@ -295,24 +295,24 @@ export function renderFabEnvironmentObject(container, lang = 'zh') {
           <g transform="translate(420, 40)">
             <rect x="0" y="0" width="320" height="340" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" rx="6"/>
             <text x="160" y="32" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? "Specialty Gas & Abatement" : "特氣與廢氣處理系統"}</text>
-            <text x="160" y="52" text-anchor="middle" fill="#94a3b8" font-size="10.5"><tspan x="160">${lang === 'en' ? "Double-Walled Stainless Lines · " : "雙層不銹鋼同軸管 · "}</tspan><tspan x="160" dy="14">${lang === 'en' ? "Burn/Wet Example; Verify Efficiency" : "燃燒／水洗示意；效率須驗證"}</tspan></text>
+            <text x="160" y="52" text-anchor="middle" fill="#94a3b8" font-size="13"><tspan x="160">${lang === 'en' ? "Double-Walled Stainless Lines · " : "雙層不銹鋼同軸管 · "}</tspan><tspan x="160" dy="14">${lang === 'en' ? "Burn/Wet Example; Verify Efficiency" : "燃燒／水洗示意；效率須驗證"}</tspan></text>
 
-            <g transform="translate(30, 75)">
+            <g transform="translate(18, 75)">
               <!-- 雙層同軸套管剖面 (Coaxial Tubing) -->
-              <rect x="0" y="0" width="260" height="50" rx="3" fill="#1e293b" stroke="#cbd5e1" stroke-width="1"/>
-              <text x="130" y="20" text-anchor="middle" fill="#f87171" font-size="11" font-weight="700">${lang === 'en' ? "Hazardous Gases (SiH₄, WF₆, Cl₂)" : "具危害特氣 (SiH₄, WF₆, Cl₂)"}</text>
-              <text x="130" y="38" text-anchor="middle" fill="#94a3b8" font-size="10">${lang === 'en' ? "Inner Gas Line · Outer Vacuum Monitoring" : "內管輸氣 · 外管負壓抽氣偵測"}</text>
+              <rect x="0" y="0" width="284" height="50" rx="3" fill="#1e293b" stroke="#cbd5e1" stroke-width="1"/>
+              <text x="142" y="20" text-anchor="middle" fill="#f87171" font-size="13" font-weight="700">${lang === 'en' ? "Hazardous Gases (SiH₄, WF₆, Cl₂)" : "具危害特氣 (SiH₄, WF₆, Cl₂)"}</text>
+              <text x="142" y="38" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Inner Gas Line · Outer Vacuum Monitoring" : "內管輸氣 · 外管負壓抽氣偵測"}</text>
 
               <!-- Point-of-Use 燃燒水洗機 (Burn-Wet Scrubber) -->
-              <rect x="0" y="70" width="260" height="70" rx="4" fill="#09131b" stroke="#f59e0b" stroke-width="1.5"/>
-              <text x="130" y="95" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="750">${lang === 'en' ? "Point-of-Use Burn/Wet Scrubber" : "局部燃燒式洗滌器（POU）"}</text>
-              <text x="130" y="115" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${lang === 'en' ? "PFC Treatment Example: 1400°C" : "PFC處理溫度示例：1400°C"}</text>
-              <text x="130" y="130" text-anchor="middle" fill="#34d399" font-size="10">${lang === 'en' ? "Wet Treatment; Verify Discharge" : "水洗中和；排放須驗證"}</text>
+              <rect x="0" y="70" width="284" height="70" rx="4" fill="#09131b" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="142" y="95" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? "Point-of-Use Burn/Wet Scrubber" : "局部燃燒式洗滌器（POU）"}</text>
+              <text x="142" y="115" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "PFC Treatment Example: 1400°C" : "PFC處理溫度示例：1400°C"}</text>
+              <text x="142" y="130" text-anchor="middle" fill="#34d399" font-size="13">${lang === 'en' ? "Wet Treatment; Verify Discharge" : "水洗中和；排放須驗證"}</text>
 
               <!-- 廠級中央洗滌塔 (Central Wet Scrubber) -->
-              <rect x="0" y="160" width="260" height="50" rx="3" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
-              <text x="130" y="185" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">${lang === 'en' ? "Central Exhaust Scrubber" : "中央廢氣洗滌塔"}</text>
-              <text x="130" y="202" text-anchor="middle" fill="#94a3b8" font-size="9.5">${lang === 'en' ? "Countercurrent Alkaline Spray Neutralization" : "酸鹼排氣鹼液逆向噴淋中和"}</text>
+              <rect x="0" y="160" width="284" height="50" rx="3" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
+              <text x="142" y="185" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">${lang === 'en' ? "Central Exhaust Scrubber" : "中央廢氣洗滌塔"}</text>
+              <text x="142" y="202" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Countercurrent Alkaline Spray Neutralization" : "酸鹼排氣鹼液逆向噴淋中和"}</text>
             </g>
           </g>
         </svg>

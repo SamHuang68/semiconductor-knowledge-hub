@@ -103,7 +103,7 @@ function interposerTypes(spec, en, kit) {
     svg += card(x, y, cw, chh) + para(x + cw / 2, y + 20, L(name), cw - 16, 11, INK, 'middle', 700).svg + art[i](x, ay);
     let yy = ay + 88;
     feats.forEach(([k]) => {
-      if (k === 'abfHdi') { svg += `<rect x="${x + 70}" y="${yy - 9}" width="12" height="10" fill="${AMBER_XL}" stroke="${AMBER}"/>` + t(x + 86, yy, L('abf'), 10, AMBER, 'start', 700) + `<rect x="${x + 160}" y="${yy - 9}" width="12" height="10" fill="${BLUE_XL}" stroke="${BLUE}"/>` + t(x + 176, yy, L('hdi'), 10, BLUE, 'start', 700); yy += 16; return; }
+      if (k === 'abfHdi') { svg += `<rect x="${x + 60}" y="${yy - 9}" width="12" height="10" fill="${AMBER_XL}" stroke="${AMBER}"/>` + t(x + 76, yy, L('abf'), 10, AMBER, 'start', 700) + `<rect x="${x + 166}" y="${yy - 9}" width="12" height="10" fill="${BLUE_XL}" stroke="${BLUE}"/>` + t(x + 182, yy, L('hdi'), 10, BLUE, 'start', 700); yy += 16; return; }
       const p = para(x + cw / 2, yy, featText(k), cw - 20, 10, k === 'stitch' ? RED : INK_2, 'middle', k === 'stitch' ? 600 : 400); svg += p.svg; yy += p.height;
     });
   });
@@ -155,7 +155,7 @@ function bondingPitch(spec, en, kit) {
   const val = (text, v1, v2, y) => {
     const w = [...text].reduce((s, ch) => s + (/[\u2E80-\u9FFF\uFF00-\uFFEF]/.test(ch) ? 1.02 : 0.56), 0) * 9.5;
     const cx = Math.min(622 - w / 2, Math.max(xl + w / 2, (X(v1) + X(v2)) / 2));
-    return `<text x="${cx}" y="${y - 8}" text-anchor="middle" fill="${INK_2}" font-size="9.5" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${kit.esc(text)}</text>`;
+    return `<text x="${cx}" y="${y - 8}" text-anchor="middle" fill="${INK_2}" font-size="11" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${kit.esc(text)}</text>`;
   };
   // 短表三大類
   let y = yt + 20;
@@ -371,7 +371,7 @@ function warpFlip(spec, en, kit) {
   // 補強環：載板四邊的小俯視
   const sy0 = boardY + 34 + Math.max(br.height, nw.height);
   band += `<rect x="${cb + 56}" y="${sy0}" width="40" height="30" rx="2" fill="${SI}" stroke="${INK_2}"/><rect x="${cb + 59}" y="${sy0 + 3}" width="34" height="24" fill="none" stroke="${INK}" stroke-width="3"/><rect x="${cb + 68}" y="${sy0 + 9}" width="16" height="12" fill="${TEAL_L}" stroke="${TEAL}" stroke-width=".7"/>`;
-  const st = para(cb + 54, sy0 + 19, L('stiff'), 130, 10, INK, 'end', 700);
+  const st = para(cb + 54, sy0 + 19, L('stiff'), 156, 11, INK, 'end', 700);
   band += st.svg;
   const bottom = Math.max(sy0 + 34, baseA + 46 + aT.height) + 10;
   band += `<rect x="${xa}" y="${top + 2}" width="${cw}" height="${bottom - top - 12}" rx="6" fill="none" stroke="${LINE}"/><rect x="${xb}" y="${top + 2}" width="${cw}" height="${bottom - top - 12}" rx="6" fill="none" stroke="${LINE}"/>`;

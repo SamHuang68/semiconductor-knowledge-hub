@@ -21,72 +21,72 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
           <!-- 1. 本質半導體 (Intrinsic Si) -->
           <g transform="translate(60, 40)">
             <rect x="0" y="0" width="200" height="320" fill="#0f172a" stroke="#334155" stroke-width="1.5" rx="6"/>
-            <text x="100" y="30" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">${tx("本質矽", "Intrinsic silicon")}</text>
-            <text x="100" y="48" text-anchor="middle" fill="#94a3b8" font-size="10">${tx("未摻雜示意 · 非純度規格", "Undoped schematic")}</text>
+            <text x="100" y="30" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${tx("本質矽", "Intrinsic silicon")}</text>
+            <text x="100" y="48" text-anchor="middle" fill="#94a3b8" font-size="13">${tx("未摻雜示意 · 非純度規格", "Undoped schematic")}</text>
 
             <!-- 傳導帶 (Conduction Band Ec) -->
-            <rect x="20" y="70" width="160" height="45" fill="#0284c7" opacity="0.6"/>
-            <line x1="20" y1="115" x2="180" y2="115" stroke="#38bdf8" stroke-width="2"/>
-            <text x="30" y="105" fill="#ffffff" font-size="11" font-weight="700">${tx("Ec 傳導帶底", "Ec conduction-band edge")}</text>
+            <rect x="12" y="70" width="176" height="45" fill="#0284c7" opacity="0.6"/>
+            <line x1="12" y1="115" x2="188" y2="115" stroke="#38bdf8" stroke-width="2"/>
+            <text x="20" y="105" fill="#ffffff" font-size="13" font-weight="700">${tx("Ec 傳導帶底", "Ec conduction-band edge")}</text>
 
             <!-- 費米能階 EF (正中央) -->
-            <line x1="20" y1="175" x2="180" y2="175" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4 2"/>
-            <text x="100" y="168" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="700">${tx("EF = Ei 本質費米能階", "EF = Ei (intrinsic level)")}</text>
+            <line x1="12" y1="175" x2="188" y2="175" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4 2"/>
+            <text x="100" y="168" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">${tx("EF = Ei 本質費米能階", "EF = Ei (intrinsic level)")}</text>
 
             <!-- 價帶 (Valence Band Ev) -->
-            <rect x="20" y="235" width="160" height="45" fill="#ea580c" opacity="0.6"/>
-            <line x1="20" y1="235" x2="180" y2="235" stroke="#f97316" stroke-width="2"/>
-            <text x="30" y="255" fill="#ffffff" font-size="11" font-weight="700">${tx("Ev 價帶頂", "Ev valence-band edge")}</text>
+            <rect x="12" y="235" width="176" height="45" fill="#ea580c" opacity="0.6"/>
+            <line x1="12" y1="235" x2="188" y2="235" stroke="#f97316" stroke-width="2"/>
+            <text x="20" y="255" fill="#ffffff" font-size="13" font-weight="700">${tx("Ev 價帶頂", "Ev valence-band edge")}</text>
 
-            <text x="100" y="210" text-anchor="middle" fill="#94a3b8" font-size="10">${tx("能隙 Eg = 1.12 eV（300 K）", "Eg = 1.12 eV at 300 K")}</text>
+            <text x="100" y="210" text-anchor="middle" fill="#94a3b8" font-size="13">${tx("能隙 Eg = 1.12 eV（300 K）", "Eg = 1.12 eV at 300 K")}</text>
           </g>
 
           <!-- 2. N 型半導體 (N-type: 摻五價磷 P) -->
           <g transform="translate(300, 40)">
             <rect x="0" y="0" width="200" height="320" fill="#0f172a" stroke="#0ea5e9" stroke-width="1.5" rx="6"/>
-            <text x="100" y="30" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">${tx("N 型矽（磷施體）", "N-type Si (P donors)")}</text>
-            <text x="100" y="48" text-anchor="middle" fill="#38bdf8" font-size="10">${tx("施體摻雜 · 電子為多數載子", "Donors · majority electrons")}</text>
+            <text x="100" y="30" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${tx("N 型矽（磷施體）", "N-type Si (P donors)")}</text>
+            <text x="100" y="48" text-anchor="middle" fill="#38bdf8" font-size="13">${tx("施體摻雜 · 電子為多數載子", "Donors · majority electrons")}</text>
 
-            <rect x="20" y="70" width="160" height="45" fill="#0284c7" opacity="0.6"/>
-            <line x1="20" y1="115" x2="180" y2="115" stroke="#38bdf8" stroke-width="2"/>
-            <text x="30" y="105" fill="#ffffff" font-size="11" font-weight="700">${tx("Ec 傳導帶底", "Ec conduction-band edge")}</text>
+            <rect x="12" y="70" width="176" height="45" fill="#0284c7" opacity="0.6"/>
+            <line x1="12" y1="115" x2="188" y2="115" stroke="#38bdf8" stroke-width="2"/>
+            <text x="20" y="105" fill="#ffffff" font-size="13" font-weight="700">${tx("Ec 傳導帶底", "Ec conduction-band edge")}</text>
 
             <!-- 施體能階 Ed 與向上躍升的費米能階 EF -->
-            <line x1="20" y1="130" x2="180" y2="130" stroke="#f87171" stroke-width="1.5" stroke-dasharray="2 2"/>
-            <text x="176" y="126" text-anchor="end" fill="#f87171" font-size="9.5">${tx("Ed 施體階", "Ed donor level")}</text>
+            <line x1="12" y1="130" x2="188" y2="130" stroke="#f87171" stroke-width="1.5" stroke-dasharray="2 2"/>
+            <text x="184" y="126" text-anchor="end" fill="#f87171" font-size="13">${tx("Ed 施體階", "Ed donor level")}</text>
 
-            <line x1="20" y1="140" x2="180" y2="140" stroke="#fbbf24" stroke-width="2"/>
-            <text x="100" y="155" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="750">${tx("EF ⇑ 趨近 Ec", "EF ⇑ toward Ec")}</text>
+            <line x1="12" y1="140" x2="188" y2="140" stroke="#fbbf24" stroke-width="2"/>
+            <text x="100" y="155" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${tx("EF ⇑ 趨近 Ec", "EF ⇑ toward Ec")}</text>
 
-            <rect x="20" y="235" width="160" height="45" fill="#ea580c" opacity="0.6"/>
-            <line x1="20" y1="235" x2="180" y2="235" stroke="#f97316" stroke-width="2"/>
-            <text x="30" y="255" fill="#ffffff" font-size="11" font-weight="700">${tx("Ev 價帶頂", "Ev valence-band edge")}</text>
+            <rect x="12" y="235" width="176" height="45" fill="#ea580c" opacity="0.6"/>
+            <line x1="12" y1="235" x2="188" y2="235" stroke="#f97316" stroke-width="2"/>
+            <text x="20" y="255" fill="#ffffff" font-size="13" font-weight="700">${tx("Ev 價帶頂", "Ev valence-band edge")}</text>
 
-            <text x="100" y="300" text-anchor="middle" fill="#38bdf8" font-size="10.5">${tx("電子為主要導電載子", "Electrons carry most current")}</text>
+            <text x="100" y="300" text-anchor="middle" fill="#38bdf8" font-size="13">${tx("電子為主要導電載子", "Electrons carry most current")}</text>
           </g>
 
           <!-- 3. P 型半導體 (P-type: 摻三價硼 B) -->
           <g transform="translate(540, 40)">
             <rect x="0" y="0" width="200" height="320" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" rx="6"/>
-            <text x="100" y="30" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="750">${tx("P 型矽（硼受體）", "P-type Si (B acceptors)")}</text>
-            <text x="100" y="48" text-anchor="middle" fill="#fbbf24" font-size="10">${tx("受體摻雜 · 電洞為多數載子", "Acceptors · majority holes")}</text>
+            <text x="100" y="30" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${tx("P 型矽（硼受體）", "P-type Si (B acceptors)")}</text>
+            <text x="100" y="48" text-anchor="middle" fill="#fbbf24" font-size="13">${tx("受體摻雜 · 電洞為多數載子", "Acceptors · majority holes")}</text>
 
-            <rect x="20" y="70" width="160" height="45" fill="#0284c7" opacity="0.6"/>
-            <line x1="20" y1="115" x2="180" y2="115" stroke="#38bdf8" stroke-width="2"/>
-            <text x="30" y="105" fill="#ffffff" font-size="11" font-weight="700">${tx("Ec 傳導帶底", "Ec conduction-band edge")}</text>
+            <rect x="12" y="70" width="176" height="45" fill="#0284c7" opacity="0.6"/>
+            <line x1="12" y1="115" x2="188" y2="115" stroke="#38bdf8" stroke-width="2"/>
+            <text x="20" y="105" fill="#ffffff" font-size="13" font-weight="700">${tx("Ec 傳導帶底", "Ec conduction-band edge")}</text>
 
             <!-- 受體能階 Ea 與向下沉降的費米能階 EF -->
-            <line x1="20" y1="210" x2="180" y2="210" stroke="#fbbf24" stroke-width="2"/>
-            <text x="100" y="200" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="750">${tx("EF ⇓ 趨近 Ev", "EF ⇓ toward Ev")}</text>
+            <line x1="12" y1="205" x2="188" y2="205" stroke="#fbbf24" stroke-width="2"/>
+            <text x="100" y="199" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${tx("EF ⇓ 趨近 Ev", "EF ⇓ toward Ev")}</text>
 
-            <line x1="20" y1="220" x2="180" y2="220" stroke="#34d399" stroke-width="1.5" stroke-dasharray="2 2"/>
-            <text x="176" y="230" text-anchor="end" fill="#34d399" font-size="9.5">${tx("Ea 受體階", "Ea acceptor level")}</text>
+            <line x1="12" y1="217" x2="188" y2="217" stroke="#34d399" stroke-width="1.5" stroke-dasharray="2 2"/>
+            <text x="184" y="231" text-anchor="end" fill="#34d399" font-size="13">${tx("Ea 受體階", "Ea acceptor level")}</text>
 
-            <rect x="20" y="235" width="160" height="45" fill="#ea580c" opacity="0.6"/>
-            <line x1="20" y1="235" x2="180" y2="235" stroke="#f97316" stroke-width="2"/>
-            <text x="30" y="255" fill="#ffffff" font-size="11" font-weight="700">${tx("Ev 價帶頂", "Ev valence-band edge")}</text>
+            <rect x="12" y="235" width="176" height="45" fill="#ea580c" opacity="0.6"/>
+            <line x1="12" y1="235" x2="188" y2="235" stroke="#f97316" stroke-width="2"/>
+            <text x="20" y="255" fill="#ffffff" font-size="13" font-weight="700">${tx("Ev 價帶頂", "Ev valence-band edge")}</text>
 
-            <text x="100" y="300" text-anchor="middle" fill="#fbbf24" font-size="10.5">${tx("電洞為主要導電載子", "Holes carry most current")}</text>
+            <text x="100" y="300" text-anchor="middle" fill="#fbbf24" font-size="13">${tx("電洞為主要導電載子", "Holes carry most current")}</text>
           </g>
         </svg>
       `;
@@ -118,50 +118,50 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
             <!-- P 區主體 (左側: 大量電洞多數載子) -->
             <rect x="0" y="0" width="220" height="240" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
             <text x="110" y="40" text-anchor="middle" fill="#fbbf24" font-size="16" font-weight="800">${tx("P 區", "P-type region")}</text>
-            <text x="110" y="65" text-anchor="middle" fill="#94a3b8" font-size="11">${tx("多數載子：電洞 h⁺", "Majority carriers: holes h⁺")}</text>
+            <text x="110" y="65" text-anchor="middle" fill="#94a3b8" font-size="13">${tx("多數載子：電洞 h⁺", "Majority carriers: holes h⁺")}</text>
             <!-- 電洞圓圈示意 -->
             ${Array.from({ length: 8 }, (_, i) => `
               <circle cx="${(i % 3) * 50 + 40}" cy="${Math.floor(i / 3) * 45 + 100}" r="10" fill="#f59e0b"/>
-              <text x="${(i % 3) * 50 + 40}" y="${Math.floor(i / 3) * 45 + 104}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">+</text>
+              <text x="${(i % 3) * 50 + 40}" y="${Math.floor(i / 3) * 45 + 104}" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">+</text>
             `).join('')}
 
             <!-- N 區主體 (右側: 大量電子多數載子) -->
             <rect x="380" y="0" width="220" height="240" fill="#1e293b" stroke="#0ea5e9" stroke-width="2"/>
             <text x="490" y="40" text-anchor="middle" fill="#38bdf8" font-size="16" font-weight="800">${tx("N 區", "N-type region")}</text>
-            <text x="490" y="65" text-anchor="middle" fill="#94a3b8" font-size="11">${tx("多數載子：電子 e⁻", "Majority carriers: electrons e⁻")}</text>
+            <text x="490" y="65" text-anchor="middle" fill="#94a3b8" font-size="13">${tx("多數載子：電子 e⁻", "Majority carriers: electrons e⁻")}</text>
             <!-- 電子圓圈示意 -->
             ${Array.from({ length: 8 }, (_, i) => `
               <circle cx="${(i % 3) * 50 + 420}" cy="${Math.floor(i / 3) * 45 + 100}" r="10" fill="#0ea5e9"/>
-              <text x="${(i % 3) * 50 + 420}" y="${Math.floor(i / 3) * 45 + 103}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">-</text>
+              <text x="${(i % 3) * 50 + 420}" y="${Math.floor(i / 3) * 45 + 103}" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">-</text>
             `).join('')}
 
             <!-- 中間空間電荷區 (空乏區 Depletion Region: W ~ 0.3µm) -->
             <rect x="220" y="0" width="160" height="240" fill="#09131b" stroke="#ef4444" stroke-width="2"/>
-            <text x="300" y="30" text-anchor="middle" fill="#f87171" font-size="12" font-weight="750">${tx("空乏區", "Depletion region")}</text>
-            <text x="300" y="48" text-anchor="middle" fill="#94a3b8" font-size="9.5">${tx("移動載子減少 · 固定離子", "Few mobile carriers · fixed ions")}</text>
+            <text x="300" y="30" text-anchor="middle" fill="#f87171" font-size="13" font-weight="750">${tx("空乏區", "Depletion region")}</text>
+            <text x="300" y="48" text-anchor="middle" fill="#94a3b8" font-size="13">${svgTextLines(tx("移動載子減少 · 固定離子", "Few mobile carriers ·\nfixed ions"), 300, 48, 15)}</text>
 
             <!-- 左側帶負電的受體離子 NA- -->
             ${[90, 150, 210].map(y => `
               <circle cx="255" cy="${y}" r="12" fill="#334155" stroke="#f87171" stroke-width="1.5"/>
-              <text x="255" y="${y + 4}" text-anchor="middle" fill="#f87171" font-size="11" font-weight="800">-</text>
+              <text x="255" y="${y + 4}" text-anchor="middle" fill="#f87171" font-size="13" font-weight="800">-</text>
             `).join('')}
 
             <!-- 右側帶正電的施體離子 ND+ -->
             ${[90, 150, 210].map(y => `
               <circle cx="345" cy="${y}" r="12" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
-              <text x="345" y="${y + 4}" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">+</text>
+              <text x="345" y="${y + 4}" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="800">+</text>
             `).join('')}
 
             <!-- 內建電場向量 Ebi (由正離子指向負離子 ←) -->
             <line x1="328" y1="126" x2="278" y2="126" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
-            <text x="300" y="118" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="800">${tx("內建電場 Ebi", "Built-in field Ebi")}</text>
+            <text x="300" y="118" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="800">${tx("內建電場 Ebi", "Built-in field Ebi")}</text>
           </g>
 
           <!-- 下方電流平衡說明條 -->
           <g transform="translate(160, 320)">
             <rect x="0" y="0" width="480" height="50" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-            <text x="240" y="24" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="750">${tx("熱平衡：擴散與漂移電流相抵（Inet = 0）", "Equilibrium: diffusion and drift balance (Inet = 0)")}</text>
-            <text x="240" y="42" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${tx("順偏降低能障；逆偏擴大空乏區，但仍有漏電", "Forward bias lowers the barrier; reverse bias widens depletion but leakage remains")}</text>
+            <text x="240" y="24" text-anchor="middle" fill="#34d399" font-size="13" font-weight="750">${tx("熱平衡：擴散與漂移電流相抵（Inet = 0）", "Equilibrium: diffusion and drift balance (Inet = 0)")}</text>
+            <text x="240" y="42" text-anchor="middle" fill="#cbd5e1" font-size="13">${tx("順偏降低能障；逆偏擴大空乏區，但仍有漏電", "Forward bias lowers the barrier; reverse bias widens depletion but leakage remains")}</text>
           </g>
         </svg>
       `;
@@ -235,7 +235,7 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
 
             <!-- 閘極介電層 (High-k Dielectric: 1.5nm HfO2) -->
             <rect x="180" y="60" width="200" height="15" fill="#c4b5fd" stroke="#6d28d9" stroke-width="1.5"/>
-            <text x="280" y="72" text-anchor="middle" fill="#1e293b" font-size="9.5" font-weight="700">${tx("High-k 氧化鉿（1.5 nm 示意）", "HfO₂ high-k (1.5 nm example)")}</text>
+            <text x="280" y="72" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="700">${tx("High-k 氧化鉿（1.5 nm 示意）", "HfO₂ high-k (1.5 nm example)")}</text>
 
             <!-- 下方 P 型矽基板 (P-Substrate) 與空乏層 -->
             <rect x="0" y="75" width="560" height="192" fill="#c7d2dc" stroke="#475569" stroke-width="1.5"/>
@@ -254,22 +254,22 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
             ` : (isSat ? `
               <path d="M 180,75 L 380,75 L ${380 - pinchLen},77 L 180,${75 + channelThick} Z" fill="#f59e0b" stroke="#fbbf24" stroke-width="1.5" opacity="0.95"/>
               <line x1="${380 - pinchLen}" y1="75" x2="${380 - pinchLen}" y2="100" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="2 2"/>
-              <text x="${380 - pinchLen + 6}" y="110" text-anchor="end" fill="#ef4444" font-size="9" font-weight="700" data-ink="halo">${tx("夾斷點", "Pinch-off")}</text>
+              <text x="${380 - pinchLen + 6}" y="110" text-anchor="end" fill="#ef4444" font-size="13" font-weight="700" data-ink="halo">${tx("夾斷點", "Pinch-off")}</text>
             ` : `
               <rect x="180" y="75" width="200" height="${channelThick}" fill="#10b981" stroke="#34d399" stroke-width="1.5"/>
-              <text x="280" y="${75 + channelThick + 13}" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="800">${tx("反轉通道（厚度示意）", "Inversion channel (schematic)")}</text>
+              <text x="280" y="${75 + channelThick + 13}" text-anchor="middle" fill="#34d399" font-size="13" font-weight="800">${tx("反轉通道（厚度示意）", "Inversion channel (schematic)")}</text>
             `)}
 
-            ${isCutoff ? `<text x="280" y="188" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="700">${tx("低於強反轉門檻 Vth=0.35V", "Below strong inversion: Vth=0.35V")}</text>` : ''}
+            ${isCutoff ? `<text x="280" y="188" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${tx("低於強反轉門檻 Vth=0.35V", "Below strong inversion: Vth=0.35V")}</text>` : ''}
             <text x="280" y="210" text-anchor="middle" fill="#334155" font-size="13">${tx("P 型矽基板", "P-type silicon substrate")}</text>
-            <text x="280" y="235" text-anchor="middle" fill="${modeColor}" font-size="11.5" font-weight="700">${isCutoff ? tx("⇦ 次臨界區：仍有小漏電 ⇨", "⇦ Subthreshold: small leakage remains ⇨") : (isSat ? tx("⇦ 汲極端夾斷：飽和區 ⇨", "⇦ Drain-end pinch-off: saturation ⇨") : tx("⇦ 反轉通道：線性區 ⇨", "⇦ Inversion channel: linear regime ⇨"))}</text>
+            <text x="280" y="235" text-anchor="middle" fill="${modeColor}" font-size="13" font-weight="700">${isCutoff ? tx("⇦ 次臨界區：仍有小漏電 ⇨", "⇦ Subthreshold: small leakage remains ⇨") : (isSat ? tx("⇦ 汲極端夾斷：飽和區 ⇨", "⇦ Drain-end pinch-off: saturation ⇨") : tx("⇦ 反轉通道：線性區 ⇨", "⇦ Inversion channel: linear regime ⇨"))}</text>
           </g>
 
           <!-- 即時狀態指示橫條 -->
           <g transform="translate(160, 335)">
             <rect x="0" y="0" width="480" height="45" rx="4" fill="#0f172a" stroke="${modeColor}" stroke-width="1.5"/>
-            <text x="240" y="20" text-anchor="middle" fill="${modeColor}" font-size="12" font-weight="750">${tx("狀態", "State")}: ${modeName} · I_D = ${idStr} mA/μm</text>
-            <text x="240" y="36" text-anchor="middle" fill="#cbd5e1" font-size="10">${isCutoff ? tx("尚未達強反轉；模型保留次臨界電流", "Below strong inversion; the model retains subthreshold current") : (isSat ? tx("V_DS ≥ V_ov：此處採長通道平方律示例", "V_DS ≥ V_ov: a long-channel square-law example") : tx("V_DS < V_ov：此處採線性區模型", "V_DS < V_ov: linear-region model"))}</text>
+            <text x="240" y="20" text-anchor="middle" fill="${modeColor}" font-size="13" font-weight="750">${tx("狀態", "State")}: ${modeName} · I_D = ${idStr} mA/μm</text>
+            <text x="240" y="36" text-anchor="middle" fill="#cbd5e1" font-size="13">${isCutoff ? tx("尚未達強反轉；模型保留次臨界電流", "Below strong inversion; the model retains subthreshold current") : (isSat ? tx("V_DS ≥ V_ov：此處採長通道平方律示例", "V_DS ≥ V_ov: a long-channel square-law example") : tx("V_DS < V_ov：此處採線性區模型", "V_DS < V_ov: linear-region model"))}</text>
           </g>
         </svg>
       `;

@@ -134,8 +134,8 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
             <path d="${waferPath}" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
             <!-- 2.37.4：3 mm 邊緣排除線（虛線）；所有晶粒都在線內 -->
             <circle cx="180" cy="180" r="${rLimit.toFixed(2)}" fill="none" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4 3"/>
-            <text x="180" y="370" text-anchor="middle" fill="#64748b" font-size="10">${lang === 'en' ? '300 mm wafer, notch at bottom · dashed line = 3 mm edge exclusion' : '300 mm 晶圓，缺口朝下 · 虛線為 3 mm 邊緣排除'}</text>
-            <text x="180" y="384" text-anchor="middle" fill="#64748b" font-size="10">${lang === 'en' ? `die ${dieArea} mm² · ${dies.length} whole dies drawn to scale` : `晶粒 ${dieArea} mm² · 按比例畫出 ${dies.length} 顆完整晶粒`}</text>
+            <text x="180" y="368" text-anchor="middle" fill="#64748b" font-size="13">${lang === 'en' ? '300 mm wafer, notch at bottom · dashed line = 3 mm edge exclusion' : '300 mm 晶圓，缺口朝下 · 虛線為 3 mm 邊緣排除'}</text>
+            <text x="180" y="384" text-anchor="middle" fill="#64748b" font-size="13">${lang === 'en' ? `die ${dieArea} mm² · ${dies.length} whole dies drawn to scale` : `晶粒 ${dieArea} mm² · 按比例畫出 ${dies.length} 顆完整晶粒`}</text>
 
             <!-- 動態晶粒陣列 (Die Grid) -->
             ${dies.map(d => `
@@ -146,13 +146,13 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
           </g>
 
           <!-- 右側：缺陷特徵診斷與良率模型面板 -->
-          <g transform="translate(450, 30)">
-            <rect x="0" y="0" width="310" height="360" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+          <g transform="translate(436, 30)">
+            <rect x="0" y="0" width="344" height="360" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
             <text x="20" y="32" fill="#38bdf8" font-size="13" font-weight="750">${patternName}</text>
 
             <!-- 模式選擇按鈕 (5 大模式) -->
             <g transform="translate(18, 48)">
-              <text x="0" y="14" fill="#94a3b8" font-size="11">${lang === 'en' ? "Select pattern:" : "切換圖樣類型："}</text>
+              <text x="0" y="14" fill="#94a3b8" font-size="13">${lang === 'en' ? "Select pattern:" : "切換圖樣類型："}</text>
               <g transform="translate(0, 24)">
                 ${[
                   { id: 'ring', label: lang === 'en' ? 'RING' : '環狀', aria: lang === 'en' ? 'Ring defect pattern' : '環狀缺陷圖樣' },
@@ -160,34 +160,34 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
                   { id: 'scratch', label: lang === 'en' ? 'SCRATCH' : '刮痕', aria: lang === 'en' ? 'Scratch defect pattern' : '刮痕缺陷圖樣' },
                   { id: 'cluster', label: lang === 'en' ? 'CLUSTER' : '群聚', aria: lang === 'en' ? 'Cluster defect pattern' : '群聚缺陷圖樣' },
                   { id: 'random', label: lang === 'en' ? 'RANDOM' : '隨機', aria: lang === 'en' ? 'Random defect pattern' : '隨機缺陷圖樣' }
-                ].map((p, idx) => `
-                  <rect x="${idx * 55}" y="0" width="50" height="24" rx="3"
+                ].map((p, idx) => [p, ...(lang === 'en' ? [[0, 46], [48, 50], [100, 70], [172, 66], [240, 68]][idx] : [idx * 62, 58])]).map(([p, x, w]) => `
+                  <rect x="${x}" y="0" width="${w}" height="24" rx="3"
                         fill="${activePattern === p.id ? '#0284c7' : '#1e293b'}"
                         stroke="${activePattern === p.id ? '#38bdf8' : '#475569'}"
                         style="cursor: pointer;" data-pattern="${p.id}" role="button" tabindex="0" aria-pressed="${activePattern === p.id}" aria-label="${esc(p.aria)}"/>
-                  <text x="${idx * 55 + 25}" y="16" text-anchor="middle"
+                  <text x="${x + w / 2}" y="16" text-anchor="middle"
                         fill="${activePattern === p.id ? '#ffffff' : '#94a3b8'}"
-                        font-size="9.5" font-weight="700" style="pointer-events: none;">${p.label}</text>
+                        font-size="13" font-weight="700" style="pointer-events: none;">${p.label}</text>
                 `).join('')}
               </g>
             </g>
 
             <!-- 診斷說明卡片 -->
-            <g transform="translate(18, 120)">
-              <rect x="0" y="0" width="274" height="74" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="1"/>
-              <text x="12" y="20" fill="#fbbf24" font-size="10.5" font-weight="750">${lang === 'en' ? "Possible contributors:" : "可能原因（教學）："}</text>
-              <foreignObject x="12" y="26" width="250" height="42">
-                <div xmlns="http://www.w3.org/1999/xhtml" style="font-size: 10.5px; color: #cbd5e1; line-height: 1.35;">
+            <g transform="translate(18, 104)">
+              <rect x="0" y="0" width="308" height="84" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="1"/>
+              <text x="12" y="20" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? "Possible contributors:" : "可能原因（教學）："}</text>
+              <foreignObject x="12" y="26" width="284" height="54">
+                <div xmlns="http://www.w3.org/1999/xhtml" style="font-size: 13px; color: #cbd5e1; line-height: 1.35;">
                   ${patternCause}
                 </div>
               </foreignObject>
             </g>
 
-            <g transform="translate(18, 204)">
-              <rect x="0" y="0" width="274" height="74" rx="4" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
-              <text x="12" y="20" fill="#34d399" font-size="10.5" font-weight="750">${lang === 'en' ? "Teaching checks (SOP):" : "教學排查（依 SOP）："}</text>
-              <foreignObject x="12" y="26" width="250" height="42">
-                <div xmlns="http://www.w3.org/1999/xhtml" style="font-size: 10.5px; color: #cbd5e1; line-height: 1.35;">
+            <g transform="translate(18, 196)">
+              <rect x="0" y="0" width="308" height="84" rx="4" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
+              <text x="12" y="20" fill="#34d399" font-size="13" font-weight="750">${lang === 'en' ? "Teaching checks (SOP):" : "教學排查（依 SOP）："}</text>
+              <foreignObject x="12" y="26" width="284" height="54">
+                <div xmlns="http://www.w3.org/1999/xhtml" style="font-size: 13px; color: #cbd5e1; line-height: 1.35;">
                   ${patternAction}
                 </div>
               </foreignObject>
@@ -195,10 +195,10 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
 
             <!-- 數學良率模型即時公式標註 -->
             <g transform="translate(18, 288)">
-              <rect x="0" y="0" width="274" height="58" rx="4" fill="#111827" stroke="#38bdf8" stroke-dasharray="3 2" stroke-width="1"/>
-              <text x="12" y="18" fill="#38bdf8" font-size="10">${lang === 'en' ? 'MURPHY: Y = [(1 - exp(-λ))/λ]²' : 'Murphy 良率模型：Y = [(1 - exp(-λ))/λ]²'}</text>
-              <text x="12" y="34" fill="#94a3b8" font-size="9.5">λ = (A · D₀)/100 = ${(lambda).toFixed(3)} · Poisson Y = ${poissonPct}%</text>
-              <text x="12" y="48" fill="#cbd5e1" font-size="9.5">${lang === 'en' ? "Model loss metric:" : "模型損耗指標："} <tspan fill="#ef4444" font-weight="700">$${costLoss.toLocaleString()} USD</tspan></text>
+              <rect x="0" y="0" width="308" height="62" rx="4" fill="#111827" stroke="#38bdf8" stroke-dasharray="3 2" stroke-width="1"/>
+              <text x="12" y="18" fill="#38bdf8" font-size="13">${lang === 'en' ? 'MURPHY: Y = [(1 - exp(-λ))/λ]²' : 'Murphy 良率模型：Y = [(1 - exp(-λ))/λ]²'}</text>
+              <text x="12" y="36" fill="#94a3b8" font-size="13">λ = (A · D₀)/100 = ${(lambda).toFixed(3)} · Poisson Y = ${poissonPct}%</text>
+              <text x="12" y="54" fill="#cbd5e1" font-size="13">${lang === 'en' ? "Model loss metric:" : "模型損耗指標："} <tspan fill="#ef4444" font-weight="700">$${costLoss.toLocaleString()} USD</tspan></text>
             </g>
           </g>
         </svg>
@@ -231,14 +231,14 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
           <!-- 雙束 FIB 系統結構：Ga+ 離子束 (52° 傾角) + 垂直 SEM 電子束 -->
           <g transform="translate(400, 30)">
             <!-- 垂直 SEM 電子束柱 (Vertical SEM Column) -->
-            <rect x="-40" y="0" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" rx="3"/>
-            <text x="0" y="24" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">${lang === 'en' ? "SEM column (monitoring)" : "SEM 電子束柱 (監控)"}</text>
+            <rect x="${lang === 'en' ? -86 : -72}" y="0" width="${lang === 'en' ? 172 : 144}" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" rx="3"/>
+            <text x="0" y="24" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? "SEM column (monitoring)" : "SEM 電子束柱 (監控)"}</text>
             <line x1="0" y1="40" x2="0" y2="180" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 2"/>
 
             <!-- 52° 傾角 Ga+ 聚焦離子束柱 (FIB Column @ 30kV) -->
             <g transform="rotate(52 0 180)">
-              <rect x="-35" y="0" width="70" height="40" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5" rx="3"/>
-              <text x="0" y="24" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="700">${lang === 'en' ? "Ga⁺ FIB column" : "Ga⁺ FIB 離子柱"}</text>
+              <rect x="-55" y="0" width="110" height="40" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5" rx="3"/>
+              <text x="0" y="24" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">${lang === 'en' ? "Ga⁺ FIB column" : "Ga⁺ FIB 離子柱"}</text>
               <line x1="0" y1="40" x2="0" y2="180" stroke="#f59e0b" stroke-width="3"/>
             </g>
           </g>
@@ -247,25 +247,25 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
           <g transform="translate(180, 210)">
             <!-- 矽晶片主體 -->
             <rect x="0" y="40" width="440" height="120" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
-            <text x="220" y="145" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Defective die area" : "失效晶粒基底"}</text>
+            <text x="220" y="145" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Defective die area" : "失效晶粒基底"}</text>
 
             <!-- 兩側被 Ga+ 離子束物理掏空的深坑 (Trench Cross-Sections) -->
             <polygon points="120,40 160,110 80,110" fill="#09131b" stroke="#f59e0b" stroke-width="1.5"/>
             <polygon points="280,40 320,110 240,110" fill="#09131b" stroke="#f59e0b" stroke-width="1.5"/>
-            <text x="120" y="80" text-anchor="middle" fill="#f59e0b" font-size="9.5">${lang === 'en' ? "Ion-milled trench" : "離子掏空深坑"}</text>
-            <text x="280" y="80" text-anchor="middle" fill="#f59e0b" font-size="9.5">${lang === 'en' ? "Ion-milled trench" : "離子掏空深坑"}</text>
+            <text x="120" y="84" text-anchor="middle" fill="#f59e0b" font-size="13" data-ink="halo">${lang === 'en' ? "Ion-milled trench" : "離子掏空深坑"}</text>
+            <text x="280" y="84" text-anchor="middle" fill="#f59e0b" font-size="13" data-ink="halo">${lang === 'en' ? "Ion-milled trench" : "離子掏空深坑"}</text>
 
             <!-- 中間留下的超薄樣品薄片 (TEM Lamella: 厚度 25nm) -->
             <rect x="195" y="20" width="10" height="90" fill="#cbd5e1" stroke="#38bdf8" stroke-width="1.5"/>
             <!-- 頂部保護性鉑沉積層 (Pt Protective Cap) -->
             <rect x="190" y="10" width="20" height="10" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
-            <text x="200" y="0" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="750">${lang === 'en' ? "Pt protective cap" : "Pt 保護帽層"}</text>
-            <text x="200" y="126" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">${lang === 'en' ? 'TEM Lamella (&lt; 25nm)' : 'TEM 薄片（TEM Lamella，&lt; 25nm）'}</text>
+            <text x="182" y="20" text-anchor="end" fill="#ffffff" font-size="13" font-weight="750">${lang === 'en' ? "Pt protective cap" : "Pt 保護帽層"}</text>
+            <text x="200" y="126" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? 'TEM Lamella (&lt; 25nm)' : 'TEM 薄片（TEM Lamella，&lt; 25nm）'}</text>
 
             <!-- 奈米機械手鎢探針 (Omniprobe Needle) 提取薄片 -->
             <path d="M 380,0 L 210,18" stroke="#10b981" stroke-width="3"/>
             <circle cx="210" cy="18" r="4" fill="#34d399"/>
-            <text x="360" y="-10" fill="#34d399" font-size="11" font-weight="700">${lang === 'en' ? "Micromanipulator (Omniprobe lift-out)" : "奈米機械手臂（微針提取）"}</text>
+            <text x="360" y="-10" fill="#34d399" font-size="13" font-weight="700">${lang === 'en' ? "Micromanipulator (Omniprobe lift-out)" : "奈米機械手臂（微針提取）"}</text>
           </g>
         </svg>
       `;
@@ -302,19 +302,19 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
                 <circle cx="${c * 35 + 40}" cy="${r * 22 + 100}" r="4" fill="#64748b" opacity="0.8"/>
               `).join('')
             ).join('')}
-            <text x="300" y="315" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Single-crystal Si lattice columns &lt;110&gt;" : "單晶矽基底原子柱陣列 &lt;110&gt;"}</text>
+            <text x="300" y="317" text-anchor="middle" fill="#94a3b8" font-size="13" data-ink="halo">${lang === 'en' ? "Single-crystal Si lattice columns &lt;110&gt;" : "單晶矽基底原子柱陣列 &lt;110&gt;"}</text>
 
             <!-- 閘極 High-k 氧化層 (1.5nm HfO2) -->
             <rect x="30" y="55" width="540" height="30" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 2"/>
-            <text x="140" y="74" fill="#38bdf8" font-size="11" font-weight="700">${lang === 'en' ? "High-k gate dielectric (1.5nm HfO₂)" : "High-k 閘極介電層 (1.5nm HfO₂)"}</text>
+            <text x="140" y="74" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? "High-k gate dielectric (1.5nm HfO₂)" : "High-k 閘極介電層 (1.5nm HfO₂)"}</text>
 
             <!-- 介電層原子擊穿針孔 (Dielectric Breakdown Pinhole: 漏電根因) -->
             <g transform="translate(380, 50)">
               <circle cx="15" cy="20" r="16" fill="#ef4444" opacity="0.6"/>
               <!-- 晶格畸變與熔穿短路通道 -->
               <path d="M 5,5 Q 15,35 25,10" stroke="#f87171" stroke-width="2.5"/>
-              <text x="15" y="-12" text-anchor="middle" fill="#f87171" font-size="11" font-weight="800">${lang === 'en' ? "Pinhole illustration" : "針孔示意"}</text>
-              <text x="15" y="4" text-anchor="middle" fill="#fbbf24" font-size="9.5">${lang === 'en' ? "Mechanism unconfirmed" : "機制未確認"}</text>
+              <text x="15" y="-17" text-anchor="middle" fill="#f87171" font-size="13" font-weight="800">${lang === 'en' ? "Pinhole illustration" : "針孔示意"}</text>
+              <text x="15" y="-1" text-anchor="middle" fill="#fbbf24" font-size="13">${lang === 'en' ? "Mechanism unconfirmed" : "機制未確認"}</text>
             </g>
           </g>
         </svg>

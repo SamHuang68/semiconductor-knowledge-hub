@@ -164,7 +164,7 @@ function backsidePower(spec, en, kit) {
   // 電壓下降標在電源線（紅線）旁（審查意見：原本壓在藍色訊號線上）
   svg += `<path d="M${a + 40} ${top - 4} l4 5 h-3 l4 6" fill="none" stroke="${PWR}" stroke-width="1.6"/>` + lead(a + 46, top + 2, a + 230, top + 30) + t(a + 234, top + 34, L('drop'), 10.5, PWR, 'start', 600);
   svg += t(a + 234, top + 16, L('congested'), 10.5, INK, 'start', 700) + t(a + 234, top + 64, L('transistors'), 10, TEAL, 'start');
-  svg += t(a + 10, top + 8, L('front'), 9.5, MUTED, 'end') + t(a + 10, top + 104, L('back'), 9.5, MUTED, 'end');
+  svg += t(a + 14, top + 8, L('front'), 9.5, MUTED, 'end') + t(a + 14, top + 104, L('back'), 9.5, MUTED, 'end');
   // 上右：背面供電成品，承載晶圓在最上面、正面只剩訊號線、背面是較寬的電源導線
   const b = 328;
   svg += t(b + 148, 20, L('bspdn'), 12, INK, 'middle', 700);
@@ -176,7 +176,7 @@ function backsidePower(spec, en, kit) {
   svg += lead(b + 216, top + 2, b + 226, top + 2) + t(b + 230, top + 6, L('carrier'), 10, INK_2, 'start')
     + lead(b + 216, top + 65, b + 226, top + 60) + t(b + 230, top + 58, L('thin'), 10, INK_2, 'start')
     + lead(b + 216, top + 80, b + 226, top + 84) + t(b + 230, top + 88, L('wiring'), 10, PWR, 'start', 600);
-  svg += t(b + 10, top + 20, L('front'), 9.5, MUTED, 'end') + t(b + 10, top + 90, L('back'), 9.5, MUTED, 'end');
+  svg += t(b + 14, top + 20, L('front'), 9.5, MUTED, 'end') + t(b + 14, top + 90, L('back'), 9.5, MUTED, 'end');
   const res = para(b + 148, top + 122, en ? `${L('leavesFront')} and ${L('stable')}` : `${L('leavesFront')}，${L('stable')}`, 280, 10.5, TEAL, 'middle', 600);
   svg += res.svg;
   // 圖例
@@ -190,7 +190,7 @@ function backsidePower(spec, en, kit) {
     // 由上往下的層：未翻面時 正面導線、電晶體、矽；翻面後 矽、電晶體、正面導線、承載晶圓
     // 晶圓靠右畫，左邊留給「正面」「背面」小標，不跑出格外
     let o = '';
-    const si = thin ? 6 : 34, ox = x + 30, ww = 96;
+    const si = thin ? 6 : 34, ox = x + 37, ww = 96;
     const metal = yy => `<rect x="${ox}" y="${yy}" width="${ww}" height="18" fill="${LIGHT}" stroke="${LINE}"/>` + [0, 1].map(r => Array.from({ length: 5 }, (_, i) => line(ox + 5 + i * 18 + r * 5, yy + 4 + r * 7, 9, SIG)).join('')).join('');
     if (!flipped) {
       o += `<rect x="${ox}" y="${y0}" width="${ww}" height="14" fill="#cbd5e1" stroke="${INK_2}"/>` + arrow(ox + 48, y0 + 16, ox + 48, y0 + 24, INK_2, 1.2);
@@ -217,7 +217,7 @@ function backsidePower(spec, en, kit) {
     svg += t(x + 5, wf.faces[0] + 3, L('front'), 9, MUTED, 'start') + t(x + 5, wf.faces[1] + 3, L('back'), 9, MUTED, 'start');
     // 翻面圖示放在晶圓下方的空白處，不壓到矽
     if (i === 1) svg += `<path d="M${x + 128} ${y + 100} a7 7 0 1 1 -3 -6" fill="none" stroke="${TEAL}" stroke-width="1.4"/><path d="M${x + 125} ${y + 94} l5 -1 l-1 5 z" fill="${TEAL}"/>`;
-    if (i === 2) svg += `<circle cx="${x + 78}" cy="${y + 26}" r="12" fill="#e2e8f0" stroke="${INK_2}" stroke-width="1.4"/><path d="M${x + 66} ${y + 26} h24" stroke="${INK_2}"/>` + arrow(x + 78, y + 36, x + 78, y + 40, INK_2, 1.2);
+    if (i === 2) svg += `<circle cx="${x + 85}" cy="${y + 26}" r="12" fill="#e2e8f0" stroke="${INK_2}" stroke-width="1.4"/><path d="M${x + 73} ${y + 26} h24" stroke="${INK_2}"/>` + arrow(x + 85, y + 36, x + 85, y + 40, INK_2, 1.2);
     svg += para(x + w / 2, y + 116, L(k), w - 14, 10.5, INK, 'middle', 600).svg;
     if (i < 3) svg += arrow(x + w + 1, y + 60, x + w + gap - 1, y + 60);
   });

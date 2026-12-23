@@ -23,35 +23,35 @@ export function renderReliabilityTestingObject(container, lang = 'zh') {
 
             <!-- 座標軸 -->
             <line x1="40" y1="260" x2="600" y2="260" stroke="#64748b" stroke-width="2"/>
-            <text x="600" y="285" text-anchor="end" fill="#94a3b8" font-size="11">${l(`時間 t`, `Time t`)}</text>
+            <text x="600" y="285" text-anchor="end" fill="#94a3b8" font-size="13">${l(`時間 t`, `Time t`)}</text>
 
             <line x1="40" y1="260" x2="40" y2="30" stroke="#64748b" stroke-width="2"/>
-            <text x="35" y="20" fill="#94a3b8" font-size="11">${l(`失效率 λ(t)`, `Hazard λ(t)`)}</text>
+            <text x="35" y="20" fill="#94a3b8" font-size="13">${l(`失效率 λ(t)`, `Hazard λ(t)`)}</text>
 
             <!-- 經典浴缸曲線 (Bathtub Curve) -->
             <path d="M 60,60 Q 120,220 180,220 L 460,220 Q 520,220 580,60" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
 
             <!-- 區域 1: 早期失效期 (Infant Mortality) -->
             <rect x="40" y="30" width="140" height="230" fill="#ef4444" opacity="0.15"/>
-            <text x="110" y="55" text-anchor="middle" fill="#f87171" font-size="11" font-weight="750">${l(`1. 早期失效`, `1. Early failures`)}</text>
-            <text x="110" y="75" text-anchor="middle" fill="#f87171" font-size="9.5">${l(`（缺陷示意）`, `(Defect illustration)`)}</text>
+            <text x="${lang === 'en' ? 100 : 110}" y="43" text-anchor="middle" fill="#f87171" font-size="13" font-weight="750">${l(`1. 早期失效`, `1. Early failures`)}</text>
+            <text x="${lang === 'en' ? 100 : 110}" y="58" text-anchor="middle" fill="#f87171" font-size="13">${l(`（缺陷示意）`, `(Defect illustration)`)}</text>
 
             <!-- 預燒篩截標註 (Burn-In Truncation Cutoff Line) -->
             <line x1="160" y1="30" x2="160" y2="260" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 2"/>
-            <text x="154" y="140" fill="#fbbf24" font-size="10.5" font-weight="800" transform="rotate(-90 154 140)">${l(`⇦ 預燒篩選示意`, `⇦ Burn-in screen`)}</text>
+            <text x="154" y="196" fill="#fbbf24" font-size="13" font-weight="800" transform="rotate(-90 154 196)">${l(`⇦ 預燒篩選示意`, `⇦ Burn-in screen`)}</text>
 
             <!-- 區域 2: 正常使用期 (Useful Life) -->
             <rect x="180" y="30" width="280" height="230" fill="#10b981" opacity="0.15"/>
-            <text x="320" y="55" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="750">${l(`2. 正常使用期`, `2. Useful life`)}</text>
-            <text x="320" y="75" text-anchor="middle" fill="#34d399" font-size="10">${l(`近似穩定區（非量測）`, `Stable region (illustrative)`)}</text>
+            <text x="320" y="43" text-anchor="middle" fill="#34d399" font-size="13" font-weight="750">${l(`2. 正常使用期`, `2. Useful life`)}</text>
+            <text x="320" y="58" text-anchor="middle" fill="#34d399" font-size="13">${l(`近似穩定區（非量測）`, `Stable region (illustrative)`)}</text>
 
             <!-- 區域 3: 磨損老化期 (Wear-out) -->
             <rect x="460" y="30" width="140" height="230" fill="#8b5cf6" opacity="0.15"/>
-            <text x="530" y="55" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="750">${l(`3. 磨損老化期`, `3. Wear-out`)}</text>
-            <text x="530" y="75" text-anchor="middle" fill="#a78bfa" font-size="9.5">${l(`（TDDB／電遷移）`, `(TDDB / EM)`)}</text>
+            <text x="530" y="43" text-anchor="middle" fill="#a78bfa" font-size="13" font-weight="750">${l(`3. 磨損老化期`, `3. Wear-out`)}</text>
+            <text x="530" y="58" text-anchor="middle" fill="#a78bfa" font-size="13">${l(`（TDDB／電遷移）`, `(TDDB / EM)`)}</text>
           </g>
 
-          <text x="400" y="375" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="750">${l(`預燒可篩出部分早期缺陷；效果取決於失效機制與應力條件，不保證零失效。`, `Burn-in can screen early defects; effectiveness depends on mechanism and stress, not a zero-failure guarantee.`)}</text>
+          <text x="400" y="375" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${l(`預燒可篩出部分早期缺陷；效果取決於失效機制與應力條件，不保證零失效。`, `Burn-in can screen early defects; effectiveness depends on mechanism and stress, not a zero-failure guarantee.`)}</text>
         </svg>
       `;
 
@@ -108,13 +108,13 @@ export function renderReliabilityTestingObject(container, lang = 'zh') {
           <g transform="translate(80, 40)">
             <rect x="0" y="0" width="300" height="320" fill="#0f172a" stroke="#ef4444" stroke-width="2" rx="6"/>
             <text x="150" y="32" text-anchor="middle" fill="#f87171" font-size="13" font-weight="750">${l(`高溫預燒爐示意`, `Burn-in chamber schematic`)}</text>
-            <text x="150" y="52" text-anchor="middle" fill="#f59e0b" font-size="11">${l(`示例應力：${stressTemp}°C · 1.3× Vdd`, `Example stress: ${stressTemp}°C · 1.3× Vdd`)}</text>
+            <text x="150" y="52" text-anchor="middle" fill="#f59e0b" font-size="13">${l(`示例應力：${stressTemp}°C · 1.3× Vdd`, `Example stress: ${stressTemp}°C · 1.3× Vdd`)}</text>
 
             <!-- 預燒插槽板陣列 (Burn-In Boards BIB) -->
             ${Array.from({ length: 4 }, (_, r) => 
               Array.from({ length: 4 }, (_, c) => `
                 <rect x="${c * 60 + 35}" y="${r * 55 + 75}" width="45" height="38" rx="2" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5" class="anim-heat"/>
-                <text x="${c * 60 + 57}" y="${r * 55 + 98}" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700">IC</text>
+                <text x="${c * 60 + 57}" y="${r * 55 + 98}" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">IC</text>
               `).join('')
             ).join('')}
           </g>
@@ -124,20 +124,20 @@ export function renderReliabilityTestingObject(container, lang = 'zh') {
             <rect x="0" y="0" width="320" height="320" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" rx="6"/>
             <text x="160" y="32" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${l(`Arrhenius 溫度加速`, `Arrhenius temperature model`)}</text>
 
-            <g transform="translate(20, 65)">
-              <rect x="0" y="0" width="280" height="70" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
-              <text x="140" y="17" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="800">${l(`熱 AF`, `Thermal AF`)} = exp[(Ea/k)·(1/Tuse - 1/Tstress)]</text>
-              <text x="140" y="35" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${l(`總 AF = 熱 AF × 1.69（假設）`, `Total AF = Thermal AF × 1.69 (assumed)`)}</text>
-              <text x="140" y="52" text-anchor="middle" fill="#94a3b8" font-size="10.5">Ea = ${activationEa.toFixed(2)} eV · Tstress = ${stressTemp}°C</text>
+            <g transform="translate(8, 65)">
+              <rect x="0" y="0" width="304" height="70" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+              <text x="152" y="17" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="800">${l(`熱 AF`, `Thermal AF`)} = exp[(Ea/k)·(1/Tuse - 1/Tstress)]</text>
+              <text x="152" y="35" text-anchor="middle" fill="#cbd5e1" font-size="13">${l(`總 AF = 熱 AF × 1.69（假設）`, `Total AF = Thermal AF × 1.69 (assumed)`)}</text>
+              <text x="152" y="52" text-anchor="middle" fill="#94a3b8" font-size="13">Ea = ${activationEa.toFixed(2)} eV · Tstress = ${stressTemp}°C</text>
             </g>
 
-            <g transform="translate(20, 155)">
-              <rect x="0" y="0" width="280" height="135" rx="4" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
-              <text x="14" y="25" fill="#34d399" font-size="11.5" font-weight="750">${l(`教學模型等效換算：`, `Teaching-model equivalence:`)}</text>
-              <text x="14" y="50" fill="#cbd5e1" font-size="11">${l(`• 參考使用溫度：55°C`, `• Reference use temperature: 55°C`)}</text>
-              <text x="14" y="70" fill="#cbd5e1" font-size="11">${l(`• 應力示例：${stressTemp}°C + 1.3× 電壓`, `• Example stress: ${stressTemp}°C + 1.3× voltage`)}</text>
-              <text x="14" y="95" fill="#fbbf24" font-size="12" font-weight="800">${l(`示例總 AF ≈ ${totalAF.toLocaleString()} 倍`, `Example total AF ≈ ${totalAF.toLocaleString()}×`)}</text>
-              <text x="14" y="118" fill="#38bdf8" font-size="10.5">${l(`48 小時 → 模型 ${equivDays.toLocaleString()} 天（${equivYears} 年）`, `48 h → modeled ${equivDays.toLocaleString()} days (${equivYears} y)`)}</text>
+            <g transform="translate(8, 155)">
+              <rect x="0" y="0" width="304" height="135" rx="4" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
+              <text x="14" y="25" fill="#34d399" font-size="13" font-weight="750">${l(`教學模型等效換算：`, `Teaching-model equivalence:`)}</text>
+              <text x="14" y="50" fill="#cbd5e1" font-size="13">${l(`• 參考使用溫度：55°C`, `• Reference use temperature: 55°C`)}</text>
+              <text x="14" y="70" fill="#cbd5e1" font-size="13">${l(`• 應力示例：${stressTemp}°C + 1.3× 電壓`, `• Example stress: ${stressTemp}°C + 1.3× voltage`)}</text>
+              <text x="14" y="95" fill="#fbbf24" font-size="13" font-weight="800">${l(`示例總 AF ≈ ${totalAF.toLocaleString()} 倍`, `Example total AF ≈ ${totalAF.toLocaleString()}×`)}</text>
+              <text x="14" y="118" fill="#38bdf8" font-size="13">${l(`48 小時 → 模型 ${equivDays.toLocaleString()} 天（${equivYears} 年）`, `48 h → modeled ${equivDays.toLocaleString()} days (${equivYears} y)`)}</text>
             </g>
           </g>
         </svg>
@@ -173,35 +173,35 @@ export function renderReliabilityTestingObject(container, lang = 'zh') {
             <!-- 外部引腳受到 2000V 靜電脈衝襲擊 (HBM Strike) -->
             <g transform="translate(30, 80)">
               <rect x="0" y="20" width="80" height="50" rx="3" fill="#ef4444"/>
-              <text x="40" y="45" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">I/O Pad</text>
-              <text x="40" y="60" text-anchor="middle" fill="#ffffff" font-size="9">${l(`引腳焊墊`, `Bond pad`)}</text>
+              <text x="40" y="45" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">I/O Pad</text>
+              <text x="40" y="60" text-anchor="middle" fill="#ffffff" font-size="13">${l(`引腳焊墊`, `Bond pad`)}</text>
               <!-- 閃電打擊符號 -->
               <polygon points="10,-20 30,-20 18,5 35,5 5,40 15,12 2,12" fill="#fbbf24"/>
-              <text x="45" y="-5" fill="#f59e0b" font-size="12" font-weight="800">${l(`⚡ 2,000 V HBM 示例`, `⚡ 2,000 V HBM example`)}</text>
+              <text x="45" y="-5" fill="#f59e0b" font-size="13" font-weight="800">${l(`⚡ 2,000 V HBM 示例`, `⚡ 2,000 V HBM example`)}</text>
             </g>
 
             <!-- GGNMOS 箝位電晶體 (Gate-Grounded NMOS Clamp) -->
             <g transform="translate(230, 80)">
               <rect x="0" y="0" width="140" height="130" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-              <text x="70" y="25" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="750">${l(`GGNMOS 箝位器`, `GGNMOS clamp`)}</text>
-              <text x="70" y="45" text-anchor="middle" fill="#94a3b8" font-size="9.5">${l(`雪崩觸發寄生 BJT`, `Avalanche triggers BJT`)}</text>
+              <text x="70" y="25" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${l(`GGNMOS 箝位器`, `GGNMOS clamp`)}</text>
+              <text x="70" y="45" text-anchor="middle" fill="#94a3b8" font-size="13">${l(`雪崩觸發寄生 BJT`, `Avalanche triggers BJT`)}</text>
               <!-- 大電流洩放箭頭向下 -->
-              <path d="M 70,60 L 70,115" stroke="#ef4444" stroke-width="4" marker-end="url(#arrow)"/>
-              <text x="70" y="90" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">${l(`瞬態電流洩放 ⇓`, `Transient current ⇓`)}</text>
+              <path d="M 70,92 L 70,117" stroke="#ef4444" stroke-width="4" marker-end="url(#arrow)"/>
+              <text x="70" y="80" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">${l(`瞬態電流洩放 ⇓`, `Transient current ⇓`)}</text>
             </g>
 
             <!-- 接地線 (GND) -->
             <line x1="200" y1="240" x2="400" y2="240" stroke="#64748b" stroke-width="3"/>
-            <text x="300" y="260" text-anchor="middle" fill="#cbd5e1" font-size="11">${l(`箝位電流路徑至 GND`, `Clamp-current path to GND`)}</text>
+            <text x="300" y="260" text-anchor="middle" fill="#cbd5e1" font-size="13">${l(`箝位電流路徑至 GND`, `Clamp-current path to GND`)}</text>
 
             <!-- 右側被保護的脆弱內部核心電晶體 (Protected Core Gate Oxide) -->
             <g transform="translate(430, 80)">
               <rect x="0" y="0" width="140" height="130" rx="4" fill="#09131b" stroke="#10b981" stroke-width="2"/>
-              <text x="70" y="25" text-anchor="middle" fill="#34d399" font-size="11" font-weight="750">${l(`內部核心電晶體`, `Core transistor`)}</text>
-              <text x="70" y="45" text-anchor="middle" fill="#38bdf8" font-size="9.5">${l(`1.5 nm 氧化層示例`, `1.5 nm oxide example`)}</text>
+              <text x="70" y="25" text-anchor="middle" fill="#34d399" font-size="13" font-weight="750">${l(`內部核心電晶體`, `Core transistor`)}</text>
+              <text x="70" y="45" text-anchor="middle" fill="#38bdf8" font-size="13">${l(`1.5 nm 氧化層示例`, `1.5 nm oxide example`)}</text>
               <circle cx="70" cy="85" r="24" fill="#10b981" opacity="0.3"/>
-              <text x="70" y="90" text-anchor="middle" fill="#34d399" font-size="11" font-weight="800">${l(`保護須實測驗證`, `Verify protection`)}</text>
-              <text x="70" y="115" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${l(`&lt; 5 V：示例，非保證`, `&lt; 5 V: example only`)}</text>
+              <text x="70" y="90" text-anchor="middle" fill="#34d399" font-size="13" font-weight="800">${l(`保護須實測驗證`, `Verify protection`)}</text>
+              <text x="70" y="115" text-anchor="middle" fill="#cbd5e1" font-size="13">${l(`&lt; 5 V：示例，非保證`, `&lt; 5 V: example only`)}</text>
             </g>
           </g>
         </svg>

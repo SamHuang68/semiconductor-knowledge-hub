@@ -224,6 +224,7 @@ const ENGLISH_METRIC_WORD_RE = /\b(Terms|Laws|Failure|Modes|Stitch|Open|Escape|O
 function stripCommentsAndBilingualParens(markup) {
   return markup
     .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<\/?tspan\b[^>]*>/g, '') // 3.5.4：圖內長標籤分行顯示，先併回同一段字再比對
     .replace(/([\p{Script=Han}])\s*[（(][A-Za-z0-9\s\-+.,·/:'"&%µΩσ=():]+?[）)]/gu, '$1');
 }
 

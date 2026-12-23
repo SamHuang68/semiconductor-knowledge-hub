@@ -121,8 +121,8 @@ function flipChipBumps(spec, en, kit) {
     const cx = x + bw / 2, yb = y1 + 22;
     const top = (w = 100) => `<rect x="${cx - w / 2}" y="${yb}" width="${w}" height="20" fill="${TEAL_L}" stroke="${TEAL}"/><rect x="${cx - 12}" y="${yb + 20}" width="24" height="3" fill="${AL}" stroke="${INK_2}" stroke-width=".6"/>`;
     if (i === 0) svg += top() + `<ellipse cx="${cx}" cy="${yb + 36}" rx="17" ry="13" fill="${SOLDER}" stroke="${INK_2}"/><rect x="${cx - 14}" y="${yb + 49}" width="28" height="3" fill="${AL}" stroke="${INK_2}" stroke-width=".6"/><rect x="${cx - 58}" y="${yb + 52}" width="116" height="16" fill="${SI}" stroke="${INK_2}"/>`;
-    if (i === 1) svg += top() + `<rect x="${cx - 10}" y="${yb + 23}" width="20" height="20" fill="${COPPER}" stroke="${RED}" stroke-width=".8"/><path d="M${cx - 10} ${yb + 43} h20 v3 q-10 4 -20 0 z" fill="${SOLDER}" stroke="${INK_2}"/><rect x="${cx - 12}" y="${yb + 49}" width="24" height="3" fill="${AL}" stroke="${INK_2}" stroke-width=".6"/><rect x="${cx - 58}" y="${yb + 52}" width="116" height="16" fill="${SI}" stroke="${INK_2}"/>`
-      + lead(cx + 10, yb + 45, cx + 29, yb + 33) + para(cx + 32, yb + 32, L('cap'), 62, 9.5, INK_2, 'start').svg;
+    if (i === 1) svg += '<g transform="translate(-14 0)">' + top() + `<rect x="${cx - 10}" y="${yb + 23}" width="20" height="20" fill="${COPPER}" stroke="${RED}" stroke-width=".8"/><path d="M${cx - 10} ${yb + 43} h20 v3 q-10 4 -20 0 z" fill="${SOLDER}" stroke="${INK_2}"/><rect x="${cx - 12}" y="${yb + 49}" width="24" height="3" fill="${AL}" stroke="${INK_2}" stroke-width=".6"/><rect x="${cx - 58}" y="${yb + 52}" width="116" height="16" fill="${SI}" stroke="${INK_2}"/>`
+      + lead(cx + 10, yb + 45, cx + 60, yb + 36) + para(cx + 62, yb + 27, L('cap'), 49, 11, INK_2, 'start').svg + '</g>';
     if (i === 2) svg += `<rect x="${cx - 44}" y="${yb - 14}" width="88" height="9" rx="2" fill="${MUTED}"/>` + [-20, 0, 20].map(d => `<path d="M${cx + d} ${yb - 4} v3" stroke="${RED}" stroke-width="1.4"/>`).join('')
       + `<rect x="${cx - 44}" y="${yb}" width="88" height="18" fill="${TEAL_L}" stroke="${TEAL}"/><rect x="${cx - 8}" y="${yb + 18}" width="16" height="2" fill="${AL}"/><rect x="${cx - 6}" y="${yb + 20}" width="12" height="9" fill="${COPPER}" stroke="${RED}" stroke-width=".6"/><rect x="${cx - 6}" y="${yb + 29}" width="12" height="3" fill="#94a3b8"/><rect x="${cx - 6}" y="${yb + 32}" width="12" height="6" rx="2" fill="${SOLDER}" stroke="${INK_2}" stroke-width=".6"/><rect x="${cx - 8}" y="${yb + 38}" width="16" height="2" fill="${AL}"/><rect x="${cx - 44}" y="${yb + 40}" width="88" height="18" fill="${TEAL_L}" stroke="${TEAL}"/>`
       + [['cu', 24.5, 20], ['ni', 30.5, 31], ['snag', 35, 42]].map(([k, dy, ly]) => lead(cx + 6, yb + dy, cx + 50, yb + ly - 3) + t(cx + 53, yb + ly, L(k), 9.5, INK_2, 'start')).join('');
@@ -168,7 +168,7 @@ function packageFamilies(spec, en, kit) {
   const cw = 196, gx = 10, y0 = 12, MOLD = INK_2, PCB = '#dcfce7';
   const cells = [['leaded', ['gullWing', 'throughHole']], ['leadless', ['thermalPad', 'lands']], ['array', ['bga', 'lga']], ['wlcsp', ['rdl', 'ubm', 'oneToOne']], ['stacking', ['daf', 'pop']], ['sip', ['shield', 'antenna', 'bothSides']]];
   const th = Math.max(...cells.map(([k]) => para(0, 0, L(k), cw - 14, 11, INK, 'middle', 700).height));
-  const labH = Math.max(...cells.map(([, ks]) => ks.reduce((h, k) => h + para(0, 0, L(k), cw - 24, 10, INK_2, 'start').height + 2, 0)));
+  const labH = Math.max(...cells.map(([, ks]) => ks.reduce((h, k) => h + para(0, 0, L(k), cw - 28, 11, INK_2, 'start').height + 2, 0)));
   const chh = 12 + th + 84 + labH + 10;
   const ball = (x, y, r = 3.6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#e2e8f0" stroke="${INK_2}"/>`;
   const art = [
@@ -200,11 +200,11 @@ function packageFamilies(spec, en, kit) {
     svg += card(x, y, cw, chh) + para(x + cw / 2, y + 20, L(name), cw - 14, 11, INK, 'middle', 700).svg + art[i](ax, ay);
     let yy = ay + 92;
     ks.forEach((k, j) => {
-      const p = para(x + 22, yy, L(k), cw - 24, 10, INK_2, 'start');
+      const p = para(x + 24, yy, L(k), cw - 28, 11, INK_2, 'start');
       const [dx, dy, tx, ty] = anchors[k];
       if (tx !== undefined) svg += lead(ax + tx, ay + ty, ax + dx, ay + dy);
-      svg += `<circle cx="${x + 13}" cy="${yy - 4}" r="5.5" fill="#ffffff" stroke="${TEAL}"/>` + t(x + 13, yy - 0.5, String.fromCharCode(97 + j), 8.5, TEAL, 'middle', 700)
-        + `<circle cx="${ax + dx}" cy="${ay + dy}" r="5.5" fill="#ffffff" stroke="${TEAL}"/>` + t(ax + dx, ay + dy + 3.5, String.fromCharCode(97 + j), 8.5, TEAL, 'middle', 700) + p.svg;
+      svg += `<circle cx="${x + 13}" cy="${yy - 4}" r="7" fill="#ffffff" stroke="${TEAL}"/>` + t(x + 13, yy - 0.5, String.fromCharCode(97 + j), 11, TEAL, 'middle', 700)
+        + `<circle cx="${ax + dx}" cy="${ay + dy}" r="7" fill="#ffffff" stroke="${TEAL}"/>` + t(ax + dx, ay + dy + 3.5, String.fromCharCode(97 + j), 11, TEAL, 'middle', 700) + p.svg;
       yy += p.height + 2;
     });
   });

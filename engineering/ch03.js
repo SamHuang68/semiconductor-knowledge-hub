@@ -68,7 +68,7 @@ export function renderIngotWaferObject(container, lang = 'zh') {
                 <polygon points="${x},${y - 4} ${x + 4},${y} ${x},${y + 4} ${x - 4},${y}" fill="#ef4444" stroke="#ffffff" stroke-width="0.8"/>
               `;
             }).join('')}
-            <line x1="-62" y1="114" x2="-82" y2="114" stroke="#f87171" stroke-width="1"/><text x="-86" y="118" text-anchor="end" fill="#f87171" font-size="10" font-weight="700" data-ink="halo">${tx("COP／D-defect 聚集示意", "COP / D-defect schematic")}</text>
+            <line x1="-62" y1="102" x2="-82" y2="102" stroke="#f87171" stroke-width="1"/><text x="-86" y="106" text-anchor="end" fill="#f87171" font-size="13" font-weight="700" data-ink="halo">${tx("COP／D-defect 聚集示意", "COP / D-defect schematic")}</text>
           </g>
         `;
       } else if (regime === 'interstitial') {
@@ -81,14 +81,14 @@ export function renderIngotWaferObject(container, lang = 'zh') {
                 <path d="M 52,${y} Q 35,${y - 8} 50,${y + 12}" fill="none" stroke="#f59e0b" stroke-width="2"/>
               `;
             }).join('')}
-            <line x1="-62" y1="114" x2="-82" y2="114" stroke="#fbbf24" stroke-width="1"/><text x="-86" y="118" text-anchor="end" fill="#fbbf24" font-size="10" font-weight="700" data-ink="halo">${tx("自間隙缺陷環示意", "Interstitial loops schematic")}</text>
+            <line x1="-62" y1="102" x2="-82" y2="102" stroke="#fbbf24" stroke-width="1"/><text x="-86" y="106" text-anchor="end" fill="#fbbf24" font-size="13" font-weight="700" data-ink="halo">${tx("自間隙缺陷環示意", "Interstitial loops schematic")}</text>
           </g>
         `;
       } else {
         defectVisual = `
           <g opacity="0.95">
             <rect x="-56" y="82" width="112" height="64" rx="4" fill="rgba(16, 185, 129, 0.12)" stroke="#10b981" stroke-dasharray="4 2"/>
-            <line x1="-62" y1="114" x2="-82" y2="114" stroke="#34d399" stroke-width="1"/><text x="-86" y="118" text-anchor="end" fill="#34d399" font-size="10" font-weight="700" data-ink="halo">${tx("低缺陷風險教學區間", "Low-defect-risk teaching regime")}</text>
+            <line x1="-62" y1="102" x2="-82" y2="102" stroke="#34d399" stroke-width="1"/><text x="-86" y="106" text-anchor="end" fill="#34d399" font-size="13" font-weight="700" data-ink="halo">${svgTextLines(tx("低缺陷風險教學區間", "Low-defect-risk\nteaching regime"), -86, lang === 'en' ? 98 : 106, 15)}</text>
           </g>
         `;
       }
@@ -114,26 +114,26 @@ export function renderIngotWaferObject(container, lang = 'zh') {
 
           <!-- 爐體外壁 (Water-Cooled Double Chamber Wall) -->
           <rect x="120" y="20" width="560" height="380" rx="16" fill="#0f172a" stroke="#334155" stroke-width="2"/>
-          <text x="140" y="42" fill="#64748b" font-size="11">${tx('CZ 長晶爐真空腔體 · Ar 吹掃 10–30 Torr · Voronkov 準則', 'CZ FURNACE VACUUM CHAMBER · Ar PURGE 10-30 Torr · VORONKOV ENGINE')}</text>
+          <text x="140" y="42" fill="#64748b" font-size="13">${tx('CZ 長晶爐真空腔體 · Ar 吹掃 10–30 Torr · Voronkov 準則', 'CZ FURNACE VACUUM CHAMBER · Ar PURGE 10-30 Torr · VORONKOV ENGINE')}</text>
 
           <!-- 外圍超導磁體線圈 (MCZ Coils: 產生水平/尖峰磁場抑制對流) -->
           <g transform="translate(60, 160)">
             <rect x="0" y="0" width="50" height="150" rx="6" fill="#1e293b" stroke="#0ea5e9" stroke-width="2"/>
-            <text x="25" y="80" text-anchor="middle" fill="#38bdf8" font-size="11" transform="rotate(-90 25 80)">${tx("MCZ 磁場線圈", "MCZ field coil")}</text>
+            <text x="25" y="80" text-anchor="middle" fill="#38bdf8" font-size="13" transform="rotate(-90 25 80)">${tx("MCZ 磁場線圈", "MCZ field coil")}</text>
           </g>
           <g transform="translate(690, 160)">
             <rect x="0" y="0" width="50" height="150" rx="6" fill="#1e293b" stroke="#0ea5e9" stroke-width="2"/>
-            <text x="25" y="80" text-anchor="middle" fill="#38bdf8" font-size="11" transform="rotate(90 25 80)">${tx("MCZ 磁場線圈", "MCZ field coil")}</text>
+            <text x="25" y="80" text-anchor="middle" fill="#38bdf8" font-size="13" transform="rotate(90 25 80)">${tx("MCZ 磁場線圈", "MCZ field coil")}</text>
           </g>
 
           <!-- 左右兩側石墨電阻加熱器 (Graphite Heaters @ 1450°C) -->
           <g transform="translate(200, 170)">
             <rect x="0" y="0" width="24" height="150" rx="4" fill="#dc2626" stroke="#f87171" stroke-width="1.5" class="anim-heat"/>
-            <text x="12" y="80" text-anchor="middle" fill="#ffffff" font-size="10" transform="rotate(-90 12 80)">${tx("石墨加熱器", "Graphite heater")}</text>
+            <text x="12" y="80" text-anchor="middle" fill="#ffffff" font-size="13" transform="rotate(-90 12 80)">${tx("石墨加熱器", "Graphite heater")}</text>
           </g>
           <g transform="translate(576, 170)">
             <rect x="0" y="0" width="24" height="150" rx="4" fill="#dc2626" stroke="#f87171" stroke-width="1.5" class="anim-heat"/>
-            <text x="12" y="80" text-anchor="middle" fill="#ffffff" font-size="10" transform="rotate(90 12 80)">${tx("石墨加熱器", "Graphite heater")}</text>
+            <text x="12" y="80" text-anchor="middle" fill="#ffffff" font-size="13" transform="rotate(90 12 80)">${tx("石墨加熱器", "Graphite heater")}</text>
           </g>
 
           <!-- 石英坩堝外層碳-碳複合托杯與支持軸 (Crucible Shaft with Rotation) -->
@@ -146,7 +146,7 @@ export function renderIngotWaferObject(container, lang = 'zh') {
             <ellipse cx="160" cy="22" rx="135" ry="12" fill="#fbbf24" opacity="0.6"/>
             <!-- 坩堝旋轉標示 (Crucible Rotation CW) -->
             <line x1="160" y1="150" x2="160" y2="210" stroke="#94a3b8" stroke-width="6"/>
-            <text x="160" y="200" text-anchor="middle" fill="#38bdf8" font-size="11">${tx("坩堝順轉 ↻（5–15 RPM 示例）", "Crucible ↻ (5–15 RPM example)")}</text>
+            <text x="160" y="200" text-anchor="middle" fill="#38bdf8" font-size="13">${tx("坩堝順轉 ↻（5–15 RPM 示例）", "Crucible ↻ (5–15 RPM example)")}</text>
           </g>
 
           <!-- 頂部提拉纜繩、夾頭與單晶晶棒：晶棒在熔湯上方，只有底部生長界面接觸熔湯彎月面（2.37.3 修正） -->
@@ -160,7 +160,7 @@ export function renderIngotWaferObject(container, lang = 'zh') {
             <!-- 消除差排之細頸 (Dash Necking) -->
             <path d="M -4,32 C -2,38 -2,44 -2,50 L 2,50 C 2,44 2,38 4,32 Z" fill="#94a3b8"/>
             <line x1="6" y1="41" x2="74" y2="41" stroke="#38bdf8" stroke-width="1"/>
-            <text x="78" y="45" fill="#38bdf8" font-size="10.5">${tx("Dash 細頸（減少差排）", "Dash necking (dislocation reduction)")}</text>
+            <text x="78" y="45" fill="#38bdf8" font-size="13">${svgTextLines(tx("Dash 細頸（減少差排）", "Dash necking\n(dislocation reduction)"), 78, lang === 'en' ? 39 : 45, 15)}</text>
             <!-- 熔湯彎月面：晶棒底部與熔湯接觸處 (Meniscus at the growth interface) -->
             <ellipse cx="0" cy="149" rx="68" ry="6" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.2"/>
             <!-- 放肩錐形 (Shoulder / Crown) -->
@@ -173,12 +173,12 @@ export function renderIngotWaferObject(container, lang = 'zh') {
 
             <!-- 標籤移出晶棒，以引線指向 -->
             <line x1="62" y1="84" x2="74" y2="84" stroke="#cbd5e1" stroke-width="1"/>
-            <text x="78" y="70" fill="#f8fafc" font-size="12" font-weight="750">${tx("300 mm CZ 晶棒示意", "300 mm CZ ingot schematic")}</text>
-            <text x="78" y="86" fill="#f8fafc" font-size="10.5">${tx("&lt;100&gt; 晶向 · 逆時針旋轉 ↺", "&lt;100&gt; orientation · rotation ↺")}</text>
-            <text x="78" y="101" fill="${regimeColor}" font-size="10" font-weight="700" data-ink="halo">${tx("提拉 V", "Pull V")} = ${pullSpeed.toFixed(2)} mm/min · G = ${tempGrad.toFixed(1)} °C/mm</text>
+            <text x="78" y="70" fill="#f8fafc" font-size="13" font-weight="750">${tx("300 mm CZ 晶棒示意", "300 mm CZ ingot schematic")}</text>
+            <text x="78" y="86" fill="#f8fafc" font-size="13">${tx("&lt;100&gt; 晶向 · 逆時針旋轉 ↺", "&lt;100&gt; orientation · rotation ↺")}</text>
+            <text x="-86" y="70" text-anchor="end" fill="${regimeColor}" font-size="13" font-weight="700" data-ink="halo">${svgTextLines(`${tx("提拉 V", "Pull V")} = ${pullSpeed.toFixed(2)} mm/min\nG = ${tempGrad.toFixed(1)} °C/mm`, -86, lang === 'en' ? 60 : 66, 17)}</text>
             <!-- 2.37.4：引線從彎月面右端點往外拉，折線全程在晶棒外側（x > 62），不穿過、不擦過晶棒 -->
-            <path d="M 69,149 H 84 V 121 H 90" fill="none" stroke="#fbbf24" stroke-width="1"/>
-            <text x="93" y="115" fill="#fbbf24" font-size="10">${svgTextLines(tx("熔湯彎月面\n（生長界面）", "Meniscus\n(growth interface)"), 93, 115, 12)}</text>
+            <path d="M 69,149 H 84 V 109 H 90" fill="none" stroke="#fbbf24" stroke-width="1"/>
+            <text x="93" y="115" fill="#fbbf24" font-size="13">${svgTextLines(tx("熔湯彎月面\n（生長界面）", "Meniscus\n(growth interface)"), 93, lang === 'en' ? 101 : 106, 15)}</text>
           </g>
         </svg>
       `;
@@ -215,7 +215,7 @@ export function renderIngotWaferObject(container, lang = 'zh') {
           <g transform="translate(200, 30)">
             <rect x="0" y="0" width="400" height="130" rx="8" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
             <text x="200" y="45" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${tx("300 mm 單晶矽晶棒", "300 mm silicon ingot")}</text>
-            <text x="200" y="65" text-anchor="middle" fill="#38bdf8" font-size="11">${tx("垂直進給 ↓（約 0.5 mm/min 示例）", "Feed ↓ (~0.5 mm/min example)")}</text>
+            <text x="200" y="65" text-anchor="middle" fill="#38bdf8" font-size="13">${tx("垂直進給 ↓（約 0.5 mm/min 示例）", "Feed ↓ (~0.5 mm/min example)")}</text>
             <!-- 切割切痕線條 (Slits being cut) -->
             ${Array.from({ length: 18 }, (_, i) => `
               <line x1="${i * 20 + 30}" y1="80" x2="${i * 20 + 30}" y2="130" stroke="#0f172a" stroke-width="2.5"/>
@@ -232,8 +232,8 @@ export function renderIngotWaferObject(container, lang = 'zh') {
             ${Array.from({ length: 24 }, (_, i) => `
               <line x1="20" y1="${i * 3 + 10}" x2="460" y2="${i * 3 + 10}" stroke="#0ea5e9" stroke-width="1.8"/>
             `).join('')}
-            <text x="240" y="95" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">${tx("⇄ 金剛石線鋸（40 m/s 示例）", "⇄ Diamond wire (40 m/s example)")}</text>
-            <text x="240" y="112" text-anchor="middle" fill="#94a3b8" font-size="11">${tx("金剛石磨粒（8–12 µm 示例）＋冷卻液", "Diamond abrasive (8–12 µm example) + coolant")}</text>
+            <text x="240" y="95" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${tx("⇄ 金剛石線鋸（40 m/s 示例）", "⇄ Diamond wire (40 m/s example)")}</text>
+            <text x="240" y="112" text-anchor="middle" fill="#94a3b8" font-size="13">${tx("金剛石磨粒（8–12 µm 示例）＋冷卻液", "Diamond abrasive (8–12 µm example) + coolant")}</text>
           </g>
           </g>
 
@@ -243,8 +243,8 @@ export function renderIngotWaferObject(container, lang = 'zh') {
             ${Array.from({ length: 20 }, (_, i) => `
               <rect x="${i * 18 + 25}" y="15" width="8" height="60" rx="1.5" fill="#94a3b8" stroke="#38bdf8" stroke-width="1"/>
             `).join('')}
-            <text x="200" y="48" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" data-ink="halo">${tx("一次切出 400+ 片（示例）", "400+ wafers per pass (example)")}</text>
-            <text x="200" y="66" text-anchor="middle" fill="#38bdf8" font-size="11" data-ink="halo">${tx("厚度約 775 µm · 切縫約 110 µm（示例）", "Thickness ~775 µm · kerf ~110 µm (example)")}</text>
+            <text x="200" y="48" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" data-ink="halo">${tx("一次切出 400+ 片（示例）", "400+ wafers per pass (example)")}</text>
+            <text x="200" y="66" text-anchor="middle" fill="#38bdf8" font-size="13" data-ink="halo">${tx("厚度約 775 µm · 切縫約 110 µm（示例）", "Thickness ~775 µm · kerf ~110 µm (example)")}</text>
           </g>
         </svg>
       `;
@@ -275,18 +275,18 @@ export function renderIngotWaferObject(container, lang = 'zh') {
           <g transform="translate(60, 40)">
             <rect x="0" y="0" width="320" height="340" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
             <text x="160" y="32" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${tx("晶圓邊緣倒角研磨", "Wafer edge beveling")}</text>
-            <text x="160" y="50" text-anchor="middle" fill="#94a3b8" font-size="10.5">${tx("修整尖角 · 降低碎邊風險", "Round sharp edges · reduce chipping risk")}</text>
+            <text x="160" y="50" text-anchor="middle" fill="#94a3b8" font-size="13">${tx("修整尖角 · 降低碎邊風險", "Round sharp edges · reduce chipping risk")}</text>
 
             <!-- 晶圓截面放大 (銳角尖端 vs 圓弧 R 倒角) -->
             <g transform="translate(60, 90)">
               <!-- 原始未處理直角易裂輪廓 (Sharp Edge) -->
               <path d="M 0,40 L 80,40 L 80,100 L 0,100" fill="#334155" stroke="#ef4444" stroke-width="2" stroke-dasharray="3 3"/>
-              <text x="90" y="50" fill="#f87171" font-size="10">${tx("尖角：應力集中", "Sharp edge: stress concentration")}</text>
+              <text x="90" y="50" fill="#f87171" font-size="13">${svgTextLines(tx("尖角：應力集中", "Sharp edge:\nstress concentration"), 90, 50, 16)}</text>
 
               <!-- 鑽石砂輪 CNC 研磨後的標準圓弧輪廓 (SEMI T-Profile) -->
               <path d="M 0,140 L 50,140 C 75,140 85,150 85,170 C 85,190 75,200 50,200 L 0,200 Z" fill="#64748b" stroke="#10b981" stroke-width="2"/>
-              <text x="95" y="165" fill="#34d399" font-size="10.5" font-weight="700">${tx("圓弧倒角示意", "Rounded-edge schematic")}</text>
-              <text x="95" y="182" fill="#94a3b8" font-size="9.5">${tx('倒角半徑 R ~ 250 µm', 'Bevel Radius R ~ 250 µm')}</text>
+              <text x="95" y="165" fill="#34d399" font-size="13" font-weight="700">${tx("圓弧倒角示意", "Rounded-edge schematic")}</text>
+              <text x="95" y="182" fill="#94a3b8" font-size="13">${tx('倒角半徑 R ~ 250 µm', 'Bevel Radius R ~ 250 µm')}</text>
             </g>
           </g>
 
@@ -294,32 +294,32 @@ export function renderIngotWaferObject(container, lang = 'zh') {
           <g transform="translate(420, 40)">
             <rect x="0" y="0" width="320" height="340" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
             <text x="160" y="32" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${tx("雙面化學機械拋光", "Double-side polishing (DSP)")}</text>
-            <text x="160" y="50" text-anchor="middle" fill="#38bdf8" font-size="10.5">${tx("行星輪夾持 · 兩面同時拋光", "Planetary carrier · both sides polished")}</text>
+            <text x="160" y="50" text-anchor="middle" fill="#38bdf8" font-size="13">${tx("行星輪夾持 · 兩面同時拋光", "Planetary carrier · both sides polished")}</text>
 
             <!-- 上下旋轉拋光盤與微觀晶圓夾持 -->
             <g transform="translate(30, 80)">
               <!-- 上拋光盤 (Top Plate) -->
               <rect x="0" y="0" width="260" height="30" rx="3" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/>
-              <text x="130" y="20" text-anchor="middle" fill="#cbd5e1" font-size="11">${tx("上拋光盤 ↓ 壓力", "Top plate ↓ pressure")}</text>
+              <text x="130" y="20" text-anchor="middle" fill="#cbd5e1" font-size="13">${tx("上拋光盤 ↓ 壓力", "Top plate ↓ pressure")}</text>
 
               <!-- 中間游星輪 (Planetary Carrier) 與被拋光矽晶圓 -->
               <g transform="translate(20, 45)">
                 <rect x="0" y="0" width="220" height="40" rx="4" fill="#09131b" stroke="#0ea5e9" stroke-width="1.5"/>
                 <!-- 旋轉運動箭頭 -->
                 <circle cx="110" cy="20" r="16" fill="#38bdf8" opacity="0.3"/>
-                <text x="110" y="25" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${tx("矽晶圓（自轉＋公轉）", "Wafer (spin + orbit)")}</text>
+                <text x="110" y="25" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${tx("矽晶圓（自轉＋公轉）", "Wafer (spin + orbit)")}</text>
               </g>
 
               <!-- 下拋光盤 (Bottom Plate) -->
               <rect x="0" y="100" width="260" height="30" rx="3" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/>
-              <text x="130" y="120" text-anchor="middle" fill="#cbd5e1" font-size="11">${tx("下拋光盤 ↺ 旋轉", "Bottom plate ↺ rotation")}</text>
+              <text x="130" y="120" text-anchor="middle" fill="#cbd5e1" font-size="13">${tx("下拋光盤 ↺ 旋轉", "Bottom plate ↺ rotation")}</text>
 
               <!-- 表面奈米粗糙度放大對比 -->
               <g transform="translate(0, 160)">
                 <rect x="0" y="0" width="260" height="75" rx="4" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-                <text x="10" y="22" fill="#94a3b8" font-size="10.5">${tx("拋光前示例：RMS 約 1 µm", "Before: RMS ~1 µm (example)")}</text>
+                <text x="10" y="22" fill="#94a3b8" font-size="13">${tx("拋光前示例：RMS 約 1 µm", "Before: RMS ~1 µm (example)")}</text>
                 <path d="M 10,32 Q 30,22 50,32 T 90,32 T 130,32 T 170,32 T 210,32 T 250,32" fill="none" stroke="#f87171" stroke-width="1.5"/>
-                <text x="10" y="55" fill="#34d399" font-size="10.5" font-weight="700">${tx("拋光後目標示例：RMS &lt; 0.1 nm", "After: RMS &lt; 0.1 nm (example target)")}</text>
+                <text x="10" y="55" fill="#34d399" font-size="13" font-weight="700">${tx("拋光後目標示例：RMS &lt; 0.1 nm", "After: RMS &lt; 0.1 nm (example target)")}</text>
                 <line x1="10" y1="65" x2="250" y2="65" stroke="#10b981" stroke-width="2"/>
               </g>
             </g>

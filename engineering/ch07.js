@@ -76,18 +76,18 @@ export function renderIonImplantObject(container, lang = 'zh') {
       viewportHtml = `
         <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? "Ion Implanter Beamline Live Engine" : "離子佈植束流路徑教學模型"}">
           <!-- 1. 離子源 (Ion Source) -->
-          <rect x="35" y="45" width="115" height="70" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
-          <circle cx="92" cy="84" r="12" fill="rgba(56, 189, 248, 0.4)" filter="drop-shadow(0 0 6px #38bdf8)" class="anim-plasma"/>
-          <text x="92" y="62" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Ion source" : "離子源室"}</text>
-          <text x="92" y="105" text-anchor="middle" fill="#94a3b8" font-size="9.5">${lang === 'en' ? "Arc-discharge plasma" : "電弧放電電漿"}</text>
+          <rect x="16" y="45" width="140" height="70" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+          <circle cx="86" cy="81" r="12" fill="rgba(56, 189, 248, 0.4)" filter="drop-shadow(0 0 6px #38bdf8)" class="anim-plasma"/>
+          <text x="86" y="62" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Ion source" : "離子源室"}</text>
+          <text x="86" y="108" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Arc-discharge plasma" : "電弧放電電漿"}</text>
 
           <!-- 取出電極與初始離子束 -->
-          <line x1="150" y1="80" x2="215" y2="80" stroke="${cur.color}" stroke-width="3" stroke-dasharray="6 3" class="anim-beam"/>
+          <line x1="156" y1="80" x2="215" y2="80" stroke="${cur.color}" stroke-width="3" stroke-dasharray="6 3" class="anim-beam"/>
 
           <!-- 2. 90° 質量分析磁鐵 (Mass Analyzer Magnet) -->
           <path d="M 215,35 L 340,35 A 150 150 0 0 1 340,245 L 215,245 Z" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5" opacity="0.85"/>
-          <text x="278" y="56" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="700">${lang === 'en' ? "90° analyzer magnet" : "90° 分析磁鐵"}</text>
-          <text x="278" y="71" text-anchor="middle" fill="#94a3b8" font-size="10">r = mv / qB</text>
+          <text x="284" y="56" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="700">${lang === 'en' ? "90° analyzer magnet" : "90° 分析磁鐵"}</text>
+          <text x="284" y="71" text-anchor="middle" fill="#94a3b8" font-size="13">r = mv / qB</text>
 
           <!-- 磁場內偏轉離子軌跡 (B vs P vs As) -->
           <path d="M 215,80 Q 275,80 275,215" fill="none" stroke="#38bdf8" stroke-width="${activeSpecies === 'b' ? 3.5 : 1.2}" stroke-dasharray="${activeSpecies === 'b' ? 'none' : '3 3'}" opacity="${activeSpecies === 'b' ? 1 : 0.35}"/>
@@ -97,27 +97,27 @@ export function renderIonImplantObject(container, lang = 'zh') {
           <!-- 3. 質量分析狹縫 (Resolving Slit) -->
           <rect x="250" y="215" width="${activeSpecies === 'b' ? 16 : (activeSpecies === 'p' ? 46 : 76)}" height="10" fill="#64748b"/>
           <rect x="${activeSpecies === 'b' ? 284 : (activeSpecies === 'p' ? 314 : 344)}" y="215" width="80" height="10" fill="#64748b"/>
-          <text x="${activeSpecies === 'as' ? 432 : 402}" y="223" fill="#e2e8f0" font-size="10.5">${lang === 'en' ? `Mass-resolving slit: ${cur.name}` : `狹縫質量分離：${cur.name}`}</text>
+          <text x="${activeSpecies === 'as' ? 432 : 402}" y="223" fill="#e2e8f0" font-size="13">${lang === 'en' ? `Mass-resolving slit: ${cur.name}` : `狹縫質量分離：${cur.name}`}</text>
 
           <!-- 選中目標離子束向下進入加速管 -->
           <line x1="${activeSpecies === 'b' ? 275 : (activeSpecies === 'p' ? 305 : 335)}" y1="225" x2="440" y2="330" stroke="${cur.color}" stroke-width="3" stroke-dasharray="4 2" class="anim-beam"/>
 
           <!-- 4. 線性加速管 (Post-Acceleration Column) -->
-          <g transform="translate(410, 280)">
-            <rect x="0" y="0" width="120" height="75" rx="3" fill="#131e2b" stroke="#0284c7" stroke-width="1.2"/>
-            <text x="60" y="24" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">${lang === 'en' ? "Acceleration column" : "高壓加速管"}</text>
-            <text x="60" y="42" text-anchor="middle" fill="#94a3b8" font-size="9.5">${lang === 'en' ? `+${energyKeV} kV electrode` : `+${energyKeV} kV 加速極板`}</text>
-            <line x1="15" y1="52" x2="105" y2="52" stroke="#64748b" stroke-width="3"/>
+          <g transform="translate(398, 280)">
+            <rect x="0" y="0" width="138" height="75" rx="3" fill="#131e2b" stroke="#0284c7" stroke-width="1.2"/>
+            <text x="69" y="24" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? "Acceleration column" : "高壓加速管"}</text>
+            <text x="69" y="42" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? `+${energyKeV} kV electrode` : `+${energyKeV} kV 加速極板`}</text>
+            <line x1="15" y1="52" x2="123" y2="52" stroke="#64748b" stroke-width="3"/>
           </g>
 
           <!-- 離子束注入晶圓 -->
-          <line x1="530" y1="315" x2="590" y2="315" stroke="${cur.color}" stroke-width="${2.5 + (energyKeV / 150) * 2}" stroke-dasharray="4 2"/>
+          <line x1="536" y1="315" x2="590" y2="315" stroke="${cur.color}" stroke-width="${2.5 + (energyKeV / 150) * 2}" stroke-dasharray="4 2"/>
 
           <!-- 5. 終端晶圓盤與 LSS 高斯深度分佈圖 -->
           <g transform="translate(580, 240)">
             <!-- 晶圓基座 -->
             <rect x="0" y="0" width="195" height="175" rx="4" fill="#0f172a" stroke="${cur.color}" stroke-width="1.5"/>
-            <text x="97" y="22" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Wafer section: LSS model" : "晶圓橫截面 LSS 分佈"}</text>
+            <text x="97" y="22" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Wafer section: LSS model" : "晶圓橫截面 LSS 分佈"}</text>
             
             <!-- 內嵌 LSS 高斯分佈微圖形 -->
             <g transform="translate(35, 45)">
@@ -134,12 +134,12 @@ export function renderIonImplantObject(container, lang = 'zh') {
               <circle cx="${(rp / maxDepth) * graphWidth}" cy="${graphHeight - 75}" r="3" fill="#ffffff"/>
               
               <!-- 刻度文字 -->
-              <text x="0" y="${graphHeight + 12}" fill="#94a3b8" font-size="9">${lang === 'en' ? "Surface 0" : "表面 0"}</text>
-              <text x="${graphWidth}" y="${graphHeight + 12}" text-anchor="end" fill="#94a3b8" font-size="9">${maxDepth}nm</text>
-              <text x="${Math.min(graphWidth - 26, Math.max(26, (rp / maxDepth) * graphWidth))}" y="-6" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">Rp: ${rp} nm</text>
+              <text x="0" y="${graphHeight + 14}" fill="#94a3b8" font-size="13">${lang === 'en' ? "Surface 0" : "表面 0"}</text>
+              <text x="${graphWidth}" y="${graphHeight + 14}" text-anchor="end" fill="#94a3b8" font-size="13">${maxDepth}nm</text>
+              <text x="${Math.min(graphWidth - 26, Math.max(26, (rp / maxDepth) * graphWidth))}" y="-6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Rp: ${rp} nm</text>
             </g>
 
-            <text x="97" y="160" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="700">${lang === 'en' ? "7° tilt: teaching example" : "7° 傾角：教學示例"}</text>
+            <text x="97" y="160" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="700">${lang === 'en' ? "7° tilt: teaching example" : "7° 傾角：教學示例"}</text>
           </g>
         </svg>
       `;
@@ -170,11 +170,11 @@ export function renderIonImplantObject(container, lang = 'zh') {
           <g transform="translate(60, 40)">
             <rect x="0" y="0" width="310" height="280" rx="4" fill="#131e2b" stroke="#ef4444"/>
             <text x="155" y="26" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? "1. As-implanted damage example" : "1. 佈植後損傷示例 (As-Implanted)"}</text>
-            <text x="155" y="46" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Lattice damage; inactive dopants" : "晶格損傷 · 未活化摻質示意"}</text>
+            <text x="155" y="46" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Lattice damage; inactive dopants" : "晶格損傷 · 未活化摻質示意"}</text>
 
             <!-- 非晶混亂層 (Amorphized Layer) -->
             <rect x="25" y="70" width="260" height="75" fill="rgba(239, 68, 68, 0.25)" stroke="#ef4444" stroke-dasharray="3 3"/>
-            <text x="155" y="112" text-anchor="middle" fill="#ef4444" font-size="11.5" font-weight="700">${lang === 'en' ? svgTextLines("Damaged layer: vacancies / interstitials", 155, 112, 15) : "損傷層示意（空位與間隙原子）"}</text>
+            <text x="155" y="112" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Damaged layer: vacancies / interstitials", 155, 112, 15) : "損傷層示意（空位與間隙原子）"}</text>
 
             <!-- 亂七八糟的原子點陣 -->
             <g fill="#94a3b8">
@@ -193,14 +193,14 @@ export function renderIonImplantObject(container, lang = 'zh') {
               <circle cx="50" cy="170" r="3"/><circle cx="90" cy="170" r="3"/><circle cx="130" cy="170" r="3"/><circle cx="170" cy="170" r="3"/><circle cx="210" cy="170" r="3"/><circle cx="250" cy="170" r="3"/>
               <circle cx="50" cy="205" r="3"/><circle cx="90" cy="205" r="3"/><circle cx="130" cy="205" r="3"/><circle cx="170" cy="205" r="3"/><circle cx="210" cy="205" r="3"/><circle cx="250" cy="205" r="3"/>
             </g>
-            <text x="155" y="225" text-anchor="middle" fill="#38bdf8" font-size="11">${lang === 'en' ? "Crystalline Si substrate" : "完整單晶矽底層 (Substrate)"}</text>
+            <text x="155" y="225" text-anchor="middle" fill="#38bdf8" font-size="13">${lang === 'en' ? "Crystalline Si substrate" : "完整單晶矽底層 (Substrate)"}</text>
           </g>
 
           <!-- 右側：RTA 高溫退火後 (Post-Anneal 1050°C) -->
           <g transform="translate(430, 40)">
             <rect x="0" y="0" width="310" height="280" rx="4" fill="#131e2b" stroke="#10b981"/>
             <text x="155" y="26" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "2. RTA example: 1050°C, 3 s" : "2. RTA 活化示例 (1050°C 3s)"}</text>
-            <text x="155" y="46" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Regrowth; activation example: >95%" : "再結晶 · 活化率示例 &gt;95%"}</text>
+            <text x="155" y="46" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Regrowth; activation example: >95%" : "再結晶 · 活化率示例 &gt;95%"}</text>
 
             <!-- 熱脈衝指示 -->
             <path d="M 30,65 Q 155,50 280,65" stroke="#f59e0b" stroke-width="2" class="anim-heat"/>
@@ -217,7 +217,7 @@ export function renderIonImplantObject(container, lang = 'zh') {
             <g fill="#10b981">
               <circle cx="90" cy="95" r="4.5"/><circle cx="170" cy="95" r="4.5"/><circle cx="130" cy="130" r="4.5"/><circle cx="210" cy="130" r="4.5"/>
             </g>
-            <text x="155" y="257" text-anchor="middle" fill="#10b981" font-size="11.5" font-weight="700">${lang === 'en' ? svgTextLines("Substitutional dopants\nprovide free carriers", 155, 257, 15) : "摻質進入矽晶格格位提供自由載子"}</text>
+            <text x="155" y="257" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Substitutional dopants\nprovide free carriers", 155, 257, 15) : "摻質進入矽晶格格位提供自由載子"}</text>
           </g>
         </svg>
       `;
@@ -249,10 +249,10 @@ export function renderIonImplantObject(container, lang = 'zh') {
           <!-- 0° 垂直入射：通道效應 (嚴重尾端) -->
           <g transform="translate(80, 40)">
             <rect x="0" y="0" width="280" height="260" rx="4" fill="#131e2b" stroke="#ef4444"/>
-            <text x="140" y="26" text-anchor="middle" fill="#ef4444" font-size="12.5" font-weight="700">${lang === 'en' ? "0° incidence: channeling example" : "0° 垂直入射：通道效應示例"}</text>
+            <text x="140" y="26" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? "0° incidence: channeling example" : "0° 垂直入射：通道效應示例"}</text>
             <!-- 直穿原子間隙光束 -->
             <line x1="140" y1="45" x2="140" y2="212" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 2"/>
-            <text x="140" y="236" text-anchor="middle" fill="#ef4444" font-size="11">${lang === 'en' ? svgTextLines("Reduced nuclear scattering\ncan produce deeper tails", 140, 236, 14) : "核散射減少可能造成較深尾端"}</text>
+            <text x="140" y="236" text-anchor="middle" fill="#ef4444" font-size="13">${lang === 'en' ? svgTextLines("Reduced nuclear scattering\ncan produce deeper tails", 140, 236, 14) : "核散射減少可能造成較深尾端"}</text>
             <!-- 兩側原子牆 -->
             <g fill="#64748b">
               <circle cx="100" cy="80" r="4"/><circle cx="100" cy="130" r="4"/><circle cx="100" cy="180" r="4"/>
@@ -263,11 +263,11 @@ export function renderIonImplantObject(container, lang = 'zh') {
           <!-- 7° 傾角入射：隨機核碰撞 (受控高斯輪廓) -->
           <g transform="translate(440, 40)">
             <rect x="0" y="0" width="280" height="260" rx="4" fill="#131e2b" stroke="#10b981"/>
-            <text x="140" y="26" text-anchor="middle" fill="#10b981" font-size="12.5" font-weight="700">${lang === 'en' ? "Example: 7° tilt + 27° twist" : "示例：7° 傾角 + 27° 旋轉"}</text>
+            <text x="140" y="26" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "Example: 7° tilt + 27° twist" : "示例：7° 傾角 + 27° 旋轉"}</text>
             <!-- 傾斜光束撞擊原子停止 -->
             <line x1="100" y1="45" x2="150" y2="140" stroke="#10b981" stroke-width="2.5" stroke-dasharray="4 2"/>
             <circle cx="150" cy="140" r="6" fill="#f59e0b"/>
-            <text x="140" y="245" text-anchor="middle" fill="#10b981" font-size="11">${lang === 'en' ? "Misalignment can reduce channeling" : "偏離晶軸可降低通道效應"}</text>
+            <text x="140" y="245" text-anchor="middle" fill="#10b981" font-size="13">${lang === 'en' ? "Misalignment can reduce channeling" : "偏離晶軸可降低通道效應"}</text>
             <!-- 偏位原子點陣 -->
             <g fill="#64748b">
               <circle cx="100" cy="80" r="4"/><circle cx="100" cy="130" r="4"/><circle cx="100" cy="180" r="4"/>

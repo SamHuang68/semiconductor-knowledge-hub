@@ -17,73 +17,73 @@ export function renderExcursionControlObject(container, lang = 'zh') {
           <!-- 上方控制切換 -->
           <g transform="translate(60, 20)">
             <rect x="0" y="0" width="150" height="26" rx="4" class="ocap-sim-btn" data-sim="normal" role="button" tabindex="0" aria-pressed="${simState === 'normal'}" aria-label="${lang === 'en' ? 'Normal Monitoring' : '模擬正常監控'}" fill="${simState === 'normal' ? '#10b981' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="75" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Normal Monitoring" : "模擬正常監控"}</text>
+            <text x="75" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Normal Monitoring" : "模擬正常監控"}</text>
 
             <rect x="170" y="0" width="160" height="26" rx="4" class="ocap-sim-btn" data-sim="ooc" role="button" tabindex="0" aria-pressed="${simState === 'ooc'}" aria-label="${lang === 'en' ? 'Trigger OOC Alarm' : '觸發 OOC 警報'}" fill="${simState === 'ooc' ? '#f59e0b' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="250" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Trigger OOC Alarm" : "觸發 OOC 警報"}</text>
+            <text x="250" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Trigger OOC Alarm" : "觸發 OOC 警報"}</text>
 
             <rect x="350" y="0" width="150" height="26" rx="4" class="ocap-sim-btn" data-sim="hold" role="button" tabindex="0" aria-pressed="${simState === 'hold'}" aria-label="${lang === 'en' ? 'Interlock: Lot Hold' : '系統連鎖截停'}" fill="${simState === 'hold' ? '#ef4444' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="425" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Interlock: Lot Hold" : "系統連鎖鎖批"}</text>
+            <text x="425" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Interlock: Lot Hold" : "系統連鎖鎖批"}</text>
 
             <rect x="520" y="0" width="160" height="26" rx="4" class="ocap-sim-btn" data-sim="disposed" role="button" tabindex="0" aria-pressed="${simState === 'disposed'}" aria-label="${lang === 'en' ? 'Disposition / Release' : '工程處置放行'}" fill="${simState === 'disposed' ? '#8b5cf6' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="600" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${lang === 'en' ? "Disposition / Release" : "工程處置放行"}</text>
+            <text x="600" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Disposition / Release" : "工程處置放行"}</text>
           </g>
 
           <!-- OCAP 四步決策樹主圖 -->
-          <g transform="translate(60, 70)">
+          <g transform="translate(45, 70)">
             <!-- 步驟 1: 即時監控 -->
             <g transform="translate(0, 40)">
-              <rect x="0" y="0" width="140" height="120" rx="6" fill="#09131b" stroke="${simState === 'normal' ? '#10b981' : '#334155'}" stroke-width="2"/>
-              <text x="70" y="30" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="750">${lang === 'en' ? "1. Inline Monitoring" : "步驟 1: 線上監控"}</text>
-              <text x="70" y="55" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? "• SPC Charts: 3σ" : "• SPC 管制圖 3σ"}</text>
-              <text x="70" y="75" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? "• Tool FDC Sensors" : "• 機台 FDC 感測器"}</text>
-              <text x="70" y="95" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? "• Inline Defect Inspection" : "• 線上缺陷檢測"}</text>
+              <rect x="0" y="0" width="156" height="120" rx="6" fill="#09131b" stroke="${simState === 'normal' ? '#10b981' : '#334155'}" stroke-width="2"/>
+              <text x="78" y="30" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "1. Inline Monitoring" : "步驟 1: 線上監控"}</text>
+              <text x="78" y="55" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• SPC Charts: 3σ" : "• SPC 管制圖 3σ"}</text>
+              <text x="78" y="75" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Tool FDC Sensors" : "• 機台 FDC 感測器"}</text>
+              <text x="78" y="95" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Inline Defect Inspection" : "• 線上缺陷檢測"}</text>
             </g>
 
-            <line x1="140" y1="100" x2="180" y2="100" stroke="#475569" stroke-width="2"/>
+            <line x1="156" y1="100" x2="176" y2="100" stroke="#475569" stroke-width="2"/>
 
             <!-- 步驟 2: 觸發 OOC & 系統連鎖截停 -->
-            <g transform="translate(180, 40)">
-              <rect x="0" y="0" width="150" height="120" rx="6" fill="#09131b" stroke="${simState === 'ooc' || simState === 'hold' ? '#ef4444' : '#334155'}" stroke-width="${simState === 'hold' ? 3 : 2}"/>
-              <text x="75" y="30" text-anchor="middle" fill="${simState === 'hold' ? '#ef4444' : '#f59e0b'}" font-size="11" font-weight="750">${lang === 'en' ? "2. System Hold" : "步驟 2: 系統截停"}</text>
-              <text x="75" y="55" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? "• Automatic Lot Hold" : "• 自動下達 Lot Hold"}</text>
-              <text x="75" y="75" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? "• Auto Tool Lock (Down)" : "• 機台自動閉鎖 (Down)"}</text>
-              <text x="75" y="95" text-anchor="middle" fill="#ef4444" font-size="10" font-weight="700">${lang === 'en' ? "Block Downstream Defects" : "阻止不良品流入下站"}</text>
+            <g transform="translate(176, 40)">
+              <rect x="0" y="0" width="178" height="120" rx="6" fill="#09131b" stroke="${simState === 'ooc' || simState === 'hold' ? '#ef4444' : '#334155'}" stroke-width="${simState === 'hold' ? 3 : 2}"/>
+              <text x="89" y="30" text-anchor="middle" fill="${simState === 'hold' ? '#ef4444' : '#f59e0b'}" font-size="13" font-weight="750">${lang === 'en' ? "2. System Hold" : "步驟 2: 系統截停"}</text>
+              <text x="89" y="55" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Automatic Lot Hold" : "• 自動下達 Lot Hold"}</text>
+              <text x="89" y="75" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Auto Tool Lock (Down)" : "• 機台自動閉鎖 (Down)"}</text>
+              <text x="89" y="95" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? "Block Downstream Defects" : "阻止不良品流入下站"}</text>
             </g>
 
-            <line x1="330" y1="100" x2="370" y2="100" stroke="#475569" stroke-width="2"/>
+            <line x1="354" y1="100" x2="374" y2="100" stroke="#475569" stroke-width="2"/>
 
             <!-- 步驟 3: 影響範圍清查 -->
-            <g transform="translate(370, 40)">
-              <rect x="0" y="0" width="140" height="120" rx="6" fill="#09131b" stroke="#38bdf8" stroke-width="2"/>
-              <text x="70" y="30" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="750">${lang === 'en' ? "3. Scope Review" : "步驟 3: 範圍清查"}</text>
-              <text x="70" y="55" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? "• Octopus Lot Tracing" : "• 八爪魚同批追溯"}</text>
-              <text x="70" y="75" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? "• Example: 2 Lots Each Side" : "• 情境：前後各抽測 2 批"}</text>
-              <text x="70" y="95" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? "• List Affected Wafers" : "• 鎖定受害晶圓清單"}</text>
+            <g transform="translate(374, 40)">
+              <rect x="0" y="0" width="170" height="120" rx="6" fill="#09131b" stroke="#38bdf8" stroke-width="2"/>
+              <text x="85" y="30" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "3. Scope Review" : "步驟 3: 範圍清查"}</text>
+              <text x="85" y="55" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Octopus Lot Tracing" : "• 八爪魚同批追溯"}</text>
+              <text x="85" y="75" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Example: 2 Lots Each Side" : "• 情境：前後各抽測 2 批"}</text>
+              <text x="85" y="95" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• List Affected Wafers" : "• 鎖定受害晶圓清單"}</text>
             </g>
 
-            <line x1="510" y1="100" x2="550" y2="100" stroke="#475569" stroke-width="2"/>
+            <line x1="544" y1="100" x2="564" y2="100" stroke="#475569" stroke-width="2"/>
 
             <!-- 步驟 4: 三向處置判定 -->
-            <g transform="translate(550, 0)">
-              <rect x="0" y="0" width="130" height="60" rx="4" fill="#09131b" stroke="#10b981" stroke-width="2"/>
-              <text x="65" y="25" text-anchor="middle" fill="#10b981" font-size="11" font-weight="800">${lang === 'en' ? "✓ Release" : "✓ 放行處置"}</text>
-              <text x="65" y="45" text-anchor="middle" fill="#cbd5e1" font-size="9">${lang === 'en' ? "Assess Spec Compliance" : "評估規格內容許"}</text>
+            <g transform="translate(564, 0)">
+              <rect x="0" y="0" width="148" height="60" rx="4" fill="#09131b" stroke="#10b981" stroke-width="2"/>
+              <text x="74" y="25" text-anchor="middle" fill="#10b981" font-size="13" font-weight="800">${lang === 'en' ? "✓ Release" : "✓ 放行處置"}</text>
+              <text x="74" y="45" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "Assess Spec Compliance" : "評估規格內容許"}</text>
 
-              <rect x="0" y="75" width="130" height="60" rx="4" fill="#09131b" stroke="#f59e0b" stroke-width="2"/>
-              <text x="65" y="100" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="800">${lang === 'en' ? "↺ Rework" : "↺ 退回重工"}</text>
-              <text x="65" y="120" text-anchor="middle" fill="#cbd5e1" font-size="9">${lang === 'en' ? "Strip Resist and Recoat" : "黃光去膠重新塗佈"}</text>
+              <rect x="0" y="75" width="148" height="60" rx="4" fill="#09131b" stroke="#f59e0b" stroke-width="2"/>
+              <text x="74" y="100" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="800">${lang === 'en' ? "↺ Rework" : "↺ 退回重工"}</text>
+              <text x="74" y="120" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "Strip Resist and Recoat" : "黃光去膠重新塗佈"}</text>
 
-              <rect x="0" y="150" width="130" height="60" rx="4" fill="#09131b" stroke="#ef4444" stroke-width="2"/>
-              <text x="65" y="175" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="800">${lang === 'en' ? "✕ Scrap" : "✕ 判定報廢"}</text>
-              <text x="65" y="195" text-anchor="middle" fill="#cbd5e1" font-size="9">${lang === 'en' ? "Etch-Through Damage" : "蝕刻穿孔物理損毀"}</text>
+              <rect x="0" y="150" width="148" height="60" rx="4" fill="#09131b" stroke="#ef4444" stroke-width="2"/>
+              <text x="74" y="175" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="800">${lang === 'en' ? "✕ Scrap" : "✕ 判定報廢"}</text>
+              <text x="74" y="195" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "Etch-Through Damage" : "蝕刻穿孔物理損毀"}</text>
             </g>
 
             <!-- 下方：防呆閉環 8D -->
-            <g transform="translate(40, 230)">
+            <g transform="translate(55, 230)">
               <rect x="0" y="0" width="600" height="60" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-              <text x="300" y="25" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">${lang === 'en' ? "Prevent Recurrence: 8D Report + Poka-Yoke Tool / Recipe Interlocks" : "閉環防再發對策：8D 報告 + Poka-Yoke 機台配方互鎖"}</text>
-              <text x="300" y="45" text-anchor="middle" fill="#94a3b8" font-size="10">${lang === 'en' ? "Confirm Root Cause, Revise SOPs and Update Interlocks Before Returning the Tool to Production" : "確認 Root Cause 根因，修改作業標準書 (SOP)，更新防呆規則後方可釋放機台生產"}</text>
+              <text x="300" y="25" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? "Prevent Recurrence: 8D Report + Poka-Yoke Tool / Recipe Interlocks" : "閉環防再發對策：8D 報告 + Poka-Yoke 機台配方互鎖"}</text>
+              <text x="300" y="45" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Confirm Root Cause, Revise SOPs and Update Interlocks Before Returning the Tool to Production" : "確認 Root Cause 根因，修改作業標準書 (SOP)，更新防呆規則後方可釋放機台生產"}</text>
             </g>
           </g>
         </svg>
@@ -119,17 +119,17 @@ export function renderExcursionControlObject(container, lang = 'zh') {
               <text x="165" y="26" text-anchor="middle" fill="#09131b" font-size="13" font-weight="800">${lang === 'en' ? "✓ Green: Conditional Rework" : "✓ 綠燈區：符合條件才可重工"}</text>
 
               <g transform="translate(20, 60)">
-                <text x="0" y="20" fill="#34d399" font-size="12" font-weight="750">${lang === 'en' ? "1. Post-Develop Resist / ADI" : "1. 光阻顯影後 (Post-Develop / ADI)"}</text>
-                <text x="15" y="40" fill="#cbd5e1" font-size="10">${lang === 'en' ? "• Exposure Dose Error / CD Too Wide or Narrow" : "• 曝光劑量偏差 / CD 偏寬偏窄"}</text>
-                <text x="15" y="58" fill="#cbd5e1" font-size="10">${lang === 'en' ? "• Stepper / Scanner Overlay Error" : "• 步進掃描對準失誤 (Overlay Shift)"}</text>
-                <text x="15" y="76" fill="#10b981" font-size="10" font-weight="700">${lang === 'en' ? "⇒ Plasma Strip + SPM: Check Compatibility" : "⇒ 氧電漿去膠 + SPM：須確認材料相容性"}</text>
+                <text x="0" y="20" fill="#34d399" font-size="13" font-weight="750">${lang === 'en' ? "1. Post-Develop Resist / ADI" : "1. 光阻顯影後 (Post-Develop / ADI)"}</text>
+                <text x="15" y="40" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Exposure Dose Error / CD Too Wide or Narrow" : "• 曝光劑量偏差 / CD 偏寬偏窄"}</text>
+                <text x="15" y="58" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Stepper / Scanner Overlay Error" : "• 步進掃描對準失誤 (Overlay Shift)"}</text>
+                <text x="15" y="76" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "⇒ Plasma Strip + SPM: Check Compatibility" : "⇒ 氧電漿去膠 + SPM：須確認材料相容性"}</text>
 
-                <text x="0" y="110" fill="#34d399" font-size="12" font-weight="750">${lang === 'en' ? "2. CMP Under-Polish" : "2. CMP 研磨不足 (Under-Polish)"}</text>
-                <text x="15" y="130" fill="#cbd5e1" font-size="10">${lang === 'en' ? "• Excess Oxide / Incomplete Metal Removal" : "• 氧化層殘留過厚 / 金屬未完全清除"}</text>
-                <text x="15" y="148" fill="#10b981" font-size="10" font-weight="700">${lang === 'en' ? "⇒ Buff: 10-15 s Scenario; Qualify First" : "⇒ 補磨情境 10-15 秒；須經製程驗證"}</text>
+                <text x="0" y="110" fill="#34d399" font-size="13" font-weight="750">${lang === 'en' ? "2. CMP Under-Polish" : "2. CMP 研磨不足 (Under-Polish)"}</text>
+                <text x="15" y="130" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Excess Oxide / Incomplete Metal Removal" : "• 氧化層殘留過厚 / 金屬未完全清除"}</text>
+                <text x="15" y="148" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "⇒ Buff: 10-15 s Scenario; Qualify First" : "⇒ 補磨情境 10-15 秒；須經製程驗證"}</text>
 
-                <text x="0" y="180" fill="#34d399" font-size="12" font-weight="750">${lang === 'en' ? "3. Excess Post-Clean Particles" : "3. 清洗顆粒超標 (Post-Clean Particles)"}</text>
-                <text x="15" y="200" fill="#10b981" font-size="10" font-weight="700">${lang === 'en' ? "⇒ RCA Megasonic Reclean: Qualified Recipe" : "⇒ RCA 兆聲波再洗：須用合格配方"}</text>
+                <text x="0" y="180" fill="#34d399" font-size="13" font-weight="750">${lang === 'en' ? "3. Excess Post-Clean Particles" : "3. 清洗顆粒超標 (Post-Clean Particles)"}</text>
+                <text x="15" y="200" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "⇒ RCA Megasonic Reclean: Qualified Recipe" : "⇒ RCA 兆聲波再洗：須用合格配方"}</text>
               </g>
             </g>
 
@@ -140,17 +140,17 @@ export function renderExcursionControlObject(container, lang = 'zh') {
               <text x="165" y="26" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">${lang === 'en' ? "✕ Red: Risk of Irreversible Damage" : "✕ 紅燈區：不可逆損傷風險"}</text>
 
               <g transform="translate(20, 60)">
-                <text x="0" y="20" fill="#f87171" font-size="12" font-weight="750">${lang === 'en' ? "1. Post-Plasma-Etch / AEI" : "1. 電漿蝕刻後 (Post-Etch / AEI)"}</text>
-                <text x="15" y="40" fill="#cbd5e1" font-size="10">${lang === 'en' ? "• Sidewall Undercut / Bottom Etch-Through" : "• 側壁底切 (Undercut) / 底部穿孔過蝕刻"}</text>
-                <text x="15" y="58" fill="#cbd5e1" font-size="10">${lang === 'en' ? "• Silicon / Oxide Removed by Chemical Gases" : "• 實體矽材/氧化層已被化學氣體挖走"}</text>
-                <text x="15" y="76" fill="#ef4444" font-size="10" font-weight="700">${lang === 'en' ? "⇒ Removed Material: Assess Disposition" : "⇒ 移除材料難以回復；依缺陷評估處置"}</text>
+                <text x="0" y="20" fill="#f87171" font-size="13" font-weight="750">${lang === 'en' ? "1. Post-Plasma-Etch / AEI" : "1. 電漿蝕刻後 (Post-Etch / AEI)"}</text>
+                <text x="15" y="40" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Sidewall Undercut / Bottom Etch-Through" : "• 側壁底切 (Undercut) / 底部穿孔過蝕刻"}</text>
+                <text x="15" y="58" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Silicon / Oxide Removed by Chemical Gases" : "• 實體矽材/氧化層已被化學氣體挖走"}</text>
+                <text x="15" y="76" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? "⇒ Removed Material: Assess Disposition" : "⇒ 移除材料難以回復；依缺陷評估處置"}</text>
 
-                <text x="0" y="110" fill="#f87171" font-size="12" font-weight="750">${lang === 'en' ? "2. Implant Dose / Energy Error" : "2. 離子佈植打錯劑量/能量"}</text>
-                <text x="15" y="130" fill="#cbd5e1" font-size="10">${lang === 'en' ? "• Excess Dopant Depth May Cause Failure" : "• 摻雜過深可能造成接面失效"}</text>
-                <text x="15" y="148" fill="#ef4444" font-size="10" font-weight="700">${lang === 'en' ? "⇒ Doping Changed; Assess Recoverability" : "⇒ 摻雜已改變；能否恢復須評估"}</text>
+                <text x="0" y="110" fill="#f87171" font-size="13" font-weight="750">${lang === 'en' ? "2. Implant Dose / Energy Error" : "2. 離子佈植打錯劑量/能量"}</text>
+                <text x="15" y="130" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Excess Dopant Depth May Cause Failure" : "• 摻雜過深可能造成接面失效"}</text>
+                <text x="15" y="148" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? "⇒ Doping Changed; Assess Recoverability" : "⇒ 摻雜已改變；能否恢復須評估"}</text>
 
-                <text x="0" y="180" fill="#f87171" font-size="12" font-weight="750">${lang === 'en' ? "3. CMP Over-Polish / Dishing" : "3. CMP 過磨碟化 (Over-Polish Dishing)"}</text>
-                <text x="15" y="200" fill="#ef4444" font-size="10" font-weight="700">${lang === 'en' ? "⇒ Thin Cu, Higher Resistance: Review" : "⇒ 銅線變薄、電阻升高；須評估處置"}</text>
+                <text x="0" y="180" fill="#f87171" font-size="13" font-weight="750">${lang === 'en' ? "3. CMP Over-Polish / Dishing" : "3. CMP 過磨碟化 (Over-Polish Dishing)"}</text>
+                <text x="15" y="200" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? "⇒ Thin Cu, Higher Resistance: Review" : "⇒ 銅線變薄、電阻升高；須評估處置"}</text>
               </g>
             </g>
           </g>
@@ -185,41 +185,41 @@ export function renderExcursionControlObject(container, lang = 'zh') {
             <g transform="translate(260, 110)">
               <circle cx="80" cy="80" r="60" fill="#ef4444" opacity="0.2"/>
               <circle cx="80" cy="80" r="45" fill="#ef4444"/>
-              <text x="80" y="75" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">${lang === 'en' ? "Excursion Lot" : "異常核心批"}</text>
-              <text x="80" y="95" text-anchor="middle" fill="#ffffff" font-size="10.5">Lot #A88301</text>
+              <text x="80" y="75" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">${lang === 'en' ? "Excursion Lot" : "異常核心批"}</text>
+              <text x="80" y="95" text-anchor="middle" fill="#ffffff" font-size="13">Lot #A88301</text>
             </g>
 
             <!-- 八爪魚放射觸手 (追溯維度) -->
             <!-- 1. 同機台腔體 (Chamber) -->
             <g transform="translate(60, 40)">
               <line x1="280" y1="150" x2="160" y2="70" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4,4"/>
-              <rect x="0" y="0" width="160" height="60" rx="4" fill="#09131b" stroke="#38bdf8" stroke-width="2"/>
-              <text x="80" y="25" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="750">${lang === 'en' ? "1. Same Chamber" : "1. 同腔體 (Chamber)"}</text>
-              <text x="80" y="45" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${lang === 'en' ? "Etch-04: 6 Lots; Split Unspecified" : "Etch-04：6 批情境，前後分配未定"}</text>
+              <rect x="-46" y="0" width="206" height="60" rx="4" fill="#09131b" stroke="#38bdf8" stroke-width="2"/>
+              <text x="57" y="25" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "1. Same Chamber" : "1. 同腔體 (Chamber)"}</text>
+              <text x="57" y="45" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "Etch-04: 6 Lots; Split Unspecified" : "Etch-04：6 批情境，前後分配未定"}</text>
             </g>
 
             <!-- 2. 同配方 (Recipe) -->
             <g transform="translate(460, 40)">
               <line x1="400" y1="150" x2="520" y2="70" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4,4"/>
-              <rect x="0" y="0" width="160" height="60" rx="4" fill="#09131b" stroke="#f59e0b" stroke-width="2"/>
-              <text x="80" y="25" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="750">${lang === 'en' ? "2. Same Recipe Version" : "2. 同配方版本 (Recipe)"}</text>
-              <text x="80" y="45" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${lang === 'en' ? "Review All Tools Using V4.2" : "清查使用 V4.2 的所有機台"}</text>
+              <rect x="0" y="0" width="206" height="60" rx="4" fill="#09131b" stroke="#f59e0b" stroke-width="2"/>
+              <text x="103" y="25" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="750">${lang === 'en' ? "2. Same Recipe Version" : "2. 同配方版本 (Recipe)"}</text>
+              <text x="103" y="45" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "Review All Tools Using V4.2" : "清查使用 V4.2 的所有機台"}</text>
             </g>
 
             <!-- 3. 同光罩 (Reticle) -->
             <g transform="translate(60, 240)">
               <line x1="280" y1="210" x2="160" y2="270" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4,4"/>
-              <rect x="0" y="0" width="160" height="60" rx="4" fill="#09131b" stroke="#10b981" stroke-width="2"/>
-              <text x="80" y="25" text-anchor="middle" fill="#10b981" font-size="11" font-weight="750">${lang === 'en' ? "3. Same Reticle Serial No." : "3. 同光罩序號 (Reticle)"}</text>
-              <text x="80" y="45" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${lang === 'en' ? "Rule Out Reticle Particles" : "排除光罩表面微塵污染"}</text>
+              <rect x="-46" y="0" width="206" height="60" rx="4" fill="#09131b" stroke="#10b981" stroke-width="2"/>
+              <text x="57" y="25" text-anchor="middle" fill="#10b981" font-size="13" font-weight="750">${lang === 'en' ? "3. Same Reticle Serial No." : "3. 同光罩序號 (Reticle)"}</text>
+              <text x="57" y="45" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "Rule Out Reticle Particles" : "排除光罩表面微塵污染"}</text>
             </g>
 
             <!-- 4. 同批化學品 (Slurry/Gas) -->
             <g transform="translate(460, 240)">
               <line x1="400" y1="210" x2="520" y2="270" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4,4"/>
-              <rect x="0" y="0" width="160" height="60" rx="4" fill="#09131b" stroke="#c084fc" stroke-width="2"/>
-              <text x="80" y="25" text-anchor="middle" fill="#c084fc" font-size="11" font-weight="750">${lang === 'en' ? "4. Same Chemical Batch" : "4. 同批化學品 (Chemical)"}</text>
-              <text x="80" y="45" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${lang === 'en' ? "Trace Gas Cylinder / Slurry Batch" : "追溯氣體鋼瓶／研磨液批號"}</text>
+              <rect x="0" y="0" width="206" height="60" rx="4" fill="#09131b" stroke="#c084fc" stroke-width="2"/>
+              <text x="103" y="25" text-anchor="middle" fill="#c084fc" font-size="13" font-weight="750">${lang === 'en' ? "4. Same Chemical Batch" : "4. 同批化學品 (Chemical)"}</text>
+              <text x="103" y="45" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "Trace Gas Cylinder / Slurry Batch" : "追溯氣體鋼瓶／研磨液批號"}</text>
             </g>
           </g>
         </svg>

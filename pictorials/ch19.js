@@ -312,12 +312,12 @@ function overdriveLaw(spec, en, kit) {
     band += `<path d="M${bx} ${by} Q${qx.toFixed(1)} ${qy.toFixed(1)} ${ex} ${ey}" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`;
     // 晶圓台上升：箭頭長度等於這一格的下壓超程
     band += arrow(x + 22, R + 57, x + 22, L0 + 52, AMBER, 1.6);
-    if (i === 0) band += `<path d="M${ex + 8} ${ey - 18} l6 -6 M${ex + 13} ${ey - 13} l6 -6" stroke="${RED}" stroke-width="1.6" stroke-linecap="round"/>` + para(x + 128, L0 - 36, L('falseFail'), 56, 10.5, RED, 'start', 700).svg;
+    if (i === 0) band += `<path d="M${ex + 8} ${ey - 23} l6 -6 M${ex + 13} ${ey - 18} l6 -6" stroke="${RED}" stroke-width="1.6" stroke-linecap="round"/>` + para(x + 128, L0 - 36, L('falseFail'), 56, 10.5, RED, 'start', 700).svg;
     if (i === 2) band += [[-14, 30], [-4, 34], [8, 32], [18, 28]].map(([dx, dy]) => `<path d="M${ex} ${L0 + 17} L${ex + dx} ${L0 + dy} l${dx > 0 ? 3 : -3} 4" fill="none" stroke="${RED}" stroke-width="1.4"/>`).join('');
   });
   // 疊層名稱寫在第一格各層的右端；Low-k 的名稱加白底，寬度依字寬
-  const fx = x0 + cw - 20, lw = textW(L('lowk'), 9.5) + 6;
-  band += t(fx, L00 - 3, L('oxide'), 9.5, BAD_S, 'end', 700) + t(fx, L00 + 13.5, L('pad'), 9.5, INK, 'end', 700)
+  const fx = x0 + cw - 20, lw = textW(L('lowk'), 11) + 6;
+  band += t(fx + (en ? 8 : 0), L00 - 4, L('oxide'), 9.5, BAD_S, 'end', 700) + t(fx, L00 + 13.5, L('pad'), 9.5, INK, 'end', 700)
     + `<rect x="${fx - lw + 2}" y="${L00 + 21}" width="${lw}" height="14" rx="2" fill="${PLASMA}" opacity=".95"/>` + t(fx, L00 + 31.5, L('lowk'), 9.5, VIOLET, 'end', 700);
   const labelsY = R + 62;
   const cup = para(x0 + 2 * (cw + 11) + 40, labelsY, L('cup'), cw - 50, 10, RED, 'start', 700);

@@ -72,40 +72,40 @@ export function renderWaferTestObject(container, lang = 'zh') {
           <!-- 左側：晶圓切割劃線道 (Scribe-Line Street @ 80µm 寬) 與 PCM 測試結構 -->
           <g transform="translate(40, 30)">
             <rect x="0" y="0" width="340" height="360" fill="#0f172a" stroke="#334155" stroke-width="1.5" rx="6"/>
-            <text x="170" y="24" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">${lang === 'en' ? "Scribe-line PCM test keys (Process Control Monitor)" : "劃線道 PCM 測試鍵"}</text>
+            <text x="170" y="24" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "Scribe-line PCM test keys (Process Control Monitor)" : "劃線道 PCM 測試鍵"}</text>
 
             <!-- 左右相鄰實體晶片與中間劃線道 -->
             <g transform="translate(15, 45)">
-              <rect x="0" y="0" width="85" height="290" fill="#1e293b" stroke="#475569" stroke-width="1" rx="3"/>
-              <text x="42" y="145" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">${lang === 'en' ? 'Die A' : '晶粒 A'}</text>
+              <rect x="0" y="0" width="66" height="290" fill="#1e293b" stroke="#475569" stroke-width="1" rx="3"/>
+              <text x="33" y="145" text-anchor="middle" fill="#64748b" font-size="13" font-weight="700">${lang === 'en' ? 'Die A' : '晶粒 A'}</text>
 
-              <rect x="225" y="0" width="85" height="290" fill="#1e293b" stroke="#475569" stroke-width="1" rx="3"/>
-              <text x="267" y="145" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">${lang === 'en' ? 'Die B' : '晶粒 B'}</text>
+              <rect x="244" y="0" width="66" height="290" fill="#1e293b" stroke="#475569" stroke-width="1" rx="3"/>
+              <text x="277" y="145" text-anchor="middle" fill="#64748b" font-size="13" font-weight="700">${lang === 'en' ? 'Die B' : '晶粒 B'}</text>
 
               <!-- 中間劃線道 -->
-              <rect x="95" y="0" width="120" height="290" fill="#090d16" stroke="#38bdf8" stroke-width="1.5" rx="3"/>
-              <text x="155" y="20" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">${lang === 'en' ? 'Scribe 80µm' : '切割道 80µm'}</text>
+              <rect x="74" y="0" width="162" height="290" fill="#090d16" stroke="#38bdf8" stroke-width="1.5" rx="3"/>
+              <text x="155" y="20" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? 'Scribe 80µm' : '切割道 80µm'}</text>
 
               <!-- PCM 測試結構單元 (Kelvin Contact Via 測試鍵高亮) -->
               ${[
                 { name: 'NMOS Ion/Ioff', y: 35, active: false },
                 { name: 'PMOS Ion/Ioff', y: 95, active: false },
                 { name: lang === 'en' ? 'Kelvin Contact Rc' : 'Kelvin 接觸電阻（Rc）', y: 155, active: true },
-                { name: lang === 'en' ? 'Comb-Serpentine' : '梳狀蛇形測試鍵（Comb-Serpentine）', y: 215, active: false }
+                { name: lang === 'en' ? 'Comb-Serpentine' : '梳狀蛇形測試鍵\n（Comb-Serpentine）', y: 215, active: false }
               ].map(item => `
-                <g transform="translate(102, ${item.y})">
-                  <rect x="0" y="0" width="106" height="50" rx="3" fill="${item.active ? '#1e293b' : '#0f172a'}" stroke="${item.active ? '#f59e0b' : '#334155'}" stroke-width="${item.active ? 1.5 : 1}"/>
+                <g transform="translate(81, ${item.y})">
+                  <rect x="0" y="0" width="148" height="${item.name.includes('\n') ? 66 : 50}" rx="3" fill="${item.active ? '#1e293b' : '#0f172a'}" stroke="${item.active ? '#f59e0b' : '#334155'}" stroke-width="${item.active ? 1.5 : 1}"/>
                   <!-- 4 個測試焊墊 (Test Pads: Force+, Sense+, Sense-, Force-) -->
-                  <rect x="6" y="15" width="18" height="18" fill="#f59e0b" rx="2"/>
-                  <rect x="30" y="15" width="18" height="18" fill="#38bdf8" rx="2"/>
-                  <rect x="58" y="15" width="18" height="18" fill="#38bdf8" rx="2"/>
-                  <rect x="82" y="15" width="18" height="18" fill="#f59e0b" rx="2"/>
+                  <rect x="27" y="15" width="18" height="18" fill="#f59e0b" rx="2"/>
+                  <rect x="51" y="15" width="18" height="18" fill="#38bdf8" rx="2"/>
+                  <rect x="79" y="15" width="18" height="18" fill="#38bdf8" rx="2"/>
+                  <rect x="103" y="15" width="18" height="18" fill="#f59e0b" rx="2"/>
                   <!-- 針尖垂直下壓 -->
-                  <line x1="15" y1="-8" x2="15" y2="15" stroke="#fbbf24" stroke-width="2"/>
-                  <line x1="39" y1="-8" x2="39" y2="15" stroke="#38bdf8" stroke-width="1.5"/>
-                  <line x1="67" y1="-8" x2="67" y2="15" stroke="#38bdf8" stroke-width="1.5"/>
-                  <line x1="91" y1="-8" x2="91" y2="15" stroke="#fbbf24" stroke-width="2"/>
-                  <text x="53" y="44" text-anchor="middle" fill="${item.active ? '#fbbf24' : '#94a3b8'}" font-size="8.5" font-weight="700">${item.name}</text>
+                  <line x1="36" y1="-8" x2="36" y2="15" stroke="#fbbf24" stroke-width="2"/>
+                  <line x1="60" y1="-8" x2="60" y2="15" stroke="#38bdf8" stroke-width="1.5"/>
+                  <line x1="88" y1="-8" x2="88" y2="15" stroke="#38bdf8" stroke-width="1.5"/>
+                  <line x1="112" y1="-8" x2="112" y2="15" stroke="#fbbf24" stroke-width="2"/>
+                  <text x="74" y="45" text-anchor="middle" fill="${item.active ? '#fbbf24' : '#94a3b8'}" font-size="13" font-weight="700">${svgTextLines(item.name, 74, 45, 15)}</text>
                 </g>
               `).join('')}
             </g>
@@ -114,54 +114,54 @@ export function renderWaferTestObject(container, lang = 'zh') {
           <!-- 右側：Kelvin 4-Wire 測量等效電路與誤差解析 -->
           <g transform="translate(400, 30)">
             <rect x="0" y="0" width="360" height="360" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" rx="6"/>
-            <text x="180" y="24" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="750">${lang === 'en' ? "Kelvin contact resistance (4-Wire Sense)" : "Kelvin 四線式接觸阻抗量測法"}</text>
+            <text x="180" y="24" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? "Kelvin contact resistance (4-Wire Sense)" : "Kelvin 四線式接觸阻抗量測法"}</text>
 
             <!-- 電流源 (Force Loop: 橘線) -->
             <g transform="translate(30, 45)">
               <rect x="0" y="0" width="300" height="42" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
-              <text x="150" y="25" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">${lang === 'en' ? "Constant-current source I_force =" : "定電流源 I_force ="} ${forceCurrent.toFixed(1)} mA</text>
+              <text x="150" y="25" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">${lang === 'en' ? "Constant-current source I_force =" : "定電流源 I_force ="} ${forceCurrent.toFixed(1)} mA</text>
             </g>
 
             <!-- 導線與待測電阻 DUT 串聯網格 -->
             <g transform="translate(30, 110)">
               <!-- Force+ 導線電阻 -->
-              <rect x="10" y="10" width="70" height="26" fill="#334155" stroke="#f59e0b" stroke-width="1" rx="2"/>
-              <text x="45" y="27" text-anchor="middle" fill="#cbd5e1" font-size="9.5">R_lead: ${leadResistance.toFixed(1)}Ω</text>
+              <rect x="3" y="10" width="84" height="26" fill="#334155" stroke="#f59e0b" stroke-width="1" rx="2"/>
+              <text x="45" y="27" text-anchor="middle" fill="#cbd5e1" font-size="13">R_lead: ${leadResistance.toFixed(1)}Ω</text>
               <line x1="45" y1="-23" x2="45" y2="10" stroke="#f59e0b" stroke-width="2"/>
 
               <!-- Force- 導線電阻 -->
-              <rect x="220" y="10" width="70" height="26" fill="#334155" stroke="#f59e0b" stroke-width="1" rx="2"/>
-              <text x="255" y="27" text-anchor="middle" fill="#cbd5e1" font-size="9.5">R_lead: ${leadResistance.toFixed(1)}Ω</text>
+              <rect x="213" y="10" width="84" height="26" fill="#334155" stroke="#f59e0b" stroke-width="1" rx="2"/>
+              <text x="255" y="27" text-anchor="middle" fill="#cbd5e1" font-size="13">R_lead: ${leadResistance.toFixed(1)}Ω</text>
               <line x1="255" y1="-23" x2="255" y2="10" stroke="#f59e0b" stroke-width="2"/>
 
               <!-- 中間待測孔 R_DUT -->
-              <rect x="110" y="2" width="80" height="42" rx="3" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
-              <text x="150" y="20" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">R_DUT</text>
-              <text x="150" y="34" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700" data-ink="light">${rDUT} Ω (820mΩ)</text>
+              <rect x="98" y="2" width="104" height="42" rx="3" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
+              <text x="150" y="20" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">R_DUT</text>
+              <text x="150" y="36" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700" data-ink="light">${rDUT} Ω (820mΩ)</text>
 
-              <line x1="80" y1="23" x2="110" y2="23" stroke="#f59e0b" stroke-width="2"/>
-              <line x1="190" y1="23" x2="220" y2="23" stroke="#f59e0b" stroke-width="2"/>
+              <line x1="87" y1="23" x2="98" y2="23" stroke="#f59e0b" stroke-width="2"/>
+              <line x1="202" y1="23" x2="213" y2="23" stroke="#f59e0b" stroke-width="2"/>
 
               <!-- Sense+ 與 Sense- 內引線 (藍色高阻抗電壓感測) -->
-              <line x1="110" y1="23" x2="110" y2="85" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 2"/>
-              <circle cx="110" cy="23" r="3" fill="#38bdf8"/>
-              <line x1="190" y1="23" x2="190" y2="85" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 2"/>
-              <circle cx="190" cy="23" r="3" fill="#38bdf8"/>
+              <line x1="98" y1="23" x2="98" y2="95" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 2"/>
+              <circle cx="98" cy="23" r="3" fill="#38bdf8"/>
+              <line x1="202" y1="23" x2="202" y2="95" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 2"/>
+              <circle cx="202" cy="23" r="3" fill="#38bdf8"/>
             </g>
 
             <!-- 高阻抗電壓表 (Sense Meter: 藍框) -->
             <g transform="translate(80, 205)">
               <rect x="0" y="0" width="200" height="50" rx="4" fill="#0b1329" stroke="#38bdf8" stroke-width="1.5"/>
-              <text x="100" y="22" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="750">${lang === 'en' ? "High-Z voltmeter (I_sense ≈ 0)" : "高阻抗電壓計（I_sense ≈ 0）"}</text>
-              <text x="100" y="38" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">V_sense = ${vSense} mV</text>
+              <text x="100" y="22" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "High-Z voltmeter (I_sense ≈ 0)" : "高阻抗電壓計（I_sense ≈ 0）"}</text>
+              <text x="100" y="38" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">V_sense = ${vSense} mV</text>
             </g>
 
             <!-- 比較結論看板 -->
             <g transform="translate(25, 275)">
-              <rect x="0" y="0" width="310" height="65" rx="4" fill="#020617" stroke="#334155" stroke-width="1"/>
-              <text x="15" y="24" fill="#ef4444" font-size="10.5" font-weight="700">${lang === 'en' ? "2-Wire:" : "傳統兩線式（2-Wire）："} ${r2Wire.toFixed(2)} Ω ${lang === 'en' ? "(lead drop; error +" : "(包含導線壓降，誤差 +"}${err2Wire}%)</text>
-              <text x="15" y="${lang === 'en' ? 41 : 48}" fill="#10b981" font-size="11" font-weight="800">Kelvin 4-Wire: ${r4Wire.toFixed(2)} Ω ${lang === 'en' ? '' : "(Sense 無電流，不含引線電阻誤差)"}</text>
-              ${lang === 'en' ? '<text x="15" y="56" fill="#10b981" font-size="10.5" font-weight="700">(zero sense current, no lead-resistance error)</text>' : ''}
+              <rect x="0" y="0" width="310" height="77" rx="4" fill="#020617" stroke="#334155" stroke-width="1"/>
+              <text x="15" y="${lang === 'en' ? 24 : 18}" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? `2-Wire: ${r2Wire.toFixed(2)} Ω (lead drop; error +${err2Wire}%)` : svgTextLines(`傳統兩線式（2-Wire）： ${r2Wire.toFixed(2)} Ω\n(包含導線壓降，誤差 +${err2Wire}%)`, 15, 18, 16)}</text>
+              <text x="15" y="${lang === 'en' ? 44 : 53}" fill="#10b981" font-size="13" font-weight="800">Kelvin 4-Wire: ${r4Wire.toFixed(2)} Ω</text>
+              <text x="15" y="${lang === 'en' ? 61 : 69}" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "(zero sense current, no lead-resistance error)" : "(Sense 無電流，不含引線電阻誤差)"}</text>
             </g>
           </g>
         </svg>
@@ -212,7 +212,7 @@ export function renderWaferTestObject(container, lang = 'zh') {
           <!-- 上方探針卡基板 (Probe Card PCB & Space Transformer) -->
           <g transform="translate(80, 25)">
             <rect x="0" y="0" width="640" height="42" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-            <text x="320" y="26" text-anchor="middle" fill="#38bdf8" font-size="12.5" font-weight="750">${lang === 'en' ? "Vertical probe card: 45,000+ MEMS spring probes" : "垂直探針卡基板（Vertical Probe Card：45,000+ MEMS 微彈簧針）"}</text>
+            <text x="320" y="26" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "Vertical probe card: 45,000+ MEMS spring probes" : "垂直探針卡基板（Vertical Probe Card：45,000+ MEMS 微彈簧針）"}</text>
           </g>
 
           <!-- 微彈簧垂直探針束 (動態下壓與滑移 Scrubbing) -->
@@ -232,7 +232,7 @@ export function renderWaferTestObject(container, lang = 'zh') {
                 </g>
               `;
             }).join('')}
-            <text x="290" y="325" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Overdrive " : "下壓行程 "}${probeOD} µm${lang === 'en' ? " · Contact force " : " · 觸地接觸壓力 "}${contactForce} gf/pin${lang === 'en' ? " · Tip scrub to break oxide " : " · 針尖水平滑移破膜 "}${tipDx} µm</text>
+            <text x="290" y="325" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Overdrive " : "下壓行程 "}${probeOD} µm${lang === 'en' ? " · Contact force " : " · 觸地接觸壓力 "}${contactForce} gf/pin${lang === 'en' ? " · Tip scrub to break oxide " : " · 針尖水平滑移破膜 "}${tipDx} µm</text>
           </g>
 
           <!-- 下方被測晶粒微凸塊 (Die Micro-Bumps) 與晶圓 -->
@@ -246,12 +246,12 @@ export function renderWaferTestObject(container, lang = 'zh') {
               </g>
             `).join('')}
             <text x="320" y="50" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${lang === 'en' ? "Die under test: CPU/GPU core" : "待測晶粒（CPU/GPU 核心）"}</text>
-            <text x="320" y="72" text-anchor="middle" fill="#34d399" font-size="11">${lang === 'en' ? "Test vectors (2.4 GHz Clock · Scan Chain · BIST) · Contact resistance Rc =" : "高速測試向量激勵 (2.4 GHz Clock · Scan Chain · BIST 自檢) · 接觸電阻 Rc ="} ${rcProbe} Ω</text>
+            <text x="320" y="72" text-anchor="middle" fill="#34d399" font-size="13">${lang === 'en' ? "Test vectors (2.4 GHz Clock · Scan Chain · BIST) · Contact resistance Rc =" : "高速測試向量激勵 (2.4 GHz Clock · Scan Chain · BIST 自檢) · 接觸電阻 Rc ="} ${rcProbe} Ω</text>
           </g>
 
           <!-- 下方晶圓真空吸盤 (Wafer Chuck) -->
           <rect x="60" y="340" width="680" height="30" fill="#334155" rx="3"/>
-          <text x="400" y="360" text-anchor="middle" fill="#cbd5e1" font-size="11">${lang === 'en' ? "Wafer prober vacuum chuck: thermal control -40°C ~ 125°C" : "晶圓真空吸盤載台（溫控 -40°C ~ 125°C）"}</text>
+          <text x="400" y="360" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "Wafer prober vacuum chuck: thermal control -40°C ~ 125°C" : "晶圓真空吸盤載台（溫控 -40°C ~ 125°C）"}</text>
         </svg>
       `;
 
@@ -310,34 +310,34 @@ export function renderWaferTestObject(container, lang = 'zh') {
           </g>
 
           <!-- 右側：Bin 分類圖例與封裝對接說明 -->
-          <g transform="translate(440, 40)">
-            <rect x="0" y="0" width="310" height="320" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
-            <text x="20" y="32" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "CP die bin classification" : "CP 晶粒分類結果"}</text>
+          <g transform="translate(422, 40)">
+            <rect x="0" y="0" width="364" height="320" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+            <text x="14" y="32" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "CP die bin classification" : "CP 晶粒分類結果"}</text>
 
-            <g transform="translate(20, 55)">
+            <g transform="translate(14, 55)">
               <!-- Bin 1 -->
               <rect x="0" y="0" width="20" height="20" fill="#10b981" rx="2"/>
-              <text x="30" y="15" fill="#34d399" font-size="11" font-weight="750">${lang === 'en' ? "Bin 1: Prime (all functions pass · 94.2%)" : "分類 Bin 1：標準良品（全功能通過 · 94.2%）"}</text>
+              <text x="27" y="15" fill="#34d399" font-size="13" font-weight="750">${lang === 'en' ? "Bin 1: Prime (all functions pass · 94.2%)" : "分類 Bin 1：標準良品（全功能通過 · 94.2%）"}</text>
 
               <!-- Bin 2 -->
               <rect x="0" y="35" width="20" height="20" fill="#f59e0b" rx="2"/>
-              <text x="30" y="50" fill="#fbbf24" font-size="10.5" font-weight="750">${lang === 'en' ? "Bin 2: Lower speed / partial cores · 3.1%" : "分類 Bin 2：速度分級（降頻／部分核心可用 · 3.1%）"}</text>
+              <text x="27" y="50" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? "Bin 2: Lower speed / partial cores · 3.1%" : "分類 Bin 2：速度分級（降頻／部分核心可用 · 3.1%）"}</text>
 
               <!-- Bin 7 -->
               <rect x="0" y="70" width="20" height="20" fill="#ef4444" rx="2"/>
-              <text x="30" y="85" fill="#f87171" font-size="11" font-weight="750">${lang === 'en' ? "Bin 7: Gross Fail (open / short · 1.8%)" : "分類 Bin 7：功能嚴重失效（開路／短路 · 1.8%）"}</text>
+              <text x="27" y="85" fill="#f87171" font-size="13" font-weight="750">${lang === 'en' ? "Bin 7: Gross Fail (open / short · 1.8%)" : "分類 Bin 7：功能嚴重失效（開路／短路 · 1.8%）"}</text>
 
               <!-- Bin 9 -->
               <rect x="0" y="105" width="20" height="20" fill="#8b5cf6" rx="2"/>
-              <text x="30" y="120" fill="#a78bfa" font-size="11" font-weight="750">${lang === 'en' ? "Bin 9: Parametric Fail (excess leakage · 0.9%)" : "分類 Bin 9：電性參數異常（漏電超標 · 0.9%）"}</text>
+              <text x="27" y="120" fill="#a78bfa" font-size="13" font-weight="750">${lang === 'en' ? "Bin 9: Parametric Fail (excess leakage · 0.9%)" : "分類 Bin 9：電性參數異常（漏電超標 · 0.9%）"}</text>
             </g>
 
             <!-- 封裝揀晶對接流程 -->
-            <g transform="translate(20, 205)">
-              <rect x="0" y="0" width="270" height="95" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
-              <text x="12" y="24" fill="#38bdf8" font-size="11" font-weight="750">${lang === 'en' ? "To advanced packaging assembly:" : "傳送至先進封裝廠："}</text>
-              <foreignObject x="12" y="32" width="246" height="55">
-                <div xmlns="http://www.w3.org/1999/xhtml" style="font-size: 11px; color: #cbd5e1; line-height: 1.4;">
+            <g transform="translate(14, 205)">
+              <rect x="0" y="0" width="336" height="100" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+              <text x="12" y="24" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "To advanced packaging assembly:" : "傳送至先進封裝廠："}</text>
+              <foreignObject x="12" y="32" width="312" height="60">
+                <div xmlns="http://www.w3.org/1999/xhtml" style="font-size: 13px; color: #cbd5e1; line-height: 1.4;">
                   ${lang === 'en' ? "Bin Map XML ships with the wafer. Pick only green Bin 1 dies for 2.5D/3D packaging to avoid wasting a costly interposer." : "電子 Bin Map XML 隨晶圓出貨。自動揀晶機 (Die Bonder) 只吸取綠色 Bin 1 良品進入 2.5D/3D 封裝，以免浪費高價中介層。"}
                 </div>
               </foreignObject>

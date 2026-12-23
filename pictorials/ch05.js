@@ -88,12 +88,12 @@ function thermalOxidation(spec, en, kit) {
     const top = 130 - Math.round(total * 0.55), bottom = 130 + Math.round(total * 0.45);
     let out = `<rect x="${x}" y="12" width="196" height="0" rx="8" fill="#ffffff" stroke="${LINE}"/>`;
     out += t(x + 98, 32, L(title), 13, INK, 'middle', 700) + t(x + 98, 50, L(gas), 11, INK_2);
-    out += `<rect x="${x + 16}" y="${bottom}" width="100" height="${176 - bottom}" fill="${SI}" stroke="${INK_2}"/>`
-      + `<rect x="${x + 16}" y="${top}" width="100" height="${bottom - top}" fill="${TEAL_L}" stroke="${TEAL}"/>`
-      + `<path d="M${x + 10} 130 h112" stroke="${INK}" stroke-width="1.2" stroke-dasharray="5 3"/><path d="M${x + 16} ${bottom} h100" stroke="${TEAL}" stroke-width="2.4"/>`
-      + t(x + 66, 168, L('silicon'), 11, INK);
-    out += total > 30 ? t(x + 66, top + 16, L('sio2'), 10.5, TEAL_D, 'middle', 600) : '';
-    if (consumed) out += `<path d="M${x + 120} 130 h5 v${bottom - 130} h-5" fill="none" stroke="${TEAL}" stroke-width="1.4"/>` + para(x + 130, 136, L('consumed'), 64, 10, TEAL, 'start', 600).svg;
+    out += `<rect x="${x + 10}" y="${bottom}" width="96" height="${176 - bottom}" fill="${SI}" stroke="${INK_2}"/>`
+      + `<rect x="${x + 10}" y="${top}" width="96" height="${bottom - top}" fill="${TEAL_L}" stroke="${TEAL}"/>`
+      + `<path d="M${x + 4} 130 h108" stroke="${INK}" stroke-width="1.2" stroke-dasharray="5 3"/><path d="M${x + 10} ${bottom} h96" stroke="${TEAL}" stroke-width="2.4"/>`
+      + t(x + 58, 168, L('silicon'), 11, INK);
+    out += total > 30 ? t(x + 58, top + 16, L('sio2'), 10.5, TEAL_D, 'middle', 600) : '';
+    if (consumed) out += `<path d="M${x + 110} 130 h5 v${bottom - 130} h-5" fill="none" stroke="${TEAL}" stroke-width="1.4"/>` + para(x + 119, 136, L('consumed'), 74, 11, TEAL, 'start', 600).svg;
     let ty = 196;
     const r = para(x + 98, ty, L(rate), 180, 12, INK, 'middle', 700); ty += r.height;
     const tr = para(x + 98, ty, L(trait), 176, 10.5, INK_2); ty += tr.height;
@@ -102,7 +102,7 @@ function thermalOxidation(spec, en, kit) {
   const dry = panel(220, 'dry', 'useO2', 16, 'slow', 'quality', false);
   const wet = panel(428, 'wet', 'useSteam', 44, 'fast', 'thicker', true);
   // 乾式太薄，「二氧化矽」用引線標在右側
-  const dryLabel = `<path d="M336 128 h18" stroke="${MUTED}" stroke-dasharray="2 2"/>` + t(358, 132, L('sio2'), 10.5, TEAL, 'start', 600);
+  const dryLabel = `<path d="M328 122 h18" stroke="${MUTED}" stroke-dasharray="2 2"/>` + para(350, en ? 119 : 126, L('sio2'), 60, 11, TEAL, 'start', 600).svg;
   const panelBottom = Math.max(dry.bottom, wet.bottom) + 6;
   // 中文補上主詞「氧化層」；英文的介面句本身已有 the oxide
   const iface = para(422, panelBottom + 18, en ? L('interface') : `${L('oxideLayer')}${L('interface')}`, 400, 11, TEAL, 'middle', 600);
@@ -190,8 +190,8 @@ function epitaxy(spec, en, kit) {
     // 由下往上先長矽鍺，再與矽交替；矽不會直接疊在矽基板上（審查意見）
     + Array.from({ length: 6 }, (_, i) => `<rect x="${rx}" y="${66 + i * 17}" width="120" height="17" fill="${i % 2 ? AMBER_L : '#e2e8f0'}" stroke="${i % 2 ? AMBER : INK_2}"/>`).join('');
   const stack = para(rx + 60, 222, L('stack'), 200, 11, INK);
-  svg += stack.svg + `<rect x="${rx - 2}" y="${236 + stack.height - 18}" width="12" height="12" fill="#e2e8f0" stroke="${INK_2}"/>` + t(rx + 16, 236 + stack.height - 8, L('si'), 10.5, INK_2, 'start')
-    + `<rect x="${rx + 62}" y="${236 + stack.height - 18}" width="12" height="12" fill="${AMBER_L}" stroke="${AMBER}"/>` + t(rx + 80, 236 + stack.height - 8, L('sige'), 10.5, INK_2, 'start');
+  svg += stack.svg + `<rect x="${rx - 30}" y="${236 + stack.height - 18}" width="12" height="12" fill="#e2e8f0" stroke="${INK_2}"/>` + t(rx - 12, 236 + stack.height - 8, L('si'), 10.5, INK_2, 'start')
+    + `<rect x="${rx + 36}" y="${236 + stack.height - 18}" width="12" height="12" fill="${AMBER_L}" stroke="${AMBER}"/>` + t(rx + 54, 236 + stack.height - 8, L('sige'), 10.5, INK_2, 'start');
   return { svg, height: Math.ceil(Math.max(leftBottom, 236 + stack.height) + 8) };
 }
 
@@ -330,18 +330,18 @@ function filmLaws(spec, en, kit) {
   const tree = lawColumns(L, para, 12, 'root', cols, bodyH, (i, x, y, cw) => {
     if (i === 0) {
       // 氧化層剖面：總厚 40px，原表面虛線下 17.6、上 22.4
-      const s = y + 52, T = 40, below = T * 0.44, ox = x + 46, ow = 70;
+      const s = y + 52, T = 40, below = T * 0.44, ox = x + 52, ow = 70;
       let out = `<rect x="${ox}" y="${s + below}" width="${ow}" height="28" fill="${SI}" stroke="${INK_2}"/><rect x="${ox}" y="${s - T + below}" width="${ow}" height="${T}" fill="${AMBER_XL}" stroke="${AMBER}"/>`
         + `<path d="M${ox - 8} ${s} H${ox + ow + 8}" stroke="${INK_2}" stroke-dasharray="3 2"/>`
         + t(ox + ow / 2, s - 4, L('ox'), 10, AMBER, 'middle', 700) + t(ox + ow / 2, s + below + 18, L('si'), 9.5, INK, 'middle', 600)
-        + dim(ox - 14, s - T + below, ox - 14, s + below, INK) + t(ox - 20, s - T / 2 + below + 4, en ? `${L('t1')} ${L('nm')}` : `${L('t1')} ${L('nm')}`, 10, INK, 'end', 700)
-        + dim(ox + ow + 14, s, ox + ow + 14, s + below, RED) + t(ox + ow + 20, s + below / 2 + 4, `${L('t044')} ${L('nm')}`, 10, RED, 'start', 700) + t(ox + ow + 20, s + below / 2 + 18, L('consumed'), 9.5, RED, 'start', 600);
+        + dim(ox - 12, s - T + below, ox - 12, s + below, INK) + t(ox - 4, s - T + below - 6, `${L('t1')} ${L('nm')}`, 11, INK, 'end', 700)
+        + dim(ox + ow + 12, s, ox + ow + 12, s + below, RED) + t(ox + ow + 17, s + below / 2 + 4, `${L('t044')} ${L('nm')}`, 10, RED, 'start', 700) + t(ox + ow + 17, s + below / 2 + 18, L('consumed'), 9.5, RED, 'start', 600);
       // 厚度隨時間：前段直線，後段變緩
       const gx = x + 30, gy = y + 186, gw = 150, gh = 66;
       out += `<path d="M${gx} ${gy - gh} V${gy} H${gx + gw}" fill="none" stroke="${INK_2}" stroke-width="1.1"/>`
         + `<path d="M${gx} ${gy} L${gx + 40} ${gy - 26} Q ${gx + 90} ${gy - 52} ${gx + gw - 4} ${gy - 60}" fill="none" stroke="${TEAL}" stroke-width="1.8"/>`
         + t(gx + 4, gy - gh - 4, L('thk'), 9.5, MUTED, 'start', 600) + t(gx + gw, gy + 12, L('time'), 9.5, MUTED, 'end', 600)
-        + t(gx + 30, gy - 4, L('rate'), 9, TEAL, 'start') + t(gx + gw - 2, gy - 68, L('diff'), 9, TEAL, 'end');
+        + t(gx + 30, gy - 4, L('rate'), 9, TEAL, 'start') + t(gx + gw - 2, gy - 24, L('diff'), 9, TEAL, 'end');
       return out;
     }
     if (i === 1) {
@@ -372,16 +372,16 @@ function filmLaws(spec, en, kit) {
 // 與同章薄膜指標圖刻意不畫懸垂的「等厚生長」區分；ALD 膜厚誇大成由上往下變薄；晶種層上段連續、下段斷開）
 function filmFailures(spec, en, kit) {
   const { L, t, para, breakAt, lead } = tools(spec, en, kit);
-  const cols = [['b1', 'l1'], ['b2', 'l2'], ['b3', 'l3']], bodyH = 186;
+  const cols = [['b1', 'l1'], ['b2', 'l2'], ['b3', 'l3']], bodyH = 192;
   const tree = lawColumns(L, para, 12, 'root', cols, bodyH, (i, x, y, cw) => {
-    const sx = x + 48, top = y + 22, w = 100, tw = 36, td = 104, l = sx + (w - tw) / 2, r = l + tw;
+    const sx = x + 40, top = y + 28, w = 100, tw = 36, td = 104, l = sx + (w - tw) / 2, r = l + tw;
     let out = `<path d="M${sx} ${top} H${l} V${top + td} H${r} V${top} H${sx + w} V${top + td + 16} H${sx} Z" fill="${SI}" stroke="${INK_2}"/>`;
     if (i === 0) {
       // 孔口兩側的懸垂比中段厚，提前封口，中央留下鑰匙孔狀空洞
       // 薄膜填滿溝槽，孔口兩側的懸垂鼓起、提前封口，只在中央留下鑰匙孔狀空洞（G1 審查修正：原本空洞畫了兩層輪廓）
       out += `<path d="M${sx} ${top - 5} H${l - 4} Q ${l + 6} ${top - 16} ${(l + r) / 2} ${top - 9} Q ${r - 6} ${top - 16} ${r + 4} ${top - 5} H${sx + w} V${top} H${r} V${top + td} H${l} V${top} H${sx} Z" fill="${TEAL_L}" stroke="${TEAL}"/>`
         + `<path d="M${(l + r) / 2} ${top + 14} C${(l + r) / 2 - 7} ${top + 40}, ${(l + r) / 2 - 7} ${top + 80}, ${(l + r) / 2} ${top + 92} C${(l + r) / 2 + 7} ${top + 80}, ${(l + r) / 2 + 7} ${top + 40}, ${(l + r) / 2} ${top + 14} Z" fill="#ffffff" stroke="${RED}"/>`
-        + lead(l + 12, top - 2, l + 6, top - 12) + t(x + 10, top - 14, L('overhang'), 9.5, TEAL, 'start', 700)
+        + lead(l + 12, top - 2, l + 6, top - 14) + t(x + 10, top - 17, L('overhang'), 9.5, TEAL, 'start', 700)
         + lead((l + r) / 2 + 4, top + 60, sx + w + 4, top + 60) + t(sx + w + 6, top + 64, L('keyhole'), 9.5, RED, 'start', 700);
       return out;
     }
@@ -389,7 +389,7 @@ function filmFailures(spec, en, kit) {
       // ALD 膜在深孔側壁由上往下變薄，孔底最薄（厚度誇大）
       out += `<path d="M${sx} ${top - 5} H${sx + w} V${top} H${sx} Z" fill="${TEAL_L}" stroke="${TEAL}"/>`
         + `<path d="M${l} ${top} H${l + 6} L${l + 1} ${top + td - 1} H${r - 1} L${r - 6} ${top} H${r} V${top + td} H${l} Z" fill="${TEAL_L}" stroke="${TEAL}"/>`
-        + lead((l + r) / 2, top + td - 2, sx + w + 4, top + td + 4) + breakAt(sx + w + 6, top + td + 8, L('thin'), ['未飽和', '變薄'], 44, 9.5, RED, 'start', 700).svg;
+        + lead((l + r) / 2, top + td - 2, sx + w + 4, top + td + 4) + breakAt(sx + w + 6, top + td + 8, L('thin'), ['未飽和', '變薄'], 52, 9.5, RED, 'start', 700).svg;
       return out;
     }
     // 晶種層上段連續、下段斷開；銅填不到孔底，留下空洞
@@ -399,7 +399,7 @@ function filmFailures(spec, en, kit) {
       + `<path d="M${l + 1.2} ${top - 8} H${r - 1.2} V${top + 70} Q ${(l + r) / 2} ${top + 80} ${l + 1.2} ${top + 70} Z" fill="${COPPER}" fill-opacity=".85"/><path d="M${sx} ${top - 4} H${sx + w}" stroke="${COPPER}" stroke-width="4"/>`
       + `<path d="M${l + 2} ${top + 71} Q ${(l + r) / 2} ${top + 81} ${r - 2} ${top + 71} V${top + td - 2} H${l + 2} Z" fill="#ffffff" stroke="${RED}" stroke-width="1.2"/>`
       + lead(l + 1, top + 62, x + 14, top + 126) + para(x + 10, top + 136, L('seedBreak'), cw - 20, 9.5, AMBER, 'start', 600).svg
-      + lead((l + r) / 2 + 10, top + 92, sx + w + 4, top + 100) + para(sx + w + 6, top + 104, L('bottomVoid'), 44, 9.5, RED, 'start', 700).svg;
+      + lead((l + r) / 2 + 10, top + 92, sx + w + 4, top + 100) + para(sx + w + 6, top + 104, L('bottomVoid'), 52, 9.5, RED, 'start', 700).svg;
     return out;
   });
   return { svg: tree.svg, height: tree.bottom + 8 };

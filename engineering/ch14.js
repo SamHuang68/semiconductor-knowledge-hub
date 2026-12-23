@@ -30,7 +30,7 @@ export function renderProcessScalingObject(container, lang = 'zh') {
             ${Object.keys(nodes).map((k, i) => `
               <g class="node-btn" data-node="${k}" role="button" tabindex="0" aria-pressed="${activeNode === k}" aria-label="${esc(nodes[k].name)}" style="cursor: pointer;" transform="translate(${i * 170}, 0)">
                 <rect x="0" y="0" width="160" height="28" rx="4" fill="${activeNode === k ? '#38bdf8' : '#1e293b'}" stroke="${activeNode === k ? '#ffffff' : '#334155'}" stroke-width="1.5"/>
-                <text x="80" y="18" text-anchor="middle" fill="${activeNode === k ? '#09131b' : '#cbd5e1'}" font-size="11" font-weight="750">${nodes[k].name.split(' ')[0]}</text>
+                <text x="80" y="18" text-anchor="middle" fill="${activeNode === k ? '#09131b' : '#cbd5e1'}" font-size="13" font-weight="750">${nodes[k].name.split(' ')[0]}</text>
               </g>
             `).join('')}
           </g>
@@ -41,12 +41,12 @@ export function renderProcessScalingObject(container, lang = 'zh') {
 
             <!-- 標題與當前節點真實參數 -->
             <text x="30" y="35" fill="#38bdf8" font-size="14" font-weight="800">${cur.name}</text>
-            <text x="30" y="55" fill="#94a3b8" font-size="11">${lang === 'en' ? "Teaching examples: CPP (contacted poly pitch) vs minimum metal pitch" : "教學例值標尺：CPP 接觸多晶矽節距 vs 最小金屬節距"}</text>
+            <text x="30" y="55" fill="#94a3b8" font-size="13">${lang === 'en' ? "Teaching examples: CPP (contacted poly pitch) vs minimum metal pitch" : "教學例值標尺：CPP 接觸多晶矽節距 vs 最小金屬節距"}</text>
 
             <!-- 左側：真實等比例物理結構示意 (Top-down & Cross-section) -->
             <g transform="translate(50, 80)">
               <!-- 閘極線 (垂直排列) -->
-              <text x="0" y="15" fill="#cbd5e1" font-size="11" font-weight="700">${lang === 'en' ? "Vertical gate lines / poly:" : "垂直閘極線 (Gate Lines / Poly)："}</text>
+              <text x="0" y="15" fill="#cbd5e1" font-size="13" font-weight="700">${lang === 'en' ? "Vertical gate lines / poly:" : "垂直閘極線 (Gate Lines / Poly)："}</text>
               <g transform="translate(0, 30)">
                 ${(() => {
                   // 兩種間距採相同顯示倍率，完整保留三組線形與數值。
@@ -56,14 +56,14 @@ export function renderProcessScalingObject(container, lang = 'zh') {
                     <rect x="${idx * cppPx}" y="0" width="${18 * scale * 0.4}" height="70" rx="2" fill="#38bdf8" opacity="0.8"/>
                     <line x1="${idx * cppPx}" y1="80" x2="${(idx + 1) * cppPx}" y2="80" stroke="#f59e0b" stroke-width="2"/>
                   `).join('') + `
-                    <text x="${cppPx / 2}" y="97" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="800">CPP = ${cur.cpp} nm</text>
+                    <text x="${cppPx / 2}" y="97" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="800">CPP = ${cur.cpp} nm</text>
                   `;
                 })()}
               </g>
 
               <!-- 底層金屬線 (水平排列) -->
               <g transform="translate(0, 140)">
-                <text x="0" y="15" fill="#cbd5e1" font-size="11" font-weight="700">${lang === 'en' ? "Minimum metal pitch (M1):" : "底層最小金屬間距 (M1 Pitch)："}</text>
+                <text x="0" y="15" fill="#cbd5e1" font-size="13" font-weight="700">${lang === 'en' ? "Minimum metal pitch (M1):" : "底層最小金屬間距 (M1 Pitch)："}</text>
                 <g transform="translate(0, 30)">
                   ${(() => {
                     const scale = (activeNode === 'n28' ? 1.4 : activeNode === 'n7' ? 2.5 : activeNode === 'n3' ? 3.4 : 4.0) * 0.65;
@@ -71,7 +71,7 @@ export function renderProcessScalingObject(container, lang = 'zh') {
                     return [0, 1, 2].map(idx => `
                       <rect x="0" y="${idx * mpPx * 0.7}" width="240" height="${10 * scale * 0.35}" rx="2" fill="#10b981" opacity="0.8"/>
                     `).join('') + `
-                      <text x="250" y="${mpPx * 0.7}" fill="#10b981" font-size="11" font-weight="800">M1P = ${cur.mp} nm</text>
+                      <text x="250" y="${mpPx * 0.7}" fill="#10b981" font-size="13" font-weight="800">M1P = ${cur.mp} nm</text>
                     `;
                   })()}
                 </g>
@@ -81,26 +81,26 @@ export function renderProcessScalingObject(container, lang = 'zh') {
             <!-- 右側：尺寸比對雷達與真相看板 -->
             <g transform="translate(420, 80)">
               <rect x="0" y="0" width="230" height="210" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-              <text x="115" y="25" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">${lang === 'en' ? "Node & separate examples" : "節點與獨立尺寸示例"}</text>
+              <text x="115" y="25" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "Node & separate examples" : "節點與獨立尺寸示例"}</text>
               <line x1="20" y1="35" x2="210" y2="35" stroke="#334155" stroke-width="1"/>
 
-              <text x="20" y="60" fill="#94a3b8" font-size="10.5">${lang === 'en' ? "Node name:" : "宣傳節點名："}</text>
-              <text x="120" y="60" fill="#ffffff" font-size="11" font-weight="700">${nodes[activeNode].name.split(' ')[0]}</text>
+              <text x="20" y="60" fill="#94a3b8" font-size="13">${lang === 'en' ? "Node name:" : "宣傳節點名："}</text>
+              <text x="125" y="60" fill="#ffffff" font-size="13" font-weight="700">${nodes[activeNode].name.split(' ')[0]}</text>
 
-              <text x="20" y="85" fill="#94a3b8" font-size="10.5">${lang === 'en' ? "Lg example:" : "Lg 獨立示例："}</text>
-              <text x="120" y="85" fill="#38bdf8" font-size="11" font-weight="700">~12 - 14 nm</text>
+              <text x="20" y="85" fill="#94a3b8" font-size="13">${lang === 'en' ? "Lg example:" : "Lg 獨立示例："}</text>
+              <text x="125" y="85" fill="#38bdf8" font-size="13" font-weight="700">~12 - 14 nm</text>
 
-              <text x="20" y="110" fill="#94a3b8" font-size="10.5">${lang === 'en' ? "Tox example:" : "Tox 獨立示例："}</text>
-              <text x="120" y="110" fill="#10b981" font-size="11" font-weight="700">~1.2 - 1.5 nm</text>
+              <text x="20" y="110" fill="#94a3b8" font-size="13">${lang === 'en' ? "Tox example:" : "Tox 獨立示例："}</text>
+              <text x="125" y="110" fill="#10b981" font-size="13" font-weight="700">~1.2 - 1.5 nm</text>
 
-              <text x="20" y="135" fill="#94a3b8" font-size="10.5">${lang === 'en' ? "Density example:" : "密度例值："}</text>
-              <text x="120" y="135" fill="#f59e0b" font-size="11" font-weight="800">${cur.dens}</text>
+              <text x="20" y="135" fill="#94a3b8" font-size="13">${lang === 'en' ? "Density example:" : "密度例值："}</text>
+              <text x="125" y="135" fill="#f59e0b" font-size="13" font-weight="800">${cur.dens}</text>
 
-              <text x="20" y="160" fill="#94a3b8" font-size="10.5">${lang === 'en' ? "Concepts:" : "概念示例："}</text>
-              <text x="120" y="160" fill="#cbd5e1" font-size="10.5">DTCO + GAA</text>
+              <text x="20" y="160" fill="#94a3b8" font-size="13">${lang === 'en' ? "Concepts:" : "概念示例："}</text>
+              <text x="125" y="160" fill="#cbd5e1" font-size="13">DTCO + GAA</text>
 
-              <rect x="15" y="175" width="200" height="25" rx="3" fill="#1e293b"/>
-              <text x="115" y="192" text-anchor="middle" fill="#ec4899" font-size="10" font-weight="700">${lang === 'en' ? "Node name ≠ a single dimension" : "節點名稱不等於單一物理尺寸"}</text>
+              <rect x="8" y="175" width="214" height="25" rx="3" fill="#1e293b"/>
+              <text x="115" y="192" text-anchor="middle" fill="#ec4899" font-size="13" font-weight="700">${lang === 'en' ? "Node name ≠ a single dimension" : "節點名稱不等於單一物理尺寸"}</text>
             </g>
           </g>
         </svg>
@@ -164,8 +164,8 @@ export function renderProcessScalingObject(container, lang = 'zh') {
           <g transform="translate(70, 45)">
             <line x1="0" y1="280" x2="490" y2="280" stroke="#475569" stroke-width="2"/>
             <line x1="0" y1="0" x2="0" y2="280" stroke="#475569" stroke-width="2"/>
-            <text x="245" y="342" text-anchor="middle" fill="#94a3b8" font-size="11">${lang === 'en' ? "Year / node" : "年份 / 節點"}</text>
-            <text x="10" y="20" fill="#94a3b8" font-size="11">${lang === 'en' ? "Normalized metrics (log scale)" : "標準化指標 (Log Scale)"}</text>
+            <text x="245" y="342" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Year / node" : "年份 / 節點"}</text>
+            <text x="10" y="20" fill="#94a3b8" font-size="13">${lang === 'en' ? "Normalized metrics (log scale)" : "標準化指標 (Log Scale)"}</text>
 
             <!-- 橫坐標節點標記 -->
             ${[
@@ -176,41 +176,41 @@ export function renderProcessScalingObject(container, lang = 'zh') {
               { year: '2025\n2nm', x: 440 }
             ].map(pt => `
               <line x1="${pt.x}" y1="280" x2="${pt.x}" y2="285" stroke="#94a3b8" stroke-width="1.5"/>
-              <text x="${pt.x}" y="305" text-anchor="middle" fill="${pt.wall ? '#ef4444' : '#94a3b8'}" font-size="10">${pt.year.split('\n')[0]}</text>
-              <text x="${pt.x}" y="320" text-anchor="middle" fill="#64748b" font-size="9">${pt.year.split('\n')[1]}</text>
+              <text x="${pt.x}" y="305" text-anchor="middle" fill="${pt.wall ? '#ef4444' : '#94a3b8'}" font-size="13">${pt.year.split('\n')[0]}</text>
+              <text x="${pt.x}" y="320" text-anchor="middle" fill="#64748b" font-size="13">${pt.year.split('\n')[1]}</text>
             `).join('')}
 
             <!-- 2005 年熱耗牆紅色虛線 -->
             <line x1="220" y1="20" x2="220" y2="280" stroke="#ef4444" stroke-width="2" stroke-dasharray="6,4"/>
-            <rect x="175" y="28" width="90" height="22" rx="3" fill="#ef4444" opacity="0.85"/>
-            <text x="220" y="43" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">${lang === 'en' ? "Dennard ends" : "Dennard 縮放終結"}</text>
+            <rect x="160" y="28" width="120" height="22" rx="3" fill="#ef4444" opacity="0.85"/>
+            <text x="220" y="43" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">${lang === 'en' ? "Dennard ends" : "Dennard 縮放終結"}</text>
 
             <!-- 曲線 1: 電晶體數量 (持續指數上升) -->
             <path d="M 40,260 Q 150,230 220,180 T 440,40" fill="none" stroke="#10b981" stroke-width="2.5"/>
-            <text class="ch14-curve-label" x="0" y="355" fill="#10b981" font-size="10" font-weight="700">${lang === 'en' ? "Transistors (Moore's law)" : "電晶體數 (摩爾定律)"}</text>
+            <text class="ch14-curve-label" x="0" y="361" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "Transistors (Moore's law)" : "電晶體數 (摩爾定律)"}</text>
 
             <!-- 曲線 2: 時脈頻率 Clock Frequency (2005年撞牆停滯) -->
             <path d="M 40,270 Q 130,240 220,140 L 440,135" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
-            <text class="ch14-curve-label" x="280" y="355" fill="#38bdf8" font-size="10" font-weight="700">${lang === 'en' ? "Clock limit (~4 GHz)" : "主頻極限 (~4 GHz)"}</text>
+            <text class="ch14-curve-label" x="280" y="361" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? "Clock limit (~4 GHz)" : "主頻極限 (~4 GHz)"}</text>
 
             <!-- 曲線 3: 工作電壓 Vdd (停滯在 0.7V) -->
             <path d="M 40,70 L 120,110 L 220,190 L 440,210" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
-            <text class="ch14-curve-label" x="0" y="377" fill="#f59e0b" font-size="10" font-weight="700">${lang === 'en' ? "Supply (~0.7 V floor)" : "工作電壓 (止步 ~0.7V)"}</text>
+            <text class="ch14-curve-label" x="0" y="382" fill="#f59e0b" font-size="13" font-weight="700">${lang === 'en' ? "Supply (~0.7 V floor)" : "工作電壓 (止步 ~0.7V)"}</text>
 
             <!-- 曲線 4: 漏電流密度 (急遽上升) -->
             <path d="M 40,275 L 150,270 L 220,250 Q 320,200 440,90" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-dasharray="4,4"/>
-            <text class="ch14-curve-label" x="280" y="377" fill="#ec4899" font-size="10" font-weight="700">${lang === 'en' ? "Leakage (tunneling rise)" : "靜態漏電（穿隧上升）"}</text>
+            <text class="ch14-curve-label" x="280" y="382" fill="#ec4899" font-size="13" font-weight="700">${lang === 'en' ? "Leakage (tunneling rise)" : "靜態漏電（穿隧上升）"}</text>
           </g>
 
           <!-- 右側動態功率儀表板看板 -->
           <g transform="translate(560, 45)">
             <rect x="0" y="0" width="180" height="280" rx="6" fill="#0f172a" stroke="${isPowerWall ? '#ef4444' : '#10b981'}" stroke-width="1.5"/>
-            <text x="90" y="20" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="750">${lang === 'en' ? "Teaching-model power split" : "教學模型功耗組成"}</text>
-            <text x="90" y="34" text-anchor="middle" fill="#94a3b8" font-size="9">${lang === 'en' ? "Illustrative example, not measured data" : "示意例值，非實測數據"}</text>
-            <line x1="15" y1="40" x2="165" y2="40" stroke="#334155" stroke-width="1"/>
+            <text x="90" y="20" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${lang === 'en' ? "Teaching-model power split" : "教學模型功耗組成"}</text>
+            <text x="90" y="34" text-anchor="middle" fill="#94a3b8" font-size="13">${svgTextLines(lang === 'en' ? "Illustrative example,\nnot measured data" : "示意例值，非實測數據", 90, 35, 15)}</text>
+            <line x1="15" y1="${lang === 'en' ? 55 : 42}" x2="165" y2="${lang === 'en' ? 55 : 42}" stroke="#334155" stroke-width="1"/>
 
             <!-- 功耗堆疊長條圖 -->
-            <g transform="translate(30, 50)">
+            <g transform="translate(30, 61)">
               <!-- 背景總高 120px -->
               <rect x="0" y="0" width="40" height="120" rx="3" fill="#1e293b"/>
               <!-- 動態功耗條 (綠色) -->
@@ -218,22 +218,22 @@ export function renderProcessScalingObject(container, lang = 'zh') {
               <!-- 漏電功耗條 (粉紅色) -->
               <rect x="0" y="0" width="40" height="${120 * (leakPercent / 100)}" rx="3" fill="#ec4899"/>
               
-              <text x="50" y="${Math.max(15, 120 * (leakPercent / 100) / 2 + 4)}" fill="#ec4899" font-size="10" font-weight="700">${lang === 'en' ? "Leakage:" : "漏電:"} ${leakPercent}%</text>
-              <text x="50" y="${Math.min(115, 120 * (leakPercent / 100) + 120 * (dynPercent / 100) / 2 + 4)}" fill="#10b981" font-size="10" font-weight="700">${lang === 'en' ? "Dynamic:" : "動態:"} ${dynPercent}%</text>
+              <text x="50" y="${Math.max(15, 120 * (leakPercent / 100) / 2 + 4)}" fill="#ec4899" font-size="13" font-weight="700">${lang === 'en' ? "Leakage:" : "漏電:"} ${leakPercent}%</text>
+              <text x="50" y="${Math.min(115, 120 * (leakPercent / 100) + 120 * (dynPercent / 100) / 2 + 4)}" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "Dynamic:" : "動態:"} ${dynPercent}%</text>
             </g>
 
             <!-- 熱流密度量表 -->
-            <g transform="translate(15, 190)">
-              <text x="0" y="12" fill="#94a3b8" font-size="10">${lang === 'en' ? "Model estimate:" : "模型估算："}</text>
-              <text x="150" y="12" text-anchor="end" fill="${isPowerWall ? '#ef4444' : 'var(--semi-teal)'}" font-size="13" font-weight="800">${powerDensity} W/cm²</text>
+            <g transform="translate(15, 186)">
+              <text x="0" y="10" fill="#94a3b8" font-size="13">${lang === 'en' ? "Model estimate:" : "模型估算："}</text>
+              <text x="150" y="26" text-anchor="end" fill="${isPowerWall ? '#ef4444' : 'var(--semi-teal)'}" font-size="13" font-weight="800">${powerDensity} W/cm²</text>
               
-              <rect x="0" y="22" width="150" height="8" rx="2" fill="#1e293b"/>
-              <rect x="0" y="22" width="${Math.min(150, (powerDensity / 120) * 150)}" height="8" rx="2" fill="${isPowerWall ? '#ef4444' : '#10b981'}"/>
+              <rect x="0" y="32" width="150" height="8" rx="2" fill="#1e293b"/>
+              <rect x="0" y="32" width="${Math.min(150, (powerDensity / 120) * 150)}" height="8" rx="2" fill="${isPowerWall ? '#ef4444' : '#10b981'}"/>
               
-              <text x="75" y="48" text-anchor="middle" fill="${isPowerWall ? '#ef4444' : '#10b981'}" font-size="10" font-weight="750">
+              <text x="75" y="56" text-anchor="middle" fill="${isPowerWall ? '#ef4444' : '#10b981'}" font-size="13" font-weight="750">
                 ${isPowerWall ? (lang === 'en' ? 'Model condition met' : '符合模型條件') : (lang === 'en' ? 'Model condition unmet' : '未符合模型條件')}
               </text>
-              <text x="75" y="64" text-anchor="middle" fill="#94a3b8" font-size="9">${lang === 'en' ? "Model frequency:" : "模型頻率："} ~${fGhz.toFixed(1)} GHz</text>
+              <text x="75" y="73" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Model frequency:" : "模型頻率："} ~${fGhz.toFixed(1)} GHz</text>
             </g>
           </g>
         </svg>
@@ -268,38 +268,38 @@ export function renderProcessScalingObject(container, lang = 'zh') {
             <text x="340" y="20" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "Standard cell height = track count × metal pitch (M1P)" : "邏輯標準單元高度 (Cell Height) = Track 軌道數 × Metal Pitch (M1P)"}</text>
 
             <!-- 對比 1: 9-Track (成熟節點) -->
-            <g transform="translate(30, 50)">
-              <rect x="0" y="0" width="180" height="240" rx="4" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
-              <text x="90" y="25" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">${lang === 'en' ? '9-Track (28nm)' : '9 軌標準單元（28nm）'}</text>
-              <line x1="20" y1="35" x2="160" y2="35" stroke="#334155"/>
+            <g transform="translate(20, 50)">
+              <rect x="0" y="0" width="200" height="240" rx="4" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+              <text x="100" y="25" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="700">${lang === 'en' ? '9-Track (28nm)' : '9 軌標準單元（28nm）'}</text>
+              <line x1="20" y1="35" x2="180" y2="35" stroke="#334155"/>
               ${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(tr => `
-                <line x1="20" y1="${55 + tr * 18}" x2="160" y2="${55 + tr * 18}" stroke="#475569" stroke-width="2"/>
+                <line x1="20" y1="${55 + tr * 18}" x2="180" y2="${55 + tr * 18}" stroke="#475569" stroke-width="2"/>
               `).join('')}
-              <text x="90" y="228" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${lang === 'en' ? 'Cell Height' : '單元高度'} = 9 × 90 = 810 nm</text>
+              <text x="100" y="228" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? 'Cell Height' : '單元高度'} = 9 × 90 = 810 nm</text>
             </g>
 
             <!-- 對比 2: 6-Track (先進 FinFET) -->
-            <g transform="translate(250, 50)">
-              <rect x="0" y="0" width="180" height="240" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
-              <text x="90" y="25" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">${lang === 'en' ? '6-Track (7nm/5nm)' : '6 軌標準單元（7nm/5nm）'}</text>
-              <line x1="20" y1="35" x2="160" y2="35" stroke="#334155"/>
+            <g transform="translate(240, 50)">
+              <rect x="0" y="0" width="200" height="240" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="100" y="25" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? '6-Track (7nm/5nm)' : '6 軌標準單元（7nm/5nm）'}</text>
+              <line x1="20" y1="35" x2="180" y2="35" stroke="#334155"/>
               ${[0, 1, 2, 3, 4, 5].map(tr => `
-                <line x1="20" y1="${65 + tr * 24}" x2="160" y2="${65 + tr * 24}" stroke="#38bdf8" stroke-width="2.5"/>
+                <line x1="20" y1="${65 + tr * 24}" x2="180" y2="${65 + tr * 24}" stroke="#38bdf8" stroke-width="2.5"/>
               `).join('')}
-              <text x="90" y="228" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="700">${lang === 'en' ? 'Cell Height' : '單元高度'} = 6 × 40 = 240 nm</text>
+              <text x="100" y="228" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? 'Cell Height' : '單元高度'} = 6 × 40 = 240 nm</text>
             </g>
 
             <!-- 對比 3: 5-Track / 4.5-Track (2nm GAA + 背面供電) -->
-            <g transform="translate(470, 50)">
-              <rect x="0" y="0" width="180" height="240" rx="4" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
-              <text x="90" y="25" text-anchor="middle" fill="#10b981" font-size="12" font-weight="800">${lang === 'en' ? "N2/A16: 5T example" : "N2/A16：5T 示意"}</text>
-              <line x1="20" y1="35" x2="160" y2="35" stroke="#334155"/>
+            <g transform="translate(460, 50)">
+              <rect x="0" y="0" width="200" height="240" rx="4" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+              <text x="100" y="25" text-anchor="middle" fill="#10b981" font-size="13" font-weight="800">${lang === 'en' ? "N2/A16: 5T example" : "N2/A16：5T 示意"}</text>
+              <line x1="20" y1="35" x2="180" y2="35" stroke="#334155"/>
               ${[0, 1, 2, 3, 4].map(tr => `
-                <line x1="20" y1="${70 + tr * 22}" x2="160" y2="${70 + tr * 22}" stroke="#10b981" stroke-width="3"/>
+                <line x1="20" y1="${70 + tr * 22}" x2="180" y2="${70 + tr * 22}" stroke="#10b981" stroke-width="3"/>
               `).join('')}
-              <rect x="16" y="186" width="148" height="16" rx="3" fill="#f59e0b" opacity="0.22"/>
-              <text x="90" y="198" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="700">${lang === 'en' ? "BSPDN example (unverified)" : "背面供電示意（未核實）"}</text>
-              <text x="90" y="228" text-anchor="middle" fill="#10b981" font-size="10.5" font-weight="700">${lang === 'en' ? 'Cell Height' : '單元高度'} = 5 × 22 = 110 nm</text>
+              <rect x="8" y="184" width="184" height="19" rx="3" fill="#f59e0b" opacity="0.22"/>
+              <text x="100" y="198" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="700">${lang === 'en' ? "BSPDN example (unverified)" : "背面供電示意（未核實）"}</text>
+              <text x="100" y="228" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? 'Cell Height' : '單元高度'} = 5 × 22 = 110 nm</text>
             </g>
           </g>
         </svg>

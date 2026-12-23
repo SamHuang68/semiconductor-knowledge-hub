@@ -243,14 +243,14 @@ function implantFailures(spec, en, kit) {
         const tail = d => 0.12 * Math.exp(-(d - 34) / 45) / (1 + Math.exp(-(d - 40) / 4));
         out += plot(ox, oy, d => 0.8 * g(d) + tail(d), `stroke="${PINK}" stroke-width="1.8"`) + plot(ox, oy, g, `stroke="${INK_2}" stroke-dasharray="4 3" stroke-width="1.3"`)
           + t(ox + 50, oy - 84, L('gauss'), 9.5, INK_2, 'start', 600)
-          + lead(ox + 104, oy - 13, ox + 108, oy - 36) + breakAt(ox + 70, oy - 54, L('tail'), '（', 92, 9.5, PINK, 'start', 700).svg;
+          + lead(ox + 104, oy - 13, ox + 108, oy - 36) + breakAt(ox + 58, oy - 54, L('tail'), '（', 104, 11, PINK, 'start', 700).svg;
       } else {
         const g0 = d => 0.95 * Math.exp(-(((d - 20) / 10) ** 2)), g1 = d => 0.62 * Math.exp(-(((d - 21) / 11) ** 2)) + 0.11 * Math.exp(-(((d - 48) / 24) ** 2));
         out += plot(ox, oy, g0, `stroke="${INK_2}" stroke-dasharray="4 3" stroke-width="1.3"`) + plot(ox, oy, g1, `stroke="${PINK}" stroke-width="1.8"`)
           + [[ox + 18, oy - 52], [ox + 22, oy - 47], [ox + 26, oy - 53], [ox + 21, oy - 57], [ox + 25, oy - 46]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2.2" fill="${INK}"/>`).join('')
           + lead(ox + 28, oy - 52, ox + 44, oy - 80) + para(ox + 46, oy - 88, L('bics'), 110, 9.5, INK, 'start', 700).svg
           + t(ox + 46, oy - 60, L('after'), 9.5, PINK, 'start', 700)
-          + arrow(ox + 52, oy - 24, ox + 86, oy - 24, PINK, 1.2) + para(ox + 52, oy - 44, L('ted'), 104, 9.5, PINK, 'start', 700).svg;
+          + arrow(ox + 52, oy - 24, ox + 86, oy - 24, PINK, 1.2) + para(ox + 50, oy - 44, L('ted'), 118, 11, PINK, 'start', 700).svg;
       }
       return out;
     }

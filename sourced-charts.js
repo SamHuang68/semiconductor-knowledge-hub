@@ -39,7 +39,7 @@ function wstsWorldwideSvg(points, en) {
     const y = yOf(val).toFixed(1);
     const label = val === 0 ? '0' : `$${val / 1e6}B`;
     return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--ds-line-subtle, #e2e8f0)" stroke-width="1"/>`
-      + `<text x="${padL - 8}" y="${(Number(y) + 4).toFixed(1)}" text-anchor="end" fill="var(--ds-muted, #475569)" font-size="11" font-family="var(--ds-font-mono, monospace)">${label}</text>`;
+      + `<text x="${padL - 8}" y="${(Number(y) + 4).toFixed(1)}" text-anchor="end" fill="var(--ds-muted, #475569)" font-size="13" font-family="var(--ds-font-mono, monospace)">${label}</text>`;
   }).join('');
 
   const labelYears = new Set(['1986', '1990', '1995', '2000', '2005', '2010', '2015', '2020', '2025']);
@@ -61,13 +61,13 @@ function wstsWorldwideSvg(points, en) {
     barNodes.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${fill}" opacity="${opacity}"><title>${esc(tip)}</title></rect>`);
     linePts.push(`${cx.toFixed(1)},${y.toFixed(1)}`);
     if (labelYears.has(pt.year)) {
-      xLabels.push(`<text x="${cx.toFixed(1)}" y="${H - padB + 18}" text-anchor="middle" fill="var(--ds-muted, #475569)" font-size="11" font-family="var(--ds-font-mono, monospace)">${pt.year}</text>`);
+      xLabels.push(`<text x="${cx.toFixed(1)}" y="${H - padB + 18}" text-anchor="middle" fill="var(--ds-muted, #475569)" font-size="13" font-family="var(--ds-font-mono, monospace)">${pt.year}</text>`);
     }
     if (calloutYears.has(pt.year)) {
       const anchor = pt.year === '1986' ? 'start' : (pt.year === '2025' ? 'end' : 'middle');
       const tx = pt.year === '1986' ? Math.max(padL, cx - 2) : (pt.year === '2025' ? Math.min(W - padR, cx + 6) : cx);
       const ty = Math.max(padT - 8, y - 8);
-      callouts.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" fill="${isPeak ? 'var(--ds-wafer, #0f766e)' : 'var(--ds-ink, #0f172a)'}" font-size="11" font-weight="700" font-family="var(--ds-font-mono, monospace)">${fmtBillion(pt.usdThousand)}</text>`);
+      callouts.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" fill="${isPeak ? 'var(--ds-wafer, #0f766e)' : 'var(--ds-ink, #0f172a)'}" font-size="13" font-weight="700" font-family="var(--ds-font-mono, monospace)">${fmtBillion(pt.usdThousand)}</text>`);
     }
   });
 
@@ -78,7 +78,7 @@ function wstsWorldwideSvg(points, en) {
 
   return `<svg class="sourced-svg-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">
     <rect width="${W}" height="${H}" rx="8" fill="var(--ds-surface, #ffffff)"/>
-    <text x="${padL}" y="18" fill="var(--ds-slate, #334155)" font-size="11.5" font-weight="600">${esc(yTitle)}</text>
+    <text x="${padL}" y="18" fill="var(--ds-slate, #334155)" font-size="13" font-weight="600">${esc(yTitle)}</text>
     ${grid}
     <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--ds-line, #cbd5e1)" stroke-width="1.2"/>
     ${barNodes.join('')}
@@ -99,7 +99,7 @@ function wstsRegionSvg(points, en) {
   const regions = ['Asia Pacific', 'Americas', 'Europe', 'Japan'];
   const W = 760;
   const H = 248;
-  const padL = 112;
+  const padL = en ? 112 : 148;
   const padR = 86;
   const padT = 38;
   const padB = 22;
@@ -118,11 +118,11 @@ function wstsRegionSvg(points, en) {
     const w25 = p25 ? (p25.usdThousand / maxVal) * plotW : 0;
     const label = en ? region : `${REGION_ZH[region]}（${region}）`;
     return `<g>
-      <text x="${padL - 10}" y="${(y0 + barH + gap / 2 + 3).toFixed(1)}" text-anchor="end" fill="var(--ds-ink, #0f172a)" font-size="12" font-weight="650">${esc(label)}</text>
+      <text x="${padL - 10}" y="${(y0 + barH + gap / 2 + 3).toFixed(1)}" text-anchor="end" fill="var(--ds-ink, #0f172a)" font-size="13" font-weight="650">${esc(label)}</text>
       <rect x="${padL}" y="${y0.toFixed(1)}" width="${w24.toFixed(1)}" height="${barH}" rx="3" fill="#94a3b8"><title>${esc(`2024 ${region}: ${p24?.usdText} (${fmtBillion(p24?.usdThousand || 0)})`)}</title></rect>
-      <text x="${(padL + w24 + 6).toFixed(1)}" y="${(y0 + 11).toFixed(1)}" fill="var(--ds-muted, #475569)" font-size="11" font-family="var(--ds-font-mono, monospace)">${fmtBillion(p24?.usdThousand || 0)}</text>
+      <text x="${(padL + w24 + 6).toFixed(1)}" y="${(y0 + 11).toFixed(1)}" fill="var(--ds-muted, #475569)" font-size="13" font-family="var(--ds-font-mono, monospace)">${fmtBillion(p24?.usdThousand || 0)}</text>
       <rect x="${padL}" y="${(y0 + barH + gap).toFixed(1)}" width="${w25.toFixed(1)}" height="${barH}" rx="3" fill="var(--ds-silicon, #075985)"><title>${esc(`2025 ${region}: ${p25?.usdText} (${fmtBillion(p25?.usdThousand || 0)})`)}</title></rect>
-      <text x="${(padL + w25 + 6).toFixed(1)}" y="${(y0 + barH + gap + 11).toFixed(1)}" fill="var(--ds-silicon-ink, #0c4a6e)" font-size="11" font-weight="700" font-family="var(--ds-font-mono, monospace)">${fmtBillion(p25?.usdThousand || 0)}</text>
+      <text x="${(padL + w25 + 6).toFixed(1)}" y="${(y0 + barH + gap + 11).toFixed(1)}" fill="var(--ds-silicon-ink, #0c4a6e)" font-size="13" font-weight="700" font-family="var(--ds-font-mono, monospace)">${fmtBillion(p25?.usdThousand || 0)}</text>
     </g>`;
   }).join('');
 
@@ -134,10 +134,10 @@ function wstsRegionSvg(points, en) {
     <rect width="${W}" height="${H}" rx="8" fill="var(--ds-surface, #ffffff)"/>
     <g transform="translate(${padL}, 12)">
       <rect width="12" height="12" rx="2" fill="#94a3b8"/>
-      <text x="18" y="10" fill="var(--ds-slate, #334155)" font-size="11.5" font-weight="600">2024</text>
+      <text x="18" y="10" fill="var(--ds-slate, #334155)" font-size="13" font-weight="600">2024</text>
       <rect x="74" width="12" height="12" rx="2" fill="var(--ds-silicon, #075985)"/>
-      <text x="92" y="10" fill="var(--ds-silicon-ink, #0c4a6e)" font-size="11.5" font-weight="700">2025</text>
-      <text x="156" y="10" fill="var(--ds-muted, #475569)" font-size="11">${esc(en ? 'Unit: US$ billion (from 1000 US$)' : '單位：十億美元（由原單位 1000 US$ 換算顯示）')}</text>
+      <text x="92" y="10" fill="var(--ds-silicon-ink, #0c4a6e)" font-size="13" font-weight="700">2025</text>
+      <text x="156" y="10" fill="var(--ds-muted, #475569)" font-size="13">${esc(en ? 'Unit: US$ billion (from 1000 US$)' : '單位：十億美元（由原單位 1000 US$ 換算顯示）')}</text>
     </g>
     ${rowsSvg}
   </svg>`;

@@ -46,21 +46,21 @@ export function renderProcessControlObject(container, lang = 'zh') {
       viewportHtml = `
         <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'SPC Shewhart Control Chart and Nelson Rules' : 'SPC 休哈特管制圖與 Nelson 判異規則'}">
           <!-- 圖表繪製區背景 -->
-          <g transform="translate(60, 40)">
-            <rect x="0" y="0" width="680" height="300" fill="#0f172a" stroke="#334155" stroke-width="1.5" rx="6"/>
+          <g transform="translate(24, 40)">
+            <rect x="0" y="0" width="752" height="300" fill="#0f172a" stroke="#334155" stroke-width="1.5" rx="6"/>
 
             <!-- 管制界限與規格線 -->
             <!-- UCL (+3σ) -->
             <line x1="20" y1="60" x2="660" y2="60" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="5 3"/>
-            <text x="665" y="64" fill="#f87171" font-size="10.5" font-weight="700">UCL (+3σ)</text>
+            <text x="665" y="64" fill="#f87171" font-size="13" font-weight="700">UCL (+3σ)</text>
 
             <!-- CL (中心線) -->
             <line x1="20" y1="150" x2="660" y2="150" stroke="#38bdf8" stroke-width="2"/>
-            <text x="665" y="140" fill="#38bdf8" font-size="11" font-weight="750">${lang === 'en' ? 'CL (Target)' : 'CL（目標值）'}</text>
+            <text x="665" y="140" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? 'CL (Target)' : 'CL（目標值）'}</text>
 
             <!-- LCL (-3σ) -->
             <line x1="20" y1="240" x2="660" y2="240" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="5 3"/>
-            <text x="665" y="244" fill="#f87171" font-size="10.5" font-weight="700">LCL (-3σ)</text>
+            <text x="665" y="244" fill="#f87171" font-size="13" font-weight="700">LCL (-3σ)</text>
 
             <!-- 時序數據折線與數據點 -->
             <path d="${pathStr}" fill="none" stroke="${oocColor}" stroke-width="2.5"/>
@@ -70,7 +70,7 @@ export function renderProcessControlObject(container, lang = 'zh') {
 
             <!-- 狀態文字條 -->
             <rect x="40" y="265" width="600" height="26" rx="3" fill="#1e293b" stroke="${oocColor}" stroke-width="1"/>
-            <text x="340" y="282" text-anchor="middle" fill="${oocColor}" font-size="11" font-weight="750">${oocMessage}</text>
+            <text x="340" y="282" text-anchor="middle" fill="${oocColor}" font-size="13" font-weight="750">${oocMessage}</text>
           </g>
 
           <!-- 模式控制按鈕 -->
@@ -86,7 +86,7 @@ export function renderProcessControlObject(container, lang = 'zh') {
                     style="cursor: pointer;" data-spc-mode="${m.id}" role="button" tabindex="0" aria-pressed="${spcMode === m.id}" aria-label="${esc(lang === 'zh' ? m.zh : m.en)}"/>
               <text x="${idx * 160 + 70}" y="18" text-anchor="middle"
                     fill="${spcMode === m.id ? '#ffffff' : '#94a3b8'}"
-                    font-size="11" font-weight="700" style="pointer-events: none;">${lang === 'zh' ? m.zh : m.en}</text>
+                    font-size="13" font-weight="700" style="pointer-events: none;">${lang === 'zh' ? m.zh : m.en}</text>
             `).join('')}
           </g>
         </svg>
@@ -159,18 +159,18 @@ export function renderProcessControlObject(container, lang = 'zh') {
 
             <!-- 規格界限 (USL / LSL) -->
             <line x1="80" y1="40" x2="80" y2="280" stroke="#f59e0b" stroke-width="2.5"/>
-            <text x="80" y="32" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="800">${lang === 'en' ? 'LSL (Lower Limit 80)' : 'LSL（規格下限 80）'}</text>
+            <text x="80" y="32" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="800">${lang === 'en' ? 'LSL (Lower Limit 80)' : 'LSL（規格下限 80）'}</text>
 
             <line x1="520" y1="40" x2="520" y2="280" stroke="#f59e0b" stroke-width="2.5"/>
-            <text x="520" y="32" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="800">${lang === 'en' ? 'USL (Upper Limit 520)' : 'USL（規格上限 520）'}</text>
+            <text x="520" y="32" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="800">${lang === 'en' ? 'USL (Upper Limit 520)' : 'USL（規格上限 520）'}</text>
 
             <!-- 目標中心線 Target -->
             <line x1="300" y1="40" x2="300" y2="280" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 3"/>
-            <text x="300" y="32" text-anchor="middle" fill="#94a3b8" font-size="10.5">${lang === 'en' ? 'Target (Center 300)' : '目標中心（300）'}</text>
+            <text x="300" y="32" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? 'Target (Center 300)' : '目標中心（300）'}</text>
 
             <!-- 實際均值線 μ -->
             <line x1="${curMean}" y1="45" x2="${curMean}" y2="280" stroke="${isAcceptable ? '#38bdf8' : '#ef4444'}" stroke-width="1.5" stroke-dasharray="4 2"/>
-            <text x="${curMean}" y="295" text-anchor="middle" fill="${isAcceptable ? '#38bdf8' : '#ef4444'}" font-size="10.5" font-weight="700">μ = ${curMean.toFixed(0)}</text>
+            <text x="${curMean}" y="295" text-anchor="middle" fill="${isAcceptable ? '#38bdf8' : '#ef4444'}" font-size="13" font-weight="700">μ = ${curMean.toFixed(0)}</text>
 
             <!-- 動態常態分佈鐘型曲線 -->
             <path d="${gaussPath}" fill="none" stroke="${isAcceptable ? '#10b981' : '#ef4444'}" stroke-width="3"/>
@@ -210,8 +210,8 @@ export function renderProcessControlObject(container, lang = 'zh') {
           <!-- 1. 機台加工 (Process Chamber) -->
           <g transform="translate(100, 100)">
             <rect x="0" y="0" width="160" height="70" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-            <text x="80" y="32" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="750">${lang === 'en' ? '1. Tool Processing' : '1. 機台加工'}</text>
-            <text x="80" y="52" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? 'Etch / Deposition (Recipe)' : '蝕刻／沉積配方'}</text>
+            <text x="80" y="32" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? '1. Tool Processing' : '1. 機台加工'}</text>
+            <text x="80" y="52" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? 'Etch / Deposition (Recipe)' : '蝕刻／沉積配方'}</text>
           </g>
 
           <line x1="260" y1="135" x2="330" y2="135" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrow)"/>
@@ -219,22 +219,22 @@ export function renderProcessControlObject(container, lang = 'zh') {
           <!-- 2. 在線量測 (In-line Metrology) -->
           <g transform="translate(340, 100)">
             <rect x="0" y="0" width="160" height="70" rx="4" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-            <text x="80" y="32" text-anchor="middle" fill="#34d399" font-size="12" font-weight="750">${lang === 'en' ? '2. In-line Metrology' : '2. 在線量測'}</text>
-            <text x="80" y="52" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? 'CD-SEM / Ellipsometer' : 'CD-SEM / 橢偏儀'}</text>
+            <text x="80" y="32" text-anchor="middle" fill="#34d399" font-size="13" font-weight="750">${lang === 'en' ? '2. In-line Metrology' : '2. 在線量測'}</text>
+            <text x="80" y="52" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? 'CD-SEM / Ellipsometer' : 'CD-SEM / 橢偏儀'}</text>
           </g>
 
           <line x1="500" y1="135" x2="570" y2="135" stroke="#10b981" stroke-width="3" marker-end="url(#arrow)"/>
 
           <!-- 3. R2R 控制器 (EWMA Algorithm) -->
           <g transform="translate(580, 100)">
-            <rect x="0" y="0" width="160" height="70" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-            <text x="80" y="32" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="750">${lang === 'en' ? '3. R2R Controller' : '3. R2R 控制核心'}</text>
-            <text x="80" y="52" text-anchor="middle" fill="#cbd5e1" font-size="10">${lang === 'en' ? 'EWMA Smoothing Feedback' : 'EWMA 指數平滑反饋'}</text>
+            <rect x="0" y="0" width="180" height="70" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+            <text x="90" y="32" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? '3. R2R Controller' : '3. R2R 控制核心'}</text>
+            <text x="90" y="52" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? 'EWMA Smoothing Feedback' : 'EWMA 指數平滑反饋'}</text>
           </g>
 
           <!-- 閉環回饋回路 (Feedback Loop) -->
-          <path d="M 660,170 L 660,260 L 180,260 L 180,175" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
-          <text x="420" y="285" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="750">${lang === 'en' ? '⇦ Uncalibrated example: next-run etch -1.2s or deposition gas-flow trim ⇦' : '⇦ 未校準示例：下一批蝕刻 -1.2s 或調整沉積氣體流量 ⇦'}</text>
+          <path d="M 670,170 L 670,260 L 180,260 L 180,175" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+          <text x="420" y="285" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? '⇦ Uncalibrated example: next-run etch -1.2s or deposition gas-flow trim ⇦' : '⇦ 未校準示例：下一批蝕刻 -1.2s 或調整沉積氣體流量 ⇦'}</text>
         </svg>
       `;
 

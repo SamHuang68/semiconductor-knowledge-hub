@@ -29,7 +29,7 @@ export function waferArt(isEn = false) {
     <path d="${waferPathWithNotch(180, 126, 104, 7, 10)}" fill="#e2e8f0" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
     <circle cx="180" cy="126" r="92" fill="#f8fafc" stroke="#64748b"/>
     ${dies.join('')}
-    <text x="180" y="130" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Si</text>
+    <text x="180" y="139" text-anchor="middle" fill="#0f172a" font-size="36" font-weight="700" stroke="#f8fafc" stroke-width="8" stroke-linejoin="round" paint-order="stroke">Si</text>
   </svg>`;
 }
 
@@ -75,13 +75,13 @@ export function crossSection(index, isEn = false) {
   const scaleNote = isEn ? 'Not to scale · Colors match material legend' : '未按比例 · 顏色對應圖例';
   const resistLabel = isEn ? 'Resist' : '光阻';
   const filmLabel = isEn ? 'Target Film' : '目標薄膜';
-  return `<svg viewBox="0 0 520 250" role="img" aria-label="${aria}">
-    <text x="16" y="22" fill="#334155" font-size="12">${scaleNote}</text>
-    <text x="16" y="44" fill="#0f172a" font-size="14" font-weight="700">${aria}</text>
+  return `<svg viewBox="0 0 520 256" role="img" aria-label="${aria}">
+    <text x="16" y="24" fill="#334155" font-size="12">${scaleNote}</text>
+    <text x="16" y="49" fill="#0f172a" font-size="14" font-weight="700">${aria}</text>
     ${layers}
-    <text x="430" y="118" fill="#92400e" font-size="12">${resistFull || resistOpen ? resistLabel : ''}</text>
-    <text x="430" y="154" fill="#0f766e" font-size="12">${index >= 0 ? filmLabel : ''}</text>
-    <text x="16" y="238" fill="#334155" font-size="12">${callout}</text>
+    <text x="404" y="118" fill="#92400e" font-size="12">${resistFull || resistOpen ? resistLabel : ''}</text>
+    <text x="404" y="154" fill="#0f766e" font-size="12">${index >= 0 ? filmLabel : ''}</text>
+    <text x="16" y="246" fill="#334155" font-size="12">${callout}</text>
   </svg>`;
 }
 
@@ -112,11 +112,11 @@ export function packageArt(index, isEn = false) {
   if (index === 0) {
     body = `<rect x="132" y="96" width="152" height="56" fill="#57bdb3" stroke="#0f766e"/><text x="208" y="128" text-anchor="middle" fill="#0f172a" font-size="14">${dieLabel}</text><path d="M156 152 v16 M208 152 v16 M260 152 v16" stroke="#92400e" stroke-width="3"/>`;
   } else if (index === 1) {
-    body = `<rect x="40" y="148" width="336" height="16" fill="#fde68a" stroke="#92400e"/><path d="M96 156 H170 M246 156 H312" stroke="#92400e" stroke-width="2"/><text x="208" y="160" text-anchor="middle" fill="#0f172a" font-size="11">${interposerLabel}</text><rect x="72" y="100" width="120" height="48" fill="#57bdb3" stroke="#0f766e"/><rect x="220" y="108" width="100" height="40" fill="#99f6e4" stroke="#0f766e"/><text x="132" y="128" text-anchor="middle" fill="#0f172a" font-size="13">${dieLabel}</text><text x="270" y="132" text-anchor="middle" fill="#0f172a" font-size="13">${dieLabel}</text>`;
+    body = `<rect x="40" y="148" width="336" height="20" fill="#fde68a" stroke="#92400e"/><path d="M96 158 H160 M256 158 H312" stroke="#92400e" stroke-width="2"/><text x="208" y="163" text-anchor="middle" fill="#0f172a" font-size="12">${interposerLabel}</text><rect x="72" y="100" width="120" height="48" fill="#57bdb3" stroke="#0f766e"/><rect x="220" y="108" width="100" height="40" fill="#99f6e4" stroke="#0f766e"/><text x="132" y="128" text-anchor="middle" fill="#0f172a" font-size="13">${dieLabel}</text><text x="270" y="132" text-anchor="middle" fill="#0f172a" font-size="13">${dieLabel}</text>`;
   } else {
     body = `<rect x="108" y="128" width="200" height="40" fill="#bae6fd" stroke="#075985"/><text x="208" y="153" text-anchor="middle" fill="#0f172a" font-size="13">${lowerDieLabel}</text><rect x="108" y="76" width="200" height="40" fill="#57bdb3" stroke="#0f766e"/><text x="208" y="101" text-anchor="middle" fill="#0f172a" font-size="13">${upperDieLabel}</text><path d="M148 116 v12 M188 116 v12 M228 116 v12 M268 116 v12" stroke="#92400e" stroke-width="4"/>`;
   }
-  return `<svg viewBox="0 0 420 250" role="img" aria-label="${aria}"><text x="16" y="22" fill="#334155" font-size="12">${scaleNote}</text><text x="16" y="42" fill="#0f172a" font-size="14" font-weight="700">${aria}</text>${substrate}${balls}${body}</svg>`;
+  return `<svg viewBox="0 0 420 250" role="img" aria-label="${aria}"><text x="16" y="20" fill="#334155" font-size="12">${scaleNote}</text><text x="16" y="43" fill="#0f172a" font-size="14" font-weight="700">${aria}</text>${substrate}${balls}${body}</svg>`;
 }
 
 /**
@@ -165,7 +165,7 @@ export function journeyArt(index, isEn = false) {
   }
   if (index === 3) {
     const dies = Array.from({ length: 25 }, (_, i) => `<rect x="${210 + (i % 5) * 22}" y="${58 + Math.floor(i / 5) * 22}" width="18" height="18" fill="${i % 7 === 0 ? '#fde68a' : '#99f6e4'}" stroke="#0f766e"/>`).join('');
-    drawing = `<rect x="36" y="52" width="140" height="120" fill="#f8fafc" stroke="#334155"/><path d="M52 140 l20 -28 16 12 18 -36 16 10 28 -24" fill="none" stroke="#075985" stroke-width="2"/><text x="106" y="78" text-anchor="middle" fill="#0f172a" font-size="16">WAT</text><text x="106" y="156" text-anchor="middle" fill="#334155" font-size="12">${isEn ? 'Parametric Test' : '製程電性'}</text>${dies}<text x="264" y="184" text-anchor="middle" fill="#334155" font-size="12">${isEn ? 'Illustrative binning only' : '分類示意，非實際良率'}</text>`;
+    drawing = `<rect x="36" y="52" width="140" height="120" fill="#f8fafc" stroke="#334155"/><path d="M52 140 l20 -28 16 12 18 -36 16 10 28 -24" fill="none" stroke="#075985" stroke-width="2"/><text x="106" y="78" text-anchor="middle" fill="#0f172a" font-size="16">WAT</text><text x="106" y="156" text-anchor="middle" fill="#334155" font-size="12">${isEn ? 'Parametric Test' : '製程電性'}</text>${dies}<text x="264" y="190" text-anchor="middle" fill="#334155" font-size="12">${isEn ? 'Illustrative binning only' : '分類示意，非實際良率'}</text>`;
   }
   return `<svg viewBox="0 0 420 230" role="img" aria-label="${caption}"><text x="16" y="22" fill="#334155" font-size="12">${scaleNote}</text><g transform="translate(${[30, 10, 10, 34][index]})">${drawing}</g><text x="210" y="218" text-anchor="middle" fill="#334155" font-size="13">${caption}</text></svg>`;
 }
