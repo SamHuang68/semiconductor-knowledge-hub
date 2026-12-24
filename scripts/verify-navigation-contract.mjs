@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { SCENARIOS } from '../data/scenario-paths.js';
 import { loadAllChapters } from '../data/chapters-data.js';
-import { loadSearchIndex } from '../data/search-index.js';
 const CHAPTERS_DATA = await loadAllChapters();
 import { normalizeChapterHref, headingAnchorLabel, labelHeadingAnchorLinks } from '../chapter-links.js';
 
@@ -101,25 +100,9 @@ const chapterDigest = createHash('sha256').update(CHAPTERS_DATA.map(c => JSON.st
 // 3.6.0：內容勘誤清單 B3、C1–C8（Sam 2026-12-24「全部照建議」），改 ch04、ch08、ch09、ch12、ch13、ch21 與附錄 A 的中英對應句；
 // 逐段與 3.5.5 比對，只有清單上的句子不同，其他章節檔案未動，基準由 852095ec… 更新。
 assert.equal(chapterDigest, '29688b9abf56c400cb6c89d73b0e04752c3e5942b472478373511fbac8b11190', '章節正文必須與 3.6.0 基準一致');
-const SEARCH_INDEX = await loadSearchIndex();
-const searchDigest = createHash('sha256').update(SEARCH_INDEX.map(e => JSON.stringify([e.chId, e.keywords, e.title, e.titleEn])).join('\n')).digest('hex');
-// 2.36.1：同一提案 C7。檢索全文自拆檔（0896238）後未隨正文校勘同步，搜尋會找到並顯示改前的句子。依已核可的 2.36.0 替換，
-// 把仍整段留在 keywords／snippet 的 23 處舊句與本次 C5a 換成新句（去標記後的同樣形式）；另刪除 Markdown 名詞卡語法「[!NOTE]」89 處
-// （正文已無，其中中英各 6 處是 2.15.1 從正文拿掉的）、ch20 一個簡體字改回「無」。其餘內容與拆檔時相同，基準由 4d3f6b41… 更新。
-// 2.36.2：Sam 於 2026-11-08 對 2.36.1 列出的兩項觀察回覆「處理」：刪除 keywords 裡的 Markdown 名詞卡語法「[!TIP]」84 處
-// （21 章各 4 處，正文沒有），其餘內容不變，基準由 db1ba079… 更新。
-// 2.36.3：ch00–ch04 keywords 的「18.24 MOhm-cm」改「18.18 MOhm-cm」（各一處），基準由 d97be7b7… 更新。
-// 2.36.6：檢索品質修正。28 筆 keywords 的 Markdown 連結與圖片共 316 處只留連結文字或替代文字（拿掉 `](../../…/README.md)` 等路徑），
-// 刪除標題「#」與分隔線「---」各 68 處、表格「|」27 處。英文頁尾導覽之後的附加詞表（各章共用的術語清單，例如 ch10–ch16 的
-// 「4F2 VCT 3D DRAM … HBM4 2048-bit Post-Dennard Dark Silicon」）原有 2059 詞：只保留本章正文（data/chapters/<id>.js 中英 HTML）確實提到、
-// 且清理後的檢索全文還找不到的完整術語，共 434 詞，刪除 1625 詞。去掉所有空白比對，各章正文的文字順序與 ab007d98… 時相同；
-// chId、標題、部名不變，基準由 ab007d98… 更新。
-// 2.36.13：ch13 keywords 插入上述新節與 5 筆來源的純文字（去標籤後經 cleanSearchText，中文放在「本章重點」與「← 上一章」前，
-// 英文放在「Key takeaways」與「← Chapter 12」前，共 4 段），並同步上述 5 處中英用詞修正（同樣去標籤後經 cleanSearchText）。
-// 與 2.36.12 相比只有這一節的插入；snippet、標題、部名與其他 27 筆不變，基準由 cf68d8db… 更新。
-// 3.0.0：同步上述 3 組 callout-badge 字串於檢索索引 keywords 內之對應置換（僅 4 個 search 檔案受影響，無其餘變動），基準由 cfec40bb… 更新。
-// 3.6.0：同步上述正文勘誤中有收錄到檢索全文的部分（ch12、ch21、附錄 A 三個 search 檔案），chId 與標題不變，基準由 fb18a660… 更新。
-assert.equal(searchDigest, 'bcdf67faa67ebaee2cce802d0f79181fe80b05da51dc75e6f63cd930922985de', '檢索全文必須與 3.6.0 核可基準一致');
+// 3.8.0：檢索直接讀上面這份正文，不再另存 data/search/（28 份副本，2.36.1–3.6.0 改正文時要另外同步並另記一個雜湊基準），所以只剩這一個基準。
+// 舊副本漏收的正文與檢索品質由 test-search-quality.mjs 檢查。
+assert.ok(!existsSync(new URL('../data/search', import.meta.url)), '不可再另存一份檢索資料，搜尋請直接讀 data/chapters/');
 
 const linkCases = [
   ['#node-00', '#ch00'],

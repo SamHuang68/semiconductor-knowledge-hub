@@ -8,8 +8,7 @@
 
 import { CHAPTER_CATALOG, loadChapterRecord } from './data/chapters-data.js';
 import { FAB_FLOW_NODES } from './data/fab-flow.js';
-import { loadSearchIndex, searchEntries, cleanSearchText } from './data/search-index.js';
-import { renderInlineMath, inlineMathToText } from './inline-math.js';
+import { renderInlineMath } from './inline-math.js';
 import { icon } from './icons.js';
 import { CHAPTER_ICONS, PART_ICONS, STATION_ICONS } from './data/icon-map.js';
 import { PART_LAYERS, stationStackSvg } from './wafer-scroll.js';
@@ -22,7 +21,7 @@ import { connectionOrigin, originQuery, LANG_STORAGE_KEY, getPreferredLang } fro
 import { SCENARIOS, scenarioForChapter, chapterReturnContext } from './data/scenario-paths.js';
 import { normalizeChapterHref, labelHeadingAnchorLinks } from './chapter-links.js';
 import { mountFabFlow } from './fab-flow-diagram.js';
-import { bindScrollFade, breadcrumbHtml, chapterNavTarget, chapterPagerHtml, notFoundHtml, previewFromSnippet, readingProgressText, revealActiveTab } from './route-chrome.js';
+import { bindScrollFade, breadcrumbHtml, chapterNavTarget, chapterPagerHtml, notFoundHtml, readingProgressText, revealActiveTab } from './route-chrome.js';
 import { enterPage, holdPlace, jumpTo, leavePage, savePlace } from './reading-place.js';
 import { mountEngineeringObject } from './engineering-objects.js';
 import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
@@ -103,7 +102,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.7.0',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.8.0',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜',
       atlas_stream_title: '晶圓多層微觀橫截面動態演變流',
       atlas_stream_aria: '晶圓橫截面演變圖',
@@ -129,6 +128,9 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       search_placeholder: '搜尋 25 章內容、技術主題或製程步驟...',
       search_empty_hint: '輸入關鍵字搜尋 25 章內容、術語與行話...',
       search_not_found: kw => `找不到包含「${kw}」的章節或內容`,
+      search_loading: '正在載入全站內容…',
+      search_partial: '沒有一章同時包含這些詞，以下是部分符合的章節。',
+      search_glossary: '到術語總表找',
       shortcuts_modal_title: '鍵盤極速導航指南',
       sc_prev_chapter: '前往上一章',
       sc_next_chapter: '前往下一章',
@@ -260,7 +262,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.7.0',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.8.0',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -294,6 +296,9 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       search_placeholder: 'Search 25 chapters, technical terms, or process steps...',
       search_empty_hint: 'Type keywords to search across 25 chapters and terminology...',
       search_not_found: kw => `No results found for "${kw}"`,
+      search_loading: 'Loading the whole site…',
+      search_partial: 'No chapter contains all of these words. These chapters contain some of them.',
+      search_glossary: 'Look in the glossary',
       shortcuts_modal_title: 'Keyboard Navigation Shortcuts',
       sc_prev_chapter: 'Previous Chapter',
       sc_next_chapter: 'Next Chapter',
@@ -679,11 +684,11 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
    * 2. 載入並渲染指定章節
    */
   let chapterLoadToken = 0;
-  let jumpToModel = false;
+  let arrival = ''; // 換頁後要停在哪裡：'model' 是互動模型，其他是小標的 id，空字串是頁首
   // 所有「前往某一章」的入口都寫進瀏覽紀錄，按返回才回得到原來那一章；已經在那一章時從頁首重新顯示
-  function openChapter(chId, toModel = false) {
+  function openChapter(chId, place = '') {
     savePlace(); // 按鍵換章不經過點擊，離開前先記
-    jumpToModel = toModel;
+    arrival = place;
     if (window.location.hash === `#${chId}`) {
       history.replaceState(null, '');
       renderRoute();
@@ -693,8 +698,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   async function loadChapter(chId, from = null, via = null) {
     const token = ++chapterLoadToken;
     const address = window.location.hash;
-    const toModel = jumpToModel;
-    jumpToModel = false;
+    const place = arrival;
+    arrival = '';
     disposeCurrentEngineeringObject?.();
     disposeCurrentEngineeringObject = null;
     document.body.classList.remove('is-exploring');
@@ -860,11 +865,18 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       if (token === chapterLoadToken && mountEl) mountEl.innerHTML = loadErrorHtml(currentLang === 'en', true);
     });
     enterPage();
-    if (toModel) {
-      const mountEl = mainCanvasEl.querySelector('.engineering-object-mount');
-      jumpTo(mountEl);
-      mountEl.classList.add('flash-highlight');
-      setTimeout(() => mountEl.classList.remove('flash-highlight'), 2000);
+    const spot = place === 'model' ? mainCanvasEl.querySelector('.engineering-object-mount') : place && document.getElementById(place);
+    if (spot) {
+      if (place !== 'model') { // 搜尋命中的文字可能收合著：展開這個小標底下的全文與表格
+        const parts = [...mainCanvasEl.querySelectorAll('h1[id], h2[id], h3[id], .section-fold, .table-fold')];
+        for (const el of parts.slice(parts.indexOf(spot) + 1)) {
+          if (el.id) break;
+          el.open = true;
+        }
+      }
+      jumpTo(spot);
+      spot.classList.add('flash-highlight');
+      setTimeout(() => spot.classList.remove('flash-highlight'), 2000);
     }
     const further = await import('./further-reading.js').catch(err => { console.error('延伸閱讀載入失敗:', err); });
     if (token !== chapterLoadToken || !document.body.classList.contains('is-chapter')) return;
@@ -1211,7 +1223,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
       card.addEventListener('click', () => {
         closeAtlasModal();
-        openChapter(chId, true);
+        openChapter(chId, 'model');
       });
     });
   }
@@ -1239,11 +1251,20 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
   let glossaryBundlePromise = null;
   function loadGlossaryBundle() {
-    glossaryBundlePromise ||= import('./data/glossary-data.js').catch(err => {
+    glossaryBundlePromise ||= Promise.all([import('./data/glossary-data.js'), import('./data/search-index.js')]).catch(err => {
       glossaryBundlePromise = null;
       throw err;
     });
     return glossaryBundlePromise;
+  }
+
+  function glossaryText(g, isEn) {
+    const chapters = !g.chapter ? '' : isEn ? `Related: Chapter ${String(g.chapter).replace(/、/g, ', ')}` : `主要出現章節：第 ${g.chapter} 章`;
+    return {
+      title: isEn ? `${g.en}${g.abbr ? ' (' + g.abbr + ')' : ''}` : `${g.zh} (${g.en}${g.abbr ? ' / ' + g.abbr : ''})`,
+      meaning: isEn ? (g.descEn || g.descZh) : (g.descZh || g.desc),
+      chapters
+    };
   }
 
   async function renderJargonModal(query = '', tab = 'all') {
@@ -1255,76 +1276,59 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       jargonListEl.innerHTML = loadErrorHtml(isEn, true);
       return;
     }
-    const { GLOSSARY_DATA, JARGON_DATA } = bundle;
+    const [{ GLOSSARY_DATA, JARGON_DATA }, { findTerms, textMatcher }] = bundle;
     const t = I18N[currentLang] || I18N.zh;
-    let items = [];
-    const q = (query || '').trim().toLowerCase();
+    const q = (query || '').trim();
+    const exact = findTerms(q);
+    // 與全文檢索同一套比對：每個詞都要出現，四字以內的縮寫只認整個字；prefix 時只認字首
+    const collect = prefix => {
+      const has = textMatcher(q, prefix);
+      const items = [];
 
-    // 附錄 A 術語
-    if (tab === 'all' || tab === 'glossary') {
-      GLOSSARY_DATA.forEach(g => {
-        const match = !q || 
-          g.en.toLowerCase().includes(q) || 
-          g.zh.includes(q) || 
-          (g.abbr && g.abbr.toLowerCase().includes(q)) || 
-          (g.descZh && g.descZh.toLowerCase().includes(q)) ||
-          (g.descEn && g.descEn.toLowerCase().includes(q));
+      // 附錄 A 術語
+      if (tab === 'all' || tab === 'glossary') {
+        GLOSSARY_DATA.forEach(g => {
+          const names = [g.zh, g.en, g.abbr];
+          if (q && !has([...names, g.descZh, g.descEn])) return;
+          const { title, meaning, chapters } = glossaryText(g, isEn);
+          items.push({ type: 'glossary', rank: exact.includes(g) ? 0 : has(names) ? 1 : 2, term: title, meaning, example: chapters });
+        });
+      }
 
-        if (match) {
-          const mainTitle = isEn ? `${g.en}${g.abbr ? ' (' + g.abbr + ')' : ''}` : `${g.zh} (${g.en}${g.abbr ? ' / ' + g.abbr : ''})`;
-          const desc = isEn ? (g.descEn || g.descZh) : (g.descZh || g.desc);
-          const chapterText = g.chapter ? (isEn ? String(g.chapter).replace(/、/g, ', ') : g.chapter) : '';
-          const chInfo = chapterText ? (isEn ? `Related: Chapter ${chapterText}` : `主要出現章節：第 ${chapterText} 章`) : '';
+      // 附錄 B 行話
+      if (tab === 'all' || tab === 'jargon' || tab === 'wafer' || tab === 'tool' || tab === 'system' || tab === 'quality') {
+        JARGON_DATA.forEach(j => {
+          const catZh = j.categoryZh || j.category || '';
+          const catEn = j.categoryEn || '';
+          const catMatch =
+            tab === 'all' ||
+            tab === 'jargon' ||
+            (tab === 'wafer' && (catZh.includes('晶圓') || catEn.toLowerCase().includes('wafer'))) ||
+            (tab === 'tool' && (catZh.includes('機台') || catEn.toLowerCase().includes('tool'))) ||
+            (tab === 'system' && (catZh.includes('系統') || catEn.toLowerCase().includes('system'))) ||
+            (tab === 'quality' && (catZh.includes('品質') || catEn.toLowerCase().includes('quality')));
+          const names = [j.termZh, j.termEn];
+          if (!catMatch || (q && !has([...names, j.meaningZh, j.meaningEn, j.exampleZh, j.exampleEn]))) return;
+
+          const catDisplay = isEn ? (j.categoryEn || j.categoryZh) : (j.categoryZh || j.category);
+          const mainTerm = isEn ? (j.termEn || j.termZh) : (j.termZh || j.term);
+          const twFab = isEn && j.taiwanese && !/\p{Script=Han}/u.test(j.taiwanese) ? ` · In Taiwan Fabs: "${j.taiwanese}"` : '';
+          const meaning = isEn ? (j.meaningEn || j.meaningZh) : (j.meaningZh || j.meaning);
+          const example = isEn ? (j.exampleEn || j.exampleZh) : (j.exampleZh || j.example);
 
           items.push({
-            type: 'glossary',
-            term: mainTitle,
-            meaning: desc,
-            example: chInfo
+            type: 'jargon',
+            rank: has(names) ? 1 : 2,
+            term: isEn ? `[${catDisplay}] ${mainTerm}${twFab}` : `【${catDisplay}】${mainTerm}${twFab}`,
+            meaning: meaning,
+            example: example ? (isEn ? `Example: ${example}` : `例句：${example}`) : ''
           });
-        }
-      });
-    }
-
-    // 附錄 B 行話
-    if (tab === 'all' || tab === 'jargon' || tab === 'wafer' || tab === 'tool' || tab === 'system' || tab === 'quality') {
-      JARGON_DATA.forEach(j => {
-        const catZh = j.categoryZh || j.category || '';
-        const catEn = j.categoryEn || '';
-        const catMatch = 
-          tab === 'all' || 
-          tab === 'jargon' || 
-          (tab === 'wafer' && (catZh.includes('晶圓') || catEn.toLowerCase().includes('wafer'))) ||
-          (tab === 'tool' && (catZh.includes('機台') || catEn.toLowerCase().includes('tool'))) ||
-          (tab === 'system' && (catZh.includes('系統') || catEn.toLowerCase().includes('system'))) ||
-          (tab === 'quality' && (catZh.includes('品質') || catEn.toLowerCase().includes('quality')));
-
-        if (catMatch) {
-          const match = !q ||
-            (j.termZh && j.termZh.toLowerCase().includes(q)) ||
-            (j.termEn && j.termEn.toLowerCase().includes(q)) ||
-            (j.meaningZh && j.meaningZh.toLowerCase().includes(q)) ||
-            (j.meaningEn && j.meaningEn.toLowerCase().includes(q)) ||
-            (j.exampleZh && j.exampleZh.toLowerCase().includes(q)) ||
-            (j.exampleEn && j.exampleEn.toLowerCase().includes(q));
-
-          if (match) {
-            const catDisplay = isEn ? (j.categoryEn || j.categoryZh) : (j.categoryZh || j.category);
-            const mainTerm = isEn ? (j.termEn || j.termZh) : (j.termZh || j.term);
-            const twFab = isEn && j.taiwanese && !/\p{Script=Han}/u.test(j.taiwanese) ? ` · In Taiwan Fabs: "${j.taiwanese}"` : '';
-            const meaning = isEn ? (j.meaningEn || j.meaningZh) : (j.meaningZh || j.meaning);
-            const example = isEn ? (j.exampleEn || j.exampleZh) : (j.exampleZh || j.example);
-
-            items.push({
-              type: 'jargon',
-              term: isEn ? `[${catDisplay}] ${mainTerm}${twFab}` : `【${catDisplay}】${mainTerm}${twFab}`,
-              meaning: meaning,
-              example: example ? (isEn ? `Example: ${example}` : `例句：${example}`) : ''
-            });
-          }
-        }
-      });
-    }
+        });
+      }
+      return q ? items.sort((x, y) => x.rank - y.rank) : items; // 查的字就是詞條名稱時排最前面
+    };
+    let items = collect(false);
+    if (!items.length) items = collect(true);
 
     if (items.length === 0) {
       jargonListEl.innerHTML = `<div class="modal-empty">${escapeHtml(t.search_not_found(query))}</div>`;
@@ -1360,43 +1364,73 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
    * 7. 全文檢索功能
    */
   let searchToken = 0;
+  let search = null;
+  const loadSearch = () => import('./data/search-index.js')
+    .then(async mod => { search = { ...mod, entries: await mod.loadSearchIndex() }; })
+    .catch(err => { console.error('搜尋資料載入失敗:', err); });
+
+  function openSearch() {
+    searchModalEl.classList.add('is-open');
+    loadSearch(); // 打字以前先下載
+    if (searchInputEl) {
+      searchInputEl.value = '';
+      searchInputEl.focus();
+      runSearch('');
+    }
+  }
+
   async function runSearch(keyword) {
     if (!searchResultsEl) return;
     const token = ++searchToken;
     const isEn = currentLang === 'en';
     const t = I18N[currentLang] || I18N.zh;
-    const announce = message => { if (searchStatusEl) searchStatusEl.textContent = message; };
+    const say = message => {
+      searchResultsEl.innerHTML = `<div class="modal-empty">${escapeHtml(message)}</div>`;
+      if (searchStatusEl) searchStatusEl.textContent = message;
+    };
 
     if (!keyword || keyword.trim() === '') {
-      searchResultsEl.innerHTML = `<div class="modal-empty">${t.search_empty_hint}</div>`;
-      announce(t.search_empty_hint);
+      say(t.search_empty_hint);
       return;
     }
-    const SEARCH_INDEX = await loadSearchIndex().catch(() => null);
-    if (token !== searchToken) return;
-    if (!SEARCH_INDEX) {
+    if (!search) {
+      say(t.search_loading);
+      await loadSearch();
+      if (token !== searchToken) return;
+    }
+    if (!search) {
       searchResultsEl.innerHTML = loadErrorHtml(isEn, true);
       return;
     }
-    const hits = searchEntries(SEARCH_INDEX, keyword, isEn);
+    const hits = search.searchEntries(search.entries, keyword, isEn);
+    const terms = search.findTerms(keyword);
 
-    if (hits.length === 0) {
-      searchResultsEl.innerHTML = `<div class="modal-empty">${escapeHtml(t.search_not_found(keyword))}</div>`;
-      announce(t.search_not_found(keyword));
+    if (!hits.length && !terms.length) {
+      say(t.search_not_found(keyword));
+      searchResultsEl.firstElementChild.insertAdjacentHTML('beforeend', `<p><a href="#glossary">${t.search_glossary}</a></p>`);
       return;
     }
-    announce(t.search_result_count(hits.length));
-    // 標出查詢字；四字以內的英文縮寫只標整個字，和 searchEntries 的比對方式一致
-    const query = keyword.trim();
-    const literal = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const pattern = new RegExp(/^[a-z0-9]{1,4}$/i.test(query) ? `(?<![a-z0-9])(${literal})(?![a-z0-9])` : `(${literal})`, 'gi');
-    const mark = text => String(text).split(pattern).map((piece, i) => (i % 2 ? `<mark>${escapeHtml(piece)}</mark>` : escapeHtml(piece))).join('');
+    if (searchStatusEl) searchStatusEl.textContent = `${hits[0]?.partial ? t.search_partial : ''}${t.search_result_count(hits.length)}`;
 
-    let html = '';
+    // 查的字就是術語：定義放在最上面
+    let html = terms.map(term => {
+      const { title, meaning, chapters } = glossaryText(term, isEn);
+      return `
+        <div class="jargon-item-card search-result-item search-term-item">
+          <a class="search-result-jump" href="#glossary/${search.glossarySlug(term.en)}">
+            <span class="jargon-term">${escapeHtml(title)}</span>
+            <span class="jargon-meaning">${renderInlineMath(escapeHtml(meaning))}</span>
+            <span class="search-result-part">${escapeHtml(chapters)}</span>
+          </a>
+        </div>
+      `;
+    }).join('');
+    if (hits[0]?.partial) html += `<p class="search-note">${t.search_partial}</p>`;
+
     hits.forEach(hit => {
-      const part = isEn ? (hit.partEn || '') : hit.part;
-      const title = isEn ? (hit.titleEn || '') : hit.title;
-      let snippet = inlineMathToText(isEn ? (hit.snippetEn || '') : hit.snippet);
+      const pattern = new RegExp(`(${hit.mark})`, 'gi');
+      const mark = text => text.split(pattern).map((piece, i) => (i % 2 ? `<mark>${escapeHtml(piece)}</mark>` : escapeHtml(piece))).join('');
+      let snippet = hit.snippet;
       if (isEn && (hit.chId === 'app-glossary' || hit.chId === 'app-jargon')) {
         snippet = snippet
           .replace(/[（(][^()（）]*\p{Script=Han}[^()（）]*[）)]/gu, '')
@@ -1404,21 +1438,19 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
           .replace(/\s{2,}/g, ' ')
           .trim();
       }
-      // 摘要從章名開始時不重念一次標題（標題就在上一行）
-      const flatTitle = title.replace(/\s+/g, ' ').trim();
       snippet = snippet.replace(/📍\s*/gu, '');
-      if (snippet.startsWith(flatTitle)) snippet = snippet.slice(flatTitle.length).trim();
 
       html += `
         <div class="jargon-item-card search-result-item">
-          <button type="button" class="search-result-jump" data-search-target="${hit.chId}" data-jump-model="false">
-            <span class="search-result-part">${escapeHtml(part)}</span>
-            <span class="jargon-term">${mark(title)}</span>
+          <button type="button" class="search-result-jump" data-search-target="${hit.chId}" data-search-place="${escapeHtml(hit.sectionId)}">
+            <span class="search-result-part">${escapeHtml(hit.part)}</span>
+            <span class="jargon-term">${mark(hit.title)}</span>
+            ${hit.heading ? `<span class="search-result-section">${mark(hit.heading)}</span>` : ''}
             <span class="jargon-meaning">${mark(snippet)}</span>
           </button>
           <div class="search-result-actions">
-            <button type="button" class="search-direct-model-btn" data-search-target="${hit.chId}" data-jump-model="true">${icon('microscope')}${isEn ? 'Direct to Model' : '直達微觀模型'}</button>
-            <button type="button" class="search-read-chapter-btn" data-search-target="${hit.chId}" data-jump-model="false">${icon('term')}${isEn ? 'Read Chapter' : '閱讀本章'}</button>
+            <button type="button" class="search-direct-model-btn" data-search-target="${hit.chId}" data-search-place="model">${icon('microscope')}${isEn ? 'Direct to Model' : '直達微觀模型'}</button>
+            <button type="button" class="search-read-chapter-btn" data-search-target="${hit.chId}" data-search-place="">${icon('term')}${isEn ? 'Read Chapter' : '閱讀本章'}</button>
           </div>
         </div>
       `;
@@ -1898,7 +1930,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     syncRouteMeta();
   }
 
-  async function renderPart(partId) {
+  function renderPart(partId) {
     const group = partGroups().find(item => item.partId === partId);
     if (!group) {
       renderNotFound();
@@ -1909,23 +1941,12 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     updateSidebarActive('');
     const t = I18N[currentLang] || I18N.zh;
     const isEn = currentLang === 'en';
-    const previews = await Promise.all(group.chapters.map(async chapter => {
-      try {
-        const mod = await import(`./data/search/${chapter.id}.js`);
-        const snippet = inlineMathToText(cleanSearchText(isEn ? mod.entry.snippetEn : mod.entry.snippet));
-        const title = isEn ? (chapter.fullTitleEn || chapter.fullTitle) : chapter.fullTitle;
-        return previewFromSnippet(snippet, isEn, title);
-      } catch {
-        return '';
-      }
-    }));
-    if ((location.hash || '').slice(1).split('?')[0] !== `part/${partId}`) return;
     const name = isEn ? (group.partEn || group.part) : group.part;
     const lead = PART_LEADS[group.partId]?.[isEn ? 1 : 0] || '';
-    const cards = group.chapters.map((chapter, index) => {
+    const cards = group.chapters.map(chapter => {
       const title = isEn ? (chapter.fullTitleEn || chapter.fullTitle) : chapter.fullTitle;
       const num = chapter.id.startsWith('app') ? t.appendix_prefix : `CH ${String(chapter.num).padStart(2, '0')}`;
-      const summary = previews[index] ? `<span class="chapter-preview-summary">${escapeHtml(previews[index])}</span>` : '';
+      const summary = `<span class="chapter-preview-summary">${escapeHtml(isEn ? chapter.leadEn : chapter.lead)}</span>`;
       return `<li><a class="chapter-preview" href="#${chapter.id}">${icon(CHAPTER_ICONS[chapter.id], 'preview-icon')}<span class="ds-kicker">${escapeHtml(num)}</span><strong>${escapeHtml(title)}</strong>${summary}</a></li>`;
     }).join('');
     const crumb = breadcrumbHtml({
@@ -2195,6 +2216,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
         if (target) { e.preventDefault(); jumpTo(target); }
       }
     }
+    if (localLink && searchModalEl.contains(localLink)) searchModalEl.classList.remove('is-open');
     // 側邊欄點擊
     const navLink = e.target.closest('.chapter-nav-link');
     if (navLink) {
@@ -2224,9 +2246,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const searchCard = e.target.closest('[data-search-target]');
     if (searchCard) {
       const targetId = searchCard.getAttribute('data-search-target');
-      const jumpModel = searchCard.getAttribute('data-jump-model') === 'true' || !!e.target.closest('[data-jump-model="true"]');
       searchModalEl.classList.remove('is-open');
-      openChapter(targetId, jumpModel);
+      openChapter(targetId, searchCard.dataset.searchPlace);
       return;
     }
 
@@ -2286,12 +2307,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
     // 開啟全文搜尋
     if (e.target.closest('#openSearchBtn')) {
-      searchModalEl.classList.add('is-open');
-      if (searchInputEl) {
-        searchInputEl.value = '';
-        searchInputEl.focus();
-        runSearch('');
-      }
+      openSearch();
       return;
     }
 
@@ -2472,12 +2488,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       e.preventDefault();
       closeAtlasModal();
       dialogs.filter(dialog => dialog !== searchModalEl).forEach(dialog => dialog.classList.remove('is-open'));
-      searchModalEl.classList.add('is-open');
-      if (searchInputEl) {
-        searchInputEl.value = '';
-        searchInputEl.focus();
-        runSearch('');
-      }
+      openSearch();
       return;
     }
 

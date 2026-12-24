@@ -2073,6 +2073,9 @@ html:not([lang="en"]) .atlas-card-meta > div { padding-left: 5em; text-indent: -
 
 .search-result-jump:hover .jargon-term { color: var(--ds-link); text-decoration: underline; text-underline-offset: 3px; }
 .search-result-part { font-size: 13px; color: var(--ds-muted); }
+.search-result-section { color: var(--ds-ink); }
+a.search-result-jump { text-decoration: none; }
+.search-note { margin: 0; padding: 14px 0; border-bottom: 1px solid var(--ds-line); color: var(--ds-ink); }
 .search-result-jump mark { background: var(--ds-resist-wash); color: inherit; }
 
 .search-result-actions {

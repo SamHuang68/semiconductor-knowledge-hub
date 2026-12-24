@@ -5,38 +5,6 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 }
 
-function withoutTitle(raw, title) {
-  const wanted = String(title || '').replace(/\s+/g, '');
-  if (!wanted) return raw;
-  let index = 0;
-  let seen = 0;
-  while (index < raw.length && seen < wanted.length) {
-    if (/\s/.test(raw[index])) {
-      index += 1;
-      continue;
-    }
-    if (raw[index] !== wanted[seen]) return raw;
-    index += 1;
-    seen += 1;
-  }
-  return seen === wanted.length ? raw.slice(index).trim() : raw;
-}
-
-export function previewFromSnippet(snippet, isEn, title = '') {
-  const text = String(snippet || '').replace(/\s+/g, ' ').trim();
-  if (!text) return '';
-  const marked = isEn
-    ? text.match(/This chapter:\s*(.+?)(?:\s+Next stop\b|$)/i)
-    : text.match(/本章：\s*(.+?)(?:\s+下一站|$)/);
-  const source = (marked ? marked[1] : text.split(/[。.]/)[0]).replace(/\s+/g, ' ').trim();
-  const raw = marked ? source : withoutTitle(source, title);
-  if (!raw || raw.length <= 110) return raw;
-  const slice = raw.slice(0, 110);
-  const pivot = Math.max(slice.lastIndexOf('，'), slice.lastIndexOf(','), slice.lastIndexOf(' '));
-  // 截斷處原文已有刪節號時不再重複補「…」。
-  return `${(pivot > 40 ? slice.slice(0, pivot) : slice).trim().replace(/(…|\.\.\.)$/, '')}…`;
-}
-
 export function breadcrumbHtml({ isEn, items }) {
   const parts = items.map(item => (
     item.current || !item.href
