@@ -58,6 +58,12 @@ const FACTS = [
     pattern: /D5（根本原因|D5 (?:\(Root Cause|experimentally|identifies)|大氣半衰期|100% (?:電性活化|dopant electrical activation)|徹底消除正面的電源/g,
     reason: '隨堂快測的錯誤或沒有來源的說法（E1、E7–E9）',
     correct: 'data/quiz-data.js 現行文字'
+  },
+  {
+    // 3.6.1：13.5nm 光在一大氣壓空氣中的穿透深度；連續 9 點同側是 Nelson 規則 2，兩側合計 2×0.5^9 ≈ 0.4%
+    pattern: /穿透深度僅有微米級|gases within micrometers|WECO (?:規則|Rule) 2|(?:機率低於|one side is <)\s?0\.2%|客戶提供 IC 設計光罩|沸點高達數百度|如熱載子衰退、氧化層擊穿|access of victim wordlines/g,
+    reason: '隨堂快測的錯誤數值、規則編號或說法',
+    correct: '約 0.1 毫米；Nelson 規則 2（WECO 規則 4 是連續 8 點）、約 0.4%；客戶提供設計資料；CuCl 沸點約 1,490°C；NBTI 受熱活化；反覆存取的是相鄰列'
   }
 ];
 
