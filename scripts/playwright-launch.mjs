@@ -60,7 +60,8 @@ export function resolveBrowserLaunchOptions() {
   exeCandidates.push(
     'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
     'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    '/usr/bin/google-chrome' // GitHub 的 ubuntu 執行環境內建
   );
 
   for (const exe of exeCandidates) {

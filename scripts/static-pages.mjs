@@ -11,6 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { CHAPTER_CATALOG, loadAllChapters } from '../data/chapters-data.js';
+import { LANG_STORAGE_KEY } from '../extended-exploration.js';
 import { normalizeChapterHref, headingAnchorLabel } from '../chapter-links.js';
 import { renderGlossaryPage } from '../glossary-page.js';
 import { renderInlineMath, inlineMathToText } from '../inline-math.js';
@@ -185,6 +186,15 @@ function page({ lang, slug, title, description, h1, crumbs, body, interactiveHas
     </article>
   </main>
   <footer class="app-footer"><div class="footer-inner"><div class="footer-top"><a class="footer-brand" href="${root}"><span class="footer-brand-name">${siteName}</span></a><div class="footer-links"><a href="${root}">${t.home}</a><a href="${root}#explore">${t.explore}</a><a href="${slug === 'glossary' ? './' : `${slug ? '../' : ''}glossary/`}">${t.glossary}</a><a href="${rootPrefix(slug)}${pagePath(other, slug)}" hreflang="${HTML_LANG[other]}" lang="${HTML_LANG[other]}">${t.other}</a><a href="https://hub.samhuang68.org/" target="_blank" rel="noopener">NVM Hub ↗</a><a href="https://samhuang68.github.io/" target="_blank" rel="noopener">Portal ↗</a></div></div><p class="footer-attribution">${t.staticNote} ${t.attribution}</p></div></footer>
+  <script>
+    // 從這一頁進互動版時沿用這一頁的語言
+    function keepLang(e) {
+      var link = e.target.closest('a[href="${root}"], a[href^="${root}#"]');
+      if (link) try { localStorage.setItem('${LANG_STORAGE_KEY}', '${lang}'); } catch (err) {}
+    }
+    document.addEventListener('click', keepLang);
+    document.addEventListener('auxclick', keepLang); // 滑鼠中鍵開新分頁
+  </script>
 </body>
 </html>
 `;

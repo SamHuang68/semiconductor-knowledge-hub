@@ -23,6 +23,7 @@ import { SCENARIOS, scenarioForChapter, chapterReturnContext } from './data/scen
 import { normalizeChapterHref, labelHeadingAnchorLinks } from './chapter-links.js';
 import { mountFabFlow } from './fab-flow-diagram.js';
 import { bindScrollFade, breadcrumbHtml, chapterNavTarget, chapterPagerHtml, notFoundHtml, previewFromSnippet, readingProgressText, revealActiveTab } from './route-chrome.js';
+import { enterPage, holdPlace, jumpTo, leavePage, savePlace } from './reading-place.js';
 import { mountEngineeringObject } from './engineering-objects.js';
 import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
@@ -102,7 +103,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.5.4',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.5.5',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜',
       atlas_stream_title: '晶圓多層微觀橫截面動態演變流',
       atlas_stream_aria: '晶圓橫截面演變圖',
@@ -259,7 +260,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.5.4',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.5.5',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -678,8 +679,22 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
    * 2. 載入並渲染指定章節
    */
   let chapterLoadToken = 0;
+  let jumpToModel = false;
+  // 所有「前往某一章」的入口都寫進瀏覽紀錄，按返回才回得到原來那一章；已經在那一章時從頁首重新顯示
+  function openChapter(chId, toModel = false) {
+    savePlace(); // 按鍵換章不經過點擊，離開前先記
+    jumpToModel = toModel;
+    if (window.location.hash === `#${chId}`) {
+      history.replaceState(null, '');
+      renderRoute();
+    } else window.location.hash = chId;
+  }
+
   async function loadChapter(chId, from = null, via = null) {
     const token = ++chapterLoadToken;
+    const address = window.location.hash;
+    const toModel = jumpToModel;
+    jumpToModel = false;
     disposeCurrentEngineeringObject?.();
     disposeCurrentEngineeringObject = null;
     document.body.classList.remove('is-exploring');
@@ -695,7 +710,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const diagramsFor = id => import('./section-diagrams.js').then(mod => mod.loadSectionDiagrams(id));
     const earlyDiagrams = CHAPTER_CATALOG.some(c => c.id === chId) ? diagramsFor(chId) : null;
     const rawChapter = await loadChapterRecord(chId);
-    if (token !== chapterLoadToken) return;
+    if (token !== chapterLoadToken || window.location.hash !== address) return; // 網址已經換了，換頁事件還在路上：不能把網址改回來
     if (!rawChapter) {
       renderNotFound();
       return;
@@ -713,7 +728,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const origin = returnContext ? connectionOrigin(returnContext.scenario.id, via) : null;
     const chapterHash = `#${chapter.id}${returnContext ? `?from=${encodeURIComponent(returnContext.value)}${origin ? `&via=${encodeURIComponent(origin.value)}` : ''}` : ''}`;
     if (window.location.hash !== chapterHash) {
-      history.replaceState(null, '', chapterHash);
+      history.replaceState(history.state, '', chapterHash);
     }
 
     // 計算上一章與下一章
@@ -793,7 +808,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       <div class="chapter-layout">
         <div class="chapter-content">
           ${chapter.id === 'app-glossary' ? glossaryCardsLink(currentLang === 'en') : ''}
-          <div class="article-body" style="--ds-fig-prefix: '${figurePrefix(chapter.id, isEn)}'">
+          <div class="article-body" id="body-${chapter.id}" style="--ds-fig-prefix: '${figurePrefix(chapter.id, isEn)}'">
         ${renderInlineMath(cardify(insertSectionDiagrams(insertSourcedCharts(replaceFigureComments(chapter.contentHtml, chapter.id), chapter.id, currentLang), chapter.id, currentLang, diagrams.specs, diagrams.pictorials)))}
           </div>
         </div>
@@ -838,24 +853,24 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
     // 掛載全站專屬精細互動工程物件模型 (覆蓋全站 25 正式章 + 3 附錄 = 28 全模組 100% 滿貫)
     // 容器在這裡同步插入；物件本體在接近視窗時才載入，不阻擋後面的延伸閱讀與捲動歸位
-    attachEngineeringObjectModel(chapter.id, currentLang, token).catch(err => console.error('engineering object', err));
-    const { renderFurtherReading } = await import('./further-reading.js');
+    attachEngineeringObjectModel(chapter.id, currentLang, token).catch(err => {
+      console.error('engineering object', err);
+      const mountEl = mainCanvasEl.querySelector('.engineering-object-mount');
+      if (token === chapterLoadToken && mountEl) mountEl.innerHTML = loadErrorHtml(currentLang === 'en', true);
+    });
+    enterPage();
+    if (toModel) {
+      const mountEl = mainCanvasEl.querySelector('.engineering-object-mount');
+      jumpTo(mountEl);
+      mountEl.classList.add('flash-highlight');
+      setTimeout(() => mountEl.classList.remove('flash-highlight'), 2000);
+    }
+    const further = await import('./further-reading.js').catch(err => { console.error('延伸閱讀載入失敗:', err); });
     if (token !== chapterLoadToken || !document.body.classList.contains('is-chapter')) return;
-    const readingHtml = renderFurtherReading(chapter.id, currentLang);
+    const readingHtml = further ? further.renderFurtherReading(chapter.id, currentLang) : loadErrorHtml(currentLang === 'en', true);
     if (readingHtml) routeDynamicEl.querySelector('.chapter-content')?.insertAdjacentHTML('beforeend', readingHtml);
-
-    // 捲動至頁首
-    window.scrollTo({ top: 0, behavior: 'instant' });
     updateReadingProgress();
     syncRouteMeta();
-
-    // 手機版自動收合側邊欄
-    if (appSidebarEl) {
-      appSidebarEl.classList.remove('is-open');
-    }
-    if (sidebarBackdropEl) {
-      sidebarBackdropEl.classList.remove('is-active');
-    }
   }
 
   // 重排章節的既有節點：大綱移到正文左側，晶圓位置移到開頭，本章重點與名詞、現場經驗排在該節右側。
@@ -949,7 +964,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   /**
    * 4. 滾動聯動高亮 (ScrollSpy) 與頂部進度條
    */
-  window.addEventListener('scroll', () => {
+  // 等下一格再量：在捲動事件裡量版面，Safari 會放棄內建的捲動錨定，上方插入互動模型時眼前的段落就被推走
+  window.addEventListener('scroll', () => requestAnimationFrame(() => {
     // 頂部進度條
     updateReadingProgress();
 
@@ -984,7 +1000,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     document.querySelectorAll('.toc-link').forEach(link => {
       link.classList.toggle('is-active', link.getAttribute('data-toc-target') === activeId);
     });
-  }, { passive: true });
+  }), { passive: true });
 
   /**
    * 5. 渲染製程全景圖譜 (Atlas 2.0 Modal) — 動態晶圓剖面流與深度模型直達
@@ -1194,15 +1210,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
       card.addEventListener('click', () => {
         closeAtlasModal();
-        window.location.hash = chId;
-        setTimeout(() => {
-          const mountEl = mainCanvasEl.querySelector('.engineering-object-mount');
-          if (mountEl) {
-            mountEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            mountEl.classList.add('flash-highlight');
-            setTimeout(() => mountEl.classList.remove('flash-highlight'), 2000);
-          }
-        }, 150);
+        openChapter(chId, true);
       });
     });
   }
@@ -1230,15 +1238,23 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
   let glossaryBundlePromise = null;
   function loadGlossaryBundle() {
-    if (!glossaryBundlePromise) glossaryBundlePromise = import('./data/glossary-data.js');
+    glossaryBundlePromise ||= import('./data/glossary-data.js').catch(err => {
+      glossaryBundlePromise = null;
+      throw err;
+    });
     return glossaryBundlePromise;
   }
 
   async function renderJargonModal(query = '', tab = 'all') {
     if (!jargonListEl) return;
-    const { GLOSSARY_DATA, JARGON_DATA } = await loadGlossaryBundle();
-    if (!jargonModalEl || !jargonModalEl.classList.contains('is-open')) return;
     const isEn = currentLang === 'en';
+    const bundle = await loadGlossaryBundle().catch(() => null);
+    if (!jargonModalEl || !jargonModalEl.classList.contains('is-open')) return;
+    if (!bundle) {
+      jargonListEl.innerHTML = loadErrorHtml(isEn, true);
+      return;
+    }
+    const { GLOSSARY_DATA, JARGON_DATA } = bundle;
     const t = I18N[currentLang] || I18N.zh;
     let items = [];
     const q = (query || '').trim().toLowerCase();
@@ -1355,8 +1371,12 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       announce(t.search_empty_hint);
       return;
     }
-    const SEARCH_INDEX = await loadSearchIndex();
+    const SEARCH_INDEX = await loadSearchIndex().catch(() => null);
     if (token !== searchToken) return;
+    if (!SEARCH_INDEX) {
+      searchResultsEl.innerHTML = loadErrorHtml(isEn, true);
+      return;
+    }
     const hits = searchEntries(SEARCH_INDEX, keyword, isEn);
 
     if (hits.length === 0) {
@@ -1452,7 +1472,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     return new Promise(resolve => {
       const io = new IntersectionObserver(entries => {
         if (entries.some(entry => entry.isIntersecting)) { io.disconnect(); resolve(); }
-      }, { rootMargin: `${marginPx}px 0px` });
+      }, { rootMargin: `100000px 0px ${marginPx}px` });
       io.observe(el);
     });
   }
@@ -1539,9 +1559,11 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     }
 
     // 2.37.7：互動工程物件（含數十 KB 的資料模組）延到容器接近視窗才載入，首屏標題不必和它搶頻寬與主執行緒；
-    // 容器離視窗 1500px 內就開始載入，一般捲動前已掛好。沒有 IntersectionObserver 時照舊立即載入。
+    // 容器在視窗下方 1500px 內就開始載入，一般捲動前已掛好。沒有 IntersectionObserver 時照舊立即載入。
+    // 容器已在上方（返回、大綱跳到後段）也直接載入，往回捲或回到頂部的途中才不會插進來（3.5.5）
     await whenNearViewport(container, 1500);
     if (token !== chapterLoadToken) return;
+    holdPlace(container);
     const dispose = await mountEngineeringObject(chId, container, lang);
     if (token !== chapterLoadToken) {
       dispose?.();
@@ -1682,29 +1704,11 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   }
 
   function setLanguage(lang) {
+    savePlace();
     currentLang = lang === 'en' ? 'en' : 'zh';
     localStorage.setItem(LANG_STORAGE_KEY, currentLang);
     applyLanguageUI();
-
-    const hash = (window.location.hash || '#home').slice(1);
-    if (hash === 'home' || hash.startsWith('explore') || hash.startsWith('part/') || hash === 'glossary' || hash.startsWith('glossary/')) {
-      renderRoute();
-    } else if (hash) {
-      const [chapterId, query = ''] = hash.split('?');
-      if (!CHAPTER_CATALOG.some(ch => ch.id === chapterId)) {
-        renderRoute();
-        return;
-      }
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const scrollRatio = maxScroll > 0 ? window.scrollY / maxScroll : 0;
-      loadChapter(chapterId || currentChapterId, new URLSearchParams(query).get('from'), new URLSearchParams(query).get('via'));
-      requestAnimationFrame(() => {
-        const newMaxScroll = document.documentElement.scrollHeight - window.innerHeight;
-        if (newMaxScroll > 0) {
-          window.scrollTo({ top: scrollRatio * newMaxScroll, behavior: 'instant' });
-        }
-      });
-    }
+    renderRoute();
   }
 
   // ══════════════════════════════════════════════════════════════════════════
@@ -1778,6 +1782,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     document.body.classList.toggle('is-part', which === 'part');
     document.body.classList.toggle('is-chapter', which === 'chapter');
     document.body.classList.toggle('is-missing', which === 'missing');
+    document.body.classList.toggle('is-failed', which === 'failed');
     if (which !== 'explore') document.body.classList.remove('is-exploring');
     document.documentElement.classList.remove('boot-home', 'boot-explore', 'boot-dynamic');
     document.querySelectorAll('[data-route-link]').forEach(link => {
@@ -1819,14 +1824,16 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     if (label) label.textContent = text;
   }
 
-  function renderNotFound() {
-    showRoutePanel('missing');
+  function renderNotFound(failed = false) {
+    showRoutePanel(failed ? 'failed' : 'missing');
     currentChapterId = '';
     updateSidebarActive('');
     if (tocListEl) tocListEl.innerHTML = '';
     const isEn = currentLang === 'en';
-    document.getElementById('route-dynamic').innerHTML = notFoundHtml(isEn);
+    document.getElementById('route-dynamic').innerHTML = failed ? loadErrorHtml(isEn) : notFoundHtml(isEn);
     mainCanvasEl.focus({ preventScroll: true });
+    if (failed) window.scrollTo({ top: 0, behavior: 'instant' }); // 不動這筆紀錄的位置，重試成功後才回得去
+    else enterPage();
     updateReadingProgress();
     syncRouteMeta();
   }
@@ -1867,6 +1874,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     slot.innerHTML = `<section class="home-toc" aria-labelledby="homePartsTitle"><h2 id="homePartsTitle">${t.home_parts_title}</h2><p>${t.home_parts_lead}</p><div class="part-card-list">${cards}</div></section>`;
     document.getElementById('homeScenarios').innerHTML = SCENARIOS.map(s => `<li><a href="#explore/${s.id}"><strong>${escapeHtml(isEn ? s.questionEn : s.question)}</strong><span>${escapeHtml(isEn ? s.titleEn : s.title)}</span></a></li>`).join('');
     mountFabFlow(document.getElementById('home-fab-flow'), FAB_FLOW_NODES, isEn, t.fab_flow_title);
+    enterPage();
     updateReadingProgress();
     syncRouteMeta();
   }
@@ -1884,6 +1892,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     host.innerHTML = renderGlossaryPage(currentLang, slug);
     bindGlossaryPage(host, slug);
     mainCanvasEl.focus({ preventScroll: true });
+    enterPage(Boolean(slug));
     updateReadingProgress();
     syncRouteMeta();
   }
@@ -1929,6 +1938,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     document.getElementById('route-dynamic').innerHTML = `<article class="part-entry">${crumb}<p class="ds-kicker">${t.part_kicker}</p><h1>${escapeHtml(name)}</h1><p class="home-lead">${escapeHtml(lead)}</p><ol class="chapter-preview-list">${cards}</ol></article>`;
     if (tocListEl) tocListEl.innerHTML = '';
     mainCanvasEl.focus({ preventScroll: true });
+    enterPage();
     updateReadingProgress();
     syncRouteMeta();
   }
@@ -2016,8 +2026,33 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     }
   }
 
+  /** 下載失敗的說明與重試；inline 用在頁內的一塊（互動模型、搜尋結果、行話字典） */
+  function loadErrorHtml(isEn, inline = false) {
+    const hint = isEn ? 'The download failed. Check your network connection, then try again.' : '下載沒有完成。請檢查網路連線，再試一次。';
+    const retry = `<button type="button" class="home-action is-primary" data-reload>${isEn ? 'Try again' : '再試一次'}</button>`;
+    if (inline) return `<div class="load-error" role="status"><p>${hint}</p>${retry}</div>`;
+    return `<article class="not-found">
+      <h1>${isEn ? 'This page did not load' : '這一頁沒有載入'}</h1>
+      <p class="home-lead">${hint}</p>
+      <div class="home-actions">${retry}<a class="home-action" href="#home">${isEn ? 'Back to the home page' : '回到首頁'}</a></div>
+    </article>`;
+  }
+
+  /** 連得上才重新載入；還沒連上就重新載入，整頁會換成瀏覽器的離線頁，讀到的位置也不見 */
+  function reloadPage() {
+    const token = chapterLoadToken;
+    return fetch(window.location.pathname, { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout?.(8000) }).then(() => {
+      if (token === chapterLoadToken) window.location.reload();
+    });
+  }
+
   // 3. 情境與教材共用 Hash 路由，保留舊章節網址。
+  let failedBefore = false;
   function renderRoute() {
+    leavePage();
+    // 手機的章節選單換頁就收起，載入失敗時才看得到說明與重試
+    appSidebarEl?.classList.remove('is-open');
+    sidebarBackdropEl?.classList.remove('is-active');
     disposeCurrentEngineeringObject?.();
     disposeCurrentEngineeringObject = null;
     chapterLoadToken += 1;
@@ -2025,7 +2060,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const normalized = normalizeChapterHref(hashValue);
     if (normalized && normalized !== '#') hashValue = normalized;
     if (!hashValue.startsWith('#')) hashValue = '#home';
-    if (window.location.hash !== hashValue) history.replaceState(null, '', hashValue);
+    if (window.location.hash !== hashValue) history.replaceState(history.state, '', hashValue);
     const hash = hashValue.slice(1);
     // 英文模式下全站路由之外部連結提示同步切換為英文
     const scopedEnglish = currentLang === 'en';
@@ -2036,41 +2071,47 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       const label = scopedEnglish ? en : zh;
       document.querySelector(`.ext-hub-btn[href="${href}"]`)?.setAttribute('title', label);
     }
+    let page; // 需要下載模組或資料的頁面；失敗時在下面統一處理
     if (hash === 'home') {
       renderHome();
     } else if (hash === 'explore' || hash.startsWith('explore/')) {
       showRoutePanel('explore');
       // 情境探索模組（含情境圖、訊號判讀、練習題）只在本路由載入，章節頁與首頁不必下載（2.36.9）
       const token = chapterLoadToken;
-      import('./scenario-explorer.js').then(({ renderExplorer }) => {
+      page = import('./scenario-explorer.js').then(({ renderExplorer }) => {
         if (token !== chapterLoadToken) return;
         renderExplorer(document.getElementById('explore-slot'), `#${hash}`);
+        // 情境頁自己在下一個畫格捲到所選節點，返回時的位置要排在它後面
+        requestAnimationFrame(() => { if (token === chapterLoadToken) enterPage(true); });
         updateReadingProgress();
-      }).catch(err => {
-        // 模組下載失敗（離線、部署換版）時沿用找不到頁面的提示，不留空白
-        console.error('情境探索模組載入失敗:', err);
-        if (token !== chapterLoadToken) return;
-        renderNotFound();
       });
       if (tocListEl) tocListEl.innerHTML = '';
-      appSidebarEl.classList.remove('is-open');
-      sidebarBackdropEl.classList.remove('is-active');
       currentChapterId = '';
       updateSidebarActive('');
       updateReadingProgress();
       syncRouteMeta();
     } else if (hash.startsWith('part/')) {
-      renderPart(hash.slice(5).split('?')[0]);
+      page = renderPart(hash.slice(5).split('?')[0]);
     } else if (hash === 'glossary' || hash.startsWith('glossary/')) {
-      renderGlossary();
+      page = renderGlossary();
     } else {
       const [chapterId, query = ''] = hash.split('?');
       if (CHAPTER_CATALOG.some(ch => ch.id === chapterId)) {
-        loadChapter(chapterId, new URLSearchParams(query).get('from'), new URLSearchParams(query).get('via'));
+        page = loadChapter(chapterId, new URLSearchParams(query).get('from'), new URLSearchParams(query).get('via'));
       } else {
         renderNotFound();
       }
     }
+    // 下載失敗（斷線、部署換版）：說明原因並提供重試，不留著上一頁的內容
+    const token = chapterLoadToken;
+    page?.catch(err => {
+      console.error('頁面載入失敗:', err);
+      if (token !== chapterLoadToken) return;
+      renderNotFound(true);
+      // Firefox 與 Safari 記得下載失敗的檔案，連上後再點也不會重新下載：第二次失敗就重新載入整頁
+      if (failedBefore) reloadPage().catch(() => {});
+      failedBefore = true;
+    });
   }
   window.addEventListener('hashchange', renderRoute);
 
@@ -2128,13 +2169,29 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     // 情境／章節的原生連結使用瀏覽器歷史，段落錨點保留章節資訊。
     const localLink = e.target.closest('a[href^="#"]');
     if (localLink && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return;
+    // 略過連結只移動焦點；網址的 # 是頁面路由，交給瀏覽器會變成「找不到頁面」
+    if (localLink?.classList.contains('skip-link')) {
+      e.preventDefault();
+      mainCanvasEl.focus({ preventScroll: true });
+      return;
+    }
+    const retry = e.target.closest('[data-reload]');
+    if (retry) {
+      reloadPage().catch(() => { retry.textContent = currentLang === 'en' ? 'Still offline. Try again' : '還沒連上，再試一次'; });
+      return;
+    }
+    // 連到目前這一頁：不換頁（Firefox 會因此清掉這筆紀錄的位置）；這一頁載入失敗時再載入一次
+    if (localLink?.getAttribute('href') === window.location.hash) {
+      e.preventDefault();
+      if (document.body.classList.contains('is-failed')) { renderRoute(); return; }
+    }
     if (localLink && (localLink.classList.contains('toc-link') || localLink.closest('.article-body, .chapter-key-takeaways'))) {
       const href = normalizeChapterHref(localLink.getAttribute('href'));
       if (!/^#(?:ch\d{2}|app-|explore)/.test(href)) {
         let id;
         try { id = decodeURIComponent(href.slice(1)); } catch { return; }
         const target = document.getElementById(id);
-        if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'instant', block: 'start' }); }
+        if (target) { e.preventDefault(); jumpTo(target); }
       }
     }
     // 側邊欄點擊
@@ -2142,8 +2199,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     if (navLink) {
       e.preventDefault();
       const targetId = navLink.getAttribute('data-ch-id');
-      if (window.location.hash === `#${targetId}`) loadChapter(targetId);
-      else window.location.hash = targetId;
+      openChapter(targetId);
       return;
     }
 
@@ -2163,32 +2219,13 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       return;
     }
 
-    // 製程圖譜卡片跳轉
-    const atlasCard = e.target.closest('.atlas-card');
-    if (atlasCard) {
-      const targetId = atlasCard.getAttribute('data-jump-ch');
-      closeAtlasModal();
-      loadChapter(targetId);
-      return;
-    }
-
     // 全文搜尋結果跳轉
     const searchCard = e.target.closest('[data-search-target]');
     if (searchCard) {
       const targetId = searchCard.getAttribute('data-search-target');
       const jumpModel = searchCard.getAttribute('data-jump-model') === 'true' || !!e.target.closest('[data-jump-model="true"]');
       searchModalEl.classList.remove('is-open');
-      loadChapter(targetId);
-      if (jumpModel) {
-        setTimeout(() => {
-          const mountEl = mainCanvasEl.querySelector('.engineering-object-mount');
-          if (mountEl) {
-            mountEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            mountEl.classList.add('flash-highlight');
-            setTimeout(() => mountEl.classList.remove('flash-highlight'), 2000);
-          }
-        }, 150);
-      }
+      openChapter(targetId, jumpModel);
       return;
     }
 
@@ -2318,7 +2355,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   // 8. 回到頂部按鈕
   if (backToTopBtn) {
     backToTopBtn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'instant' }); // 平滑捲動途中有內容插入時，Safari 會停在半路
     });
   }
 
@@ -2426,6 +2463,9 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       return;
     }
 
+    // 照片、計算機、測驗、圖解這些視窗開著時，快捷鍵不作用在後面的頁面
+    if (document.querySelector('dialog[open]')) return;
+
     // / 或 Ctrl+K 開啟全域搜尋
     if ((e.key === '/' && !isInputActive) || (e.key === 'k' && (e.ctrlKey || e.metaKey))) {
       e.preventDefault();
@@ -2445,16 +2485,16 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     // [ 前往上一章
     if (e.key === '[') {
       if (document.body.classList.contains('is-exploring')) return;
-      const idx = CHAPTER_CATALOG.findIndex(c => c.id === currentChapterId);
-      if (idx > 0) loadChapter(CHAPTER_CATALOG[idx - 1].id);
+      const idx = CHAPTER_CATALOG.findIndex(c => c.id === window.location.hash.slice(1).split('?')[0]); // 看網址：還在下載或載入失敗的那一章也算
+      if (idx > 0) openChapter(CHAPTER_CATALOG[idx - 1].id);
       return;
     }
 
     // ] 前往下一章
     if (e.key === ']') {
       if (document.body.classList.contains('is-exploring')) return;
-      const idx = CHAPTER_CATALOG.findIndex(c => c.id === currentChapterId);
-      if (idx < CHAPTER_CATALOG.length - 1) loadChapter(CHAPTER_CATALOG[idx + 1].id);
+      const idx = CHAPTER_CATALOG.findIndex(c => c.id === window.location.hash.slice(1).split('?')[0]);
+      if (idx < CHAPTER_CATALOG.length - 1) openChapter(CHAPTER_CATALOG[idx + 1].id);
       return;
     }
 

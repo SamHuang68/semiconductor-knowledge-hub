@@ -1,0 +1,666 @@
+/**
+ * verify-routes.mjs
+ *
+ * 上線前把每一頁真的打開一次（3.5.5）。其他門禁多半讀原始碼，擋不住執行時才出現的錯誤。
+ * 1. 逐頁打開：41 個路由 × 中英文。沒有程式錯誤、沒有本機檔案下載失敗、內容有出來；章節的互動模型與它的視窗都打得開。
+ * 2. 換頁與位置：從連結進來由頁首開始；返回、重新整理、切換語言回到原處；大綱與直達模型落在頁首下方；模型在上方插入、手機轉向、改變內文寬度時段落不動。
+ * 3. 側欄與按鍵換章、略過連結、視窗中的快捷鍵、斷線時的說明與重試、靜態頁進互動版的語言。
+ *
+ * 用法：node scripts/build-site.mjs && node scripts/verify-routes.mjs [只跑名稱含這段文字的檢查]
+ * 外部網址一律擋掉，不需要網路。GitHub 只跑 Chrome；改到捲動或位置時，本機再用 ENGINE=firefox 與 ENGINE=webkit 各跑一次，三種瀏覽器補捲動的時機不同。
+ * WebKit 在「滾輪正好碰上模型插入」時約 7% 仍會推移，是瀏覽器本身沒有補位；3.5.4 是每次都推移。
+ * 點擊與捲動用真的滑鼠：滑鼠停在頁面上時，Chrome 自己補的捲動會先到，由程式觸發點擊看不出錯誤。
+ */
+import { resolveBrowserLaunchOptions, resolvePlaywrightPackage } from './playwright-launch.mjs';
+import { startStaticServer } from './static-server.mjs';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import os from 'node:os';
+
+const CHAPTERS = [...Array.from({ length: 25 }, (_, i) => `ch${String(i).padStart(2, '0')}`), 'app-glossary', 'app-jargon', 'app-reading'];
+const ROUTES = ['home', ...Array.from({ length: 7 }, (_, i) => `part/part-${i}`), 'part/part-app', 'glossary', 'glossary/euv', 'explore', 'explore/journey/wafer', ...CHAPTERS];
+const PHONE = { width: 390, height: 844 };
+const DESKTOP = { width: 1440, height: 900 };
+
+const ENGINE = process.env.ENGINE || 'chromium';
+const { server, rootUrl } = await startStaticServer();
+const browser = await resolvePlaywrightPackage()[ENGINE].launch(ENGINE === 'chromium' ? resolveBrowserLaunchOptions() : {});
+
+const opened = new AsyncLocalStorage(); // 這項檢查開過的分頁；做完就關，不然會一直在背景跑，越後面的檢查越慢
+async function open({ lang = 'zh', viewport = DESKTOP, noAnchoring = false } = {}) {
+  const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
+  opened.getStore().push(context);
+  await context.addInitScript(([key, value]) => {
+    if (location.protocol === 'http:' && !localStorage.getItem(key)) localStorage.setItem(key, value);
+  }, ['semi_preferred_lang', lang]);
+  if (noAnchoring) await context.addInitScript(() => {
+    const supports = CSS.supports.bind(CSS);
+    CSS.supports = (...args) => !String(args[0]).includes('overflow-anchor') && supports(...args);
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(15000);
+  page.errors = [];
+  await page.route('**/*', route => {
+    const url = route.request().url();
+    if (!url.startsWith(rootUrl)) return route.abort();
+    // 重現 Safari 26 以前：瀏覽器不會自己補捲動位置
+    if (noAnchoring && url.endsWith('/styles.css')) return route.fetch().then(async res => route.fulfill({ response: res, body: `${await res.text()}\n* { overflow-anchor: none !important; }` }));
+    return route.continue();
+  });
+  page.on('pageerror', err => { if (!err.message.startsWith('ResizeObserver loop')) page.errors.push(`程式錯誤：${err.message}`); }); // 那是 Safari 的提醒，不是錯誤
+  page.on('console', msg => {
+    // 下載失敗由下面兩個事件判斷，主控台的這一種訊息分不出是不是被擋掉的外部網址
+    if (msg.type() !== 'error' || /^Failed to load resource|Cross-Origin Request Blocked/.test(msg.text())) return;
+    page.errors.push(`主控台錯誤：${msg.text().slice(0, 160)}`);
+  });
+  page.on('requestfailed', req => { if (req.url().startsWith(rootUrl) && !req.failure()?.errorText.includes('ABORTED')) page.errors.push(`下載失敗：${req.url()}`); });
+  page.on('response', res => { if (res.url().startsWith(rootUrl) && res.status() >= 400) page.errors.push(`${res.status()} ${res.url()}`); });
+  return page;
+}
+
+/** 重新載入並開到某一頁，等內容與字型就緒；只換 # 不會重新載入，所以每次換一個查詢字串 */
+let visit = 0;
+async function go(page, route) {
+  await page.goto(`${rootUrl}?visit=${visit += 1}#${route}`);
+  await ready(page);
+}
+async function ready(page) {
+  await page.waitForFunction(() => {
+    const panel = document.querySelector('.route-panel:not([hidden])');
+    if (panel?.querySelector('[data-reload]')) return true; // 載入失敗的說明頁
+    if (!panel || panel.innerText.trim().length < 120) return false;
+    if (panel.id === 'route-explore' && !document.getElementById('explore-slot').childElementCount) return false; // 頁首先出現，內容晚一點才到
+    // 換章時網址先變、畫面後變，要等標題的章號對上才是新的一章
+    const chapter = location.hash.match(/^#ch(\d+)/)?.[1];
+    return !chapter || (panel.querySelector('.further-reading') && Number(panel.querySelector('h1').textContent.match(/\d+/)[0]) === Number(chapter));
+  });
+  await page.evaluate(() => document.fonts.ready.then(() => 0));
+  await settled(page);
+}
+/** 等頁面高度與捲動位置連續 0.8 秒不變；固定秒數在慢的機器上會量到一半的畫面 */
+const settled = page => page.evaluate(async () => {
+  let last = '';
+  for (let i = 0, same = 0; i < 60 && same < 4; i += 1) {
+    await new Promise(resolve => setTimeout(() => requestAnimationFrame(resolve), 200));
+    const now = `${document.documentElement.scrollHeight} ${Math.round(window.scrollY)}`;
+    same = now === last ? same + 1 : 0;
+    last = now;
+  }
+});
+const loadModel = page => page.waitForFunction(() => {
+  const mount = document.querySelector('.engineering-object-mount');
+  if (!mount?.querySelector('.eng-obj-card')) mount?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  return Boolean(mount?.querySelector('.eng-obj-card'));
+}, null, { polling: 100 });
+const scrollTo = async (page, y) => {
+  await page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), y);
+  await settled(page);
+};
+/** 章節：捲到互動模型後面第 nth 節，預設停在中段。不用固定的 px，不同系統的字型會讓同一個 px 落在不同段落 */
+const readSection = async (page, nth, part = 0.4) => {
+  await page.evaluate(([n, share]) => {
+    const mount = document.querySelector('.engineering-object-mount');
+    const tops = [...document.querySelectorAll('.toc-link')].map(link => document.getElementById(link.dataset.tocTarget))
+      .filter(el => mount.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).map(el => el.getBoundingClientRect().top + window.scrollY);
+    window.scrollTo({ top: tops[n] + (tops[n + 1] - tops[n]) * share, behavior: 'instant' });
+  }, [nth, part]);
+  await settled(page);
+};
+/** 讀到互動模型裡面：模型頂端在視窗上緣外 500px，滑鼠停在頁面上 */
+const intoModel = async (page, route) => {
+  await go(page, route);
+  await loadModel(page);
+  await page.evaluate(() => window.scrollBy({ top: document.querySelector('.engineering-object-mount').getBoundingClientRect().top + 500, behavior: 'instant' }));
+  await page.mouse.move(page.viewportSize().width / 2, 450);
+  await settled(page);
+};
+const modelTop = page => page.evaluate(() => Math.round(document.querySelector('.engineering-object-mount').getBoundingClientRect().top));
+const scrollY = page => page.evaluate(() => Math.round(window.scrollY));
+/** 眼前讀到的是哪一段、在畫面哪個高度：用內容辨認，不看整頁的像素 */
+const seen = page => page.evaluate(() => {
+  const list = [...document.querySelectorAll('.route-panel:not([hidden]) :is(h1, h2, h3, p, li, td)')];
+  const i = list.findIndex(el => { const r = el.getBoundingClientRect(); return el.getClientRects().length && !el.closest('.app-toc') && r.height > 4 && r.bottom > 110 && r.top < window.innerHeight; });
+  return { text: list[i]?.textContent.replace(/\s+/g, ' ').trim().slice(0, 30), top: Math.round(list[i]?.getBoundingClientRect().top) };
+});
+const samePlace = (label, a, b, tolerance = 4) => (a.text === b.text && Math.abs(a.top - b.top) <= tolerance ? [] : [`${label}：原本看到「${a.text}」(${a.top}px)，回來看到「${b.text}」(${b.top}px)`]);
+
+const checks = [];
+const check = (name, run) => checks.push({ name, run });
+
+// ── 1. 逐頁打開 ──────────────────────────────────────────────────────────────
+const DIALOGS = ['.btn-open-lightbox', '.btn-open-calc', '.btn-open-quiz', '.btn-open-ocap'];
+const GROUPS = 4;
+for (const lang of ['zh', 'en']) {
+  for (let g = 0; g < GROUPS; g += 1) {
+    const routes = ROUTES.filter((_, i) => i % GROUPS === g);
+    check(`逐頁打開（${lang}，第 ${g + 1}／${GROUPS} 組，${routes.length} 頁）：無程式錯誤、無檔案下載失敗、內容與模型都有出來`, async () => {
+      const page = await open({ lang });
+      const failures = [];
+      for (const route of routes) {
+        page.errors.length = 0;
+        try {
+          await go(page, route);
+          const state = await page.evaluate(() => ({ missing: document.body.classList.contains('is-missing'), failed: Boolean(document.querySelector('[data-reload]')), h1: document.querySelector('.route-panel:not([hidden]) h1')?.textContent.trim() }));
+          if (state.missing || state.failed || !state.h1) failures.push(`#${route} 沒有正常內容：${JSON.stringify(state)}`);
+          if (CHAPTERS.includes(route)) {
+            await loadModel(page);
+            for (const selector of DIALOGS) {
+              const button = page.locator(`.engineering-object-mount ${selector}`).first();
+              if (!await button.count()) continue;
+              await button.evaluate(el => el.click());
+              await page.locator('dialog[open]').waitFor();
+              await page.keyboard.press('Escape');
+              await page.locator('dialog[open]').waitFor({ state: 'detached' });
+            }
+          }
+        } catch (err) {
+          failures.push(`#${route} ${err.message.split('\n')[0]}`);
+        }
+        failures.push(...page.errors.map(text => `#${route} ${text}`));
+      }
+      await page.context().close();
+      return failures;
+    });
+  }
+}
+
+check('全站的搜尋、製程圖譜、行話字典與快捷鍵視窗打得開，而且有內容', async () => {
+  const page = await open();
+  await go(page, 'home');
+  await page.keyboard.press('/');
+  await page.keyboard.type('CMP');
+  await page.locator('[data-search-target]').first().waitFor();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('m');
+  await page.locator('.atlas-card').nth(11).waitFor();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('j');
+  await page.waitForFunction(() => document.querySelector('.jargon-modal.is-open')?.innerText.length > 2000);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('?');
+  await page.waitForFunction(() => [...document.querySelectorAll('.is-open')].some(el => el.innerText.length > 100));
+  return page.errors;
+});
+
+// ── 2. 換頁與位置 ────────────────────────────────────────────────────────────
+check('從章節中段點連結到首頁、分部與別章，一律由頁首開始', async () => {
+  const page = await open();
+  const failures = [];
+  for (const route of ['home', 'part/part-1', 'explore', 'glossary', 'ch06']) {
+    await go(page, 'ch04');
+    await scrollTo(page, 6000);
+    await page.evaluate(hash => { window.oldTitle = document.querySelector('.route-panel:not([hidden]) h1'); const link = document.createElement('a'); link.href = `#${hash}`; document.querySelector('.article-body').append(link); link.click(); }, route);
+    await page.waitForFunction(() => !window.oldTitle.getClientRects().length); // 舊頁已經不在畫面上
+    await ready(page);
+    const y = await scrollY(page);
+    if (y > 2) failures.push(`#ch04 → #${route} 停在 ${y}px`);
+  }
+  return failures;
+});
+
+for (const [label, viewport] of [['1440px', DESKTOP], ['390px', PHONE]]) {
+  check(`${label}：點術語或搜尋結果後按返回，回到原來那一段`, async () => {
+    const page = await open({ viewport });
+    const failures = [];
+    for (const [route, section] of [['ch04', 1], ['ch13', 0], ['ch21', 2]]) {
+      await go(page, route);
+      await readSection(page, section);
+      const before = await seen(page);
+      await page.evaluate(() => [...document.querySelectorAll('.article-body a[href^="#glossary/"]')].find(el => el.getClientRects().length).click());
+      await page.waitForFunction(() => document.body.classList.contains('is-glossary'));
+      await ready(page);
+      await page.goBack();
+      await ready(page);
+      failures.push(...samePlace(`#${route} 術語`, before, await seen(page)));
+    }
+    await page.keyboard.press('/');
+    await page.keyboard.type('CMP');
+    await page.locator('.search-read-chapter-btn').first().waitFor();
+    const before = await seen(page);
+    await page.locator('.search-read-chapter-btn').first().evaluate(el => el.click());
+    await page.waitForFunction(() => location.hash !== '#ch21');
+    await ready(page);
+    await page.goBack();
+    await ready(page);
+    // 搜尋視窗開著時正文窄 12px，換行不同，同一段的高度會差一點
+    failures.push(...samePlace('#ch21 搜尋', before, await seen(page), 40));
+    for (const route of ['ch05', 'ch12']) {
+      await intoModel(page, route);
+      await page.locator('.brand-cluster').click();
+      await page.waitForFunction(() => document.body.classList.contains('is-home'));
+      await ready(page);
+      await page.mouse.move(viewport.width / 2, 450);
+      await page.goBack();
+      await ready(page);
+      const top = await modelTop(page);
+      if (Math.abs(top + 500) > 4) failures.push(`#${route} 讀到模型中間再返回：模型頂端由 -500 變 ${top}px`);
+    }
+    // 返回後按 Home 到得了頁首；再按「下一頁」與返回，仍在頁首
+    await page.keyboard.press('Home');
+    await settled(page);
+    await page.goForward();
+    await ready(page);
+    await page.goBack();
+    await ready(page);
+    const y = await scrollY(page);
+    if (y > 2) failures.push(`返回後按 Home，停在 ${y}px`);
+    return failures;
+  });
+
+  check(`${label}：重新整理後停在原來那一段；切換語言後停在同一個小標`, async () => {
+    const page = await open({ viewport });
+    const failures = [];
+    for (const [route, place] of [['ch04', 1], ['ch05', 2], ['glossary', 12000], ['home', 900], ['explore/pattern/expose', 600]]) {
+      await go(page, route);
+      await (route.startsWith('ch') ? readSection : scrollTo)(page, place);
+      const before = await seen(page);
+      await page.reload();
+      await ready(page);
+      failures.push(...samePlace(`#${route} 重新整理`, before, await seen(page)));
+    }
+    await intoModel(page, 'ch08');
+    const nudge = setInterval(() => page.mouse.move(viewport.width / 2 + Date.now() % 2, 450).catch(() => {}), 60); // 載入時滑鼠還在動
+    await page.reload();
+    await ready(page);
+    clearInterval(nudge);
+    const top = await modelTop(page);
+    if (Math.abs(top + 500) > 4) failures.push(`#ch08 讀到模型中間再重新整理：模型頂端由 -500 變 ${top}px`);
+    // 剛捲完就重新整理，還沒等到捲動停止後的記錄
+    await scrollTo(page, 9000);
+    const block = await page.evaluate(() => { window.scrollBy({ top: 900, behavior: 'instant' }); return Math.round(window.scrollY); });
+    await page.reload();
+    await ready(page);
+    if (Math.abs(await scrollY(page) - block) > 4) failures.push(`#ch08 捲到 ${block}px 馬上重新整理，回到 ${await scrollY(page)}px`);
+    const heading = () => page.evaluate(() => {
+      const list = [...document.querySelectorAll('.route-panel:not([hidden]) :is(h1, h2, h3)')].filter(el => !el.closest('.engineering-object-mount'));
+      return list.findLastIndex(el => el.getBoundingClientRect().top <= document.querySelector('.app-header').getBoundingClientRect().bottom + 40);
+    });
+    const switchTo = async lang => {
+      await page.evaluate(to => { window.oldTitle = document.querySelector('.route-panel:not([hidden]) h1'); }, lang);
+      const button = page.locator(`.lang-btn[data-lang="${lang}"]`).first();
+      if (await button.isVisible()) await button.click();
+      else await button.evaluate(el => el.click()); // 手機的語言鍵在「更多」裡
+      await page.waitForFunction(() => !window.oldTitle.isConnected);
+      await ready(page);
+    };
+    await go(page, 'ch04');
+    await switchTo('en');
+    // 由英文換成較短的中文，而且停在該節快結束的地方：最容易落到下一節
+    for (const [route, place] of [['ch04', 1], ['ch13', 2], ['ch16', 1], ['glossary', 9000]]) {
+      await go(page, route);
+      await (route.startsWith('ch') ? readSection : scrollTo)(page, place, 0.9);
+      const before = await heading();
+      await switchTo('zh');
+      const after = await heading();
+      if (before < 2 || after !== before) failures.push(`#${route} 切換語言：原本在第 ${before} 個小標，換完在第 ${after} 個`);
+      await switchTo('en');
+    }
+    await intoModel(page, 'ch05');
+    await switchTo('zh');
+    const shown = await modelTop(page);
+    if (shown > 120 || shown < -900) failures.push(`#ch05 讀到模型中間再切換語言：模型頂端由 -500 變 ${shown}px`);
+    return failures;
+  });
+
+  check(`${label}：大綱跳轉停在該節標題，直達模型停在模型頂端`, async () => {
+    const page = await open({ viewport });
+    const failures = [];
+    for (const route of ['ch04', 'ch05', 'ch13', 'ch16', 'ch20', 'ch22']) {
+      await go(page, route);
+      await page.evaluate(() => {
+        const mount = document.querySelector('.engineering-object-mount');
+        const link = [...document.querySelectorAll('.toc-link')].find(el => mount.compareDocumentPosition(document.getElementById(el.dataset.tocTarget)) & Node.DOCUMENT_POSITION_FOLLOWING);
+        const heading = document.getElementById(link.dataset.tocTarget);
+        link.click();
+        window.probe = heading;
+      });
+      await page.waitForSelector('.eng-obj-card');
+      await settled(page);
+      const top = await page.evaluate(() => [window.probe.getBoundingClientRect().top, document.querySelector('.engineering-object-mount').offsetHeight].map(Math.round));
+      if (top[0] < 50 || top[0] > 120 || top[1] < 500) failures.push(`#${route} 標題在 ${top[0]}px（模型高 ${top[1]}px）`);
+    }
+    await page.keyboard.press('/');
+    await page.keyboard.type('CMP');
+    await page.locator('.search-direct-model-btn').first().click();
+    await page.waitForFunction(() => location.hash !== '#ch22');
+    await ready(page);
+    await page.waitForSelector('.eng-obj-card');
+    await settled(page);
+    let top = await modelTop(page);
+    if (top < 50 || top > 120) failures.push(`直達微觀模型停在 ${top}px`);
+    for (const route of ['ch05', 'ch12']) {
+      await go(page, 'home');
+      await page.keyboard.press('m');
+      await page.locator(`.atlas-card[data-jump-ch="${route}"]`).first().click();
+      await page.waitForFunction(id => location.hash === `#${id}`, route);
+      await ready(page);
+      await page.waitForSelector('.eng-obj-card');
+      await settled(page);
+      top = await modelTop(page);
+      if (top < 50 || top > 120) failures.push(`製程圖譜到 #${route}，模型停在 ${top}px`);
+    }
+    return failures;
+  });
+}
+
+for (const [engine, noAnchoring] of [['瀏覽器自己補位', false], ...(ENGINE === 'firefox' ? [] : [['瀏覽器不會補位（Safari 26 以前）', true]])]) check(`往回捲或停著時遇到模型插入，眼前的段落不動：${engine}`, async () => {
+  const page = await open({ viewport: PHONE, noAnchoring });
+  const failures = [];
+  await page.mouse.move(195, 420);
+  for (const route of ['ch04', 'ch13', 'ch16']) {
+    // 先壓住模型的檔案，往回捲到它開始下載才放行，每次都測得到「讀到一半才插入」。
+    // 放行後在原地上下來回捲：一直往上捲的話，慢的機器還沒插入，讀者就已經捲過模型，量到的不是眼前的段落
+    let release;
+    let asked = false;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route(`**/engineering/${route}.js`, async request => { asked = true; await held; await request.fallback(); });
+    await go(page, route);
+    const start = await page.evaluate(() => {
+      const links = document.querySelectorAll('.toc-link');
+      const link = links[links.length - 2];
+      window.probe = document.getElementById(link.dataset.tocTarget);
+      link.click();
+      return document.querySelector('.engineering-object-mount').childElementCount;
+    });
+    await settled(page);
+    const before = await page.evaluate(() => window.probe.getBoundingClientRect().top);
+    let scrolled = 0;
+    const wheel = async by => { scrolled += by; await page.mouse.wheel(0, by); await page.waitForTimeout(60); };
+    const inserted = () => page.evaluate(() => Boolean(document.querySelector('.eng-obj-card')));
+    for (let i = 0; i < 70 && !asked; i += 1) await wheel(-300);
+    release();
+    for (let i = 0; i < 150 && !await inserted(); i += 1) await wheel(i % 2 ? -300 : 300);
+    const found = await inserted();
+    for (let i = 0; i < 3; i += 1) await wheel(-300);
+    await settled(page);
+    const moved = Math.round(await page.evaluate(() => window.probe.getBoundingClientRect().top) - before + scrolled);
+    if (start || !found) failures.push(`#${route} 沒有測到模型中途插入`);
+    else if (Math.abs(moved) > 4) failures.push(`#${route} 段落被推走 ${moved}px`);
+  }
+  // 停著不動，模型的位置正好藏在頁首後面：瀏覽器會對準看不到的內容
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route('**/engineering/ch05.js', async request => { await held; await request.fallback(); });
+  await go(page, 'ch05');
+  await page.evaluate(() => window.scrollBy({ top: document.querySelector('.engineering-object-mount').getBoundingClientRect().top - document.querySelector('.app-header').getBoundingClientRect().bottom + 20, behavior: 'instant' }));
+  await settled(page);
+  const nextTop = () => page.evaluate(() => Math.round(document.querySelector('.engineering-object-mount').nextElementSibling.getBoundingClientRect().top));
+  const before = await nextTop();
+  release();
+  await page.waitForSelector('.eng-obj-card');
+  await settled(page);
+  const after = await nextTop();
+  if (Math.abs(after - before) > 4) failures.push(`#ch05 停著時段落被推走 ${after - before}px`);
+  return failures;
+});
+
+// 列印版面會展開收合的表格，瀏覽器在裡面補的捲動印完還留著，時有時無，所以印兩次。只有 Chromium 能在這裡真的列印
+if (ENGINE === 'chromium') check('列印後，眼前的段落還在原處', async () => {
+  const page = await open();
+  const failures = [];
+  for (const route of ['ch20', 'ch20']) {
+    await go(page, route);
+    await page.evaluate(() => {
+      const links = document.querySelectorAll('.toc-link');
+      const link = links[Math.floor(links.length * 0.8)];
+      window.probe = document.getElementById(link.dataset.tocTarget);
+      link.click();
+    });
+    await settled(page);
+    const top = () => page.evaluate(() => Math.round(window.probe.getBoundingClientRect().top));
+    const before = await top();
+    await page.pdf();
+    await settled(page);
+    const after = await top();
+    if (Math.abs(after - before) > 4) failures.push(`#${route} 段落移了 ${after - before}px`);
+  }
+  return failures;
+});
+
+const LANDSCAPE = { width: PHONE.height, height: PHONE.width };
+for (const [label, viewport, turned] of [['手機轉向', PHONE, LANDSCAPE], ['改變桌面視窗寬度', DESKTOP, { width: 1000, height: 900 }], ['展開左側章節欄', DESKTOP, null]]) check(`${label}後，眼前的段落還在原處`, async () => {
+  const page = await open({ viewport });
+  const failures = [];
+  for (const route of ['ch05', 'ch13', 'ch16']) {
+    await go(page, route);
+    await loadModel(page);
+    await settled(page);
+    const start = await page.evaluate(() => {
+      window.scrollBy({ top: document.querySelector('.engineering-object-mount').getBoundingClientRect().bottom + 900, behavior: 'instant' });
+      window.probe = [...document.querySelectorAll('.article-body :is(h2, h3, p, li)')].find(el => el.getClientRects().length && el.getBoundingClientRect().top >= 110);
+      return window.probe.getBoundingClientRect().top;
+    });
+    await settled(page);
+    for (const [name, size] of [['改變', turned], ['恢復', viewport]]) {
+      if (turned) await page.setViewportSize(size);
+      else await page.locator('#sidebarRailToggle').click();
+      await settled(page);
+      const moved = Math.round(await page.evaluate(() => window.probe.getBoundingClientRect().top) - start);
+      if (Math.abs(moved) > 120) failures.push(`#${route} ${name}寬度後段落移了 ${moved}px`);
+    }
+  }
+  return failures;
+});
+
+check('手機轉橫看模型，分頁列還在畫面上，點分頁時不移動；放大模型後轉向再關閉，轉回來仍在原處', async () => {
+  const page = await open({ viewport: PHONE });
+  const failures = [];
+  const at = selector => page.locator(selector).first().boundingBox();
+  const seeModel = async (route, selector, top) => {
+    await go(page, route);
+    await loadModel(page);
+    await page.evaluate(([target, y]) => window.scrollBy({ top: document.querySelector(target).getBoundingClientRect().top - y, behavior: 'instant' }), [selector, top]);
+    await settled(page);
+  };
+  for (const route of ['ch04', 'ch05']) {
+    await seeModel(route, '.eng-obj-tab', 120);
+    await page.setViewportSize(LANDSCAPE);
+    await settled(page);
+    for (let n = 1; n <= await page.locator('.eng-obj-tab[data-tab]').count(); n += 1) {
+      const tab = `:nth-match(.eng-obj-tab[data-tab], ${n})`;
+      const { x, y, width, height } = await at(tab);
+      if (y < 60 || y + height > LANDSCAPE.height) { failures.push(`#${route} 轉橫後第 ${n} 個分頁在畫面外（${Math.round(y)}px）`); break; }
+      await page.mouse.click(x + width / 2, y + height / 2);
+      await settled(page);
+      const moved = Math.round((await at(tab)).y - y);
+      if (Math.abs(moved) > 4) failures.push(`#${route} 點第 ${n} 個分頁後移了 ${moved}px`);
+    }
+    await page.setViewportSize(PHONE);
+  }
+  const button = '[data-action="fullscreen"]';
+  for (const route of ['ch13', 'ch20']) {
+    await seeModel(route, button, 300);
+    const { y } = await at(button);
+    await page.locator(button).first().click();
+    await page.locator('dialog[open]').waitFor();
+    await page.setViewportSize(LANDSCAPE);
+    await settled(page);
+    await page.locator(`dialog[open] ${button}`).click();
+    await settled(page);
+    await page.setViewportSize(PHONE);
+    await settled(page);
+    const moved = Math.round((await at(button)).y - y);
+    if (Math.abs(moved) > 4) failures.push(`#${route} 放大、轉向、關閉、轉回後移了 ${moved}px`);
+  }
+  return failures;
+});
+
+check('手機上附錄 B 一打開就是緊湊列表，不必等互動模型載入', async () => {
+  const page = await open({ viewport: PHONE });
+  await page.route('**/engineering/app-jargon.js', route => route.abort());
+  await go(page, 'app-jargon');
+  const display = await page.evaluate(() => getComputedStyle(document.querySelector('.table-compact .semi-table')).display);
+  return display === 'block' ? [] : [`表格的 display 是 ${display}`];
+});
+
+// ── 3. 其他入口 ──────────────────────────────────────────────────────────────
+check('側欄、下一章、製程圖譜與 [ ] 鍵都換到對的那一章，按返回回得來；手機的章節選單換頁後會收起', async () => {
+  const page = await open();
+  const failures = [];
+  const arrive = async (label, route) => {
+    await page.waitForFunction(id => location.hash === `#${id}`, route, { timeout: 5000 }).catch(() => {});
+    await ready(page);
+    const hash = await page.evaluate(() => location.hash);
+    if (hash !== `#${route}`) failures.push(`${label}：到了 ${hash}，應為 #${route}`);
+  };
+  await go(page, 'ch04');
+  await page.locator('#sidebarRailToggle').click();
+  const steps = [
+    ['側欄', 'ch07', () => page.locator('.chapter-nav-link[data-ch-id="ch07"]').click()],
+    ['下一章', 'ch05', () => page.locator('.page-nav-card[data-nav-target="ch05"]').last().click()],
+    ['製程圖譜', 'ch06', async () => { await page.keyboard.press('m'); await page.locator('.atlas-card[data-jump-ch="ch06"]').first().click(); }],
+    ['] 鍵', 'ch05', () => page.keyboard.press(']')],
+    ['[ 鍵', 'ch03', () => page.keyboard.press('[')],
+    ['連按三次 ]', 'ch07', async () => { for (let i = 0; i < 3; i += 1) { await page.keyboard.press(']'); await page.waitForTimeout(120); } }]
+  ];
+  for (const [label, route, act] of steps) {
+    await act();
+    await arrive(label, route);
+    if (label.startsWith('連按')) break;
+    await page.goBack();
+    await arrive(`${label}後按返回`, 'ch04');
+  }
+  await page.setViewportSize(PHONE);
+  for (const [selector, route] of [['.chapter-nav-link[data-ch-id="ch09"]', 'ch09'], ['a[href="#part/part-2"]', 'part/part-2'], ['a[href="#glossary"]', 'glossary']]) {
+    await page.locator('#mobileToggleBtn').click();
+    await page.locator(`#appSidebar ${selector}`).last().click();
+    await arrive('手機選單', route);
+    if (await page.evaluate(() => document.getElementById('appSidebar').classList.contains('is-open') || document.getElementById('mainContentArea').inert)) failures.push(`手機選單到 #${route} 後沒有收起`);
+  }
+  return failures;
+});
+
+check('略過連結把焦點移到主要內容，網址與頁面不變', async () => {
+  const page = await open();
+  await go(page, 'ch04');
+  await page.evaluate(() => document.querySelector('.skip-link').focus());
+  await page.waitForTimeout(300); // WebKit 晚一點才把焦點捲進畫面，馬上按會套到下一個焦點上
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  const state = await page.evaluate(() => [location.hash, document.activeElement.id, document.body.classList.contains('is-missing'), Math.round(window.scrollY)].join(' '));
+  return state === '#ch04 mainContentArea false 0' ? [] : [`按下後變成 ${state}`];
+});
+
+check('照片、計算機、測驗與處置視窗開著時，快捷鍵不改後面的頁面；關閉後照常作用', async () => {
+  const page = await open();
+  await go(page, 'ch04');
+  await loadModel(page);
+  const state = () => page.evaluate(() => [location.hash, getComputedStyle(document.querySelector('.article-body p')).fontSize, document.querySelectorAll('.is-open').length, localStorage.getItem('semi_bookmarked_chapters')].join(' '));
+  const failures = [];
+  const before = await state();
+  for (const selector of DIALOGS) {
+    await page.locator(`.engineering-object-mount ${selector}`).first().evaluate(el => el.click());
+    await page.locator('dialog[open]').waitFor();
+    await page.evaluate(() => document.activeElement.blur());
+    for (const key of ['+', '+', '-', 'm', 'j', 'b', '?', ']', 'Control+k']) await page.keyboard.press(key);
+    await page.waitForTimeout(200);
+    const after = await state();
+    if (after !== before) failures.push(`${selector}：${before} → ${after}`);
+    await page.keyboard.press('Escape');
+  }
+  await page.keyboard.press('+');
+  if (await state() === before) failures.push('視窗關閉後，+ 沒有放大字級');
+  return failures;
+});
+
+check('下載失敗時說明原因並可重試，不留著上一章，也不說成找不到頁面', async () => {
+  const page = await open();
+  const failures = [];
+  const title = () => page.evaluate(() => document.querySelector('.route-panel:not([hidden]) h1')?.textContent.trim());
+  const retry = page.locator('.route-panel:not([hidden]) [data-reload]');
+  const visitPage = async hash => {
+    await page.evaluate(to => { window.oldTitle = document.querySelector('.route-panel:not([hidden]) h1'); location.hash = to; }, hash);
+    await page.waitForFunction(() => /is-(failed|missing)/.test(document.body.className) && !window.oldTitle.isConnected, null, { timeout: 5000 }).catch(() => {}); // 沒換掉就由下面回報
+  };
+  await go(page, 'ch06');
+  const blocked = new Set(['data/chapters/ch05.js', 'scenario-explorer.js', 'glossary-page.js']);
+  await page.route(url => blocked.has(url.pathname.slice(1)), route => (blocked.has(new URL(route.request().url()).pathname.slice(1)) ? route.abort() : route.fallback()));
+  await visitPage('ch05');
+  if (!await retry.count()) return [`#ch05 顯示「${await title()}」，沒有重試按鈕`];
+  // 再失敗一次：連得上就會重新載入整頁（Firefox 與 Safari 記得失敗的下載），檔案仍壞時停在說明頁，不會一直重新載入
+  await go(page, 'ch06');
+  for (const route of ['explore', 'glossary']) {
+    const again = route === 'glossary' ? page.waitForEvent('load', { timeout: 8000 }).then(() => true, () => false) : null;
+    await visitPage(route);
+    if (again && !await again) failures.push('第二次下載失敗後，沒有重新載入整頁');
+    await retry.waitFor({ timeout: 8000 }).catch(() => {});
+    if (await page.evaluate(() => document.body.classList.contains('is-missing')) || !await retry.count()) failures.push(`#${route} 顯示「${await title()}」，沒有重試按鈕`);
+  }
+  // 還沒連上就按重試：頁面要留著
+  await page.context().setOffline(true);
+  await retry.click();
+  await page.waitForFunction(() => /還沒連上/.test(document.querySelector('.route-panel:not([hidden]) [data-reload]')?.textContent), null, { timeout: 5000 }).catch(() => failures.push('斷線時按重試，沒有說明還沒連上'));
+  await page.context().setOffline(false);
+  // 連上後，按重試或再點同一頁都要好
+  blocked.clear();
+  await Promise.all([page.waitForEvent('load'), retry.click()]);
+  await ready(page);
+  if (await retry.count()) failures.push(`按重試後仍是「${await title()}」`);
+  blocked.add('data/chapters/ch05.js');
+  await visitPage('ch05');
+  blocked.clear();
+  await page.evaluate(() => { const link = document.createElement('a'); link.href = '#ch05'; document.querySelector('.route-panel:not([hidden])').append(link); link.click(); });
+  await page.waitForFunction(() => !document.body.classList.contains('is-failed'), null, { timeout: 5000 }).catch(() => {});
+  await ready(page);
+  if (!/第 5 章/.test(await title())) failures.push(`連上後再點 #ch05，仍是「${await title()}」`);
+  // 頁內的一塊下載失敗，也要說明。每一塊用新的分頁，Safari 會記得前面下載過的檔案
+  for (const [name, route, file, act, box] of [
+    ['互動模型', 'ch07', 'engineering/ch07.js', loadModel, '.engineering-object-mount'],
+    ['延伸閱讀', 'ch07', 'further-reading.js', null, '.chapter-content'],
+    ['搜尋', 'home', 'data/search/ch05.js', tab => tab.keyboard.press('/').then(() => tab.keyboard.type('CMP')), '#searchModal'],
+    ['行話字典', 'home', 'data/glossary-data.js', tab => tab.keyboard.press('j'), '#jargonModal']
+  ]) {
+    const tab = await open();
+    await tab.route(`${rootUrl}${file}`, request => request.abort());
+    await tab.goto(`${rootUrl}#${route}`);
+    await tab.locator(route === 'home' ? 'body.is-home' : '.engineering-object-mount').waitFor({ state: 'attached' });
+    act?.(tab).catch(() => {});
+    await tab.locator(`${box} .load-error [data-reload]`).first().waitFor({ state: 'attached', timeout: 8000 }).catch(() => failures.push(`${name}下載失敗時沒有說明`));
+    await tab.context().close();
+  }
+  return failures;
+});
+
+check('從靜態頁進互動版沿用該頁語言', async () => {
+  const failures = [];
+  for (const [from, selector, lang] of [['en/ch04/', '.home-action.is-primary', 'en'], ['zh/ch04/', '.home-action.is-primary', 'zh-Hant'], ['en/', '.footer-links a[href$="#explore"]', 'en'], ['en/glossary/', '.brand-cluster', 'en']]) {
+    const page = await open({ lang: '' });
+    await page.goto(rootUrl + from);
+    await page.locator(selector).first().click();
+    await page.locator('.lang-btn').first().waitFor({ state: 'attached' });
+    await ready(page);
+    const got = await page.evaluate(() => document.documentElement.lang);
+    if (got !== lang) failures.push(`/${from} → ${got}`);
+    await page.context().close();
+  }
+  // 滑鼠中鍵開新分頁
+  if (ENGINE !== 'webkit') {
+    const page = await open({ lang: 'zh' });
+    await page.goto(`${rootUrl}en/ch04/`);
+    const [tab] = await Promise.all([page.context().waitForEvent('page'), page.locator('.home-action.is-primary').click({ button: 'middle' })]);
+    await tab.waitForFunction(() => document.querySelector('.article-headline'));
+    const got = await tab.evaluate(() => document.documentElement.lang);
+    if (got !== 'en') failures.push(`/en/ch04/ 按中鍵 → ${got}`);
+  }
+  return failures;
+});
+
+const started = Date.now();
+let failed = 0;
+const queue = checks.filter(item => item.name.includes(process.argv[2] || ''));
+const total = queue.length;
+if (!total) throw new Error(`沒有名稱含「${process.argv[2]}」的檢查`);
+await Promise.all(Array.from({ length: Math.min(7, os.availableParallelism()) }, async () => { // GitHub 只有 4 核心，同時開太多頁會逾時
+  for (let item; (item = queue.shift());) {
+    const from = Date.now();
+    const contexts = [];
+    const failures = await opened.run(contexts, item.run).catch(err => [err.message.split('\n')[0]]);
+    await Promise.all(contexts.map(context => context.close()));
+    if (failures.length) failed += 1;
+    console.log(`[${failures.length ? 'FAIL' : 'PASS'}] ${item.name}（${Math.round((Date.now() - from) / 1000)} 秒）`);
+    failures.slice(0, 12).forEach(text => console.log(`  -> ${text}`));
+  }
+}));
+await browser.close();
+server.close();
+console.log(`${failed ? `[FAIL] ${failed} 項未通過` : `[PASS] ${ROUTES.length} 個路由，${total} 項檢查通過`}（${Math.round((Date.now() - started) / 1000)} 秒）`);
+process.exit(failed ? 1 : 0);

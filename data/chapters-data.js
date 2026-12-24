@@ -346,7 +346,11 @@ const cache = new Map();
 export function loadChapterRecord(id) {
   const key = CHAPTER_CATALOG.some(chapter => chapter.id === id) ? id : CHAPTER_CATALOG[0].id;
   if (!cache.has(key)) {
-    cache.set(key, import(`./chapters/${key}.js`).then(mod => mod.chapter));
+    // 下載失敗不留在快取裡，連線恢復後再點一次才會重新下載
+    cache.set(key, import(`./chapters/${key}.js`).then(mod => mod.chapter, err => {
+      cache.delete(key);
+      throw err;
+    }));
   }
   return cache.get(key);
 }

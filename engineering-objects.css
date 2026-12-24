@@ -181,6 +181,8 @@
 /* 窄螢幕預設：高度跟著圖走，只能左右滑動，上下滑動仍捲動頁面 */
 .eng-obj-viewport[data-view="auto"] { height: auto; overscroll-behavior: contain auto; }
 
+.engineering-object-mount { scroll-margin-top: calc(var(--header-height, 64px) + 24px); }
+
 .eng-diagram-toolbar {
   scroll-margin-top: calc(var(--header-height, 64px) + 12px);
   display: flex;
