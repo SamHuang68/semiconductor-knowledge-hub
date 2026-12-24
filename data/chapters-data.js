@@ -13,6 +13,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "The Big Picture",
     "fullTitle": "第 0 章　半導體製造全景：一顆晶片的一生",
     "fullTitleEn": "Chapter 0: The Big Picture — The Life of a Chip",
+    "lead": "鳥瞰一顆晶片從設計到出貨的完整旅程",
+    "leadEn": "a bird's-eye view of a chip's whole journey, from design to shipment",
     "category": "overview"
   },
   {
@@ -25,6 +27,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "How a Fab Works",
     "fullTitle": "第 1 章　晶圓廠如何運作：無塵室、自動搬運、機台與人",
     "fullTitleEn": "Chapter 1: How a Fab Works — Cleanrooms, Automation, Tools and People",
+    "lead": "認識晶圓廠這個「場地」，以及它如何日夜運轉",
+    "leadEn": "the fab, the place where the journey happens, and how it runs day and night",
     "category": "overview"
   },
   {
@@ -37,6 +41,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "From Physics to Transistors",
     "fullTitle": "第 2 章　從物理到電晶體：認識我們要製造的東西",
     "fullTitleEn": "Chapter 2: From Physics to Transistors — Meet What We Are Building",
+    "lead": "認識晶圓廠要製造的東西：電晶體",
+    "leadEn": "the thing the fab builds, the transistor",
     "category": "fundamentals"
   },
   {
@@ -49,6 +55,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "From Sand to Wafer",
     "fullTitle": "第 3 章　從沙子到晶圓：一切的起點",
     "fullTitleEn": "Chapter 3: From Sand to Wafer — Where It All Begins",
+    "lead": "做出一片空白的矽晶圓",
+    "leadEn": "make a blank silicon wafer",
     "category": "fundamentals"
   },
   {
@@ -61,6 +69,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Lithography",
     "fullTitle": "第 4 章　微影：把電路圖「印」到晶圓上",
     "fullTitleEn": "Chapter 4: Lithography — Printing the Circuit onto the Wafer",
+    "lead": "微影，在這層材料上定義出電路圖形",
+    "leadEn": "lithography, defining the circuit pattern on that layer",
     "category": "modules"
   },
   {
@@ -73,6 +83,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Thin Films",
     "fullTitle": "第 5 章　薄膜：一層一層鋪上材料",
     "fullTitleEn": "Chapter 5: Thin Films — Building Up Layer by Layer",
+    "lead": "薄膜沉積，在晶圓表面鋪上一層新材料",
+    "leadEn": "thin film deposition, adding a new layer of material to the wafer surface",
     "category": "modules"
   },
   {
@@ -85,6 +97,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Etching",
     "fullTitle": "第 6 章　蝕刻：照著圖形把材料挖掉",
     "fullTitleEn": "Chapter 6: Etching — Carving Out the Pattern",
+    "lead": "蝕刻，照著光阻的圖形把底下的材料挖掉",
+    "leadEn": "etching, removing the material underneath according to the resist pattern",
     "category": "modules"
   },
   {
@@ -97,6 +111,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Ion Implantation & Anneal",
     "fullTitle": "第 7 章　離子佈植與熱處理：改變矽的電性",
     "fullTitleEn": "Chapter 7: Ion Implantation and Thermal Processing — Changing How Silicon Conducts",
+    "lead": "離子佈植與退火，在指定區域加入雜質，改變電性",
+    "leadEn": "ion implantation and annealing, adding impurities to",
     "category": "modules"
   },
   {
@@ -109,6 +125,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "CMP",
     "fullTitle": "第 8 章　CMP：把晶圓磨平",
     "fullTitleEn": "Chapter 8: CMP — Polishing the Wafer Flat",
+    "lead": "CMP，把晶圓表面磨平",
+    "leadEn": "CMP, polishing the wafer surface flat",
     "category": "modules"
   },
   {
@@ -121,6 +139,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Cleaning & Contamination Control",
     "fullTitle": "第 9 章　清洗與污染控制：看不見的敵人",
     "fullTitleEn": "Chapter 9: Cleaning and Contamination Control — The Invisible Enemy",
+    "lead": "清洗，去除晶圓表面的污染",
+    "leadEn": "cleaning, removing contamination from the wafer surface",
     "category": "modules"
   },
   {
@@ -133,6 +153,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Metallization",
     "fullTitle": "第 10 章　金屬化：把電晶體連起來",
     "fullTitleEn": "Chapter 10: Metallization — Wiring the Transistors Together",
+    "lead": "金屬化，做出連接電晶體的金屬導線",
+    "leadEn": "metallization, building the metal wires that connect the transistors",
     "category": "modules"
   },
   {
@@ -145,6 +167,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "CMOS Process Flow",
     "fullTitle": "第 11 章　走一遍完整的 CMOS 流程：把模組串起來",
     "fullTitleEn": "Chapter 11: A Complete CMOS Process Flow — Putting the Modules Together",
+    "lead": "把模組串成一條完整的 CMOS 流程",
+    "leadEn": "connecting the modules into one complete CMOS flow",
     "category": "integration"
   },
   {
@@ -157,6 +181,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Advanced Transistors",
     "fullTitle": "第 12 章　先進電晶體結構：從平面到立體",
     "fullTitleEn": "Chapter 12: Advanced Transistor Structures — From Planar to 3D",
+    "lead": "電晶體結構如何從平面走向立體",
+    "leadEn": "how the transistor structure went from planar to three-dimensional",
     "category": "integration"
   },
   {
@@ -169,6 +195,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Memory Processes",
     "fullTitle": "第 13 章　記憶體製程：DRAM、3D NAND 與 HBM",
     "fullTitleEn": "Chapter 13: Memory Processes — DRAM, 3D NAND and HBM",
+    "lead": "記憶體的製程：DRAM、3D NAND 與 HBM",
+    "leadEn": "how memory is made: DRAM, 3D NAND and HBM",
     "category": "integration"
   },
   {
@@ -181,6 +209,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Process Nodes",
     "fullTitle": "第 14 章　「幾奈米」是什麼意思：讀懂製程節點",
     "fullTitleEn": "Chapter 14: What Does \"3 nm\" Really Mean? — Understanding Process Nodes",
+    "lead": "讀懂新聞裡常聽到的「幾奈米製程」",
+    "leadEn": "understanding the \"X-nanometer process\" you hear about in the news",
     "category": "integration"
   },
   {
@@ -193,6 +223,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Metrology & Inspection",
     "fullTitle": "第 15 章　量測與檢測：工廠的眼睛",
     "fullTitleEn": "Chapter 15: Metrology and Inspection — The Eyes of the Fab",
+    "lead": "量測與檢測，確認這一步做得對不對",
+    "leadEn": "metrology and inspection, checking whether the step was done right",
     "category": "quality"
   },
   {
@@ -205,6 +237,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Yield & Failure Analysis",
     "fullTitle": "第 16 章　良率與故障分析：找出晶片壞掉的原因",
     "fullTitleEn": "Chapter 16: Yield and Failure Analysis — Finding Out Why Chips Fail",
+    "lead": "分析良率，找出晶片壞掉的原因",
+    "leadEn": "analyzing yield and finding out why chips fail",
     "category": "quality"
   },
   {
@@ -217,6 +251,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Process Control",
     "fullTitle": "第 17 章　製程控制：用數據讓製程保持穩定",
     "fullTitleEn": "Chapter 17: Process Control — Keeping the Process Stable with Data",
+    "lead": "用這些數據讓製程保持穩定",
+    "leadEn": "using that data to keep the process stable",
     "category": "quality"
   },
   {
@@ -229,6 +265,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Abnormality Handling & Changes",
     "fullTitle": "第 18 章　異常處理與工程變更：出事時工廠怎麼反應",
     "fullTitleEn": "Chapter 18: Handling Abnormalities and Engineering Changes — How the Fab Responds When Things Go Wrong",
+    "lead": "處理異常，並管理製程的變更",
+    "leadEn": "handling abnormalities and managing process changes",
     "category": "quality"
   },
   {
@@ -241,6 +279,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Wafer Test",
     "fullTitle": "第 19 章　晶圓測試：WAT 與 CP",
     "fullTitleEn": "Chapter 19: Wafer Test — WAT and CP",
+    "lead": "晶圓測試，確認製程是否正常、每顆晶粒是好是壞",
+    "leadEn": "wafer test, checking that the process was normal and whether each die is good or bad",
     "category": "backend"
   },
   {
@@ -253,6 +293,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Packaging",
     "fullTitle": "第 20 章　封裝：讓晶片能被使用",
     "fullTitleEn": "Chapter 20: Packaging — Making the Chip Usable",
+    "lead": "封裝，把晶粒變成可以裝到電路板上的晶片",
+    "leadEn": "packaging, turning dies into chips that can be mounted on a circuit board",
     "category": "backend"
   },
   {
@@ -265,6 +307,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Advanced Packaging",
     "fullTitle": "第 21 章　先進封裝：把多顆晶片整合在一起",
     "fullTitleEn": "Chapter 21: Advanced Packaging — Integrating Multiple Chips into One",
+    "lead": "先進封裝，把多顆晶片整合成一個系統",
+    "leadEn": "advanced packaging, integrating several chips into one system",
     "category": "backend"
   },
   {
@@ -277,6 +321,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Final Test & Reliability",
     "fullTitle": "第 22 章　最終測試與可靠度：確保晶片能用很多年",
     "fullTitleEn": "Chapter 22: Final Test and Reliability — Making Sure Chips Last for Years",
+    "lead": "最終測試與可靠度，確保晶片現在能用、未來也能用很多年",
+    "leadEn": "final test and reliability, making sure the chips work now and keep working for years",
     "category": "backend"
   },
   {
@@ -289,6 +335,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Fab Systems",
     "fullTitle": "第 23 章　工廠如何被系統管理：一片晶圓為什麼不會走錯路",
     "fullTitleEn": "Chapter 23: How Systems Run the Fab — Why a Wafer Never Takes a Wrong Turn",
+    "lead": "從系統的角度重新看一次工廠",
+    "leadEn": "looking at the fab again, this time from the point of view of its systems Next st",
     "category": "systems"
   },
   {
@@ -301,6 +349,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Process & Firmware",
     "fullTitle": "第 24 章　製程如何影響韌體：給軟韌體工程師的硬體真相",
     "fullTitleEn": "Chapter 24: How the Process Shapes Firmware — Hardware Truths for Software and Firmware Engineers",
+    "lead": "晶片開始工作後，製程如何影響韌體和軟體",
+    "leadEn": "once the chips are running, how the process shapes firmware and",
     "category": "systems"
   },
   {
@@ -313,6 +363,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Appendix A: Glossary",
     "fullTitle": "附錄 A　術語總表",
     "fullTitleEn": "Appendix A: Glossary",
+    "lead": "本表收錄書中出現的主要術語，依英文字母排序",
+    "leadEn": "This glossary lists the main terms used in the book, in alphabetical order",
     "category": "appendix"
   },
   {
@@ -325,6 +377,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Appendix B: Fab Jargon",
     "fullTitle": "附錄 B　現場行話",
     "fullTitleEn": "Appendix B: Fab Jargon",
+    "lead": "晶圓廠的日常溝通，常常是中文夾雜英文術語，例如「這批 Q-Time 快到了，先跑它」",
+    "leadEn": "Every fab has its own everyday vocabulary, such as \"This lot's Q-time is almost up, run it first.\"",
     "category": "appendix"
   },
   {
@@ -337,6 +391,8 @@ export const CHAPTER_CATALOG = [
     "shortTitleEn": "Appendix C: Further Reading",
     "fullTitle": "附錄 C　延伸閱讀",
     "fullTitleEn": "Appendix C: Further Reading",
+    "lead": "本附錄整理書中各章引用的參考資料，以及想深入了解時可以參考的書籍、標準與研討會",
+    "leadEn": "This appendix collects the references cited in each chapter, along with books, standards and conferences to…",
     "category": "appendix"
   }
 ];

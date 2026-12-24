@@ -6,7 +6,6 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { normalizeChapterHref, headingAnchorLabel } from '../chapter-links.js';
-import { cleanSearchText } from '../data/search-index.js';
 
 const UPSTREAM_ROOT = process.env.SEMI_UPSTREAM_DIR || 'C:/Users/Sam/AI-Workspace/reference/Semiconductor_Manufacturing_Introduction';
 const REF_DIR_ZH = path.join(UPSTREAM_ROOT, 'zh-TW');
@@ -288,7 +287,6 @@ function extractHeadings(content) {
 function build() {
   console.log('開始解析中英雙語 25 章內容與附錄...');
   const chapters = [];
-  const searchIndex = [];
 
   for (const def of CHAPTER_DEF) {
     const fullPathZh = path.join(REF_DIR_ZH, def.file);
@@ -324,22 +322,6 @@ function build() {
     // 內文轉 HTML
     const htmlZh = markdownToHtml(rawZh, 'zh');
     const htmlEn = markdownToHtml(rawEn, 'en');
-
-    // 全文搜尋純文字提取：連結與圖片只留文字，不留上游教材的 README.md 路徑
-    const plainZh = cleanSearchText(rawZh.replace(/<[^>]+>/g, ' ').replace(/[#*`|>-]/g, ' '));
-    const plainEn = cleanSearchText(rawEn.replace(/<[^>]+>/g, ' ').replace(/[#*`|>-]/g, ' '));
-
-    searchIndex.push({
-      chId: def.chId,
-      num: def.num,
-      title: fullTitleZh,
-      titleEn: fullTitleEn,
-      part: def.part,
-      partEn: def.partEn,
-      snippet: plainZh.substring(0, 260),
-      snippetEn: plainEn.substring(0, 260),
-      keywords: `${plainZh} ${plainEn}`
-    });
 
     chapters.push({
       id: def.chId,
@@ -476,16 +458,10 @@ export const JARGON_DATA = ${JSON.stringify(jargonList, null, 2)};
 `;
 
   fs.writeFileSync(path.join(OUTPUT_DATA_DIR, 'chapters-data.js'), chaptersCode, 'utf8');
-  // 檢索資料依路由拆檔（data/search/<id>.js），載入與清理函式留在 data/search-index.js，不覆寫
-  fs.mkdirSync(path.join(OUTPUT_DATA_DIR, 'search'), { recursive: true });
-  for (const entry of searchIndex) {
-    fs.writeFileSync(path.join(OUTPUT_DATA_DIR, 'search', `${entry.chId}.js`), `export const entry = ${JSON.stringify(entry)};\n`, 'utf8');
-  }
   fs.writeFileSync(path.join(OUTPUT_DATA_DIR, 'glossary-data.js'), glossaryCode, 'utf8');
 
   console.log(`雙語建置完成！已輸出:
   - ${chapters.length} 個雙語章節至 chapters-data.js
-  - ${searchIndex.length} 筆雙語檢索索引至 search/<id>.js
   - ${glossaryList.length} 筆雙語術語及 ${jargonList.length} 筆雙語現場行話至 glossary-data.js`);
 }
 

@@ -182,6 +182,45 @@ check('全站的搜尋、製程圖譜、行話字典與快捷鍵視窗打得開�
 });
 
 // ── 2. 換頁與位置 ────────────────────────────────────────────────────────────
+check('搜尋結果停在命中的那一段，收合的全文會展開；術語卡進術語總表；按返回回得到原來的章', async () => {
+  const failures = [];
+  for (const [lang, viewport] of [['zh', DESKTOP], ['en', DESKTOP], ['zh', PHONE], ['en', PHONE]]) {
+    const page = await open({ lang, viewport });
+    const say = text => failures.push(`${lang} ${viewport.width}：${text}`);
+    await go(page, 'home');
+    const search = async (keyword, selector) => {
+      await page.keyboard.press('/');
+      await page.locator('#searchModal.is-open input').fill(keyword);
+      const result = page.locator(`#searchModal ${selector}`).first();
+      const place = await result.getAttribute('data-search-place');
+      await result.click();
+      await page.locator('#searchModal.is-open').waitFor({ state: 'hidden' });
+      await ready(page);
+      await page.waitForFunction(() => !document.activeElement?.closest('#searchModal')); // 焦點回到內容區，「/」才會再打開搜尋
+      return place;
+    };
+    // 第一筆在別章；第二筆就在同一章，網址不變也要移動。Fowler-Nordheim 在「展開本段全文」裡
+    for (const [keyword, folded] of [['Fowler-Nordheim', true], ['HBM', false]]) {
+      const id = await search(keyword, 'button.search-result-jump');
+      const at = () => page.evaluate(id => {
+        const heading = document.getElementById(id);
+        const fold = [...document.querySelectorAll('.route-panel:not([hidden]) .section-fold')].find(el => heading.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+        return { gap: Math.round(heading.getBoundingClientRect().top - document.querySelector('.app-header').getBoundingClientRect().bottom), open: fold?.open };
+      }, id);
+      await page.waitForFunction(id => { const gap = document.getElementById(id)?.getBoundingClientRect().top - document.querySelector('.app-header').getBoundingClientRect().bottom; return gap > 0 && gap < 60; }, id, { timeout: 5000 }).catch(() => {});
+      const { gap, open: isOpen } = await at();
+      if (!(gap > 0 && gap < 60)) say(`搜尋「${keyword}」後，該節標題離頁首 ${gap}px`);
+      if (folded && !isOpen) say(`搜尋「${keyword}」後，命中的文字還收合著`);
+    }
+    await search('KGD', '.search-term-item a');
+    if (!page.url().endsWith('#glossary/known-good-die')) say(`術語卡到了 ${page.url().split('#')[1]}`);
+    await page.goBack();
+    await page.waitForFunction(() => location.hash === '#ch13', null, { timeout: 5000 }).catch(() => say('按返回沒有回到第 13 章'));
+    if (page.errors.length) say(page.errors[0]);
+  }
+  return failures;
+});
+
 check('從章節中段點連結到首頁、分部與別章，一律由頁首開始', async () => {
   const page = await open();
   const failures = [];
@@ -637,7 +676,7 @@ check('下載失敗時說明原因並可重試，不留著上一章，也不說�
   for (const [name, route, file, act, box] of [
     ['互動模型', 'ch07', 'engineering/ch07.js', loadModel, '.engineering-object-mount'],
     ['延伸閱讀', 'ch07', 'further-reading.js', null, '.chapter-content'],
-    ['搜尋', 'home', 'data/search/ch05.js', tab => tab.keyboard.press('/').then(() => tab.keyboard.type('CMP')), '#searchModal'],
+    ['搜尋', 'home', 'data/chapters/ch05.js', tab => tab.keyboard.press('/').then(() => tab.keyboard.type('CMP')), '#searchModal'],
     ['行話字典', 'home', 'data/glossary-data.js', tab => tab.keyboard.press('j'), '#jargonModal']
   ]) {
     const tab = await open();

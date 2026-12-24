@@ -1,13 +1,30 @@
 /**
- * Route-split search shards. The full text lives in data/search/<id>.js and loads when a search runs.
+ * 全站檢索。直接讀 data/chapters/<id>.js 的正文，第一次搜尋時才下載；不另存一份檢索資料，正文改了搜尋就跟著改（3.8.0）。
  */
-export const SEARCH_IDS = ["ch00","ch01","ch02","ch03","ch04","ch05","ch06","ch07","ch08","ch09","ch10","ch11","ch12","ch13","ch14","ch15","ch16","ch17","ch18","ch19","ch20","ch21","ch22","ch23","ch24","app-glossary","app-jargon","app-reading"];
+import { CHAPTER_CATALOG, loadChapterRecord } from './chapters-data.js';
+import { GLOSSARY_DATA } from './glossary-data.js';
+import { inlineMathToText } from '../inline-math.js';
+import { chapterIdsFromField } from '../glossary-links.js';
+export { glossarySlug } from '../glossary-links.js';
 
 let pending = null;
 
+/** 每章一筆：章名、部名，中英文各一份依小標切開的純文字 */
 export function loadSearchIndex() {
   if (!pending) {
-    pending = Promise.all(SEARCH_IDS.map(id => import(`./search/${id}.js`).then(mod => mod.entry))).catch(err => {
+    pending = Promise.all(CHAPTER_CATALOG.map(async ({ id }) => {
+      const record = await loadChapterRecord(id);
+      return {
+        chId: id,
+        num: record.num,
+        title: record.fullTitle,
+        titleEn: record.fullTitleEn,
+        part: record.part,
+        partEn: record.partEn,
+        zh: htmlSections(record.contentHtml),
+        en: htmlSections(record.contentHtmlEn)
+      };
+    })).catch(err => {
       pending = null;
       throw err;
     });
@@ -15,10 +32,31 @@ export function loadSearchIndex() {
   return pending;
 }
 
+const ENTITIES = { '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ', '&amp;': '&' };
+
+/** 正文 HTML 轉純文字：粗體等行內標記直接拿掉，段落與表格留一個空格，公式轉成讀得懂的字。「< 15 nm」的小於不是標籤 */
+export function htmlToText(html) {
+  return cleanSearchText(inlineMathToText(String(html || '')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<a class="anchor-link"[\s\S]*?<\/a>/g, '')
+    .replace(/<\/?(?:strong|em|code|a|sub|sup|span)\b[^>]*>/g, '')
+    .replace(/<\/?[a-z][^>]*>/gi, ' ')
+    .replace(/&(?:lt|gt|quot|#39|nbsp|amp);/g, entity => ENTITIES[entity])));
+}
+
+/** 依小標切段，第 0 段是章名與開頭；標題前的來源註解與頁尾的上一章／下一章不算 */
+function htmlSections(html) {
+  return html.slice(html.indexOf('<h1')).replace(/<hr class="semi-hr" \/>\s*<p class="semi-p">(?:(?!<\/p>)[\s\S])*href="#explore"(?:(?!<\/p>)[\s\S])*<\/p>\s*$/, '')
+    .split(/(?=<h[1-3] id=")/)
+    .map(part => {
+      const [, id = '', heading = '', body = part] = part.match(/^<h[1-3] id="([^"]*)"[^>]*>([\s\S]*?)<\/h[1-3]>([\s\S]*)$/) || [];
+      return { id, heading: htmlToText(heading), text: htmlToText(body) };
+    });
+}
+
 /**
  * 把 Markdown 殘留轉成可搜尋的純文字：連結與圖片只留文字（不留路徑）、去掉名詞卡標記、標題 #、分隔線 --- 與表格 |。
  * 不動「>」：正文有「> 5.5×」這類大於符號。
- * 產生檢索資料（scripts/build-data.js）與顯示搜尋摘要（app.js）共用，摘要從中間截斷的連結也一併清掉。
  */
 export function cleanSearchText(text) {
   return String(text || '')
@@ -42,75 +80,138 @@ export function withEllipsis(text, { leading = false, trailing = false } = {}) {
   return `${head}${body}${tail}`;
 }
 
-function escapeRegExp(str) {
-  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
+// 站上不用、但讀者會打的說法
+const SYNONYMS = [['光刻膠', '光阻'], ['光刻', '微影'], ['刻蝕', '蝕刻'], ['離子注入', '離子佈植'], ['離子植入', '離子佈植'], ['晶體管', '電晶體'], ['芯片', '晶片'], ['良品率', '良率'], ['晶圓怎麼做', '長晶']];
+// 問句裡不影響意思的字
+const FILLERS = /是什麼意思|是什麼|什麼是|什麼意思|為什麼|怎麼[做算用辦看]?|如何|有哪些|哪些|差異|差別|[的嗎呢]|(?<![\w-])(?:what|why|how|is|are|was|does|do|did|the|an?|of|to|in|on|for|and|vs|mean)(?![\w-])/gi;
+const VARIANTS = { ...Object.fromEntries([...'0123456789'].map(n => [n, `[${n}${'₀₁₂₃₄₅₆₇₈₉'[n]}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[n]}]`])), 布: '[布佈]', 佈: '[布佈]', 台: '[台臺]', 臺: '[台臺]', 沉: '[沉沈]', 沈: '[沉沈]' };
+const GAP = '[\\s\\-\\u2010-\\u2015]*';
 
 /**
- * 查詢字串位置；對 <= 4 字元的純 ASCII 英數縮寫（如 OTP、CMP、HBM）套用詞邊界，
- * 避免子字串誤中無關長字（例如 OTP 命中 footprint）（2.37.2）。
- *
- * @param {string} source 待搜尋文本
- * @param {string} query 小寫查詢字串
- * @returns {number} 命中索引，未命中回傳 -1
+ * 一個詞的比對式：空格與連字號不計（clean room＝cleanroom＝clean-room）。
+ * 開頭或結尾是四字以內的英數字時，那一端只認整個字與複數：OTP 才不會命中 footprint（2.37.2），burn-in 才不會命中 burning；
+ * prefix 為真時只認字首（打到一半的 lith）。
  */
-function findQueryIndex(source, query) {
-  const text = String(source || '');
-  if (/^[a-z0-9]{1,4}$/.test(query)) {
-    const re = new RegExp(`(?<![a-z0-9])${escapeRegExp(query)}(?![a-z0-9])`, 'i');
-    const m = re.exec(text);
-    return m ? m.index : -1;
-  }
-  return text.toLowerCase().indexOf(query);
+export function termPattern(term, prefix = false) {
+  const chars = [...term.toLowerCase()].filter(ch => !/[\s\-\u2010-\u2015]/.test(ch)).map(ch => VARIANTS[ch] || ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const short = word => /^[a-z0-9]{1,4}$/i.test(word);
+  const parts = term.split(/[\s\-\u2010-\u2015]+/).filter(Boolean);
+  const last = parts.at(-1);
+  const end = short(last) && !prefix ? `${last.length > 2 ? 's?' : ''}(?![a-z0-9])` : '';
+  return `${short(parts[0]) ? '(?<![a-z0-9])' : ''}${chars.join(short(term) ? '' : GAP)}${end}`;
 }
 
-function snippetAround(text, query) {
-  const source = String(text || '');
-  const at = findQueryIndex(source, query);
-  if (at < 0) return withEllipsis(source.slice(0, 110), { trailing: source.length > 110 });
-  const start = Math.max(0, at - 42);
-  const end = Math.min(source.length, at + query.length + 68);
-  return withEllipsis(source.slice(start, end), { leading: start > 0, trailing: end < source.length });
+const zhNames = item => String(item.zh).split(/[（）]/); // 無塵室（潔淨室）是兩個名稱
+// 中文沒有空格，用術語表的詞來斷，長的優先（無塵室等級 → 無塵室、等級）
+const WORDS = new RegExp(`(${[...new Set(GLOSSARY_DATA.flatMap(zhNames).filter(zh => /^\p{Script=Han}{2,}$/u.test(zh)))].sort((a, b) => b.length - a.length).join('|')})`);
+
+/** 查詢拆成詞：略過問句用字，中英文交界也分開（EUV光源 → EUV、光源） */
+export function queryTerms(keyword) {
+  const plain = String(keyword || '').trim().replace(/[₀-₉⁰¹²³⁴-⁹]/g, digit => digit.normalize('NFKC')); // SiO₂ 與 SiO2 相同
+  const query = SYNONYMS.reduce((text, [from, to]) => text.replaceAll(from, to), plain);
+  const split = text => text.split(/[\s,，、。;；:：()（）「」?？!！"]+|(?<=\p{Script=Han})(?=[a-z0-9])|(?<=[a-z0-9])(?=\p{Script=Han})/iu).filter(part => /[\p{L}\p{N}]/u.test(part));
+  const terms = split(query.replace(FILLERS, ' ')).flatMap(term => term.split(WORDS).filter(Boolean));
+  return { query, terms: [...new Set(terms.length ? terms : split(query))] };
 }
 
-// 只命中標題時改用預存的開頭摘要（全文前 260 字）；全文比摘要長就表示被截斷。
-const storedSnippet = (stored, body) => withEllipsis(stored, { trailing: String(stored || '').length < String(body || '').trim().length });
+const phrasePattern = ({ query, terms }) => [query, terms.join(' ')].map(text => termPattern(text)).join('|');
+
+/** 行話字典用：這一筆的幾段文字裡，每個詞都有出現，或整個詞組連寫（clean room → Cleanroom） */
+export function textMatcher(keyword, prefix = false) {
+  const parsed = queryTerms(keyword);
+  if (!parsed.terms.length) return () => false;
+  const found = (texts, source) => { const re = new RegExp(source, 'i'); return texts.some(text => text && re.test(text)); };
+  return texts => found(texts, phrasePattern(parsed)) || parsed.terms.every(term => found(texts, termPattern(term, prefix)));
+}
+
+const count = (text, re) => (text.match(re) || []).length;
+const regex = source => new RegExp(source, 'gi');
+const log = n => Math.log2(1 + n);
+
+function scoreEntry(entry, isEn, terms, phrase, home, partial) {
+  const title = isEn ? entry.titleEn : entry.title;
+  const sections = isEn ? entry.en : entry.zh;
+  const each = text => { // 整個詞組連寫時（clean room → cleanroom），每個詞都算出現
+    const together = count(text, phrase);
+    return terms.map(re => Math.max(count(text, re), together));
+  };
+  const totals = each(title);
+  let best = null;
+  let phrases = 0;
+  let headingScore = 0;
+  sections.forEach((section, index) => {
+    const heading = each(section.heading);
+    const counts = each(section.text).map((n, i) => n + heading[i]);
+    counts.forEach((n, i) => { totals[i] += n; });
+    if (!counts.some(Boolean)) return;
+    const together = count(section.text, phrase);
+    phrases += together;
+    const inHeading = count(section.heading, phrase) ? 6 : heading.every(Boolean) ? 4 : 0;
+    if (index) headingScore = Math.max(headingScore, inHeading);
+    const score = inHeading + counts.reduce((sum, n) => sum + log(n), 0) + log(together) + (counts.every(Boolean) ? 3 : 0) - (/延伸閱讀|Further reading/i.test(section.heading) ? 6 : 0);
+    if (!best || score > best.score) best = { score, index, section };
+  });
+  const missing = totals.filter(n => !n).length;
+  if (partial ? missing === totals.length : missing) return null;
+  const titled = count(title, phrase) ? 12 : 8 * terms.filter(re => count(title, re)).length / terms.length;
+  const score = totals.reduce((sum, n) => sum + log(n), 0) + titled + headingScore + (terms.length > 1 ? 2 * log(phrases) : 0) + (home.has(entry.chId) ? 6 : 0) - (entry.chId.startsWith('app') ? 4 : 0);
+  return { score: score - missing * 20, best };
+}
+
+function snippetOf(section, patterns) {
+  const text = section.text;
+  const found = patterns.map(re => text.search(new RegExp(re.source, 'i'))).filter(at => at >= 0);
+  const at = found.length ? found[0] : 0;
+  let start = Math.max(0, at - 42);
+  let end = Math.min(text.length, at + 80);
+  const inWord = i => /[a-z0-9][a-z0-9]/i.test(text.slice(i - 1, i + 1)); // 不從英文單字中間切斷
+  while (start > 0 && start < at && inWord(start)) start += 1;
+  while (end < text.length && end > at + 40 && inWord(end)) end -= 1;
+  return withEllipsis(text.slice(start, end), { leading: start > 0, trailing: end < text.length });
+}
 
 /**
- * 全文檢索：標題命中排前面，其次依章節順序。先找目前語言的正文，找不到再找另一語言。
- * 回傳的 snippet／snippetEn 已經過 cleanSearchText，畫面不會顯示連結路徑或 Markdown 符號；
- * 截斷處已標好單一「…」，畫面直接顯示，不要再補刪節號。
+ * 全文檢索：每個詞都要在同一章出現。依章名、小標、出現次數排序，附錄排後面；目前語言找不到時才看另一語言。
+ * 回傳的 sectionId 是最相關的小標（目前語言的 id），空字串表示頁首；mark 是畫面標示用的比對式。
  */
 export function searchEntries(entries, keyword, isEn) {
-  const q = String(keyword || '').trim().toLowerCase();
-  if (!q) return [];
-  const hits = [];
-  entries.forEach(idx => {
-    const enAt = idx.titleEn ? idx.keywords.indexOf(idx.titleEn) : -1;
-    const zhBody = enAt > 0 ? idx.keywords.slice(0, enAt) : idx.keywords;
-    const enBody = enAt > 0 ? idx.keywords.slice(enAt) : (idx.snippetEn || idx.keywords);
-    const title = isEn ? (idx.titleEn || idx.title) : idx.title;
-    const primary = isEn ? enBody : zhBody;
-    const secondary = isEn ? zhBody : enBody;
-    const inTitle = findQueryIndex(title, q) >= 0;
-    let body = primary;
-    let at = findQueryIndex(primary, q);
-    const matchedPrimary = at >= 0;
-    if (at < 0) {
-      const otherAt = findQueryIndex(secondary, q);
-      if (otherAt >= 0) {
-        body = secondary;
-        at = otherAt;
-      }
-    }
-    if (!inTitle && at < 0) return;
-    const enQueryAt = isEn ? (matchedPrimary ? at : -1) : findQueryIndex(enBody, q);
-    hits.push({
-      ...idx,
-      rank: inTitle ? 0 : 1,
-      snippet: at >= 0 ? snippetAround(body, q) : storedSnippet(isEn ? idx.snippetEn : idx.snippet, primary),
-      snippetEn: enQueryAt >= 0 ? snippetAround(enBody, q) : storedSnippet(idx.snippetEn, enBody)
-    });
-  });
-  return hits.sort((a, b) => a.rank - b.rank || a.num - b.num);
+  const parsed = queryTerms(keyword);
+  const { terms } = parsed;
+  if (!terms.length) return [];
+  const home = new Set(findTerms(keyword).flatMap(item => chapterIdsFromField(item.chapter))); // 術語表寫的主要章節
+  const run = (sources, partial = false) => {
+    const res = sources.map(regex);
+    const phrase = regex(phrasePattern(parsed));
+    const mark = [phrase.source, ...sources].join('|');
+    return entries.flatMap(entry => {
+      const primary = scoreEntry(entry, isEn, res, phrase, home, partial);
+      const found = primary || scoreEntry(entry, !isEn, res, phrase, home, partial);
+      if (!found) return [];
+      const sections = isEn ? entry.en : entry.zh;
+      const { index, section } = found.best || { index: 0, section: sections[0] };
+      const shown = primary || !isEn ? section : sections[index]; // 英文介面不顯示中文段落
+      return [{
+        chId: entry.chId, num: entry.num, part: isEn ? entry.partEn : entry.part, title: isEn ? entry.titleEn : entry.title,
+        sectionId: index ? sections[index].id : '', heading: index ? sections[index].heading : '',
+        snippet: snippetOf(shown, [phrase, ...res]), mark, score: found.score - (primary ? 0 : 100), partial
+      }];
+    }).sort((a, b) => b.score - a.score || a.num - b.num);
+  };
+  const strict = terms.map(term => termPattern(term));
+  // 找不到時才放寬：短英文當成字首；四字以上的中文拆成兩字一組（銅線擴散 → 銅線、擴散）
+  const loose = terms.flatMap(term => (/^\p{Script=Han}{4,}$/u.test(term) ? term.match(/..?/gu).map(pair => (pair.length < 2 ? term.slice(-2) : pair)) : [term])).map(term => termPattern(term, true));
+  // 還是沒有就列出部分符合的章，由畫面註明
+  for (const args of [[strict], [loose], [loose, true]]) {
+    const hits = run(...args);
+    if (hits.length) return hits;
+  }
+  return [];
+}
+
+/** 查的字就是術語表裡的詞：中文名、英文名或縮寫完全相同 */
+export function findTerms(keyword) {
+  const parsed = queryTerms(keyword);
+  if (!parsed.terms.length) return [];
+  const whole = new RegExp(`^(?:${phrasePattern(parsed)})$`, 'i');
+  return GLOSSARY_DATA.filter(item => [item.zh, item.en, item.abbr, ...zhNames(item)].some(name => name && whole.test(name)));
 }
