@@ -25,6 +25,39 @@ const FACTS = [
     pattern: /id: 'resistivity'[^}]*?(?:normalVal|maxLimit): 18\.(?:2[1-9]|[3-9])/g,
     reason: '水阻率監控額定值或上限超過 25°C 物理極限',
     correct: 'normalVal 18.18、maxLimit 18.2'
+  },
+  // 3.6.0：內容更正清單（2026-12-24 核可）裡改掉的舊寫法
+  {
+    // 只看這張照片的說明；「數百億顆電晶體」在其他章是正確的數量級
+    pattern: /"scale(?:Zh|En)": "[^"\n]*(?:億電晶體|billions? transistors|billions of transistors)/gi,
+    reason: '照片來源沒有寫電晶體數量，不能當成照片裡看得到的事實（A8）',
+    correct: '依 data/real-photos.js 現行文字'
+  },
+  {
+    pattern: /行錘/g,
+    reason: 'Row Hammer 誤譯；列（row）不是行（E3）',
+    correct: '列錘（Row Hammer）'
+  },
+  {
+    pattern: /A14 \/ Intel 14A/g,
+    reason: '台積電表示 A14 不採用 High-NA，不能和 Intel 14A 並列（C1）',
+    correct: 'Intel 14A 等 1.4nm 級'
+  },
+  {
+    pattern: /20A \/ 18A/g,
+    reason: 'Intel 20A 已於 2024 年取消量產（C2）',
+    correct: 'Intel 18A；20A 於 2024 年取消量產'
+  },
+  {
+    pattern: /(?:Hybrid Bonding|混合鍵合) HBM4\+/g,
+    reason: 'HBM4 仍以微凸塊為主，混合鍵合是後續世代的規劃（C4、C5）',
+    correct: '混合鍵合，後續世代 HBM'
+  },
+  {
+    // 題庫：D4 是真因、D5 是永久對策；PFC 不用「半衰期」；活化率與 IR Drop 沒有百分之百
+    pattern: /D5（根本原因|D5 (?:\(Root Cause|experimentally|identifies)|大氣半衰期|100% (?:電性活化|dopant electrical activation)|徹底消除正面的電源/g,
+    reason: '隨堂快測的錯誤或沒有來源的說法（E1、E7–E9）',
+    correct: 'data/quiz-data.js 現行文字'
   }
 ];
 

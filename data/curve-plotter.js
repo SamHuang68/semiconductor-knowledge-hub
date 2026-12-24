@@ -54,7 +54,7 @@ export function normalDefectPpm(p) {
 }
 
 /*
- * CH04–CH08、CH21：結果卡（calculators-data.js）與曲線共用同一組算式。
+ * CH04–CH09、CH21：結果卡（calculators-data.js）與曲線共用同一組算式；CH07–CH09 的互動模型（engineering/）也用這一組。
  * 刻意不設預設值：參數名稱對不上時算不出數值，關卡會直接擋下，不會靜默畫出另一套數字。
  */
 /** CH04 Rayleigh 焦深 (nm)。 */
@@ -69,19 +69,52 @@ export function depositionRate(p) {
 /** CH06 ARDE：深孔底部相對於表面的蝕刻率 (R/R₀)。 */
 export const ardeLagFactor = p => 1 / (1 + p.beta * p.ar);
 
+/*
+ * CH07 射程係數（教學估算，不是已校準的佈植模型）：Rp ≈ a·E^0.95、ΔRp ≈ b·Rp + c，以公開射程表擬合。
+ * 100 keV 時硼 310／74、磷 131／50、砷 70／28 nm；公開表為 307／69、135／53.5、67.8／26.1 nm。鍵值是速算器的離子種類。
+ */
+const IMPLANT_SPECIES = {
+  1: { a: 3.9, b: 0.2, c: 12 }, // 硼
+  2: { a: 1.65, b: 0.35, c: 4 }, // 磷
+  3: { a: 0.88, b: 0.37, c: 2 } // 砷
+};
+
 /** CH07 高斯教學近似：Rp、ΔRp (nm) 與峰值濃度 (cm⁻³)。 */
 export function implantProfile(p) {
-  let rpCoeff = 3.5, deltaCoeff = 1.2;
-  if (p.ion === 1) { rpCoeff = 3.8; deltaCoeff = 1.5; }
-  else if (p.ion === 3) { rpCoeff = 0.8; deltaCoeff = 0.3; }
-  const Rp = rpCoeff * Math.pow(p.energy, 0.75); // nm
-  const deltaRp = deltaCoeff * Math.pow(p.energy, 0.65); // nm
+  const { a, b, c } = IMPLANT_SPECIES[p.ion];
+  const Rp = a * Math.pow(p.energy, 0.95); // nm
+  const deltaRp = b * Rp + c; // nm
   const peakC = p.dose / (Math.sqrt(2 * Math.PI) * deltaRp * 1e-7);
   return { Rp, deltaRp, peakC };
 }
 
+/**
+ * CH08 Preston 常數的教學預設值，單位 Å/(min·psi·m/s)；約合 1.7×10⁻¹³ Pa⁻¹，
+ * 落在公開的銅毯覆膜量測 1–2×10⁻¹³ Pa⁻¹ 之間（MIT CMP 論文第 2 章）。實際值依研磨液、研磨墊與壓力而定。
+ */
+export const PRESTON_KP = 700;
+
+/** CH08 平台轉速 (rpm) 換成相對線速度 (m/s)。平台與研磨頭中心相距 0.2 m 是教學假設，不是特定機台的尺寸。 */
+export const relativeVelocity = rpm => 2 * Math.PI * 0.2 * rpm / 60;
+
 /** CH08 Preston 移除率 (Å/min)。 */
 export const prestonRemovalRate = p => p.kp * p.pressure * p.velocity;
+
+/** CH09 聲學邊界層厚度 δ = √(ν / πf) (m)；freq 為 MHz，ν 為 25°C 超純水的運動黏滯度。 */
+export const acousticBoundaryLayer = freq => Math.sqrt(0.893e-6 / (Math.PI * freq * 1e6));
+
+/**
+ * CH09 聲流拖曳力與凡得瓦爾附著力 (nN)；dp 為 nm、freq 為 MHz、power 為 W/cm²。
+ * 微粒遠小於邊界層，所在位置的流速與邊界層厚度成反比，因此頻率越高、拖曳力越大。
+ * 流速係數 1.8 是教學假設，沒有公開量測可以校準。
+ */
+export function megasonicForces(p) {
+  const v = 1.8 * Math.sqrt(p.power) * acousticBoundaryLayer(1) / acousticBoundaryLayer(p.freq); // m/s
+  const d = p.dp * 1e-9; // m
+  const drag = 3 * Math.PI * 1.0e-3 * d * v * 1e9; // μ = 1.0e-3 Pa·s
+  const vdw = (1.0e-19 * d) / (12 * 0.4e-9 ** 2) * 1e9; // A_H = 1.0e-19 J，z₀ = 0.4 nm
+  return { drag, vdw, ratio: drag / vdw };
+}
 
 /** CH21 面互連密度 (接點 / mm²)；pitch 為 µm。 */
 export function interconnectDensity(p) {
@@ -133,8 +166,11 @@ export const SENSITIVITY_CURVE_MODELS = {
     xLabelEn: 'Wafer Depth x (nm)',
     yLabelZh: '摻雜濃度 C(x) (cm⁻³)',
     yLabelEn: 'Concentration C(x) (cm⁻³)',
-    xMin: 0,
-    xMax: 400, // 滑桿範圍內最深的硼 200 keV：Rp + 4ΔRp ≈ 390 nm
+    // 多數設定在 400 nm 內；高能量的硼較深（200 keV 時 Rp + 4ΔRp ≈ 1,120 nm），橫軸跟著放寬
+    getRange: p => {
+      const { Rp, deltaRp } = implantProfile(p);
+      return { xMin: 0, xMax: Math.max(400, Math.ceil((Rp + 4 * deltaRp) / 100) * 100) };
+    },
     compute: (x, p) => {
       const { Rp, deltaRp, peakC } = implantProfile(p);
       return peakC * Math.exp(-0.5 * ((x - Rp) / deltaRp) ** 2);
@@ -272,7 +308,7 @@ export function renderSensitivityPlot(chId, params = {}, lang = 'zh', width = 52
   const plotH = height - padTop - padBottom;
 
   const { compute, getCurrentX } = model;
-  const { xMin, xMax } = chId === 'ch17' ? model.getRange(params) : model;
+  const { xMin, xMax } = model.getRange ? model.getRange(params) : model;
   const xLabel = lang === 'en' ? model.xLabelEn : model.xLabelZh;
   const yLabel = lang === 'en' ? model.yLabelEn : model.yLabelZh;
 

@@ -87,6 +87,7 @@ export function enterPage(keepOwn = false) {
 
 /** 跳到頁內的小標 */
 export function jumpTo(el) {
+  reading = null; // 跳轉前讀到的位置作廢：視窗關閉、捲軸回來時內文寬度會變，不能再對準它
   el.scrollIntoView({ behavior: 'instant', block: 'start' });
   aim({ el, offset: -el.getBoundingClientRect().top });
 }

@@ -395,8 +395,13 @@ export const SECTION_DIAGRAMS = [
       },
       {
         "key": "bw",
-        "zh": "單顆堆疊頻寬突破 1.6–2.0+ TB/s",
-        "en": "Exceeding 1.6–2.0+ TB/s per stack"
+        "zh": "標準基準為 2 TB/s",
+        "en": "standard baseline of 2 TB/s per stack"
+      },
+      {
+        "key": "bwNow",
+        "zh": "2026 年量產品公布約 2.8–3.3 TB/s",
+        "en": "about 2.8–3.3 TB/s announced for 2026 volume products"
       }
     ]
   },

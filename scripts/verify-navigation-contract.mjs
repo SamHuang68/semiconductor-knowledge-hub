@@ -64,9 +64,10 @@ assert.match(packaging.boundary, /並列選項.*並非先後步驟/, '比較應�
 // Dishing 條目英文 `exactly 1–3 nm` 改 `within 1–3 nm`（descEn 一欄，C6），基準由 de80ce4e… 更新。
 // 2.36.3：超純水 25°C 理論電阻率 18.24 改 18.18 MΩ·cm（Light & Licht 2005），UPW 條目 desc 三欄，基準由 8f5966d8… 更新；
 // 把 18.18 換回 18.24 後雜湊等於舊基準，沒有其他差異。下方章節正文與檢索全文同理。
+// 3.6.0：S-Connect 條目 desc 三欄由「純矽中介層」改為「局部矽橋」（清單 C6，Sam 2026-12-24「全部照建議」），其他條目未動，基準由 417d6a32… 更新。
 const sourceHashes = {
   'fab-flow.js': '738e3c5b24bf2f122c16667f603a3a5e082b15405e81edee09887cb07b19c73c',
-  'glossary-data.js': '417d6a32336d30648b81a128d2e1361357e08020a3c92a99544bc7379b9bf154'
+  'glossary-data.js': '8e505a7aa2385fb21bf0c4ce3219acf3c53cc49ea71467d773f7dcf29836cd2d'
 };
 for (const [file, expected] of Object.entries(sourceHashes)) {
   const source = readFileSync(new URL(`../data/${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -97,7 +98,9 @@ const chapterDigest = createHash('sha256').update(CHAPTERS_DATA.map(c => JSON.st
 // 已逐字比對 HEAD 與工作樹差異，確認其餘正文與英文 contentHtmlEn 完全未動、零內容刪減，基準由 10bceba9… 更新。
 // 3.5.3：ch23 時序圖的畫圖屬性（data-mermaid）加上換行標記，中文 2 處、英文 8 處，讓圖變窄、字變大；頁面顯示的原始文字與其他正文未動
 // （把標記換回原來的空格或刪除後，雜湊等於 2a7cac79…），基準由 2a7cac79… 更新。
-assert.equal(chapterDigest, '852095ec53086fa344c3ff4caa26aec246c9199c08a6e4c888a4c521608e1773', '章節正文必須與 3.5.3 基準一致');
+// 3.6.0：內容勘誤清單 B3、C1–C8（Sam 2026-12-24「全部照建議」），改 ch04、ch08、ch09、ch12、ch13、ch21 與附錄 A 的中英對應句；
+// 逐段與 3.5.5 比對，只有清單上的句子不同，其他章節檔案未動，基準由 852095ec… 更新。
+assert.equal(chapterDigest, '29688b9abf56c400cb6c89d73b0e04752c3e5942b472478373511fbac8b11190', '章節正文必須與 3.6.0 基準一致');
 const SEARCH_INDEX = await loadSearchIndex();
 const searchDigest = createHash('sha256').update(SEARCH_INDEX.map(e => JSON.stringify([e.chId, e.keywords, e.title, e.titleEn])).join('\n')).digest('hex');
 // 2.36.1：同一提案 C7。檢索全文自拆檔（0896238）後未隨正文校勘同步，搜尋會找到並顯示改前的句子。依已核可的 2.36.0 替換，
@@ -115,7 +118,8 @@ const searchDigest = createHash('sha256').update(SEARCH_INDEX.map(e => JSON.stri
 // 英文放在「Key takeaways」與「← Chapter 12」前，共 4 段），並同步上述 5 處中英用詞修正（同樣去標籤後經 cleanSearchText）。
 // 與 2.36.12 相比只有這一節的插入；snippet、標題、部名與其他 27 筆不變，基準由 cf68d8db… 更新。
 // 3.0.0：同步上述 3 組 callout-badge 字串於檢索索引 keywords 內之對應置換（僅 4 個 search 檔案受影響，無其餘變動），基準由 cfec40bb… 更新。
-assert.equal(searchDigest, 'fb18a660dc73f834bf5ed2091e0bf2a760313447a2dce5a69fb56913a001807f', '檢索全文必須與 3.0.0 核可基準一致');
+// 3.6.0：同步上述正文勘誤中有收錄到檢索全文的部分（ch12、ch21、附錄 A 三個 search 檔案），chId 與標題不變，基準由 fb18a660… 更新。
+assert.equal(searchDigest, 'bcdf67faa67ebaee2cce802d0f79181fe80b05da51dc75e6f63cd930922985de', '檢索全文必須與 3.6.0 核可基準一致');
 
 const linkCases = [
   ['#node-00', '#ch00'],

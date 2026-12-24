@@ -193,6 +193,17 @@ assert.ok(megaBtn, '必要控制項不存在：megaBtn');
   assert.ok(c9.innerHTML.includes('兆聲波'), '點擊兆聲波後應展示音流與邊界層');
   assert.ok(c9.innerHTML.includes('δ_ac') || c9.innerHTML.includes('邊界層') || c9.innerHTML.includes('F_drag'), '點擊兆聲波後應展示聲學邊界層與剪切剝離力物理模型');
 }
+// 3.6.0：微粒要在兆聲波頻段再加上 SC-1 才脫附；只有聲流時帶不走，也不再顯示算出來的清除率
+{
+  const pick = value => c9.querySelector(`[data-chem="${value}"]`).dispatchEvent({ type: 'click' });
+  assert.ok(c9.innerHTML.includes('SC-1 鬆開接觸面'), '預設有 SC-1 輔助，微粒應脫附');
+  assert.ok(c9.innerHTML.includes('清除率（PRE）須實測'), '須寫明清除率不由模型計算');
+  pick('off');
+  assert.match(c9.innerHTML, /data-chem="off" aria-pressed="true"/, '按鈕狀態須跟著目前選擇');
+  assert.ok(c9.innerHTML.includes('單靠聲流帶不走微粒') && !c9.innerHTML.includes('SC-1 鬆開接觸面'), '只有聲流時微粒應留在表面');
+  pick('on');
+  assert.ok(c9.innerHTML.includes('SC-1 鬆開接觸面'), '切回 SC-1 輔助應恢復脫附');
+}
 console.log('[PASS] Ch 09 RCA 清洗與兆聲波模型正常');
 
 console.log('--- 測試 11: Ch 11 CMOS 完整整合步進流程 ---');
@@ -453,6 +464,49 @@ for (const id of ENGINEERING_IDS) {
   assert.match(host.innerHTML, /data-tab="soic" aria-pressed="true"/, '點擊後 aria-pressed 須跟著目前視圖');
 }
 console.log('[PASS] 28 章中英視圖切換鈕皆為具名 group 與 aria-pressed');
+
+console.log('--- 互動模型與速算器：同樣的條件要顯示同樣的數字 ---');
+{
+  // 讀模型畫面上的數字，不直接呼叫共用函式；兩邊任一處改回自己的算式就會被擋下
+  const { PHYSICS_CALCULATORS } = await import('../data/calculators-data.js');
+  const shown = (host, label) => {
+    const text = host.innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const number = text.match(new RegExp(`${label}[^\\d]*([\\d.]+)`))?.[1];
+    assert.ok(number, `模型畫面找不到「${label}」的數字`);
+    return number;
+  };
+  const same = (id, model, params, label) => {
+    const item = PHYSICS_CALCULATORS[id].calculate(params).find(result => result.labelZh.startsWith(label));
+    const step = Number(model.includes('.') ? 10 ** -model.split('.')[1].length : 1); // 兩邊顯示的位數不同，容許一個末位
+    assert.ok(Math.abs(Number(model) - Number(item.value)) <= step, `${id} ${label}：模型顯示 ${model}，速算器 ${item.value}`);
+  };
+  const slider = (host, id) => Number(host.children.find(c => c.getAttribute('id') === id).value);
+
+  const implant = new MockElement();
+  await mountEngineeringObject('ch07', implant, 'zh');
+  const seen = new Set();
+  for (const [species, ion] of [['b', 1], ['p', 2], ['as', 3]]) {
+    implant.querySelector(`[data-species="${species}"]`).dispatchEvent({ type: 'click' });
+    const params = { energy: slider(implant, 'energySlider'), dose: 10 ** slider(implant, 'doseSlider'), ion };
+    const range = shown(implant, '投影平均射程（Rp）');
+    seen.add(range);
+    same('ch07', range, params, '投影射程深度');
+    same('ch07', shown(implant, '縱向射程離散（ΔRp）'), params, '分佈離散度');
+  }
+  assert.equal(seen.size, 3, '三種離子的射程應各不相同');
+
+  const cmp = new MockElement();
+  await mountEngineeringObject('ch08', cmp, 'zh');
+  const velocity = 2 * Math.PI * 0.2 * slider(cmp, 'ch08Speed') / 60;
+  same('ch08', shown(cmp, '材料移除率（MRR）'), { pressure: slider(cmp, 'ch08Pressure'), velocity, kp: PHYSICS_CALCULATORS.ch08.params.find(p => p.id === 'kp').default }, '材料移除速率');
+
+  const clean = new MockElement();
+  await mountEngineeringObject('ch09', clean, 'zh');
+  clean.querySelector('[data-tab="megasonic"]').dispatchEvent({ type: 'click' });
+  const power = PHYSICS_CALCULATORS.ch09.params.find(p => p.id === 'power').default;
+  same('ch09', shown(clean, 'F_drag:'), { dp: slider(clean, 'ch09SizeSlider'), freq: slider(clean, 'ch09FreqSlider'), power }, '聲流拖曳力');
+}
+console.log('[PASS] 第 7、8、9 章的模型與速算器在同樣條件下顯示同樣的數字');
 
 console.log('已完成 28 個工程物件的明列單元案例；不代表整站、瀏覽器或實體模型驗收。');
 

@@ -24,7 +24,8 @@ const waferRows = [
   ['2021', '14,165', '12.6'],
   ['2022', '14,713', '13.8'],
   ['2023', '12,602', '12.3'],
-  ['2024', '12,266', '11.5']
+  ['2024', '12,266', '11.5'],
+  ['2025', '12,973', '11.4']
 ];
 const ppeRows = [
   ['2017', '11,153,400,000', '2018-04-19', '0001193125-18-121866'],
@@ -34,7 +35,8 @@ const ppeRows = [
   ['2021', '30,252,200,000', '2022-04-14', '0001193125-22-104891'],
   ['2022', '35,231,800,000', '2023-04-20', '0001193125-23-107214'],
   ['2023', '31,019,500,000', '2024-04-18', '0001193125-24-099840'],
-  ['2024', '29,155,400,000', '2025-04-17', '0001193125-25-083423']
+  ['2024', '29,155,400,000', '2025-04-17', '0001193125-25-083423'],
+  ['2025', '40,561,400,000', '2026-04-16', '0001628280-26-025362']
 ];
 
 function chartHtml(html) {
@@ -65,6 +67,8 @@ for (const row of waferRows) {
 }
 assert.ok(waferZh.includes(wafer.url) && waferEn.includes('Annual Silicon'), '晶圓圖要附上新聞稿網址與表格名稱');
 assert.ok(waferZh.includes('width:100.00%') && waferZh.includes('width:84.33%'), '出貨面積最長的一年是滿條，2020 年按比例縮短');
+// 2025 年的列取自另一份文件，圖上要列出那份文件，且不能說成取自 Company Facts
+assert.ok(waferZh.includes(wafer.extraUrl) && waferZh.includes('2020–2024 年：') && waferEn.includes('2025: SEMI release dated February 10, 2026'), '晶圓圖要分開寫兩份新聞稿');
 assert.ok(waferZh.includes('不是晶圓直徑') && waferEn.includes('not wafer diameter'), '出貨面積不能被讀成晶圓直徑');
 
 const ppeZh = chartHtml(insertSourcedCharts(ch01.contentHtml, 'ch01', 'zh'));
@@ -75,7 +79,8 @@ for (const row of ppeRows) {
   }
 }
 assert.ok(ppeZh.includes(ppe.url) && ppeEn.includes('PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities'), '台積電圖要附上 SEC JSON 路徑');
-assert.ok(ppeZh.includes('width:100.00%') && ppeZh.includes('width:29.26%'), '購置金額最大的一年是滿條，2018 年按同一比例縮短');
+assert.ok(ppeZh.includes('width:100.00%') && ppeZh.includes('width:25.42%'), '購置金額最大的一年是滿條，2018 年按同一比例縮短');
+assert.ok(ppeZh.includes(ppe.extraUrl) && ppeZh.includes('2017–2024 年：') && ppeZh.includes('Company Facts 還沒有這一列') && ppeEn.includes('in the 20-F itself'), '2025 年的購置金額要註明取自 20-F 本文');
 assert.ok(ppeZh.includes('台積電以新台幣編製報表。表上的美元是各年 20-F 依年底匯率做的方便換算，年與年的變化有一部分來自匯率。'), '中文圖底下要註明新台幣與年底匯率換算');
 assert.ok(ppeEn.includes('convenience translations at each year-end exchange rate'), '英文圖底下要有同一句匯率說明');
 assert.ok(ppeZh.indexOf('29,155,400,000') < ppeZh.indexOf('以新台幣編製報表'), '匯率說明要放在金額表後面');
@@ -188,7 +193,8 @@ assertRd(ch06, 'lam-rd-expense', '電漿：蝕刻的工具', '蝕刻要看哪些
 
 assertRd(ch14, 'tsmc-rd-expense', '微縮不只靠製程', '成熟製程一樣重要', 'Scaling is not only about the process', 'Mature processes matter just as much', tsmcRdPoints, (zh, en) => {
   assert.ok(zh.includes('units.TWD') && en.includes('ResearchAndDevelopmentExpense.units.TWD'), '台積電研發費用要用新台幣列');
-  assert.ok(zh.includes('width:100.00%') && zh.includes('width:39.54%'), '台積電 2024 年研發費用是滿條，2017 年按同一比例');
+  assert.ok(zh.includes('width:100.00%') && zh.includes('width:32.76%'), '台積電 2025 年研發費用是滿條，2017 年按同一比例');
+  assert.ok(zh.includes('/Archives/edgar/data/1046179/000162828026025362/') && zh.includes('2017–2024 年：') && en.includes('consolidated income statement in the 20-F itself'), '2025 年的研發費用要註明取自 20-F 本文');
   assert.ok(zh.includes('不是某一奈米節點的成本') && en.includes('not the cost of one nanometer node'), '研發費用不能被讀成節點成本');
   assert.ok(!zh.includes('6,227,000,000') && !en.includes('6,227,000,000'), '不混入 20-F 的美元方便換算');
   assert.ok(!zh.includes('<th scope="row">2016-12-31</th>'), '不把只有比較欄的 2016 年放進表');

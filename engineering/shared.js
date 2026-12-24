@@ -191,7 +191,7 @@ export const TEXTS = {
     ch08_slurry_arm: '研磨液滴注臂（SiO₂/CeO₂ 研磨液 + H₂O₂）',
     ch08_conditioner: '鑽石修整盤',
     ch08_mrr_label: '材料移除率（MRR）',
-    ch08_preston_note: '依據 Preston 方程：MRR = Kp · P · V。多區氣囊精確調控晶圓中心至邊緣之接觸壓力 P，研磨墊與研磨頭同向等速旋轉維持相對速度 V 恆定，實現晶圓級全域平坦化。',
+    ch08_preston_note: '依據 Preston 方程：MRR = Kp · P · V。多區氣囊精確調控晶圓中心至邊緣之接觸壓力 P，研磨墊與研磨頭同向等速旋轉維持相對速度 V 恆定，實現晶圓級全域平坦化。轉速換算線速度：V = 2π × 0.2 m × 轉速 ÷ 60；0.2 m 是教學假設，不是特定機台的尺寸。',
     ch08_micro_desc: '化學氧化劑（如雙氧水）在金屬表面反應生成一層數奈米厚的疏鬆水合氧化薄膜（化學軟化）；突出高點承受磨粒強烈摩擦被刮除，低窪處則受鈍化膜保護免於腐蝕，實現「只磨高處、不磨低處」的平坦化。',
     ch08_defects_desc: '寬銅導線可能產生碟化，密集導線區可能產生侵蝕。虛設金屬填補可協助平衡圖形密度；填補方式與密度限制須依製程、層別及設計規則決定。本圖為示意，不保證平坦度。',
 
@@ -283,7 +283,7 @@ export const TEXTS = {
     ch09_vdw_label: '凡德瓦爾吸附力 F_vdw',
     ch09_ratio_label: '剝離比 F_drag / F_vdw',
     ch09_rca_desc: 'SC-1 (NH₄OH/H₂O₂/H₂O @ 70°C) 微蝕刻矽表面氧化層，使顆粒與晶圓表面同時帶強烈負 Zeta 電位，產生強大靜電排斥力防止微粒回附；DHF 咬除化學氧化層；SC-2 (HCl/H₂O₂/H₂O @ 70°C) 則將 Fe、Cu 等重金屬離子轉化為可溶性氯錯離子，徹底溶解重金屬污染。',
-    ch09_megasonic_desc: '傳統流體邊界層 (Boundary Layer) 會保護微米與奈米級微粒免於沖刷。兆聲波 (Megasonic ~1MHz) 在液體中引發聲波微流 (Acoustic Microstreaming) 與受控空化，將水動力邊界層厚度劇烈壓縮至 0.5µm 以下，產生極高表面剪切應力將約 10 nm 顆粒從表面移除。',
+    ch09_megasonic_desc: '傳統流體邊界層 (Boundary Layer) 會保護微米與奈米級微粒免於沖刷。兆聲波 (Megasonic ~1MHz) 在液體中引發聲波微流 (Acoustic Microstreaming) 與受控空化，將水動力邊界層壓縮到約 0.5 µm，讓流動更靠近晶圓表面。單靠聲流的拖曳力不足以帶走 10–30 nm 微粒，還要 SC-1 微蝕刻鬆開接觸面，並靠同號電荷排斥推離表面。拖曳力以 1.5 W/cm² 估算，流速係數是教學假設。',
     ch09_marangoni_desc: '晶圓由超純水 (UPW) 慢速拉出時注入異丙醇 (IPA) 蒸氣。IPA 溶於頂部彎月面降低液膜表面張力，形成由低表面張力區指向高表面張力區 (Marangoni 效應) 的強大向下毛細拉力，將水膜順暢拉回主液體槽中，達成乾燥並避免蒸發水痕 (Water Marks)。',
 
     // Ch 11 CMOS 完整整合流程
@@ -741,7 +741,7 @@ export const TEXTS = {
     ch08_slurry_arm: 'Slurry Delivery Arm (SiO₂/CeO₂ + H₂O₂)',
     ch08_conditioner: 'Diamond Conditioner Disk',
     ch08_mrr_label: 'Material Removal Rate (MRR)',
-    ch08_preston_note: 'Governed by Preston equation: MRR = Kp · P · V. Multi-zone air bladders tune down-force P from center to edge, while synchronized head and pad rotation keeps relative velocity V constant across the 300mm wafer.',
+    ch08_preston_note: 'Governed by Preston equation: MRR = Kp · P · V. Multi-zone air bladders tune down-force P from center to edge, while synchronized head and pad rotation keeps relative velocity V constant across the 300mm wafer. Speed conversion: V = 2π × 0.2 m × RPM ÷ 60; 0.2 m is a teaching assumption, not a specific tool dimension.',
     ch08_micro_desc: 'Oxidizers chemically react with metal surfaces to form a soft, porous nanometer-thin oxide layer. Abrasives under pressure polish off high-spot peaks, while recessed valleys remain protected by the passivation film, achieving true global planarization.',
     ch08_defects_desc: 'Wide metal lines can exhibit dishing, and dense arrays can exhibit erosion. Dummy metal fill can help balance pattern density; fill strategy and density limits depend on the process, layer and design rules. This schematic does not guarantee flatness.',
 
@@ -833,7 +833,7 @@ export const TEXTS = {
     ch09_vdw_label: 'Van der Waals F_vdw',
     ch09_ratio_label: 'Removal Ratio F_drag/F_vdw',
     ch09_rca_desc: 'SC-1 (NH₄OH/H₂O₂/H₂O @ 70°C) oxidizes and micro-etches silicon, establishing a strong negative zeta potential on both particles and substrate to prevent re-adhesion. DHF strips oxide, and SC-2 (HCl/H₂O₂/H₂O @ 70°C) chelates alkali and heavy metals into soluble chloride complexes.',
-    ch09_megasonic_desc: 'Traditional hydrodynamic boundary layers shield sub-micron particles from bulk fluid drag. High-frequency megasonics (~1 MHz) induce acoustic microstreaming and controlled acoustic cavitation, compressing the boundary layer to <0.5 µm and shearing off 10nm particles.',
+    ch09_megasonic_desc: 'Traditional hydrodynamic boundary layers shield sub-micron particles from bulk fluid drag. High-frequency megasonics (~1 MHz) induce acoustic microstreaming and controlled acoustic cavitation, compressing the boundary layer to about 0.5 µm so the flow reaches closer to the surface. Drag from acoustic streaming alone is not enough to remove 10–30 nm particles: SC-1 micro-etching must loosen the contact and like charges must push the particle away. Drag is estimated at 1.5 W/cm², and the flow-speed coefficient is a teaching assumption.',
     ch09_marangoni_desc: 'As wafers are slowly withdrawn from ultrapure water (UPW), IPA vapor is introduced. IPA dissolution creates a surface tension gradient, generating downward Marangoni capillary force that pulls the water film smoothly back into the bath with zero watermark defects.',
 
     // Ch 11 CMOS Integrated Process Flow

@@ -1655,6 +1655,11 @@
 .quiz-feedback-box.is-wrong { color: #7f1d1d; }
 .feedback-verdict { margin-bottom: 6px; font-size: 16px; font-weight: 700; }
 .feedback-explanation { margin: 0; font-size: 15px; line-height: 1.7; color: var(--ds-slate); }
+.quiz-review { padding-top: 16px; border-top: 1px solid var(--ds-line-subtle); font-size: 15px; line-height: 1.7; color: var(--ds-slate); }
+.quiz-review p { margin: 0 0 4px; }
+.quiz-review ul { margin: 0; padding: 0; list-style: none; }
+.quiz-score { font-size: 18px; font-weight: 700; color: var(--ds-ink); }
+.quiz-section-link { display: inline-block; padding-block: 8px; color: var(--ds-link); text-decoration: underline; text-underline-offset: 3px; }
 
 .quiz-footer {
   padding: 14px 24px;
