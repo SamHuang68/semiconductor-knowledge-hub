@@ -10,6 +10,7 @@ import { CHAPTER_CATALOG, loadChapterRecord } from '../data/chapters-data.js';
 import { SECTION_DIAGRAMS } from '../data/section-diagrams.js';
 import { PICTORIALS } from '../pictorials.js';
 import { insertSectionDiagrams, loadSectionDiagrams, renderSectionDiagram } from '../section-diagrams.js';
+import { openerArtHtml } from '../chapter-openers.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -68,7 +69,7 @@ function staticClosure(entry) {
   }
   return seen;
 }
-const heavy = f => f === 'pictorials.js' || f.startsWith('pictorials/shared') || f === 'data/section-diagrams.js' || f === 'scenario-explorer.js';
+const heavy = f => f === 'pictorials.js' || f.startsWith('pictorials/shared') || f === 'data/section-diagrams.js' || f === 'scenario-explorer.js' || f === 'chapter-openers.js';
 for (const entry of ['app.js', 'section-diagrams.js']) {
   const leaked = [...staticClosure(entry)].filter(heavy);
   assert.deepEqual(leaked, [], `${entry} 的靜態 import 不可帶入 ${leaked.join('、')}`);
@@ -78,7 +79,7 @@ for (const entry of ['app.js', 'section-diagrams.js']) {
 const appSource = readFileSync(path.join(ROOT, 'app.js'), 'utf8');
 const loadStart = appSource.indexOf('async function loadChapter(');
 const recordAwait = appSource.indexOf('await loadChapterRecord(chId)', loadStart);
-for (const mod of ['chapter-figures.js', 'glossary-links.js', 'sourced-charts.js', 'section-diagrams.js', 'content-cards.js']) {
+for (const mod of ['chapter-figures.js', 'glossary-links.js', 'sourced-charts.js', 'section-diagrams.js', 'content-cards.js', 'chapter-openers.js']) {
   const at = appSource.indexOf(`import('./${mod}')`, loadStart);
   assert.ok(at > loadStart && at < recordAwait, `${mod} 須在等待章節資料前開始下載`);
 }
@@ -96,5 +97,19 @@ for (const { id } of CHAPTER_CATALOG) {
   }
 }
 for (const [file] of list(preload[2])) assert.ok(existsSync(path.join(ROOT, file)), `預載檔案不存在：${file}`);
+
+// 5. 章節開頭的圖（3.7.0）：每章一張、互不相同；沒有算錯的座標、文字或外部檔案；漸層與裁切都在同一張圖裡定義
+const openers = new Map();
+for (const { id } of CHAPTER_CATALOG) {
+  const [zh, en] = [openerArtHtml(id, false), openerArtHtml(id, true)];
+  const drawing = zh.match(/<svg[\s\S]*<\/svg>/)[0];
+  assert.ok(!openers.has(drawing), `${id} 與 ${openers.get(drawing)} 的開頭圖相同`);
+  openers.set(drawing, id);
+  assert.equal(en.match(/<svg[\s\S]*<\/svg>/)[0], drawing, `${id} 中英文須用同一張圖`);
+  assert.doesNotMatch(drawing, /NaN|undefined|Infinity|<text|<image|href=/, `${id} 開頭圖有算錯的座標、文字或外部參照`);
+  for (const [, ref] of drawing.matchAll(/url\(#([\w-]+)\)/g)) assert.ok(drawing.includes(` id="${ref}"`), `${id} 開頭圖用到沒有定義的 #${ref}`);
+  assert.match(zh, /<p class="opener-note">(?:製程剖面|教學)示意，未按比例<\/p>/, `${id} 須註明是示意`);
+  assert.match(en, /<p class="opener-note">[^<]*not to scale<\/p>/, `${id} 英文須註明是示意`);
+}
 
 console.log(`[PASS] ${CHAPTER_CATALOG.length} 章按需載入：${specCount} 張段落示意圖（中英 ${renderCount} 張輸出符合凍結雜湊）、${Object.keys(PICTORIALS).length} 個繪製函式與彙總逐筆相同，中英插圖結果相同；開站靜態 import 不含整包示意圖與情境探索模組；預載清單檔案皆存在`);
