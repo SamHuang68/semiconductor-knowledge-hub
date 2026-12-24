@@ -29,6 +29,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // 3.5.4：圖內最小字級提高到 11（桌機與手機畫面上都有 12px 以上），放大後會碰到的標籤、方塊與圖高跟著調整
 // （492 張章節圖新舊逐張比對：文字內容與數值相同，沒有截斷、出框或互相重疊），有意更新此值。
 // 3.6.0：內容勘誤清單 C3–C5：ch13 HBM4 頻寬標註、ch21 混合鍵合世代標註（逐張比對：424 張中 4 張有差異，即這兩張圖的中英文），有意更新此值。
+// 3.9.0：外框的圖說多一個「看整張」按鈕。先確認每張剛好一個、名稱帶圖說，拿掉它再算，圖與圖說須與 3.6.0 完全相同，所以此值不變。
 const FROZEN_DIAGRAM_SHA256 = '24e7740a80f34c5402ff4b4a649d7754f1f37106c269a190e7ba0aef95c23e70';
 const diagramHash = createHash('sha256');
 let renderCount = 0;
@@ -43,7 +44,9 @@ for (const { id } of CHAPTER_CATALOG) {
   const chapter = await loadChapterRecord(id);
   for (const [html, lang] of [[chapter.contentHtml, 'zh'], [chapter.contentHtmlEn, 'en']]) {
     for (const spec of specs) {
-      diagramHash.update(renderSectionDiagram(spec, lang, pictorials));
+      const parts = renderSectionDiagram(spec, lang, pictorials).split(/<button type="button" class="figure-open" aria-haspopup="dialog" aria-label="(?:看整張：|See whole figure: )[^"]+">.*?<\/button>/);
+      assert.equal(parts.length, 2, `${id} ${lang}「${spec.caption || spec.draw}」要剛好有一個看整張按鈕`);
+      diagramHash.update(parts.join(''));
       renderCount += 1;
     }
     assert.equal(insertSectionDiagrams(html, id, lang, specs, pictorials), insertSectionDiagrams(html, id, lang, SECTION_DIAGRAMS, PICTORIALS), `${id} ${lang} 按章載入的插圖結果須與彙總相同`);

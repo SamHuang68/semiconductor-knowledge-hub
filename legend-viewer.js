@@ -31,6 +31,31 @@ export const LEGEND_TEXT = {
     separator: ' · '
   }
 };
+// 章節圖用同一個視窗，只換說法
+export const FIGURE_TEXT = {
+  zh: {
+    close: '關閉 ×',
+    controls: '圖面縮放',
+    minus: '縮小圖面',
+    fit: '符合視窗',
+    plus: '放大圖面',
+    zoom: '目前縮放比例',
+    help: '整張圖先縮到符合視窗；按「＋」放大，再用手指滑動看細節。手機轉成橫的，圖會更大。',
+    viewport: '可捲動的章節圖',
+    notes: '這張圖的資料來源'
+  },
+  en: {
+    close: 'Close ×',
+    controls: 'Figure zoom',
+    minus: 'Zoom out',
+    fit: 'Fit to window',
+    plus: 'Zoom in',
+    zoom: 'Current zoom level',
+    help: 'The whole figure is fitted to the window. Press + to zoom in, then swipe to see details. Turn the phone sideways for a larger view.',
+    viewport: 'Scrollable chapter figure',
+    notes: 'Where this figure comes from'
+  }
+};
 const legendText = () => LEGEND_TEXT[getPreferredLang() === 'en' ? 'en' : 'zh'];
 
 let dialog;
@@ -64,10 +89,11 @@ function measureFit() {
 }
 function fitDiagram() { measureFit(); update(fit, false); }
 function resizeDiagram() {
+  const fitted = zoom <= fit + .001; // 正在看整張時，手機轉向後仍然看整張
   const content = dialog.querySelector('.diagram-canvas').firstElementChild;
-  if (content) height = Math.ceil(content.getBoundingClientRect().height / zoom);
+  if (content) height = content.offsetHeight; // 版面高度不受縮放影響；開啟減少動態效果時 transform 會晚一兩格才生效
   measureFit();
-  update(Math.max(zoom, fit), false);
+  update(fitted ? fit : Math.max(zoom, fit), false);
 }
 
 function ensureDialog() {
@@ -109,14 +135,14 @@ function ensureDialog() {
     dialog.querySelector('.diagram-canvas').replaceChildren();
   });
   dialog.querySelector('.diagram-notes').addEventListener('toggle', () => { if (dialog.open) resizeDiagram(); });
-  window.addEventListener('resize', () => { if (dialog.open) resizeDiagram(); });
+  // 看視窗本身的大小，不看 resize 事件：手機轉向時事件先到、dvh 高度後到，會量到舊高度
+  new ResizeObserver(() => { if (dialog.open) resizeDiagram(); }).observe(dialog);
   window.addEventListener('hashchange', () => { if (dialog.open) dialog.close(); });
 }
 
 function localizeDialog(t) {
   const set = (selector, text) => { dialog.querySelector(selector).textContent = text; };
   const label = (selector, text) => dialog.querySelector(selector).setAttribute('aria-label', text);
-  set('#diagramKicker', t.kicker);
   set('#diagramClose', t.close);
   set('#diagramFit', t.fit);
   set('#diagramHelp', t.help);
@@ -128,6 +154,33 @@ function localizeDialog(t) {
   label('.diagram-viewport', t.viewport);
 }
 
+function openViewer({ trigger, content, contentWidth, text, title, kicker, notes, isFigure = false }) {
+  ensureDialog();
+  localizeDialog(text);
+  dialog.classList.toggle('is-figure', isFigure);
+  opener = trigger;
+  width = contentWidth;
+  // 僅複用本站生成的圖；移除識別碼，避免與原頁狀態欄位重複。
+  content.removeAttribute('id');
+  content.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+  content.style.width = `${width}px`;
+  content.style.maxWidth = 'none';
+  const canvas = dialog.querySelector('.diagram-canvas');
+  canvas.style.width = `${width}px`;
+  canvas.style.transform = 'none';
+  canvas.replaceChildren(content);
+  dialog.querySelector('#diagramTitle').textContent = title;
+  dialog.querySelector('#diagramKicker').textContent = kicker;
+  dialog.querySelector('#diagramExplanation').textContent = notes[0];
+  dialog.querySelector('#diagramBoundary').textContent = notes[1] || '';
+  dialog.querySelector('.diagram-notes').open = false;
+  dialog.showModal();
+  zoom = 1;
+  fit = isFigure ? 1 : 0; // 章節圖一打開就是整張；情境圖例照舊從原寸開始
+  resizeDiagram();
+  dialog.querySelector('#diagramClose').focus();
+}
+
 export function bindDiagramViewer(container, scenario, node) {
   const source = container.querySelector('.detail-visual');
   const button = document.createElement('button');
@@ -137,34 +190,40 @@ export function bindDiagramViewer(container, scenario, node) {
   button.setAttribute('aria-haspopup', 'dialog');
   source.append(button);
   button.addEventListener('click', () => {
-    ensureDialog();
     const t = legendText();
     const isEn = t === LEGEND_TEXT.en;
-    localizeDialog(t);
-    opener = button;
-    width = ['dispatch', 'quality'].includes(scenario.id) ? 480 : 720;
-    const clone = source.cloneNode(true);
-    clone.querySelector('.diagram-launch').remove();
-    // 僅複用本站生成的圖例；移除識別碼，避免與原頁狀態欄位重複。
-    clone.removeAttribute('id');
-    clone.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
-    clone.style.width = `${width}px`;
-    clone.style.maxWidth = 'none';
-    const canvas = dialog.querySelector('.diagram-canvas');
-    canvas.style.width = `${width}px`;
-    canvas.style.transform = 'none';
-    canvas.replaceChildren(clone);
-    dialog.querySelector('#diagramTitle').textContent = isEn
-      ? `${scenario.labelEn || scenario.label}${t.separator}${node.titleEn || node.title}`
-      : `${scenario.label}${t.separator}${node.title}`;
-    dialog.querySelector('#diagramExplanation').textContent = isEn ? (node.detailEn || node.detail) : node.detail;
-    dialog.querySelector('#diagramBoundary').textContent = isEn ? (scenario.boundaryEn || scenario.boundary) : scenario.boundary;
-    dialog.querySelector('.diagram-notes').open = false;
-    dialog.showModal();
-    // 圖形採未縮放的原始版面高度；前一次檢視的 transform 不影響新圖量測。
-    height = Math.ceil(clone.getBoundingClientRect().height);
-    zoom = 1;
-    resizeDiagram();
-    dialog.querySelector('#diagramClose').focus();
+    const content = source.cloneNode(true);
+    content.querySelector('.diagram-launch').remove();
+    openViewer({
+      trigger: button,
+      content,
+      contentWidth: ['dispatch', 'quality'].includes(scenario.id) ? 480 : 720,
+      text: t,
+      kicker: t.kicker,
+      title: isEn
+        ? `${scenario.labelEn || scenario.label}${t.separator}${node.titleEn || node.title}`
+        : `${scenario.label}${t.separator}${node.title}`,
+      notes: isEn
+        ? [node.detailEn || node.detail, scenario.boundaryEn || scenario.boundary]
+        : [node.detail, scenario.boundary]
+    });
+  });
+}
+
+// 章節圖的「看整張」（按鈕在 chapter-figures.js 的外框裡，手機寬度才顯示）：標題、標章與出處沿用圖說
+export function openFigure(button) {
+  const figure = button.closest('.chapter-figure');
+  const said = name => figure.querySelector(name).textContent;
+  const content = figure.cloneNode(true);
+  content.querySelector('figcaption').remove();
+  openViewer({
+    trigger: button,
+    content,
+    contentWidth: figure.querySelector('svg').viewBox.baseVal.width,
+    text: FIGURE_TEXT[getPreferredLang() === 'en' ? 'en' : 'zh'],
+    kicker: said('.illus-badge'),
+    title: said('.figure-caption'),
+    notes: [said('.figure-source')],
+    isFigure: true
   });
 }

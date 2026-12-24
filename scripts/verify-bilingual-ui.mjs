@@ -65,7 +65,9 @@ console.log(`[PASS] ${runtimeJs.length} 個發布 JS 中只有共用函式讀取
 
 console.log('--- 4. 檢驗圖例檢視視窗雙語文字（2.36.14） ---');
 const HAN = /\p{Script=Han}/u;
-const { LEGEND_TEXT } = await import('../legend-viewer.js');
+const { LEGEND_TEXT, FIGURE_TEXT } = await import('../legend-viewer.js');
+assert.deepEqual(Object.keys(FIGURE_TEXT.en).sort(), Object.keys(FIGURE_TEXT.zh).sort(), '章節圖檢視 zh／en 文字鍵必須一致');
+for (const [key, text] of Object.entries(FIGURE_TEXT.en)) assert.ok(text.trim() && !HAN.test(text), `章節圖檢視英文 ${key} 空白或含中文：${text}`);
 assert.deepEqual(Object.keys(LEGEND_TEXT.en).sort(), Object.keys(LEGEND_TEXT.zh).sort(), '圖例檢視 zh／en 文字鍵必須一致');
 for (const [key, text] of Object.entries(LEGEND_TEXT.en)) {
   assert.ok(text.trim(), `圖例檢視英文 ${key} 不可為空`);
@@ -78,7 +80,7 @@ assert.equal(LEGEND_TEXT.zh.notes, '查看這張圖的解說與閱讀限制', '�
 const legendSrc = readFileSync(path.join(ROOT, 'legend-viewer.js'), 'utf8');
 const legendCode = legendSrc
   .replace(/\/\/.*$/gm, '')
-  .replace(/\n  zh: \{[\s\S]*?\n  \},/, '');
+  .replace(/\n  zh: \{[\s\S]*?\n  \},/g, ''); // 圖例與章節圖各一份中文字典
 assert.ok(!HAN.test(legendCode), `legend-viewer.js 在中文字典以外仍有寫死的中文：${(legendCode.match(/.*\p{Script=Han}.*/u) || [''])[0].trim()}`);
 assert.ok(/labelEn[\s\S]*titleEn[\s\S]*detailEn[\s\S]*boundaryEn/.test(legendSrc), '圖例檢視英文標題、解說與閱讀限制須取 *En 欄位');
 assert.ok(/localizeDialog\(t\)/.test(legendSrc), '每次開啟都須依目前語言重設視窗文字，切換語言後不沿用舊語言');

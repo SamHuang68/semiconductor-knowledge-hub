@@ -87,10 +87,31 @@ body {
   background: var(--ds-surface);
 }
 
-.chapter-figure svg {
+.chapter-figure > svg {
   display: block;
   width: 100%;
   height: auto;
+}
+
+/* 手機一次只看得到半張圖：圖說旁的「看整張」打開檢視視窗（legend-viewer.js），圖框內左右滑動照舊（3.9.0） */
+.figure-open { display: none; }
+@media screen and (max-width: 760px) {
+  .figure-open {
+    float: right;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin: 0 0 4px 12px;
+    padding: 0 12px;
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-radius);
+    background: var(--ds-surface);
+    color: var(--ds-link);
+    font: 600 14px var(--ds-font-sans);
+    cursor: pointer;
+  }
+  .figure-open .ui-icon { width: 18px; height: 18px; }
 }
 
 /* 窄螢幕：圖面維持可讀寬度（圖內字 12px 以上），圖框可左右滑動並附柔和捲動邊緣提示，圖說仍依螢幕寬度換行。
@@ -110,7 +131,7 @@ body {
     background-size: 32px 100%, 32px 100%, 14px 100%, 14px 100%;
     background-attachment: local, local, scroll, scroll;
   }
-  .chapter-figure svg {
+  .chapter-figure > svg {
     min-width: 700px;
   }
   /* 圖說固定在圖框左緣：左右滑動圖面時，示意標章與圖說仍留在畫面內 */
@@ -713,6 +734,7 @@ body.is-glossary #route-dynamic { container: glossary / inline-size; }
 }
 .is-glossary .glossary-filter { display: flex; align-items: center; gap: 12px; font-size: var(--ds-text-ui); font-weight: 700; white-space: nowrap; }
 .is-glossary .glossary-filter input { flex: 1; min-width: 0; max-width: 420px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--ds-muted); border-radius: 4px; background: var(--ds-surface); color: var(--ds-ink); font: 500 var(--ds-text-ui) var(--ds-font-sans); }
+@media (max-width: 860px) { .is-glossary .glossary-filter input { font-size: 16px; } } /* 小於 16px 時手機瀏覽器點進去會自動放大整頁 */
 .is-glossary .glossary-alpha-bar { grid-area: 2 / 1 / 3 / -1; display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .is-glossary .glossary-alpha-bar::-webkit-scrollbar { display: none; }
 .is-glossary .glossary-alpha-btn { flex: none; min-width: 40px; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--ds-ink); font: 700 var(--ds-text-ui)/1 var(--ds-font-sans); cursor: pointer; }

@@ -500,7 +500,12 @@ export function openPhysicsCalculator(chId, lang, doc) {
   function render() {
     const title = lang === 'en' ? calc.titleEn : calc.titleZh;
     const desc = lang === 'en' ? calc.descriptionEn : calc.descriptionZh;
-    const outputs = calc.calculate(paramState);
+    const outputs = calc.calculate(paramState).map(out => ({
+      ...out,
+      label: lang === 'en' ? out.labelEn : out.labelZh,
+      note: lang === 'en' ? out.noteEn : out.noteZh,
+      unitText: (lang === 'en' ? (out.unitEn ?? out.unit) : (out.unitZh ?? out.unit)) || ''
+    }));
 
     const template = doc.createElement('template');
     template.innerHTML = `
@@ -512,6 +517,8 @@ export function openPhysicsCalculator(chId, lang, doc) {
           </div>
           <button type="button" class="calc-close-btn" title="${lang === 'en' ? 'Close (Esc)' : '關閉視窗'}">${icon('close')}</button>
         </header>
+
+        ${/* 手機才顯示：結果卡排在滑桿之後，拉滑桿時看不到，所以把同一組數值放一份在不捲動的這一列；讀屏軟體讀結果卡即可 */''}<div class="calc-live" aria-hidden="true">${outputs.map(out => `<div><span>${escapeHtml(out.label)}</span><strong>${escapeHtml(out.value)}${out.unitText ? ` <small>${escapeHtml(out.unitText)}</small>` : ''}</strong></div>`).join('')}</div>
 
         <div class="calc-body">
           <div class="calc-formula-banner">
@@ -558,21 +565,16 @@ export function openPhysicsCalculator(chId, lang, doc) {
             <div class="calc-outputs-pane">
               <h3 class="pane-title">${lang === 'en' ? 'Real-Time Derived Outputs' : '即時物理計算結果'}</h3>
               <div class="calc-outputs-list">
-                ${outputs.map(out => {
-                  const outLabel = lang === 'en' ? out.labelEn : out.labelZh;
-                  const outNote = lang === 'en' ? out.noteEn : out.noteZh;
-                  const outUnit = (lang === 'en' ? (out.unitEn ?? out.unit) : (out.unitZh ?? out.unit)) || '';
-                  return `
+                ${outputs.map(out => `
                     <div class="calc-output-card ${out.highlight ? 'is-highlight' : ''}">
-                      <div class="output-label">${escapeHtml(outLabel)}</div>
+                      <div class="output-label">${escapeHtml(out.label)}</div>
                       <div class="output-value-row">
                         <span class="output-num">${escapeHtml(out.value)}</span>
-                        ${outUnit ? `<span class="output-unit">${escapeHtml(outUnit)}</span>` : ''}
+                        ${out.unitText ? `<span class="output-unit">${escapeHtml(out.unitText)}</span>` : ''}
                       </div>
-                      ${outNote ? `<div class="output-note">${escapeHtml(outNote)}</div>` : ''}
+                      ${out.note ? `<div class="output-note">${escapeHtml(out.note)}</div>` : ''}
                     </div>
-                  `;
-                }).join('')}
+                  `).join('')}
               </div>
             </div>
           </div>
