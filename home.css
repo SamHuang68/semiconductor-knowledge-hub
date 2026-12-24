@@ -41,9 +41,6 @@
   top: 26px;
   right: 2.5cqi;
   width: min(41cqi, 660px);
-}
-.home-wafer,
-.opener-wafer {
   aspect-ratio: 1;
   border-radius: 50%;
   background:
@@ -51,8 +48,7 @@
     conic-gradient(from 268deg at 46% 104%, #cfe0ee 0deg, #bfe3ea 22deg, #c9edd2 42deg, #f3efb0 62deg, #ffdca6 82deg, #fbc3c4 100deg, #dfc6ee 122deg, #bcd3f6 146deg, #cfe0ee 180deg);
   box-shadow: inset 0 0 0 7px #ffffff, inset 0 0 0 9px #8fa1b1, 0 0 0 1.5px #8fa1b1;
 }
-.home-wafer::after,
-.opener-wafer::after {
+.home-wafer::after {
   content: "";
   position: absolute;
   inset: 3.4%;

@@ -12,7 +12,7 @@ import { loadSearchIndex, searchEntries, cleanSearchText } from './data/search-i
 import { renderInlineMath, inlineMathToText } from './inline-math.js';
 import { icon } from './icons.js';
 import { CHAPTER_ICONS, PART_ICONS, STATION_ICONS } from './data/icon-map.js';
-import { PART_LAYERS, openerArtHtml, stationStackSvg } from './wafer-scroll.js';
+import { PART_LAYERS, stationStackSvg } from './wafer-scroll.js';
 
 // 側欄狀態徽章：SVG 取代 ⚡ ★ ✓ 字元（各平台字型顯示不一）；title 與 aria-label 承擔文字意義
 // 附錄 A 維持表格，另給一個前往既有術語卡片頁（可篩選）的入口，不另做一份卡片牆（計畫 §10.1 第 6 項，2026-11-03 核可）
@@ -103,7 +103,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.6.1',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.7.0',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜',
       atlas_stream_title: '晶圓多層微觀橫截面動態演變流',
       atlas_stream_aria: '晶圓橫截面演變圖',
@@ -260,7 +260,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.6.1',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.7.0',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -705,7 +705,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       import('./glossary-links.js'),
       import('./sourced-charts.js'),
       import('./section-diagrams.js'),
-      import('./content-cards.js')
+      import('./content-cards.js'),
+      import('./chapter-openers.js')
     ]);
     const diagramsFor = id => import('./section-diagrams.js').then(mod => mod.loadSectionDiagrams(id));
     const earlyDiagrams = CHAPTER_CATALOG.some(c => c.id === chId) ? diagramsFor(chId) : null;
@@ -770,7 +771,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const returnNodeTitle = returnContext ? (isEn ? (returnContext.node.titleEn || returnContext.node.title) : returnContext.node.title) : '';
     const scenarioTitle = relatedScenario ? (isEn ? (relatedScenario.titleEn || relatedScenario.title) : relatedScenario.title) : '';
 
-    const [[{ replaceFigureComments }, { linkGlossaryTerms }, { insertSourcedCharts }, { insertSectionDiagrams }, { cardify }], diagrams] = await Promise.all([
+    const [[{ replaceFigureComments }, { linkGlossaryTerms }, { insertSourcedCharts }, { insertSectionDiagrams }, { cardify }, { openerArtHtml }], diagrams] = await Promise.all([
       renderModules,
       earlyDiagrams || diagramsFor(chapter.id)
     ]);
@@ -783,7 +784,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
           ${crumb}
           ${headlineHtml(chapter)}
         </div>
-        ${openerArtHtml(chapter.id, isEn, icon(CHAPTER_ICONS[chapter.id]))}
+        ${openerArtHtml(chapter.id, isEn)}
         <div class="opener-base">
           ${trackHtml}
           <p class="reading-meter" id="readingMeter">${escapeHtml(readingProgressText({ isEn, percent: 0, place: currentIndex + 1, total: CHAPTER_CATALOG.length, active: true }))}</p>

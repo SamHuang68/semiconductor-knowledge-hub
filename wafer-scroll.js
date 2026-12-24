@@ -6,7 +6,7 @@
 
 // 材料色與 design-tokens.css 的 --ds-mat-* 同一套色相（矽灰、氧化層藍、氮化矽綠、多晶矽粉、high-k 紫、銅橘、光阻黃），
 // 長卷面積大、線條細，填色取較飽和的一階
-const M = {
+export const M = {
   si: '#b4c1cd', siL: '#5b6b7c', ox: '#a9cdf3', oxL: '#2f6fc0', nit: '#8ed2ab', nitL: '#1b7a45',
   poly: '#f09cc3', polyL: '#ab1f63', hk: '#a78bee', hkL: '#5b2bbd', mg: '#7c8da2', mgL: '#29384a',
   cu: '#e88b4c', cuL: '#a8430c', res: '#f8c63d', resL: '#a56503', w: '#5d7a92', wL: '#22405a',
@@ -19,13 +19,13 @@ export const PART_LAYERS = {
   'part-4': M.ox, 'part-5': M.cu, 'part-6': M.nit, 'part-app': '#e8edf1'
 };
 
-const S = 520;
-const r = (x, y, w, h, f, s, o = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${s ? ` stroke="${s}" stroke-width="1.6"` : ''} ${o}/>`;
-const p = (d, f, s, o = '') => `<path d="${d}" fill="${f || 'none'}"${s ? ` stroke="${s}" stroke-width="1.6"` : ''} ${o}/>`;
-const c = (x, y, q, f, s, o = '') => `<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"${s ? ` stroke="${s}" stroke-width="1.6"` : ''} ${o}/>`;
-const rng = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+export const S = 520;
+export const r = (x, y, w, h, f, s, o = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${s ? ` stroke="${s}" stroke-width="1.6"` : ''} ${o}/>`;
+export const p = (d, f, s, o = '') => `<path d="${d}" fill="${f || 'none'}"${s ? ` stroke="${s}" stroke-width="1.6"` : ''} ${o}/>`;
+export const c = (x, y, q, f, s, o = '') => `<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"${s ? ` stroke="${s}" stroke-width="1.6"` : ''} ${o}/>`;
+export const rng = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-const DEFS = `<defs>
+export const DEFS = `<defs>
 <linearGradient id="waferScroll-si" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4c1cd"/><stop offset="1" stop-color="#dfe6ec"/></linearGradient>
 <linearGradient id="waferScroll-ing" x1="0" x2="1"><stop offset="0" stop-color="#7f8fa0"/><stop offset=".28" stop-color="#eef3f7"/><stop offset=".5" stop-color="#aebccb"/><stop offset="1" stop-color="#65768a"/></linearGradient>
 <linearGradient id="waferScroll-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84f" stop-opacity=".75"/><stop offset="1" stop-color="#ffbf1f" stop-opacity=".45"/></linearGradient>
@@ -36,7 +36,7 @@ const DEFS = `<defs>
 </defs>`;
 
 // 左端的石英砂，往右漸少
-function sand() {
+export function sand() {
   const n = rng(77); let g = '';
   for (let i = 0; i < 260; i++) {
     const x = n() * 190, y = S + 8 + n() * 270, k = x / 190;
@@ -54,7 +54,7 @@ function base() {
   return g;
 }
 
-const st = [
+export const st = [
   // 01 長晶：籽晶、頸、肩、晶身、尾錐；旁邊是切片
   x => p(`M${x + 88} 232 C${x + 86} 262 ${x + 44} 268 ${x + 42} 302 V474 C${x + 42} 492 ${x + 84} 502 ${x + 90} ${S} C${x + 96} 502 ${x + 138} 492 ${x + 138} 474 V302 C${x + 136} 268 ${x + 94} 262 ${x + 92} 232 Z`, 'url(#waferScroll-ing)', M.siL)
     + r(x + 85, 168, 10, 64, '#8494a5', M.siL) + p(`M${x + 90} 128V168`, '', '#8494a5')
@@ -205,17 +205,4 @@ export function stationStackSvg(step, isEn) {
 
   g += t(isEn && at(12) ? 262 : 320, 428, '單晶矽基板（Si）', 'Single-Crystal Si Substrate (300mm &lt;100&gt;)');
   return (DEFS + g).replaceAll('waferScroll-', 'stack-');
-}
-
-// 章節開頭放大長卷的哪一站（置中，連同左右鄰站）；沒有對應站的章節改放晶圓圓盤
-const OPENER_STATION = { ch02: 5, ch03: 1, ch04: 3, ch05: 6, ch06: 4, ch07: 5, ch08: 7, ch09: 8, ch10: 9, ch12: 10, ch14: 10, ch15: 11, ch21: 12 };
-
-/** 章節開頭的圖。矽塊由 chapter.css 的底帶畫，這裡只畫表面上下的結構；viewBox 有 23.44% 在矽表面以下，與 CSS 的位移一致。 */
-export function openerArtHtml(chapterId, isEn, chapterIcon) {
-  const station = OPENER_STATION[chapterId];
-  if (!station) return `<div class="opener-art" aria-hidden="true"><div class="opener-wafer">${chapterIcon}</div></div>`;
-  const first = Math.min(9, Math.max(0, station - 2));
-  const drawing = (DEFS + (first ? '' : sand()) + st.slice(first, first + 3).map((draw, i) => draw((first + i) * 200)).join('')).replaceAll('waferScroll-', 'opener-');
-  return `<div class="opener-art" aria-hidden="true"><svg viewBox="${first * 200 - 4} 128 608 512">${drawing}</svg></div>
-    <p class="opener-note">${isEn ? 'Process cross-section, illustrative, not to scale' : '製程剖面示意，未按比例'}</p>`;
 }
