@@ -168,11 +168,17 @@ for (const [id, qList] of Object.entries(CONCEPT_QUIZZES)) {
   });
 }
 // 3.6.0：答錯時連回課文段落。段落名稱必須是該章的小標，中英文指同一個小標；
-// 下列題目的答案整章都沒有寫到，不放連結（待換題時一併處理），其餘每題都要有
-const NO_SECTION = { ch00: [0, 3], ch01: [0], ch03: [2, 3], ch11: [3], ch13: [3], ch16: [3], ch18: [3], ch23: [3], 'app-glossary': [0, 2, 3], 'app-reading': [1, 2, 3] };
+// 附錄 A 有三題的答案就在該頁的術語表，沒有對應的小標；其餘每題都要有連結
+const NO_SECTION = { 'app-glossary': [0, 2, 3] };
+// 3.6.1：正確選項不能是唯一最長的一個，否則不看題目也猜得到。中日韓文字算兩格，接近畫面上的寬度
+const optionWidth = text => [...text].reduce((sum, char) => sum + (char.codePointAt(0) > 0x2e7f ? 2 : 1), 0);
 for (const [id, qList] of Object.entries(CONCEPT_QUIZZES)) {
   const { chapter } = await import(`file://${ROOT_DIR}/data/chapters/${id}.js`);
   qList.forEach((q, idx) => {
+    for (const options of [q.optionsZh, q.optionsEn]) {
+      assert.equal(new Set(options).size, 4, `題庫 ${id} #${idx} 要有 4 個不同的選項`);
+      assert.ok(options.some((text, i) => i !== q.answer && optionWidth(text) >= optionWidth(options[q.answer])), `題庫 ${id} #${idx} 的正確選項是唯一最長的一個：${options[q.answer]}`);
+    }
     if (NO_SECTION[id]?.includes(idx)) { assert.ok(!q.sectionZh && !q.sectionEn, `題庫 ${id} #${idx} 已補上段落，請從 NO_SECTION 移除`); return; }
     const at = chapter.headings.findIndex(h => h.text === q.sectionZh);
     assert.ok(at >= 0, `題庫 ${id} #${idx} 的段落不是本章小標：${q.sectionZh}`);
@@ -394,7 +400,7 @@ const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
 const appJs = fs.readFileSync(path.join(ROOT_DIR, 'app.js'), 'utf8');
 const pkgJson = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
 
-assert.equal(pkgJson.version, '3.6.0', 'package.json 版本號必須為 3.6.0');
+assert.equal(pkgJson.version, '3.6.1', 'package.json 版本號必須為 3.6.1');
 // 3.0.0 起預設語言改為繁體中文（與 I18N.zh 同步），頁尾版本以繁體中文格式出現
 assert.ok(indexHtml.includes(`版本 ${pkgJson.version}`), 'index.html 頁尾版本必須與 package.json 一致');
 assert.ok(appJs.includes(`版本 ${pkgJson.version}`), 'app.js 中文頁尾版本必須與 package.json 一致');
