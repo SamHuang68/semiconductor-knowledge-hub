@@ -22,7 +22,7 @@ import { connectionOrigin, originQuery, LANG_STORAGE_KEY, getPreferredLang } fro
 import { SCENARIOS, scenarioForChapter, chapterReturnContext } from './data/scenario-paths.js';
 import { normalizeChapterHref, labelHeadingAnchorLinks } from './chapter-links.js';
 import { mountFabFlow } from './fab-flow-diagram.js';
-import { bindScrollFade, breadcrumbHtml, chapterNavTarget, chapterPagerHtml, loadErrorHtml, notFoundHtml, previewFromSnippet, readingProgressText, revealActiveTab } from './route-chrome.js';
+import { bindScrollFade, breadcrumbHtml, chapterNavTarget, chapterPagerHtml, notFoundHtml, previewFromSnippet, readingProgressText, revealActiveTab } from './route-chrome.js';
 import { enterPage, holdPlace, jumpTo, leavePage, savePlace } from './reading-place.js';
 import { mountEngineeringObject } from './engineering-objects.js';
 import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
@@ -682,6 +682,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   let jumpToModel = false;
   // 所有「前往某一章」的入口都寫進瀏覽紀錄，按返回才回得到原來那一章；已經在那一章時從頁首重新顯示
   function openChapter(chId, toModel = false) {
+    savePlace(); // 按鍵換章不經過點擊，離開前先記
     jumpToModel = toModel;
     if (window.location.hash === `#${chId}`) {
       history.replaceState(null, '');
@@ -691,6 +692,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
   async function loadChapter(chId, from = null, via = null) {
     const token = ++chapterLoadToken;
+    const address = window.location.hash;
     const toModel = jumpToModel;
     jumpToModel = false;
     disposeCurrentEngineeringObject?.();
@@ -708,7 +710,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const diagramsFor = id => import('./section-diagrams.js').then(mod => mod.loadSectionDiagrams(id));
     const earlyDiagrams = CHAPTER_CATALOG.some(c => c.id === chId) ? diagramsFor(chId) : null;
     const rawChapter = await loadChapterRecord(chId);
-    if (token !== chapterLoadToken) return;
+    if (token !== chapterLoadToken || window.location.hash !== address) return; // 網址已經換了，換頁事件還在路上：不能把網址改回來
     if (!rawChapter) {
       renderNotFound();
       return;
@@ -806,7 +808,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       <div class="chapter-layout">
         <div class="chapter-content">
           ${chapter.id === 'app-glossary' ? glossaryCardsLink(currentLang === 'en') : ''}
-          <div class="article-body" style="--ds-fig-prefix: '${figurePrefix(chapter.id, isEn)}'">
+          <div class="article-body" id="body-${chapter.id}" style="--ds-fig-prefix: '${figurePrefix(chapter.id, isEn)}'">
         ${renderInlineMath(cardify(insertSectionDiagrams(insertSourcedCharts(replaceFigureComments(chapter.contentHtml, chapter.id), chapter.id, currentLang), chapter.id, currentLang, diagrams.specs, diagrams.pictorials)))}
           </div>
         </div>
@@ -857,27 +859,18 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       if (token === chapterLoadToken && mountEl) mountEl.innerHTML = loadErrorHtml(currentLang === 'en', true);
     });
     enterPage();
-    const further = await import('./further-reading.js').catch(err => { console.error('延伸閱讀載入失敗:', err); });
-    if (token !== chapterLoadToken || !document.body.classList.contains('is-chapter')) return;
-    const readingHtml = further ? further.renderFurtherReading(chapter.id, currentLang) : loadErrorHtml(currentLang === 'en', true);
-    if (readingHtml) routeDynamicEl.querySelector('.chapter-content')?.insertAdjacentHTML('beforeend', readingHtml);
-
     if (toModel) {
       const mountEl = mainCanvasEl.querySelector('.engineering-object-mount');
       jumpTo(mountEl);
       mountEl.classList.add('flash-highlight');
       setTimeout(() => mountEl.classList.remove('flash-highlight'), 2000);
     }
+    const further = await import('./further-reading.js').catch(err => { console.error('延伸閱讀載入失敗:', err); });
+    if (token !== chapterLoadToken || !document.body.classList.contains('is-chapter')) return;
+    const readingHtml = further ? further.renderFurtherReading(chapter.id, currentLang) : loadErrorHtml(currentLang === 'en', true);
+    if (readingHtml) routeDynamicEl.querySelector('.chapter-content')?.insertAdjacentHTML('beforeend', readingHtml);
     updateReadingProgress();
     syncRouteMeta();
-
-    // 手機版自動收合側邊欄
-    if (appSidebarEl) {
-      appSidebarEl.classList.remove('is-open');
-    }
-    if (sidebarBackdropEl) {
-      sidebarBackdropEl.classList.remove('is-active');
-    }
   }
 
   // 重排章節的既有節點：大綱移到正文左側，晶圓位置移到開頭，本章重點與名詞、現場經驗排在該節右側。
@@ -1479,7 +1472,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     return new Promise(resolve => {
       const io = new IntersectionObserver(entries => {
         if (entries.some(entry => entry.isIntersecting)) { io.disconnect(); resolve(); }
-      }, { rootMargin: `${marginPx}px 0px` });
+      }, { rootMargin: `100000px 0px ${marginPx}px` });
       io.observe(el);
     });
   }
@@ -1566,7 +1559,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     }
 
     // 2.37.7：互動工程物件（含數十 KB 的資料模組）延到容器接近視窗才載入，首屏標題不必和它搶頻寬與主執行緒；
-    // 容器離視窗 1500px 內就開始載入，一般捲動前已掛好。沒有 IntersectionObserver 時照舊立即載入。
+    // 容器在視窗下方 1500px 內就開始載入，一般捲動前已掛好。沒有 IntersectionObserver 時照舊立即載入。
+    // 容器已在上方（返回、大綱跳到後段）也直接載入，往回捲或回到頂部的途中才不會插進來（3.5.5）
     await whenNearViewport(container, 1500);
     if (token !== chapterLoadToken) return;
     holdPlace(container);
@@ -2032,9 +2026,33 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     }
   }
 
+  /** 下載失敗的說明與重試；inline 用在頁內的一塊（互動模型、搜尋結果、行話字典） */
+  function loadErrorHtml(isEn, inline = false) {
+    const hint = isEn ? 'The download failed. Check your network connection, then try again.' : '下載沒有完成。請檢查網路連線，再試一次。';
+    const retry = `<button type="button" class="home-action is-primary" data-reload>${isEn ? 'Try again' : '再試一次'}</button>`;
+    if (inline) return `<div class="load-error" role="status"><p>${hint}</p>${retry}</div>`;
+    return `<article class="not-found">
+      <h1>${isEn ? 'This page did not load' : '這一頁沒有載入'}</h1>
+      <p class="home-lead">${hint}</p>
+      <div class="home-actions">${retry}<a class="home-action" href="#home">${isEn ? 'Back to the home page' : '回到首頁'}</a></div>
+    </article>`;
+  }
+
+  /** 連得上才重新載入；還沒連上就重新載入，整頁會換成瀏覽器的離線頁，讀到的位置也不見 */
+  function reloadPage() {
+    const token = chapterLoadToken;
+    return fetch(window.location.pathname, { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout?.(8000) }).then(() => {
+      if (token === chapterLoadToken) window.location.reload();
+    });
+  }
+
   // 3. 情境與教材共用 Hash 路由，保留舊章節網址。
+  let failedBefore = false;
   function renderRoute() {
     leavePage();
+    // 手機的章節選單換頁就收起，載入失敗時才看得到說明與重試
+    appSidebarEl?.classList.remove('is-open');
+    sidebarBackdropEl?.classList.remove('is-active');
     disposeCurrentEngineeringObject?.();
     disposeCurrentEngineeringObject = null;
     chapterLoadToken += 1;
@@ -2068,8 +2086,6 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
         updateReadingProgress();
       });
       if (tocListEl) tocListEl.innerHTML = '';
-      appSidebarEl.classList.remove('is-open');
-      sidebarBackdropEl.classList.remove('is-active');
       currentChapterId = '';
       updateSidebarActive('');
       updateReadingProgress();
@@ -2090,7 +2106,11 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const token = chapterLoadToken;
     page?.catch(err => {
       console.error('頁面載入失敗:', err);
-      if (token === chapterLoadToken) renderNotFound(true);
+      if (token !== chapterLoadToken) return;
+      renderNotFound(true);
+      // Firefox 與 Safari 記得下載失敗的檔案，連上後再點也不會重新下載：第二次失敗就重新載入整頁
+      if (failedBefore) reloadPage().catch(() => {});
+      failedBefore = true;
     });
   }
   window.addEventListener('hashchange', renderRoute);
@@ -2152,12 +2172,18 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     // 略過連結只移動焦點；網址的 # 是頁面路由，交給瀏覽器會變成「找不到頁面」
     if (localLink?.classList.contains('skip-link')) {
       e.preventDefault();
-      mainCanvasEl.focus();
+      mainCanvasEl.focus({ preventScroll: true });
       return;
     }
-    if (e.target.closest('[data-reload]')) {
-      window.location.reload();
+    const retry = e.target.closest('[data-reload]');
+    if (retry) {
+      reloadPage().catch(() => { retry.textContent = currentLang === 'en' ? 'Still offline. Try again' : '還沒連上，再試一次'; });
       return;
+    }
+    // 連到目前這一頁：不換頁（Firefox 會因此清掉這筆紀錄的位置）；這一頁載入失敗時再載入一次
+    if (localLink?.getAttribute('href') === window.location.hash) {
+      e.preventDefault();
+      if (document.body.classList.contains('is-failed')) { renderRoute(); return; }
     }
     if (localLink && (localLink.classList.contains('toc-link') || localLink.closest('.article-body, .chapter-key-takeaways'))) {
       const href = normalizeChapterHref(localLink.getAttribute('href'));
@@ -2329,7 +2355,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   // 8. 回到頂部按鈕
   if (backToTopBtn) {
     backToTopBtn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'instant' }); // 平滑捲動途中有內容插入時，Safari 會停在半路
     });
   }
 
@@ -2459,7 +2485,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     // [ 前往上一章
     if (e.key === '[') {
       if (document.body.classList.contains('is-exploring')) return;
-      const idx = CHAPTER_CATALOG.findIndex(c => c.id === currentChapterId);
+      const idx = CHAPTER_CATALOG.findIndex(c => c.id === window.location.hash.slice(1).split('?')[0]); // 看網址：還在下載或載入失敗的那一章也算
       if (idx > 0) openChapter(CHAPTER_CATALOG[idx - 1].id);
       return;
     }
@@ -2467,7 +2493,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     // ] 前往下一章
     if (e.key === ']') {
       if (document.body.classList.contains('is-exploring')) return;
-      const idx = CHAPTER_CATALOG.findIndex(c => c.id === currentChapterId);
+      const idx = CHAPTER_CATALOG.findIndex(c => c.id === window.location.hash.slice(1).split('?')[0]);
       if (idx < CHAPTER_CATALOG.length - 1) openChapter(CHAPTER_CATALOG[idx + 1].id);
       return;
     }

@@ -140,7 +140,7 @@ function openFullscreen(container) {
   container.before(placeholder);
   state.placeholder = placeholder;
   state.dialog = dialog;
-  state.scroll = { x: window.scrollX, y: window.scrollY };
+  state.top = container.getBoundingClientRect().top;
   state.returnFocus = true;
   dialog.append(container);
   doc.body.append(dialog);
@@ -168,7 +168,7 @@ function openFullscreen(container) {
     button?.setAttribute('aria-expanded', 'false');
     if (button) setButton(button, 'expand', state.labels.btn_fullscreen);
     if (state.returnFocus && container.isConnected) {
-      window.scrollTo({ left: state.scroll.x, top: state.scroll.y, behavior: 'instant' });
+      window.scrollBy({ top: container.getBoundingClientRect().top - state.top, behavior: 'instant' }); // 放大時轉過方向，頁面高度會不同，所以對模型的位置
       button?.focus({ preventScroll: true });
     }
   };
