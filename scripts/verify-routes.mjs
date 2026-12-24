@@ -19,6 +19,7 @@ import os from 'node:os';
 const CHAPTERS = [...Array.from({ length: 25 }, (_, i) => `ch${String(i).padStart(2, '0')}`), 'app-glossary', 'app-jargon', 'app-reading'];
 const ROUTES = ['home', ...Array.from({ length: 7 }, (_, i) => `part/part-${i}`), 'part/part-app', 'glossary', 'glossary/euv', 'explore', 'explore/journey/wafer', ...CHAPTERS];
 const PHONE = { width: 390, height: 844 };
+const PHONE_WITH_BARS = { width: 390, height: 664 }; // 手機瀏覽器上下工具列都在時，實際看得到的範圍
 const DESKTOP = { width: 1440, height: 900 };
 
 const ENGINE = process.env.ENGINE || 'chromium';
@@ -26,8 +27,8 @@ const { server, rootUrl } = await startStaticServer();
 const browser = await resolvePlaywrightPackage()[ENGINE].launch(ENGINE === 'chromium' ? resolveBrowserLaunchOptions() : {});
 
 const opened = new AsyncLocalStorage(); // 這項檢查開過的分頁；做完就關，不然會一直在背景跑，越後面的檢查越慢
-async function open({ lang = 'zh', viewport = DESKTOP, noAnchoring = false } = {}) {
-  const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
+async function open({ lang = 'zh', viewport = DESKTOP, noAnchoring = false, touch = false } = {}) {
+  const context = await browser.newContext({ viewport, serviceWorkers: 'block', hasTouch: touch, ...(touch && ENGINE !== 'firefox' ? { isMobile: true } : {}) });
   opened.getStore().push(context);
   await context.addInitScript(([key, value]) => {
     if (location.protocol === 'http:' && !localStorage.getItem(key)) localStorage.setItem(key, value);
@@ -498,6 +499,7 @@ check('手機轉橫看模型，分頁列還在畫面上，點分頁時不移動�
       const tab = `:nth-match(.eng-obj-tab[data-tab], ${n})`;
       const { x, y, width, height } = await at(tab);
       if (y < 60 || y + height > LANDSCAPE.height) { failures.push(`#${route} 轉橫後第 ${n} 個分頁在畫面外（${Math.round(y)}px）`); break; }
+      if (n === 1 && Math.abs(y - 120) > 8) failures.push(`#${route} 轉橫後分頁列由 120px 跑到 ${Math.round(y)}px`); // 3.8.0 會掉到 349px，剛好還在畫面內
       await page.mouse.click(x + width / 2, y + height / 2);
       await settled(page);
       const moved = Math.round((await at(tab)).y - y);
@@ -529,6 +531,136 @@ check('手機上附錄 B 一打開就是緊湊列表，不必等互動模型載�
   await go(page, 'app-jargon');
   const display = await page.evaluate(() => getComputedStyle(document.querySelector('.table-compact .semi-table')).display);
   return display === 'block' ? [] : [`表格的 display 是 ${display}`];
+});
+
+check('手機拉滑桿時，圖或結果一直在畫面上（3.9.0）', async () => {
+  const page = await open({ viewport: PHONE_WITH_BARS, touch: true });
+  const failures = [];
+  for (const id of ['ch04', 'ch15']) {
+    await go(page, id);
+    await loadModel(page);
+    const model = await page.evaluate(() => {
+      const card = document.querySelector('.engineering-object-mount .eng-obj-card');
+      const box = selector => card.querySelector(selector).getBoundingClientRect();
+      const slider = box('.eng-obj-controls input[type="range"]'), picture = box('.eng-obj-viewport');
+      const header = document.querySelector('.app-header').offsetHeight;
+      return { reach: Math.round(picture.bottom - slider.top), room: window.innerHeight - header, first: picture.top < box('.eng-diagram-toolbar').top, wide: slider.width / card.clientWidth, tall: slider.height };
+    });
+    if (model.reach > model.room) failures.push(`${id} 模型：滑桿到圖的底部 ${model.reach}px，畫面只有 ${model.room}px`);
+    if (!model.first) failures.push(`${id} 模型：工具列又排到圖的前面`);
+    if (model.wide < 0.7 || model.tall < 32) failures.push(`${id} 模型：滑桿太小（寬 ${Math.round(model.wide * 100)}%、高 ${model.tall}px）`);
+  }
+  // CH04 有曲線、CH12 沒有；每支滑桿都捲到按得到的位置，結果列要在畫面上，數值與結果卡相同
+  for (const [id, hasPlot] of [['ch04', true], ['ch12', false]]) {
+    await go(page, id);
+    await loadModel(page);
+    await page.locator('.engineering-object-mount .btn-open-calc').evaluate(el => el.click());
+    await page.locator('.physics-calc-modal[open]').waitFor();
+    failures.push(...(await page.evaluate(async plot => {
+      const dialog = document.querySelector('.physics-calc-modal[open]'), body = dialog.querySelector('.calc-body'), out = [];
+      const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const hit = el => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); };
+      const count = body.querySelectorAll('.calc-slider').length;
+      for (let i = 0; i < count; i += 1) {
+        const slider = body.querySelectorAll('.calc-slider')[i];
+        body.scrollTop += slider.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom + 12;
+        slider.value = slider.value === slider.max ? slider.min : slider.max;
+        slider.dispatchEvent(new Event('input', { bubbles: true }));
+        await frame();
+        const live = [...dialog.querySelectorAll('.calc-live strong')], cards = [...dialog.querySelectorAll('.calc-output-card .output-num')];
+        if (!hit(slider)) out.push(`${slider.id} 被蓋住`);
+        if (!live.length || !live.every(hit)) out.push(`拉 ${slider.id} 時看不到結果列`);
+        if (live.length !== cards.length || live.some((el, n) => !el.textContent.startsWith(cards[n].textContent))) out.push(`拉 ${slider.id} 後結果列與結果卡不同`);
+        if (plot) {
+          const curve = dialog.querySelector('.sensitivity-plot-container > svg').getBoundingClientRect(), frameBox = body.getBoundingClientRect();
+          if (curve.top < frameBox.top - 1 || curve.bottom > frameBox.bottom + 1) out.push(`拉 ${slider.id} 時曲線不完整`);
+        }
+      }
+      return out;
+    }, hasPlot)).map(text => `${id} 計算器：${text}`));
+    await page.keyboard.press('Escape');
+  }
+  return failures.concat(page.errors);
+});
+
+check('手機的章節圖按「看整張」看得到整張，轉橫後變大，關閉後回到原處（3.9.0）', async () => {
+  const page = await open({ viewport: PHONE_WITH_BARS, touch: true });
+  const failures = [];
+  const shown = () => page.evaluate(() => {
+    const frame = document.querySelector('.diagram-viewport').getBoundingClientRect(), svg = document.querySelector('.diagram-canvas svg').getBoundingClientRect();
+    return { whole: svg.left >= frame.left - 1 && svg.right <= frame.right + 1 && svg.top >= frame.top - 1 && svg.bottom <= frame.bottom + 1, width: Math.round(svg.width), title: document.querySelector('#diagramTitle').textContent };
+  });
+  // 轉向後版面分幾次到位，WebKit 最慢；等圖的大小連續 0.8 秒不變
+  const turned = () => page.evaluate(async () => {
+    let last = '';
+    for (let i = 0, same = 0; i < 30 && same < 4; i += 1) {
+      await new Promise(resolve => setTimeout(resolve, 200));
+      const { width, height } = document.querySelector('.diagram-canvas svg').getBoundingClientRect();
+      const now = `${window.innerWidth} ${width} ${height}`;
+      same = now === last ? same + 1 : 0;
+      last = now;
+    }
+  });
+  // CH12 六格流程圖；CH21 全站最高的一張
+  for (const [id, pick] of [['ch12', figures => figures.findIndex(f => f.textContent.includes('GAA 六步'))], ['ch21', figures => { const tall = figures.map(f => f.querySelector('svg').viewBox.baseVal.height); return tall.indexOf(Math.max(...tall)); }]]) {
+    await page.setViewportSize(PHONE_WITH_BARS);
+    await go(page, id);
+    const n = await page.evaluate(`(${pick})([...document.querySelectorAll('.chapter-figure')])`);
+    const figure = page.locator('.chapter-figure').nth(n), button = figure.locator('.figure-open');
+    const place = () => button.evaluate(el => Math.round(el.getBoundingClientRect().top));
+    await button.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await settled(page);
+    const before = await place();
+    await button.tap();
+    await page.locator('.diagram-dialog[open]').waitFor();
+    await turned();
+    const upright = await shown();
+    if (!upright.whole || upright.width < 300) failures.push(`${id}：打開後沒有看到整張（寬 ${upright.width}px）`);
+    if (upright.title !== await figure.locator('.figure-caption').textContent()) failures.push(`${id}：標題不是這張圖的圖說`);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await turned();
+    const sideways = await shown();
+    if (!sideways.whole || (id === 'ch12' && sideways.width <= upright.width)) failures.push(`${id}：轉橫後沒有重新符合視窗（${upright.width} → ${sideways.width}px）`);
+    await page.setViewportSize(PHONE_WITH_BARS);
+    await turned();
+    if (!(await shown()).whole) failures.push(`${id}：轉回直向後沒有看到整張`);
+    await page.locator('#diagramClose').tap();
+    await settled(page);
+    if (!await button.evaluate(el => el === document.activeElement)) failures.push(`${id}：關閉後焦點沒有回到按鈕`);
+    const after = await place();
+    if (Math.abs(after - before) > 4) failures.push(`${id}：關閉後頁面位置變了（按鈕由 ${before} 到 ${after}px）`);
+  }
+  await page.setViewportSize(DESKTOP);
+  if (await page.locator('.figure-open').first().isVisible()) failures.push('桌機不該出現「看整張」');
+  return failures.concat(page.errors);
+});
+
+check('手機打開章節目錄就看到目前這一章，不先叫出鍵盤；輸入欄都不小於 16px（3.9.0）', async () => {
+  const page = await open({ viewport: PHONE_WITH_BARS, touch: true });
+  const failures = [];
+  for (const [route, wanted] of [['ch20', '.chapter-nav-link.is-active'], ['app-reading', '.chapter-nav-link.is-active'], ['home', 'a']]) {
+    await go(page, route);
+    await page.locator('#mobileToggleBtn').tap();
+    await page.waitForTimeout(400);
+    const at = await page.evaluate(selector => {
+      const el = document.activeElement, r = el.getBoundingClientRect();
+      return { ok: el.matches(`#appSidebar ${selector}`), visible: r.top >= document.querySelector('.app-header').offsetHeight && r.bottom <= window.innerHeight, name: el.id || el.className };
+    }, wanted);
+    if (!at.ok || !at.visible) failures.push(`#${route}：焦點在 ${at.name}，${at.visible ? '' : '不'}在畫面內`);
+  }
+  for (const [route, selector] of [['home', '#chapterFilter'], ['glossary', '#glossaryFilter'], ['explore', '#scenarioSelect'], ['explore', '#stepUrl']]) {
+    await go(page, route);
+    const size = await page.evaluate(target => parseFloat(getComputedStyle(document.querySelector(target)).fontSize), selector);
+    if (size < 16) failures.push(`${selector} 只有 ${size}px，手機點進去會自動放大整頁`);
+  }
+  // 用滑鼠或鍵盤的窄視窗照舊先到篩選框
+  const desk = await open({ viewport: PHONE_WITH_BARS });
+  await go(desk, 'ch20');
+  await desk.locator('#mobileToggleBtn').click();
+  await desk.waitForTimeout(400);
+  // Playwright 的 Firefox 沒有觸控時也回報觸控為主，這一項量不到
+  if (await desk.evaluate(() => matchMedia('(pointer: fine)').matches && document.activeElement.id !== 'chapterFilter')) failures.push('用滑鼠打開目錄時，焦點沒有到篩選框');
+  return failures.concat(page.errors);
 });
 
 // ── 3. 其他入口 ──────────────────────────────────────────────────────────────

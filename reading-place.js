@@ -10,7 +10,7 @@ const ANCHORS = 'h1, h2, h3, h4, summary, .engineering-object-mount';
 let shownHash = null; // 目前畫面屬於哪個網址；換頁途中是 null，免得把舊頁的位置記到新網址
 let target = null;    // 剛要去的位置；字型、圖面、延伸閱讀、互動模型陸續到位時要重新對準，使用者一捲動就放手
 let aligned = {};     // 對準當下的捲動量與頁面高度
-let reading = null;   // 停止捲動時，閱讀線下方第一段的開頭與當時的捲動量；改變寬度、列印、模型插入時用
+let reading = null;   // 停止捲動時，閱讀線下方第一段的開頭（或模型的分頁列）與當時的捲動量；改變寬度、列印、模型插入時用
 let turning = 0;      // 寬度剛改變，等瀏覽器補完自己的捲動
 let saveTimer;
 
@@ -32,7 +32,7 @@ function currentPlace() {
 
 function currentBlock() {
   const line = readingLine();
-  const el = window.scrollY >= 1 && [...document.querySelectorAll('.route-panel:not([hidden]) :is(h1, h2, h3, h4, p, li, tr, summary)')]
+  const el = window.scrollY >= 1 && [...document.querySelectorAll('.route-panel:not([hidden]) :is(h1, h2, h3, h4, p, li, tr, summary, .eng-obj-tab)')]
     // 大綱固定在畫面上、收合區塊裡的文字看不見，都不能拿來對準
     .find(item => item.getClientRects().length && item.getBoundingClientRect().top >= line && !item.closest('.app-toc, details:not([open]) > :not(summary)'));
   return el ? { el, offset: -el.getBoundingClientRect().top, y: window.scrollY } : null;

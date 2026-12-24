@@ -2296,6 +2296,8 @@ html:not([data-theme="litho-amber"]) .hotspot-dot {
     display: block;
     box-shadow: var(--shadow-popup);
   }
+  /* 輸入欄小於 16px 時，手機瀏覽器點進去會自動放大整頁 */
+  .sidebar-filter { font-size: 16px; }
   .main-canvas {
     padding: 24px var(--hub-keepout, 20px) 48px;
   }

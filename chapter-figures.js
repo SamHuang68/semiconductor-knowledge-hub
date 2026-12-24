@@ -1,3 +1,5 @@
+import { icon } from './icons.js';
+
 export const esc = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = (en, zh, enText) => (en ? enText : zh);
 
@@ -15,7 +17,7 @@ function arrow(x1, y1, x2, y2, color = '#0f766e', width = 1.5) {
 export function frame(caption, en, body, height = 232, key = '', sourced = null) {
   const badge = sourced ? L(en, '依正文數值繪製', 'Drawn from values in the text') : L(en, '示意 · 未按比例', 'Schematic · not to scale');
   const source = sourced ? (en ? sourced.en : sourced.zh) : L(en, '沒有量測值。名稱取自本章，不另編數字。', 'No measured values. Names come from this chapter. No added numbers.');
-  return `<figure class="chapter-figure"${key ? ` data-figure="${key}"` : ''}><svg viewBox="0 0 640 ${height}" role="img" aria-label="${esc(`${caption}. ${badge}. ${source}`)}">${body}</svg><figcaption><span class="illus-badge">${esc(badge)}</span><span class="figure-caption">${esc(caption)}</span><span class="figure-source">${esc(source)}</span></figcaption></figure>`;
+  return `<figure class="chapter-figure"${key ? ` data-figure="${key}"` : ''}><svg viewBox="0 0 640 ${height}" role="img" aria-label="${esc(`${caption}. ${badge}. ${source}`)}">${body}</svg><figcaption><button type="button" class="figure-open" aria-haspopup="dialog" aria-label="${esc(L(en, `看整張：${caption}`, `See whole figure: ${caption}`))}">${icon('expand')}<span>${L(en, '看整張', 'See whole figure')}</span></button><span class="illus-badge">${esc(badge)}</span><span class="figure-caption">${esc(caption)}</span><span class="figure-source">${esc(source)}</span></figcaption></figure>`;
 }
 
 function flow(labels) {
