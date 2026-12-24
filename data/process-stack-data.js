@@ -166,10 +166,10 @@ export const PROCESS_STACK_ARCHITECTURES = {
         nameZh: '原子層選擇性化學蝕刻釋放 (Nanosheet Release)',
         nameEn: 'Selective Isotropic SiGe Release (ALE)',
         action: 'nanosheet_release',
-        descriptionZh: '高選擇比氣相原子層蝕刻 (ALE) 完全掏空 SiGe 犧牲層，使 3 條奈米片悬空，形成 360° 全環繞通道。',
+        descriptionZh: '高選擇比氣相原子層蝕刻 (ALE) 完全掏空 SiGe 犧牲層，使 3 條奈米片懸空，形成 360° 全環繞通道。',
         descriptionEn: 'High-selectivity isotropic gas-phase etch completely hollows out SiGe, suspending 3 nanosheets.',
         layers: [
-          { material: 'Suspended_Sheets', nameZh: '悬空 3D 奈米通道', nameEn: 'Suspended Nanosheet Channels', color: '#60a5fa', stroke: '#1d4ed8', height: 75 }
+          { material: 'Suspended_Sheets', nameZh: '懸空 3D 奈米通道', nameEn: 'Suspended Nanosheet Channels', color: '#60a5fa', stroke: '#1d4ed8', height: 75 }
         ]
       },
       {

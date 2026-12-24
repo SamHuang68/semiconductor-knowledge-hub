@@ -533,6 +533,55 @@ check('手機上附錄 B 一打開就是緊湊列表，不必等互動模型載�
   return display === 'block' ? [] : [`表格的 display 是 ${display}`];
 });
 
+check('首頁十二站：點站名或用方向鍵，完整說明都進到畫面裡（3.9.1）', async () => {
+  const cases = [['zh', DESKTOP, false], ['en', DESKTOP, false], ['zh', PHONE_WITH_BARS, true], ['en', PHONE_WITH_BARS, true]];
+  return (await Promise.all(cases.map(async ([lang, viewport, touch]) => {
+    const page = await open({ lang, viewport, touch });
+    const failures = [], texts = [];
+    const stations = page.locator('.fab-station');
+    const look = async how => {
+      await settled(page);
+      const at = await page.evaluate(() => {
+        const top = document.querySelector('.app-header').getBoundingClientRect().bottom;
+        return [['說明', '#fabFlowDetail'], ['站名', '.fab-station[aria-pressed="true"]']].map(([name, selector]) => {
+          const box = document.querySelector(selector).getBoundingClientRect();
+          return box.top >= top - 1 && box.bottom <= window.innerHeight + 1 ? '' : `${name}在 ${Math.round(box.top)}–${Math.round(box.bottom)}px，畫面是 ${Math.round(top)}–${window.innerHeight}px`;
+        });
+      });
+      failures.push(...at.filter(Boolean).map(text => `${how}後，${text}`));
+    };
+    // 直接點座標：Playwright 的 tap 與 click 會先自己捲動，加上全站的平滑捲動，會和網站的捲動互搶
+    const press = async n => {
+      const [x, y] = await stations.nth(n).evaluate(async el => {
+        const roll = document.querySelector('.fab-roll'), list = document.querySelector('.fab-flow-list');
+        roll.scrollTo({ left: el.offsetLeft - 60, behavior: 'instant' });
+        const below = list.getBoundingClientRect().bottom - window.innerHeight;
+        if (below > 0) window.scrollBy({ top: below, behavior: 'instant' });
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const box = el.getBoundingClientRect();
+        return [box.left + box.width / 2, box.top + box.height / 2];
+      });
+      if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
+    };
+    await go(page, 'home');
+    await stations.first().waitFor();
+    for (let n = 0; n < 12; n += 1) {
+      await press(n);
+      texts.push(await page.locator('#fabFlowDetail p').textContent());
+      await page.waitForTimeout(250);
+      if (!/[。.]$/.test(texts[n])) failures.push(`第 ${n + 1} 站的說明不是完整的句子`);
+      if ([0, 2, 11].includes(n)) await look(`點第 ${n + 1} 站`); // 第 3 站的英文最長
+    }
+    if (new Set(texts).size !== 12) failures.push('有兩站的說明相同');
+    if (!touch) {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await page.keyboard.press('ArrowLeft');
+      await look('按方向鍵到第 11 站');
+    }
+    return failures.concat(page.errors).map(text => `${lang} ${viewport.width}px：${text}`);
+  }))).flat();
+});
+
 check('手機拉滑桿時，圖或結果一直在畫面上（3.9.0）', async () => {
   const page = await open({ viewport: PHONE_WITH_BARS, touch: true });
   const failures = [];
