@@ -1,4 +1,5 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
+import { acousticBoundaryLayer, megasonicForces } from '../data/curve-plotter.js';
 import { esc, svgTextLines, TEXTS } from './shared.js';
 
 export function renderWetCleanObject(container, lang = 'zh') {
@@ -6,6 +7,7 @@ export function renderWetCleanObject(container, lang = 'zh') {
   let activeTab = 'rca'; // 'rca' | 'megasonic' | 'marangoni'
   let acousticFreq = 1.0; // MHz (0.05 ~ 2.00 MHz)
   let particleSize = 30; // nm (15 ~ 150 nm)
+  let chemAssist = true; // SC-1 化學輔助：微蝕刻鬆開接觸面，同號電荷排斥推離表面
 
   function update() {
     let viewportHtml = '';
@@ -13,28 +15,9 @@ export function renderWetCleanObject(container, lang = 'zh') {
     let footerNote = '';
     let controlsHtml = '';
 
-    // 兆聲波連續物理動力學計算
-    const nu = 0.893e-6; // 超純水運動黏滯度 (m²/s @ 25°C)
-    const freqHz = acousticFreq * 1e6;
-    const deltaAcMeters = Math.sqrt(nu / (Math.PI * freqHz));
-    const deltaAcUm = deltaAcMeters * 1e6; // 聲學邊界層厚度 (µm)
-
-    // 凡得瓦爾吸附力 F_vdw = (A_H * d_p) / (12 * z_0²)
-    const dpMeters = particleSize * 1e-9;
-    const z0 = 0.4e-9; // 0.4 nm 吸附平衡間距
-    const AH = 1.0e-19; // Hamaker 常數 (J)
-    const fVdwNewtons = (AH * dpMeters) / (12 * z0 * z0);
-    const fVdwNn = fVdwNewtons * 1e9; // 轉換為 nN
-
-    // 聲微流剪切曳力 F_drag ∝ d_p * (0.533 / δ_ac)^1.85
-    // 基準常數：在 f = 1.0 MHz (δ_ac ≈ 0.533 µm), dp = 30nm 時 F_drag ≈ 2.85 nN
-    const fDragNn = 2.85 * (particleSize / 30) * Math.pow(0.533 / deltaAcUm, 1.85);
-
-    // 剝離比 Ratio = F_drag / F_vdw
-    const removalRatio = fDragNn / fVdwNn;
-
-    // 清除率 PRE (%)
-    const prePercent = Math.min(99.9, Math.max(8.0, 100 / (1 + Math.exp(-4.5 * (removalRatio - 0.95)))));
+    // 與本章速算器共用算式（教學估算，功率取 1.5 W/cm²）
+    const deltaAcUm = acousticBoundaryLayer(acousticFreq) * 1e6; // 聲學邊界層厚度 (µm)
+    const { drag: fDragNn, vdw: fVdwNn, ratio: removalRatio } = megasonicForces({ dp: particleSize, freq: acousticFreq, power: 1.5 });
 
     // 空化破壞模式判定
     const isUltrasound = acousticFreq < 0.40;
@@ -78,6 +61,10 @@ export function renderWetCleanObject(container, lang = 'zh') {
               <span>60 nm</span>
               <span>${lang === 'en' ? "150 nm (submicron contaminants)" : "150 nm (次微米雜質)"}</span>
             </div>
+          </div>
+          <div class="eng-obj-tab-group" role="group" aria-label="${lang === 'en' ? 'SC-1 chemical assistance' : 'SC-1 化學輔助'}">
+            <button type="button" class="eng-obj-tab ${chemAssist ? 'is-active' : ''}" data-chem="on" aria-pressed="${chemAssist}">${lang === 'en' ? 'Streaming + SC-1 chemistry' : '聲流＋SC-1 化學輔助'}</button>
+            <button type="button" class="eng-obj-tab ${chemAssist ? '' : 'is-active'}" data-chem="off" aria-pressed="${!chemAssist}">${lang === 'en' ? 'Streaming only' : '只有聲流'}</button>
           </div>
         </div>
       `;
@@ -182,7 +169,9 @@ export function renderWetCleanObject(container, lang = 'zh') {
     } else if (activeTab === 'megasonic') {
       const blHeight = Math.min(85, Math.max(12, deltaAcUm * 30));
       const pRadius = Math.max(5, Math.min(16, particleSize / 7));
-      const isDetached = removalRatio >= 1.0;
+      // 拖曳力在滑桿範圍內都小於附著力；兆聲波頻段再加上 SC-1 才脫附（教學條件，不是量測門檻）
+      const isDetached = chemAssist && isSafeMegasonic;
+      const ratioText = `${lang === 'en' ? 'Drag / adhesion:' : '拖曳力／附著力：'} ${removalRatio.toFixed(2)}x`;
 
       viewportHtml = `
         <svg viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Megasonic Acoustic Boundary Layer and Particle Stripping Physics' : '兆聲波聲學邊界層與微粒剝離物理'}">
@@ -238,7 +227,7 @@ export function renderWetCleanObject(container, lang = 'zh') {
                 <text x="25" y="${pRadius + 12}" fill="#f87171" font-size="13">F_vdw = ${fVdwNn.toFixed(2)} nN</text>
 
               </g>
-              <text x="320" y="232" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750"><tspan x="320" y="232">${lang === 'en' ? "Particle overcomes adhesion and is swept away " : "微粒克服吸附脫附捲走 "}</tspan><tspan x="320" dy="18">(${lang === 'en' ? "Removal ratio:" : "剝離比:"} ${removalRatio.toFixed(2)}x · PRE: ${prePercent.toFixed(1)}%)</tspan></text>
+              <text x="320" y="232" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750"><tspan x="320" y="232">${lang === 'en' ? "SC-1 loosens the contact; streaming carries the particle away" : "SC-1 鬆開接觸面，聲流把微粒帶走"}</tspan><tspan x="320" dy="18">(${ratioText} · ${lang === 'en' ? "SC-1 supplies the rest" : "其餘靠 SC-1"})</tspan></text>
             ` : `
               <!-- 未達剝離條件：微粒困於滯留死區 -->
               <g transform="translate(320, ${160 - pRadius})">
@@ -255,7 +244,7 @@ export function renderWetCleanObject(container, lang = 'zh') {
                 <text x="25" y="-${pRadius}" fill="#94a3b8" font-size="13">F_drag = ${fDragNn.toFixed(2)} nN ${lang === 'en' ? "(trapped)" : "(受困)"}</text>
 
               </g>
-              <text x="320" y="232" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="750"><tspan x="320" y="232">${lang === 'en' ? "Particle is trapped in the stagnant layer " : "微粒深陷死區停滯層無法沖刷 "}</tspan><tspan x="320" dy="18">(${lang === 'en' ? "Removal ratio:" : "剝離比:"} ${removalRatio.toFixed(2)}x &lt; 1.0 · PRE: ${prePercent.toFixed(1)}%)</tspan></text>
+              <text x="320" y="232" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="750"><tspan x="320" y="232">${isSafeMegasonic ? (lang === 'en' ? "Streaming alone cannot remove the particle" : "單靠聲流帶不走微粒") : (lang === 'en' ? "Particle is trapped in the stagnant layer" : "微粒深陷死區停滯層無法沖刷")}</tspan><tspan x="320" dy="18">(${ratioText} &lt; 1)</tspan></text>
             `}
 
             <!-- 物理定律標籤浮水印 -->
@@ -273,16 +262,16 @@ export function renderWetCleanObject(container, lang = 'zh') {
           <div class="eng-obj-metric-note">δ_ac = √(ν / πf)${lang === 'en' ? " · Compression " : " · 壓縮率 "}${(Math.max(0, (1 - deltaAcUm / 2.39) * 100)).toFixed(0)}%</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${t.ch09_ratio_label} & PRE</div>
-          <div class="eng-obj-metric-value" style="color: ${removalRatio >= 1.0 ? 'var(--semi-teal)' : '#ef4444'};">
-            ${removalRatio.toFixed(2)}x (${prePercent.toFixed(1)}%)
+          <div class="eng-obj-metric-label">${t.ch09_ratio_label}</div>
+          <div class="eng-obj-metric-value" style="color: ${isDetached ? 'var(--semi-teal)' : '#ef4444'};">
+            ${removalRatio.toFixed(2)}x (${(removalRatio * 100).toFixed(1)}%)
           </div>
-          <div class="eng-obj-metric-note">F_drag: ${fDragNn.toFixed(2)} nN / F_vdw: ${fVdwNn.toFixed(2)} nN</div>
+          <div class="eng-obj-metric-note">F_drag: ${fDragNn.toFixed(2)} nN / F_vdw: ${fVdwNn.toFixed(2)} nN · ${lang === 'en' ? 'Removal efficiency (PRE) must be measured; this model does not calculate it.' : '清除率（PRE）須實測，本模型不計算。'}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? "Nanostructure cavitation state" : "奈米結構空化狀態"}</div>
           <div class="eng-obj-metric-value ch09-cavitation-status" data-status="${isUltrasound ? 'destructive' : isSafeMegasonic ? 'controlled' : 'transition'}" style="color: ${cavColor}; font-size: 13.5px; font-weight: 750;">${cavStatus}</div>
-          <div class="eng-obj-metric-note">${lang === 'en' ? (isSafeMegasonic ? 'Frequency selects the teaching-model regime; see the calculated PRE in the adjacent card.' : 'Low-frequency cavitation collapse pressure damages fins') : (isSafeMegasonic ? '頻率用於選擇教學模型區間；PRE 請見旁側計算欄。' : '低頻空化崩塌壓強破壞鰭片')}</div>
+          <div class="eng-obj-metric-note">${lang === 'en' ? (isSafeMegasonic ? 'Frequency selects the teaching-model regime; removal efficiency must be measured.' : 'Low-frequency cavitation collapse pressure damages fins') : (isSafeMegasonic ? '頻率用於選擇教學模型區間；清除率須實測。' : '低頻空化崩塌壓強破壞鰭片')}</div>
         </div>
       `;
 
@@ -425,6 +414,13 @@ export function renderWetCleanObject(container, lang = 'zh') {
         update();
       });
     }
+
+    container.querySelectorAll('[data-chem]').forEach(btn => {
+      bindEngineeringEvent(btn, 'click', () => {
+        chemAssist = btn.getAttribute('data-chem') === 'on';
+        update();
+      });
+    });
   }
 
   update();

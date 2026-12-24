@@ -1,4 +1,5 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
+import { implantProfile } from '../data/curve-plotter.js';
 import { esc, svgTextLines, TEXTS } from './shared.js';
 
 export function renderIonImplantObject(container, lang = 'zh') {
@@ -9,9 +10,9 @@ export function renderIonImplantObject(container, lang = 'zh') {
   let doseExponent = 15.0; // 13.0 ~ 16.0 (Φ = 10^doseExponent cm^-2)
 
   const SPECIES_CONFIG = {
-    b: { name: (lang === 'en' ? "¹¹B⁺ (boron)" : "¹¹B⁺ (硼)"), mass: 11, color: '#38bdf8', rpCoeff: 3.9, dRpCoeff: 0.2, dRpBase: 12 },
-    p: { name: (lang === 'en' ? "³¹P⁺ (Phosphorus)" : "³¹P⁺ (磷)"), mass: 31, color: '#f59e0b', rpCoeff: 1.65, dRpCoeff: 0.35, dRpBase: 4 },
-    as: { name: (lang === 'en' ? "⁷⁵As⁺ (Arsenic)" : "⁷⁵As⁺ (砷)"), mass: 75, color: '#10b981', rpCoeff: 0.88, dRpCoeff: 0.37, dRpBase: 2 }
+    b: { name: (lang === 'en' ? "¹¹B⁺ (boron)" : "¹¹B⁺ (硼)"), mass: 11, color: '#38bdf8', ion: 1 },
+    p: { name: (lang === 'en' ? "³¹P⁺ (Phosphorus)" : "³¹P⁺ (磷)"), mass: 31, color: '#f59e0b', ion: 2 },
+    as: { name: (lang === 'en' ? "⁷⁵As⁺ (Arsenic)" : "⁷⁵As⁺ (砷)"), mass: 75, color: '#10b981', ion: 3 }
   };
 
   function update() {
@@ -21,12 +22,12 @@ export function renderIonImplantObject(container, lang = 'zh') {
     let footerNote = '';
     const cur = SPECIES_CONFIG[activeSpecies];
 
-    // LSS 理論動態計算；係數以 Rp ≈ a·E^0.95 擬合 LSS 射程表（B 40 keV ≈ 130 nm、P ≈ 55 nm、As ≈ 29 nm），教學估算
-    const rp = Math.round(cur.rpCoeff * Math.pow(energyKeV, 0.95)); // nm
-    const deltaRp = Math.round(cur.dRpCoeff * rp + cur.dRpBase);   // nm
+    // 與本章速算器共用 implantProfile（教學估算）；圖上的深度取整數
     const doseVal = Math.pow(10, doseExponent); // cm^-2
-    // C_max = Φ / (sqrt(2*pi) * ΔRp * 1e-7)
-    const cMax = doseVal / (Math.sqrt(2 * Math.PI) * (deltaRp * 1e-7));
+    const profile = implantProfile({ ion: cur.ion, energy: energyKeV, dose: doseVal });
+    const rp = Math.round(profile.Rp); // nm
+    const deltaRp = Math.round(profile.deltaRp); // nm
+    const cMax = profile.peakC; // C_max = Φ / (sqrt(2*pi) * ΔRp * 1e-7)
     const cMaxExp = Math.floor(Math.log10(cMax));
     const cMaxMantissa = (cMax / Math.pow(10, cMaxExp)).toFixed(2);
     const doseStr = doseExponent % 1 === 0 ? `1.0 × 10¹⁵` : `${Math.pow(10, doseExponent - Math.floor(doseExponent)).toFixed(1)} × 10${Math.floor(doseExponent)}`;

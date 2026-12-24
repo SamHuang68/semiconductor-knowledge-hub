@@ -1,4 +1,5 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
+import { PRESTON_KP, prestonRemovalRate, relativeVelocity } from '../data/curve-plotter.js';
 import { esc, svgTextLines, TEXTS } from './shared.js';
 
 export function renderCMPObject(container, lang = 'zh') {
@@ -12,7 +13,9 @@ export function renderCMPObject(container, lang = 'zh') {
     let viewportHtml = '';
     let dashboardHtml = '';
     let footerNote = '';
-    const mrr = Math.round(1.5 * pressure * speed);
+    // 與本章速算器共用 Preston 算式（教學估算）
+    const velocity = relativeVelocity(speed); // m/s
+    const mrr = Math.round(prestonRemovalRate({ kp: PRESTON_KP, pressure, velocity }) / 10); // Å → nm
 
     if (activeTab === 'kinematics') {
       controlsHtml = `
@@ -90,7 +93,7 @@ export function renderCMPObject(container, lang = 'zh') {
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch08_mrr_label}</div>
           <div class="eng-obj-metric-value">${mrr} nm/min</div>
-          <div class="eng-obj-metric-note">${lang === 'en' ? "Material removal rate (Preston Kp=1.5)" : "材料移除速率 (Preston Kp=1.5)"}</div>
+          <div class="eng-obj-metric-note">${lang === 'en' ? `Material removal rate (teaching value Kp = ${PRESTON_KP} Å/(min·psi·m/s))` : `材料移除速率（教學值 Kp = ${PRESTON_KP} Å/(min·psi·m/s)）`}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? "Contact pressure P (down-force)" : "接觸壓力 P (Down-Force)"}</div>
@@ -99,7 +102,7 @@ export function renderCMPObject(container, lang = 'zh') {
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? "Relative polishing speed V (platen speed)" : "相對研磨轉速 V (Platen Speed)"}</div>
-          <div class="eng-obj-metric-value">${speed} RPM</div>
+          <div class="eng-obj-metric-value">${speed} RPM ≈ ${velocity.toFixed(2)} m/s</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "Same-direction rotation keeps relative speed uniform across the wafer" : "同向旋轉確保全晶圓相對速度均勻"}</div>
         </div>
       `;

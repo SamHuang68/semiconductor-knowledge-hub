@@ -1042,9 +1042,9 @@ export const GLOSSARY_DATA = [
     "en": "Interposer",
     "abbr": "",
     "zh": "中介層",
-    "desc": "連接多顆晶片與封裝基板的轉接板（2.5D 實作涵蓋矽中介層 CoWoS-S / I-CubeS / S-Connect、有機重佈線中介層 CoWoS-R / FOCoS / S-SWIFT、局部矽橋 CoWoS-L / EMIB / EMIB-T / I-CubeE / H-Cube / FOEB 與 TGV 玻璃基板）",
-    "descZh": "連接多顆晶片與封裝基板的轉接板（2.5D 實作涵蓋矽中介層 CoWoS-S / I-CubeS / S-Connect、有機重佈線中介層 CoWoS-R / FOCoS / S-SWIFT、局部矽橋 CoWoS-L / EMIB / EMIB-T / I-CubeE / H-Cube / FOEB 與 TGV 玻璃基板）",
-    "descEn": "An adapter layer that connects several chips to the package substrate (2.5D variants include silicon interposer CoWoS-S / I-CubeS / S-Connect, organic RDL CoWoS-R / FOCoS / S-SWIFT, silicon bridge CoWoS-L / EMIB / EMIB-T / I-CubeE / H-Cube / FOEB, and TGV glass substrates)",
+    "desc": "連接多顆晶片與封裝基板的轉接板（2.5D 實作涵蓋矽中介層 CoWoS-S / I-CubeS、有機重佈線中介層 CoWoS-R / FOCoS / S-SWIFT、局部矽橋 CoWoS-L / EMIB / EMIB-T / I-CubeE / H-Cube / FOEB / S-Connect 與 TGV 玻璃基板）",
+    "descZh": "連接多顆晶片與封裝基板的轉接板（2.5D 實作涵蓋矽中介層 CoWoS-S / I-CubeS、有機重佈線中介層 CoWoS-R / FOCoS / S-SWIFT、局部矽橋 CoWoS-L / EMIB / EMIB-T / I-CubeE / H-Cube / FOEB / S-Connect 與 TGV 玻璃基板）",
+    "descEn": "An adapter layer that connects several chips to the package substrate (2.5D variants include silicon interposer CoWoS-S / I-CubeS, organic RDL CoWoS-R / FOCoS / S-SWIFT, silicon bridge CoWoS-L / EMIB / EMIB-T / I-CubeE / H-Cube / FOEB / S-Connect, and TGV glass substrates)",
     "chapter": "21"
   },
   {

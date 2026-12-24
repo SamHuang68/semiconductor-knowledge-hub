@@ -228,7 +228,7 @@ function memoryLaws(spec, en, kit) {
   const { L, t, para, arrow } = tools(spec, en, kit);
   const tree = treeRow(L, para, arrow, 14, 'root', [['b0', 'l0'], ['b1', 'l1'], ['b2', 'l2']], -1);
   let svg = tree.svg;
-  const y0 = tree.bottom + 16, ch = 156;
+  const y0 = tree.bottom + 16, ch = 172; // 右卡頻寬分標準與量產品兩段，英文第二段會折成兩行
   // 左卡：多態視窗
   const wl = 90, wr = 300, rows = [[y0 + 70, 8, 'tlc', 'n8'], [y0 + 114, 16, 'qlc', 'n16']];
   svg += card(16, y0, 352, ch, AMBER_XL, AMBER, 8) + t(30, y0 + 22, L('b1'), 11.5, INK, 'start', 800)
@@ -248,7 +248,8 @@ function memoryLaws(spec, en, kit) {
     + t(hx + 14, y0 + 54, L('hbm3e'), 11, INK, 'start', 800) + bus(hx + 68, y0 + 40, 8) + t(hx + 124, y0 + 54, L('w1'), 11, TEAL, 'start', 700)
     + arrow(hx + 92, y0 + 66, hx + 92, y0 + 82, TEAL, 1.4) + t(hx + 100, y0 + 78, L('dbl'), 10.5, TEAL, 'start', 700)
     + t(hx + 14, y0 + 104, L('hbm4'), 11, INK, 'start', 800) + bus(hx + 68, y0 + 90, 16) + t(hx + 172, y0 + 104, L('w2'), 11, TEAL, 'start', 700)
-    + t(hx + 14, y0 + 132, L('bw'), 12, TEAL, 'start', 800);
+    + t(hx + 14, y0 + 130, L('bw'), 12, TEAL, 'start', 800)
+    + para(hx + 14, y0 + 147, L('bwNow'), 224, 11, TEAL, 'start', 700).svg;
   return { svg, height: y0 + ch + 8 };
 }
 

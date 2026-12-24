@@ -27,7 +27,8 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // （逐張比對：424 張中 22 張有差異，線條、形狀、文字內容與數值都相同），有意更新此值。
 // 3.5.4：圖內最小字級提高到 11（桌機與手機畫面上都有 12px 以上），放大後會碰到的標籤、方塊與圖高跟著調整
 // （492 張章節圖新舊逐張比對：文字內容與數值相同，沒有截斷、出框或互相重疊），有意更新此值。
-const FROZEN_DIAGRAM_SHA256 = 'c60fd3669e27f2ab644cc01e4dd031c2cc0c491bff4d84fd1d383dbc6dd1d02a';
+// 3.6.0：內容勘誤清單 C3–C5：ch13 HBM4 頻寬標註、ch21 混合鍵合世代標註（逐張比對：424 張中 4 張有差異，即這兩張圖的中英文），有意更新此值。
+const FROZEN_DIAGRAM_SHA256 = '24e7740a80f34c5402ff4b4a649d7754f1f37106c269a190e7ba0aef95c23e70';
 const diagramHash = createHash('sha256');
 let renderCount = 0;
 let specCount = 0;

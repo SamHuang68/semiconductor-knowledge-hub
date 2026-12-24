@@ -184,8 +184,8 @@ export const SECTION_DIAGRAMS = [
       },
       {
         "key": "v3c2",
-        "zh": "< 10 µm（混合鍵合 HBM4+）",
-        "en": "< 10 µm (Hybrid Bonding HBM4+)"
+        "zh": "< 10 µm（混合鍵合，後續世代 HBM）",
+        "en": "< 10 µm (Hybrid Bonding, later HBM generations)"
       },
       {
         "key": "v3d1",

@@ -634,6 +634,16 @@ export function openPhysicsCalculator(chId, lang, doc) {
  * 異常處置決策樹 (OCAP Decision Modal)
  */
 
+// 選項的顯示順序，每次打開快測都重排，記住「答案在第幾個」就沒有用
+function shuffledOrder(length) {
+  const order = Array.from({ length }, (_, i) => i);
+  for (let i = length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
 /**
  * 晶圓製造觀念隨堂快測彈窗 (Concept Quick-Quiz Modal)
  */
@@ -645,11 +655,33 @@ export function openQuizModal(chId, lang, doc) {
   dialog.setAttribute('aria-label', lang === 'en' ? 'Wafer Fabrication Concept Quick-Quiz' : '半導體晶圓製造觀念隨堂快測');
 
   let currentQ = 0;
-  let selectedOption = null;
+  let selectedOption = null; // 畫面上的第幾個選項
   let isAnswered = false;
+  const orders = quizList.map(q => shuffledOrder(q.optionsZh.length));
+  const wrong = []; // 答錯的題號
+
+  // 題目對到本頁哪一段：用標題文字找大綱裡的錨點，兩種語言各有自己的錨點
+  function sectionLink(index) {
+    const name = lang === 'en' ? quizList[index].sectionEn : quizList[index].sectionZh;
+    const id = name && [...doc.querySelectorAll('.toc-link')].find(link => link.textContent === name)?.dataset.tocTarget;
+    return id ? `<li>${lang === 'en' ? `Question ${index + 1}: ` : `第 ${index + 1} 題：`}<a class="quiz-section-link" href="#${escapeHtml(id)}">${escapeHtml(name)}</a></li>` : '';
+  }
+
+  // 每題答錯時給這一題的段落；最後一題列出全部答錯的，並顯示答對幾題
+  function reviewHtml() {
+    const isLast = currentQ === quizList.length - 1;
+    const links = wrong.filter(index => isLast || index === currentQ).map(sectionLink).join('');
+    const total = quizList.length;
+    const right = total - wrong.length;
+    const score = isLast ? `<p class="quiz-score">${lang === 'en' ? `You got ${right} of ${total} right` : `${total} 題答對 ${right} 題`}</p>` : '';
+    const review = links ? `<p>${lang === 'en' ? 'Reread in this chapter' : '回到課文看這一段'}</p><ul>${links}</ul>` : '';
+    return score || review ? `<div class="quiz-review">${score}${review}</div>` : '';
+  }
 
   function render() {
     const q = quizList[currentQ];
+    const order = orders[currentQ];
+    const answerAt = order.indexOf(q.answer);
     const qText = lang === 'en' ? q.questionEn : q.questionZh;
     const opts = lang === 'en' ? q.optionsEn : q.optionsZh;
     const expText = lang === 'en' ? q.explanationEn : q.explanationZh;
@@ -667,11 +699,11 @@ export function openQuizModal(chId, lang, doc) {
         <div class="quiz-body">
           <h3 class="quiz-question">${escapeHtml(qText)}</h3>
           <div class="quiz-options-list">
-            ${opts.map((opt, idx) => {
+            ${order.map((from, idx) => {
               let optClass = 'quiz-opt-btn';
               let mark = ''; // 對錯不只靠顏色
               if (isAnswered) {
-                if (idx === q.answer) {
+                if (idx === answerAt) {
                   optClass += ' is-correct';
                   mark = `<span class="opt-mark">${icon('check')}${lang === 'en' ? 'Correct answer' : '正確答案'}</span>`;
                 } else if (idx === selectedOption) {
@@ -684,17 +716,18 @@ export function openQuizModal(chId, lang, doc) {
               return `
                 <button type="button" class="${optClass}" data-idx="${idx}" ${isAnswered ? 'disabled' : ''}>
                   <span class="opt-prefix">${String.fromCharCode(65 + idx)}.</span>
-                  <span class="opt-text">${escapeHtml(opt)}</span>${mark}
+                  <span class="opt-text">${escapeHtml(opts[from])}</span>${mark}
                 </button>
               `;
             }).join('')}
           </div>
 
           ${isAnswered ? `
-            <div class="quiz-feedback-box ${selectedOption === q.answer ? 'is-correct' : 'is-wrong'}">
-              <div class="feedback-verdict">${selectedOption === q.answer ? icon('check') + (lang === 'en' ? 'Correct Answer!' : '回答正確！') : icon('close') + (lang === 'en' ? 'Incorrect!' : '回答有誤')}</div>
+            <div class="quiz-feedback-box ${selectedOption === answerAt ? 'is-correct' : 'is-wrong'}">
+              <div class="feedback-verdict">${selectedOption === answerAt ? icon('check') + (lang === 'en' ? 'Correct Answer!' : '回答正確！') : icon('close') + (lang === 'en' ? 'Incorrect!' : '回答有誤')}</div>
               <p class="feedback-explanation"><strong>${lang === 'en' ? 'Physics Explanation:' : '物理原理解析：'}</strong> ${escapeHtml(expText)}</p>
             </div>
+            ${reviewHtml()}
           ` : ''}
         </div>
 
@@ -726,6 +759,7 @@ export function openQuizModal(chId, lang, doc) {
     dialog.querySelector('.quiz-submit-btn')?.addEventListener('click', () => {
       if (selectedOption === null) return;
       isAnswered = true;
+      if (orders[currentQ][selectedOption] !== quizList[currentQ].answer) wrong.push(currentQ);
       render();
     });
 
@@ -738,6 +772,11 @@ export function openQuizModal(chId, lang, doc) {
       } else {
         dialog.close();
       }
+    });
+
+    // 關掉快測和底下的全螢幕模型，跳到段落由 app.js 的站內連結處理
+    dialog.querySelectorAll('.quiz-section-link').forEach(link => {
+      link.addEventListener('click', () => doc.querySelectorAll('dialog[open]').forEach(open => open.close()));
     });
   }
 

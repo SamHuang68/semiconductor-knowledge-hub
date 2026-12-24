@@ -148,7 +148,10 @@ function tableDisclosure(summaryText, tableHtml) {
 }
 
 const WAFER_URL = 'https://www.prnewswire.com/news-releases/worldwide-silicon-wafer-shipments-and-revenue-start-recovery-in-late-2024-semi-reports-302375339.html';
+const WAFER_2025_URL = 'https://www.newswire.ca/news-releases/semi-reports-2025-annual-worldwide-silicon-wafer-shipments-and-revenue-results-839069854.html';
 const TSMC_URL = 'https://data.sec.gov/api/xbrl/companyfacts/CIK0001046179.json';
+// SEC Company Facts 在 2026-12-24 還沒有 2025 年度的列，2025 年改取自 20-F 本文的報表頁。
+const TSMC_20F_2025_URL = 'https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm';
 const WSTS_PAGE = 'https://www.wsts.org/67/Historical-Billings-Report';
 const ASML_URL = 'https://data.sec.gov/api/xbrl/companyfacts/CIK0000937966.json';
 const LAM_URL = 'https://data.sec.gov/api/xbrl/companyfacts/CIK0000707549.json';
@@ -166,7 +169,8 @@ const waferPoints = [
   { year: '2021', areaValue: 14165, areaText: '14,165', revenueValue: 12.6, revenueText: '12.6' },
   { year: '2022', areaValue: 14713, areaText: '14,713', revenueValue: 13.8, revenueText: '13.8' },
   { year: '2023', areaValue: 12602, areaText: '12,602', revenueValue: 12.3, revenueText: '12.3' },
-  { year: '2024', areaValue: 12266, areaText: '12,266', revenueValue: 11.5, revenueText: '11.5' }
+  { year: '2024', areaValue: 12266, areaText: '12,266', revenueValue: 11.5, revenueText: '11.5' },
+  { year: '2025', areaValue: 12973, areaText: '12,973', revenueValue: 11.4, revenueText: '11.4' }
 ];
 
 const ppePoints = [
@@ -177,7 +181,8 @@ const ppePoints = [
   { year: '2021', usd: 30252200000, filed: '2022-04-14', accn: '0001193125-22-104891' },
   { year: '2022', usd: 35231800000, filed: '2023-04-20', accn: '0001193125-23-107214' },
   { year: '2023', usd: 31019500000, filed: '2024-04-18', accn: '0001193125-24-099840' },
-  { year: '2024', usd: 29155400000, filed: '2025-04-17', accn: '0001193125-25-083423' }
+  { year: '2024', usd: 29155400000, filed: '2025-04-17', accn: '0001193125-25-083423' },
+  { year: '2025', usd: 40561400000, filed: '2026-04-16', accn: '0001628280-26-025362' }
 ].map(point => ({ ...point, usdText: group(point.usd), usdValue: point.usd }));
 
 export const wstsWorldwidePoints = [
@@ -291,7 +296,8 @@ export const tsmcRdPoints = rdPoints([
   ['2021-12-31', 124734800000, '2022-04-14', '0001193125-22-104891'],
   ['2022-12-31', 163262200000, '2023-04-20', '0001193125-23-107214'],
   ['2023-12-31', 182370200000, '2024-04-18', '0001193125-24-099840'],
-  ['2024-12-31', 204181800000, '2025-04-17', '0001193125-25-083423']
+  ['2024-12-31', 204181800000, '2025-04-17', '0001193125-25-083423'],
+  ['2025-12-31', 246427200000, '2026-04-16', '0001628280-26-025362']
 ]);
 
 export const amatRdPoints = rdPoints([
@@ -426,6 +432,14 @@ export const klaRdPoints = rdPoints([
   ['2026-06-30', 1532118000, '2026-08-06', '0000319201-26-000027']
 ]);
 
+// 圖上有一列取自另一份公開文件時，列出那份文件的連結、網址與取用位置。
+function extraSource(chart, en) {
+  if (!chart.extraUrl) return '';
+  return `<span class="figure-source"><a href="${esc(chart.extraUrl)}" rel="noopener noreferrer">${esc(en ? chart.extraLabelEn : chart.extraLabelZh)}</a></span>
+      <span class="sourced-url">${esc(chart.extraUrl)}</span>
+      <span class="figure-source">${esc(en ? chart.extraLocatorEn : chart.extraLocatorZh)}</span>`;
+}
+
 function rdFigure(chart, lang, points, unit) {
   const en = lang === 'en';
   const hasStart = points.some(point => point.start);
@@ -450,6 +464,7 @@ function rdFigure(chart, lang, points, unit) {
       <span class="figure-source"><a href="${esc(chart.url)}" rel="noopener noreferrer">SEC Company Facts JSON</a></span>
       <span class="sourced-url">${esc(chart.url)}</span>
       <span class="figure-source">${esc(en ? chart.locatorEn : chart.locatorZh)}</span>
+      ${extraSource(chart, en)}
     </figcaption>
     <div class="sourced-plot" aria-hidden="true">
       <p class="sourced-plot-title">${esc(valueLabel)}</p>
@@ -475,13 +490,18 @@ export const SOURCED_CHARTS = [
     headingEn: 'Wafer sizes',
     titleZh: '全球矽晶圓出貨面積與營收',
     titleEn: 'Worldwide silicon wafer shipments and revenue',
-    noteZh: '這張表是出貨面積與營收，不是晶圓直徑。數字只取自下面這張表，沒有把增減百分比再算一次。',
-    noteEn: 'This table is shipment area and revenue, not wafer diameter. The numbers are copied from the cited table, with no recalculated percentages.',
+    noteZh: '這張表是出貨面積與營收，不是晶圓直徑。數字只取自下面兩份新聞稿，沒有把增減百分比再算一次。',
+    noteEn: 'This table is shipment area and revenue, not wafer diameter. The numbers are copied from the two cited releases, with no recalculated percentages.',
     url: WAFER_URL,
-    locatorZh: 'SEMI Silicon Manufacturers Group 年終分析，2025 年 2 月。表格名稱 Annual Silicon* Industry Trends。Source: SEMI (www.semi.org), February 2025。這份 SEMI 新聞稿由 PR Newswire 刊出，上列網址回傳這張表。',
-    locatorEn: 'SEMI Silicon Manufacturers Group year-end analysis, February 2025. Table name: Annual Silicon* Industry Trends. Source line: SEMI (www.semi.org), February 2025. This SEMI release is published on PR Newswire, and the URL above returns that table.',
-    footnoteZh: '新聞稿註記：數據包含晶圓廠商出給終端使用者的拋光矽晶圓（含全新測試晶圓）、磊晶矽晶圓，以及未拋光矽晶圓。只計半導體用途，不含太陽能。',
-    footnoteEn: 'Release note: the data include polished silicon wafers, including virgin test wafers, epitaxial silicon wafers, and non-polished silicon wafers shipped by wafer manufacturers to end users. Shipments are for semiconductor applications only and do not include solar applications.',
+    locatorZh: '2020–2024 年：SEMI Silicon Manufacturers Group 年終分析，2025 年 2 月。表格名稱 Annual Silicon* Industry Trends。Source: SEMI (www.semi.org), February 2025。這份 SEMI 新聞稿由 PR Newswire 刊出，上列網址回傳這張表。',
+    locatorEn: '2020–2024: SEMI Silicon Manufacturers Group year-end analysis, February 2025. Table name: Annual Silicon* Industry Trends. Source line: SEMI (www.semi.org), February 2025. This SEMI release is published on PR Newswire, and the URL above returns that table.',
+    extraUrl: WAFER_2025_URL,
+    extraLabelZh: 'SEMI 2025 年度新聞稿（CNW）',
+    extraLabelEn: 'SEMI 2025 annual release on CNW',
+    extraLocatorZh: '2025 年：SEMI 2026 年 2 月 10 日新聞稿，由 CNW 刊出。面積 12,973 百萬平方英吋與營收 114 億美元取自新聞稿內文；圖表註明只計半導體用途。',
+    extraLocatorEn: '2025: SEMI release dated February 10, 2026, published on CNW. The 12,973 million square inches and US$11.4 billion come from the release text; its chart is labeled semiconductor applications only.',
+    footnoteZh: '2025 年 2 月新聞稿註記：數據包含晶圓廠商出給終端使用者的拋光矽晶圓（含全新測試晶圓）、磊晶矽晶圓，以及未拋光矽晶圓。只計半導體用途，不含太陽能。',
+    footnoteEn: 'Note in the February 2025 release: the data include polished silicon wafers, including virgin test wafers, epitaxial silicon wafers, and non-polished silicon wafers shipped by wafer manufacturers to end users. Shipments are for semiconductor applications only and do not include solar applications.',
     render(lang) {
       const en = lang === 'en';
       const areaLabel = en ? 'Area shipments (million square inches)' : '出貨面積（百萬平方英吋）';
@@ -496,6 +516,7 @@ export const SOURCED_CHARTS = [
           <span class="figure-source"><a href="${esc(this.url)}" rel="noopener noreferrer">${en ? 'SEMI release on PR Newswire' : 'SEMI 新聞稿（PR Newswire）'}</a></span>
           <span class="sourced-url">${esc(this.url)}</span>
           <span class="figure-source">${esc(en ? this.locatorEn : this.locatorZh)}</span>
+          ${extraSource(this, en)}
         </figcaption>
         <div class="sourced-plot" aria-hidden="true">
           <p class="sourced-plot-title">${esc(areaLabel)}</p>
@@ -525,8 +546,13 @@ export const SOURCED_CHARTS = [
     noteZh: '這是合併報表現金流量表上的購置金額，單位是美元。它不是單一機台的價格，也不是另一套名為資本支出的口徑。',
     noteEn: 'This is the consolidated cash-flow amount paid to acquire property, plant and equipment, in US dollars. It is not the price of one tool, and it is not a different figure labeled capital expenditure.',
     url: TSMC_URL,
-    locatorZh: 'SEC Company Facts，CIK 0001046179。路徑 facts.ifrs-full.PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities.units.USD。只取 form 為 20-F、fp 為 FY 的列。金額、申報日與 accession 見下表。',
-    locatorEn: 'SEC Company Facts, CIK 0001046179. Path: facts.ifrs-full.PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities.units.USD. Only rows with form 20-F and fp FY are used. The amount, filing date, and accession are in the table.',
+    locatorZh: '2017–2024 年：SEC Company Facts，CIK 0001046179。路徑 facts.ifrs-full.PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities.units.USD。只取 form 為 20-F、fp 為 FY 的列。金額、申報日與 accession 見下表。',
+    locatorEn: '2017–2024: SEC Company Facts, CIK 0001046179. Path: facts.ifrs-full.PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities.units.USD. Only rows with form 20-F and fp FY are used. The amount, filing date, and accession are in the table.',
+    extraUrl: TSMC_20F_2025_URL,
+    extraLabelZh: '台積電 2025 年 20-F',
+    extraLabelEn: 'TSMC 2025 Form 20-F',
+    extraLocatorZh: '2025 年：Company Facts 還沒有這一列，改取自 20-F 本文的合併現金流量表，美元欄。',
+    extraLocatorEn: '2025: Company Facts does not list this year yet, so the figure comes from the US dollar column of the consolidated statement of cash flows in the 20-F itself.',
     fxNoteZh: '台積電以新台幣編製報表。表上的美元是各年 20-F 依年底匯率做的方便換算，年與年的變化有一部分來自匯率。',
     fxNoteEn: 'TSMC reports in NT dollars. The US dollar amounts are the 20-F convenience translations at each year-end exchange rate, so year-over-year changes partly reflect currency moves.',
     render(lang) {
@@ -543,6 +569,7 @@ export const SOURCED_CHARTS = [
           <span class="figure-source"><a href="${esc(this.url)}" rel="noopener noreferrer">${en ? 'SEC Company Facts JSON' : 'SEC Company Facts JSON'}</a></span>
           <span class="sourced-url">${esc(this.url)}</span>
           <span class="figure-source">${esc(en ? this.locatorEn : this.locatorZh)}</span>
+          ${extraSource(this, en)}
         </figcaption>
         <div class="sourced-plot" aria-hidden="true">
           <p class="sourced-plot-title">${esc(usdLabel)}</p>
@@ -692,8 +719,13 @@ export const SOURCED_CHARTS = [
     url: TSMC_URL,
     valueZh: '新台幣',
     valueEn: 'NT dollars',
-    locatorZh: 'SEC Company Facts，CIK 0001046179。路徑 facts.ifrs-full.ResearchAndDevelopmentExpense.units.TWD。只取 form 為 20-F、fp 為 FY，而且 fy 等於該列期末年度的那一筆。金額、申報日與 accession 見下表。',
-    locatorEn: 'SEC Company Facts, CIK 0001046179. Path: facts.ifrs-full.ResearchAndDevelopmentExpense.units.TWD. Only the row with form 20-F, fp FY, and fy equal to the period-end year is used. The amount, filing date, and accession are in the table.',
+    locatorZh: '2017–2024 年：SEC Company Facts，CIK 0001046179。路徑 facts.ifrs-full.ResearchAndDevelopmentExpense.units.TWD。只取 form 為 20-F、fp 為 FY，而且 fy 等於該列期末年度的那一筆。金額、申報日與 accession 見下表。',
+    locatorEn: '2017–2024: SEC Company Facts, CIK 0001046179. Path: facts.ifrs-full.ResearchAndDevelopmentExpense.units.TWD. Only the row with form 20-F, fp FY, and fy equal to the period-end year is used. The amount, filing date, and accession are in the table.',
+    extraUrl: TSMC_20F_2025_URL,
+    extraLabelZh: '台積電 2025 年 20-F',
+    extraLabelEn: 'TSMC 2025 Form 20-F',
+    extraLocatorZh: '2025 年：Company Facts 還沒有這一列，改取自 20-F 本文的合併損益表，新台幣欄。',
+    extraLocatorEn: '2025: Company Facts does not list this year yet, so the figure comes from the NT dollar column of the consolidated income statement in the 20-F itself.',
     footnoteZh: '2016 年只出現在較晚 20-F 的比較欄，所以這張圖從 2017 年那份 20-F 起算。美元列沒有畫進來。',
     footnoteEn: '2016 appears only as a comparative column in a later 20-F, so the chart starts with the 2017 20-F. The US dollar rows are not shown.',
     render(lang) {

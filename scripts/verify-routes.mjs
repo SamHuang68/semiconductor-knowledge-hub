@@ -562,6 +562,37 @@ check('照片、計算機、測驗與處置視窗開著時，快捷鍵不改後�
   return failures;
 });
 
+check('快測答錯後點段落連結：視窗全部關閉，停在那一段（從頁面與從放大的模型開啟）', async () => {
+  const failures = [];
+  for (const [label, viewport, lang, fullscreen] of [['桌面', DESKTOP, 'zh', false], ['手機英文', PHONE, 'en', false], ['桌面放大模型', DESKTOP, 'zh', true]]) {
+    const page = await open({ viewport, lang });
+    await go(page, 'ch04');
+    await loadModel(page);
+    await settled(page);
+    if (fullscreen) await page.locator('.engineering-object-mount [data-action="fullscreen"]').first().click();
+    await page.locator('.btn-open-quiz').first().click();
+    const link = page.locator('.quiz-section-link');
+    for (let i = 0; i < 4 && !await link.count(); i += 1) { // 選項每次重排，碰巧答對就換下一題
+      if (i) await page.locator('.quiz-next-btn').click();
+      await page.locator('.quiz-opt-btn').first().click();
+      await page.locator('.quiz-submit-btn').click();
+    }
+    if (!await link.count()) { // 四題都碰巧答對的機會是 1/256
+      await page.context().close();
+      continue;
+    }
+    const name = await link.first().textContent();
+    await link.first().click();
+    await settled(page);
+    const state = await page.evaluate(text => ({
+      open: document.querySelectorAll('dialog[open]').length,
+      top: Math.round(document.getElementById([...document.querySelectorAll('.toc-link')].find(item => item.textContent === text).dataset.tocTarget).getBoundingClientRect().top)
+    }), name);
+    if (state.open || state.top < 0 || state.top > 200) failures.push(`${label}「${name}」：還有 ${state.open} 個視窗開著，小標在 ${state.top}px`);
+  }
+  return failures;
+});
+
 check('下載失敗時說明原因並可重試，不留著上一章，也不說成找不到頁面', async () => {
   const page = await open();
   const failures = [];

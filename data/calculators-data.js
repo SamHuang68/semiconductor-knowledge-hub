@@ -6,7 +6,7 @@
 
 import {
   relativeEmLifetime, normalDefectPpm, depthOfFocus, depositionRate,
-  ardeLagFactor, implantProfile, prestonRemovalRate, interconnectDensity
+  ardeLagFactor, implantProfile, prestonRemovalRate, PRESTON_KP, megasonicForces, interconnectDensity
 } from './curve-plotter.js';
 
 export const PHYSICS_CALCULATORS = {
@@ -214,12 +214,12 @@ export const PHYSICS_CALCULATORS = {
     titleZh: 'CMP 平坦化材料移除率計算器 (Preston Equation)',
     titleEn: 'Chemical Mechanical Planarization Material Removal Rate (MRR) Calculator',
     formulaLatex: '\\text{MRR} = K_p \\cdot P \\cdot V',
-    descriptionZh: '利用 Preston 定律評估拋光下壓力（Downforce）與研磨墊線速度（Velocity）對介電層/銅金屬移除率的線性關聯。',
-    descriptionEn: 'Evaluate Chemical Mechanical Planarization removal rate as a function of polish downforce, platen velocity, and Preston constant.',
+    descriptionZh: '利用 Preston 定律評估拋光下壓力（Downforce）與研磨墊線速度（Velocity）對介電層/銅金屬移除率的線性關聯。與互動模型的轉速對照：V = 2π × 0.2 m × 轉速 ÷ 60（0.2 m 是教學假設，不是特定機台的尺寸），例如 90 RPM 約 1.9 m/s。Kp 依研磨液、研磨墊與壓力而定，此處是教學值。',
+    descriptionEn: 'Evaluate Chemical Mechanical Planarization removal rate as a function of polish downforce, platen velocity, and Preston constant. To compare with the platen speed in the interactive model: V = 2π × 0.2 m × RPM ÷ 60 (0.2 m is a teaching assumption, not a specific tool dimension); 90 RPM is about 1.9 m/s. Kp depends on slurry, pad and pressure; the value here is for teaching.',
     params: [
       { id: 'pressure', nameZh: '研磨下壓力 (Pressure P)', nameEn: 'Downforce (P)', min: 0.5, max: 5.0, step: 0.1, default: 2.0, unit: 'psi', presets: [{ label: 'Low-Stress Cu (1.2 psi)', labelZh: '低應力銅（1.2 psi）', labelEn: 'Low-Stress Cu (1.2 psi)', val: 1.2 }, { label: 'Standard (2.0 psi)', labelZh: '標準（2.0 psi）', labelEn: 'Standard (2.0 psi)', val: 2.0 }, { label: 'Oxide Polish (3.5 psi)', labelZh: '氧化層研磨（3.5 psi）', labelEn: 'Oxide Polish (3.5 psi)', val: 3.5 }] },
       { id: 'velocity', nameZh: '相對線速度 (Velocity V)', nameEn: 'Relative Velocity (V)', min: 0.2, max: 2.5, step: 0.1, default: 1.2, unit: 'm/s', presets: [{ label: 'Slow (0.6 m/s)', labelZh: '低速（0.6 m/s）', labelEn: 'Slow (0.6 m/s)', val: 0.6 }, { label: 'Standard (1.2 m/s)', labelZh: '標準（1.2 m/s）', labelEn: 'Standard (1.2 m/s)', val: 1.2 }, { label: 'Fast (2.0 m/s)', labelZh: '高速（2.0 m/s）', labelEn: 'Fast (2.0 m/s)', val: 2.0 }] },
-      { id: 'kp', nameZh: '普雷斯頓常數 (Preston Kp)', nameEn: 'Preston Constant (Kp)', min: 50, max: 250, step: 10, default: 120, unit: 'Å/(min·psi·m/s)', presets: [{ label: 'Oxide Slurry (80)', labelZh: '氧化層研磨液（80）', labelEn: 'Oxide Slurry (80)', val: 80 }, { label: 'Copper Slurry (140)', labelZh: '銅研磨液（140）', labelEn: 'Copper Slurry (140)', val: 140 }, { label: 'Tungsten (110)', labelZh: '鎢研磨液（110）', labelEn: 'Tungsten (110)', val: 110 }] }
+      { id: 'kp', nameZh: '普雷斯頓常數 (Preston Kp)', nameEn: 'Preston Constant (Kp)', min: 50, max: 1000, step: 10, default: PRESTON_KP, unit: 'Å/(min·psi·m/s)', presets: [{ label: 'Low (200)', labelZh: '低（200）', labelEn: 'Low (200)', val: 200 }, { label: 'Medium (700)', labelZh: '中（700）', labelEn: 'Medium (700)', val: 700 }, { label: 'High (1000)', labelZh: '高（1000）', labelEn: 'High (1000)', val: 1000 }] }
     ],
     calculate: (p) => {
       const mrr_A = prestonRemovalRate(p);
@@ -236,25 +236,19 @@ export const PHYSICS_CALCULATORS = {
     id: 'ch09',
     titleZh: 'RCA 清洗兆聲波微粒脫附力比值計算器 (Megasonic Acoustic Drag vs Van der Waals)',
     titleEn: 'Megasonic Particle Removal Force Ratio Calculator',
-    formulaLatex: 'F_{drag} = 3\\pi \\mu d_p v, \\quad F_{vdw} = \\frac{A_H d_p}{12 z_0^2}, \\quad Ratio = \\frac{F_{drag}}{F_{vdw}}',
-    descriptionZh: '教學模型：計算聲流拖曳力與凡得瓦爾吸附力之比值，不計算微粒去除效率 (PRE)。',
-    descriptionEn: 'Teaching model: compute acoustic drag relative to van der Waals adhesion; it does not calculate particle removal efficiency (PRE).',
+    formulaLatex: 'F_{drag} = 3\\pi \\mu d_p v, \\quad v = 1.8\\sqrt{P f}, \\quad F_{vdw} = \\frac{A_H d_p}{12 z_0^2}, \\quad Ratio = \\frac{F_{drag}}{F_{vdw}}',
+    descriptionZh: '教學模型：計算聲流拖曳力與凡得瓦爾吸附力之比值，不計算微粒去除效率 (PRE)。v 是微粒所在位置的流速（m/s），P 為 W/cm²、f 為 MHz；頻率越高，邊界層越薄，微粒受到的流速越快。係數 1.8 是教學假設。',
+    descriptionEn: 'Teaching model: compute acoustic drag relative to van der Waals adhesion; it does not calculate particle removal efficiency (PRE). v is the flow speed at the particle (m/s), with P in W/cm² and f in MHz; a higher frequency thins the boundary layer, so the particle sees faster flow. The coefficient 1.8 is a teaching assumption.',
     params: [
       { id: 'dp', nameZh: '微粒直徑 (Particle Diameter)', nameEn: 'Particle Size (dp)', min: 10, max: 200, step: 10, default: 30, unit: 'nm', presets: [{ label: 'Sub-20nm Killer (15nm)', labelZh: '次 20 nm 致命微粒（15 nm）', labelEn: 'Sub-20nm Killer (15nm)', val: 15 }, { label: 'Standard (30nm)', labelZh: '標準（30 nm）', labelEn: 'Standard (30nm)', val: 30 }, { label: 'Macro (100nm)', labelZh: '大微粒（100 nm）', labelEn: 'Macro (100nm)', val: 100 }] },
       { id: 'freq', nameZh: '兆聲波頻率 (Frequency)', nameEn: 'Frequency', min: 0.8, max: 2.0, step: 0.1, default: 1.0, unit: 'MHz' },
       { id: 'power', nameZh: '聲波功率密度 (Power)', nameEn: 'Power Density', min: 0.5, max: 3.0, step: 0.2, default: 1.5, unit: 'W/cm²' }
     ],
     calculate: (p) => {
-      const v = Math.sqrt(p.power) * 1.8; // m/s
-      const mu = 1.0e-3; // Pa·s
-      const Fdrag = 3 * Math.PI * mu * (p.dp * 1e-9) * v; // N
-      const AH = 1.0e-19; // J (Si - water - SiO2)
-      const z0 = 0.4e-9; // nm 典型間距
-      const Fvdw = (AH * (p.dp * 1e-9)) / (12 * z0 * z0);
-      const ratio = (Fdrag / Fvdw) * 100;
+      const { drag, ratio } = megasonicForces(p);
       return [
-        { labelZh: '聲流拖曳力 (Acoustic Drag)', labelEn: 'Acoustic Drag Force', value: (Fdrag * 1e9).toFixed(2), unit: 'nN', highlight: false, noteZh: '由兆聲波聲流邊界層產生', noteEn: 'Generated by acoustic streaming boundary' },
-        { labelZh: '脫附作用力比 (Drag / Adhesion)', labelEn: 'Removal Force Ratio', value: ratio.toFixed(1), unit: '%', highlight: true, noteZh: '此百分比為拖曳力／吸附力比，並非 PRE；模型未計入 SC-1 化學作用。', noteEn: 'This percentage is drag/adhesion, not PRE; SC-1 chemistry is not modeled.' }
+        { labelZh: '聲流拖曳力 (Acoustic Drag)', labelEn: 'Acoustic Drag Force', value: drag.toFixed(2), unit: 'nN', highlight: false, noteZh: '由兆聲波聲流邊界層產生', noteEn: 'Generated by acoustic streaming boundary' },
+        { labelZh: '脫附作用力比 (Drag / Adhesion)', labelEn: 'Removal Force Ratio', value: (ratio * 100).toFixed(1), unit: '%', highlight: true, noteZh: '此百分比為拖曳力／吸附力比，並非 PRE；模型未計入 SC-1 化學作用。', noteEn: 'This percentage is drag/adhesion, not PRE; SC-1 chemistry is not modeled.' }
       ];
     }
   },
@@ -541,7 +535,7 @@ export const PHYSICS_CALCULATORS = {
     id: 'ch21',
     titleZh: '2.5D/3D 異質整合封裝互連密度與頻寬計算器 (Interconnect Density & Bandwidth)',
     titleEn: '2.5D/3D Heterogeneous Packaging Interconnect Density & Bandwidth Calculator',
-    formulaLatex: '\\text{Density} = \\frac{1}{\\text{Pitch}^2}, \\quad \\text{Bandwidth} = N_{IO} \\cdot \\text{DataRate} \\cdot 2',
+    formulaLatex: '\\text{Density} = \\frac{1}{\\text{Pitch}^2}, \\quad \\text{Bandwidth} = N_{IO} \\cdot \\text{DataRate}',
     descriptionZh: '比較傳統打線、微凸塊 (Micro-bump)、矽中介層 (Silicon Interposer) 與銅對銅混合鍵合 (Hybrid Bonding) 的互連密度與線路頻寬。',
     descriptionEn: 'Compute interconnect density and total shoreline bandwidth across standard bumps, TSVs, and direct Cu-Cu hybrid bonding.',
     params: [
@@ -623,8 +617,8 @@ export const PHYSICS_CALCULATORS = {
     descriptionZh: '計算簡化集中元件模型的電感與電阻壓降及其比例；沒有計算 RowHammer 翻轉。預設值未經元件校準，未包含去耦、頻率相依阻抗或時域響應，輸出不能直接作電源完整性合格判定。',
     descriptionEn: 'Calculate inductive and resistive drop and their shares in a simplified lumped model; RowHammer bit flips are not calculated. Defaults are uncalibrated and omit decoupling, frequency-dependent impedance and time-domain response, so outputs do not establish power-integrity compliance.',
     params: [
-      { id: 'inductance', nameZh: '封裝迴路寄生電感 (Loop L)', nameEn: 'Loop Inductance (L)', min: 5, max: 50, step: 5, default: 15, unit: 'pH' },
-      { id: 'slewRate', nameZh: '電流斜率 (di/dt Slew Rate)', nameEn: 'Slew Rate (di/dt)', min: 10, max: 200, step: 10, default: 60, unit: 'A/ns' },
+      { id: 'inductance', nameZh: '封裝迴路寄生電感 (Loop L)', nameEn: 'Loop Inductance (L)', min: 0.1, max: 50, step: 0.1, default: 0.2, unit: 'pH' },
+      { id: 'slewRate', nameZh: '電流斜率 (di/dt Slew Rate)', nameEn: 'Slew Rate (di/dt)', min: 10, max: 1000, step: 10, default: 500, unit: 'A/ns' },
       { id: 'current', nameZh: '持續峰值電流 (Steady Current I)', nameEn: 'Peak Current (I)', min: 50, max: 500, step: 5, default: 180, unit: 'A' },
       { id: 'resGrid', nameZh: '電網寄生電阻 (Grid Resistance)', nameEn: 'Grid Resistance', min: 0.1, max: 0.8, step: 0.05, default: 0.25, unit: 'mΩ' }
     ],
