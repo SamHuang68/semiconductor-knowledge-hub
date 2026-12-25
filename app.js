@@ -66,6 +66,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_wafer_note: '未按比例 · 300 mm 晶圓只有缺口，沒有平邊',
       part_kicker: '教材分部',
       part_crumb: '目前這一部',
+      scene_note: '教學示意，未按比例',
       nav_atlas: '製程全景圖',
       nav_jargon: '行話與術語字典',
       nav_search: '檢索 25 章內容',
@@ -102,7 +103,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.9.1',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.10.0',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜',
       atlas_stream_title: '晶圓多層微觀橫截面動態演變流',
       atlas_stream_aria: '晶圓橫截面演變圖',
@@ -226,6 +227,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_wafer_note: 'Not to scale · 300 mm wafer: notch only, no flat',
       part_kicker: 'Curriculum part',
       part_crumb: 'This part',
+      scene_note: 'Illustrative, not to scale',
       nav_atlas: 'Fab Flow Atlas',
       nav_jargon: 'Jargon & Glossary',
       nav_search: 'Search 25 chapters',
@@ -262,7 +264,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.9.1',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.10.0',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -1947,7 +1949,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       const title = isEn ? (chapter.fullTitleEn || chapter.fullTitle) : chapter.fullTitle;
       const num = chapter.id.startsWith('app') ? t.appendix_prefix : `CH ${String(chapter.num).padStart(2, '0')}`;
       const summary = `<span class="chapter-preview-summary">${escapeHtml(isEn ? chapter.leadEn : chapter.lead)}</span>`;
-      return `<li><a class="chapter-preview" href="#${chapter.id}">${icon(CHAPTER_ICONS[chapter.id], 'preview-icon')}<span class="ds-kicker">${escapeHtml(num)}</span><strong>${escapeHtml(title)}</strong>${summary}</a></li>`;
+      return `<li><a class="chapter-preview" href="#${chapter.id}">${icon(CHAPTER_ICONS[chapter.id], 'preview-icon')}<span class="ds-kicker">${escapeHtml(num)}</span><strong>${escapeHtml(title).replace(/：(.+)/, '：<span>$1</span>')}</strong>${summary}<span class="preview-scene" data-scene="${chapter.id}" aria-hidden="true"></span></a></li>`;
     }).join('');
     const crumb = breadcrumbHtml({
       isEn,
@@ -1957,7 +1959,13 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
         { label: name, current: true }
       ]
     });
-    document.getElementById('route-dynamic').innerHTML = `<article class="part-entry">${crumb}<p class="ds-kicker">${t.part_kicker}</p><h1>${escapeHtml(name)}</h1><p class="home-lead">${escapeHtml(lead)}</p><ol class="chapter-preview-list">${cards}</ol></article>`;
+    const host = document.getElementById('route-dynamic');
+    host.innerHTML = `<article class="part-entry" style="--chapter-layer: ${PART_LAYERS[group.partId]}"><header class="part-opener">${crumb}<p class="ds-kicker">${t.part_kicker}</p><h1>${escapeHtml(name).replace(/　(.+)/, '　<span>$1</span>')}</h1><p class="home-lead">${escapeHtml(lead)}</p></header><ol class="chapter-preview-list" data-count="${group.chapters.length}">${cards}</ol><p class="part-note">${t.scene_note}</p></article>`;
+    // 圖的位置先留好，畫好再放進去；下載不到圖時，章名與連結照常可用
+    const scenes = host.querySelectorAll('[data-scene]');
+    import('./chapter-openers.js')
+      .then(({ partSceneSvg }) => scenes.forEach(el => { el.innerHTML = partSceneSvg(el.dataset.scene); }))
+      .catch(err => console.warn('「部」頁的圖沒有下載成功:', err));
     if (tocListEl) tocListEl.innerHTML = '';
     mainCanvasEl.focus({ preventScroll: true });
     enterPage();

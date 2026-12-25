@@ -2,7 +2,7 @@
  * chapter-openers.js
  * 章節開頭右側的圖，28 篇各一張。第 3–10 章放大首頁長卷裡自己那一站；其餘 20 篇在這裡各畫一景。
  * 畫布寬 600，地面（矽表面、無塵室地板或桌面）在 y=520，材料色與長卷相同。全部是教學示意，未按比例，圖裡不放文字與數字。
- * 只在開啟章節時下載，首頁不載入。
+ * 「部」頁的章節卡片用同一批圖（partSceneSvg）。只在開啟章節或「部」頁時下載，首頁不載入。
  */
 import { M, S, r, p, c, rng, DEFS, sand, st } from './wafer-scroll.js';
 
@@ -56,14 +56,19 @@ const person = (x, look) => `<g transform="translate(${x} ${S}) scale(${look} 1)
 const tick = `<path d="M-6 0l4 5l8 -10" fill="none" stroke="${M.nitL}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
 const cross = `<path d="M-5 -5L5 5M5 -5L-5 5" fill="none" stroke="${BAD_L}" stroke-width="2.6" stroke-linecap="round"/>`;
 
+/** 石英砂堆：寬 132，左緣在 x=0 */
+function sandPile() {
+  const n = rng(41); let g = '';
+  for (let i = 0; i < 230; i++) { const x = n() * 132, top = 74 * Math.sin(Math.PI * x / 132) ** 1.3; g += c(x.toFixed(1), (S - n() * top).toFixed(1), (2.4 + n() * 3.4).toFixed(1), ['#e9d3a0', '#d9b877', '#f4e6c3', '#c9a567'][i % 4]); }
+  return g;
+}
+
 const SCENES = {
   // 一顆晶片的一生：設計圖與石英砂、晶棒、晶圓、切下的晶粒、封裝
   ch00: () => {
-    const n = rng(41); let grains = '';
-    for (let i = 0; i < 230; i++) { const x = n() * 132, top = 74 * Math.sin(Math.PI * x / 132) ** 1.3; grains += c(x.toFixed(1), (S - n() * top).toFixed(1), (2.4 + n() * 3.4).toFixed(1), ['#e9d3a0', '#d9b877', '#f4e6c3', '#c9a567'][i % 4]); }
     return r(16, 196, 104, 104, '#fff', M.dopL, 'rx="3"') + [[24, 204, 42, 38, M.hk], [70, 204, 42, 22, M.ox], [70, 230, 42, 34, M.nit], [24, 246, 42, 18, M.res], [24, 268, 60, 24, M.ox], [88, 268, 24, 24, M.poly]].map(([x, y, w, h, f]) => r(x, y, w, h, f, M.dopL, 'opacity=".85"')).join('')
       + line('M126 232C180 128 318 126 353 262', M.dopL, 2.2, DASH) + line('M343 253l9 10l3 -13', M.dopL, 2.2)
-      + grains + move(104, S * .2, .8, st[0](0))
+      + sandPile() + move(104, S * .2, .8, st[0](0))
       + waferFace(368, S - 114, 114, 18, 18, (i, j) => i === 3 && j === -2 ? [M.cu] : [['#f7b9cb', '#fbdc92', '#bfe6b4', '#a8d8ef', '#c3bdf2'][Math.min(4, Math.max(0, Math.floor((i + 6) / 2.4)))]])
       + line('M432 372C450 316 500 290 534 330', M.cuL, 2.2, DASH) + line('M523 326l12 6l0 -13', M.cuL, 2.2) + r(512, 338, 48, 48, M.cu, M.cuL, 'rx="2"') + r(520, 346, 32, 32, '#f9d3b3', M.cuL) + down(536, 398, 38, M.cuL, 2.2)
       + range(6, i => c(494 + i * 17, S - 8, 7.4, '#cfd8e1', M.siL)) + r(482, S - 32, 110, 17, M.org, '#2f6d3a') + r(494, S - 64, 86, 32, '#4a5868', M.mgL, 'rx="3"') + c(504, S - 54, 3.4, '#cfd8e1');
@@ -316,4 +321,16 @@ export function openerArtHtml(chapterId, isEn) {
   const note = SECTIONS.has(chapterId) ? (isEn ? 'Process cross-section, illustrative, not to scale' : '製程剖面示意，未按比例') : (isEn ? 'Illustrative, not to scale' : '教學示意，未按比例');
   return `<div class="opener-art" aria-hidden="true"><svg viewBox="${first * 200 - 4} 128 608 512">${(DEFS + drawing).replaceAll('waferScroll-', 'opener-')}</svg></div>
     <p class="opener-note">${note}</p>`;
+}
+
+// 「部」頁把同一部的章節排在一起，左右鄰站會重複出現，所以第 4–10 章只放大自己那一站。數字是以矽表面為準的倍率
+const SOLO = { ch04: 1, ch05: 1.45, ch06: 1.6, ch07: 1.3, ch08: 1.6, ch09: 1.35, ch10: 1.08 };
+// 第 3 章：石英砂、晶棒，到還沒有圖形的空白晶圓
+const sandToWafer = () => sandPile() + move(128, 0, 1, st[0](0)) + waferFace(466, S - 126, 126, 999, 999, () => []) + line(`M396 ${S - 150}A74 74 0 0 1 442 ${S - 196}`, '#fff', 9, 'stroke-linecap="round"');
+
+/** 「部」頁章節卡片的圖。矽基底由 chapter.css 的底帶畫，位置與寬高比要和那裡的 --scene-h、--scene-w 一致。 */
+export function partSceneSvg(chapterId) {
+  const k = SOLO[chapterId];
+  const drawing = k ? move(300 - 100 * k, S * (1 - k), k, st[STATION[chapterId] - 1](0)) : (SCENES[chapterId] || sandToWafer)();
+  return `<svg viewBox="${k ? '130 128 340 512' : '-4 128 608 512'}">${(DEFS + drawing).replaceAll('waferScroll-', `${chapterId}-`)}</svg>`;
 }

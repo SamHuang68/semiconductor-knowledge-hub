@@ -336,7 +336,7 @@ for (const [mode, lang, theme] of [['中文', 'zh', 'light'], ['英文', 'en', '
     }]);
   }
   jobs.push([`${mode} 首頁與各篇`, async page => {
-    for (const hash of ['#home', ...Array.from({ length: 8 }, (_, i) => `#part/part-${i}`), '#glossary']) {
+    for (const hash of ['#home', ...[0, 1, 2, 3, 4, 5, 6, 'app'].map(id => `#part/part-${id}`), '#glossary']) {
       await page.goto('about:blank');
       await page.goto(base + hash);
       await page.waitForTimeout(900);

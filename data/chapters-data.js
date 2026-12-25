@@ -112,7 +112,7 @@ export const CHAPTER_CATALOG = [
     "fullTitle": "第 7 章　離子佈植與熱處理：改變矽的電性",
     "fullTitleEn": "Chapter 7: Ion Implantation and Thermal Processing — Changing How Silicon Conducts",
     "lead": "離子佈植與退火，在指定區域加入雜質，改變電性",
-    "leadEn": "ion implantation and annealing, adding impurities to",
+    "leadEn": "ion implantation and annealing, adding impurities to chosen areas to change their electrical behavior",
     "category": "modules"
   },
   {
@@ -336,7 +336,7 @@ export const CHAPTER_CATALOG = [
     "fullTitle": "第 23 章　工廠如何被系統管理：一片晶圓為什麼不會走錯路",
     "fullTitleEn": "Chapter 23: How Systems Run the Fab — Why a Wafer Never Takes a Wrong Turn",
     "lead": "從系統的角度重新看一次工廠",
-    "leadEn": "looking at the fab again, this time from the point of view of its systems Next st",
+    "leadEn": "looking at the fab again, this time from the point of view of its systems",
     "category": "systems"
   },
   {
@@ -350,7 +350,7 @@ export const CHAPTER_CATALOG = [
     "fullTitle": "第 24 章　製程如何影響韌體：給軟韌體工程師的硬體真相",
     "fullTitleEn": "Chapter 24: How the Process Shapes Firmware — Hardware Truths for Software and Firmware Engineers",
     "lead": "晶片開始工作後，製程如何影響韌體和軟體",
-    "leadEn": "once the chips are running, how the process shapes firmware and",
+    "leadEn": "once the chips are running, how the process shapes firmware and software",
     "category": "systems"
   },
   {
