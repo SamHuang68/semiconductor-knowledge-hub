@@ -64,8 +64,9 @@ assert.match(packaging.boundary, /並列選項.*並非先後步驟/, '比較應�
 // 2.36.3：超純水 25°C 理論電阻率 18.24 改 18.18 MΩ·cm（Light & Licht 2005），UPW 條目 desc 三欄，基準由 8f5966d8… 更新；
 // 把 18.18 換回 18.24 後雜湊等於舊基準，沒有其他差異。下方章節正文與檢索全文同理。
 // 3.6.0：S-Connect 條目 desc 三欄由「純矽中介層」改為「局部矽橋」（清單 C6，Sam 2026-12-24「全部照建議」），其他條目未動，基準由 417d6a32… 更新。
+// 3.9.1：fab-flow.js 第 10 站 summary／summaryZh 的簡體「与」改為「與」（Sam 2026-12-25「照草稿換」），其他一字未動，基準由 738e3c5b… 更新。 // zh-tw-guard:allow
 const sourceHashes = {
-  'fab-flow.js': '738e3c5b24bf2f122c16667f603a3a5e082b15405e81edee09887cb07b19c73c',
+  'fab-flow.js': 'dc0dceebcd8621ee0c7343fad6f50d94bd45964fb09edbaa6187b43cf92f4344',
   'glossary-data.js': '8e505a7aa2385fb21bf0c4ce3219acf3c53cc49ea71467d773f7dcf29836cd2d'
 };
 for (const [file, expected] of Object.entries(sourceHashes)) {
