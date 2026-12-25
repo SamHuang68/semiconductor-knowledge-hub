@@ -116,6 +116,13 @@ for (const { id, lead, leadEn } of CHAPTER_CATALOG) {
     assert.ok(plain(sections.map(s => `${s.heading} ${s.text}`).join(' ')).includes(plain(text.replace(/…$/, ''))), `${id} 的章節簡介和正文不同，請一起改：${text}`);
     leads++;
   }
+  // 3.10.0：第 7、23、24 章的英文簡介曾斷在句子中間（adding impurities to）。沒有「…」時，正文到這裡要正好是一句或一段的結尾
+  const record = await loadChapterRecord(id);
+  for (const [text, html] of [[lead, record.contentHtml], [leadEn, record.contentHtmlEn]]) {
+    const body = html.replace(/<\/?(?:strong|em|a|span|code)\b[^>]*>/g, '').replace(/<[^>]+>/g, '¶').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+    const at = body.indexOf(text);
+    assert.ok(text.endsWith('…') || (at >= 0 && (/[.。」"]$/.test(text) || /^[¶.。]/.test(body.slice(at + text.length)))), `${id} 的章節簡介斷在句子中間：${text}`);
+  }
 }
 console.log(`[PASS] 刪節號：${checked} 則搜尋摘要與 ${leads} 則部分預覽皆無連續刪節號，app.js 不再額外補「...」`);
 

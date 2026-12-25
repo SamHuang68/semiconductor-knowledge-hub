@@ -94,6 +94,57 @@ body.is-chapter-sample #route-dynamic {
   .opener-art > svg { position: absolute; right: 0; bottom: 0; width: auto; height: min(100% / 0.7656, 34cqi); transform: translateY(23.44%); }
 }
 
+/* ── 「部」頁：標題與各章的圖站在同一片矽基底上（圖在 chapter-openers.js 的 partSceneSvg）。
+      --scene-h 是圖高，其中 23.44% 在矽表面以下；第 2 部每張圖只畫一站，取景較窄 ── */
+body.is-part .main-canvas { padding: 0; border-right: 0; }
+body.is-part #route-dynamic { container: part / inline-size; --chapter-pad: max(3cqi, 14px); }
+.part-entry { max-width: none; --sky: color-mix(in srgb, var(--chapter-layer) 46%, #ffffff); --base: #b4c1cd; --base-low: #ccd6df; }
+[data-theme="litho-amber"] .part-entry { --sky: var(--ds-sky); --base: var(--ds-shelf); --base-low: var(--ds-shelf); }
+.part-opener { padding: 22px var(--chapter-pad) 20px; background: var(--sky); }
+.part-entry :is(h1, strong) > span { display: inline-block; } /* 部名與中文章名放不下時整段換行，不從詞中間斷開 */
+.part-opener .route-crumb { font-size: var(--ds-text-ui); }
+.part-opener .route-crumb a,
+.part-opener .home-lead { color: var(--ds-ink); }
+.part-entry .ds-kicker { color: var(--ds-slate); }
+.part-entry .chapter-preview-list { --scene-h: clamp(94px, 27cqi, 202px); --scene-w: calc(var(--scene-h) * 608 / 512); grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; }
+.part-entry .chapter-preview-list[data-count="7"] { --scene-h: clamp(110px, 33cqi, 202px); --scene-w: calc(var(--scene-h) * 340 / 512); }
+.part-entry .chapter-preview {
+  --bulk: calc(0.2344 * var(--scene-h));
+  position: relative;
+  grid-template-columns: 28px minmax(0, 1fr) var(--scene-w);
+  align-content: start;
+  min-height: var(--scene-h);
+  padding: 16px 0 calc(var(--bulk) + 14px) var(--chapter-pad);
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(to top, var(--base-low), var(--base) var(--bulk), var(--ds-mat-si-line) 0 calc(var(--bulk) + 1.5px), var(--sky) 0);
+  box-shadow: none;
+}
+.part-entry .chapter-preview > :is(strong, .chapter-preview-summary) { grid-column: 1 / 3; }
+.part-entry .preview-icon { grid-row: 1; width: 28px; height: 28px; padding: 5px; background: var(--ds-surface); }
+.part-entry .chapter-preview .ds-kicker { align-self: center; }
+.part-entry .preview-scene { position: absolute; right: 0; bottom: 0; grid-area: auto; width: var(--scene-w); height: var(--scene-h); }
+.preview-scene > svg { display: block; width: 100%; height: 100%; }
+.part-note { margin: 0; padding: 12px var(--chapter-pad) 24px; font-size: var(--ds-text-note); color: var(--ds-muted); text-align: right; }
+.part-entry .chapter-preview:hover strong { text-decoration: underline 3px var(--ds-accent); text-underline-offset: 0.2em; }
+.part-entry .chapter-preview:focus-visible { outline: 3px solid var(--ds-ink); outline-offset: -5px; }
+
+/* 只有兩、三章時，圖放到文字下方並放大；四章以上圖在文字右側，寬畫面兩欄並排 */
+.part-entry .chapter-preview-list[data-count="2"] { --scene-h: 57cqi; }
+.chapter-preview-list[data-count="2"] .chapter-preview { grid-template-columns: 28px minmax(0, 1fr); padding: 16px var(--chapter-pad) calc(var(--scene-h) + 20px); }
+.chapter-preview-list[data-count="2"] .preview-scene { right: calc(50% - 0.5 * var(--scene-w)); }
+@container part (min-width: 640px) {
+  .part-entry .chapter-preview-list[data-count="2"] { --scene-h: min(42cqi, 400px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container part (min-width: 960px) {
+  .part-entry .chapter-preview-list:is([data-count="4"], [data-count="7"]) { --scene-h: clamp(154px, 17.5cqi, 286px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chapter-preview-list[data-count="7"] > :last-child { grid-column: 1 / -1; }
+  .chapter-preview-list[data-count="3"] { --scene-h: min(28cqi, 400px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .chapter-preview-list[data-count="3"] .chapter-preview { grid-template-columns: 28px minmax(0, 1fr); padding: 16px var(--chapter-pad) calc(var(--scene-h) + 20px); }
+  .chapter-preview-list[data-count="3"] .preview-scene { right: calc(50% - 0.5 * var(--scene-w)); }
+}
+
 /* ── 工具列：前後章、情境、收藏與複製連結 ── */
 .chapter-reading-tools {
   display: flex;
@@ -343,8 +394,10 @@ body.is-chapter-sample .chapter-section > .app-toc { padding: 8px 0; }
 }
 
 @media print {
-  .chapter-reading-tools, .opener-art { display: none; }
+  .chapter-reading-tools, .opener-art, .preview-scene, .part-note { display: none; }
   .chapter-opener, .opener-base { background: none; }
+  .part-opener, .part-entry .chapter-preview { padding: 0 0 10px; background: none; }
+  .part-entry .chapter-preview { min-height: 0; }
   .chapter-layout { padding: 0; }
   body.is-chapter-sample #route-dynamic { --chapter-pad: 0px; }
   .article-headline { --title-size: 32px; }

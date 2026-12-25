@@ -551,7 +551,9 @@ check('首頁十二站：點站名或用方向鍵，完整說明都進到畫面�
       failures.push(...at.filter(Boolean).map(text => `${how}後，${text}`));
     };
     // 直接點座標：Playwright 的 tap 與 click 會先自己捲動，加上全站的平滑捲動，會和網站的捲動互搶
+    // 上一站的捲動停了才量座標；Firefox 忙的時候會晚一點才送出點擊，收到了才讀說明
     const press = async n => {
+      await settled(page);
       const [x, y] = await stations.nth(n).evaluate(async el => {
         const roll = document.querySelector('.fab-roll'), list = document.querySelector('.fab-flow-list');
         roll.scrollTo({ left: el.offsetLeft - 60, behavior: 'instant' });
@@ -559,9 +561,12 @@ check('首頁十二站：點站名或用方向鍵，完整說明都進到畫面�
         if (below > 0) window.scrollBy({ top: below, behavior: 'instant' });
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         const box = el.getBoundingClientRect();
+        window.clicked = false;
+        window.addEventListener('click', () => { window.clicked = true; }, { once: true });
         return [box.left + box.width / 2, box.top + box.height / 2];
       });
       if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
+      await page.waitForFunction(() => window.clicked);
     };
     await go(page, 'home');
     await stations.first().waitFor();
@@ -580,6 +585,59 @@ check('首頁十二站：點站名或用方向鍵，完整說明都進到畫面�
     }
     return failures.concat(page.errors).map(text => `${lang} ${viewport.width}px：${text}`);
   }))).flat();
+});
+
+check('「部」頁：每章都有自己的圖、圖文不重疊，圖下載不到時章名與連結照常可用（3.10.0）', async () => {
+  const PARTS = ROUTES.filter(route => route.startsWith('part/'));
+  const drawn = page => page.waitForFunction(() => [...document.querySelectorAll('.preview-scene')].every(el => el.querySelector(':scope > svg')));
+  const cases = [['zh', DESKTOP, false], ['en', DESKTOP, false], ['zh', PHONE, true], ['en', PHONE, true]];
+  const results = await Promise.all(cases.map(async ([lang, viewport, touch]) => {
+    const page = await open({ lang, viewport, touch });
+    const failures = [];
+    for (const route of PARTS) {
+      await go(page, route);
+      await drawn(page).catch(() => {});
+      failures.push(...(await page.evaluate(() => {
+        const bad = [], art = new Set(), cards = [...document.querySelectorAll('.part-entry .chapter-preview')];
+        for (const card of cards) {
+          const id = card.getAttribute('href').slice(1), svg = card.querySelector('.preview-scene > svg');
+          if (!svg) { bad.push(`${id} 沒有圖`); continue; }
+          art.add(svg.innerHTML.replaceAll(`${id}-`, ''));
+          const scene = svg.getBoundingClientRect(), box = card.getBoundingClientRect(), view = svg.viewBox.baseVal;
+          if (scene.height < 90) bad.push(`${id} 的圖只有 ${Math.round(scene.height)}px 高`);
+          if (scene.left < box.left - 1 || scene.right > box.right + 1 || scene.top < box.top - 1) bad.push(`${id} 的圖超出卡片`);
+          // 比例不同時圖會縮小置中，圖裡的矽表面就接不上卡片的底帶
+          if (Math.abs(scene.width / scene.height / (view.width / view.height) - 1) > 0.02) bad.push(`${id} 的圖和預留的位置比例不同`);
+          const text = document.createRange();
+          for (const el of card.querySelectorAll('.ds-kicker, strong, .chapter-preview-summary')) {
+            text.selectNodeContents(el);
+            if ([...text.getClientRects()].some(r => r.right > scene.left + 1 && r.left < scene.right - 1 && r.bottom > scene.top + 1)) bad.push(`${id} 的文字和圖重疊`);
+          }
+        }
+        if (art.size !== cards.length) bad.push('有兩章用了同一張圖');
+        if (document.documentElement.scrollWidth > window.innerWidth) bad.push('頁面可以左右捲動');
+        return bad;
+      })).map(text => `${route}：${text}`));
+    }
+    return failures.concat(page.errors).map(text => `${lang} ${viewport.width}px ${text}`);
+  }));
+  const offline = await open();
+  await offline.route('**/chapter-openers.js*', route => route.abort());
+  await go(offline, 'part/part-2');
+  const left = await offline.evaluate(() => [document.querySelectorAll('.part-entry a.chapter-preview strong').length, Boolean(document.querySelector('[data-reload]'))]);
+  if (left[0] !== 7 || left[1]) results.push([`圖下載不到時，第 2 部應該仍有 7 個章節連結，實際 ${left[0]} 個${left[1] ? '，而且變成載入失敗頁' : ''}`]);
+  if (ENGINE === 'chromium') { // 只有 Chromium 量得到版面位移；系統設為減少動態效果時才會發生
+    const still = await open();
+    await still.emulateMedia({ reducedMotion: 'reduce' });
+    await still.addInitScript(() => {
+      window.layoutShift = 0;
+      new PerformanceObserver(list => list.getEntries().forEach(entry => { window.layoutShift += entry.value; })).observe({ type: 'layout-shift', buffered: true });
+    });
+    await go(still, 'part/part-2');
+    const shift = await still.evaluate(() => window.layoutShift);
+    if (shift > 0.01) results.push([`直接打開「部」頁時版面跳動 ${shift.toFixed(3)}`]);
+  }
+  return results.flat();
 });
 
 check('手機拉滑桿時，圖或結果一直在畫面上（3.9.0）', async () => {
