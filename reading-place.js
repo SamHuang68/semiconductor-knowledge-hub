@@ -138,14 +138,18 @@ export function holdPlace(container) {
 
 history.scrollRestoration = 'manual';
 window.addEventListener('scroll', () => {
+  const jitter = Math.abs(window.scrollY - seenY) < 2;
   seenY = window.scrollY;
   if (target && !turning && Math.abs(window.scrollY - aligned.y) > 24) {
     // 頁面高度變了，是瀏覽器替插入的內容補的捲動；高度沒變才是使用者捲的
     if (document.documentElement.scrollHeight === aligned.height) target = null;
     else align();
   }
+  if (jitter && saveTimer) return; // Safari 停著時偶爾來回抖 1px，一直重新計時就永遠記不到眼前那一段
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
+    saveTimer = 0;
+    if (canvas.clientWidth !== width) return; // 已經轉向，但還沒輪到 keepOnWidth：照新版面挑會挑到別段，留著轉向前記的
     savePlace();
     if (!target || (target.reached && target !== reading)) reading = currentBlock();
   }, 200);
