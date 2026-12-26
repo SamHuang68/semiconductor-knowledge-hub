@@ -657,9 +657,6 @@ body.static-page { display: block; }
 .static-page pre { max-width: 100%; overflow-x: auto; }
 .static-page .chapter-pagination { flex-wrap: wrap; }
 .static-page .page-nav-card { flex: 1 1 14rem; }
-.static-page .static-diagram { margin: 24px 0; }
-.static-page .static-diagram pre { margin: 0; }
-.static-page .static-diagram figcaption { margin-top: 8px; font-size: 14px; color: var(--text-secondary); }
 @media (min-width: 768px) {
   .static-page .main-canvas { padding: 32px 32px 64px; }
 }
@@ -1122,7 +1119,6 @@ body.is-glossary #route-dynamic { container: glossary / inline-size; }
 .article-body .sourced-chart,
 .article-body .engineering-object-mount,
 .article-body pre,
-.article-body .mermaid,
 .wafer-track-banner,
 .chapter-pagination {
   max-width: min(100%, 60rem);

@@ -944,6 +944,61 @@ export function figureForCaption(caption) {
   return frame(caption, en, body, draw?.[2], draw ? draw[1].name : 'flow', draw?.[3] || null);
 }
 
+// 時序圖（3.13.0）：正文的時序圖原始碼（sequenceDiagram，data-mermaid 屬性）在站內直接畫成圖，互動版與靜態頁共用。
+// 只認得 participant 與 ->>、-->>（虛線）兩種訊息；遇到別的寫法就不畫，原始文字照舊顯示。
+const SEQUENCES = {
+  ch23: { zh: '一批晶圓從到站到離站，機台與各系統依序傳遞的訊息', en: 'Messages between the tool and the fab systems, from the arrival of a lot to its departure' }
+};
+const ACTOR_COLORS = ['#0f766e', '#334155', '#075985', '#9d174d', '#92400e'];
+function sequence(source, caption, en) {
+  const actors = [], messages = [];
+  const lines = text => text.split(/<br\s*\/?>/);
+  for (const line of source.split('\n').slice(1).map(l => l.trim()).filter(Boolean)) {
+    const actor = line.match(/^participant (\w+) as (.+)$/);
+    const message = line.match(/^(\w+)(--?)>>(\w+): (.+)$/);
+    if (actor) actors.push({ id: actor[1], name: lines(actor[2]) });
+    else if (message) messages.push({ from: actors.findIndex(a => a.id === message[1]), to: actors.findIndex(a => a.id === message[3]), dashed: message[2] === '--', text: lines(message[4]) });
+    else return '';
+  }
+  if (!/^sequenceDiagram\s/.test(source) || messages.some(m => m.from < 0 || m.to < 0)) return '';
+
+  // 相鄰兩條線的間距依中間那幾句話的長度分配，合計固定，整張圖維持 640 寬
+  const SIZE = 12, LH = 15, HALF = 53;
+  const width = text => Math.max(...text.map(t => [...t].reduce((w, ch) => w + (ch > '⺀' ? 12 : 6.6), 0)));
+  const gaps = actors.slice(1).map((_, i) => Math.max(HALF * 2 + 8, ...messages.filter(m => Math.min(m.from, m.to) === i && Math.abs(m.from - m.to) === 1).map(m => width(m.text) + 14)));
+  actors.forEach(a => { if (width(a.name) > HALF * 2 - 12) a.name = a.name.flatMap(t => t.split(' ')); }); // 名稱太長就在空格換行，不貼到框邊
+  const scale = (640 - 2 * (HALF + 4)) / gaps.reduce((a, b) => a + b, 0);
+  const xs = gaps.reduce((list, gap) => [...list, list.at(-1) + gap * scale], [HALF + 4]);
+
+  let y = 52, body = '';
+  for (const { from, to, dashed, text } of messages) {
+    const [x1, x2] = [xs[from], xs[to]], mid = (x1 + x2) / 2, w = width(text) + 6;
+    y += 12;
+    if (Math.abs(from - to) > 1) body += `<rect x="${(mid - w / 2).toFixed(1)}" y="${y - 1}" width="${w.toFixed(1)}" height="${text.length * LH + 1}" fill="#ffffff"/>`;
+    text.forEach((t, i) => { body += tx(mid.toFixed(1), y + 11 + i * LH, t, SIZE); });
+    y += text.length * LH + 7;
+    const line = arrow(+x1.toFixed(1), y, +(x2 - Math.sign(x2 - x1)).toFixed(1), y, ACTOR_COLORS[from % ACTOR_COLORS.length]);
+    body += dashed ? line.replace('fill="none"', 'fill="none" stroke-dasharray="5 4"') : line;
+  }
+  const end = y + 16;
+  const rails = actors.map(({ name }, i) => {
+    const color = ACTOR_COLORS[i % ACTOR_COLORS.length], x = xs[i];
+    return `<path d="M${x.toFixed(1)} 48 V${end}" stroke="#94a3b8" stroke-width="1"/><rect x="${(x - HALF).toFixed(1)}" y="8" width="${HALF * 2}" height="40" rx="6" fill="#f8fafc" stroke="${color}" stroke-width="1.5"/>`
+      + name.map((t, k) => tx(x.toFixed(1), 32.5 + (k - (name.length - 1) / 2) * LH, t, SIZE, color).replace('<text', '<text font-weight="600"')).join('');
+  }).join('');
+  // 圖裡的訊息不全在正文中，讀屏軟體要唸得到
+  const plain = text => text.join(en ? ' ' : '').replace(/\s+/g, ' ');
+  const spoken = messages.map(m => (en ? `${plain(actors[m.from].name)} to ${plain(actors[m.to].name)}: ${plain(m.text)}.` : `${plain(actors[m.from].name)}到${plain(actors[m.to].name)}：${plain(m.text)}。`)).join(en ? ' ' : '');
+  return frame(caption, en, rails + body, end + 4, 'sequence').replace(/(role="img" aria-label="[^"]*)/, (_, label) => `${label} ${esc(spoken)}`);
+}
+const unescape = text => text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+function drawSequences(html, chapterId) {
+  return html.replace(/<div class="mermaid-diagram" data-mermaid="([^"]*)"><pre\b[\s\S]*?<\/pre><\/div>/g, (original, source) => {
+    const caption = SEQUENCES[chapterId], en = !/[\u4e00-\u9fff]/.test(source);
+    return (caption && sequence(unescape(source), en ? caption.en : caption.zh, en)) || original;
+  });
+}
+
 export function replaceFigureComments(html, chapterId = '') {
   let count = 0;
   const swap = (_, kind, body) => {
@@ -962,5 +1017,5 @@ export function replaceFigureComments(html, chapterId = '') {
     const cut = h1 >= 0 ? h1 + 5 : (h2 >= 0 ? h2 + 5 : -1);
     next = cut >= 0 ? next.slice(0, cut) + figure + next.slice(cut) : figure + next;
   }
-  return next;
+  return drawSequences(next, chapterId);
 }

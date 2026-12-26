@@ -94,17 +94,6 @@ function labelAnchors(html, lang) {
     (all, open, level, text, href, close) => `${open}${text}<a class="anchor-link" href="${href}" aria-label="${escapeHtml(headingAnchorLabel(plainText(text), lang))}">#</a>${close}`);
 }
 
-// Mermaid 圖只在互動版由 app.js 繪製；靜態頁保留可讀的原始文字，去掉 JS 掛載點並附互動版入口
-const DIAGRAM_NOTE = {
-  zh: '此圖表僅在互動版顯示',
-  en: 'This diagram is available in the interactive version'
-};
-function staticDiagrams(html, chapterId, lang) {
-  const note = DIAGRAM_NOTE[lang] || DIAGRAM_NOTE.zh;
-  return html.replace(/<div class="mermaid-diagram" data-mermaid="[^"]*">(<pre\b[\s\S]*?<\/pre>)<\/div>/g,
-    (all, pre) => `<figure class="static-diagram">${pre}<figcaption><a href="${rootPrefix(chapterId)}#${chapterId}">${note}</a></figcaption></figure>`);
-}
-
 // 圖、公開數據圖與說明卡片用互動版 app.js 的同一串函式、同樣順序，建置時就寫進頁面。
 // 靜態頁的正文與表格照舊全部展開，不套用互動版的收合。
 // 「看整張」按鈕與 data-figure 標記只有互動版的程式會用，這裡拿掉
@@ -117,7 +106,7 @@ function chapterBody(chapter, lang, { specs, pictorials }) {
   html = html.replace(/<h1\b[\s\S]*?<\/h1>\n?/, ''); // 頁面自己的 <h1> 取代正文標題，維持每頁一個 H1
   html = labelAnchors(html, lang);
   const localIds = new Set([...html.matchAll(/\bid="([^"]*)"/g)].map(m => m[1]));
-  return renderInlineMath(staticDiagrams(rewriteLinks(html, chapter.id, localIds), chapter.id, lang));
+  return renderInlineMath(rewriteLinks(html, chapter.id, localIds));
 }
 
 // 描述：第一個小節後第一段夠長、且不以冒號結尾（引出表格或清單的引導句）的段落；

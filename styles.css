@@ -1274,40 +1274,6 @@ html[lang^="zh"] hr.semi-hr::after {
   border-color: #cbd5e1;
 }
 
-.mermaid-diagram {
-  margin: 28px 0;
-  background: #f8fafc;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 24px;
-  display: flex;
-  justify-content: center;
-  overflow-x: auto;
-}
-
-/* 容器是置中的 flex，不給寬度時 SVG 會退回預設 300px 寬、字只剩約 5px（2.14.0 修正） */
-.mermaid-rendered {
-  width: 100%;
-}
-
-.mermaid-rendered svg {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin-inline: auto;
-}
-
-/* 窄螢幕：時序圖維持可讀寬度，圖框左右滑動；靠左排，才捲得到圖的開頭 */
-@media screen and (max-width: 760px) {
-  .mermaid-diagram {
-    justify-content: flex-start;
-    padding: 16px;
-  }
-  .mermaid-rendered {
-    min-width: 660px;
-  }
-}
-
 .inline-code {
   font-family: var(--font-mono);
   font-size: 13px;

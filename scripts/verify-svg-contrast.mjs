@@ -8,7 +8,6 @@
  * 藏字那張在這些位置的顏色就是筆畫底下真正的底色。只看外框會漏掉「一半的字跑出色塊」，也會誤判圓圈裡的字母。
  *
  * 用法：node scripts/verify-svg-contrast.mjs [--dir <已建置的網站>] [--only <畫面名稱片段>] [--no-states] [--shots <目錄>] [--report <檔案>]
- * 第 23 章的時序圖由外部套件繪製，需要網路。
  * 字級（3.5.4）：圖會跟著欄寬縮小，字也跟著縮小，所以量的是畫面上的大小。手機、平板、窄視窗與桌機各量每張圖、模型每個分頁與情境探索每一步，窄視窗再展開章節目錄量一次，模型用打開時的預設畫面；量對比的每個畫面也一起量。
  * 判準：圖內文字 ≥ 12px（模型整張放得下時 ≥ 11.4px，見 engineering-diagram-reader.js）；一般文字 ≥ 4.5:1、大字 ≥ 3:1，未達標的筆畫不得超過 10%；不透明且明度 < 0.12 的填色不得覆蓋模型 6% 以上的圖面。
  */
@@ -263,7 +262,6 @@ async function openChapter(page, id) {
     if (!card) document.querySelector('.engineering-object-mount')?.scrollIntoView({ block: 'center', behavior: 'instant' });
     return !!card;
   }, null, { polling: 100 });
-  if (await page.locator('.mermaid-diagram').count()) await page.locator('.mermaid-rendered svg').first().waitFor(); // 外部套件畫好才量
   await page.evaluate(async () => { document.querySelectorAll('details').forEach(d => { d.open = true; }); await document.fonts.ready; });
   await page.waitForTimeout(150);
 }
@@ -323,7 +321,7 @@ for (const [mode, lang, theme] of [['中文', 'zh', 'light'], ['英文', 'en', '
         await page.goto('about:blank');
         await openChapter(page, id);
         assert.equal(await page.evaluate(() => document.documentElement.dataset.sidebar), openNav ? 'open' : 'rail', '章節目錄的狀態不對');
-        await checkSizes(page, '#route-dynamic :is(figure, .mermaid-diagram)', `${mode} ${id}${at}`);
+        await checkSizes(page, '#route-dynamic figure', `${mode} ${id}${at}`);
         for await (const [, tab] of modelTabs(page)) {
           await checkSizes(page, '.eng-obj-card .eng-obj-viewport', `${mode} ${id} 模型 ${tab}${at}`);
           await checkCut(page, `${mode} ${id} 模型 ${tab}${at}`);

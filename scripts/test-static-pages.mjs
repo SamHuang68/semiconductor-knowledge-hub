@@ -77,10 +77,7 @@ try {
     assert.ok(!/mermaid-diagram|data-mermaid|\b(?:class|id)="[^"]*-mount\b|data-(?:chart|eng|figure|sourced)/.test(html), `${file} 含互動版專用的圖表掛載點`);
     const empty = html.match(/<(div|figure|section)\b[^>]*>\s*<\/\1>/);
     assert.ok(!empty, `${file} 含空容器：${empty?.[0]}`);
-    for (const fig of html.matchAll(/<figure class="static-diagram">([\s\S]*?)<\/figure>/g)) {
-      assert.match(fig[1], /<pre\b[^>]*>[\s\S]*\S[\s\S]*<\/pre>/, `${file} 靜態圖表缺原始文字`);
-      assert.ok(fig[1].includes(`href="../../#${slug}"`), `${file} 靜態圖表須連到互動版`);
-    }
+    assert.ok(!/<pre\b|sequenceDiagram/.test(html), `${file} 不可留下圖的原始碼`);
     assert.match(html, new RegExp(`<meta property="og:type" content="${slug === 'index.html' ? 'website' : 'article'}">`), `${file} og:type 不符`);
 
     // 相對連結與圖片：去掉 query／fragment 後須能在站台找到（目錄補 index.html）
@@ -143,7 +140,6 @@ try {
   for (const rule of [/body\.static-page \{ display: block; \}/, /\.static-page \.table-container,\s*\.static-page pre \{[^}]*overflow-x: auto/, /\.static-page img,[^{]*\{[^}]*max-width: 100%/, /\.static-page \.route-crumb > \* \{[^}]*overflow-wrap: anywhere/]) {
     assert.match(dsCss, rule, `design-system.css 缺靜態頁防溢出規則：${rule}`);
   }
-  assert.ok(readFileSync(path.join(OUT, 'zh', 'ch23', 'index.html'), 'utf8').includes('<figure class="static-diagram">'), 'ch23 的 Mermaid 圖應改為靜態原始文字');
 
   const robots = readFileSync(path.join(OUT, 'robots.txt'), 'utf8');
   assert.match(robots, /^User-agent: \*\nAllow: \//m);

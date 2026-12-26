@@ -17,11 +17,13 @@ function texts(html) {
   return [...html.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map(match => match[1]);
 }
 
+// ch23 另有一張由正文時序圖原始碼畫成的圖（3.13.0）
 for (const chapter of [ch18, ch23, ch24]) {
+  const total = chapter.id === 'ch23' ? 2 : 1;
   const zh = replaceFigureComments(chapter.contentHtml, chapter.id);
   const en = replaceFigureComments(chapter.contentHtmlEn, chapter.id);
-  assert.equal((zh.match(/class="chapter-figure"/g) || []).length, 1, `${chapter.id} 中文要有一張補圖`);
-  assert.equal((en.match(/class="chapter-figure"/g) || []).length, 1, `${chapter.id} 英文要有一張補圖`);
+  assert.equal((zh.match(/class="chapter-figure"/g) || []).length, total, `${chapter.id} 中文的圖數不對`);
+  assert.equal((en.match(/class="chapter-figure"/g) || []).length, total, `${chapter.id} 英文的圖數不對`);
   assert.ok(zh.includes(badgeZh) && zh.includes(sourceZh), `${chapter.id} 中文圖說要標示意、未按比例、沒有量測值`);
   assert.ok(en.includes(badgeEn) && en.includes(sourceEn), `${chapter.id} 英文圖說要標 schematic、not to scale、no measured values`);
   assert.ok(zh.indexOf('chapter-figure') < zh.indexOf('</h2>'), `${chapter.id} 的補圖要放在第一個小標之前`);
@@ -29,6 +31,27 @@ for (const chapter of [ch18, ch23, ch24]) {
     assert.doesNotMatch(label, /\d/, `${chapter.id} 的圖內文字不得帶數字：${label}`);
   }
 }
+
+// 3.13.0：時序圖由站內畫，不再載入外部套件。每個系統名稱、每句訊息都要在圖裡，也要在讀屏說明裡；箭頭數、虛線數與原始碼相同
+for (const [html, lang] of [[ch23.contentHtml, 'zh'], [ch23.contentHtmlEn, 'en']]) {
+  const source = html.match(/data-mermaid="([^"]*)"/)[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  const figure = replaceFigureComments(html, 'ch23').match(/<figure class="chapter-figure" data-figure="sequence">[\s\S]*?<\/figure>/)?.[0];
+  assert.ok(figure, `ch23 ${lang} 沒有畫出時序圖`);
+  const squash = text => text.replace(/<br\s*\/?>|\s+/g, '');
+  const shown = squash(texts(figure).join('')), spoken = squash(figure.match(/<svg\b[^>]*aria-label="([^"]*)"/)[1]);
+  const names = [...source.matchAll(/participant \w+ as (.+)/g)].map(m => m[1]);
+  const messages = [...source.matchAll(/(--?)>>\w+: (.+)/g)];
+  assert.equal(names.length, 5); assert.equal(messages.length, 9);
+  for (const text of [...names, ...messages.map(m => m[2])]) {
+    assert.ok(shown.includes(squash(text)), `ch23 ${lang} 時序圖漏畫：${text}`);
+    assert.ok(spoken.includes(squash(text)), `ch23 ${lang} 時序圖的讀屏說明漏了：${text}`);
+  }
+  assert.equal((figure.match(/ Z" fill=/g) || []).length, messages.length, `ch23 ${lang} 箭頭數不對`);
+  assert.equal((figure.match(/stroke-dasharray/g) || []).length, messages.filter(m => m[1] === '--').length, `ch23 ${lang} 虛線數不對`);
+}
+// 看不懂的寫法不畫，原始文字照舊顯示
+const unknown = '<div class="mermaid-diagram" data-mermaid="sequenceDiagram\n    loop x"><pre class="code-pre"><code>loop x</code></pre></div>';
+assert.ok(replaceFigureComments(`<h2>x</h2>${unknown}`, 'ch23').includes(unknown), '看不懂的時序圖要保留原始文字');
 
 const litho = replaceFigureComments(ch04.contentHtml, 'ch04');
 assert.ok(litho.includes('光阻開口時，下方薄膜仍在'), '第 4 章既有微影圖要保留');

@@ -170,8 +170,7 @@ try {
   await check('既有圖表、複製與列印保全', async () => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await open('#ch23');
-    await page.locator('.mermaid-rendered svg').first().waitFor({ timeout: 25000 });
-    assert.ok(await page.locator('.mermaid-rendered svg').count() > 0);
+    await page.locator('figure[data-figure="sequence"] > svg').waitFor({ timeout: 25000 });
     await page.locator('#copyLinkBtn').click();
     assert.ok((await page.evaluate(() => navigator.clipboard.readText())).endsWith('#ch23'));
     await open('#ch00');
