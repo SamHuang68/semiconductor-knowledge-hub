@@ -9,7 +9,11 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CHAPTER_CATALOG } from '../data/chapters-data.js';
+import { CHAPTER_CATALOG, loadAllChapters } from '../data/chapters-data.js';
+import { replaceFigureComments } from '../chapter-figures.js';
+import { figurePrefix } from '../chapter-links.js';
+import { loadSectionDiagrams } from '../section-diagrams.js';
+import { SOURCED_CHARTS } from '../sourced-charts.js';
 import { writeStaticPages, SITE_ORIGIN } from './static-pages.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -97,6 +101,27 @@ try {
     }
   }
 
+  // 章節頁的圖須與互動版同樣齊全；正文與表格不收合，也不留下沒有程式可用的按鈕
+  let figures = 0;
+  for (const chapter of await loadAllChapters()) {
+    const { id } = chapter;
+    const { specs } = await loadSectionDiagrams(id);
+    const charts = SOURCED_CHARTS.filter(c => c.chapterId === id).length;
+    for (const lang of ['zh', 'en']) {
+      const file = `${lang}/${id}/index.html`;
+      const html = readFileSync(path.join(OUT, file), 'utf8');
+      const count = (cls, text = html) => text.split(`<figure class="${cls}`).length - 1;
+      const inText = count('chapter-figure', replaceFigureComments(lang === 'en' ? chapter.contentHtmlEn : chapter.contentHtml, id)); // 正文裡標了「圖：」的位置
+      assert.equal(count('chapter-figure'), specs.length + inText, `${file} 的示意圖張數與互動版不符`);
+      assert.equal(count('sourced-chart'), charts, `${file} 的公開數據圖張數與互動版不符`);
+      assert.ok(!/section-fold|table-fold/.test(html), `${file} 的正文或表格不可收合`);
+      assert.ok(!/figure-open/.test(html), `${file} 不可有「看整張」按鈕（沒有程式會回應）`);
+      assert.ok(html.includes(`--ds-fig-prefix: '${figurePrefix(id, lang === 'en')}'`), `${file} 缺圖號`);
+      figures += specs.length + inText + charts;
+    }
+  }
+  assert.ok(figures > 0, '章節頁應有圖');
+
   // sitemap：XML 標籤成對、列出首頁與全部靜態頁，每個網址都有中英 hreflang
   const sitemap = readFileSync(path.join(OUT, 'sitemap.xml'), 'utf8');
   assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9" xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml">/);
@@ -128,7 +153,7 @@ try {
   const app = readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert.match(app, /path = `\$\{langDir\}\/\$\{id\}\/`;/, '互動版章節 canonical 須指向靜態頁');
 
-  console.log(`[PASS] 靜態頁 ${htmlFiles.length} 頁（28 章×2＋${partIds.length} 部×2＋術語×2＋目錄×2）、sitemap ${locs.length} 個網址、${links} 個相對連結皆可解析`);
+  console.log(`[PASS] 靜態頁 ${htmlFiles.length} 頁（28 章×2＋${partIds.length} 部×2＋術語×2＋目錄×2）、sitemap ${locs.length} 個網址、${links} 個相對連結皆可解析；章節頁共 ${figures} 張圖`);
 } finally {
   rmSync(OUT, { recursive: true, force: true });
 }

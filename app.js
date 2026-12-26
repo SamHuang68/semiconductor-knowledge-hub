@@ -19,7 +19,7 @@ const glossaryCardsLink = isEn => `<a class="glossary-cards-link" href="#glossar
 const statusBadge = (cls, name, title) => `<span class="${cls}" role="img" title="${title}" aria-label="${title}">${icon(name)}</span>`;
 import { connectionOrigin, originQuery, LANG_STORAGE_KEY, getPreferredLang } from './extended-exploration.js';
 import { SCENARIOS, scenarioForChapter, chapterReturnContext } from './data/scenario-paths.js';
-import { normalizeChapterHref, labelHeadingAnchorLinks } from './chapter-links.js';
+import { normalizeChapterHref, labelHeadingAnchorLinks, figurePrefix } from './chapter-links.js';
 import { mountFabFlow } from './fab-flow-diagram.js';
 import { bindScrollFade, breadcrumbHtml, chapterNavTarget, chapterPagerHtml, notFoundHtml, readingProgressText, revealActiveTab } from './route-chrome.js';
 import { enterPage, holdPlace, jumpTo, leavePage, savePlace } from './reading-place.js';
@@ -103,7 +103,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.11.0',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.12.0',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜',
       atlas_stream_title: '晶圓多層微觀橫截面動態演變流',
       atlas_stream_aria: '晶圓橫截面演變圖',
@@ -264,7 +264,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.11.0',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.12.0',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -1637,15 +1637,6 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       });
       pre.appendChild(copyBtn);
     });
-  }
-
-  // 章節圖號前綴（2.37.4 圖面設計系統）：第 n 章為「圖 n.」，附錄 A/B/C 為「圖 A.」；序號由 CSS counter 依圖出現順序遞增，
-  // 不寫進 DOM 文字，正文數字與既有凍結雜湊不受影響
-  function figurePrefix(id, isEn) {
-    const app = { 'app-glossary': 'A', 'app-jargon': 'B', 'app-reading': 'C' }[id];
-    const num = app || (/^ch\d\d$/.test(id) ? String(Number(id.slice(2))) : '');
-    if (!num) return '';
-    return `${isEn ? 'Figure' : '圖'} ${num}.`;
   }
 
   function escapeHtml(str) {
