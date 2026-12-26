@@ -29,7 +29,7 @@ const routes = {
   'app-reading': () => import('./engineering/app-reading.js')
 };
 
-export async function mountEngineeringObject(chId, container, lang = 'zh') {
+export async function mountEngineeringObject(chId, container, lang = 'zh', insert = render => render()) {
   if (!container) return () => {};
   if (container.setAttribute) {
     container.setAttribute('data-ch-id', chId);
@@ -41,6 +41,6 @@ export async function mountEngineeringObject(chId, container, lang = 'zh') {
     import('./engineering-object-controls.js'),
     load()
   ]);
-  mod.render(container, lang);
+  insert(() => mod.render(container, lang));
   return () => disposeEngineeringObject(container);
 }

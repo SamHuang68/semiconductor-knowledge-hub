@@ -11,6 +11,7 @@ let shownHash = null; // 目前畫面屬於哪個網址；換頁途中是 null�
 let target = null;    // 剛要去的位置；字型、圖面、延伸閱讀、互動模型陸續到位時要重新對準，使用者一捲動就放手
 let aligned = {};     // 對準當下的捲動量與頁面高度
 let reading = null;   // 停止捲動時，閱讀線下方第一段的開頭（或模型的分頁列）與當時的捲動量；改變寬度、列印、模型插入時用
+let seenY = window.scrollY; // 最近一次捲動事件時的捲動量；和現在不同，表示捲了但事件還沒送出
 let turning = 0;      // 寬度剛改變，等瀏覽器補完自己的捲動
 let saveTimer;
 
@@ -96,10 +97,11 @@ export function jumpTo(el) {
  * 互動模型插入前呼叫。模型在眼前段落的上方時，頁面長多少就跟著捲多少。
  * 瀏覽器內建捲動錨定時交給它；Safari 27 以前沒有，由這裡補。
  * 模型的高度分幾次到位，間隔隨機器忙碌而變，所以不設時限；只有已經讀過模型的人才補，正在看或操作模型時不動畫面。
+ * 傳回 insert(render)：插入模型要經過它。
  */
 export function holdPlace(container) {
   const next = container.nextElementSibling;
-  if (!next) return;
+  if (!next) return render => render();
   const home = container.parentElement;
   const at = () => next.getBoundingClientRect().top + window.scrollY;
   let before = at();
@@ -112,7 +114,16 @@ export function holdPlace(container) {
     else return;
     before = at();
   }).observe(container, { childList: true });
-  if (CSS.supports('overflow-anchor', 'auto')) return;
+  // 剛捲動、捲動事件還沒送出時，Safari 27 還沒選好要對準的段落，這時插入的高度不會補；少補多少，這裡補多少
+  const insert = render => {
+    const top = next.getBoundingClientRect().top;
+    const missed = window.scrollY !== seenY && !target && top < readingLine();
+    render();
+    if (!missed) return;
+    window.scrollBy({ top: next.getBoundingClientRect().top - top, behavior: 'instant' });
+    before = at();
+  };
+  if (CSS.supports('overflow-anchor', 'auto')) return insert;
   // 版面算完、畫出來以前執行，看不到跳動
   new ResizeObserver((entries, observer) => {
     if (!home.getClientRects().length) return observer.disconnect(); // 已經換頁
@@ -122,10 +133,12 @@ export function holdPlace(container) {
     before += shift;
     if (shift && passed && !target) window.scrollBy({ top: shift, behavior: 'instant' });
   }).observe(home);
+  return insert;
 }
 
 history.scrollRestoration = 'manual';
 window.addEventListener('scroll', () => {
+  seenY = window.scrollY;
   if (target && !turning && Math.abs(window.scrollY - aligned.y) > 24) {
     // 頁面高度變了，是瀏覽器替插入的內容補的捲動；高度沒變才是使用者捲的
     if (document.documentElement.scrollHeight === aligned.height) target = null;
