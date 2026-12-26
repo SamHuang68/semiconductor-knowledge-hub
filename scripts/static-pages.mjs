@@ -12,7 +12,11 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { CHAPTER_CATALOG, loadAllChapters } from '../data/chapters-data.js';
 import { LANG_STORAGE_KEY } from '../extended-exploration.js';
-import { normalizeChapterHref, headingAnchorLabel } from '../chapter-links.js';
+import { normalizeChapterHref, headingAnchorLabel, figurePrefix } from '../chapter-links.js';
+import { replaceFigureComments } from '../chapter-figures.js';
+import { insertSourcedCharts } from '../sourced-charts.js';
+import { insertSectionDiagrams, loadSectionDiagrams } from '../section-diagrams.js';
+import { cardify } from '../content-cards.js';
 import { renderGlossaryPage } from '../glossary-page.js';
 import { renderInlineMath, inlineMathToText } from '../inline-math.js';
 
@@ -35,15 +39,15 @@ function readPartLeads() {
 const T = {
   zh: {
     home: '首頁', contents: '目錄', glossary: '術語總表', explore: '情境探索', breadcrumb: '路徑', prev: '上一章', next: '下一章',
-    interactive: '開啟互動版（含圖表、測驗與工程物件）', other: 'English', partKicker: '教材分部',
-    contentsLead: '半導體製造概論的全部章節與附錄。每一頁都是可直接閱讀的純文字版，互動圖表、測驗與學習進度在互動版。',
+    interactive: '開啟互動版（含互動模型、測驗與速算器）', other: 'English', partKicker: '教材分部',
+    contentsLead: '半導體製造概論的全部章節與附錄。每一頁都可直接閱讀，章節附示意圖與公開數據圖；互動模型、測驗與學習進度在互動版。',
     attribution: '本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a>（採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" rel="noopener">CC BY-NC-SA 4.0</a> 授權）重製與架構升級。',
     staticNote: '這是靜態閱讀版。'
   },
   en: {
     home: 'Home', contents: 'Contents', glossary: 'Glossary', explore: 'Scenario Map', breadcrumb: 'Breadcrumb', prev: 'Previous chapter', next: 'Next chapter',
-    interactive: 'Open the interactive version (charts, quizzes and engineering objects)', other: '繁體中文', partKicker: 'Curriculum part',
-    contentsLead: 'Every chapter and appendix of the introduction to semiconductor manufacturing. Each page is a plain reading version; charts, quizzes and progress tracking are in the interactive version.',
+    interactive: 'Open the interactive version (interactive models, quizzes and calculators)', other: '繁體中文', partKicker: 'Curriculum part',
+    contentsLead: 'Every chapter and appendix of the introduction to semiconductor manufacturing. Each page reads on its own, and chapters include diagrams and published data charts; interactive models, quizzes and progress tracking are in the interactive version.',
     attribution: 'Adapted from the open textbook <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a>, licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>.',
     staticNote: 'This is the static reading version.'
   }
@@ -101,8 +105,14 @@ function staticDiagrams(html, chapterId, lang) {
     (all, pre) => `<figure class="static-diagram">${pre}<figcaption><a href="${rootPrefix(chapterId)}#${chapterId}">${note}</a></figcaption></figure>`);
 }
 
-function chapterBody(chapter, lang) {
+// 圖、公開數據圖與說明卡片用互動版 app.js 的同一串函式、同樣順序，建置時就寫進頁面。
+// 靜態頁的正文與表格照舊全部展開，不套用互動版的收合。
+// 「看整張」按鈕與 data-figure 標記只有互動版的程式會用，這裡拿掉
+function chapterBody(chapter, lang, { specs, pictorials }) {
   let html = lang === 'en' ? (chapter.contentHtmlEn || chapter.contentHtml) : chapter.contentHtml;
+  const open = specs.map(spec => ({ ...spec, foldSection: false, foldTables: false }));
+  html = cardify(insertSectionDiagrams(insertSourcedCharts(replaceFigureComments(html, chapter.id), chapter.id, lang), chapter.id, lang, open, pictorials));
+  html = html.replace(/<button type="button" class="figure-open"[\s\S]*?<\/button>/g, '').replace(/(<figure class="chapter-figure") data-figure="[^"]*"/g, '$1');
   html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<p class="semi-p"><\/p>\n?/g, '');
   html = html.replace(/<h1\b[\s\S]*?<\/h1>\n?/, ''); // 頁面自己的 <h1> 取代正文標題，維持每頁一個 H1
   html = labelAnchors(html, lang);
@@ -216,6 +226,7 @@ const partName = (g, lang) => (lang === 'en' ? (g.partEn || g.part) : g.part);
 export async function buildStaticPages() {
   const chapters = await loadAllChapters();
   const byId = new Map(chapters.map(c => [c.id, c]));
+  const diagrams = new Map(await Promise.all(chapters.map(async c => [c.id, await loadSectionDiagrams(c.id)])));
   const leads = readPartLeads();
   const groups = partGroups();
   const pages = []; // { lang, slug, html }
@@ -246,8 +257,8 @@ export async function buildStaticPages() {
           crumbs: [homeCrumb, contentsCrumb, { name: partName(group, lang), href: `../${group.partId}/`, abs: absUrl(lang, group.partId) }, { name: h1, abs: absUrl(lang, meta.id) }],
           interactiveHash: `#${meta.id}`,
           body: heading => `<header class="article-header"><p class="article-part-label">${escapeHtml(partName(group, lang))}</p><h1 class="article-headline">${escapeHtml(heading)}</h1></header>
-      <div class="article-body">
-${chapterBody(chapter, lang)}
+      <div class="article-body" style="--ds-fig-prefix: '${figurePrefix(meta.id, lang === 'en')}'">
+${chapterBody(chapter, lang, diagrams.get(meta.id))}
       </div>
       <nav class="chapter-pagination" aria-label="${t.prev} / ${t.next}">${prev ? navCard(prev, t.prev) : ''}${next ? navCard(next, t.next) : ''}</nav>`
         })

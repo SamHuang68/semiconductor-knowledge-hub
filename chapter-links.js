@@ -37,3 +37,12 @@ export function labelHeadingAnchorLinks(root, lang) {
     link.setAttribute('aria-label', headingAnchorLabel(heading.textContent, lang));
   });
 }
+
+// 章節圖號前綴（2.37.4 圖面設計系統）：第 n 章為「圖 n.」，附錄 A/B/C 為「圖 A.」；序號由 CSS counter 依圖出現順序遞增，
+// 不寫進 DOM 文字，正文數字與既有凍結雜湊不受影響。互動版與靜態頁共用
+export function figurePrefix(id, isEn) {
+  const app = { 'app-glossary': 'A', 'app-jargon': 'B', 'app-reading': 'C' }[id];
+  const num = app || (/^ch\d\d$/.test(id) ? String(Number(id.slice(2))) : '');
+  if (!num) return '';
+  return `${isEn ? 'Figure' : '圖'} ${num}.`;
+}

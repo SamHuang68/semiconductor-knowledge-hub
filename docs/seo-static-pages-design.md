@@ -27,7 +27,7 @@
 - *Cloaking:* every visitor gets the same HTML, with no user-agent sniffing, and the text is the same as in the SPA.
 - *Build time:* about one second, with no new dependencies.
 - *robots.txt:* crawlers only read `samhuang68.github.io/robots.txt` at the host root. The file this build writes in the project path is harmless but is not honoured. Submit the sitemap in Search Console, or add a `Sitemap:` line to the user-site repository.
-- *Not static:* JS-only features (charts, figures, quizzes, Mermaid diagrams, engineering objects) are not in the static pages; the interactive link covers them.
+- *Not static:* JS-only features (quizzes, calculators, Mermaid diagrams, engineering objects) are not in the static pages; the interactive link covers them. Since 3.12.0 the chapter pages include the same figures, published data charts and cards as the SPA, built with the same string functions; sections and tables stay expanded.
 
 **Tests.**
 - `scripts/test-static-pages.mjs` runs in `npm run verify`. It generates into a temp directory and asserts:

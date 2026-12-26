@@ -59,9 +59,7 @@
     break-inside: avoid;
   }
 
-  /* 長條是用底色畫的，瀏覽器預設不印底色 */
-  .sourced-bar-track,
-  .sourced-bar-fill,
+  /* 長條是用底色畫的，瀏覽器預設不印底色（章節的公開數據圖寫在 design-system.css，靜態頁也用得到） */
   .bar-track,
   .bar-fill {
     print-color-adjust: exact;

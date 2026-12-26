@@ -632,6 +632,12 @@ body.static-page { display: block; }
 .static-page .article-body .callout-glossary { border-top-color: var(--ds-note-term); }
 .static-page .article-body .callout-knowhow { border-top-color: var(--ds-note-knowhow); }
 .static-page .article-body .callout-badge { font-size: var(--ds-text-note); font-weight: 500; letter-spacing: 0; color: var(--ds-slate); }
+.static-page .article-body .chapter-figure { margin: 22px 0 26px; padding: 0; border: 0; border-radius: 0; } /* 不加框，圖才夠寬，字不會小於 12px */
+.static-page .article-body .chapter-figure figcaption { margin-top: 10px; font-size: var(--ds-text-note); line-height: 1.6; }
+/* 靜態頁的內文欄較窄，折線圖的外框往兩側各伸 16px，圖內文字才有 12px */
+@media screen and (min-width: 861px) {
+  .static-page .sourced-chart:has(.sourced-svg-chart) { margin-inline: -16px; max-width: none; }
+}
 .static-page article,
 .static-page .article-body,
 .static-page .callout,
@@ -1084,6 +1090,8 @@ body.is-glossary #route-dynamic { container: glossary / inline-size; }
   border: 1px solid var(--border-subtle);
   overflow: hidden;
 }
+.sourced-bar-track,
+.sourced-bar-fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; } /* 長條用底色畫，列印時也要印 */
 .sourced-bar-fill {
   display: block;
   height: 100%;
