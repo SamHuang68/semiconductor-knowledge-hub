@@ -2,7 +2,7 @@
  * app.js
  * Semiconductor Knowledge Hub — 主控制器 (中英雙語深度優化旗艦版)
  * 支援純前端單頁式極速閱讀、中英雙語無縫切換、路由切換、全文搜尋、術語字典、
- * 製程圖譜、手機端抽屜導覽、字級縮放、學習進度追蹤、書籤收藏、Mermaid 向量渲染、
+ * 製程圖譜、手機端抽屜導覽、字級縮放、學習進度追蹤、書籤收藏、
  * 代碼一鍵複製與全套鍵盤極速導航。
  */
 
@@ -103,7 +103,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.12.0',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.13.0',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜',
       atlas_stream_title: '晶圓多層微觀橫截面動態演變流',
       atlas_stream_aria: '晶圓橫截面演變圖',
@@ -264,7 +264,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.12.0',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.13.0',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -855,8 +855,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const sampleHeadings = sampleTakeaways ? [...chapter.headings.filter(h => h.id === sampleTakeaways), ...chapter.headings.filter(h => h.id !== sampleTakeaways)] : chapter.headings;
     renderToc(sampleHeadings);
 
-    // 渲染 Mermaid 圖表與代碼複製鈕
-    renderMermaidDiagrams();
+    // 代碼複製鈕
     attachCodeCopyButtons();
 
     // 掛載全站專屬精細互動工程物件模型 (覆蓋全站 25 正式章 + 3 附錄 = 28 全模組 100% 滿貫)
@@ -1458,48 +1457,6 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       `;
     });
     searchResultsEl.innerHTML = html;
-  }
-
-  /**
-   * 8. Mermaid 流程圖動態向量渲染
-   */
-  async function renderMermaidDiagrams() {
-    const diagrams = mainCanvasEl.querySelectorAll('.mermaid-diagram');
-    if (diagrams.length === 0) return;
-
-    try {
-      if (!window.mermaid) {
-        const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
-        window.mermaid = mermaid;
-        window.mermaid.initialize({
-          startOnLoad: false,
-          theme: 'neutral',
-          fontFamily: 'var(--ds-font-figure)',
-          // 收緊間距：整張圖會縮到內文欄寬，圖越寬字越小
-          sequence: { width: 130, actorMargin: 10, diagramMarginX: 4, wrapPadding: 8 },
-          themeVariables: {
-            primaryColor: '#e0f2fe',
-            primaryBorderColor: '#0284c7',
-            primaryTextColor: '#0f172a',
-            lineColor: '#0284c7',
-            secondaryColor: '#f1f5f9',
-            tertiaryColor: '#ffffff'
-          }
-        });
-      }
-
-      for (let i = 0; i < diagrams.length; i++) {
-        const d = diagrams[i];
-        const rawCode = d.getAttribute('data-mermaid');
-        if (rawCode) {
-          const id = `mermaid-svg-${Date.now()}-${i}`;
-          const { svg } = await window.mermaid.render(id, rawCode);
-          d.innerHTML = `<div class="mermaid-rendered">${svg}</div>`;
-        }
-      }
-    } catch (err) {
-      console.warn('Mermaid 渲染受阻，保留原始代碼區塊:', err);
-    }
   }
 
   function whenNearViewport(el, marginPx) {
