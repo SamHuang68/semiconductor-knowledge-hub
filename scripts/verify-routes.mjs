@@ -433,6 +433,55 @@ for (const [engine, noAnchoring] of [['瀏覽器自己補位', false], ...(ENGIN
   return failures;
 });
 
+// 滾輪捲動了、捲動事件還沒送出時插入，Safari 27 不會補位。上面那一項要碰運氣才遇得到；
+// 這裡讓模型的檔案自己等到那個空檔才執行完，每次都測得到。另外兩種瀏覽器沒有這個空檔（3.10.1）
+if (ENGINE === 'webkit') check('滾輪捲動了、捲動事件還沒送出就插入模型，眼前的段落不動（3.10.1）', async () => {
+  const page = await open({ viewport: PHONE });
+  const failures = [];
+  // 等到滾輪事件的下一個工作：這時已經捲動，畫面還沒更新。中間不能讀捲動量或版面，一讀瀏覽器就會先選好段落
+  const waitForGap = `
+await new Promise(resolve => {
+  let scrolled;
+  window.addEventListener('scroll', () => { scrolled = true; }, { passive: true });
+  window.addEventListener('wheel', () => {
+    scrolled = false;
+    setTimeout(() => { if (!scrolled) { window.gap = true; resolve(); } }, 0);
+  }, { passive: true });
+});`;
+  await page.mouse.move(195, 420);
+  for (const route of ['ch04', 'ch16']) {
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route(`**/engineering/${route}.js`, async request => {
+      const response = await request.fetch();
+      const body = await response.text() + waitForGap;
+      await held;
+      await request.fulfill({ response, body });
+    });
+    await go(page, route);
+    await page.evaluate(() => {
+      const link = [...document.querySelectorAll('.toc-link')].at(-2);
+      window.probe = document.getElementById(link.dataset.tocTarget);
+      window.gap = false;
+      link.click();
+    });
+    await settled(page);
+    const top = () => page.evaluate(() => window.probe.getBoundingClientRect().top);
+    let scrolled = 0;
+    const wheel = async by => { scrolled += by; await page.mouse.wheel(0, by); await page.waitForTimeout(150); };
+    const before = await top();
+    await wheel(-300); // 讀者自己捲過，網站就不再對準剛才跳去的小標
+    release();
+    await page.waitForTimeout(500);
+    for (let n = 0; n < 40 && !await page.evaluate(() => window.gap); n += 1) await wheel(n % 2 ? -300 : 300);
+    await page.waitForSelector('.eng-obj-card', { state: 'attached' });
+    await settled(page);
+    const moved = Math.round(await top() - before + scrolled);
+    if (Math.abs(moved) > 4) failures.push(`#${route} 段落被推走 ${moved}px`);
+  }
+  return failures;
+});
+
 // 列印版面會展開收合的表格，瀏覽器在裡面補的捲動印完還留著，時有時無，所以印兩次。只有 Chromium 能在這裡真的列印
 if (ENGINE === 'chromium') check('列印後，眼前的段落還在原處', async () => {
   const page = await open();
