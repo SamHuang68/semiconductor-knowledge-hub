@@ -506,6 +506,51 @@ if (ENGINE === 'chromium') check('列印後，眼前的段落還在原處', asyn
 });
 
 const LANDSCAPE = { width: PHONE.height, height: PHONE.width };
+// 眼前那一段要在轉向前就記好。上面那種等頁面停妥才轉的測法碰不到這兩個時機，忙的時候才偶爾遇到（3.10.2）
+for (const when of ['記位置的計時器排在轉向之後才到', '停著時一直收到捲動事件（Safari 會抖動 1px）']) check(`手機轉橫再轉回來，眼前的段落還在原處：${when}`, async () => {
+  const late = when.startsWith('記位置');
+  const page = await open({ viewport: PHONE });
+  await page.addInitScript(() => {
+    const later = window.setTimeout;
+    window.setTimeout = (run, ms, ...args) => {
+      if (window.holding && ms === 200 && String(run).includes('savePlace')) { window.held = run; return later(() => {}, ms); }
+      return later(run, ms, ...args);
+    };
+  });
+  await go(page, 'ch21');
+  await loadModel(page);
+  await settled(page);
+  if (!late) await page.evaluate(() => { window.shaking = setInterval(() => window.dispatchEvent(new Event('scroll')), 70); });
+  await page.evaluate(() => {
+    window.scrollBy({ top: document.querySelector('.engineering-object-mount').getBoundingClientRect().bottom + 2500, behavior: 'instant' });
+    window.probe = [...document.querySelectorAll('.article-body :is(h2, h3, p, li)')].find(el => el.getClientRects().length && el.getBoundingClientRect().top >= 110);
+  });
+  await settled(page);
+  const top = () => page.evaluate(() => Math.round(window.probe.getBoundingClientRect().top));
+  const before = await top();
+  if (late) await page.evaluate(() => {
+    const width = window.innerWidth;
+    let resized = false;
+    window.holding = true;
+    window.dispatchEvent(new Event('scroll'));
+    window.addEventListener('resize', () => { resized = true; }, { once: true, capture: true });
+    (function wait() {
+      if (window.innerWidth === width) return setTimeout(wait, 0);
+      window.holding = false;
+      window.gap = !resized && Boolean(window.held);
+      window.held?.();
+    })();
+  });
+  await page.setViewportSize(LANDSCAPE);
+  await page.evaluate(() => clearInterval(window.shaking));
+  await settled(page);
+  await page.setViewportSize(PHONE);
+  await settled(page);
+  const moved = await top() - before;
+  if (late && ENGINE === 'webkit' && !await page.evaluate(() => window.gap)) return ['沒有測到計時器排在轉向之後']; // Chromium 沒有這個空檔，Firefox 偶爾才有
+  return Math.abs(moved) > 4 ? [`段落移了 ${moved}px`] : [];
+});
+
 for (const [label, viewport, turned] of [['手機轉向', PHONE, LANDSCAPE], ['改變桌面視窗寬度', DESKTOP, { width: 1000, height: 900 }], ['展開左側章節欄', DESKTOP, null]]) check(`${label}後，眼前的段落還在原處`, async () => {
   const page = await open({ viewport });
   const failures = [];
@@ -741,6 +786,11 @@ check('手機拉滑桿時，圖或結果一直在畫面上（3.9.0）', async ()
 
 check('手機的章節圖按「看整張」看得到整張，轉橫後變大，關閉後回到原處（3.9.0）', async () => {
   const page = await open({ viewport: PHONE_WITH_BARS, touch: true });
+  // 點座標：Playwright 的 tap 忙的時候會自己把按鈕捲到畫面邊上，量到的就不是網站的位置
+  const tapAt = async target => {
+    const [x, y] = await target.evaluate(el => { const box = el.getBoundingClientRect(); return [box.left + box.width / 2, box.top + box.height / 2]; });
+    await page.touchscreen.tap(x, y);
+  };
   const failures = [];
   const shown = () => page.evaluate(() => {
     const frame = document.querySelector('.diagram-viewport').getBoundingClientRect(), svg = document.querySelector('.diagram-canvas svg').getBoundingClientRect();
@@ -767,7 +817,7 @@ check('手機的章節圖按「看整張」看得到整張，轉橫後變大，�
     await button.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await settled(page);
     const before = await place();
-    await button.tap();
+    await tapAt(button);
     await page.locator('.diagram-dialog[open]').waitFor();
     await turned();
     const upright = await shown();
@@ -780,7 +830,7 @@ check('手機的章節圖按「看整張」看得到整張，轉橫後變大，�
     await page.setViewportSize(PHONE_WITH_BARS);
     await turned();
     if (!(await shown()).whole) failures.push(`${id}：轉回直向後沒有看到整張`);
-    await page.locator('#diagramClose').tap();
+    await tapAt(page.locator('#diagramClose'));
     await settled(page);
     if (!await button.evaluate(el => el === document.activeElement)) failures.push(`${id}：關閉後焦點沒有回到按鈕`);
     const after = await place();
