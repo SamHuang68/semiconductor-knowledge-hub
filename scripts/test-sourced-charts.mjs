@@ -284,4 +284,25 @@ assertRd(ch20, 'amkor-rd-expense', '為什麼要封裝', '傳統封裝的流程'
   assert.ok(zh.indexOf('2015-12-31') < zh.indexOf('2018-12-31'), '2015 的下一列是 2018');
 });
 
+// 圖放在該節最後：圖之後到下一個 h2 之前只剩段尾分隔線，讀者先讀到正文
+const chapters = { ch00, ch01, ch03, ch04, ch05, ch06, ch07, ch08, ch09, ch13, ch14, ch15, ch19, ch20 };
+for (const chart of SOURCED_CHARTS) {
+  for (const [lang, key] of [['zh', 'contentHtml'], ['en', 'contentHtmlEn']]) {
+    const source = chapters[chart.chapterId][key];
+    const html = insertSourcedCharts(source, chart.chapterId, lang);
+    const figure = figureById(html, chart.id);
+    const rest = html.slice(html.indexOf(figure) + figure.length);
+    assert.match(rest, /^\s*(?:<hr\b[^>]*>\s*)?(?:<h2\b|$)/, `${chart.id} ${lang} 要放在該節最後，後面不能還有正文`);
+    assert.equal(html.replace(/<figure class="sourced-chart"[\s\S]*?<\/figure>/g, ''), source, `${chart.id} ${lang} 插圖不能改動正文`);
+
+    // 長條的年份不連續時，要在缺口處標出缺的年份；連續的不標
+    const years = [...figure.matchAll(/class="sourced-bar-year">(\d{4})</g)].map(m => Number(m[1]));
+    const missing = years.flatMap((year, i) => {
+      const from = years[i - 1] + 1;
+      return i && year > from ? [from === year - 1 ? `${from}` : `${from}–${year - 1}`] : [];
+    });
+    assert.deepEqual([...figure.matchAll(/class="sourced-gap">(\d{4}(?:–\d{4})?)/g)].map(m => m[1]), missing, `${chart.id} ${lang} 要標出缺的年份`);
+  }
+}
+
 console.log('[PASS] 公開數據圖只使用已核對的出貨表、20-F 金額、WSTS Total Year 與年報研發費用，並附上資料表');

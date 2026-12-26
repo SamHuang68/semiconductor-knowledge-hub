@@ -59,6 +59,15 @@
     break-inside: avoid;
   }
 
+  /* 長條是用底色畫的，瀏覽器預設不印底色 */
+  .sourced-bar-track,
+  .sourced-bar-fill,
+  .bar-track,
+  .bar-fill {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
   .illus-slot img,
   .chapter-figure svg {
     max-width: 100% !important;
