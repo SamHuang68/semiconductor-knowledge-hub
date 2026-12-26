@@ -1059,6 +1059,14 @@ body.is-glossary #route-dynamic { container: glossary / inline-size; }
   align-items: center;
   margin-bottom: 8px;
 }
+.sourced-gap {
+  margin: 2px 0 10px;
+  padding: 5px 0;
+  border-block: 1px dashed #94a3b8;
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.5;
+}
 .sourced-bar-wide {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:

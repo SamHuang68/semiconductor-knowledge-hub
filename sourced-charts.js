@@ -6,13 +6,21 @@ function group(value) {
   return frac ? `${withCommas}.${frac}` : withCommas;
 }
 
-function bars(points, valueKey, textKey, unit, labelKey = 'year') {
+// 年份不連續時，在缺口處寫出缺哪幾年；為什麼缺寫在圖下的說明
+function gapNote(from, to, en) {
+  if (from > to) return '';
+  const years = from === to ? String(from) : `${from}–${to}`;
+  return `<div class="sourced-gap">${en ? `${years}: not shown, see the note below` : `${years} 年沒有列入，原因見圖下說明`}</div>`;
+}
+
+function bars(points, valueKey, textKey, unit, en, labelKey = 'year') {
   const max = Math.max(...points.map(point => point[valueKey]));
-  return points.map(point => {
+  return points.map((point, i) => {
     const width = max > 0 ? (point[valueKey] / max) * 100 : 0;
     const label = String(point[labelKey]);
     const wide = label.length > 4 ? ' sourced-bar-wide' : '';
-    return `<div class="sourced-bar${wide}"><span class="sourced-bar-year">${esc(label)}</span><span class="sourced-bar-track"><span class="sourced-bar-fill" style="width:${width.toFixed(2)}%"></span></span><span class="sourced-bar-value">${esc(point[textKey])} ${esc(unit)}</span></div>`;
+    const gap = i ? gapNote(Number(points[i - 1].year) + 1, Number(point.year) - 1, en) : '';
+    return `${gap}<div class="sourced-bar${wide}"><span class="sourced-bar-year">${esc(label)}</span><span class="sourced-bar-track"><span class="sourced-bar-fill" style="width:${width.toFixed(2)}%"></span></span><span class="sourced-bar-value">${esc(point[textKey])} ${esc(unit)}</span></div>`;
   }).join('');
 }
 
@@ -468,7 +476,7 @@ function rdFigure(chart, lang, points, unit) {
     </figcaption>
     <div class="sourced-plot" aria-hidden="true">
       <p class="sourced-plot-title">${esc(valueLabel)}</p>
-      ${bars(points, 'value', 'valueText', unit)}
+      ${bars(points, 'value', 'valueText', unit, en)}
     </div>
     ${tableDisclosure(
       en ? `View raw data table (${points.length} rows)` : `展開完整原始數據表（共 ${points.length} 筆）`,
@@ -520,9 +528,9 @@ export const SOURCED_CHARTS = [
         </figcaption>
         <div class="sourced-plot" aria-hidden="true">
           <p class="sourced-plot-title">${esc(areaLabel)}</p>
-          ${bars(waferPoints, 'areaValue', 'areaText', en ? 'MSI' : '百萬平方英吋')}
+          ${bars(waferPoints, 'areaValue', 'areaText', en ? 'MSI' : '百萬平方英吋', en)}
           <p class="sourced-plot-title">${esc(revenueLabel)}</p>
-          ${bars(waferPoints, 'revenueValue', 'revenueText', en ? 'US$ billion' : '十億美元')}
+          ${bars(waferPoints, 'revenueValue', 'revenueText', en ? 'US$ billion' : '十億美元', en)}
         </div>
         ${tableDisclosure(
           en ? `View raw data table (${waferPoints.length} rows)` : `展開完整原始數據表（共 ${waferPoints.length} 筆）`,
@@ -573,7 +581,7 @@ export const SOURCED_CHARTS = [
         </figcaption>
         <div class="sourced-plot" aria-hidden="true">
           <p class="sourced-plot-title">${esc(usdLabel)}</p>
-          ${bars(ppePoints, 'usd', 'usdText', 'USD')}
+          ${bars(ppePoints, 'usd', 'usdText', 'USD', en)}
         </div>
         ${tableDisclosure(
           en ? `View raw data table (${ppePoints.length} rows)` : `展開完整原始數據表（共 ${ppePoints.length} 筆）`,
@@ -904,7 +912,8 @@ export function insertSourcedCharts(html, chapterId, lang) {
   for (const chart of SOURCED_CHARTS) {
     if (chart.chapterId !== chapterId) continue;
     const heading = en ? chart.headingEn : chart.headingZh;
-    const pattern = new RegExp(`(<h2\\b[^>]*>[\\s\\S]*?${escapeRegExp(heading)}[\\s\\S]*?</h2>)`);
+    // 圖放在該節最後（下一個 h2 之前、段尾分隔線的前面）：標題之後先讀到正文，再看公司或產業數據
+    const pattern = new RegExp(`<h2\\b[^>]*>(?:(?!</h2>)[\\s\\S])*?${escapeRegExp(heading)}(?:(?!</h2>)[\\s\\S])*?</h2>(?:(?!<h2\\b)[\\s\\S])*?(?=\\s*(?:<hr\\b[^>]*>\\s*)?(?:<h2\\b|$))`);
     // 函式型 replacer：圖表內容若含 `$&`、`$1`（例如美元金額）不會被當成替換樣式（見 8D 陷阱 0028）
     next = next.replace(pattern, match => match + chart.render(lang));
   }
