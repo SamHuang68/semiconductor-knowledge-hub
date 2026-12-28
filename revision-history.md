@@ -3,6 +3,17 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 4.1.0 · 2026-12-29 · v4.0 Phase 2：#labs 獨立互動實驗室、23 個沉睡模組全面活化與 OCAP 實戰演練
+
+- 目的：依研究蜂群盤點與使用者拍板之 Phase 2（Batch 2）計畫，打破核心互動工具深埋章節與學習狀態割裂的瓶頸，建置 `#labs` 獨立互動實驗室並活化全站 23 個零引用 `data/` 模組，同時延續現代矽業精密編輯風與規則 0003 雙主題規範。
+- 修改：
+  - `#labs` 半導體工程互動實驗室總覽（新增 `labs-catalog.js`、`labs-simulators.js`、`labs-page.js`、`labs.css`）：統一索引並直達 28 個物理速算器、28 棵 OCAP 決策樹＋8D 報告產生器、28 篇隨堂快測、SPC 訊號判讀實驗室，並活化 23 個沉睡 `data/` 模組（19 個領域互動模擬器、單位換算器、`notebook-manager.js`、`learning-topology-data.js`、`term-linker.js`）。
+  - 全域搜尋、語音朗讀與術語整合（`app.js`、`glossary-page.js`、`index.html`、`icons.js`）：`#searchModal` 納入速算器、OCAP 與 `#labs` 模擬器直達檢索；修復 `renderJargonModal()` `.btn-jargon-speech` 語音朗讀按鈕；`#glossary` 補齊 43 筆現場行話分頁與語音朗讀。
+  - 統一本地學習狀態與 OCAP 實戰演練（新增 `learning-state.js`；更新 `app.js`、`home.css`、`engineering-object-controls.js`、`data/notebook-manager.js`、`scenario-practice.js`、`signal-reading.js`）：改為章節捲動 `>= 70%` 或手動切換標記已讀；持久化 28 章快測最高分與錯題本（含跨章節錯題複習）、情境演練與 SPC 紀錄，提供單一 JSON 匯出／匯入備份；升級首頁 4 指標 `#homeContinueBar`；`openOcapModal` 新增 OCAP 實戰演練模式與客製化 8D Markdown 報告。
+  - 新增回歸門禁：`scripts/test-phase2-v4.mjs`。
+  - 版本 4.0.0 → 4.1.0：`package.json`、`app.js`、`index.html`（`sync-static-shell.mjs --write`）、`scripts/verify-extended-features.mjs`。
+- 驗證：`npm run verify`、`node scripts/build-site.mjs`（`_site/` 314 檔、2,748 相對參照）、`node scripts/test-phase1-v4.mjs`（12/12）、`npm run verify:browser` 與 `node scripts/test-phase2-v4.mjs`（11/11）全數 PASS；通過冷啟動雙分片審查與 Playwright 對抗實測。
+
 ## 4.0.0 · 2026-12-28 · v4.0 Phase 1：現代矽業精密編輯風設計系統重鑄與全站畫面排版全面升級
 
 - 目的：依研究蜂群深度盤點與使用者拍板之「現代矽業精密編輯風（外框精密、內文出版）」與 500nm 黃光使用紀律，完成 Phase 1（Batch 1）設計系統重鑄與首頁／章節頁／分部頁排版全面升級。

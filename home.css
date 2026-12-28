@@ -72,6 +72,33 @@
   font-variant-numeric: tabular-nums;
   color: var(--ds-muted);
 }
+.home-continue-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.home-continue-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--ds-line);
+  border-radius: 999px;
+  background: var(--ds-surface-2);
+  color: var(--ds-slate);
+  font: 500 12.5px/1.35 var(--ds-font-sans);
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.home-continue-pill strong {
+  font-family: var(--ds-font-mono);
+  font-weight: 700;
+  color: var(--ds-silicon-ink);
+}
 .home-continue-cta {
   flex-shrink: 0;
   white-space: nowrap;
@@ -124,7 +151,7 @@ html[lang="en"] #route-home h1 { font-size: clamp(21px, 2.5cqi, 38px); }
   line-height: 1.55;
   color: var(--ds-slate);
 }
-#route-home .home-actions { align-items: center; gap: 8px 24px; margin: 0; }
+#route-home .home-actions { align-items: center; gap: 8px 20px; margin: 0; }
 #route-home .home-action {
   min-height: 44px;
   padding: 0;

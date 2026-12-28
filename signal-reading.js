@@ -1,5 +1,6 @@
 import { getScenario } from './data/scenario-paths.js';
 import { getPreferredLang } from './extended-exploration.js';
+import { getSignalPractice, recordSignalPractice } from './learning-state.js';
 
 // 人工編排的教學示例；數值只決定圖形座標，不是量測資料或 SPC 判定器。
 const EXAMPLES = [
@@ -81,7 +82,8 @@ const UI = {
     normalPrefix: '未觸發時：',
     excursionPrefix: '符合異常規則時：',
     boundary: '本圖只畫管制界限，沒有規格界限，不能判定產品超規。示例不代表即時量測；異常規則、OCAP 與放行依現場權責執行。',
-    sourceLink: '教材依據：第 17 章・製程管制與 SPC ↗'
+    sourceLink: '教材依據：第 17 章・製程管制與 SPC ↗',
+    practiceBadge: (count, total) => `已演練 ${count}/${total} 種訊號`
   },
   en: {
     aboveUcl: 'Above Upper Control Limit',
@@ -134,26 +136,28 @@ const UI = {
     normalPrefix: 'When not triggered: ',
     excursionPrefix: 'When excursion rule matches: ',
     boundary: 'This chart draws only control limits, not specification limits, and cannot judge product conformance. Examples are not live metrology; rules, OCAP, and disposition follow site authority.',
-    sourceLink: 'Curriculum Source: Chapter 17 · Process Control & SPC ↗'
+    sourceLink: 'Curriculum Source: Chapter 17 · Process Control & SPC ↗',
+    practiceBadge: (count, total) => `Practiced ${count}/${total} signals`
   }
 };
 
 const state = { example: 'baseline', count: 12, open: false };
-const isEnLang = () => getPreferredLang() === 'en';
-const t = () => (isEnLang() ? UI.en : UI.zh);
+const resolveLang = lang => (lang === 'en' || lang === 'zh' ? lang : getPreferredLang());
+const isEnLang = lang => resolveLang(lang) === 'en';
+const t = lang => (isEnLang(lang) ? UI.en : UI.zh);
 const current = () => EXAMPLES.find(example => example.id === state.example);
-const exampleTitle = ex => (isEnLang() ? ex.titleEn : ex.titleZh);
-const exampleNote = ex => (isEnLang() ? ex.noteEn : ex.noteZh);
+const exampleTitle = (ex, lang) => (isEnLang(lang) ? ex.titleEn : ex.titleZh);
+const exampleNote = (ex, lang) => (isEnLang(lang) ? ex.noteEn : ex.noteZh);
 const values = () => current().values.slice(0, state.count);
 const side = value => Math.sign(value - 50);
 
-function position(value) {
-  const dict = t();
+function position(value, lang) {
+  const dict = t(lang);
   return value > 80 ? dict.aboveUcl : value < 20 ? dict.belowLcl : value > 50 ? dict.aboveCl : value < 50 ? dict.belowCl : dict.onCl;
 }
 
-function observation() {
-  const dict = t();
+function observation(lang) {
+  const dict = t(lang);
   const shown = values();
   const outside = shown.flatMap((value, i) => (value > 80 || value < 20 ? [i + 1] : []));
   let run = 1;
@@ -170,81 +174,146 @@ function observation() {
   };
 }
 
-function chart() {
-  const dict = t();
+function chart(lang) {
+  const dict = t(lang);
   const shown = values();
-  const result = observation();
+  const result = observation(lang);
   const x = index => 12 + index * 52;
   const y = value => 220 - value * 2;
   const points = shown.map((value, i) => `${x(i)},${y(value)}`).join(' ');
-  return `<div class="signal-chart"><div class="signal-axis" aria-hidden="true"><span>${dict.ucl}</span><span>${dict.cl}</span><span>${dict.lcl}</span></div><svg viewBox="0 0 596 240" preserveAspectRatio="none" role="img" aria-label="${dict.chartAria(exampleTitle(current()), state.count, result.title)}"><path d="M0 60h596M0 180h596" class="signal-limit"/><path d="M0 120h596" class="signal-center"/><polyline points="${points}" class="signal-trace"/>${shown.map((value, i) => `<circle cx="${x(i)}" cy="${y(value)}" r="${i === shown.length - 1 ? 6 : 4}" class="signal-point ${result.marked.includes(i + 1) ? 'is-outside' : ''}"/>`).join('')}${result.marked.map(point => `<path d="M${x(point - 1) - 5} ${y(shown[point - 1]) - 5}l10 10m0-10-10 10" class="signal-cross"/>`).join('')}</svg></div><div class="signal-order"><span>${dict.ptFirst}</span><span>${dict.ptOrder}</span><span>${dict.ptLast}</span></div>`;
+  return `<div class="signal-chart"><div class="signal-axis" aria-hidden="true"><span>${dict.ucl}</span><span>${dict.cl}</span><span>${dict.lcl}</span></div><svg viewBox="0 0 596 240" preserveAspectRatio="none" role="img" aria-label="${dict.chartAria(exampleTitle(current(), lang), state.count, result.title)}"><path d="M0 60h596M0 180h596" class="signal-limit"/><path d="M0 120h596" class="signal-center"/><polyline points="${points}" class="signal-trace"/>${shown.map((value, i) => `<circle cx="${x(i)}" cy="${y(value)}" r="${i === shown.length - 1 ? 6 : 4}" class="signal-point ${result.marked.includes(i + 1) ? 'is-outside' : ''}"/>`).join('')}${result.marked.map(point => `<path d="M${x(point - 1) - 5} ${y(shown[point - 1]) - 5}l10 10m0-10-10 10" class="signal-cross"/>`).join('')}</svg></div><div class="signal-order"><span>${dict.ptFirst}</span><span>${dict.ptOrder}</span><span>${dict.ptLast}</span></div>`;
 }
 
 export const signalIsOpen = () => state.open;
-export function signalPreview() {
-  return `<div id="qualityPreview" class="signal-preview">${chart()}<p>${t().previewLabel(exampleTitle(current()), state.count)}</p></div>`;
+export function signalPreview(lang) {
+  return `<div id="qualityPreview" class="signal-preview">${chart(lang)}<p>${t(lang).previewLabel(exampleTitle(current(), lang), state.count)}</p></div>`;
 }
 
-function reading() {
-  const dict = t();
-  const result = observation();
-  return `<strong>${result.title}</strong><p>${result.text}</p><p class="signal-last">${dict.currentPt(state.count, position(values().at(-1)))}</p>`;
+function reading(lang) {
+  const dict = t(lang);
+  const result = observation(lang);
+  return `<strong>${result.title}</strong><p>${result.text}</p><p class="signal-last">${dict.currentPt(state.count, position(values().at(-1), lang))}</p>`;
 }
 
-export function renderSignalLab() {
-  const isEn = isEnLang();
-  const dict = t();
+function practicedCount() {
+  const { completedExamples } = getSignalPractice();
+  const validIds = new Set(EXAMPLES.map(item => item.id));
+  return completedExamples.filter(id => validIds.has(id)).length;
+}
+
+function practiceBadgeText(lang) {
+  return t(lang).practiceBadge(practicedCount(), EXAMPLES.length);
+}
+
+export function renderSignalLab(lang) {
+  const activeLang = resolveLang(lang);
+  const isEn = isEnLang(activeLang);
+  const dict = t(activeLang);
   const quality = getScenario('quality');
   const destination = id => {
     const node = quality.nodes.find(item => item.id === id);
     return isEn ? (node?.titleEn || node?.title || '') : (node?.title || '');
   };
-  return `<section id="signalLab" class="signal-lab" ${state.open ? '' : 'hidden'} aria-labelledby="signalTitle">
-    <div class="signal-heading"><div><p class="explorer-kicker">${dict.kicker}</p><h3 id="signalTitle" tabindex="-1">${dict.heading}</h3></div><button type="button" data-explorer-view="detail">${dict.backDetail}</button></div>
+  return `<section id="signalLab" class="signal-lab" data-lang="${activeLang}" ${state.open ? '' : 'hidden'} aria-labelledby="signalTitle">
+    <div class="signal-heading"><div><p class="explorer-kicker">${dict.kicker}</p><h3 id="signalTitle" tabindex="-1">${dict.heading}</h3><span class="signal-practice-badge" role="status">${practiceBadgeText(activeLang)}</span></div><button type="button" data-explorer-view="detail">${dict.backDetail}</button></div>
     <p class="signal-intro">${dict.intro}</p>
-    <div class="signal-examples" role="group" aria-label="${dict.groupAria}">${EXAMPLES.map(example => `<button type="button" data-signal-example="${example.id}" aria-pressed="${state.example === example.id}">${exampleTitle(example)}</button>`).join('')}</div>
-    <div class="signal-workspace"><div class="signal-plot"><div class="signal-plot-label"><strong>${dict.plotTitle}</strong><span>${dict.plotSubtitle}</span></div><div id="signalChart">${chart()}</div><p class="signal-key">${dict.legendKey}</p></div>
-    <div class="signal-reading"><p class="explorer-kicker">${dict.obsKicker}</p><div id="signalObservation" role="status" aria-live="polite">${reading()}</div></div></div>
+    <div class="signal-examples" role="group" aria-label="${dict.groupAria}">${EXAMPLES.map(example => `<button type="button" data-signal-example="${example.id}" aria-pressed="${state.example === example.id}">${exampleTitle(example, activeLang)}</button>`).join('')}</div>
+    <div class="signal-workspace"><div class="signal-plot"><div class="signal-plot-label"><strong>${dict.plotTitle}</strong><span>${dict.plotSubtitle}</span></div><div id="signalChart">${chart(activeLang)}</div><p class="signal-key">${dict.legendKey}</p></div>
+    <div class="signal-reading"><p class="explorer-kicker">${dict.obsKicker}</p><div id="signalObservation" role="status" aria-live="polite">${reading(activeLang)}</div></div></div>
     <div class="signal-controls"><label for="signalCount">${dict.countPrefix}<output id="signalCountValue" for="signalCount">${state.count}</output>${dict.countSuffix}</label><input id="signalCount" type="range" min="1" max="12" step="1" value="${state.count}" aria-valuetext="${dict.sliderAria(state.count)}"><div class="signal-actions"><button type="button" id="signalStart">${dict.btnStart}</button><button type="button" id="signalPrevious" ${state.count === 1 ? 'disabled' : ''}>${dict.btnPrev}</button><button type="button" id="signalNext" ${state.count === 12 ? 'disabled' : ''}>${dict.btnNext}</button></div></div>
-    <details class="signal-data"><summary>${dict.dataSummary}</summary><table><caption>${dict.tableCaption}</caption><thead><tr><th scope="col">${dict.colOrder}</th><th scope="col">${dict.colPos}</th></tr></thead><tbody id="signalRows">${rows()}</tbody></table></details>
-    <details class="signal-explanation"><summary>${dict.noteSummary}</summary><p id="signalExampleNote">${exampleNote(current())}</p></details>
+    <details class="signal-data"><summary>${dict.dataSummary}</summary><table><caption>${dict.tableCaption}</caption><thead><tr><th scope="col">${dict.colOrder}</th><th scope="col">${dict.colPos}</th></tr></thead><tbody id="signalRows">${rows(activeLang)}</tbody></table></details>
+    <details class="signal-explanation"><summary>${dict.noteSummary}</summary><p id="signalExampleNote">${exampleNote(current(), activeLang)}</p></details>
     <div class="signal-paths"><h4>${dict.pathsHeading}</h4><p>${dict.pathsDesc}</p><nav aria-label="${dict.pathsNavAria}"><a href="#explore/quality/decision">${destination('decision')} →</a><a href="#explore/quality/monitor">${dict.normalPrefix}${destination('monitor')} →</a><a href="#explore/quality/hold">${dict.excursionPrefix}${destination('hold')} →</a></nav></div>
     <p class="signal-boundary">${dict.boundary}</p><a class="signal-source" href="#ch17?from=quality%2Fdecision">${dict.sourceLink}</a>
   </section>`;
 }
 
-function rows() {
-  const dict = t();
-  return values().map((value, i) => `<tr><th scope="row">${dict.pointRow(i + 1)}</th><td>${position(value)}</td></tr>`).join('');
+function rows(lang) {
+  const dict = t(lang);
+  return values().map((value, i) => `<tr><th scope="row">${dict.pointRow(i + 1)}</th><td>${position(value, lang)}</td></tr>`).join('');
 }
 
-export function bindSignalLab(container, revealLab) {
-  const toggle = container.querySelector('.signal-toggle');
-  if (!toggle) return;
-  toggle.addEventListener('click', () => {
-    state.open = !state.open;
-    toggle.setAttribute('aria-expanded', String(state.open));
-    container.querySelector('#signalLab').hidden = !state.open;
-    if (state.open) revealLab();
-  });
+function bindSignalLabControls(container, lang) {
+  const getLang = () => (lang === 'en' || lang === 'zh' ? lang : container.querySelector('#signalLab')?.dataset.lang);
+  const refreshBadge = () => {
+    const badge = container.querySelector('.signal-practice-badge');
+    if (badge) badge.textContent = practiceBadgeText(getLang());
+  };
+  const markPracticed = exampleId => {
+    recordSignalPractice(exampleId);
+    refreshBadge();
+  };
   const update = () => {
-    const dict = t();
-    container.querySelector('#signalChart').innerHTML = chart();
-    container.querySelector('#qualityPreview').outerHTML = signalPreview();
-    container.querySelector('#signalObservation').innerHTML = reading();
+    const activeLang = getLang();
+    const dict = t(activeLang);
+    container.querySelector('#signalChart').innerHTML = chart(activeLang);
+    const previewEl = container.querySelector('#qualityPreview');
+    if (previewEl) previewEl.outerHTML = signalPreview(activeLang);
+    container.querySelector('#signalObservation').innerHTML = reading(activeLang);
     container.querySelector('#signalCountValue').textContent = state.count;
     const slider = container.querySelector('#signalCount');
     slider.value = state.count;
     slider.setAttribute('aria-valuetext', dict.sliderAria(state.count));
     container.querySelector('#signalPrevious').disabled = state.count === 1;
     container.querySelector('#signalNext').disabled = state.count === 12;
-    container.querySelector('#signalRows').innerHTML = rows();
-    container.querySelector('#signalExampleNote').textContent = exampleNote(current());
+    container.querySelector('#signalRows').innerHTML = rows(activeLang);
+    container.querySelector('#signalExampleNote').textContent = exampleNote(current(), activeLang);
     container.querySelectorAll('[data-signal-example]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.signalExample === state.example)));
+    refreshBadge();
   };
-  container.querySelectorAll('[data-signal-example]').forEach(button => button.addEventListener('click', () => { state.example = button.dataset.signalExample; state.count = 12; update(); }));
-  container.querySelector('#signalCount').addEventListener('input', event => { state.count = Number(event.target.value); update(); });
-  container.querySelector('#signalStart').addEventListener('click', () => { state.count = 1; update(); });
-  container.querySelector('#signalPrevious').addEventListener('click', () => { state.count = Math.max(1, state.count - 1); update(); });
-  container.querySelector('#signalNext').addEventListener('click', () => { state.count = Math.min(12, state.count + 1); update(); });
+  container.querySelectorAll('[data-signal-example]').forEach(button => button.addEventListener('click', () => {
+    state.example = button.dataset.signalExample;
+    state.count = 12;
+    recordSignalPractice(state.example);
+    update();
+  }));
+  container.querySelector('#signalCount')?.addEventListener('input', event => {
+    state.count = Number(event.target.value);
+    if (state.count === 12) recordSignalPractice(state.example);
+    update();
+  });
+  container.querySelector('#signalStart')?.addEventListener('click', () => { state.count = 1; update(); });
+  container.querySelector('#signalPrevious')?.addEventListener('click', () => { state.count = Math.max(1, state.count - 1); update(); });
+  container.querySelector('#signalNext')?.addEventListener('click', () => {
+    state.count = Math.min(12, state.count + 1);
+    if (state.count === 12) recordSignalPractice(state.example);
+    update();
+  });
+  const expDetails = container.querySelector('.signal-explanation');
+  expDetails?.addEventListener('toggle', () => {
+    if (expDetails.open) markPracticed(state.example);
+  });
+}
+
+export function bindSignalLab(container, revealLab, lang) {
+  const toggle = container.querySelector('.signal-toggle');
+  if (!toggle) return;
+  toggle.addEventListener('click', () => {
+    state.open = !state.open;
+    toggle.setAttribute('aria-expanded', String(state.open));
+    container.querySelector('#signalLab').hidden = !state.open;
+    if (state.open) revealLab?.();
+  });
+  bindSignalLabControls(container, lang);
+}
+
+/**
+ * Mount the SPC Signal Reading Lab directly inside a standalone container (e.g. `#labs`).
+ *
+ * @param {HTMLElement} container
+ * @param {'zh' | 'en'} [lang]
+ */
+export function mountSignalReadingLab(container, lang) {
+  if (!container) return;
+  const activeLang = resolveLang(lang);
+  const prevOpen = state.open;
+  state.open = true;
+  container.innerHTML = renderSignalLab(activeLang);
+  state.open = prevOpen;
+  const lab = container.querySelector('#signalLab');
+  if (lab) {
+    lab.hidden = false;
+    lab.querySelector('[data-explorer-view="detail"]')?.remove();
+  }
+  bindSignalLabControls(container, activeLang);
 }

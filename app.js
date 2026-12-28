@@ -25,6 +25,27 @@ import { bindScrollFade, breadcrumbHtml, chapterNavTarget, chapterPagerHtml, not
 import { enterPage, holdPlace, jumpTo, leavePage, savePlace } from './reading-place.js';
 import { mountEngineeringObject } from './engineering-objects.js';
 import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
+import {
+  LEARNING_STATE_EVENT,
+  getReadChapters,
+  markChapterRead as persistMarkChapterRead,
+  toggleChapterRead as persistToggleChapterRead,
+  setLastRead,
+  getBookmarkedChapters,
+  toggleChapterBookmark,
+  getExploredModels,
+  markModelExplored as persistMarkModelExplored,
+  getLearningSummary
+} from './learning-state.js';
+import {
+  HIGHLIGHT_COLORS,
+  getChapterNote,
+  saveChapterNote,
+  getAllHighlights,
+  addHighlight,
+  removeHighlight,
+  exportNotebookToMarkdown
+} from './data/notebook-manager.js';
 
 (() => {
   'use strict';
@@ -40,6 +61,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       ext_portal_title: '返回入口總覽',
       nav_home: '首頁',
       nav_explore: '情境探索',
+      nav_labs: '實驗室',
       home_kicker: '半導體製造概論',
       home_h1: '從沙子到晶片，<br>先建立一張能走完的地圖',
       home_lead: '這座知識庫用 25 章教材、5 個互動情境、12 個製程模組，把晶圓從進廠到出貨串起來。圖上的數字只來自本書目錄或標得出處的公開標準。',
@@ -49,13 +71,20 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       home_cta_explore: '進入情境探索',
       home_cta_part: '從第 0 部開始',
       home_cta_glossary: '查術語',
+      home_cta_labs: '工程實驗室',
       sidebar_glossary: '術語總表',
+      sidebar_labs: '工程實驗室',
       home_ask_title: '今天想弄懂什麼？',
       fab_flow_title: '十二站教學順序',
       home_parts_title: '依部進入',
       home_parts_lead: '每一部是一組章節的入口。章節數來自目錄，不是產能或市場數字。',
       continue_kicker: '接續上次閱讀',
       continue_cta: '繼續閱讀 →',
+      continue_labs_cta: '前往實驗室 →',
+      continue_metric_read: '閱讀進度',
+      continue_metric_models: '已探索模型',
+      continue_metric_quiz: '快測掌握度',
+      continue_metric_notes: '筆記數',
       continue_progress_format: (core, total) => `已讀 ${core} / ${total} 章`,
       toc_stage_01: '製程前導與元件基礎',
       toc_stage_02: '晶圓前段製程與元件整合',
@@ -98,6 +127,24 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       appendix_prefix: '附錄',
       bookmark_btn_saved: '已收藏',
       bookmark_btn_unsaved: '收藏此章',
+      read_btn_mark: '標記已讀',
+      read_btn_done: '已讀完',
+      note_drawer_btn: '本章筆記',
+      note_drawer_title: '本章研習筆記與劃記',
+      note_drawer_placeholder: '在此記錄本章重點、製程疑問或實驗觀察（自動儲存）...',
+      note_drawer_saved: '已自動儲存',
+      note_drawer_hl_title: '本章螢光劃記',
+      note_drawer_hl_empty: '尚未在本章劃記文字。選取課文段落即可套用三色無塵室螢光標記。',
+      note_drawer_export_md: '匯出筆記文件',
+      note_drawer_all_notes: '前往筆記總覽 →',
+      note_drawer_jump: '跳至段落',
+      note_drawer_delete: '移除',
+      hl_toolbar_aria: '文字螢光標記工具列',
+      search_tools_heading: '工程實驗室與互動工具',
+      search_tool_launch: '開啟工具 →',
+      jargon_speak_aria: '語音朗讀詞條',
+      labs_route_title: '互動實驗室',
+      labs_route_desc: '半導體製造互動工程模擬器、28 章物理速算與異常演練、知識拓撲技能樹與研習筆記。',
       copy_link_btn: '複製章節連結',
       copy_link_copied: '已複製連結！',
       prev_chapter: '← 上一章',
@@ -110,7 +157,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 4.0.0',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 4.1.0',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜',
       atlas_stream_title: '晶圓多層微觀橫截面動態演變流',
       atlas_stream_aria: '晶圓橫截面演變圖',
@@ -192,6 +239,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       sidebar_collapse: '收合章節目錄',
       sidebar_rail_explore: '情境探索',
       sidebar_rail_glossary: '術語總表',
+      sidebar_rail_labs: '工程實驗室',
       app_toc_aria: '本頁大綱',
       or_word: '或',
       indicator_starred: '已收藏',
@@ -208,6 +256,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       ext_portal_title: 'Return to the project portal',
       nav_home: 'Home',
       nav_explore: 'Scenario Map',
+      nav_labs: 'Labs',
       home_kicker: 'Semiconductor manufacturing',
       home_h1: 'From sand to chip,<br>start with a map you can finish',
       home_lead: 'This hub connects 25 chapters, 5 interactive scenarios, and 12 process modules. Figures use counts from this catalog or a cited public standard.',
@@ -217,13 +266,20 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       home_cta_explore: 'Open the scenario map',
       home_cta_part: 'Start with Part 0',
       home_cta_glossary: 'Open the glossary',
+      home_cta_labs: 'Open Labs',
       sidebar_glossary: 'Glossary',
+      sidebar_labs: 'Engineering Labs',
       home_ask_title: 'What do you want to understand today?',
       fab_flow_title: 'Twelve stations, one teaching order',
       home_parts_title: 'Enter by part',
       home_parts_lead: 'Each part is an entrance to a group of chapters. Counts come from the catalog, not from capacity or market data.',
       continue_kicker: 'Continue Learning',
       continue_cta: 'Resume →',
+      continue_labs_cta: 'Open Labs →',
+      continue_metric_read: 'Reading',
+      continue_metric_models: 'Models',
+      continue_metric_quiz: 'Quiz Mastery',
+      continue_metric_notes: 'Notes',
       continue_progress_format: (core, total) => `${core} / ${total} read`,
       toc_stage_01: 'Foundations & Fab Context',
       toc_stage_02: 'Wafer Process Modules & Integration',
@@ -266,6 +322,24 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       appendix_prefix: 'App.',
       bookmark_btn_saved: 'Starred',
       bookmark_btn_unsaved: 'Star Chapter',
+      read_btn_mark: 'Mark as Read',
+      read_btn_done: 'Completed',
+      note_drawer_btn: 'Chapter Notes',
+      note_drawer_title: 'Chapter Study Notes & Highlights',
+      note_drawer_placeholder: 'Write chapter takeaways, process questions, or lab notes (auto-saved)...',
+      note_drawer_saved: 'Saved automatically',
+      note_drawer_hl_title: 'Chapter Highlights',
+      note_drawer_hl_empty: 'No highlights in this chapter yet. Select text in the article to highlight.',
+      note_drawer_export_md: 'Export Markdown',
+      note_drawer_all_notes: 'All Notes →',
+      note_drawer_jump: 'Jump',
+      note_drawer_delete: 'Remove',
+      hl_toolbar_aria: 'Text highlighter toolbar',
+      search_tools_heading: 'Engineering Labs & Interactive Tools',
+      search_tool_launch: 'Launch Tool →',
+      jargon_speak_aria: 'Pronounce term',
+      labs_route_title: 'Engineering Labs',
+      labs_route_desc: 'Interactive semiconductor simulators, 28-chapter physics calculators & OCAP drills, knowledge topology tree, and study notebook.',
       copy_link_btn: 'Copy Chapter Link',
       copy_link_copied: 'Link Copied!',
       prev_chapter: '← Previous',
@@ -278,7 +352,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v4.0.0',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v4.1.0',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -360,6 +434,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       sidebar_collapse: 'Collapse chapter navigation',
       sidebar_rail_explore: 'Scenario map',
       sidebar_rail_glossary: 'Glossary',
+      sidebar_rail_labs: 'Engineering Labs',
       app_toc_aria: 'Table of contents',
       or_word: 'or',
       indicator_starred: 'Starred',
@@ -373,11 +448,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   let activeJargonTab = 'all';
   let activeSidebarFilterMode = 'all'; // 'all' | 'read' | 'starred'
 
-  // 本地偏好記憶
-  const READ_STORAGE_KEY = 'semi_read_chapters';
-  const LAST_READ_STORAGE_KEY = 'semi_last_read';
-  const BOOKMARK_STORAGE_KEY = 'semi_bookmarked_chapters';
-  const EXPLORED_STORAGE_KEY = 'semi_explored_models';
+  // 本地偏好記憶（學習狀態統一委派給 learning-state.js，語言偏好由 extended-exploration.js 持有）
   const FONT_STORAGE_KEY = 'semi_font_size';
   const THEME_STORAGE_KEY = 'semi_preferred_theme';
 
@@ -441,10 +512,19 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   }
 
   let currentLang = getPreferredLang();
-  const readChapters = new Set(JSON.parse(localStorage.getItem(READ_STORAGE_KEY) || '[]'));
-  const bookmarkedChapters = new Set(JSON.parse(localStorage.getItem(BOOKMARK_STORAGE_KEY) || '[]'));
-  const exploredModels = new Set(JSON.parse(localStorage.getItem(EXPLORED_STORAGE_KEY) || '[]'));
+  const readChapters = new Set(getReadChapters());
+  const bookmarkedChapters = new Set(getBookmarkedChapters());
+  const exploredModels = new Set(getExploredModels());
   let currentFontSize = parseFloat(localStorage.getItem(FONT_STORAGE_KEY) || '16.5');
+
+  function syncLearningSetsFromStore() {
+    readChapters.clear();
+    getReadChapters().forEach(id => readChapters.add(id));
+    bookmarkedChapters.clear();
+    getBookmarkedChapters().forEach(id => bookmarkedChapters.add(id));
+    exploredModels.clear();
+    getExploredModels().forEach(id => exploredModels.add(id));
+  }
 
   // DOM 節點快取
   const appSidebarEl = document.getElementById('appSidebar');
@@ -532,27 +612,58 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     }
   }
 
+  const readLabel = (done, t) => `${icon('check')}<span>${done ? t.read_btn_done : t.read_btn_mark}</span>`;
+
+  function updateReadButtonUI(chId) {
+    const btn = document.getElementById('toggleReadBtn');
+    if (!btn) return;
+    const isRead = readChapters.has(chId);
+    const t = I18N[currentLang] || I18N.zh;
+    btn.classList.toggle('is-read', isRead);
+    btn.setAttribute('aria-pressed', isRead ? 'true' : 'false');
+    btn.title = isRead ? t.read_btn_done : t.read_btn_mark;
+    btn.innerHTML = readLabel(isRead, t);
+  }
+
+  function syncReadIndicators(chId) {
+    updateStudyProgress();
+    updateReadButtonUI(chId);
+    if (activeSidebarFilterMode === 'read') {
+      renderSidebar(chapterFilterEl ? chapterFilterEl.value : '');
+      return;
+    }
+    const link = sidebarNavEl?.querySelector(`.chapter-nav-link[data-ch-id="${chId}"]`);
+    if (!link) return;
+    const isRead = readChapters.has(chId);
+    const existing = link.querySelector('.read-check-indicator');
+    if (isRead && !existing) {
+      const t = I18N[currentLang] || I18N.zh;
+      const statusWrap = link.querySelector('.ch-status-indicators');
+      if (statusWrap) {
+        statusWrap.insertAdjacentHTML('beforeend', statusBadge('read-check-indicator', 'check', t.indicator_completed));
+      }
+    } else if (!isRead && existing) {
+      existing.remove();
+    }
+  }
+
   /**
-   * 標記當前章節為已讀
+   * 標記當前章節為已讀（僅於捲動 >= 70% 或手動切換時寫入）
    */
   function markChapterRead(chId) {
-    if (!readChapters.has(chId)) {
-      readChapters.add(chId);
-      localStorage.setItem(READ_STORAGE_KEY, JSON.stringify([...readChapters]));
-      updateStudyProgress();
-      if (activeSidebarFilterMode === 'read') {
-        renderSidebar(chapterFilterEl ? chapterFilterEl.value : '');
-      } else {
-        const link = sidebarNavEl?.querySelector(`.chapter-nav-link[data-ch-id="${chId}"]`);
-        if (link && !link.querySelector('.read-check-indicator')) {
-          const t = I18N[currentLang] || I18N.zh;
-          const statusWrap = link.querySelector('span[style*="align-items: center"]');
-          if (statusWrap) {
-            statusWrap.insertAdjacentHTML('beforeend', statusBadge('read-check-indicator', 'check', t.indicator_completed));
-          }
-        }
-      }
+    if (!chId) return;
+    const res = persistMarkChapterRead(chId);
+    syncLearningSetsFromStore();
+    if (res.changed) {
+      syncReadIndicators(chId);
     }
+  }
+
+  function toggleRead(chId) {
+    if (!chId) return;
+    persistToggleChapterRead(chId);
+    syncLearningSetsFromStore();
+    syncReadIndicators(chId);
   }
 
   /**
@@ -582,10 +693,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
    */
   function markModelExplored(chId) {
     if (!chId || exploredModels.has(chId)) return;
-    exploredModels.add(chId);
-    try {
-      localStorage.setItem(EXPLORED_STORAGE_KEY, JSON.stringify([...exploredModels]));
-    } catch (_) {}
+    persistMarkModelExplored(chId);
+    syncLearningSetsFromStore();
     if (sidebarNavEl) {
       sidebarNavEl.querySelectorAll(`.chapter-nav-link[data-ch-id="${chId}"] .ch-status-indicators`).forEach(wrap => {
         if (!wrap.querySelector('.explored-model-badge')) {
@@ -599,12 +708,9 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
    * 切換收藏狀態
    */
   function toggleBookmark(chId) {
-    if (bookmarkedChapters.has(chId)) {
-      bookmarkedChapters.delete(chId);
-    } else {
-      bookmarkedChapters.add(chId);
-    }
-    localStorage.setItem(BOOKMARK_STORAGE_KEY, JSON.stringify([...bookmarkedChapters]));
+    if (!chId) return;
+    toggleChapterBookmark(chId);
+    syncLearningSetsFromStore();
     renderSidebar(chapterFilterEl ? chapterFilterEl.value : '');
     updateBookmarkButtonUI(chId);
   }
@@ -712,13 +818,15 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     } else window.location.hash = chId;
   }
 
-  async function loadChapter(chId, from = null, via = null) {
+  async function loadChapter(chId, from = null, via = null, placeParam = null) {
     const token = ++chapterLoadToken;
     const address = window.location.hash;
-    const place = arrival;
+    const place = arrival || placeParam || '';
     arrival = '';
     disposeCurrentEngineeringObject?.();
     disposeCurrentEngineeringObject = null;
+    disposeLabsPage?.();
+    disposeLabsPage = null;
     document.body.classList.remove('is-exploring');
     showRoutePanel('chapter');
     // 正文首輪輸出要用的模組與本章示意圖，和章節資料同時下載，不排在章節資料之後（2.36.9）
@@ -743,17 +851,14 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
     const t = I18N[currentLang] || I18N.zh;
 
-    // 標記已讀並記錄最後閱讀章節
-    markChapterRead(chapter.id);
-    try {
-      localStorage.setItem(LAST_READ_STORAGE_KEY, JSON.stringify({ id: chapter.id, ts: Date.now() }));
-    } catch (_) {}
+    // 僅記錄最後訪問章節，不在進入時誤記已讀（改由捲動 >= 70% 或手動切換決定）
+    setLastRead(chapter.id);
 
     // 更新網址 Hash (若不同)
     const returnContext = chapterReturnContext(chapter.id, from);
     const origin = returnContext ? connectionOrigin(returnContext.scenario.id, via) : null;
     const chapterHash = `#${chapter.id}${returnContext ? `?from=${encodeURIComponent(returnContext.value)}${origin ? `&via=${encodeURIComponent(origin.value)}` : ''}` : ''}`;
-    if (window.location.hash !== chapterHash) {
+    if (!placeParam && window.location.hash !== chapterHash) {
       history.replaceState(history.state, '', chapterHash);
     }
 
@@ -791,6 +896,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     });
 
     const isBookmarked = bookmarkedChapters.has(chapter.id);
+    const isRead = readChapters.has(chapter.id);
     const relatedScenario = scenarioForChapter(chapter.id);
     const isEn = currentLang === 'en';
     const returnNodeTitle = returnContext ? (isEn ? (returnContext.node.titleEn || returnContext.node.title) : returnContext.node.title) : '';
@@ -822,8 +928,14 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
           <span>${returnContext ? t.explore_continue : t.explore_open}</span>
         </a>
         <div class="article-action-cluster">
+          <button type="button" class="article-action-btn ${isRead ? 'is-read' : ''}" id="toggleReadBtn" aria-pressed="${isRead ? 'true' : 'false'}" title="${isRead ? t.read_btn_done : t.read_btn_mark}">
+            ${readLabel(isRead, t)}
+          </button>
           <button type="button" class="article-action-btn ${isBookmarked ? 'is-bookmarked' : ''}" id="toggleBookmarkBtn" title="${isBookmarked ? t.bookmark_btn_saved : t.bookmark_btn_unsaved} (${t.shortcut_label}: B)">
             ${bookmarkLabel(isBookmarked, t)}
+          </button>
+          <button type="button" class="article-action-btn" id="toggleNoteDrawerBtn" aria-expanded="false" aria-controls="chapterNoteDrawer" title="${t.note_drawer_btn}">
+            ${icon('notebook')}<span>${t.note_drawer_btn}</span>
           </button>
           <button type="button" class="article-action-btn" id="copyLinkBtn" title="${t.copy_link_btn}">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
@@ -872,6 +984,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const sampleTakeaways = ['ch00', 'ch01', 'ch02', 'ch03', 'ch04', 'ch05', 'ch06', 'ch07', 'ch08', 'ch09', 'ch10', 'ch11', 'ch12', 'ch13', 'ch14', 'ch15', 'ch16', 'ch17', 'ch18', 'ch19', 'ch20', 'ch21', 'ch22', 'ch23', 'ch24', 'app-glossary', 'app-jargon', 'app-reading'].includes(chapter.id) ? applyChapterSampleLayout(routeDynamicEl) : null;
     const sampleHeadings = sampleTakeaways ? [...chapter.headings.filter(h => h.id === sampleTakeaways), ...chapter.headings.filter(h => h.id !== sampleTakeaways)] : chapter.headings;
     renderToc(sampleHeadings);
+    rehydrateChapterHighlights(chapter.id, mainCanvasEl.querySelector('.article-body'));
+    syncChapterNoteDrawerContent(chapter.id);
 
     // 代碼複製鈕
     attachCodeCopyButtons();
@@ -887,10 +1001,15 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     const spot = place === 'model' ? mainCanvasEl.querySelector('.engineering-object-mount') : place && document.getElementById(place);
     if (spot) {
       if (place !== 'model') { // 搜尋命中的文字可能收合著：展開這個小標底下的全文與表格
+        const ancestorFold = spot.closest('details.section-fold, details.table-fold');
+        if (ancestorFold) ancestorFold.open = true;
         const parts = [...mainCanvasEl.querySelectorAll('h1[id], h2[id], h3[id], .section-fold, .table-fold')];
-        for (const el of parts.slice(parts.indexOf(spot) + 1)) {
-          if (el.id) break;
-          el.open = true;
+        const idx = parts.indexOf(spot);
+        if (idx >= 0) {
+          for (const el of parts.slice(idx + 1)) {
+            if (el.id) break;
+            el.open = true;
+          }
         }
       }
       jumpTo(spot);
@@ -1000,6 +1119,28 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
   window.addEventListener('scroll', () => requestAnimationFrame(() => {
     // 頂部進度條
     updateReadingProgress();
+    const isFocusPopover = activePopoverTrigger === 'focus' && activePopoverAnchor?.isConnected;
+    const withinFocusGrace = isFocusPopover && performance.now() - lastFocusPopoverAt < 350;
+    if (isFocusPopover && (withinFocusGrace || document.activeElement === activePopoverAnchor)) {
+      const r = activePopoverAnchor.getBoundingClientRect();
+      const headerBottom = document.querySelector('.app-header')?.getBoundingClientRect().bottom || 0;
+      if (withinFocusGrace || (r.bottom >= headerBottom && r.top <= window.innerHeight)) {
+        positionTermPopover(activePopoverAnchor);
+      } else {
+        hideTermPopover();
+      }
+    } else {
+      hideTermPopover();
+    }
+    hideHighlightToolbar();
+
+    // 捲動 >= 70% 自動判定章節已讀
+    if (document.body.classList.contains('is-chapter') && currentChapterId) {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollable <= 0 || (window.scrollY / scrollable) >= 0.70) {
+        markChapterRead(currentChapterId);
+      }
+    }
 
     // 回到頂部按鈕可見度
     if (backToTopBtn) {
@@ -1310,7 +1451,15 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
           const names = [g.zh, g.en, g.abbr];
           if (q && !has([...names, g.descZh, g.descEn])) return;
           const { title, meaning, chapters } = glossaryText(g, isEn);
-          items.push({ type: 'glossary', rank: exact.includes(g) ? 0 : has(names) ? 1 : 2, term: title, meaning, example: chapters });
+          items.push({
+            type: 'glossary',
+            rank: exact.includes(g) ? 0 : has(names) ? 1 : 2,
+            term: title,
+            meaning,
+            example: chapters,
+            speakText: g.en || g.zh,
+            speakLang: 'en-US'
+          });
         });
       }
 
@@ -1334,13 +1483,17 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
           const twFab = isEn && j.taiwanese && !/\p{Script=Han}/u.test(j.taiwanese) ? ` · In Taiwan Fabs: "${j.taiwanese}"` : '';
           const meaning = isEn ? (j.meaningEn || j.meaningZh) : (j.meaningZh || j.meaning);
           const example = isEn ? (j.exampleEn || j.exampleZh) : (j.exampleZh || j.example);
+          const rawSpeak = j.termEn || j.termZh || j.term || '';
+          const speakLang = /[\p{Script=Han}]/u.test(rawSpeak) ? 'zh-TW' : 'en-US';
 
           items.push({
             type: 'jargon',
             rank: has(names) ? 1 : 2,
             term: isEn ? `[${catDisplay}] ${mainTerm}${twFab}` : `【${catDisplay}】${mainTerm}${twFab}`,
             meaning: meaning,
-            example: example ? (isEn ? `Example: ${example}` : `例句：${example}`) : ''
+            example: example ? (isEn ? `Example: ${example}` : `例句：${example}`) : '',
+            speakText: rawSpeak,
+            speakLang
           });
         });
       }
@@ -1356,9 +1509,13 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
     let html = '';
     items.forEach(it => {
+      const speakAria = `${t.jargon_speak_aria}: ${it.speakText}`;
       html += `
         <div class="jargon-item-card">
-          <div class="jargon-term">${escapeHtml(it.term)}</div>
+          <div class="jargon-term">
+            <span>${escapeHtml(it.term)}</span>
+            ${it.speakText ? `<button type="button" class="btn-jargon-speech" data-speak-text="${escapeHtml(it.speakText)}" data-speak-lang="${it.speakLang}" aria-label="${escapeHtml(speakAria)}" title="${escapeHtml(speakAria)}">${icon('volume')}</button>` : ''}
+          </div>
           <div>
             <div class="jargon-meaning">${renderInlineMath(escapeHtml(it.meaning))}</div>
             ${it.example ? `<div class="jargon-example">${icon(it.type === 'jargon' ? 'usage' : 'term')}<span>${renderInlineMath(escapeHtml(it.example))}</span></div>` : ''}
@@ -1384,8 +1541,15 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
    */
   let searchToken = 0;
   let search = null;
-  const loadSearch = () => import('./data/search-index.js')
-    .then(async mod => { search = { ...mod, entries: await mod.loadSearchIndex() }; })
+  let getLabsCatalogFn = null;
+  const loadSearch = () => Promise.all([
+    import('./data/search-index.js').then(async mod => ({ ...mod, entries: await mod.loadSearchIndex() })),
+    import('./labs-catalog.js').then(mod => mod.getLabsSearchCatalog).catch(() => null)
+  ])
+    .then(([searchMod, catalogFn]) => {
+      search = searchMod;
+      if (catalogFn) getLabsCatalogFn = catalogFn;
+    })
     .catch(err => { console.error('搜尋資料載入失敗:', err); });
 
   function openSearch() {
@@ -1423,13 +1587,21 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     }
     const hits = search.searchEntries(search.entries, keyword, isEn);
     const terms = search.findTerms(keyword);
+    const catalog = getLabsCatalogFn ? getLabsCatalogFn(currentLang) : [];
+    const strictToolMatcher = search.textMatcher(keyword, false);
+    let toolHits = catalog.filter(item => strictToolMatcher([item.title, item.subtitle, item.searchText]));
+    if (!toolHits.length) {
+      const prefixToolMatcher = search.textMatcher(keyword, true);
+      toolHits = catalog.filter(item => prefixToolMatcher([item.title, item.subtitle, item.searchText]));
+    }
+    toolHits = toolHits.slice(0, 8);
 
-    if (!hits.length && !terms.length) {
+    if (!hits.length && !terms.length && !toolHits.length) {
       say(t.search_not_found(keyword));
       searchResultsEl.firstElementChild.insertAdjacentHTML('beforeend', `<p><a href="#glossary">${t.search_glossary}</a></p>`);
       return;
     }
-    if (searchStatusEl) searchStatusEl.textContent = `${hits[0]?.partial ? t.search_partial : ''}${t.search_result_count(hits.length)}`;
+    if (searchStatusEl) searchStatusEl.textContent = `${hits[0]?.partial ? t.search_partial : ''}${t.search_result_count(hits.length + toolHits.length)}`;
 
     // 查的字就是術語：定義放在最上面
     let html = terms.map(term => {
@@ -1474,6 +1646,25 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
         </div>
       `;
     });
+
+    if (toolHits.length) {
+      html += `
+        <div class="search-tool-group" role="region" aria-label="${escapeHtml(t.search_tools_heading)}">
+          <div class="search-result-part">${escapeHtml(t.search_tools_heading)}</div>
+          ${toolHits.map(item => `
+            <div class="search-tool-card">
+              <div>
+                <span class="labs-cat-badge">${escapeHtml(item.badge)}</span>
+                <div class="jargon-term">${escapeHtml(item.title)}</div>
+                <div class="jargon-meaning">${escapeHtml(item.subtitle)}</div>
+              </div>
+              <button type="button" class="search-result-jump search-tool-launch" data-launch-tool="${escapeHtml(item.launchKey)}">${escapeHtml(t.search_tool_launch)}</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
     searchResultsEl.innerHTML = html;
   }
 
@@ -1759,11 +1950,525 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     'part-app': ['術語、現場行話，以及書裡引用的延伸閱讀。', 'Glossary, fab-floor jargon, and the further reading cited in the book.']
   };
 
+  // ── 章節筆記抽屜、三色無塵室螢光劃記與 term-linker 術語即時懸浮卡 (v4.0 Phase 2) ──
+  let disposeLabsPage = null;
+  let noteDrawerEl = null;
+  let highlightToolbarEl = null;
+  let pendingHighlightRange = null;
+  let termPopoverHostEl = null;
+  let activePopoverAnchor = null;
+  let activePopoverTrigger = '';
+  let lastFocusPopoverAt = 0;
+  let termPopoverHideTimer = null;
+  let termLinkerMod = null;
+  const loadTermLinker = () => (termLinkerMod ? Promise.resolve(termLinkerMod) : import('./data/term-linker.js').then(m => { termLinkerMod = m; return m; }).catch(() => null));
+
+  const EXCLUDED_HIGHLIGHT_SELECTOR = '.engineering-object-mount, button, input, textarea, select, pre, svg, .callout-badge, .math';
+
+  function collectTextSegments(scopeEl) {
+    if (!scopeEl) return [];
+    const segments = [];
+    const walker = document.createTreeWalker(scopeEl, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || parent.closest(EXCLUDED_HIGHLIGHT_SELECTOR) || parent.closest('mark.skh-hl')) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    let offset = 0;
+    let tn;
+    while ((tn = walker.nextNode())) {
+      const len = tn.nodeValue.length;
+      if (len > 0) {
+        segments.push({ node: tn, globalStart: offset, globalEnd: offset + len });
+        offset += len;
+      }
+    }
+    return segments;
+  }
+
+  function wrapTextNodeSlice(node, start, end, colorKey, hlId) {
+    if (!node || !node.parentNode || end <= start) return;
+    const slice = node.nodeValue.slice(start, end);
+    if (!slice || /^\s*[\r\n]+\s*$/.test(slice)) return;
+    let target = node;
+    if (end < target.nodeValue.length) target.splitText(end);
+    if (start > 0) target = target.splitText(start);
+    const mark = document.createElement('mark');
+    mark.className = `skh-hl skh-hl-${colorKey}`;
+    mark.dataset.hlId = hlId;
+    target.parentNode.insertBefore(mark, target);
+    mark.appendChild(target);
+  }
+
+  function unwrapHighlightMarks(hlId) {
+    if (!hlId) return;
+    document.querySelectorAll(`mark.skh-hl[data-hl-id="${CSS.escape(hlId)}"]`).forEach(mark => {
+      const parent = mark.parentNode;
+      while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+      mark.remove();
+      parent?.normalize();
+    });
+  }
+
+  function applyHighlightAtVirtualRange(scopeEl, matchStart, matchEnd, colorKey, hlId) {
+    const segments = collectTextSegments(scopeEl);
+    const hits = [];
+    for (const seg of segments) {
+      if (seg.globalEnd <= matchStart || seg.globalStart >= matchEnd) continue;
+      const localStart = Math.max(0, matchStart - seg.globalStart);
+      const localEnd = Math.min(seg.node.nodeValue.length, matchEnd - seg.globalStart);
+      if (localEnd > localStart) hits.push({ node: seg.node, start: localStart, end: localEnd });
+    }
+    for (const item of hits) {
+      wrapTextNodeSlice(item.node, item.start, item.end, colorKey, hlId);
+    }
+  }
+
+  function rehydrateChapterHighlights(chId, articleBody) {
+    if (!chId || !articleBody) return;
+    const list = getAllHighlights().filter(h => h.chId === chId);
+    for (const hl of list) {
+      const heading = hl.sectionId ? document.getElementById(hl.sectionId) : null;
+      const scopeEl = heading?.closest('.chapter-section') || articleBody;
+      const targetOcc = Number.isInteger(hl.occurrence) && hl.occurrence >= 0 ? hl.occurrence : 0;
+
+      const findInScope = (rootEl, occIndex) => {
+        const segs = collectTextSegments(rootEl);
+        const fullText = segs.map(s => s.node.nodeValue).join('');
+        let pos = -1;
+        let fromIdx = 0;
+        for (let i = 0; i <= occIndex; i += 1) {
+          pos = fullText.indexOf(hl.text, fromIdx);
+          if (pos === -1) break;
+          fromIdx = pos + 1;
+        }
+        return pos >= 0 ? { pos, end: pos + hl.text.length } : null;
+      };
+
+      let match = findInScope(scopeEl, targetOcc);
+      let usedScope = scopeEl;
+      if (!match && scopeEl !== articleBody) {
+        match = findInScope(articleBody, 0);
+        usedScope = articleBody;
+      }
+      if (match) {
+        applyHighlightAtVirtualRange(usedScope, match.pos, match.end, hl.color || 'amber', hl.id);
+      }
+    }
+  }
+
+  function ensureHighlightToolbar() {
+    if (highlightToolbarEl) return highlightToolbarEl;
+    const bar = document.createElement('div');
+    bar.id = 'highlightToolbar';
+    bar.setAttribute('role', 'toolbar');
+    bar.hidden = true;
+    bar.innerHTML = ['amber', 'cyan', 'emerald'].map(colorKey => {
+      const c = HIGHLIGHT_COLORS[colorKey];
+      const label = currentLang === 'en' ? c.nameEn : c.nameZh;
+      return `<button type="button" class="hl-swatch" data-hl-color="${colorKey}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"></button>`;
+    }).join('');
+    bar.addEventListener('mousedown', e => e.preventDefault());
+    bar.addEventListener('click', e => {
+      const swatch = e.target.closest('[data-hl-color]');
+      if (!swatch || !pendingHighlightRange || !currentChapterId) return;
+      const colorKey = swatch.dataset.hlColor || 'amber';
+      const articleBody = document.getElementById(`body-${currentChapterId}`);
+      if (!articleBody) return;
+
+      const range = pendingHighlightRange;
+      const selectedText = range.toString().trim();
+      if (selectedText.length < 2) {
+        hideHighlightToolbar();
+        return;
+      }
+
+      const startEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+      const sectionEl = startEl?.closest('.chapter-section') || articleBody;
+      const heading = sectionEl.querySelector('h2[id], h3[id]');
+      const sectionId = heading?.id || '';
+
+      let occurrence = 0;
+      const allSegs = collectTextSegments(sectionEl);
+      let startVirtualOffset = -1;
+      for (const seg of allSegs) {
+        if (seg.node === range.startContainer) {
+          startVirtualOffset = seg.globalStart + range.startOffset;
+          break;
+        }
+      }
+      if (startVirtualOffset >= 0) {
+        const prefixText = allSegs.map(s => s.node.nodeValue).join('').slice(0, startVirtualOffset);
+        let idx = 0;
+        while ((idx = prefixText.indexOf(selectedText, idx)) !== -1) {
+          occurrence += 1;
+          idx += 1;
+        }
+      }
+
+      const walker = document.createTreeWalker(articleBody, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const parent = node.parentElement;
+          if (!parent || parent.closest(EXCLUDED_HIGHLIGHT_SELECTOR) || parent.closest('mark.skh-hl')) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return range.intersectsNode(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      const slices = [];
+      let tn;
+      while ((tn = walker.nextNode())) {
+        const start = tn === range.startContainer ? range.startOffset : 0;
+        const end = tn === range.endContainer ? range.endOffset : tn.nodeValue.length;
+        if (end > start) slices.push({ node: tn, start, end });
+      }
+      if (!slices.length) {
+        hideHighlightToolbar();
+        return;
+      }
+
+      const saved = addHighlight(currentChapterId, selectedText, colorKey, { sectionId, occurrence });
+      if (!saved || saved.ok === false) {
+        hideHighlightToolbar();
+        return;
+      }
+      for (const s of slices) {
+        wrapTextNodeSlice(s.node, s.start, s.end, colorKey, saved.id);
+      }
+
+      window.getSelection()?.removeAllRanges();
+      hideHighlightToolbar();
+      renderChapterDrawerHighlights(currentChapterId);
+    });
+    document.body.append(bar);
+    highlightToolbarEl = bar;
+    return bar;
+  }
+
+  function hideHighlightToolbar() {
+    pendingHighlightRange = null;
+    if (highlightToolbarEl) highlightToolbarEl.hidden = true;
+  }
+
+  function updateHighlightToolbarFromSelection() {
+    if (!document.body.classList.contains('is-chapter') || !currentChapterId) {
+      hideHighlightToolbar();
+      return;
+    }
+    const articleBody = document.getElementById(`body-${currentChapterId}`);
+    const sel = window.getSelection();
+    if (!articleBody || !sel || sel.isCollapsed || sel.rangeCount === 0) {
+      hideHighlightToolbar();
+      return;
+    }
+    const range = sel.getRangeAt(0);
+    const text = range.toString().trim();
+    if (text.length < 2) {
+      hideHighlightToolbar();
+      return;
+    }
+    const startEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+    const endEl = range.endContainer.nodeType === 1 ? range.endContainer : range.endContainer.parentElement;
+    if (!startEl || !endEl || !articleBody.contains(startEl) || !articleBody.contains(endEl)) {
+      hideHighlightToolbar();
+      return;
+    }
+    if (startEl.closest(EXCLUDED_HIGHLIGHT_SELECTOR) || endEl.closest(EXCLUDED_HIGHLIGHT_SELECTOR)) {
+      hideHighlightToolbar();
+      return;
+    }
+    const rect = range.getBoundingClientRect();
+    if (!rect || (rect.width === 0 && rect.height === 0)) {
+      hideHighlightToolbar();
+      return;
+    }
+
+    const bar = ensureHighlightToolbar();
+    const t = I18N[currentLang] || I18N.zh;
+    bar.setAttribute('aria-label', t.hl_toolbar_aria);
+    bar.querySelectorAll('[data-hl-color]').forEach(btn => {
+      const c = HIGHLIGHT_COLORS[btn.dataset.hlColor];
+      if (!c) return;
+      const lbl = currentLang === 'en' ? c.nameEn : c.nameZh;
+      btn.setAttribute('aria-label', lbl);
+      btn.title = lbl;
+    });
+    pendingHighlightRange = range.cloneRange();
+    bar.hidden = false;
+    const headerBottom = document.querySelector('.app-header')?.getBoundingClientRect().bottom || 64;
+    const minTop = Math.round(headerBottom + 8);
+    const maxTop = Math.max(minTop, window.innerHeight - 52);
+    const left = Math.max(12, Math.min(rect.left + rect.width / 2 - 54, window.innerWidth - 130));
+    const rawTop = rect.top > headerBottom + 48 ? rect.top - 44 : rect.bottom + 8;
+    const top = Math.max(minTop, Math.min(rawTop, maxTop));
+    bar.style.left = `${Math.round(left)}px`;
+    bar.style.top = `${Math.round(top)}px`;
+  }
+
+  document.addEventListener('mouseup', () => setTimeout(updateHighlightToolbarFromSelection, 10));
+  document.addEventListener('keyup', e => {
+    if (e.shiftKey || e.key === 'Shift') setTimeout(updateHighlightToolbarFromSelection, 10);
+  });
+
+  function renderChapterDrawerHighlights(chId) {
+    if (!noteDrawerEl) return;
+    const host = noteDrawerEl.querySelector('#chapterNoteHighlights');
+    if (!host) return;
+    const t = I18N[currentLang] || I18N.zh;
+    const items = getAllHighlights().filter(h => h.chId === chId);
+    if (!items.length) {
+      host.innerHTML = `<p class="labs-muted-text">${escapeHtml(t.note_drawer_hl_empty)}</p>`;
+      return;
+    }
+    host.innerHTML = items.map(hl => {
+      const c = HIGHLIGHT_COLORS[hl.color] || HIGHLIGHT_COLORS.amber;
+      const colorName = currentLang === 'en' ? c.nameEn : c.nameZh;
+      return `
+        <div class="note-drawer-hl-item">
+          <div class="labs-hl-head">
+            <span class="labs-hl-dot is-${escapeHtml(c.id)}">${escapeHtml(colorName)}</span>
+            <div class="labs-hl-actions">
+              <button type="button" class="labs-btn" data-drawer-hl-jump="${escapeHtml(hl.id)}" data-drawer-hl-sec="${escapeHtml(hl.sectionId || '')}">${escapeHtml(t.note_drawer_jump)}</button>
+              <button type="button" class="labs-btn" data-drawer-hl-del="${escapeHtml(hl.id)}">${escapeHtml(t.note_drawer_delete)}</button>
+            </div>
+          </div>
+          <blockquote class="labs-hl-quote is-${escapeHtml(c.id)}">${escapeHtml(hl.text)}</blockquote>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function syncChapterNoteDrawerContent(chId) {
+    if (!noteDrawerEl) return;
+    const t = I18N[currentLang] || I18N.zh;
+    const titleEl = noteDrawerEl.querySelector('#noteDrawerTitle');
+    const ta = noteDrawerEl.querySelector('#chapterNoteTextarea');
+    const statusEl = noteDrawerEl.querySelector('#chapterNoteStatus');
+    const hlHeading = noteDrawerEl.querySelector('#noteDrawerHlHeading');
+    const exportBtn = noteDrawerEl.querySelector('#drawerExportMdBtn');
+    const allNotesLink = noteDrawerEl.querySelector('#drawerAllNotesLink');
+    const closeBtn = noteDrawerEl.querySelector('#closeNoteDrawerBtn');
+    if (titleEl) titleEl.textContent = `${t.note_drawer_title} (${chId.toUpperCase()})`;
+    if (ta) {
+      ta.placeholder = t.note_drawer_placeholder;
+      ta.value = getChapterNote(chId);
+    }
+    if (statusEl) statusEl.textContent = '';
+    if (hlHeading) hlHeading.textContent = t.note_drawer_hl_title;
+    if (exportBtn) exportBtn.textContent = t.note_drawer_export_md;
+    if (allNotesLink) allNotesLink.textContent = t.note_drawer_all_notes;
+    if (closeBtn) closeBtn.textContent = t.btn_close;
+    renderChapterDrawerHighlights(chId);
+  }
+
+  function ensureChapterNoteDrawer() {
+    if (noteDrawerEl) return noteDrawerEl;
+    const t = I18N[currentLang] || I18N.zh;
+    const drawer = document.createElement('aside');
+    drawer.id = 'chapterNoteDrawer';
+    drawer.hidden = true;
+    drawer.setAttribute('aria-label', t.note_drawer_title);
+    drawer.innerHTML = `
+      <div class="note-drawer-head">
+        <h2 id="noteDrawerTitle">${escapeHtml(t.note_drawer_title)}</h2>
+        <button type="button" class="tool-btn" id="closeNoteDrawerBtn">${escapeHtml(t.btn_close)}</button>
+      </div>
+      <div class="note-drawer-body">
+        <textarea id="chapterNoteTextarea" class="labs-note-textarea" rows="6" placeholder="${escapeHtml(t.note_drawer_placeholder)}" aria-label="${escapeHtml(t.note_drawer_title)}"></textarea>
+        <div class="note-drawer-status" id="chapterNoteStatus" role="status" aria-live="polite"></div>
+        <div class="labs-inline-actions">
+          <button type="button" class="labs-btn is-primary" id="drawerExportMdBtn">${escapeHtml(t.note_drawer_export_md)}</button>
+          <a class="labs-source-link" id="drawerAllNotesLink" href="#labs/notebook">${escapeHtml(t.note_drawer_all_notes)}</a>
+        </div>
+        <div>
+          <h3 id="noteDrawerHlHeading">${escapeHtml(t.note_drawer_hl_title)}</h3>
+          <div class="note-drawer-highlights" id="chapterNoteHighlights"></div>
+        </div>
+      </div>
+    `;
+    let saveTimer = null;
+    const ta = drawer.querySelector('#chapterNoteTextarea');
+    const statusEl = drawer.querySelector('#chapterNoteStatus');
+    ta?.addEventListener('input', () => {
+      if (!currentChapterId) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        const res = saveChapterNote(currentChapterId, ta.value);
+        if (res.ok && statusEl) {
+          statusEl.textContent = (I18N[currentLang] || I18N.zh).note_drawer_saved;
+        }
+      }, 180);
+    });
+    drawer.querySelector('#closeNoteDrawerBtn')?.addEventListener('click', () => setChapterNoteDrawerOpen(false, true));
+    drawer.querySelector('#drawerExportMdBtn')?.addEventListener('click', () => {
+      const md = exportNotebookToMarkdown(currentLang);
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `skh-notes-${new Date().toISOString().slice(0, 10)}.md`;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    drawer.addEventListener('click', e => {
+      const delBtn = e.target.closest('[data-drawer-hl-del]');
+      if (delBtn) {
+        const hlId = delBtn.dataset.drawerHlDel;
+        removeHighlight(hlId);
+        unwrapHighlightMarks(hlId);
+        renderChapterDrawerHighlights(currentChapterId);
+        return;
+      }
+      const jumpBtn = e.target.closest('[data-drawer-hl-jump]');
+      if (jumpBtn) {
+        const hlId = jumpBtn.dataset.drawerHlJump;
+        const secId = jumpBtn.dataset.drawerHlSec;
+        const markEl = document.querySelector(`mark.skh-hl[data-hl-id="${CSS.escape(hlId)}"]`) || (secId && document.getElementById(secId));
+        if (markEl) jumpTo(markEl);
+      }
+    });
+    document.body.append(drawer);
+    noteDrawerEl = drawer;
+    return drawer;
+  }
+
+  function setChapterNoteDrawerOpen(open, returnFocus = false) {
+    const drawer = ensureChapterNoteDrawer();
+    const btn = document.getElementById('toggleNoteDrawerBtn');
+    if (open && currentChapterId) {
+      syncChapterNoteDrawerContent(currentChapterId);
+      drawer.hidden = false;
+      btn?.classList.add('is-open');
+      btn?.setAttribute('aria-expanded', 'true');
+      drawer.querySelector('#chapterNoteTextarea')?.focus({ preventScroll: true });
+    } else {
+      drawer.hidden = true;
+      btn?.classList.remove('is-open');
+      btn?.setAttribute('aria-expanded', 'false');
+      if (returnFocus) btn?.focus({ preventScroll: true });
+    }
+  }
+
+  function ensureTermPopoverHost() {
+    if (termPopoverHostEl) return termPopoverHostEl;
+    const host = document.createElement('div');
+    host.id = 'termLinkerHost';
+    host.hidden = true;
+    host.addEventListener('mouseenter', () => clearTimeout(termPopoverHideTimer));
+    host.addEventListener('mouseleave', () => {
+      termPopoverHideTimer = setTimeout(hideTermPopover, 120);
+    });
+    host.addEventListener('click', e => {
+      const speakBtn = e.target.closest('.term-pop-speak');
+      if (speakBtn) {
+        e.stopPropagation();
+        const txt = speakBtn.getAttribute('data-text') || speakBtn.getAttribute('data-speak-text') || '';
+        const lang = speakBtn.getAttribute('data-speak-lang') || 'en-US';
+        speakTerm(txt, lang, speakBtn);
+        return;
+      }
+      if (e.target.closest('.term-popover-chip')) {
+        hideTermPopover();
+      }
+    });
+    document.body.append(host);
+    termPopoverHostEl = host;
+    return host;
+  }
+
+  function hideTermPopover() {
+    clearTimeout(termPopoverHideTimer);
+    activePopoverAnchor = null;
+    activePopoverTrigger = '';
+    if (termPopoverHostEl) {
+      termPopoverHostEl.hidden = true;
+      termPopoverHostEl.innerHTML = '';
+    }
+  }
+
+  function positionTermPopover(anchor) {
+    const pop = termPopoverHostEl?.querySelector('.term-linker-popover');
+    if (!pop || !anchor?.isConnected) return;
+    const rect = anchor.getBoundingClientRect();
+    const popW = Math.min(360, window.innerWidth - 24);
+    const left = Math.max(12, Math.min(rect.left, window.innerWidth - popW - 12));
+    pop.style.left = `${Math.round(left)}px`;
+    pop.style.top = `${Math.round(Math.min(window.innerHeight - 160, rect.bottom + 8))}px`;
+    requestAnimationFrame(() => {
+      if (!pop.isConnected || !anchor.isConnected) return;
+      const pr = pop.getBoundingClientRect();
+      if (pr.bottom > window.innerHeight - 12 && rect.top > pr.height + 16) {
+        pop.style.top = `${Math.round(rect.top - pr.height - 8)}px`;
+      }
+    });
+  }
+
+  async function showTermPopoverForAnchor(anchor, trigger = 'hover') {
+    if (!anchor || !document.body.classList.contains('is-chapter')) return;
+    clearTimeout(termPopoverHideTimer);
+    if (trigger === 'focus') {
+      lastFocusPopoverAt = performance.now();
+    }
+    if (activePopoverAnchor === anchor && termPopoverHostEl && !termPopoverHostEl.hidden) {
+      activePopoverTrigger = trigger;
+      positionTermPopover(anchor);
+      return;
+    }
+    activePopoverTrigger = trigger;
+    const mod = await loadTermLinker();
+    if (!mod || !anchor.isConnected || !document.body.classList.contains('is-chapter')) return;
+    if (trigger === 'focus' && document.activeElement !== anchor) return;
+    const info = mod.lookupTerm(anchor.textContent.trim());
+    if (!info) return;
+    const html = mod.renderTermPopoverHtml(info, currentLang);
+    if (!html) return;
+
+    const host = ensureTermPopoverHost();
+    host.innerHTML = html;
+    host.hidden = false;
+    activePopoverAnchor = anchor;
+    activePopoverTrigger = trigger;
+    positionTermPopover(anchor);
+  }
+
+  mainCanvasEl?.addEventListener('mouseover', e => {
+    const anchor = e.target.closest?.('.article-body a.glossary-term');
+    if (anchor) showTermPopoverForAnchor(anchor, 'hover');
+  });
+  mainCanvasEl?.addEventListener('focusin', e => {
+    const anchor = e.target.closest?.('.article-body a.glossary-term');
+    if (anchor) showTermPopoverForAnchor(anchor, 'focus');
+  });
+  mainCanvasEl?.addEventListener('mouseout', e => {
+    const anchor = e.target.closest?.('.article-body a.glossary-term');
+    if (anchor && anchor === activePopoverAnchor) {
+      if (termPopoverHostEl?.contains(e.relatedTarget)) return;
+      termPopoverHideTimer = setTimeout(hideTermPopover, 140);
+    }
+  });
+  mainCanvasEl?.addEventListener('focusout', e => {
+    const anchor = e.target.closest?.('.article-body a.glossary-term');
+    if (anchor && anchor === activePopoverAnchor) {
+      if (termPopoverHostEl?.contains(e.relatedTarget)) return;
+      termPopoverHideTimer = setTimeout(hideTermPopover, 140);
+    }
+  });
+
   function showRoutePanel(which) {
     if (document.body.classList.contains('is-chapter-sample') && appTocEl) mainCanvasEl.after(appTocEl);
     document.body.classList.remove('is-chapter-sample');
     setHeaderMore(false);
     setHeaderSettings(false);
+    if (which !== 'chapter') {
+      setChapterNoteDrawerOpen(false);
+      hideHighlightToolbar();
+      hideTermPopover();
+    }
     const home = document.getElementById('route-home');
     const explore = document.getElementById('route-explore');
     const dynamic = document.getElementById('route-dynamic');
@@ -1781,6 +2486,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     document.body.classList.toggle('is-glossary', which === 'glossary');
     document.body.classList.toggle('is-part', which === 'part');
     document.body.classList.toggle('is-chapter', which === 'chapter');
+    document.body.classList.toggle('is-labs', which === 'labs');
     document.body.classList.toggle('is-missing', which === 'missing');
     document.body.classList.toggle('is-failed', which === 'failed');
     if (which !== 'explore') document.body.classList.remove('is-exploring');
@@ -1856,57 +2562,81 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     { id: 'stage-systems-ref', num: '04', key: 'toc_stage_04', parts: ['part-6', 'part-app'] }
   ];
 
+  function renderHomeContinueBar() {
+    const continueBar = document.getElementById('homeContinueBar');
+    if (!continueBar) return;
+    const t = I18N[currentLang] || I18N.zh;
+    const summary = getLearningSummary();
+    const lastRead = summary.lastRead;
+    let lastChapter = lastRead?.id ? CHAPTER_CATALOG.find(c => c.id === lastRead.id) || null : null;
+    if (!lastChapter) {
+      const visited = [...readChapters];
+      for (let i = visited.length - 1; i >= 0; i -= 1) {
+        const match = CHAPTER_CATALOG.find(c => c.id === visited[i]);
+        if (match) {
+          lastChapter = match;
+          break;
+        }
+      }
+    }
+    const totalNotes = summary.notesCount + summary.highlightsCount;
+    const hasAnyProgress = Boolean(
+      lastChapter ||
+      summary.readCoreCount > 0 ||
+      summary.exploredCount > 0 ||
+      summary.quizCorrectTotal > 0 ||
+      totalNotes > 0 ||
+      summary.ocapDrillsCount > 0 ||
+      summary.scenarioCount > 0 ||
+      summary.signalExamplesCount > 0
+    );
+    if (!hasAnyProgress) {
+      continueBar.innerHTML = '';
+      continueBar.hidden = true;
+      return;
+    }
+
+    let displayTitle = t.labs_route_title;
+    let ctaHref = '#labs';
+    let ctaLabel = t.continue_labs_cta;
+    if (lastChapter) {
+      const chData = getChapterData(lastChapter, currentLang);
+      displayTitle = chData.shortTitle;
+      if (!lastChapter.id.startsWith('app')) {
+        const code = t.chapter_num_prefix(lastChapter.num);
+        const cleanFull = chData.fullTitle.replace(/^第 \d+ 章　|^Chapter \d+:\s*/i, '').trim();
+        displayTitle = `${code} · ${cleanFull || chData.shortTitle}`;
+      }
+      ctaHref = `#${lastChapter.id}`;
+      ctaLabel = t.continue_cta;
+    }
+
+    continueBar.innerHTML = `
+      <div class="home-continue-meta">
+        <span class="home-continue-kicker">${escapeHtml(t.continue_kicker)}</span>
+        <span class="home-continue-title">${escapeHtml(displayTitle)}</span>
+        <div class="home-continue-stats">
+          <span class="home-continue-pill">${escapeHtml(t.continue_metric_read)} <strong>${summary.readCoreCount} / 25</strong></span>
+          <span class="home-continue-pill">${escapeHtml(t.continue_metric_models)} <strong>${summary.exploredCount} / 28</strong></span>
+          <span class="home-continue-pill">${escapeHtml(t.continue_metric_quiz)} <strong>${summary.quizCorrectTotal} / ${summary.quizQuestionsTotal}</strong></span>
+          <span class="home-continue-pill">${escapeHtml(t.continue_metric_notes)} <strong>${totalNotes}</strong></span>
+        </div>
+      </div>
+      <a class="home-continue-cta" href="${escapeHtml(ctaHref)}">${escapeHtml(ctaLabel)}</a>
+    `;
+    continueBar.hidden = false;
+  }
+
   function renderHome() {
     showRoutePanel('home');
     currentChapterId = '';
     updateSidebarActive('');
     const slot = document.getElementById('home-slot');
-    const continueBar = document.getElementById('homeContinueBar');
     const t = I18N[currentLang] || I18N.zh;
     const isEn = currentLang === 'en';
     if (tocListEl) tocListEl.innerHTML = '';
 
-    if (continueBar) {
-      let lastChapter = null;
-      try {
-        const rawLast = JSON.parse(localStorage.getItem(LAST_READ_STORAGE_KEY) || 'null');
-        if (rawLast?.id) {
-          lastChapter = CHAPTER_CATALOG.find(c => c.id === rawLast.id) || null;
-        }
-      } catch (_) {}
-      if (!lastChapter) {
-        const visited = [...readChapters];
-        for (let i = visited.length - 1; i >= 0; i -= 1) {
-          const match = CHAPTER_CATALOG.find(c => c.id === visited[i]);
-          if (match) {
-            lastChapter = match;
-            break;
-          }
-        }
-      }
-      if (lastChapter) {
-        const chData = getChapterData(lastChapter, currentLang);
-        const coreRead = [...readChapters].filter(id => id.startsWith('ch')).length;
-        let displayTitle = chData.shortTitle;
-        if (!lastChapter.id.startsWith('app')) {
-          const code = t.chapter_num_prefix(lastChapter.num);
-          const cleanFull = chData.fullTitle.replace(/^第 \d+ 章　|^Chapter \d+:\s*/i, '').trim();
-          displayTitle = `${code} · ${cleanFull || chData.shortTitle}`;
-        }
-        continueBar.innerHTML = `
-          <div class="home-continue-meta">
-            <span class="home-continue-kicker">${escapeHtml(t.continue_kicker)}</span>
-            <span class="home-continue-title">${escapeHtml(displayTitle)}</span>
-            <span class="home-continue-progress">${escapeHtml(t.continue_progress_format(coreRead, 25))}</span>
-          </div>
-          <a class="home-continue-cta" href="#${escapeHtml(lastChapter.id)}">${escapeHtml(t.continue_cta)}</a>
-        `;
-        continueBar.hidden = false;
-      } else {
-        continueBar.innerHTML = '';
-        continueBar.hidden = true;
-      }
-    }
+    renderHomeContinueBar();
 
     const renderPartCard = group => {
       const name = isEn ? (group.partEn || group.part) : group.part;
@@ -2017,6 +2747,10 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       title = isEn ? `Scenario map · ${brandName}` : `情境探索 · ${brandName}`;
       description = isEn ? 'An interactive map of the wafer journey, lithography, quality, packaging, and dispatch.' : '用互動流程圖看晶圓旅程、微影、品質、封裝與派工。';
       path = hash;
+    } else if (hash === '#labs' || hash.startsWith('#labs/')) {
+      title = `${t.labs_route_title} · ${brandName}`;
+      description = t.labs_route_desc;
+      path = hash;
     } else if (hash === '#glossary' || hash.startsWith('#glossary/')) {
       title = isEn ? `Glossary · ${brandName}` : `術語總表 · ${brandName}`;
       description = isEn ? 'Core semiconductor manufacturing terms, abbreviations, and concise definitions linked back to the chapters.' : '本書既有術語的台灣繁體中文與英文對照，並連回介紹該詞的章節。';
@@ -2108,6 +2842,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     sidebarBackdropEl?.classList.remove('is-active');
     disposeCurrentEngineeringObject?.();
     disposeCurrentEngineeringObject = null;
+    disposeLabsPage?.();
+    disposeLabsPage = null;
     chapterLoadToken += 1;
     let hashValue = window.location.hash || '#home';
     const normalized = normalizeChapterHref(hashValue);
@@ -2143,6 +2879,23 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       updateSidebarActive('');
       updateReadingProgress();
       syncRouteMeta();
+    } else if (hash === 'labs' || hash.startsWith('labs/')) {
+      showRoutePanel('labs');
+      currentChapterId = '';
+      updateSidebarActive('');
+      if (tocListEl) tocListEl.innerHTML = '';
+      const token = chapterLoadToken;
+      const subRoute = hash === 'labs' ? '' : hash.slice(5);
+      page = import('./labs-page.js').then(({ renderLabsPage, bindLabsPage }) => {
+        if (token !== chapterLoadToken) return;
+        const host = document.getElementById('route-dynamic');
+        host.innerHTML = renderLabsPage({ subRoute, lang: currentLang });
+        disposeLabsPage = bindLabsPage(host, { subRoute, lang: currentLang });
+        mainCanvasEl.focus({ preventScroll: true });
+        enterPage(subRoute.startsWith('sim/') || subRoute === 'unit');
+        updateReadingProgress();
+        syncRouteMeta();
+      });
     } else if (hash.startsWith('part/')) {
       page = renderPart(hash.slice(5).split('?')[0]);
     } else if (hash === 'glossary' || hash.startsWith('glossary/')) {
@@ -2150,7 +2903,8 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     } else {
       const [chapterId, query = ''] = hash.split('?');
       if (CHAPTER_CATALOG.some(ch => ch.id === chapterId)) {
-        page = loadChapter(chapterId, new URLSearchParams(query).get('from'), new URLSearchParams(query).get('via'));
+        const params = new URLSearchParams(query);
+        page = loadChapter(chapterId, params.get('from'), params.get('via'), params.get('place'));
       } else {
         renderNotFound();
       }
@@ -2273,9 +3027,45 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       return;
     }
 
+    // 標記已讀切換
+    if (e.target.closest('#toggleReadBtn')) {
+      toggleRead(currentChapterId);
+      return;
+    }
+
+    // 本章筆記抽屜開關
+    if (e.target.closest('#toggleNoteDrawerBtn')) {
+      const isOpen = Boolean(noteDrawerEl && !noteDrawerEl.hidden);
+      setChapterNoteDrawerOpen(!isOpen, isOpen);
+      return;
+    }
+
     // 收藏當前章節
     if (e.target.closest('#toggleBookmarkBtn')) {
       toggleBookmark(currentChapterId);
+      return;
+    }
+
+    // 全文搜尋啟動工程工具（必須先關閉 #searchModal 讓 backgroundRegions 解除 inert，再開啟 <dialog> 或切換路由）
+    const launchToolBtn = e.target.closest('[data-launch-tool]');
+    if (launchToolBtn) {
+      const launchKey = launchToolBtn.getAttribute('data-launch-tool') || '';
+      searchModalEl.classList.remove('is-open');
+      queueMicrotask(() => requestAnimationFrame(async () => {
+        if (launchKey === 'unit') {
+          window.location.hash = '#labs/unit';
+        } else if (launchKey.startsWith('sim:')) {
+          window.location.hash = `#labs/sim/${launchKey.slice(4)}`;
+        } else if (launchKey.startsWith('calc:')) {
+          const chId = launchKey.slice(5);
+          const mod = await import('./engineering-object-controls.js');
+          mod.openPhysicsCalculator(chId, currentLang, document);
+        } else if (launchKey.startsWith('ocap:')) {
+          const chId = launchKey.slice(5);
+          const mod = await import('./engineering-object-controls.js');
+          mod.openOcapModal(chId, currentLang, document);
+        }
+      }));
       return;
     }
 
@@ -2496,13 +3286,19 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       }
       const modalOpen = [atlasModalEl, jargonModalEl, searchModalEl, shortcutsModalEl].some(el => el?.classList.contains('is-open'));
       const drawerOpen = appSidebarEl?.classList.contains('is-open');
+      const noteOpen = Boolean(noteDrawerEl && !noteDrawerEl.hidden);
+      const popOpen = Boolean(termPopoverHostEl && !termPopoverHostEl.hidden);
+      const hlOpen = Boolean(highlightToolbarEl && !highlightToolbarEl.hidden);
       closeAtlasModal();
       if (jargonModalEl) jargonModalEl.classList.remove('is-open');
       if (searchModalEl) searchModalEl.classList.remove('is-open');
       if (shortcutsModalEl) shortcutsModalEl.classList.remove('is-open');
       if (appSidebarEl) appSidebarEl.classList.remove('is-open');
       if (sidebarBackdropEl) sidebarBackdropEl.classList.remove('is-active');
-      if (modalOpen || drawerOpen) return;
+      if (noteOpen) setChapterNoteDrawerOpen(false, true);
+      if (popOpen) hideTermPopover();
+      if (hlOpen) hideHighlightToolbar();
+      if (modalOpen || drawerOpen || noteOpen || popOpen || hlOpen) return;
       if (wideNavQuery.matches && document.documentElement.dataset.sidebar === 'open') {
         try { localStorage.setItem('skh-sidebar', 'rail'); } catch { /* private mode */ }
         applySidebarChrome();
@@ -2728,6 +3524,21 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     applySidebarChrome();
     syncDrawerA11y();
     syncChapterTools();
+  });
+
+  // 跨模組學習狀態同步（匯入 JSON 備份、快測結算、OCAP 演練、筆記與劃記變更）
+  window.addEventListener(LEARNING_STATE_EVENT, () => {
+    syncLearningSetsFromStore();
+    updateStudyProgress();
+    renderSidebar(chapterFilterEl ? chapterFilterEl.value : '');
+    if (currentChapterId) {
+      updateReadButtonUI(currentChapterId);
+      updateBookmarkButtonUI(currentChapterId);
+      renderChapterDrawerHighlights(currentChapterId);
+    }
+    if (document.body.classList.contains('is-home')) {
+      renderHomeContinueBar();
+    }
   });
 
   // 初始載入與初始化

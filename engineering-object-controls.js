@@ -4,6 +4,7 @@ import { PHYSICS_CALCULATORS } from './data/calculators-data.js';
 import { OCAP_TREES } from './data/ocap-data.js';
 import { CONCEPT_QUIZZES } from './data/quiz-data.js';
 import { EIGHT_D_DISCIPLINES, generate8dFromOcap, export8dToMarkdown } from './data/eight-d-data.js';
+import { recordQuizResult, recordOcapDrill } from './learning-state.js';
 import { renderSensitivityPlot } from './data/curve-plotter.js';
 import { prepareDiagramReading, bindDiagramReading, disposeDiagramReading, portableDiagram } from './engineering-diagram-reader.js';
 import { bindScrollFade, revealActiveTab } from './route-chrome.js';
@@ -659,6 +660,7 @@ export function openQuizModal(chId, lang, doc) {
   let currentQ = 0;
   let selectedOption = null; // 畫面上的第幾個選項
   let isAnswered = false;
+  let recorded = false;
   const orders = quizList.map(q => shuffledOrder(q.optionsZh.length));
   const wrong = []; // 答錯的題號
 
@@ -676,8 +678,13 @@ export function openQuizModal(chId, lang, doc) {
     const total = quizList.length;
     const right = total - wrong.length;
     const score = isLast ? `<p class="quiz-score">${lang === 'en' ? `You got ${right} of ${total} right` : `${total} 題答對 ${right} 題`}</p>` : '';
+    const savedNotice = isLast && wrong.length > 0
+      ? `<p class="quiz-saved-notice">${lang === 'en'
+        ? 'Wrong items saved for #labs review. '
+        : '錯題已記錄，可至 #labs 複習。'}<a class="quiz-labs-review-link" href="#labs/wrong-review">${lang === 'en' ? 'Open Wrong-Question Review →' : '前往錯題複習 →'}</a></p>`
+      : '';
     const review = links ? `<p>${lang === 'en' ? 'Reread in this chapter' : '回到課文看這一段'}</p><ul>${links}</ul>` : '';
-    return score || review ? `<div class="quiz-review">${score}${review}</div>` : '';
+    return score || review || savedNotice ? `<div class="quiz-review">${score}${savedNotice}${review}</div>` : '';
   }
 
   function render() {
@@ -762,6 +769,14 @@ export function openQuizModal(chId, lang, doc) {
       if (selectedOption === null) return;
       isAnswered = true;
       if (orders[currentQ][selectedOption] !== quizList[currentQ].answer) wrong.push(currentQ);
+      if (currentQ === quizList.length - 1 && !recorded) {
+        recorded = true;
+        recordQuizResult(chId, {
+          score: quizList.length - wrong.length,
+          total: quizList.length,
+          wrongIndices: [...wrong]
+        });
+      }
       render();
     });
 
@@ -777,7 +792,7 @@ export function openQuizModal(chId, lang, doc) {
     });
 
     // 關掉快測和底下的全螢幕模型，跳到段落由 app.js 的站內連結處理
-    dialog.querySelectorAll('.quiz-section-link').forEach(link => {
+    dialog.querySelectorAll('.quiz-section-link, .quiz-labs-review-link').forEach(link => {
       link.addEventListener('click', () => doc.querySelectorAll('dialog[open]').forEach(open => open.close()));
     });
   }
@@ -794,6 +809,242 @@ export function openQuizModal(chId, lang, doc) {
   dialog.showModal();
 }
 
+const clampPercent = val => Math.max(0, Math.min(100, Math.round(val)));
+
+/**
+ * 將 OCAP_TREES 單一章節資料決定性地映射為 4 階段互動演練情境。
+ *
+ * @param {object} ocap
+ * @returns {Array<object>}
+ */
+export function buildOcapDrillStages(ocap) {
+  const steps = Array.isArray(ocap?.steps) ? ocap.steps : [];
+  const step1 = steps[1] || steps.find(s => s.type !== 'trigger') || steps[0] || {};
+  const step2 = steps[2] || steps[Math.floor(steps.length / 2)] || step1;
+  const step3 = steps[3] || [...steps].reverse().find(s => s.type === 'decision') || steps[Math.max(0, steps.length - 2)] || step2;
+  const step4 = steps[steps.length - 1] || step3;
+
+  const s1Zh = step1.textZh || ocap?.containmentZh || '執行 MES 鎖批與機台隔離';
+  const s1En = step1.textEn || ocap?.containmentEn || 'Execute MES lot hold and tool isolation';
+  const s2Zh = step2.textZh || ocap?.rcaZh || '查核機台日誌、量測訊號與物理跡證';
+  const s2En = step2.textEn || ocap?.rcaEn || 'Audit tool logs, metrology traces, and physical evidence';
+  const s3Zh = step3.textZh || step3.yesLabelZh || '評估批次重工可行性或判廢邊界';
+  const s3En = step3.textEn || step3.yesLabelEn || 'Assess lot rework margin vs scrap boundary';
+  const s4Zh = step4.textZh || ocap?.dispositionZh || '依驗證結果執行處置並更新 FDC 互鎖';
+  const s4En = step4.textEn || ocap?.dispositionEn || 'Execute validated disposition and update FDC interlocks';
+
+  const contZh = ocap?.containmentZh || s1Zh;
+  const contEn = ocap?.containmentEn || s1En;
+  const rcaZh = ocap?.rcaZh || s2Zh;
+  const rcaEn = ocap?.rcaEn || s2En;
+  const dispZh = ocap?.dispositionZh || s4Zh;
+  const dispEn = ocap?.dispositionEn || s4En;
+
+  return [
+    {
+      id: 'containment',
+      stageNum: 1,
+      titleZh: '階段 1：緊急防堵隔離',
+      titleEn: 'Stage 1: Immediate Containment',
+      promptZh: `線邊監控已觸發異常警報，應如何執行第一時間防堵？`,
+      promptEn: 'An excursion trigger has fired on the line. What is your immediate containment action?',
+      standardZh: `${s1Zh}（${contZh}）`,
+      standardEn: `${s1En} (${contEn})`,
+      choices: [
+        {
+          id: 'optimal',
+          labelZh: `依 OCAP 立即執行防堵：${s1Zh}`,
+          labelEn: `Follow OCAP containment: ${s1En}`,
+          feedbackZh: `處置精準：即時鎖定風險晶圓並隔離機台，防止異常繼續蔓延至後續在製品（${contZh}）。`,
+          feedbackEn: `Optimal containment: Affected wafers are quarantined and tool dispatch is locked before defect propagation (${contEn}).`,
+          scrapDelta: -5,
+          downtimeDelta: 2,
+          isOptimal: true
+        },
+        {
+          id: 'premature',
+          labelZh: '先口頭提醒現場人員觀察，暫不鎖批以免影響產線產出',
+          labelEn: 'Verbally notify the floor and keep dispatching wafers without a lot hold',
+          feedbackZh: '高報廢風險：未鎖批隔離導致異常機台持續加工後續晶圓，異常批數與報廢損失急遽擴大。',
+          feedbackEn: 'High scrap risk: Skipping lot hold allows the drifting tool to process downstream wafers, compounding scrap exposure.',
+          scrapDelta: 30,
+          downtimeDelta: -5,
+          isOptimal: false
+        },
+        {
+          id: 'hardstop',
+          labelZh: '直接切斷整個無塵室分區機台電源並凍結不相干產品線 24 小時',
+          labelEn: 'Shut down power across the entire bay and freeze unrelated product lines for 24 hours',
+          feedbackZh: '過度停機風險：防堵範圍失焦，導致無關正常機台全面停擺，造成不必要的交期延誤。',
+          feedbackEn: 'Excessive downtime risk: Over-broad shutdown halts healthy tools across the bay, spiking cycle-time loss.',
+          scrapDelta: -5,
+          downtimeDelta: 30,
+          isOptimal: false
+        }
+      ]
+    },
+    {
+      id: 'investigation',
+      stageNum: 2,
+      titleZh: '階段 2：根因排查與證據收集',
+      titleEn: 'Stage 2: Root Cause Investigation',
+      promptZh: '完成防堵後，接下來應如何定位製程或設備異常根因？',
+      promptEn: 'With containment in place, how do you investigate the physical or tool root cause?',
+      standardZh: `${s2Zh}（${rcaZh}）`,
+      standardEn: `${s2En} (${rcaEn})`,
+      choices: [
+        {
+          id: 'premature',
+          labelZh: '直接清除機台警報並補登交接記錄，立即重新派工試跑產品',
+          labelEn: 'Reset the tool alarm, backfill the shift log, and resume product runs immediately',
+          feedbackZh: '高報廢風險：未排查根因即復機，潛在異常機制依然存在，產品良率將再次崩跌。',
+          feedbackEn: 'High scrap risk: Resetting alarms without diagnostics leaves the root failure mechanism active on the next lot.',
+          scrapDelta: 28,
+          downtimeDelta: -5,
+          isOptimal: false
+        },
+        {
+          id: 'optimal',
+          labelZh: `依 OCAP 執行根因查核：${s2Zh}`,
+          labelEn: `Follow OCAP investigation: ${s2En}`,
+          feedbackZh: `排查有效：透過數據軌跡與物性檢測鎖定源頭（${rcaZh}），兼顧除錯精準與修復時效。`,
+          feedbackEn: `Effective RCA: Sensor traces and metrology data isolate the excursion source (${rcaEn}) with controlled downtime.`,
+          scrapDelta: -5,
+          downtimeDelta: 2,
+          isOptimal: true
+        },
+        {
+          id: 'hardstop',
+          labelZh: '未檢視任何感測器日誌即破真空全面拆解腔體並更換全套零件',
+          labelEn: 'Vent and tear down the entire chamber before inspecting any sensor logs',
+          feedbackZh: '高停機風險：盲目拆機不僅拉長復機驗證工時，還可能破壞原始故障跡證而誤判真因。',
+          feedbackEn: 'High downtime risk: Blind teardown destroys forensic evidence and adds massive chamber recovery delay.',
+          scrapDelta: -2,
+          downtimeDelta: 28,
+          isOptimal: false
+        }
+      ]
+    },
+    {
+      id: 'decision',
+      stageNum: 3,
+      titleZh: '階段 3：OCAP 決策關卡判定',
+      titleEn: 'Stage 3: OCAP Decision Gate',
+      promptZh: `面對決策關卡「${s3Zh}」，你會採用哪一項工程判定準則？`,
+      promptEn: `At decision gate "${s3En}", which engineering criterion will you apply?`,
+      standardZh: s3Zh,
+      standardEn: s3En,
+      choices: [
+        {
+          id: 'hardstop',
+          labelZh: '不經工程評估與量測邊界比對，直接將所有暫存批全數判廢',
+          labelEn: 'Scrap all quarantined lots immediately without checking metrology or rework margin',
+          feedbackZh: '雙重損失風險：原本可透過重工或降規挽救的晶圓遭誤殺報廢，且補投片加劇產線瓶頸。',
+          feedbackEn: 'Compounded loss: Recoverable wafers are unnecessarily scrapped while re-starts overload fab capacity.',
+          scrapDelta: 22,
+          downtimeDelta: 20,
+          isOptimal: false
+        },
+        {
+          id: 'premature',
+          labelZh: '手動覆寫 MES 互鎖強制放行，將異常確認留到出貨端再抽驗',
+          labelEn: 'Override MES interlocks to force-release the lot and defer checks to outgoing QA',
+          feedbackZh: '高報廢風險：帶病晶圓流入後段製程，將造成更高價值的封裝與測試沉沒成本損失。',
+          feedbackEn: 'High scrap risk: Escaping defective wafers into downstream steps multiplies value-added scrap cost.',
+          scrapDelta: 32,
+          downtimeDelta: -5,
+          isOptimal: false
+        },
+        {
+          id: 'optimal',
+          labelZh: `依 OCAP 決策門檻評估：${s3Zh}`,
+          labelEn: `Apply OCAP gate: ${s3En}`,
+          feedbackZh: '決策合規：以實測數據對照重工耐受與放行準則，避免盲目報廢也杜絕異常漏網。',
+          feedbackEn: 'Compliant gate decision: Metrology evidence governs rework vs scrap boundaries with zero blind escapes.',
+          scrapDelta: -5,
+          downtimeDelta: 2,
+          isOptimal: true
+        }
+      ]
+    },
+    {
+      id: 'disposition',
+      stageNum: 4,
+      titleZh: '階段 4：批次處置與防再發閉鎖',
+      titleEn: 'Stage 4: Lot Disposition & Closure',
+      promptZh: '最後應如何執行受影響批次處置並完成防再發機制閉環？',
+      promptEn: 'How will you finalize lot disposition and close the loop against recurrence?',
+      standardZh: `${s4Zh}（${dispZh}）`,
+      standardEn: `${s4En} (${dispEn})`,
+      choices: [
+        {
+          id: 'optimal',
+          labelZh: `依 OCAP 處置放行並強化防呆：${s4Zh}`,
+          labelEn: `Execute OCAP disposition & interlock: ${s4En}`,
+          feedbackZh: `完美結案：${dispZh}，並同步更新製程防呆互鎖以防止同類異常復發。`,
+          feedbackEn: `Clean closure: ${dispEn}, paired with updated FDC/MES interlocks to prevent recurrence.`,
+          scrapDelta: -5,
+          downtimeDelta: 2,
+          isOptimal: true
+        },
+        {
+          id: 'premature',
+          labelZh: '僅抽測 1 片未達基準即全批放行，且不更新管制界限與互鎖',
+          labelEn: 'Spot-check 1 wafer below baseline, release the lot, and skip interlock updates',
+          feedbackZh: '高報廢風險：抽樣不足且缺乏防再發互鎖，同類異常在數個班次內極可能再度爆發。',
+          feedbackEn: 'High scrap risk: Insufficient sampling and missing interlocks leave the line exposed to repeat excursions.',
+          scrapDelta: 30,
+          downtimeDelta: -5,
+          isOptimal: false
+        },
+        {
+          id: 'hardstop',
+          labelZh: '即使控片驗證全部達標，仍無限期封鎖機台並凍結所有配方',
+          labelEn: 'Keep the tool locked indefinitely even after monitor wafers pass all baseline checks',
+          feedbackZh: '高停機風險：機台在驗證通過後仍無法釋出產能，造成嚴重的產線排程壅塞。',
+          feedbackEn: 'High downtime risk: Keeping a qualified tool locked starves fab capacity and inflates queue time.',
+          scrapDelta: -5,
+          downtimeDelta: 28,
+          isOptimal: false
+        }
+      ]
+    }
+  ];
+}
+
+function buildCustomDrill8dReport(chId, lang, drill, stages, score, outcomeText) {
+  const base = generate8dFromOcap(chId, lang);
+  const isEn = lang === 'en';
+  const lines = stages.map((stage, idx) => {
+    const decision = drill.decisions[idx];
+    const stageTitle = isEn ? stage.titleEn : stage.titleZh;
+    const chosen = decision
+      ? (isEn ? decision.choice.labelEn : decision.choice.labelZh)
+      : (isEn ? 'Not selected' : '未選擇');
+    const std = isEn ? stage.standardEn : stage.standardZh;
+    const tag = decision?.choice.isOptimal
+      ? (isEn ? 'Aligned with OCAP' : '符合標準')
+      : (isEn ? 'Deviation' : '偏差處置');
+    return isEn
+      ? `- ${stageTitle} [${tag}]\n  Your Decision: ${chosen}\n  Standard OCAP: ${std}`
+      : `- ${stageTitle}【${tag}】\n  演練決策：${chosen}\n  標準 OCAP：${std}`;
+  }).join('\n');
+
+  const summaryBlock = isEn
+    ? `[OCAP Drill Assessment]\nScore: ${score} / 100 (${outcomeText})\nProjected Scrap Risk: ${drill.scrapRisk}% | Downtime Risk: ${drill.downtimeRisk}%\n\n[Decision Comparison Log]\n${lines}`
+    : `【OCAP 實戰演練評估】\n演練得分：${score} / 100（${outcomeText}）\n預估報廢風險：${drill.scrapRisk}% ｜ 停機風險：${drill.downtimeRisk}%\n\n【四階段決策對照紀錄】\n${lines}`;
+
+  return {
+    ...base,
+    title: isEn ? `${base.title} (Drill Log)` : `${base.title}（實戰演練客製化版）`,
+    d2: `${base.d2}\n\n${isEn ? `[Drill Risk Snapshot] Scrap Risk ${drill.scrapRisk}%, Downtime Risk ${drill.downtimeRisk}%` : `【演練風險快照】報廢風險 ${drill.scrapRisk}% ｜ 停機風險 ${drill.downtimeRisk}%`}`,
+    d3: `${base.d3}\n\n${isEn ? `Stage 1 Decision: ${drill.decisions[0] ? drill.decisions[0].choice.labelEn : 'N/A'}` : `階段 1 防堵演練決策：${drill.decisions[0] ? drill.decisions[0].choice.labelZh : '未記錄'}`}`,
+    d4: `${base.d4}\n\n${summaryBlock}`,
+    d6: `${base.d6}\n\n${isEn ? `Stage 4 Disposition Decision: ${drill.decisions[3] ? drill.decisions[3].choice.labelEn : 'N/A'}` : `階段 4 處置演練決策：${drill.decisions[3] ? drill.decisions[3].choice.labelZh : '未記錄'}`}`,
+    d8: `${base.d8}\n\n${isEn ? `Drill Sign-off: ${score}/100 (${outcomeText})` : `演練結案評核：${score} / 100（${outcomeText}）`}`
+  };
+}
+
 export function openOcapModal(chId, lang, doc) {
   const ocap = OCAP_TREES[chId];
   if (!ocap) return;
@@ -802,13 +1053,15 @@ export function openOcapModal(chId, lang, doc) {
   dialog.className = 'ocap-modal';
   dialog.setAttribute('aria-label', lang === 'en' ? ocap.titleEn : ocap.titleZh);
 
-  const title = lang === 'en' ? ocap.titleEn : ocap.titleZh;
-  const trigger = lang === 'en' ? ocap.triggerEn : ocap.triggerZh;
-  const containment = lang === 'en' ? ocap.containmentEn : ocap.containmentZh;
-  const rca = lang === 'en' ? ocap.rcaEn : ocap.rcaZh;
-  const disposition = lang === 'en' ? ocap.dispositionEn : ocap.dispositionZh;
-  const prevention = lang === 'en' ? ocap.preventionEn : ocap.preventionZh;
+  const isEn = lang === 'en';
+  const title = isEn ? ocap.titleEn : ocap.titleZh;
+  const trigger = isEn ? ocap.triggerEn : ocap.triggerZh;
+  const containment = isEn ? ocap.containmentEn : ocap.containmentZh;
+  const rca = isEn ? ocap.rcaEn : ocap.rcaZh;
+  const disposition = isEn ? ocap.dispositionEn : ocap.dispositionZh;
+  const prevention = isEn ? ocap.preventionEn : ocap.preventionZh;
   const steps = ocap.steps || [];
+  const stages = buildOcapDrillStages(ocap);
 
   const stepTypeLabelsZh = {
     trigger: '觸發警報',
@@ -818,82 +1071,245 @@ export function openOcapModal(chId, lang, doc) {
     action: '執行處置'
   };
 
+  let activeMode = 'view';
+  let customDrillReport = null;
+  const drill = {
+    stepIdx: 0,
+    scrapRisk: 15,
+    downtimeRisk: 10,
+    decisions: [],
+    finished: false,
+    recorded: false
+  };
+
+  function computeDrillOutcome() {
+    const optimalCount = drill.decisions.filter(d => d?.choice?.isOptimal).length;
+    const riskWeighted = drill.scrapRisk * 0.65 + drill.downtimeRisk * 0.35;
+    const score = clampPercent((optimalCount / stages.length) * 75 + Math.max(0, 100 - riskWeighted) * 0.25);
+    const outcomeKey = score >= 85 ? 'optimal' : score >= 60 ? 'acceptable' : 'high_risk';
+    const outcomeText = isEn
+      ? (outcomeKey === 'optimal' ? 'Optimal Execution' : outcomeKey === 'acceptable' ? 'Acceptable with Risks' : 'High-Risk Deviation')
+      : (outcomeKey === 'optimal' ? '處置精準' : outcomeKey === 'acceptable' ? '尚可接受' : '高風險偏差');
+    return { score, outcomeKey, outcomeText };
+  }
+
+  function renderViewBodyHtml() {
+    return `
+      <div class="ocap-alert-banner">
+        <div class="ocap-alert-item trigger-item">
+          <span class="alert-tag trigger-tag">${icon('risk')}${isEn ? 'TRIGGER SIGNAL' : '異常觸發條件'}</span>
+          <p class="alert-desc">${escapeHtml(trigger)}</p>
+        </div>
+        <div class="ocap-alert-item containment-item">
+          <span class="alert-tag containment-tag">${icon('stop')}${isEn ? 'CONTAINMENT ACTION' : '緊急防堵隔離'}</span>
+          <p class="alert-desc">${escapeHtml(containment)}</p>
+        </div>
+      </div>
+
+      <div class="ocap-flow-section">
+        <h3 class="section-title">${isEn ? '5-Stage Diagnostic Decision Flowchart' : '五階段應變處置決策流程圖'}</h3>
+        <div class="ocap-flow-grid">
+          ${steps.map((s, idx) => {
+            const text = isEn ? s.textEn : s.textZh;
+            const rawType = (s.type || 'step').toLowerCase();
+            const typeLabel = isEn ? rawType.toUpperCase() : (stepTypeLabelsZh[rawType] || '處置步驟');
+            return `
+              <div class="ocap-step-node step-${s.type || 'standard'}">
+                <div class="step-num-badge">${isEn ? `STAGE 0${idx + 1}` : `階段 0${idx + 1}`}</div>
+                <div class="step-type-lbl">${escapeHtml(typeLabel)}</div>
+                <div class="step-content">${escapeHtml(text)}</div>
+                ${idx < steps.length - 1 ? `<div class="step-connector-arrow">${icon('arrow-right')}</div>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="ocap-bottom-panels">
+        <div class="ocap-sub-panel rca-panel">
+          <h4 class="sub-title">${icon('search')}${isEn ? 'Root Cause Analysis (RCA)' : '根因排查方法'}</h4>
+          <p>${escapeHtml(rca)}</p>
+        </div>
+        <div class="ocap-sub-panel disp-panel">
+          <h4 class="sub-title">${icon('scales')}${isEn ? 'Wafer Lot Disposition' : '批次處置放行準則'}</h4>
+          <p>${escapeHtml(disposition)}</p>
+        </div>
+        <div class="ocap-sub-panel prev-panel">
+          <h4 class="sub-title">${icon('shield-check')}${isEn ? 'Long-Term Prevention' : '防再發工程閉鎖'}</h4>
+          <p>${escapeHtml(prevention)}</p>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderRiskMetersHtml() {
+    return `
+      <div class="ocap-risk-meters">
+        <div class="ocap-risk-meter" data-risk-type="scrap">
+          <div class="ocap-risk-meter-head">
+            <span>${isEn ? 'Scrap Risk' : '報廢風險'}</span>
+            <strong>${drill.scrapRisk}%</strong>
+          </div>
+          <div class="ocap-risk-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${drill.scrapRisk}" aria-label="${isEn ? 'Scrap Risk' : '報廢風險'}">
+            <span class="ocap-risk-fill ${drill.scrapRisk >= 50 ? 'is-high' : ''}" style="width:${drill.scrapRisk}%"></span>
+          </div>
+        </div>
+        <div class="ocap-risk-meter" data-risk-type="downtime">
+          <div class="ocap-risk-meter-head">
+            <span>${isEn ? 'Downtime Risk' : '停機風險'}</span>
+            <strong>${drill.downtimeRisk}%</strong>
+          </div>
+          <div class="ocap-risk-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${drill.downtimeRisk}" aria-label="${isEn ? 'Downtime Risk' : '停機風險'}">
+            <span class="ocap-risk-fill ${drill.downtimeRisk >= 50 ? 'is-high' : ''}" style="width:${drill.downtimeRisk}%"></span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderDrillBodyHtml() {
+    const stage = stages[drill.stepIdx] || stages[0];
+    const currentDecision = drill.decisions[drill.stepIdx];
+    const bannerHtml = `
+      <div class="ocap-drill-banner">
+        <div class="ocap-drill-banner-top">
+          <span class="alert-tag trigger-tag">${icon('risk')}${isEn ? 'EXCURSION TRIGGER' : '異常觸發實境'}</span>
+          <span class="ocap-drill-step-pill">${drill.finished
+            ? (isEn ? 'Drill Completed (4 / 4)' : '演練完成（4 / 4）')
+            : (isEn ? `Stage ${drill.stepIdx + 1} / ${stages.length}` : `演練階段 ${drill.stepIdx + 1} / ${stages.length}`)}</span>
+        </div>
+        <p class="alert-desc">${escapeHtml(trigger)}</p>
+        ${renderRiskMetersHtml()}
+      </div>
+    `;
+
+    if (drill.finished) {
+      const { score, outcomeKey, outcomeText } = computeDrillOutcome();
+      return `
+        <div class="ocap-drill-stage">
+          ${bannerHtml}
+          <div class="ocap-drill-debrief">
+            <div class="ocap-drill-score-row">
+              <div>
+                <p class="ocap-drill-kicker">${isEn ? 'DRILL DEBRIEF' : '演練結算評估'}</p>
+                <h3>${isEn ? `Final Score: ${score} / 100` : `演練得分：${score} / 100`}</h3>
+              </div>
+              <span class="ocap-drill-outcome is-${outcomeKey}">${escapeHtml(outcomeText)}</span>
+            </div>
+            <div class="ocap-drill-compare">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">${isEn ? 'Stage' : '演練階段'}</th>
+                    <th scope="col">${isEn ? 'Your Decision' : '你的決策'}</th>
+                    <th scope="col">${isEn ? 'Standard OCAP' : '標準 OCAP 規範'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${stages.map((st, idx) => {
+                    const dec = drill.decisions[idx];
+                    const ok = Boolean(dec?.choice?.isOptimal);
+                    return `
+                      <tr class="${ok ? 'is-optimal' : 'is-deviation'}">
+                        <th scope="row">${escapeHtml(isEn ? st.titleEn : st.titleZh)}</th>
+                        <td>${escapeHtml(dec ? (isEn ? dec.choice.labelEn : dec.choice.labelZh) : '—')}</td>
+                        <td>${escapeHtml(isEn ? st.standardEn : st.standardZh)}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="ocap-drill-debrief-actions">
+              <button type="button" class="btn-generate-drill-8d">${icon('printer')}${isEn ? 'Generate Custom 8D Report' : '產出客製化 8D Markdown 報告'}</button>
+              <button type="button" class="btn-restart-drill">${isEn ? 'Restart Drill' : '重新演練'}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const stageTitle = isEn ? stage.titleEn : stage.titleZh;
+    const stagePrompt = isEn ? stage.promptEn : stage.promptZh;
+    return `
+      <div class="ocap-drill-stage">
+        ${bannerHtml}
+        <div class="ocap-drill-question">
+          <h3>${escapeHtml(stageTitle)}</h3>
+          <p>${escapeHtml(stagePrompt)}</p>
+        </div>
+        <div class="ocap-drill-choices" role="group" aria-label="${escapeHtml(stageTitle)}">
+          ${stage.choices.map((ch, idx) => {
+            const isPicked = currentDecision?.choiceIdx === idx;
+            const cls = [
+              'ocap-drill-choice',
+              isPicked ? 'is-selected' : '',
+              currentDecision && isPicked ? (ch.isOptimal ? 'is-optimal' : 'is-risky') : ''
+            ].filter(Boolean).join(' ');
+            return `
+              <button type="button" class="${cls}" data-choice-idx="${idx}" ${currentDecision ? 'disabled' : ''}>
+                <span class="opt-prefix">${String.fromCharCode(65 + idx)}.</span>
+                <span class="opt-text">${escapeHtml(isEn ? ch.labelEn : ch.labelZh)}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        ${currentDecision ? `
+          <div class="ocap-drill-feedback ${currentDecision.choice.isOptimal ? 'is-optimal' : 'is-risky'}" role="status" aria-live="polite">
+            <p class="ocap-drill-feedback-deltas">
+              <span>${isEn ? `Scrap Risk ${currentDecision.choice.scrapDelta >= 0 ? '+' : ''}${currentDecision.choice.scrapDelta}%` : `報廢風險 ${currentDecision.choice.scrapDelta >= 0 ? '+' : ''}${currentDecision.choice.scrapDelta}%`}</span>
+              <span>${isEn ? `Downtime Risk ${currentDecision.choice.downtimeDelta >= 0 ? '+' : ''}${currentDecision.choice.downtimeDelta}%` : `停機風險 ${currentDecision.choice.downtimeDelta >= 0 ? '+' : ''}${currentDecision.choice.downtimeDelta}%`}</span>
+            </p>
+            <p>${escapeHtml(isEn ? currentDecision.choice.feedbackEn : currentDecision.choice.feedbackZh)}</p>
+            <button type="button" class="ocap-drill-next-btn">${drill.stepIdx < stages.length - 1
+              ? (isEn ? 'Next Stage →' : '下一步 →')
+              : (isEn ? 'View Drill Debrief →' : '查看演練總結 →')}</button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
   dialog.innerHTML = `
     <div class="ocap-shell">
       <header class="ocap-header">
         <div class="ocap-title-row">
-          <span class="ocap-badge">${lang === 'en' ? 'OCAP STANDARD PROCEDURE' : 'OCAP 異常處置標準流程'}</span>
+          <span class="ocap-badge">${isEn ? 'OCAP STANDARD PROCEDURE' : 'OCAP 異常處置標準流程'}</span>
           <h2 class="ocap-title">${escapeHtml(title)}</h2>
+          <nav class="ocap-mode-tabs" role="tablist" aria-label="${isEn ? 'OCAP mode switcher' : 'OCAP 模式切換'}">
+            <button type="button" class="ocap-mode-tab is-active" role="tab" aria-selected="true" data-ocap-mode="view">${isEn ? 'Standard View' : '標準流程檢視'}</button>
+            <button type="button" class="ocap-mode-tab" role="tab" aria-selected="false" data-ocap-mode="drill">${isEn ? 'Drill Mode' : '實戰演練模式'}</button>
+          </nav>
         </div>
         <div class="ocap-header-actions">
-          <button type="button" class="btn-print-8d" aria-expanded="false" title="${lang === 'en' ? 'View, print, or export formal 8D problem solving sheet' : '檢視、列印或匯出標準 8D 異常處置工程表單'}">${icon('printer')}${lang === 'en' ? '8D Sheet' : '8D 異常報告'}</button>
-          <button type="button" class="ocap-close-btn" title="${lang === 'en' ? 'Close (Esc)' : '關閉視窗'}">${icon('close')}</button>
+          <button type="button" class="btn-print-8d" aria-expanded="false" title="${isEn ? 'View, print, or export formal 8D problem solving sheet' : '檢視、列印或匯出標準 8D 異常處置工程表單'}">${icon('printer')}${isEn ? '8D Sheet' : '8D 異常報告'}</button>
+          <button type="button" class="ocap-close-btn" title="${isEn ? 'Close (Esc)' : '關閉視窗'}">${icon('close')}</button>
         </div>
       </header>
 
       <div class="ocap-body">
-        <div class="ocap-alert-banner">
-          <div class="ocap-alert-item trigger-item">
-            <span class="alert-tag trigger-tag">${icon('risk')}${lang === 'en' ? 'TRIGGER SIGNAL' : '異常觸發條件'}</span>
-            <p class="alert-desc">${escapeHtml(trigger)}</p>
-          </div>
-          <div class="ocap-alert-item containment-item">
-            <span class="alert-tag containment-tag">${icon('stop')}${lang === 'en' ? 'CONTAINMENT ACTION' : '緊急防堵隔離'}</span>
-            <p class="alert-desc">${escapeHtml(containment)}</p>
-          </div>
-        </div>
-
-        <div class="ocap-flow-section">
-          <h3 class="section-title">${lang === 'en' ? '5-Stage Diagnostic Decision Flowchart' : '五階段應變處置決策流程圖'}</h3>
-          <div class="ocap-flow-grid">
-            ${steps.map((s, idx) => {
-              const text = lang === 'en' ? s.textEn : s.textZh;
-              const rawType = (s.type || 'step').toLowerCase();
-              const typeLabel = lang === 'en' ? rawType.toUpperCase() : (stepTypeLabelsZh[rawType] || '處置步驟');
-              return `
-                <div class="ocap-step-node step-${s.type || 'standard'}">
-                  <div class="step-num-badge">${lang === 'en' ? `STAGE 0${idx + 1}` : `階段 0${idx + 1}`}</div>
-                  <div class="step-type-lbl">${escapeHtml(typeLabel)}</div>
-                  <div class="step-content">${escapeHtml(text)}</div>
-                  ${idx < steps.length - 1 ? `<div class="step-connector-arrow">${icon('arrow-right')}</div>` : ''}
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-
-        <div class="ocap-bottom-panels">
-          <div class="ocap-sub-panel rca-panel">
-            <h4 class="sub-title">${icon('search')}${lang === 'en' ? 'Root Cause Analysis (RCA)' : '根因排查方法'}</h4>
-            <p>${escapeHtml(rca)}</p>
-          </div>
-          <div class="ocap-sub-panel disp-panel">
-            <h4 class="sub-title">${icon('scales')}${lang === 'en' ? 'Wafer Lot Disposition' : '批次處置放行準則'}</h4>
-            <p>${escapeHtml(disposition)}</p>
-          </div>
-          <div class="ocap-sub-panel prev-panel">
-            <h4 class="sub-title">${icon('shield-check')}${lang === 'en' ? 'Long-Term Prevention' : '防再發工程閉鎖'}</h4>
-            <p>${escapeHtml(prevention)}</p>
-          </div>
-        </div>
+        ${renderViewBodyHtml()}
       </div>
     </div>
   `;
 
   const btn8d = dialog.querySelector('.btn-print-8d');
   const ocapBody = dialog.querySelector('.ocap-body');
-  btn8d?.addEventListener('click', () => {
+  const modeTabs = [...dialog.querySelectorAll('.ocap-mode-tab')];
+
+  function createOrUpdate8dPanel(reportData, forceOpen = false) {
     let panel = ocapBody?.querySelector('.ocap-8d-panel');
-    if (panel) {
+    if (panel && !forceOpen) {
       panel.hidden = !panel.hidden;
-      btn8d.setAttribute('aria-expanded', String(!panel.hidden));
+      btn8d?.setAttribute('aria-expanded', String(!panel.hidden));
       if (!panel.hidden) panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       return;
     }
-    const report = generate8dFromOcap(chId, lang);
+    if (panel) panel.remove();
+    const report = reportData || customDrillReport || generate8dFromOcap(chId, lang);
     panel = doc.createElement('section');
     panel.className = 'ocap-8d-panel';
-    panel.setAttribute('aria-label', lang === 'en' ? '8D Excursion Report' : '8D 異常改善工程報告');
+    panel.setAttribute('aria-label', isEn ? '8D Excursion Report' : '8D 異常改善工程報告');
     panel.innerHTML = `
       <div class="ocap-8d-header">
         <div>
@@ -901,16 +1317,16 @@ export function openOcapModal(chId, lang, doc) {
           <p class="ocap-8d-meta">${escapeHtml(report.reportId)} · ${escapeHtml(report.date)}</p>
         </div>
         <div class="ocap-8d-actions">
-          <button type="button" class="btn-export-8d-md">${lang === 'en' ? 'Export Markdown' : '匯出 Markdown'}</button>
-          <button type="button" class="btn-print-8d-now">${lang === 'en' ? 'Print Sheet' : '列印報告'}</button>
-          <button type="button" class="btn-close-8d" aria-label="${lang === 'en' ? 'Close 8D Report' : '收合 8D 報告'}">${icon('close')}</button>
+          <button type="button" class="btn-export-8d-md">${isEn ? 'Export Markdown' : '匯出 Markdown'}</button>
+          <button type="button" class="btn-print-8d-now">${isEn ? 'Print Sheet' : '列印報告'}</button>
+          <button type="button" class="btn-close-8d" aria-label="${isEn ? 'Close 8D Report' : '收合 8D 報告'}">${icon('close')}</button>
         </div>
       </div>
       <div class="ocap-8d-grid">
         ${EIGHT_D_DISCIPLINES.map((disc, idx) => {
           const stepKey = `d${idx + 1}`;
-          const stepTitle = lang === 'en' ? disc.titleEn : disc.titleZh;
-          const stepRole = lang === 'en' ? disc.roleEn : disc.roleZh;
+          const stepTitle = isEn ? disc.titleEn : disc.titleZh;
+          const stepRole = isEn ? disc.roleEn : disc.roleZh;
           return `
             <article class="ocap-8d-step">
               <h4>${escapeHtml(stepTitle)}</h4>
@@ -922,13 +1338,13 @@ export function openOcapModal(chId, lang, doc) {
       </div>
     `;
     ocapBody?.append(panel);
-    btn8d.setAttribute('aria-expanded', 'true');
+    btn8d?.setAttribute('aria-expanded', 'true');
     panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 
     panel.querySelector('.btn-close-8d')?.addEventListener('click', () => {
       panel.hidden = true;
-      btn8d.setAttribute('aria-expanded', 'false');
-      btn8d.focus();
+      btn8d?.setAttribute('aria-expanded', 'false');
+      btn8d?.focus();
     });
     panel.querySelector('.btn-print-8d-now')?.addEventListener('click', () => {
       doc.defaultView?.print?.();
@@ -945,6 +1361,91 @@ export function openOcapModal(chId, lang, doc) {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
+  }
+
+  function renderOcapBody() {
+    if (!ocapBody) return;
+    btn8d?.setAttribute('aria-expanded', 'false');
+    if (activeMode === 'view') {
+      ocapBody.innerHTML = renderViewBodyHtml();
+      return;
+    }
+    ocapBody.innerHTML = renderDrillBodyHtml();
+    bindDrillEvents();
+  }
+
+  function bindDrillEvents() {
+    if (!ocapBody) return;
+    ocapBody.querySelectorAll('.ocap-drill-choice').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (drill.decisions[drill.stepIdx]) return;
+        const choiceIdx = parseInt(btn.dataset.choiceIdx, 10);
+        const stage = stages[drill.stepIdx];
+        const choice = stage?.choices?.[choiceIdx];
+        if (!choice) return;
+        drill.scrapRisk = clampPercent(drill.scrapRisk + choice.scrapDelta);
+        drill.downtimeRisk = clampPercent(drill.downtimeRisk + choice.downtimeDelta);
+        drill.decisions[drill.stepIdx] = { choiceIdx, choice };
+        ocapBody.innerHTML = renderDrillBodyHtml();
+        bindDrillEvents();
+        ocapBody.querySelector('.ocap-drill-next-btn')?.focus({ preventScroll: true });
+      });
+    });
+
+    ocapBody.querySelector('.ocap-drill-next-btn')?.addEventListener('click', () => {
+      if (drill.stepIdx < stages.length - 1) {
+        drill.stepIdx += 1;
+        ocapBody.innerHTML = renderDrillBodyHtml();
+        bindDrillEvents();
+        ocapBody.querySelector('.ocap-drill-choice')?.focus({ preventScroll: true });
+      } else {
+        drill.finished = true;
+        const { score, outcomeKey } = computeDrillOutcome();
+        if (!drill.recorded) {
+          drill.recorded = true;
+          recordOcapDrill(chId, score, outcomeKey);
+        }
+        ocapBody.innerHTML = renderDrillBodyHtml();
+        bindDrillEvents();
+        ocapBody.querySelector('.btn-generate-drill-8d')?.focus({ preventScroll: true });
+      }
+    });
+
+    ocapBody.querySelector('.btn-generate-drill-8d')?.addEventListener('click', () => {
+      const { score, outcomeText } = computeDrillOutcome();
+      customDrillReport = buildCustomDrill8dReport(chId, lang, drill, stages, score, outcomeText);
+      createOrUpdate8dPanel(customDrillReport, true);
+    });
+
+    ocapBody.querySelector('.btn-restart-drill')?.addEventListener('click', () => {
+      drill.stepIdx = 0;
+      drill.scrapRisk = 15;
+      drill.downtimeRisk = 10;
+      drill.decisions = [];
+      drill.finished = false;
+      drill.recorded = false;
+      customDrillReport = null;
+      renderOcapBody();
+      ocapBody.querySelector('.ocap-drill-choice')?.focus({ preventScroll: true });
+    });
+  }
+
+  modeTabs.forEach(tabBtn => {
+    tabBtn.addEventListener('click', () => {
+      const nextMode = tabBtn.dataset.ocapMode;
+      if (!nextMode || nextMode === activeMode) return;
+      activeMode = nextMode;
+      modeTabs.forEach(btn => {
+        const on = btn.dataset.ocapMode === activeMode;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      renderOcapBody();
+    });
+  });
+
+  btn8d?.addEventListener('click', () => {
+    createOrUpdate8dPanel(activeMode === 'drill' && customDrillReport ? customDrillReport : null, false);
   });
 
   dialog.querySelector('.ocap-close-btn')?.addEventListener('click', () => {

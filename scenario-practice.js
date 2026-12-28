@@ -1,4 +1,5 @@
 import { getPreferredLang } from './extended-exploration.js';
+import { getScenarioPractice, saveScenarioPractice, clearScenarioPractice } from './learning-state.js';
 
 // 題目只整理既有教材；不把概念判斷當作生產處置或放行授權。
 export const EXERCISES = {
@@ -108,6 +109,26 @@ const responses = new Map();
 const isEnLang = () => getPreferredLang() === 'en';
 export const hasPractice = id => Boolean(EXERCISES[id]);
 
+function hasStorage() {
+  try {
+    return typeof globalThis !== 'undefined' && Boolean(globalThis.localStorage);
+  } catch {
+    return false;
+  }
+}
+
+function getSavedSelection(id) {
+  if (hasStorage()) {
+    const saved = getScenarioPractice()[id];
+    if (saved && Number.isInteger(saved.selected) && saved.selected >= 0) {
+      return saved.selected;
+    }
+    responses.delete(id);
+    return undefined;
+  }
+  return responses.get(id);
+}
+
 function feedback(id, selected) {
   if (selected === undefined) return '';
   const isEn = isEnLang();
@@ -123,7 +144,7 @@ export function renderPractice(id) {
   const isEn = isEnLang();
   const copy = isEn ? base.en : base.zh;
   const dict = isEn ? UI.en : UI.zh;
-  const selected = responses.get(id);
+  const selected = getSavedSelection(id);
   return `<section class="practice-panel" aria-labelledby="practiceTitle">
     <p class="explorer-kicker">${dict.kicker}</p><h3 id="practiceTitle" tabindex="-1">${copy.title}</h3>
     <p id="practiceQuestion">${copy.question}</p>
@@ -140,13 +161,15 @@ export function bindPractice(container, id) {
   const choices = [...panel.querySelectorAll('[data-answer]')];
   const reset = panel.querySelector('.practice-reset');
   choices.forEach((button, i) => button.addEventListener('click', () => {
-    responses.set(id, i);
+    const res = saveScenarioPractice(id, i, i === EXERCISES[id].answer);
+    if (!res.ok) responses.set(id, i);
     choices.forEach((choice, index) => choice.setAttribute('aria-pressed', String(index === i)));
     panel.querySelector('.practice-feedback').innerHTML = feedback(id, i);
     reset.hidden = false;
   }));
   reset.addEventListener('click', () => {
     responses.delete(id);
+    clearScenarioPractice(id);
     choices.forEach(choice => choice.setAttribute('aria-pressed', 'false'));
     panel.querySelector('.practice-feedback').textContent = '';
     reset.hidden = true;
