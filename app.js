@@ -54,6 +54,13 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       fab_flow_title: '十二站教學順序',
       home_parts_title: '依部進入',
       home_parts_lead: '每一部是一組章節的入口。章節數來自目錄，不是產能或市場數字。',
+      continue_kicker: '接續上次閱讀',
+      continue_cta: '繼續閱讀 →',
+      continue_progress_format: (core, total) => `已讀 ${core} / ${total} 章`,
+      toc_stage_01: '製程前導與元件基礎',
+      toc_stage_02: '晶圓前段製程與元件整合',
+      toc_stage_03: '量測良率與封裝測試',
+      toc_stage_04: '工廠系統、可靠度與工具附錄',
       home_figure_caption: '無塵室黃光區實景：一名穿全身無塵衣的操作員在不鏽鋼晶圓製程機台前作業，地面為高架穿孔地板（研究實驗室）。<span class="ds-fig-credit">照片：Tvien · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · <a href="https://commons.wikimedia.org/wiki/File:AMIS.JPG" target="_blank" rel="noopener noreferrer">來源 Wikimedia Commons</a></span>',
       explore_hero_kicker: '半導體製造概論 · 互動學習地圖',
       explore_hero_h1: '先看懂流程，再深入每一站',
@@ -103,7 +110,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 3.13.0',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 4.0.0',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜',
       atlas_stream_title: '晶圓多層微觀橫截面動態演變流',
       atlas_stream_aria: '晶圓橫截面演變圖',
@@ -215,6 +222,13 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       fab_flow_title: 'Twelve stations, one teaching order',
       home_parts_title: 'Enter by part',
       home_parts_lead: 'Each part is an entrance to a group of chapters. Counts come from the catalog, not from capacity or market data.',
+      continue_kicker: 'Continue Learning',
+      continue_cta: 'Resume →',
+      continue_progress_format: (core, total) => `${core} / ${total} read`,
+      toc_stage_01: 'Foundations & Fab Context',
+      toc_stage_02: 'Wafer Process Modules & Integration',
+      toc_stage_03: 'Metrology, Yield & Packaging',
+      toc_stage_04: 'Fab Systems, Reliability & Reference',
       home_figure_caption: 'Cleanroom yellow-light area: a fully gowned operator works at a stainless-steel wafer-processing tool on a raised perforated floor (research laboratory).<span class="ds-fig-credit">Photo: Tvien · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · <a href="https://commons.wikimedia.org/wiki/File:AMIS.JPG" target="_blank" rel="noopener noreferrer">via Wikimedia Commons</a></span>',
       explore_hero_kicker: 'Semiconductor Manufacturing · Interactive Learning Map',
       explore_hero_h1: 'Understand the Flow First, Deep-Dive Station by Station',
@@ -264,7 +278,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v3.13.0',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v4.0.0',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -361,6 +375,7 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
   // 本地偏好記憶
   const READ_STORAGE_KEY = 'semi_read_chapters';
+  const LAST_READ_STORAGE_KEY = 'semi_last_read';
   const BOOKMARK_STORAGE_KEY = 'semi_bookmarked_chapters';
   const EXPLORED_STORAGE_KEY = 'semi_explored_models';
   const FONT_STORAGE_KEY = 'semi_font_size';
@@ -728,8 +743,11 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 
     const t = I18N[currentLang] || I18N.zh;
 
-    // 標記已讀
+    // 標記已讀並記錄最後閱讀章節
     markChapterRead(chapter.id);
+    try {
+      localStorage.setItem(LAST_READ_STORAGE_KEY, JSON.stringify({ id: chapter.id, ts: Date.now() }));
+    } catch (_) {}
 
     // 更新網址 Hash (若不同)
     const returnContext = chapterReturnContext(chapter.id, from);
@@ -1831,15 +1849,66 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
     return groups;
   }
 
+  const TOC_STAGES = [
+    { id: 'stage-foundations', num: '01', key: 'toc_stage_01', parts: ['part-0', 'part-1'] },
+    { id: 'stage-wafer-fab', num: '02', key: 'toc_stage_02', parts: ['part-2', 'part-3'] },
+    { id: 'stage-quality-pack', num: '03', key: 'toc_stage_03', parts: ['part-4', 'part-5'] },
+    { id: 'stage-systems-ref', num: '04', key: 'toc_stage_04', parts: ['part-6', 'part-app'] }
+  ];
+
   function renderHome() {
     showRoutePanel('home');
     currentChapterId = '';
     updateSidebarActive('');
     const slot = document.getElementById('home-slot');
+    const continueBar = document.getElementById('homeContinueBar');
     const t = I18N[currentLang] || I18N.zh;
     const isEn = currentLang === 'en';
     if (tocListEl) tocListEl.innerHTML = '';
-    const cards = partGroups().map(group => {
+
+    if (continueBar) {
+      let lastChapter = null;
+      try {
+        const rawLast = JSON.parse(localStorage.getItem(LAST_READ_STORAGE_KEY) || 'null');
+        if (rawLast?.id) {
+          lastChapter = CHAPTER_CATALOG.find(c => c.id === rawLast.id) || null;
+        }
+      } catch (_) {}
+      if (!lastChapter) {
+        const visited = [...readChapters];
+        for (let i = visited.length - 1; i >= 0; i -= 1) {
+          const match = CHAPTER_CATALOG.find(c => c.id === visited[i]);
+          if (match) {
+            lastChapter = match;
+            break;
+          }
+        }
+      }
+      if (lastChapter) {
+        const chData = getChapterData(lastChapter, currentLang);
+        const coreRead = [...readChapters].filter(id => id.startsWith('ch')).length;
+        let displayTitle = chData.shortTitle;
+        if (!lastChapter.id.startsWith('app')) {
+          const code = t.chapter_num_prefix(lastChapter.num);
+          const cleanFull = chData.fullTitle.replace(/^第 \d+ 章　|^Chapter \d+:\s*/i, '').trim();
+          displayTitle = `${code} · ${cleanFull || chData.shortTitle}`;
+        }
+        continueBar.innerHTML = `
+          <div class="home-continue-meta">
+            <span class="home-continue-kicker">${escapeHtml(t.continue_kicker)}</span>
+            <span class="home-continue-title">${escapeHtml(displayTitle)}</span>
+            <span class="home-continue-progress">${escapeHtml(t.continue_progress_format(coreRead, 25))}</span>
+          </div>
+          <a class="home-continue-cta" href="#${escapeHtml(lastChapter.id)}">${escapeHtml(t.continue_cta)}</a>
+        `;
+        continueBar.hidden = false;
+      } else {
+        continueBar.innerHTML = '';
+        continueBar.hidden = true;
+      }
+    }
+
+    const renderPartCard = group => {
       const name = isEn ? (group.partEn || group.part) : group.part;
       const lead = PART_LEADS[group.partId]?.[isEn ? 1 : 0] || '';
       const readCount = group.chapters.filter(c => readChapters.has(c.id)).length;
@@ -1852,9 +1921,16 @@ import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
         return `<li><a href="#${c.id}"><b>${escapeHtml(String(num))}</b> <span>${escapeHtml(title)}</span>${read}</a></li>`;
       }).join('');
       return `<article class="part-card" style="--layer:${PART_LAYERS[group.partId]}"><span class="part-card-layer" aria-hidden="true"></span><div class="part-card-text"><h3><a href="#part/${group.partId}"><strong>${escapeHtml(name)}</strong></a></h3><p>${escapeHtml(lead)}</p><span class="part-card-progress">${escapeHtml(progressText)}</span></div><ol class="part-card-chapters">${chapters}</ol></article>`;
+    };
+
+    const groupsById = new Map(partGroups().map(group => [group.partId, group]));
+    const stagesHtml = TOC_STAGES.map(stage => {
+      const cards = stage.parts.map(pid => groupsById.get(pid)).filter(Boolean).map(renderPartCard).join('');
+      return `<section class="toc-stage-group" data-stage="${stage.id}" aria-labelledby="toc-${stage.id}"><div class="toc-stage-header" id="toc-${stage.id}"><span class="toc-stage-num">${stage.num}</span><span>${escapeHtml(t[stage.key] || '')}</span></div><div class="part-card-list">${cards}</div></section>`;
     }).join('');
-    slot.innerHTML = `<section class="home-toc" aria-labelledby="homePartsTitle"><h2 id="homePartsTitle">${t.home_parts_title}</h2><p>${t.home_parts_lead}</p><div class="part-card-list">${cards}</div></section>`;
-    document.getElementById('homeScenarios').innerHTML = SCENARIOS.map(s => `<li><a href="#explore/${s.id}"><strong>${escapeHtml(isEn ? s.questionEn : s.question)}</strong><span>${escapeHtml(isEn ? s.titleEn : s.title)}</span></a></li>`).join('');
+
+    slot.innerHTML = `<section class="home-toc" aria-labelledby="homePartsTitle"><h2 id="homePartsTitle">${t.home_parts_title}</h2><p>${t.home_parts_lead}</p><div class="toc-stage-groups">${stagesHtml}</div></section>`;
+    document.getElementById('homeScenarios').innerHTML = SCENARIOS.map(s => `<li><a href="#explore/${s.id}"><span class="home-ask-row-copy"><strong>${escapeHtml(isEn ? s.questionEn : s.question)}</strong><span>${escapeHtml(isEn ? s.titleEn : s.title)}</span></span><span class="home-ask-arrow" aria-hidden="true">→</span></a></li>`).join('');
     mountFabFlow(document.getElementById('home-fab-flow'), FAB_FLOW_NODES, isEn, t.fab_flow_title);
     enterPage();
     updateReadingProgress();

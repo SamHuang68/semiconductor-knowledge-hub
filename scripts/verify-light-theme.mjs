@@ -36,29 +36,46 @@ function check(desc, fn) {
 }
 
 /**
- * 計算 sRGB 十六進位或 RGB 值的相對明度 (Relative Luminance)
+ * 計算 sRGB 十六進位或 RGB/RGBA 值的相對明度 (Relative Luminance)
  * 公式: Y = 0.2126*R + 0.7152*G + 0.0722*B (WCAG 2.1)
+ * 半透明色彩以純白 (#ffffff) 基底混合後計算實際視覺明度。
  */
-function getRelativeLuminance(hex) {
-  let r = 0, g = 0, b = 0;
-  hex = hex.trim().toLowerCase();
-  if (hex.startsWith('#')) {
-    if (hex.length === 4) {
-      r = parseInt(hex[1] + hex[1], 16);
-      g = parseInt(hex[2] + hex[2], 16);
-      b = parseInt(hex[3] + hex[3], 16);
-    } else if (hex.length >= 7) {
-      r = parseInt(hex.slice(1, 3), 16);
-      g = parseInt(hex.slice(3, 5), 16);
-      b = parseInt(hex.slice(5, 7), 16);
+function getRelativeLuminance(color) {
+  let r = 0, g = 0, b = 0, a = 1;
+  const raw = String(color || '').trim().toLowerCase();
+  if (raw.startsWith('#')) {
+    if (raw.length === 4) {
+      r = parseInt(raw[1] + raw[1], 16);
+      g = parseInt(raw[2] + raw[2], 16);
+      b = parseInt(raw[3] + raw[3], 16);
+    } else if (raw.length >= 7) {
+      r = parseInt(raw.slice(1, 3), 16);
+      g = parseInt(raw.slice(3, 5), 16);
+      b = parseInt(raw.slice(5, 7), 16);
+      if (raw.length === 9) {
+        a = parseInt(raw.slice(7, 9), 16) / 255;
+      }
     }
-  } else if (hex.startsWith('rgb')) {
-    const parts = hex.match(/\d+/g);
-    if (parts && parts.length >= 3) {
-      r = parseInt(parts[0], 10);
-      g = parseInt(parts[1], 10);
-      b = parseInt(parts[2], 10);
+  } else if (raw.startsWith('rgb')) {
+    const inner = raw.slice(raw.indexOf('(') + 1, raw.lastIndexOf(')'));
+    const slashSplit = inner.split('/');
+    const rgbNums = slashSplit[0].match(/[\d.]+/g) || [];
+    if (rgbNums.length >= 3) {
+      r = parseFloat(rgbNums[0]);
+      g = parseFloat(rgbNums[1]);
+      b = parseFloat(rgbNums[2]);
     }
+    if (slashSplit[1] !== undefined) {
+      const alphaVal = slashSplit[1].trim();
+      a = alphaVal.endsWith('%') ? parseFloat(alphaVal) / 100 : parseFloat(alphaVal);
+    } else if (rgbNums.length >= 4) {
+      a = parseFloat(rgbNums[3]);
+    }
+  }
+  if (a < 1) {
+    r = r * a + 255 * (1 - a);
+    g = g * a + 255 * (1 - a);
+    b = b * a + 255 * (1 - a);
   }
   const [lr, lg, lb] = [r, g, b].map(v => {
     v /= 255;
@@ -66,6 +83,162 @@ function getRelativeLuminance(hex) {
   });
   return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
 }
+
+/**
+ * 去除 CSS 註解並走訪各層級區塊（支援 @layer 與縮排格式）
+ */
+function stripCssComments(css) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, '');
+}
+
+function collectCssRules(css) {
+  const clean = stripCssComments(css);
+  const rules = [];
+  const walk = (src, atContext = '') => {
+    let i = 0;
+    while (i < src.length) {
+      while (i < src.length && /\s/.test(src[i])) i++;
+      if (i >= src.length) break;
+      const braceIdx = src.indexOf('{', i);
+      const semiIdx = src.indexOf(';', i);
+      if (semiIdx !== -1 && (braceIdx === -1 || semiIdx < braceIdx)) {
+        i = semiIdx + 1;
+        continue;
+      }
+      if (braceIdx === -1) break;
+      const prelude = src.slice(i, braceIdx).trim();
+      let depth = 1;
+      let j = braceIdx + 1;
+      while (j < src.length && depth > 0) {
+        if (src[j] === '{') depth++;
+        else if (src[j] === '}') depth--;
+        j++;
+      }
+      const body = src.slice(braceIdx + 1, j - 1);
+      if (prelude.startsWith('@')) {
+        if (/^@(layer|media|supports|container)\b/i.test(prelude)) {
+          walk(body, atContext ? `${atContext} | ${prelude}` : prelude);
+        }
+      } else {
+        rules.push({ prelude, body, atContext });
+      }
+      i = j;
+    }
+  };
+  walk(clean);
+  return rules;
+}
+
+/**
+ * 從 design-tokens.css（與 styles.css 相容別名）解析 :root 與 [data-theme="litho-amber"] 的變數表
+ */
+function loadThemeTokens() {
+  const light = Object.create(null);
+  const amber = Object.create(null);
+  for (const file of ['design-tokens.css', 'styles.css']) {
+    const css = readFileSync(resolve(ROOT, file), 'utf8');
+    for (const rule of collectCssRules(css)) {
+      const selectors = rule.prelude.split(',').map(s => s.trim());
+      const target = selectors.includes(':root')
+        ? light
+        : selectors.includes('[data-theme="litho-amber"]')
+          ? amber
+          : null;
+      if (!target) continue;
+      for (const m of rule.body.matchAll(/(--[A-Za-z0-9_-]+)\s*:\s*([^;]+);/g)) {
+        target[m[1]] = m[2].trim();
+      }
+    }
+  }
+  return {
+    light,
+    'litho-amber': { ...light, ...amber }
+  };
+}
+
+function splitTopLevelVarArgs(inner) {
+  let depth = 0;
+  for (let i = 0; i < inner.length; i++) {
+    if (inner[i] === '(') depth++;
+    else if (inner[i] === ')') depth--;
+    else if (inner[i] === ',' && depth === 0) {
+      return [inner.slice(0, i).trim(), inner.slice(i + 1).trim()];
+    }
+  }
+  return [inner.trim(), ''];
+}
+
+function resolveCssValue(raw, tokens, depth = 0) {
+  if (depth > 8) return String(raw || '').trim();
+  const clean = String(raw || '').replace(/\s*!important\s*$/i, '').trim();
+  if (!clean.includes('var(')) return clean;
+  let out = '';
+  let i = 0;
+  while (i < clean.length) {
+    const idx = clean.indexOf('var(', i);
+    if (idx === -1) {
+      out += clean.slice(i);
+      break;
+    }
+    out += clean.slice(i, idx);
+    let d = 1;
+    let j = idx + 4;
+    while (j < clean.length && d > 0) {
+      if (clean[j] === '(') d++;
+      else if (clean[j] === ')') d--;
+      j++;
+    }
+    const [varName, fallback] = splitTopLevelVarArgs(clean.slice(idx + 4, j - 1));
+    const replacement = Object.prototype.hasOwnProperty.call(tokens, varName)
+      ? resolveCssValue(tokens[varName], tokens, depth + 1)
+      : fallback
+        ? resolveCssValue(fallback, tokens, depth + 1)
+        : '';
+    out += replacement;
+    i = j;
+  }
+  return out.trim();
+}
+
+function findPropertyForSelector(css, selector, propRegex, themeTokens, themeName) {
+  const rules = collectCssRules(css);
+  const matchSelector = (prelude, targetSel) =>
+    prelude.split(',').some(s => s.trim() === targetSel);
+  const extract = targetSel => {
+    let found = null;
+    for (const rule of rules) {
+      if (/@media\s+print\b/i.test(rule.atContext)) continue;
+      if (!matchSelector(rule.prelude, targetSel)) continue;
+      const m = rule.body.match(propRegex);
+      if (m) found = m[1].trim();
+    }
+    return found;
+  };
+  let raw = extract(selector);
+  if (themeName === 'litho-amber') {
+    const override = extract(`[data-theme="litho-amber"] ${selector}`);
+    if (override) raw = override;
+  }
+  if (!raw) return null;
+  return { raw, resolved: resolveCssValue(raw, themeTokens) };
+}
+
+function assertLightSurfaceAcrossThemes(css, selector, propRegex, themeTokens, labelPrefix = selector) {
+  for (const themeName of ['light', 'litho-amber']) {
+    const hit = findPropertyForSelector(css, selector, propRegex, themeTokens[themeName], themeName);
+    if (!hit) throw new Error(`未找到 ${labelPrefix} 設定`);
+    const resolved = hit.resolved;
+    if (!resolved || (!resolved.startsWith('#') && !resolved.startsWith('rgb'))) {
+      throw new Error(`${labelPrefix} [${themeName}] 無法解析色彩值 (${hit.raw} -> ${resolved})`);
+    }
+    const lum = getRelativeLuminance(resolved);
+    if (lum < 0.70) {
+      throw new Error(`${labelPrefix} [${themeName}] 背景 (${hit.raw} -> ${resolved}) 明度過低: ${lum.toFixed(3)} < 0.70`);
+    }
+  }
+}
+
+const THEME_TOKENS = loadThemeTokens();
 
 console.log('=== 開始檢驗 規則 0003 淡色系與載體對比門禁 (Rule 0003 Light Theme Gate) ===');
 
@@ -80,17 +253,21 @@ check('禁絕深暗色模式門禁：styles.css 不得存在 [data-theme="dark"]
 // 2. 檢驗 500nm 黃光微影濾光模式的基底明度 (必須 >= 0.70)
 check('無塵室 500nm 黃光微影模式淡色基底門禁：--bg-app 與 --bg-surface 明度 >= 0.70', () => {
   const css = readFileSync(resolve(ROOT, 'styles.css'), 'utf8');
-  const match = css.match(/\[data-theme="litho-amber"\]\s*\{([\s\S]*?)\}/);
-  if (!match) throw new Error('未找到 [data-theme="litho-amber"] 定義');
-  const block = match[1];
-  const bgAppMatch = block.match(/--bg-app:\s*([^;]+);/);
-  const bgSurfaceMatch = block.match(/--bg-surface:\s*([^;]+);/);
+  const amberRules = collectCssRules(css).filter(r =>
+    r.prelude.split(',').some(s => s.trim() === '[data-theme="litho-amber"]')
+  );
+  if (!amberRules.length) throw new Error('未找到 [data-theme="litho-amber"] 定義');
+  const combinedBody = amberRules.map(r => r.body).join('\n');
+  const bgAppMatch = combinedBody.match(/--bg-app:\s*([^;]+);/);
+  const bgSurfaceMatch = combinedBody.match(/--bg-surface:\s*([^;]+);/);
   if (!bgAppMatch || !bgSurfaceMatch) throw new Error('缺少 --bg-app 或 --bg-surface');
-  
-  const lumApp = getRelativeLuminance(bgAppMatch[1]);
-  const lumSurface = getRelativeLuminance(bgSurfaceMatch[1]);
-  if (lumApp < 0.70) throw new Error(`--bg-app (${bgAppMatch[1]}) 明度過低: ${lumApp.toFixed(3)} < 0.70`);
-  if (lumSurface < 0.70) throw new Error(`--bg-surface (${bgSurfaceMatch[1]}) 明度過低: ${lumSurface.toFixed(3)} < 0.70`);
+
+  const appResolved = resolveCssValue(bgAppMatch[1], THEME_TOKENS['litho-amber']);
+  const surfaceResolved = resolveCssValue(bgSurfaceMatch[1], THEME_TOKENS['litho-amber']);
+  const lumApp = getRelativeLuminance(appResolved);
+  const lumSurface = getRelativeLuminance(surfaceResolved);
+  if (lumApp < 0.70) throw new Error(`--bg-app (${bgAppMatch[1]} -> ${appResolved}) 明度過低: ${lumApp.toFixed(3)} < 0.70`);
+  if (lumSurface < 0.70) throw new Error(`--bg-surface (${bgSurfaceMatch[1]} -> ${surfaceResolved}) 明度過低: ${lumSurface.toFixed(3)} < 0.70`);
 });
 
 // 3. 檢驗關鍵容器的淡色載體明度 (情境探索、工程物件、圖例、訊號判讀)
@@ -144,63 +321,28 @@ check('主題切換器收斂門禁：index.html 中主題按鈕為 2 態 (取消
 });
 
 // 6. 檢驗三大彈窗內部核心卡片元件無塵室淡色門禁 (Modal Components Pale-Surface Gate)
-check('彈窗內部元件無塵室淡色門禁：速算公式條、快測選項卡與 OCAP 步驟節點均為淺色 (Luminance >= 0.70)', () => {
+check('彈窗內部元件無塵室淡色門禁：速算公式條、快測選項卡與 OCAP 步驟節點均為淺色 (light 與 litho-amber 雙主題 Luminance >= 0.70)', () => {
   const engCss = readFileSync(resolve(ROOT, 'engineering-objects.css'), 'utf8');
-
-  // 檢查 calc-formula-banner
-  const calcBannerMatch = engCss.match(/\.calc-formula-banner\s*\{[\s\S]*?background:\s*([^;]+);/);
-  if (!calcBannerMatch) throw new Error('未找到 .calc-formula-banner 背景設定');
-  const calcBannerBg = calcBannerMatch[1].trim();
-  const lumCalcBanner = getRelativeLuminance(calcBannerBg);
-  if (lumCalcBanner < 0.70) throw new Error(`.calc-formula-banner 背景 (${calcBannerBg}) 明度過低: ${lumCalcBanner.toFixed(3)} < 0.70`);
-
-  // 檢查 quiz-opt-btn
-  const quizOptMatch = engCss.match(/\.quiz-opt-btn\s*\{[\s\S]*?background:\s*([^;]+);/);
-  if (!quizOptMatch) throw new Error('未找到 .quiz-opt-btn 背景設定');
-  const quizOptBg = quizOptMatch[1].trim();
-  const lumQuizOpt = getRelativeLuminance(quizOptBg);
-  if (lumQuizOpt < 0.70) throw new Error(`.quiz-opt-btn 背景 (${quizOptBg}) 明度過低: ${lumQuizOpt.toFixed(3)} < 0.70`);
-
-  // 檢查 ocap-step-node
-  const ocapNodeMatch = engCss.match(/\.ocap-step-node\s*\{[\s\S]*?background:\s*([^;]+);/);
-  if (!ocapNodeMatch) throw new Error('未找到 .ocap-step-node 背景設定');
-  const ocapNodeBg = ocapNodeMatch[1].trim();
-  const lumOcapNode = getRelativeLuminance(ocapNodeBg);
-  if (lumOcapNode < 0.70) throw new Error(`.ocap-step-node 背景 (${ocapNodeBg}) 明度過低: ${lumOcapNode.toFixed(3)} < 0.70`);
+  const bgProp = /\bbackground(?:-color)?\s*:\s*([^;]+);/;
+  assertLightSurfaceAcrossThemes(engCss, '.calc-formula-banner', bgProp, THEME_TOKENS);
+  assertLightSurfaceAcrossThemes(engCss, '.quiz-opt-btn', bgProp, THEME_TOKENS);
+  assertLightSurfaceAcrossThemes(engCss, '.ocap-step-node', bgProp, THEME_TOKENS);
 });
 
 // 7. 檢驗實體照片面板與 Lightbox 淡色載體門禁 (Photo Panel & Lightbox Carrier Gate)
-check('實體照片面板與 Lightbox 淡色載體門禁：Photo Panel 與 Lightbox 均為淡色無塵室實驗面板', () => {
+check('實體照片面板與 Lightbox 淡色載體門禁：Photo Panel 與 Lightbox 在 light 與 litho-amber 雙主題均為淡色無塵室實驗面板', () => {
   const engCss = readFileSync(resolve(ROOT, 'engineering-objects.css'), 'utf8');
-
-  const photoPanelMatch = engCss.match(/\.eng-obj-photo-panel\s*\{[\s\S]*?background:\s*([^;]+);/);
-  if (!photoPanelMatch) throw new Error('未找到 .eng-obj-photo-panel 背景設定');
-  const photoPanelBg = photoPanelMatch[1].trim();
-  const lumPhotoPanel = getRelativeLuminance(photoPanelBg);
-  if (lumPhotoPanel < 0.70) throw new Error(`.eng-obj-photo-panel 背景 (${photoPanelBg}) 明度過低: ${lumPhotoPanel.toFixed(3)} < 0.70`);
-
-  const lightboxMatch = engCss.match(/\.photo-lightbox-modal\s*\{[\s\S]*?background:\s*([^;]+);/);
-  if (!lightboxMatch) throw new Error('未找到 .photo-lightbox-modal 背景設定');
-  const lightboxBg = lightboxMatch[1].trim();
-  const lumLightbox = getRelativeLuminance(lightboxBg);
-  if (lumLightbox < 0.70) throw new Error(`.photo-lightbox-modal 背景 (${lightboxBg}) 明度過低: ${lumLightbox.toFixed(3)} < 0.70`);
+  const bgProp = /\bbackground(?:-color)?\s*:\s*([^;]+);/;
+  assertLightSurfaceAcrossThemes(engCss, '.eng-obj-photo-panel', bgProp, THEME_TOKENS);
+  assertLightSurfaceAcrossThemes(engCss, '.photo-lightbox-modal', bgProp, THEME_TOKENS);
 });
 
 // 8. 檢驗程式碼區塊與橫截面演變帶淡色無塵室門禁 (Code Block & Atlas Stream Cleanroom Gate)
-check('程式碼區塊與橫截面演變帶淡色無塵室門禁：.code-pre 與 .atlas-stream-banner 為淡色底', () => {
+check('程式碼區塊與橫截面演變帶淡色無塵室門禁：.code-pre 與 .atlas-stream-banner 在 light 與 litho-amber 雙主題皆為淡色底', () => {
   const stylesCss = readFileSync(resolve(ROOT, 'styles.css'), 'utf8');
-
-  const codeMatch = stylesCss.match(/\.code-pre\s*\{[\s\S]*?background:\s*([^;]+);/);
-  if (!codeMatch) throw new Error('未找到 .code-pre 背景設定');
-  const codeBg = codeMatch[1].trim();
-  const lumCode = getRelativeLuminance(codeBg);
-  if (lumCode < 0.70) throw new Error(`.code-pre 背景 (${codeBg}) 明度過低: ${lumCode.toFixed(3)} < 0.70`);
-
-  const atlasBannerMatch = stylesCss.match(/\.atlas-stream-banner\s*\{[\s\S]*?background:\s*([^;]+);/);
-  if (!atlasBannerMatch) throw new Error('未找到 .atlas-stream-banner 背景設定');
-  const atlasBannerBg = atlasBannerMatch[1].trim();
-  const lumAtlasBanner = getRelativeLuminance(atlasBannerBg);
-  if (lumAtlasBanner < 0.70) throw new Error(`.atlas-stream-banner 背景 (${atlasBannerBg}) 明度過低: ${lumAtlasBanner.toFixed(3)} < 0.70`);
+  const bgProp = /\bbackground(?:-color)?\s*:\s*([^;]+);/;
+  assertLightSurfaceAcrossThemes(stylesCss, '.code-pre', bgProp, THEME_TOKENS);
+  assertLightSurfaceAcrossThemes(stylesCss, '.atlas-stream-banner', bgProp, THEME_TOKENS);
 });
 
 // 9. 檢驗行動端表格響應式防溢出門禁 (Responsive Data Table Gate)
@@ -261,23 +403,33 @@ check('工程物件 SVG 淺色調色盤涵蓋門禁：深色面板與淺色字�
 });
 
 // 11. 照片燈箱內部元件淡色門禁 (Lightbox Interior Gate)
-check('照片燈箱內部元件淡色門禁：畫布、按鈕為淡色底，標題為深色字', () => {
+check('照片燈箱內部元件淡色門禁：畫布、按鈕在雙主題皆為淡色底，標題為深色字', () => {
   const engCss = readFileSync(resolve(ROOT, 'engineering-objects.css'), 'utf8');
   const block = sel => {
-    const m = engCss.match(new RegExp(`\\n${sel.replace('.', '\\.')}\\s*\\{([^}]*)\\}`));
+    const m = engCss.match(new RegExp(`\\n\\s*${sel.replace('.', '\\.')}\\s*\\{([^}]*)\\}`));
     if (!m) throw new Error(`未找到 ${sel} 定義`);
     return m[1];
   };
   const canvas = block('.lightbox-canvas-wrap');
-  const canvasBg = (canvas.match(/background-color:\s*([^;]+);/) || [])[1];
-  if (!canvasBg || getRelativeLuminance(canvasBg) < 0.70) throw new Error(`.lightbox-canvas-wrap 底色 (${canvasBg}) 不是淡色`);
-  for (const h of canvas.matchAll(/#[0-9a-fA-F]{6}\b/g)) {
-    if (getRelativeLuminance(h[0]) < 0.70) throw new Error(`.lightbox-canvas-wrap 背景含深色 ${h[0]}`);
+  assertLightSurfaceAcrossThemes(engCss, '.lightbox-canvas-wrap', /\bbackground(?:-color)?:\s*([^;]+);/, THEME_TOKENS);
+  for (const themeName of ['light', 'litho-amber']) {
+    const bgImg = findPropertyForSelector(engCss, '.lightbox-canvas-wrap', /\bbackground-image:\s*([^;]+);/, THEME_TOKENS[themeName], themeName);
+    const resolvedCanvasImg = bgImg ? bgImg.resolved : resolveCssValue(canvas, THEME_TOKENS[themeName]);
+    for (const h of resolvedCanvasImg.matchAll(/#[0-9a-fA-F]{6}\b/g)) {
+      if (getRelativeLuminance(h[0]) < 0.70) throw new Error(`.lightbox-canvas-wrap [${themeName}] 背景含深色 ${h[0]}`);
+    }
   }
-  const btnBg = (block('.lightbox-btn').match(/background:\s*([^;]+);/) || [])[1] || '';
-  if (/rgba\(\s*(1[0-9]|2[0-9]|3[0-9]|[0-9]),/.test(btnBg)) throw new Error(`.lightbox-btn 背景 (${btnBg}) 為深色`);
-  const title = (block('.lightbox-title').match(/color:\s*([^;]+);/) || [])[1] || '';
-  if (title.startsWith('#') && getRelativeLuminance(title) > 0.2) throw new Error(`.lightbox-title 文字色 (${title}) 過淺`);
+  const btnBgRaw = (block('.lightbox-btn').match(/\bbackground(?:-color)?:\s*([^;]+);/) || [])[1] || '';
+  if (/rgba\(\s*(1[0-9]|2[0-9]|3[0-9]|[0-9]),/.test(btnBgRaw)) throw new Error(`.lightbox-btn 背景 (${btnBgRaw}) 為深色`);
+  assertLightSurfaceAcrossThemes(engCss, '.lightbox-btn', /\bbackground(?:-color)?:\s*([^;]+);/, THEME_TOKENS);
+  for (const themeName of ['light', 'litho-amber']) {
+    const titleHit = findPropertyForSelector(engCss, '.lightbox-title', /\bcolor:\s*([^;]+);/, THEME_TOKENS[themeName], themeName);
+    if (!titleHit) throw new Error('未找到 .lightbox-title color 設定');
+    const titleLum = getRelativeLuminance(titleHit.resolved);
+    if (titleLum > 0.20) {
+      throw new Error(`.lightbox-title [${themeName}] 文字色 (${titleHit.raw} -> ${titleHit.resolved}) 過淺 (luminance=${titleLum.toFixed(3)})`);
+    }
+  }
 });
 
 console.log('=== 門禁檢驗結束 ===');

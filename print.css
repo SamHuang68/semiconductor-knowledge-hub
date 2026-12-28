@@ -1,80 +1,97 @@
-@media print {
-  /* 開著 8D 報告時只印報告 */
-  body:has(.ocap-8d-panel:not([hidden])) > :not(.ocap-modal[open]),
-  .ocap-modal:has(.ocap-8d-panel:not([hidden])) .ocap-shell > header,
-  .ocap-modal:has(.ocap-8d-panel:not([hidden])) .ocap-body > :not(.ocap-8d-panel),
-  .ocap-8d-actions { display: none !important; }
-  .ocap-modal[open]:has(.ocap-8d-panel:not([hidden])) { display: block !important; position: static !important; width: auto !important; max-width: none !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; animation: none !important; }
-  .ocap-modal:has(.ocap-8d-panel:not([hidden])) :is(.ocap-shell, .ocap-body, .ocap-8d-panel) { display: block; max-height: none; padding: 0; border: 0; overflow: visible; }
-  .ocap-8d-step { break-inside: avoid; }
+@layer utilities {
+  @media print {
+    /* 開著 8D 報告時只印報告 */
+    body:has(.ocap-8d-panel:not([hidden])) > :not(.ocap-modal[open]),
+    .ocap-modal:has(.ocap-8d-panel:not([hidden])) .ocap-shell > header,
+    .ocap-modal:has(.ocap-8d-panel:not([hidden])) .ocap-body > :not(.ocap-8d-panel),
+    .ocap-8d-actions { display: none !important; /* Exception: print-only 8D report isolation */ }
+    .ocap-modal[open]:has(.ocap-8d-panel:not([hidden])) {
+      display: block;
+      position: static;
+      width: auto;
+      max-width: none;
+      max-height: none;
+      overflow: visible;
+      box-shadow: none;
+      animation: none;
+    }
+    .ocap-modal:has(.ocap-8d-panel:not([hidden])) :is(.ocap-shell, .ocap-body, .ocap-8d-panel) {
+      display: block;
+      max-height: none;
+      padding: 0;
+      border: 0;
+      overflow: visible;
+    }
+    .ocap-8d-step { break-inside: avoid; }
 
-  .app-header,
-  .app-sidebar,
-  .app-toc,
-  .reading-progress-track,
-  .reading-meter,
-  .back-to-top-btn,
-  .home-actions,
-  .route-crumb,
-  .sidebar-backdrop,
-  .theme-switch-cluster,
-  .lang-switch-cluster,
-  .header-more-btn,
-  .glossary-alpha-bar {
-    display: none !important;
-  }
+    .app-header,
+    .app-sidebar,
+    .app-toc,
+    .reading-progress-track,
+    .reading-meter,
+    .back-to-top-btn,
+    .home-actions,
+    .route-crumb,
+    .sidebar-backdrop,
+    .theme-switch-cluster,
+    .lang-switch-cluster,
+    .header-more-btn,
+    .glossary-alpha-bar {
+      display: none !important; /* Exception: print chrome hiding */
+    }
 
-  html, body, .main-canvas, .home-hero, .part-entry, .explorer, .article-body {
-    background: #ffffff !important;
-    color: #0f172a !important;
-  }
+    html, body, .main-canvas, .home-hero, .part-entry, .explorer, .article-body {
+      background: #ffffff;
+      color: #0f172a;
+    }
 
-  .home-hero h1,
-  .part-entry h1,
-  .article-headline,
-  .explorer-hero h1,
-  .glossary-page h1,
-  .glossary-entry h2,
-  .further-reading,
-  .fab-flow-detail,
-  .not-found h1,
-  .chapter-preview,
-  .chapter-preview-summary {
-    color: #0f172a !important;
-  }
+    .home-hero h1,
+    .part-entry h1,
+    .article-headline,
+    .explorer-hero h1,
+    .glossary-page h1,
+    .glossary-entry h2,
+    .further-reading,
+    .fab-flow-detail,
+    .not-found h1,
+    .chapter-preview,
+    .chapter-preview-summary {
+      color: #0f172a;
+    }
 
-  a[href^="http"]::after {
-    content: " (" attr(href) ")";
-    font-size: 10pt;
-    word-break: break-all;
-  }
+    a[href^="http"]::after {
+      content: " (" attr(href) ")";
+      font-size: 10pt;
+      word-break: break-all;
+    }
 
-  .home-hero,
-  .part-entry,
-  .explorer-hero,
-  .chapter-figure,
-  .sourced-chart,
-  .illus-slot,
-  .part-card {
-    break-inside: avoid;
-  }
+    .home-hero,
+    .part-entry,
+    .explorer-hero,
+    .chapter-figure,
+    .sourced-chart,
+    .illus-slot,
+    .part-card {
+      break-inside: avoid;
+    }
 
-  /* 長條是用底色畫的，瀏覽器預設不印底色（章節的公開數據圖寫在 design-system.css，靜態頁也用得到） */
-  .bar-track,
-  .bar-fill {
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
+    /* 長條是用底色畫的，瀏覽器預設不印底色（章節的公開數據圖寫在 design-system.css，靜態頁也用得到） */
+    .bar-track,
+    .bar-fill {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
 
-  .illus-slot img,
-  .chapter-figure svg {
-    max-width: 100% !important;
-  }
+    .illus-slot img,
+    .chapter-figure svg {
+      max-width: 100%;
+    }
 
-  .figure-source,
-  .figure-caption,
-  .semi-table th,
-  .semi-table td {
-    color: #0f172a !important;
+    .figure-source,
+    .figure-caption,
+    .semi-table th,
+    .semi-table td {
+      color: #0f172a;
+    }
   }
 }

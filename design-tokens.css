@@ -1,120 +1,4 @@
-/* Silicon enterprise tokens. Cleanroom Precision Light Mode (Rule 0003: 100% light surfaces). */
-:root {
-  --ds-font-sans: "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
-  /* 中文字型要排在 monospace 之前：少了它，等寬字裡的中文在 Windows 會掉到細明體點陣字 */
-  /* 圖中標註與公式：英數與「·」要用窄字形，所以西文字型排在中文之前 */
-  --ds-font-figure: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-  --ds-font-mono: "IBM Plex Mono", "SFMono-Regular", ui-monospace, Consolas, "Liberation Mono", Menlo, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", monospace;
-  --hub-keepout: clamp(1.25rem, 3.6vw, 3.5rem);
-  --hub-max-width: 92.5rem;
-  --ds-size-1: 12px;
-  --ds-size-2: 14px;
-  --ds-size-3: 16px;
-  --ds-size-4: 20px;
-  --ds-size-5: 28px;
-  --ds-size-6: 40px;
-  --ds-measure: 68ch;
-  --ds-leading-body: 1.7;
-  --ds-leading-zh: 1.75;
-  --ds-leading-tight: 1.25;
-  --ds-transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
-  --ds-space-1: 4px;
-  --ds-space-2: 8px;
-  --ds-space-3: 12px;
-  --ds-space-4: 16px;
-  --ds-space-5: 24px;
-  --ds-space-6: 32px;
-  --ds-space-7: 48px;
-
-  /* Cleanroom Precision Light Palette */
-  --ds-silicon: #075985;
-  --ds-silicon-ink: #0c4a6e;
-  --ds-wafer: #0f766e;
-  --ds-wafer-tint: #f0fdfa;
-  --ds-wafer-border: #b8ddd5;
-  --ds-metal: #9a3412;
-  --ds-ink: #0f172a;
-  --ds-slate: #334155;
-  --ds-muted: #475569;
-  --ds-line: #cbd5e1;
-  --ds-line-subtle: #e2e8f0;
-  --ds-bg: #f8fafc;
-  --ds-surface: #ffffff;
-  --ds-surface-2: #f4f7fa;
-  --ds-surface-tint: #f0f9ff;
-  --ds-link: #075985;
-  --ds-link-hover: #0f766e;
-  --ds-focus: #075985;
-  --ds-grid-line: rgba(148, 163, 184, 0.14);
-
-  /* 2.37.3 Figure design system: material colors (semantic; identical in every theme).
-     Fill = *-fill, outline = *-line. Use with stroke tokens below and the .ds-figure caption pattern. */
-  --ds-mat-si-fill: #c7d2dc;        /* crystalline Si substrate / fin: gray */
-  --ds-mat-si-line: #475569;
-  --ds-mat-oxide-fill: #dbeafe;     /* SiO2 / STI: light blue */
-  --ds-mat-oxide-line: #3b82f6;
-  --ds-mat-nitride-fill: #bbf7d0;   /* Si3N4 / spacer: green */
-  --ds-mat-nitride-line: #15803d;
-  --ds-mat-poly-fill: #fbcfe8;      /* poly-Si: pink */
-  --ds-mat-poly-line: #be185d;
-  --ds-mat-highk-fill: #c4b5fd;     /* high-k gate dielectric (HfO2): violet */
-  --ds-mat-highk-line: #6d28d9;
-  --ds-mat-metal-gate-fill: #94a3b8; /* metal gate (TiN / W stack): dark slate */
-  --ds-mat-metal-gate-line: #1e293b;
-  --ds-mat-cu-fill: #f4b183;        /* copper: orange */
-  --ds-mat-cu-line: #c2410c;
-  --ds-mat-al-fill: #e5e7eb;        /* aluminum: silver */
-  --ds-mat-al-line: #6b7280;
-  --ds-mat-resist-fill: #fde68a;    /* photoresist: amber */
-  --ds-mat-resist-line: #b45309;
-  --ds-mat-epi-fill: #a7c4dd;       /* raised S/D epitaxy (SiGe / Si:P): blue-gray */
-  --ds-mat-epi-line: #1e3a5f;
-  --ds-mat-doped-n-fill: #84919e;   /* n+ S/D in Si: cooler darker gray than substrate, not oxide-blue */
-  --ds-mat-doped-n-line: #334155;
-  --ds-mat-doped-p-fill: #b7ada6;   /* p+ S/D: warm taupe, distinct from n+ and from poly pink */
-  --ds-mat-doped-p-line: #57534e;
-  --ds-mat-w-fill: #6e879c;         /* tungsten contact / plug: gray-blue, distinct from metal-gate and Al */
-  --ds-mat-w-line: #1e3a4f;
-  --ds-fig-stroke-thin: 1px;        /* dimension and leader lines */
-  --ds-fig-stroke: 1.5px;           /* material outlines */
-  --ds-fig-stroke-strong: 2.5px;    /* emphasis / signal path */
-  --ds-fig-text-min: 11px;
-
-  /* Cleanroom Elevation & Radii */
-  --ds-radius: 8px;
-  --ds-radius-lg: 14px;
-  --ds-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
-  --ds-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -4px rgba(15, 23, 42, 0.06);
-  --ds-shadow-hover: 0 6px 16px -4px rgba(15, 23, 42, 0.09), 0 12px 28px -8px rgba(7, 89, 133, 0.08);
-}
-
-/* 500nm Litho Amber Cleanroom Light-Filter Mode (100% light surface, Rule 0003 compliant) */
-[data-theme="litho-amber"] {
-  --ds-silicon: #9a3412;
-  --ds-silicon-ink: #7c2d12;
-  --ds-wafer: #b45309;
-  --ds-wafer-tint: #fef9c3;
-  --ds-wafer-border: #f2d28b;
-  --ds-metal: #7c2d12;
-  --ds-ink: #451a03;
-  --ds-slate: #78350f;
-  --ds-muted: #92400e;
-  --ds-line: #e9c97a;
-  --ds-line-subtle: #f3e0ad;
-  --ds-bg: #fdfbf7;
-  --ds-surface: #fffdf9;
-  --ds-surface-2: #fef7e4;
-  --ds-surface-tint: #fef3c7;
-  --ds-link: #9a3412;
-  --ds-link-hover: #7c2d12;
-  --ds-focus: #b45309;
-  --ds-grid-line: rgba(180, 83, 9, 0.10);
-  --ds-shadow-sm: 0 1px 2px rgba(120, 53, 15, 0.06), 0 1px 3px rgba(180, 83, 9, 0.04);
-  --ds-shadow: 0 1px 2px rgba(120, 53, 15, 0.06), 0 8px 24px -4px rgba(180, 83, 9, 0.09);
-  --ds-shadow-hover: 0 6px 16px -4px rgba(120, 53, 15, 0.11), 0 12px 28px -8px rgba(180, 83, 9, 0.12);
-}
-
-/* 3.2.0 Page layout tokens shared by the header and the home page and the chapter pages (chapter.css).
+/* Silicon enterprise tokens. Cleanroom Precision Light Mode (Rule 0003: 100% light surfaces).
    Heading font: Noto Serif TC 900 subset, SIL OFL 1.1 (assets/fonts/OFL.txt); rebuild steps in scripts/heading-font-chars.mjs. */
 @font-face {
   font-family: "SKH Heading";
@@ -129,26 +13,229 @@
   font-weight: 900;
   font-display: swap;
 }
-:root {
-  --ds-font-heading: "SKH Heading", "Noto Serif TC", "Songti TC", "PMingLiU", serif;
-  /* Three title sizes and three text sizes; tell levels apart by weight and color, not by extra sizes. */
-  --ds-title-1: clamp(31px, 4.4cqi, 72px);
-  --ds-title-2: clamp(28px, 3.3cqi, 48px);
-  --ds-title-3: 24px;
-  --ds-text-read: 17px;
-  --ds-text-ui: 15px;
-  --ds-text-note: 14px;
-  --ds-sky: #e6eef5;            /* hero backdrop behind the wafer scroll */
-  --ds-shelf: #d3dce4;          /* station-name row, continues the silicon bulk */
-  --ds-resist-wash: #ffe9a6;    /* yellow-room panel */
-  --ds-resist-wash-soft: #fff3cb;
-  --ds-resist-rule: #a5802c;
-  --ds-resist-ink: #54431a;
-  --ds-accent: #e88b4c;         /* copper: current item and underline */
-  --ds-note-term: #8dbbe9;      /* margin note rule: terms (oxide blue) */
-  --ds-note-knowhow: #f3c043;   /* margin note rule: fab know-how (resist amber) */
-}
-[data-theme="litho-amber"] {
-  --ds-sky: #fbeecb;
-  --ds-shelf: #ecdcb6;
+
+@layer tokens, base, components, pages, utilities;
+
+@layer tokens {
+  :root {
+    --ds-font-sans: "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+    /* 中文字型要排在 monospace 之前：少了它，等寬字裡的中文在 Windows 會掉到細明體點陣字 */
+    /* 圖中標註與公式：英數與「·」要用窄字形，所以西文字型排在中文之前 */
+    --ds-font-figure: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    --ds-font-mono: "IBM Plex Mono", "SFMono-Regular", ui-monospace, Consolas, "Liberation Mono", Menlo, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", monospace;
+    --ds-font-heading: "SKH Heading", "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+
+    /* Dual-track typography scale: Track A (SKH Heading 900) strictly for Home H1, Chapter H1, main Section H2;
+       Track B (Sans/Mono 600/700 tabular-nums) for all UI labels, station codes, chapter numbers, and dialog titles. */
+    --ds-title-1: clamp(30px, 3.6cqi, 56px);
+    --ds-title-2: clamp(22px, 2.4cqi, 34px);
+    --ds-title-3: 20px;
+    --ds-text-read: 17px;
+    --ds-text-ui: 15px;
+    --ds-text-note: 14px;
+
+    --hub-keepout: clamp(1.25rem, 3.6vw, 3.5rem);
+    --hub-max-width: 92.5rem;
+    --ds-size-1: 12px;
+    --ds-size-2: 14px;
+    --ds-size-3: 16px;
+    --ds-size-4: 20px;
+    --ds-size-5: 28px;
+    --ds-size-6: 40px;
+    --ds-measure: 68ch;
+    --ds-leading-body: 1.7;
+    --ds-leading-zh: 1.75;
+    --ds-leading-tight: 1.25;
+    --ds-transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    --ds-space-1: 4px;
+    --ds-space-2: 8px;
+    --ds-space-3: 12px;
+    --ds-space-4: 16px;
+    --ds-space-5: 24px;
+    --ds-space-6: 32px;
+    --ds-space-7: 48px;
+
+    /* Cleanroom Precision Light Palette */
+    --ds-silicon: #075985;
+    --ds-silicon-ink: #0c4a6e;
+    --ds-wafer: #0f766e;
+    --ds-wafer-tint: #f0fdfa;
+    --ds-wafer-border: #b8ddd5;
+    --ds-metal: #9a3412;
+    --ds-ink: #0f172a;
+    --ds-slate: #334155;
+    --ds-muted: #475569;
+    --ds-line: #cbd5e1;
+    --ds-line-subtle: #e2e8f0;
+    --ds-bg: #f8fafc;
+    --ds-surface: #ffffff;
+    --ds-surface-2: #f4f7fa;
+    --ds-surface-tint: #f0f9ff;
+    --ds-sky: #e6eef5;
+    --ds-shelf: #d3dce4;
+    --ds-link: #075985;
+    --ds-link-hover: #0f766e;
+    --ds-focus: #075985;
+    --ds-invert: #ffffff;
+    --ds-grid-line: rgba(148, 163, 184, 0.14);
+
+    /* 500nm Litho Amber Accent Tokens (strictly active states, progress, search mark, target rule, beam/know-how callout) */
+    --ds-accent: #d97706;
+    --ds-amber-signal: #d97706;
+    --ds-amber-rule: #b45309;
+    --ds-amber-border: #d97706;
+    --ds-amber-tint: #fffbeb;
+    --ds-amber-beam: rgba(245, 158, 11, 0.22);
+    --ds-note-term: #8dbbe9;
+    --ds-note-knowhow: #f3c043;
+
+    /* Semantic Status & Fixed-Paper Diagram Canvas Tokens */
+    --ds-status-ok: #065f46;
+    --ds-status-ok-ink: #14532d;
+    --ds-status-ok-bg: #ecfdf5;
+    --ds-status-ok-border: #10b981;
+    --ds-status-warn: #92400e;
+    --ds-status-err: #b91c1c;
+    --ds-status-err-ink: #991b1b;
+    --ds-status-err-dark: #7f1d1d;
+    --ds-status-err-bg: #fef2f2;
+    --ds-status-err-border: #ef4444;
+    --ds-paper: #ffffff;
+    --ds-paper-ink: #0f172a;
+    --ds-paper-slate: #334155;
+    --ds-paper-muted: #475569;
+    --ds-paper-border: #64748b;
+    --ds-paper-line: #cbd5e1;
+    --ds-paper-grid: #f1f5f9;
+    --ds-paper-surface: #f8fafc;
+    --ds-paper-trace: #0369a1;
+    --ds-paper-outside: #c2410c;
+    --ds-paper-cross: #092b39;
+
+    /* Fixed-Paper SVG Light-Palette Mapping Tokens (used by engineering-objects.css on #ffffff viewport) */
+    --ds-svg-blue: #075985;
+    --ds-svg-blue-dark: #0c4a6e;
+    --ds-svg-pink: #9d174d;
+    --ds-svg-purple: #6b21a8;
+    --ds-svg-indigo: #5b21b6;
+    --ds-svg-teal: #115e59;
+    --ds-svg-indigo-bg: #e0e7ff;
+    --ds-svg-mint-bg: #d1fae5;
+    --ds-svg-rose-bg: #fee2e2;
+    --ds-svg-slate-1: #e2e8f0;
+    --ds-svg-slate-2: #d5dde7;
+    --ds-svg-slate-3: #cbd5e1;
+    --ds-svg-violet-solid: #7c3aed;
+
+    /* 2.37.3 Figure design system: material colors (semantic; identical in every theme). */
+    --ds-mat-si-fill: #c7d2dc;
+    --ds-mat-si-line: #475569;
+    --ds-mat-oxide-fill: #dbeafe;
+    --ds-mat-oxide-line: #3b82f6;
+    --ds-mat-nitride-fill: #bbf7d0;
+    --ds-mat-nitride-line: #15803d;
+    --ds-mat-poly-fill: #fbcfe8;
+    --ds-mat-poly-line: #be185d;
+    --ds-mat-highk-fill: #c4b5fd;
+    --ds-mat-highk-line: #6d28d9;
+    --ds-mat-metal-gate-fill: #94a3b8;
+    --ds-mat-metal-gate-line: #1e293b;
+    --ds-mat-cu-fill: #f4b183;
+    --ds-mat-cu-line: #c2410c;
+    --ds-mat-al-fill: #e5e7eb;
+    --ds-mat-al-line: #6b7280;
+    --ds-mat-resist-fill: #fde68a;
+    --ds-mat-resist-line: #b45309;
+    --ds-mat-wafer-fill: #57bdb3;
+    --ds-mat-epi-fill: #a7c4dd;
+    --ds-mat-epi-line: #1e3a5f;
+    --ds-mat-doped-n-fill: #84919e;
+    --ds-mat-doped-n-line: #334155;
+    --ds-mat-doped-p-fill: #b7ada6;
+    --ds-mat-doped-p-line: #57534e;
+    --ds-mat-w-fill: #6e879c;
+    --ds-mat-w-line: #1e3a4f;
+    --ds-fig-stroke-thin: 1px;
+    --ds-fig-stroke: 1.5px;
+    --ds-fig-stroke-strong: 2.5px;
+    --ds-fig-text-min: 11px;
+
+    /* Opener & Wafer Architectural SVG Palette */
+    --opener-paper: #ffffff;
+    --opener-panel: #eef3f8;
+    --opener-tool: #dfe6ed;
+    --opener-frame: #c3ced9;
+    --opener-strut: #aebccb;
+    --opener-si: #b4c1cd;
+    --opener-si-hi: #dfe6ec;
+    --opener-si-line: #5b6b7c;
+    --opener-ink: #14202e;
+    --opener-suit: #fbfdff;
+    --opener-wafer-rim: #eef2f6;
+    --opener-glass: #d6ebfb;
+    --opener-home-wafer-stroke: rgba(71, 85, 105, 0.24);
+    --opener-home-wafer-grid: rgba(100, 116, 139, 0.16);
+    --opener-home-wafer-fill: rgba(241, 245, 249, 0.55);
+
+    /* Hairline Precision Elevation & Radii */
+    --ds-radius: 8px;
+    --ds-radius-lg: 14px;
+    --ds-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --ds-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    --ds-shadow-hover: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+    --ds-shadow-modal: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.06);
+  }
+
+  /* 500nm Litho Amber Cleanroom Light-Filter Mode (100% light surface, Rule 0003 compliant) */
+  [data-theme="litho-amber"] {
+    --ds-silicon: #9a3412;
+    --ds-silicon-ink: #7c2d12;
+    --ds-wafer: #b45309;
+    --ds-wafer-tint: #fef7e4;
+    --ds-wafer-border: #e4c580;
+    --ds-metal: #7c2d12;
+    --ds-ink: #451a03;
+    --ds-slate: #78350f;
+    --ds-muted: #92400e;
+    --ds-line: #e4c580;
+    --ds-line-subtle: #f2dfb3;
+    --ds-bg: #fdfbf7;
+    --ds-surface: #fffdf9;
+    --ds-surface-2: #fef7e4;
+    --ds-surface-tint: #fef3c7;
+    --ds-sky: #fbeecb;
+    --ds-shelf: #ecdcb6;
+    --ds-link: #9a3412;
+    --ds-link-hover: #7c2d12;
+    --ds-focus: #b45309;
+    --ds-grid-line: rgba(180, 83, 9, 0.10);
+
+    --ds-accent: #d97706;
+    --ds-amber-signal: #b45309;
+    --ds-amber-rule: #92400e;
+    --ds-amber-border: #b45309;
+    --ds-amber-tint: #fef3c7;
+    --ds-amber-beam: rgba(217, 119, 6, 0.20);
+
+    --opener-paper: #fffdf9;
+    --opener-panel: #fef7e4;
+    --opener-tool: #f3e4c2;
+    --opener-frame: #dfca98;
+    --opener-strut: #cfb379;
+    --opener-si: #d7c399;
+    --opener-si-hi: #ecdcb6;
+    --opener-si-line: #78552b;
+    --opener-ink: #451a03;
+    --opener-suit: #fffdf9;
+    --opener-wafer-rim: #fef7e4;
+    --opener-glass: #fae6b6;
+    --opener-home-wafer-stroke: rgba(120, 53, 15, 0.24);
+    --opener-home-wafer-grid: rgba(146, 64, 14, 0.15);
+    --opener-home-wafer-fill: rgba(254, 247, 228, 0.65);
+
+    --ds-shadow-sm: 0 1px 2px rgba(120, 53, 15, 0.05);
+    --ds-shadow: 0 1px 3px rgba(120, 53, 15, 0.06);
+    --ds-shadow-hover: 0 4px 12px -2px rgba(120, 53, 15, 0.10);
+    --ds-shadow-modal: 0 20px 25px -5px rgba(120, 53, 15, 0.14), 0 8px 10px -6px rgba(120, 53, 15, 0.08);
+  }
 }

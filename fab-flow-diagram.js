@@ -67,7 +67,7 @@ export function mountFabFlow(container, nodes, isEn, heading) {
       : '點選或把焦點移到某一站，長卷下方會說明這一站在做什麼；機台、公式等完整資料在「製程全景圖」。這是教學順序，不是特定晶圓廠的正式路線。剖面為示意，未按比例，各站放大倍率不同；平坦化一站為便於對照，把晶圓面朝上繪製。'}</p></div>
     <div class="fab-roll${unrolled ? '' : ' is-unrolling'}"><div class="fab-roll-track">
       <div class="fab-beam"></div>
-      <svg viewBox="0 80 2400 580" role="img" aria-label="${drawing}">${waferScrollSvg()}</svg>
+      <svg viewBox="0 80 2400 550" role="img" aria-label="${drawing}">${waferScrollSvg()}</svg>
       <ol class="fab-flow-list" aria-label="${label}">${buttons}</ol>
     </div></div>
     <div id="fabFlowDetail" class="fab-flow-detail" role="region" aria-live="polite"></div>
@@ -90,8 +90,13 @@ export function mountFabFlow(container, nodes, isEn, heading) {
     detail.innerHTML = `<h3>${escapeHtml(name)}</h3><p>${escapeHtml(STATION_TEXT[index][isEn ? 1 : 0])}</p><a href="#${escapeHtml(node.chapterId)}">${escapeHtml(isEn ? `Read ${title}` : `閱讀${title}`)}</a>`;
   };
   show(0);
-  // 說明排在長卷和站名下面，常在畫面外：選了站就把它帶進來。按下滑鼠時焦點先到，這時不捲，免得放開時點到別處
-  const reveal = () => detail.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  // 說明排在長卷和站名下面，窄螢幕常在畫面外：只有不在可視範圍內才捲動，桌機點擊不跳位
+  const reveal = () => {
+    const headerBottom = document.querySelector('.app-header')?.getBoundingClientRect().bottom || 0;
+    const box = detail.getBoundingClientRect();
+    if (box.top >= headerBottom && box.bottom <= window.innerHeight) return;
+    detail.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  };
   // 滑鼠可直接點圖上的某一站；鍵盤走下方的站名按鈕
   drawingEl.addEventListener('click', event => {
     const box = drawingEl.getBoundingClientRect();

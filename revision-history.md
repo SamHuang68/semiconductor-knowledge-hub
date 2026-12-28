@@ -3,6 +3,17 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 4.0.0 · 2026-12-28 · v4.0 Phase 1：現代矽業精密編輯風設計系統重鑄與全站畫面排版全面升級
+
+- 目的：依研究蜂群深度盤點與使用者拍板之「現代矽業精密編輯風（外框精密、內文出版）」與 500nm 黃光使用紀律，完成 Phase 1（Batch 1）設計系統重鑄與首頁／章節頁／分部頁排版全面升級。
+- 修改：
+  - CSS `@layer` 整併與雙主題一致性（`design-tokens.css`、`styles.css`、`design-system.css`、`home.css`、`chapter.css`、`scenario-explorer.css`、`engineering-objects.css`、`legend-viewer.css`、`signal-reading.css`、`print.css`）：於 `design-tokens.css` 宣告 `@layer tokens, base, components, pages, utilities;`，統一雙軌字階並將 10 份樣式表全數納入分層；`!important` 由 102 處降至 38 處（皆附例外理由註解），清零可替換硬編碼 hex 與 fallback；`SKH Heading 900` 嚴格限定於首頁 H1、章節 H1 與主要節標題 H2；退場大面積黃底，嚴守規則 0003（100% 淡色系）並補齊 `litho-amber`（含 `chapter-openers.js`、`wafer-scroll.js`）雙主題 SVG 色票。
+  - 首頁首屏、續讀列與分部節奏（`home.css`、`index.html`、`app.js`、`fab-flow-diagram.js`）：`1440×900` 一屏完整呈現 Hero、低對比建築級 `.home-wafer` SVG 晶圓、12 站剖面帶與作用中站點詳情（點擊不跳動捲動）；新增 `#homeContinueBar` 一鍵續讀列；`.home-toc` 建立 4 大製程階段分群與 `1px` 精密細框卡片；`.home-ask` 移除大面積黃底並為 5 情境列補上箭頭與懸停微層次。
+  - 章節頁與分部頁閱讀質感（`chapter.css`、`chapter-openers.js`）：`.opener-art` 於 `600–899px` 改為精簡橫幅插畫；`.article-headline` 最小字級 `>= 26px`；長文段落去框化，重點／術語／實務盒採 `1px` 細框＋淡色微層次；英文目錄改用左側指示條＋淡底膠囊取代 `-webkit-text-stroke`；分部頁 `.part-entry` 改為具間距之 `1px` 細框精密網格並平衡 7 章（`2+2+3`）與 3 章版面。
+  - 新增與更新驗證腳本：`scripts/verify-light-theme.mjs`、`scripts/test-phase1-v4.mjs`。
+  - 版本 3.13.0 → 4.0.0：`package.json`、`app.js`、`index.html`（`sync-static-shell.mjs --write`）、`scripts/verify-extended-features.mjs`。
+- 驗證：`npm run verify`（21 項門禁）、`node scripts/build-site.mjs`（`_site/` 309 檔、78 靜態頁、2,694 相對參照）、`node scripts/test-phase1-v4.mjs`（12/12）與 `npm run verify:browser`（`verify-routes` 38/38、`verify-zh-purity-and-layout` 27/27、`verify-svg-contrast` 1,343 畫面／19,845 段文字）全數 PASS；通過冷啟動雙分片審查與 Playwright 實機對抗量測。
+
 ## 3.13.0 · 2026-12-27 · 第 23 章時序圖改由站內畫
 
 - 目的：第 23 章「一批晶圓到站時，發生了什麼事」有一張時序圖，靜態頁上只看得到原始文字。Sam 2026-12-27「修第 23 章的流程圖」（健檢報告 code-3、speed-6）。
