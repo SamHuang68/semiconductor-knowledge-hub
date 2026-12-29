@@ -841,12 +841,13 @@ export function buildOcapDrillStages(ocap) {
   const s4Zh = step4.textZh || ocap?.dispositionZh || '依驗證結果執行處置並更新 FDC 互鎖';
   const s4En = step4.textEn || ocap?.dispositionEn || 'Execute validated disposition and update FDC interlocks';
 
-  const contZh = ocap?.containmentZh || s1Zh;
-  const contEn = ocap?.containmentEn || s1En;
-  const rcaZh = ocap?.rcaZh || s2Zh;
-  const rcaEn = ocap?.rcaEn || s2En;
-  const dispZh = ocap?.dispositionZh || s4Zh;
-  const dispEn = ocap?.dispositionEn || s4En;
+  const clause = text => text.replace(/[。.]$/, ''); // 接在句子裡，不帶原本的句號
+  const contZh = clause(ocap?.containmentZh || s1Zh);
+  const contEn = clause(ocap?.containmentEn || s1En);
+  const rcaZh = clause(ocap?.rcaZh || s2Zh);
+  const rcaEn = clause(ocap?.rcaEn || s2En);
+  const dispZh = clause(ocap?.dispositionZh || s4Zh);
+  const dispEn = clause(ocap?.dispositionEn || s4En);
 
   const stages = [
     {
@@ -856,8 +857,8 @@ export function buildOcapDrillStages(ocap) {
       titleEn: 'Stage 1: Immediate Containment',
       promptZh: `線邊監控已觸發異常警報，應如何執行第一時間防堵？`,
       promptEn: 'An excursion trigger has fired on the line. What is your immediate containment action?',
-      standardZh: `${s1Zh}（${contZh}）`,
-      standardEn: `${s1En} (${contEn})`,
+      standardZh: clause(s1Zh) === contZh ? s1Zh : `${s1Zh}（${contZh}）`,
+      standardEn: clause(s1En) === contEn ? s1En : `${s1En} (${contEn})`,
       choices: [
         {
           id: 'optimal',
@@ -871,20 +872,12 @@ export function buildOcapDrillStages(ocap) {
         },
         {
           id: 'premature',
-          labelZh: '先口頭提醒現場人員觀察，暫不鎖批以免影響產線產出',
-          labelEn: 'Verbally notify the floor and keep dispatching wafers without a lot hold',
-          feedbackZh: '高報廢風險：未鎖批隔離導致異常機台持續加工後續晶圓，異常批數與報廢損失急遽擴大。',
-          feedbackEn: 'High scrap risk: Skipping lot hold allows the drifting tool to process downstream wafers, compounding scrap exposure.',
           scrapDelta: 30,
           downtimeDelta: -5,
           isOptimal: false
         },
         {
           id: 'hardstop',
-          labelZh: '直接切斷整個無塵室分區機台電源並凍結不相干產品線 24 小時',
-          labelEn: 'Shut down power across the entire bay and freeze unrelated product lines for 24 hours',
-          feedbackZh: '過度停機風險：防堵範圍失焦，導致無關正常機台全面停擺，造成不必要的交期延誤。',
-          feedbackEn: 'Excessive downtime risk: Over-broad shutdown halts healthy tools across the bay, spiking cycle-time loss.',
           scrapDelta: -5,
           downtimeDelta: 30,
           isOptimal: false
@@ -903,10 +896,6 @@ export function buildOcapDrillStages(ocap) {
       choices: [
         {
           id: 'premature',
-          labelZh: '直接清除機台警報並補登交接記錄，立即重新派工試跑產品',
-          labelEn: 'Reset the tool alarm, backfill the shift log, and resume product runs immediately',
-          feedbackZh: '高報廢風險：未排查根因即復機，潛在異常機制依然存在，產品良率將再次崩跌。',
-          feedbackEn: 'High scrap risk: Resetting alarms without diagnostics leaves the root failure mechanism active on the next lot.',
           scrapDelta: 28,
           downtimeDelta: -5,
           isOptimal: false
@@ -923,10 +912,6 @@ export function buildOcapDrillStages(ocap) {
         },
         {
           id: 'hardstop',
-          labelZh: '未檢視任何感測器日誌即破真空全面拆解腔體並更換全套零件',
-          labelEn: 'Vent and tear down the entire chamber before inspecting any sensor logs',
-          feedbackZh: '高停機風險：盲目拆機不僅拉長復機驗證工時，還可能破壞原始故障跡證而誤判真因。',
-          feedbackEn: 'High downtime risk: Blind teardown destroys forensic evidence and adds massive chamber recovery delay.',
           scrapDelta: -2,
           downtimeDelta: 28,
           isOptimal: false
@@ -940,35 +925,21 @@ export function buildOcapDrillStages(ocap) {
       titleEn: 'Stage 3: OCAP Decision Gate',
       promptZh: `面對決策關卡「${s3Zh}」，你會採用哪一項工程判定準則？`,
       promptEn: `At decision gate "${s3En}", which engineering criterion will you apply?`,
-      standardZh: s3Zh,
-      standardEn: s3En,
       choices: [
         {
           id: 'hardstop',
-          labelZh: '不經工程評估與量測邊界比對，直接將所有暫存批全數判廢',
-          labelEn: 'Scrap all quarantined lots immediately without checking metrology or rework margin',
-          feedbackZh: '雙重損失風險：原本可透過重工或降規挽救的晶圓遭誤殺報廢，且補投片加劇產線瓶頸。',
-          feedbackEn: 'Compounded loss: Recoverable wafers are unnecessarily scrapped while re-starts overload fab capacity.',
           scrapDelta: 22,
           downtimeDelta: 20,
           isOptimal: false
         },
         {
           id: 'premature',
-          labelZh: '手動覆寫 MES 互鎖強制放行，將異常確認留到出貨端再抽驗',
-          labelEn: 'Override MES interlocks to force-release the lot and defer checks to outgoing QA',
-          feedbackZh: '高報廢風險：帶病晶圓流入後段製程，將造成更高價值的封裝與測試沉沒成本損失。',
-          feedbackEn: 'High scrap risk: Escaping defective wafers into downstream steps multiplies value-added scrap cost.',
           scrapDelta: 32,
           downtimeDelta: -5,
           isOptimal: false
         },
         {
           id: 'optimal',
-          labelZh: '先拿到能回答這個問題的量測結果，再依結果選擇處置；還沒有結果前維持鎖批',
-          labelEn: 'Get the measurement that answers this question, then choose the disposition from the result; keep the lot on hold until then',
-          feedbackZh: '決策合規：以實測數據對照重工耐受與放行準則，避免盲目報廢也杜絕異常漏網。',
-          feedbackEn: 'Compliant gate decision: Metrology evidence governs rework vs scrap boundaries with zero blind escapes.',
           scrapDelta: -5,
           downtimeDelta: 2,
           isOptimal: true
@@ -997,20 +968,12 @@ export function buildOcapDrillStages(ocap) {
         },
         {
           id: 'premature',
-          labelZh: '僅抽測 1 片未達基準即全批放行，且不更新管制界限與互鎖',
-          labelEn: 'Spot-check 1 wafer below baseline, release the lot, and skip interlock updates',
-          feedbackZh: '高報廢風險：抽樣不足且缺乏防再發互鎖，同類異常在數個班次內極可能再度爆發。',
-          feedbackEn: 'High scrap risk: Insufficient sampling and missing interlocks leave the line exposed to repeat excursions.',
           scrapDelta: 30,
           downtimeDelta: -5,
           isOptimal: false
         },
         {
           id: 'hardstop',
-          labelZh: '即使控片驗證全部達標，仍無限期封鎖機台並凍結所有配方',
-          labelEn: 'Keep the tool locked indefinitely even after monitor wafers pass all baseline checks',
-          feedbackZh: '高停機風險：機台在驗證通過後仍無法釋出產能，造成嚴重的產線排程壅塞。',
-          feedbackEn: 'High downtime risk: Keeping a qualified tool locked starves fab capacity and inflates queue time.',
           scrapDelta: -5,
           downtimeDelta: 28,
           isOptimal: false
@@ -1019,15 +982,16 @@ export function buildOcapDrillStages(ocap) {
     }
   ];
 
-  for (const stage of stages) {
+  // 錯誤選項與決策關卡的判準一律來自章節的 drill。標準欄位＝流程的步驟＋具體做法，有專屬正解的階段用它換掉通用說明
+  const stepTexts = [[s1Zh, s1En], [s2Zh, s2En], [s3Zh, s3En], [s4Zh, s4En]];
+  stages.forEach((stage, at) => {
     const own = ocap?.drill?.[stage.id];
-    if (own) stage.choices = stage.choices.map(choice => ({ ...choice, ...own[choice.id] }));
-  }
-  // 決策關卡的標準不只是那個問題，還要寫出用什麼判斷
-  const gate = stages[2];
-  const judged = gate.choices.find(choice => choice.isOptimal);
-  gate.standardZh = `${s3Zh}（${judged.labelZh}）`;
-  gate.standardEn = `${s3En} (${judged.labelEn})`;
+    stage.choices = stage.choices.map(choice => ({ ...choice, ...own?.[choice.id] }));
+    if (!own?.optimal) return;
+    const judged = stage.choices.find(choice => choice.isOptimal);
+    stage.standardZh = `${stepTexts[at][0]}（${judged.labelZh}）`;
+    stage.standardEn = `${stepTexts[at][1]} (${judged.labelEn})`;
+  });
   return stages;
 }
 
@@ -1269,7 +1233,7 @@ export function openOcapModal(chId, lang, doc) {
           <h2 class="ocap-title">${escapeHtml(title)}</h2>
           <nav class="ocap-mode-tabs" role="tablist" aria-label="${isEn ? 'OCAP mode switcher' : 'OCAP 模式切換'}">
             <button type="button" class="ocap-mode-tab is-active" role="tab" aria-selected="true" data-ocap-mode="view">${isEn ? 'Standard View' : '標準流程檢視'}</button>
-            <button type="button" class="ocap-mode-tab" role="tab" aria-selected="false" data-ocap-mode="drill">${ocap.drill ? (isEn ? 'Drill Mode' : '實戰演練模式') : (isEn ? 'Procedure Walkthrough' : '流程認識')}</button>
+            <button type="button" class="ocap-mode-tab" role="tab" aria-selected="false" data-ocap-mode="drill">${isEn ? 'Drill Mode' : '實戰演練模式'}</button>
           </nav>
         </div>
         <div class="ocap-header-actions">
