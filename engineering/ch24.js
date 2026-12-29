@@ -12,7 +12,7 @@ const button = (x, w, attrs, name, text, on) => `<rect x="${x}" y="20" width="${
   + tx(x + w / 2, 39, text, { fill: on ? '#ffffff' : SLATE, weight: 700, anchor: 'middle', more: ` pointer-events="none"${on ? ' data-ink="light"' : ''}` });
 
 // Row Hammer：三條字元線各接六個儲存格（一個電晶體加一個電容）。中間那列反覆開關，上下兩列的電容慢慢漏掉電荷，
-// 掉到門檻線就讀成 0；攻擊列自己每次開啟都會重新寫滿，所以電荷不減
+// 漏光時（此模型設在 100,000 次）讀成 0；攻擊列自己每次開啟都會重新寫滿，所以電荷不減
 function drawRowhammer(L, label, { activations, charge, isFlipped }) {
   const X = 222, PITCH = 56, CUP = 46, HOT = '#c2410c', ink = isFlipped ? '#991b1b' : TEAL;
   const cols = [0, 1, 2, 3, 4, 5].map(i => X + i * PITCH), active = activations > 0;
@@ -23,7 +23,6 @@ function drawRowhammer(L, label, { activations, charge, isFlipped }) {
       + line(`M${x - 8} ${y + 14}H${x + 34}V${top + 5}`, '#475569', 2) + line(`M${x + 6} ${y + 14}H${x + 22}`, '#475569', 4) + dot(['#475569', ''], x - 8, y + 14, 3.2)
       + (high ? box([!attack && isFlipped ? '#fdba74' : '#5eead4', ''], x + 20, bottom - high, 28, high) : '')
       + line(`M${x + 20} ${top}V${bottom}H${x + 48}V${top}`, BLUE, 2.4)
-      + (attack ? '' : line(`M${x + 15} ${top + CUP / 2}H${x + 53}`, '#b91c1c', 1.8, '4 2.5'))
       + (!attack && active && charge ? go(x + 34, bottom + 3, x + 34, bottom + 17, HOT, 1.8) : '')).join('');
   };
   // 擾動：從攻擊列往上下兩列
@@ -57,7 +56,6 @@ function drawRowhammer(L, label, { activations, charge, isFlipped }) {
     ${note(132, L('• 機制：反覆激發擾動\n鄰近儲存格', '• Repeated activation\ndisturbs nearby cells'))}
     ${note(175, L('• 此模型於 100,000 次\n激發翻轉', '• Demo flips at 100,000\nactivations'))}
     ${note(218, L('• 風險：資料損毀與\n安全漏洞', '• Risk: corruption and\nsecurity flaws'))}
-    ${line('M578 262H608', '#b91c1c', 1.8, '4 2.5')}${tx(616, 266.5, L('示例門檻', 'Demo threshold'), { fill: '#991b1b' })}
     ${box([isFlipped ? '#fef2f2' : '#f0fdfa', isFlipped ? '#b91c1c' : '#0f766e'], 572, 286, 208, 114, 4, 1.6)}
     ${tx(676, 311, isFlipped ? L('位元翻轉（示例）', 'Bit flip (demo)') : L('尚未達示例門檻', 'Below demo threshold'), { fill: ink, weight: 800, anchor: 'middle' })}
     ${says(334, isFlipped ? L('示例中鄰近列資料已改變', 'Nearby data changed\nin this demo') : L('電荷比例為示意，非實測', 'Charge scale is\nillustrative'))}
@@ -198,8 +196,7 @@ export function renderSoftwareHardwareTruthObject(container, lang = 'zh') {
 
     if (activeTab === 'rowhammer') {
       const isFlipped = hammerActivations >= 100000;
-      // 不必漏光才出錯：降到一半（感測的判讀中點）就讀成另一個值，所以 100,000 次時剩 50%
-      const chargeLevel = Math.max(0, 100 - Math.floor(hammerActivations / 2000));
+      const chargeLevel = Math.max(0, 100 - Math.floor(hammerActivations / 1000));
 
       viewportHtml = drawRowhammer(L, L('DRAM Row Hammer 電容電荷擾動漏電機制', 'DRAM Row Hammer Capacitor Leakage Mechanism'), { activations: hammerActivations, charge: chargeLevel, isFlipped });
 
