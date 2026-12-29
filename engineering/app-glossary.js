@@ -1,7 +1,9 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
 import { esc, svgTextLines, TEXTS } from './shared.js';
+import { GLOSSARY_DATA } from '../data/glossary-data.js';
 
 export function renderGlossaryGalaxyObject(container, lang = 'zh') {
+  const termCount = GLOSSARY_DATA.length;
   const t = TEXTS[lang] || TEXTS.zh;
   const tx = (zh, en) => lang === 'en' ? en : zh;
   const wrap = (text, width) => {
@@ -41,7 +43,7 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
               return `<line x1="400" y1="200" x2="${400 + 130 * Math.cos(angle)}" y2="${200 + 130 * Math.sin(angle)}" stroke="#475569" stroke-width="1.5"/>`;
             }).join('')}
 
-            <!-- 雷達覆蓋區域 (245 筆術語分佈權重) -->
+            <!-- 雷達覆蓋區域 (252 筆術語分佈權重) -->
             <!-- 0:微影 (85%), 1:薄膜 (90%), 2:蝕刻 (80%), 3:擴散/佈植 (75%), 4:良率檢測 (95%), 5:先進封裝 (88%) -->
             ${(() => {
               const weights = [0.85, 0.90, 0.80, 0.75, 0.95, 0.88];
@@ -63,7 +65,7 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
             <!-- 6 大頂點文字標記 -->
             <!-- 0 (頂部): 微影技術 -->
             <text x="400" y="45" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="800">${tx("微影與圖形化 (Litho & Patterning)", "Lithography & Patterning")}</text>
-            <text x="400" y="60" text-anchor="middle" fill="#94a3b8" font-size="13">${tx("EUV / NA / CD / Overlay (48 詞)", "EUV / NA / CD / Overlay (48 terms)")}</text>
+            <text x="400" y="60" text-anchor="middle" fill="#94a3b8" font-size="13">${tx("EUV / NA / CD / Overlay (50 詞)", "EUV / NA / CD / Overlay (50 terms)")}</text>
 
             <!-- 1 (右上): 薄膜沉積 -->
             <text x="560" y="130" text-anchor="start" fill="#10b981" font-size="13" font-weight="800">${tx("薄膜沉積 (Thin Films)", "Thin-Film Deposition")}</text>
@@ -71,7 +73,7 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
 
             <!-- 2 (右下): 電漿蝕刻 -->
             <text x="560" y="275" text-anchor="start" fill="#f59e0b" font-size="13" font-weight="800">${tx("電漿蝕刻 (Plasma Etch)", "Plasma Etching")}</text>
-            <text x="560" y="290" text-anchor="start" fill="#94a3b8" font-size="13">${tx("ICP / RIE / Selectivity (38 詞)", "ICP / RIE / Selectivity (38 terms)")}</text>
+            <text x="560" y="290" text-anchor="start" fill="#94a3b8" font-size="13">${tx("ICP / RIE / Selectivity (40 詞)", "ICP / RIE / Selectivity (40 terms)")}</text>
 
             <!-- 3 (底部): 擴散佈植 -->
             <text x="400" y="360" text-anchor="middle" fill="#c084fc" font-size="13" font-weight="800">${tx("佈植與熱處理 (Implant & Thermal)", "Implantation & Thermal Processing")}</text>
@@ -79,11 +81,11 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
 
             <!-- 4 (左下): 量測良率 -->
             <text x="240" y="275" text-anchor="end" fill="#34d399" font-size="13" font-weight="800">${tx("線上量測與良率 (Metrology & Yield)", "Metrology & Yield")}</text>
-            <text x="240" y="290" text-anchor="end" fill="#94a3b8" font-size="13">${tx("CD-SEM / SPC / FIB / TEM (50 詞)", "CD-SEM / SPC / FIB / TEM (50 terms)")}</text>
+            <text x="240" y="290" text-anchor="end" fill="#94a3b8" font-size="13">${tx("CD-SEM / SPC / FIB / TEM (51 詞)", "CD-SEM / SPC / FIB / TEM (51 terms)")}</text>
 
             <!-- 5 (左上): 先進封裝 -->
             <text x="240" y="130" text-anchor="end" fill="#ec4899" font-size="13" font-weight="800">${tx("先進封裝 (Advanced Packaging)", "Advanced Packaging")}</text>
-            <text x="240" y="145" text-anchor="end" fill="#94a3b8" font-size="13">${tx("2.5D CoWoS / SoIC / TSV (35 詞)", "2.5D CoWoS / SoIC / TSV (35 terms)")}</text>
+            <text x="240" y="145" text-anchor="end" fill="#94a3b8" font-size="13">${tx("2.5D CoWoS / SoIC / TSV (37 詞)", "2.5D CoWoS / SoIC / TSV (37 terms)")}</text>
           </g>
         </svg>
       `;
@@ -91,7 +93,7 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
       dashboardHtml = `
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.app_glossary_metric_terms}</div>
-          <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark);">${tx("245 條", "245 terms")}</div>
+          <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark);">${tx(`${termCount} 條`, `${termCount} terms`)}</div>
           <div class="eng-obj-metric-note">${tx("涵蓋半導體製造全產業鏈核心語彙", "Core vocabulary across semiconductor manufacturing")}</div>
         </div>
         <div class="eng-obj-metric-card">
@@ -256,7 +258,7 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? '8-Domain Terminology Clauses' : '八大工程領域術語條例 (8-Domain)'}</div>
             <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'Substrate · FE/BEOL · 3D · CIM' : '基板 · 前中後段 · 3D封裝 · CIM'}</div>
-            <div class="eng-obj-metric-note">${lang === 'en' ? 'Unites 245 bilingual terms, physical dimensions & 25-chapter 3D clauses' : '串聯 245 筆中英術語、物理量綱標尺與全書 25 章 3D 整合架構'}</div>
+            <div class="eng-obj-metric-note">${lang === 'en' ? `Unites ${termCount} bilingual terms, physical dimensions & 25-chapter 3D clauses` : `串聯 ${termCount} 筆中英術語、物理量綱標尺與全書 25 章 3D 整合架構`}</div>
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? '8-Domain Quantitative Scaling Benchmarks' : '八大領域定量物理量綱總覽 (SI & Scaling)'}</div>
@@ -265,8 +267,8 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
           </div>
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? '245 Terms · 75+ Laws · 75 Failure Modes' : '245 筆術語 · 75+ 項定律 · 75 項失效模式'}</div>
-            <div class="eng-obj-metric-note">${lang === 'en' ? 'Cross-links 245 glossary terms to 75+ equations & 75 fab failure modes' : '將 245 條標準名詞雙向對映至全書 25 章物理定律與 75 項現場失效排查條例'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? `${termCount} Terms · 75+ Laws · 75 Failure Modes` : `${termCount} 筆術語 · 75+ 項定律 · 75 項失效模式`}</div>
+            <div class="eng-obj-metric-note">${lang === 'en' ? `Cross-links ${termCount} glossary terms to 75+ equations & 75 fab failure modes` : `將 ${termCount} 條標準名詞雙向對映至全書 25 章物理定律與 75 項現場失效排查條例`}</div>
           </div>
         </div>
 

@@ -134,7 +134,7 @@ async function verify() {
         errors++;
       }
     });
-    console.log('[PASS] 術語總表 (245 筆) 與 現場行話 (43 筆) 中英對照全數驗證通過');
+    console.log(`[PASS] 術語總表 (${GLOSSARY_DATA.length} 筆) 與 現場行話 (${JARGON_DATA.length} 筆) 中英對照全數驗證通過`);
 
     const { loadSearchIndex } = await import(`file://${ROOT_DIR}/data/search-index.js`);
     const SEARCH_INDEX = await loadSearchIndex();

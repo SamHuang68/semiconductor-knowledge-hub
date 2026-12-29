@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SCENARIOS } from '../data/scenario-paths.js';
+import { GLOSSARY_DATA } from '../data/glossary-data.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -215,7 +216,7 @@ const ENGINEERING_IDS = [
 ];
 const SWITCH_ATTRS = ['data-tab', 'data-mode', 'data-gen', 'data-spc-mode'];
 const BANNED_ZH_REGRESSIONS = [
-  '245 Terms', 'ISO Class 1', 'Bottom CD:', 'Top CD:', 'Kelvin Contact Rc',
+  '245 Terms', `${GLOSSARY_DATA.length} Terms`, 'ISO Class 1', 'Bottom CD:', 'Top CD:', 'Kelvin Contact Rc',
   'Comb-Serpentine', 'Pitch: 25', 'MURPHY:', 'GDPW:', 'Die A', 'Die B',
   'Anamorphic', 'Preston MRR', 'RF Bias', 'SNR示例', 'Die-to-Database概念示例', '>Bit 1<'
 ];

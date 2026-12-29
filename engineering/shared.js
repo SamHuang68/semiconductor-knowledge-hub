@@ -539,14 +539,14 @@ export const TEXTS = {
 
     // App-Glossary 附錄 A 術語知識星系
     app_glossary_title: '半導體全域術語知識拓撲星系與領域雷達圖',
-    app_glossary_sub: '245 條跨學科核心術語多維分類、六大工程領域分佈雷達與關聯拓撲網路',
+    app_glossary_sub: '252 條跨學科核心術語多維分類、六大工程領域分佈雷達與關聯拓撲網路',
     app_glossary_tab_radar: '六大領域術語雷達圖',
     app_glossary_tab_galaxy: '拓撲知識星系網路',
     app_glossary_tab_acronyms: '必備縮寫高頻矩陣',
     app_glossary_metric_terms: '全域權威術語總數',
     app_glossary_metric_domains: '涵蓋工程子領域',
     app_glossary_metric_bilingual: '雙語定義對齊度',
-    app_glossary_radar_desc: '全書 245 條專業術語橫跨微影（Litho）、薄膜沉積（Thin Films）、電漿蝕刻（Etch）、擴散佈植（Implant/Diff）、良率檢測（Metrology/Yield）與先進封裝（Packaging）六大軸線，形成完整的半導體製造語意網路。',
+    app_glossary_radar_desc: '全書 252 條專業術語橫跨微影（Litho）、薄膜沉積（Thin Films）、電漿蝕刻（Etch）、擴散佈植（Implant/Diff）、良率檢測（Metrology/Yield）與先進封裝（Packaging）六大軸線，形成完整的半導體製造語意網路。',
     app_glossary_galaxy_desc: '每一項半導體技術都不是孤立存在的：微影決定了蝕刻的深寬比極限，CMP 決定了金屬化互連的平坦度，而線上量測即時為所有站點提供 SPC 閉環數據回饋。',
 
     // App-Jargon 附錄 B 晶圓廠黑話情境解碼器
@@ -1089,14 +1089,14 @@ export const TEXTS = {
 
     // App-Glossary Appendix A Knowledge Galaxy
     app_glossary_title: 'Semiconductor Terminology Topology Galaxy & Domain Radar',
-    app_glossary_sub: 'Multidimensional classification of 245 terms across 6 domains with topological cross-links',
+    app_glossary_sub: 'Multidimensional classification of 252 terms across 6 domains with topological cross-links',
     app_glossary_tab_radar: 'Six-Domain Terminology Radar',
     app_glossary_tab_galaxy: 'Topological Knowledge Galaxy',
     app_glossary_tab_acronyms: 'Top Industry Acronyms Matrix',
     app_glossary_metric_terms: 'Total Authoritative Terms',
     app_glossary_metric_domains: 'Covered Engineering Domains',
     app_glossary_metric_bilingual: 'Bilingual Alignment Score',
-    app_glossary_radar_desc: 'All 245 terms span six key manufacturing pillars: Lithography, Thin Films, Plasma Etch, Ion Implant & Thermal, Metrology & Yield, and Advanced Packaging, building an interconnected semantic graph.',
+    app_glossary_radar_desc: 'All 252 terms span six key manufacturing pillars: Lithography, Thin Films, Plasma Etch, Ion Implant & Thermal, Metrology & Yield, and Advanced Packaging, building an interconnected semantic graph.',
     app_glossary_galaxy_desc: 'Semiconductor disciplines do not exist in silos: lithography bounds etch aspect ratios, CMP dictates copper metallization planarity, and inline metrology continuously feeds closed-loop SPC data.',
 
     // App-Jargon Appendix B Fab Jargon Decoder

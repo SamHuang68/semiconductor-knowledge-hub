@@ -65,7 +65,7 @@ import {
       home_kicker: '半導體製造概論',
       home_h1: '從沙子到晶片，<br>先建立一張能走完的地圖',
       home_lead: '這座知識庫用 25 章教材、5 個互動情境、12 個製程模組，把晶圓從進廠到出貨串起來。圖上的數字只來自本書目錄或標得出處的公開標準。',
-      home_hero_pills: '<span><b>25</b> 章教材</span><span><b>5</b> 個互動情境</span><span><b>12</b> 個製程模組</span><span><b>245</b> 筆術語</span>',
+      home_hero_pills: '<span><b>25</b> 章教材</span><span><b>5</b> 個互動情境</span><span><b>12</b> 個製程模組</span><span><b>252</b> 筆術語</span>',
       home_hero_img_alt: '穿無塵衣的操作員在黃光照明下操作晶圓製程機台，地面為高架穿孔地板。',
       illus_badge: '實拍',
       home_cta_explore: '進入情境探索',
@@ -157,7 +157,7 @@ import {
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 245 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 4.1.0',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 252 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 4.2.0',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜',
       atlas_stream_title: '晶圓多層微觀橫截面動態演變流',
       atlas_stream_aria: '晶圓橫截面演變圖',
@@ -170,7 +170,7 @@ import {
       amhs_ready: 'FOUP #101 在晶圓立體儲存庫就緒',
       btn_close: '關閉 (Esc)',
       jargon_title: '晶圓廠現場行話與術語字典',
-      jargon_subtitle: '收錄 245 筆核心術語與 43 筆現場口語行話',
+      jargon_subtitle: '收錄 252 筆核心術語與 43 筆現場口語行話',
       jargon_placeholder: '輸入名詞、縮寫、行話或定義（例如：Q-Time、CMP、急件、浸潤式）...',
       jargon_tab_all: '全部收錄',
       jargon_tab_glossary: '術語總表（附錄 A）',
@@ -215,7 +215,7 @@ import {
       btn_menu_aria: '切換章節目錄',
       btn_menu_title: '展開章節目錄',
       btn_atlas_title: '開啟 12 大製程全景流程圖 (快捷鍵: M)',
-      btn_jargon_title: '查詢 245 筆名詞與 43 筆晶圓廠現場行話 (快捷鍵: J)',
+      btn_jargon_title: '查詢 252 筆名詞與 43 筆晶圓廠現場行話 (快捷鍵: J)',
       btn_search_title: '全域即時檢索 (快捷鍵: / 或 Ctrl+K)',
       btn_shortcuts_title: '查看鍵盤快捷鍵指南 (快捷鍵: ?)',
       btn_font_dec_title: '縮小閱讀字級',
@@ -260,7 +260,7 @@ import {
       home_kicker: 'Semiconductor manufacturing',
       home_h1: 'From sand to chip,<br>start with a map you can finish',
       home_lead: 'This hub connects 25 chapters, 5 interactive scenarios, and 12 process modules. Figures use counts from this catalog or a cited public standard.',
-      home_hero_pills: '<span><b>25</b> Chapters</span><span><b>5</b> Scenarios</span><span><b>12</b> Modules</span><span><b>245</b> Terms</span>',
+      home_hero_pills: '<span><b>25</b> Chapters</span><span><b>5</b> Scenarios</span><span><b>12</b> Modules</span><span><b>252</b> Terms</span>',
       home_hero_img_alt: 'Operator in a cleanroom suit at a wafer-processing tool under yellow lighting, raised perforated floor.',
       illus_badge: 'Photo',
       home_cta_explore: 'Open the scenario map',
@@ -352,7 +352,7 @@ import {
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 245 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v4.1.0',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 252 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v4.2.0',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -373,7 +373,7 @@ import {
       amhs_ready: 'FOUP #101 ready in cleanroom stocker',
       btn_close: 'Close (Esc)',
       jargon_title: 'Fab Jargon & Terminology Dictionary',
-      jargon_subtitle: '245 Core Glossary Terms & 43 Fab Floor Slangs',
+      jargon_subtitle: '252 Core Glossary Terms & 43 Fab Floor Slangs',
       jargon_placeholder: 'Search term, abbreviation, jargon, or definition...',
       jargon_tab_all: 'All Entries',
       jargon_tab_glossary: 'Glossary (App. A)',
@@ -410,7 +410,7 @@ import {
       btn_menu_aria: 'Toggle chapter navigation',
       btn_menu_title: 'Expand chapter navigation',
       btn_atlas_title: 'Open 12 Core Fab Flow Atlas (Shortcut: M)',
-      btn_jargon_title: 'Search 245 glossary terms & 43 fab floor jargon (Shortcut: J)',
+      btn_jargon_title: 'Search 252 glossary terms & 43 fab floor jargon (Shortcut: J)',
       btn_search_title: 'Global curriculum search (Shortcut: / or Ctrl+K)',
       btn_shortcuts_title: 'Keyboard shortcuts guide (Shortcut: ?)',
       btn_font_dec_title: 'Decrease reading type size',
@@ -907,7 +907,11 @@ import {
       earlyDiagrams || diagramsFor(chapter.id)
     ]);
     if (token !== chapterLoadToken) return;
+    const isSampleChapter = ['ch00', 'ch01', 'ch02', 'ch03', 'ch04', 'ch05', 'ch06', 'ch07', 'ch08', 'ch09', 'ch10', 'ch11', 'ch12', 'ch13', 'ch14', 'ch15', 'ch16', 'ch17', 'ch18', 'ch19', 'ch20', 'ch21', 'ch22', 'ch23', 'ch24', 'app-glossary', 'app-jargon', 'app-reading'].includes(chapter.id);
+    document.body.classList.toggle('is-chapter-sample', isSampleChapter);
     const routeDynamicEl = document.getElementById('route-dynamic');
+    // Force layout flush so #route-dynamic settles its @container width (e.g. 960px) before .chapter-opener enters the DOM
+    void routeDynamicEl.offsetWidth;
     // 閱讀進度文字與正文同批輸出：若留空等 await 後才填，標題區會長高一行，把本章重點與目錄往下推（CLS）。
     routeDynamicEl.innerHTML = `
       <header class="article-header chapter-opener" style="--chapter-layer: ${PART_LAYERS[chapter.partId]}">
@@ -981,7 +985,7 @@ import {
     updateSidebarActive(chapter.id);
 
     // 僅核定樣板章節前置原本的本章重點，目錄同步採相同閱讀順序。
-    const sampleTakeaways = ['ch00', 'ch01', 'ch02', 'ch03', 'ch04', 'ch05', 'ch06', 'ch07', 'ch08', 'ch09', 'ch10', 'ch11', 'ch12', 'ch13', 'ch14', 'ch15', 'ch16', 'ch17', 'ch18', 'ch19', 'ch20', 'ch21', 'ch22', 'ch23', 'ch24', 'app-glossary', 'app-jargon', 'app-reading'].includes(chapter.id) ? applyChapterSampleLayout(routeDynamicEl) : null;
+    const sampleTakeaways = isSampleChapter ? applyChapterSampleLayout(routeDynamicEl) : null;
     const sampleHeadings = sampleTakeaways ? [...chapter.headings.filter(h => h.id === sampleTakeaways), ...chapter.headings.filter(h => h.id !== sampleTakeaways)] : chapter.headings;
     renderToc(sampleHeadings);
     rehydrateChapterHighlights(chapter.id, mainCanvasEl.querySelector('.article-body'));
@@ -2460,8 +2464,8 @@ import {
   });
 
   function showRoutePanel(which) {
-    if (document.body.classList.contains('is-chapter-sample') && appTocEl) mainCanvasEl.after(appTocEl);
-    document.body.classList.remove('is-chapter-sample');
+    if (appTocEl && mainCanvasEl.contains(appTocEl)) mainCanvasEl.after(appTocEl);
+    if (which !== 'chapter') document.body.classList.remove('is-chapter-sample');
     setHeaderMore(false);
     setHeaderSettings(false);
     if (which !== 'chapter') {

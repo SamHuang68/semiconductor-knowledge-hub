@@ -6,22 +6,323 @@ function group(value) {
   return frac ? `${withCommas}.${frac}` : withCommas;
 }
 
-// 年份不連續時，在缺口處寫出缺哪幾年；為什麼缺寫在圖下的說明
-function gapNote(from, to, en) {
-  if (from > to) return '';
-  const years = from === to ? String(from) : `${from}–${to}`;
-  return `<div class="sourced-gap">${en ? `${years}: not shown, see the note below` : `${years} 年沒有列入，原因見圖下說明`}</div>`;
+// 年份不連續時，在缺口處填入缺口標記（YYYY 或 YYYY–YYYY）；為什麼缺寫在圖下的說明
+function formatGapRange(from, to) {
+  return from === to ? String(from) : `${from}–${to}`;
 }
 
-function bars(points, valueKey, textKey, unit, en, labelKey = 'year') {
-  const max = Math.max(...points.map(point => point[valueKey]));
-  return points.map((point, i) => {
-    const width = max > 0 ? (point[valueKey] / max) * 100 : 0;
-    const label = String(point[labelKey]);
-    const wide = label.length > 4 ? ' sourced-bar-wide' : '';
-    const gap = i ? gapNote(Number(points[i - 1].year) + 1, Number(point.year) - 1, en) : '';
-    return `${gap}<div class="sourced-bar${wide}"><span class="sourced-bar-year">${esc(label)}</span><span class="sourced-bar-track"><span class="sourced-bar-fill" style="width:${width.toFixed(2)}%"></span></span><span class="sourced-bar-value">${esc(point[textKey])} ${esc(unit)}</span></div>`;
+function shortGapLabel(from, to, en) {
+  const span = from === to ? String(from) : `${from}–${String(to).slice(-2)}`;
+  return en ? `Gap ${span}` : `缺口 ${span}`;
+}
+
+function fmtCompactAmount(val, unit) {
+  const prefix = unit === 'EUR' ? '€' : unit === 'TWD' ? 'NT$' : '$';
+  const abs = Math.abs(val);
+  if (abs >= 1e9) {
+    const b = val / 1e9;
+    const d = b >= 100 ? 0 : b >= 10 ? 1 : 2;
+    return `${prefix}${b.toFixed(d)}B`;
+  }
+  if (abs >= 1e6) {
+    const m = val / 1e6;
+    const d = m >= 100 ? 0 : 1;
+    return `${prefix}${m.toFixed(d)}M`;
+  }
+  return `${prefix}${group(val)}`;
+}
+
+function fmtTickAmount(val, unit, step, maxTick) {
+  if (val === 0) return '0';
+  const prefix = unit === 'EUR' ? '€' : unit === 'TWD' ? 'NT$' : '$';
+  if (maxTick >= 1e9) {
+    const b = val / 1e9;
+    const stepB = step / 1e9;
+    const d = stepB % 1 !== 0 ? 1 : 0;
+    return `${prefix}${b.toFixed(d)}B`;
+  }
+  if (maxTick >= 1e6) {
+    return `${prefix}${Math.round(val / 1e6)}M`;
+  }
+  return `${prefix}${group(val)}`;
+}
+
+function niceScale(maxVal) {
+  const targetMax = Math.max(1, maxVal) * 1.08;
+  const mults = [1, 1.5, 2, 2.5, 5, 10];
+  let best = null;
+  for (const n of [4, 5, 3]) {
+    const rawStep = targetMax / n;
+    const mag = 10 ** Math.floor(Math.log10(rawStep));
+    for (const m of mults) {
+      const step = m * mag;
+      const top = step * n;
+      if (top + 1e-9 >= targetMax && (!best || top < best.top - 1e-9)) {
+        best = { n, step, top };
+      }
+    }
+  }
+  const ticks = Array.from({ length: best.n + 1 }, (_, i) => i * best.step);
+  return { yMax: best.top, step: best.step, ticks };
+}
+
+function secSeriesSvg(points, opts, en) {
+  const unit = opts.unit || 'USD';
+  const valueKey = opts.valueKey || 'value';
+  const textKey = opts.textKey || 'valueText';
+  const W = 760;
+  const H = 310;
+  const padL = unit === 'TWD' ? 84 : 76;
+  const padR = 26;
+  const padT = 50;
+  const padB = 56;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const slots = [];
+  points.forEach((pt, idx) => {
+    if (idx > 0) {
+      const prevYear = Number(points[idx - 1].year);
+      const currYear = Number(pt.year);
+      if (currYear > prevYear + 1) {
+        const from = prevYear + 1;
+        const to = currYear - 1;
+        slots.push({ type: 'gap', from, to, gapText: formatGapRange(from, to) });
+      }
+    }
+    slots.push({ type: 'point', pt });
+  });
+
+  const maxVal = Math.max(...points.map(p => Number(p[valueKey])));
+  const { yMax, step: tickStep, ticks } = niceScale(maxVal);
+  const yOf = val => padT + plotH - (val / yMax) * plotH;
+
+  const grid = ticks.map(val => {
+    const y = yOf(val).toFixed(1);
+    const label = fmtTickAmount(val, unit, tickStep, yMax);
+    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--ds-line-subtle, #e2e8f0)" stroke-width="1"/>`
+      + `<text x="${padL - 8}" y="${(Number(y) + 4.5).toFixed(1)}" text-anchor="end" fill="var(--ds-muted, #475569)" font-size="13.5" font-family="var(--ds-font-mono, monospace)">${esc(label)}</text>`;
   }).join('');
+
+  const slotW = plotW / slots.length;
+  const barW = Math.min(46, Math.max(18, slotW - 10));
+  const gapW = Math.min(40, Math.max(16, slotW - 10));
+
+  let peakIdx = 0;
+  let lastPointIdx = 0;
+  slots.forEach((s, idx) => {
+    if (s.type !== 'point') return;
+    lastPointIdx = idx;
+    if (Number(s.pt[valueKey]) >= Number(slots[peakIdx].pt[valueKey])) peakIdx = idx;
+  });
+
+  const showXLabel = new Set([0, lastPointIdx]);
+  if (slots.length <= 10) {
+    slots.forEach((s, idx) => { if (s.type === 'point') showXLabel.add(idx); });
+  } else {
+    let lastShownCx = padL + 0.5 * slotW;
+    const lastCx = padL + (lastPointIdx + 0.5) * slotW;
+    slots.forEach((s, idx) => {
+      if (s.type !== 'point' || idx === 0 || idx === lastPointIdx) return;
+      const cx = padL + (idx + 0.5) * slotW;
+      if (cx - lastShownCx >= 62 && lastCx - cx >= 56) {
+        showXLabel.add(idx);
+        lastShownCx = cx;
+      }
+    });
+  }
+
+  const barNodes = [];
+  const gapNodes = [];
+  const xLabels = [];
+  const segments = [];
+  let currentSeg = [];
+  const gapDescriptions = [];
+
+  slots.forEach((slot, idx) => {
+    const cx = padL + (idx + 0.5) * slotW;
+    if (slot.type === 'gap') {
+      if (currentSeg.length >= 2) segments.push(currentSeg);
+      currentSeg = [];
+      const gx = cx - gapW / 2;
+      const gapTip = en
+        ? `${slot.gapText}: omitted (see footnote below)`
+        : `${slot.gapText} 年未列入（原因見圖下說明）`;
+      const gapLabel = shortGapLabel(slot.from, slot.to, en);
+      const labelCx = Math.max(padL + 48, Math.min(W - padR - 48, cx));
+      gapDescriptions.push(slot.gapText);
+      gapNodes.push(`<g class="sourced-gap-marker" data-gap="${esc(slot.gapText)}">`
+        + `<title>${esc(gapTip)}</title>`
+        + `<rect x="${gx.toFixed(1)}" y="${padT}" width="${gapW.toFixed(1)}" height="${plotH}" rx="2" fill="var(--ds-surface-2, #f4f7fa)" opacity="0.85"/>`
+        + `<line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${padT + plotH + 26}" stroke="var(--ds-muted, #475569)" stroke-width="1.2" stroke-dasharray="4 3"/>`
+        + `<text x="${labelCx.toFixed(1)}" y="${H - padB + 42}" text-anchor="middle" fill="var(--ds-muted, #475569)" font-size="13.5" font-weight="600" font-family="var(--ds-font-mono, monospace)">${esc(gapLabel)}</text>`
+        + `</g>`);
+      return;
+    }
+
+    const pt = slot.pt;
+    const val = Number(pt[valueKey]);
+    const y = yOf(val);
+    const h = Math.max(2, padT + plotH - y);
+    const x = cx - barW / 2;
+    const isHighlight = idx === peakIdx || idx === lastPointIdx;
+    const fill = isHighlight ? 'var(--ds-wafer, #0f766e)' : 'var(--ds-silicon, #075985)';
+    const opacity = isHighlight ? '0.95' : '0.80';
+    const compact = fmtCompactAmount(val, unit);
+    const unitLabel = en ? (opts.unitTextEn || unit) : (opts.unitTextZh || unit);
+    const periodInfo = pt.start ? `${pt.start} ~ ${pt.end}` : (pt.end || pt.year);
+    const tip = `${pt.year} (${periodInfo}): ${pt[textKey]} ${unitLabel} (${compact})`;
+    barNodes.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${fill}" opacity="${opacity}" data-year="${esc(pt.year)}" data-value="${val}"><title>${esc(tip)}</title></rect>`);
+    currentSeg.push(`${cx.toFixed(1)},${y.toFixed(1)}`);
+
+    if (showXLabel.has(idx)) {
+      xLabels.push(`<text x="${cx.toFixed(1)}" y="${H - padB + 20}" text-anchor="middle" fill="var(--ds-muted, #475569)" font-size="13.5" font-family="var(--ds-font-mono, monospace)">${esc(pt.year)}</text>`);
+    }
+  });
+  if (currentSeg.length >= 2) segments.push(currentSeg);
+
+  const lineSvg = segments.map(seg => `<polyline points="${seg.join(' ')}" fill="none" stroke="var(--ds-silicon-ink, #0c4a6e)" stroke-width="1.6" stroke-linejoin="round" opacity="0.65"/>`).join('');
+
+  // Callout placement with bounding-box collision guard
+  const placedBoxes = [{ x0: padL, y0: 4, x1: W - padR, y1: 28 }]; // yTitle box
+  const callouts = [];
+  const calloutOrder = [peakIdx];
+  if (lastPointIdx !== peakIdx) calloutOrder.push(lastPointIdx);
+  if (0 !== peakIdx && 0 !== lastPointIdx) calloutOrder.push(0);
+
+  for (const idx of calloutOrder) {
+    const pt = slots[idx].pt;
+    const val = Number(pt[valueKey]);
+    const label = fmtCompactAmount(val, unit);
+    const cx = padL + (idx + 0.5) * slotW;
+    const y = yOf(val);
+    const estW = label.length * 9 + 8;
+    const anchor = idx === lastPointIdx ? 'end' : (idx === 0 ? 'start' : 'middle');
+    let tx = anchor === 'end' ? Math.min(W - padR, cx + 6) : (anchor === 'start' ? Math.max(padL, cx - barW / 2) : cx);
+    if (anchor === 'middle') tx = Math.max(padL + estW / 2, Math.min(W - padR - estW / 2, tx));
+    const ty = Math.max(padT - 8, y - 9);
+    const x0 = anchor === 'start' ? tx : (anchor === 'end' ? tx - estW : tx - estW / 2);
+    const x1 = x0 + estW;
+    const y0 = ty - 15;
+    const y1 = ty + 3;
+    const collides = placedBoxes.some(b => x0 < b.x1 + 8 && x1 > b.x0 - 8 && y0 < b.y1 + 4 && y1 > b.y0 - 4);
+    if (collides) continue;
+    placedBoxes.push({ x0, y0, x1, y1 });
+    const color = idx === peakIdx ? 'var(--ds-wafer, #0f766e)' : 'var(--ds-ink, #0f172a)';
+    callouts.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" fill="${color}" font-size="14" font-weight="700" font-family="var(--ds-font-mono, monospace)" paint-order="stroke" stroke="var(--ds-surface, #ffffff)" stroke-width="3" stroke-linejoin="round">${esc(label)}</text>`);
+  }
+
+  const yTitle = en ? opts.yTitleEn : opts.yTitleZh;
+  const firstPt = points[0];
+  const lastPt = points[points.length - 1];
+  const peakPt = slots[peakIdx].pt;
+  const firstFmt = fmtCompactAmount(Number(firstPt[valueKey]), unit);
+  const peakFmt = fmtCompactAmount(Number(peakPt[valueKey]), unit);
+  const lastFmt = fmtCompactAmount(Number(lastPt[valueKey]), unit);
+  const gapAriaEn = gapDescriptions.length ? ` Omitted years: ${gapDescriptions.join(', ')}.` : '';
+  const gapAriaZh = gapDescriptions.length ? ` 未列入年度：${gapDescriptions.join('、')}。` : '';
+  const titleText = en ? opts.titleEn : opts.titleZh;
+  const aria = en
+    ? `Bar and trend chart of ${titleText}, ${firstPt.year} (${firstFmt}) to ${lastPt.year} (${lastFmt}), peak ${peakPt.year} (${peakFmt}).${gapAriaEn}`
+    : `${titleText}長條趨勢圖，${firstPt.year} 年（${firstFmt}）至 ${lastPt.year} 年（${lastFmt}），最高為 ${peakPt.year} 年（${peakFmt}）。${gapAriaZh}`;
+
+  return `<svg class="sourced-svg-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">
+    <rect width="${W}" height="${H}" rx="8" fill="var(--ds-surface, #ffffff)"/>
+    <text x="${padL}" y="20" fill="var(--ds-slate, #334155)" font-size="14" font-weight="600">${esc(yTitle)}</text>
+    ${grid}
+    ${gapNodes.join('')}
+    <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--ds-line, #cbd5e1)" stroke-width="1.2"/>
+    ${barNodes.join('')}
+    ${lineSvg}
+    ${xLabels.join('')}
+    ${callouts.join('')}
+  </svg>`;
+}
+
+function semiWaferDualSvg(points, en) {
+  const W = 760;
+  const H = 310;
+  const padL = 82;
+  const padR = 68;
+  const padT = 50;
+  const padB = 46;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  // Aligned 5 gridlines: left 0..20,000 MSI, right 0..$16B so revenue polyline always floats cleanly above bars
+  const areaMax = 20000;
+  const revMax = 16;
+  const areaTicks = [0, 5000, 10000, 15000, 20000];
+  const revTicks = [0, 4, 8, 12, 16];
+  const yArea = val => padT + plotH - (val / areaMax) * plotH;
+  const yRev = val => padT + plotH - (val / revMax) * plotH;
+
+  const grid = areaTicks.map((aVal, i) => {
+    const rVal = revTicks[i];
+    const y = yArea(aVal).toFixed(1);
+    const aLabel = aVal === 0 ? '0' : group(aVal);
+    const rLabel = rVal === 0 ? '$0' : `$${rVal}B`;
+    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--ds-line-subtle, #e2e8f0)" stroke-width="1"/>`
+      + `<text x="${padL - 8}" y="${(Number(y) + 4.5).toFixed(1)}" text-anchor="end" fill="var(--ds-silicon-ink, #0c4a6e)" font-size="13.5" font-family="var(--ds-font-mono, monospace)">${aLabel}</text>`
+      + `<text x="${W - padR + 8}" y="${(Number(y) + 4.5).toFixed(1)}" text-anchor="start" fill="var(--ds-wafer, #0f766e)" font-size="13.5" font-family="var(--ds-font-mono, monospace)">${rLabel}</text>`;
+  }).join('');
+
+  const step = plotW / points.length;
+  const barW = Math.min(48, step - 24);
+  const barNodes = [];
+  const dotNodes = [];
+  const xLabels = [];
+  const linePts = [];
+  const callouts = [];
+
+  points.forEach((pt, idx) => {
+    const cx = padL + (idx + 0.5) * step;
+    const x = cx - barW / 2;
+    const ya = yArea(pt.areaValue);
+    const h = Math.max(2, padT + plotH - ya);
+    const yr = yRev(pt.revenueValue);
+    const areaTip = en
+      ? `${pt.year} shipments: ${pt.areaText} million square inches`
+      : `${pt.year} 年出貨面積：${pt.areaText} 百萬平方英吋`;
+    const revTip = en
+      ? `${pt.year} revenue: US$${pt.revenueText} billion`
+      : `${pt.year} 年營收：${pt.revenueText} 十億美元`;
+
+    barNodes.push(`<rect x="${x.toFixed(1)}" y="${ya.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="var(--ds-silicon, #075985)" opacity="0.82" data-year="${esc(pt.year)}" data-value="${pt.areaValue}"><title>${esc(areaTip)}</title></rect>`);
+    linePts.push(`${cx.toFixed(1)},${yr.toFixed(1)}`);
+    dotNodes.push(`<circle cx="${cx.toFixed(1)}" cy="${yr.toFixed(1)}" r="5" fill="var(--ds-wafer, #0f766e)" stroke="var(--ds-surface, #ffffff)" stroke-width="2" data-year="${esc(pt.year)}" data-value="${pt.revenueValue}"><title>${esc(revTip)}</title></circle>`);
+    xLabels.push(`<text x="${cx.toFixed(1)}" y="${H - padB + 20}" text-anchor="middle" fill="var(--ds-muted, #475569)" font-size="13.5" font-family="var(--ds-font-mono, monospace)">${esc(pt.year)}</text>`);
+
+    if (pt.year === '2020' || pt.year === '2022' || pt.year === '2025') {
+      const anchor = pt.year === '2020' ? 'start' : (pt.year === '2025' ? 'end' : 'middle');
+      const tx = pt.year === '2020' ? cx - 6 : (pt.year === '2025' ? cx + 8 : cx);
+      callouts.push(`<text x="${tx.toFixed(1)}" y="${(yr - 11).toFixed(1)}" text-anchor="${anchor}" fill="var(--ds-wafer, #0f766e)" font-size="14" font-weight="700" font-family="var(--ds-font-mono, monospace)" paint-order="stroke" stroke="var(--ds-surface, #ffffff)" stroke-width="3" stroke-linejoin="round">$${pt.revenueText}B</text>`);
+    }
+  });
+
+  const areaLegend = en ? 'Area (MSI, left axis)' : '出貨面積（百萬平方英吋，左軸）';
+  const revLegend = en ? 'Revenue (US$B, right axis)' : '營收（十億美元，右軸）';
+  const aria = en
+    ? 'Dual-axis chart of worldwide silicon wafer area shipments (12,407 to 12,973 MSI, peak 14,713 MSI in 2022) and revenue ($11.2B to $11.4B, peak $13.8B in 2022) from 2020 to 2025.'
+    : '2020 至 2025 年全球矽晶圓出貨面積（12,407 至 12,973 百萬平方英吋，2022 年高點 14,713）與營收（112 億至 114 億美元，2022 年高點 138 億）雙軸趨勢圖。';
+
+  return `<svg class="sourced-svg-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">
+    <rect width="${W}" height="${H}" rx="8" fill="var(--ds-surface, #ffffff)"/>
+    <g transform="translate(${padL}, 12)">
+      <rect width="12" height="12" rx="2" fill="var(--ds-silicon, #075985)" opacity="0.82"/>
+      <text x="18" y="11" fill="var(--ds-silicon-ink, #0c4a6e)" font-size="14" font-weight="600">${esc(areaLegend)}</text>
+      <line x1="286" y1="6" x2="306" y2="6" stroke="var(--ds-wafer, #0f766e)" stroke-width="2.5"/>
+      <circle cx="296" cy="6" r="4.5" fill="var(--ds-wafer, #0f766e)"/>
+      <text x="314" y="11" fill="var(--ds-wafer, #0f766e)" font-size="14" font-weight="600">${esc(revLegend)}</text>
+    </g>
+    ${grid}
+    <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--ds-line, #cbd5e1)" stroke-width="1.2"/>
+    ${barNodes.join('')}
+    <polyline points="${linePts.join(' ')}" fill="none" stroke="var(--ds-wafer, #0f766e)" stroke-width="2.4" stroke-linejoin="round"/>
+    ${dotNodes.join('')}
+    ${xLabels.join('')}
+    ${callouts.join('')}
+  </svg>`;
 }
 
 function fmtBillion(usdThousand) {
@@ -171,6 +472,8 @@ const ENTG_URL = 'https://data.sec.gov/api/xbrl/companyfacts/CIK0001101302.json'
 const ACMR_URL = 'https://data.sec.gov/api/xbrl/companyfacts/CIK0001680062.json';
 const FORM_URL = 'https://data.sec.gov/api/xbrl/companyfacts/CIK0001039399.json';
 const AMKR_URL = 'https://data.sec.gov/api/xbrl/companyfacts/CIK0001047127.json';
+const TERADYNE_URL = 'https://data.sec.gov/api/xbrl/companyfacts/CIK0000097210.json';
+const CADENCE_URL = 'https://data.sec.gov/api/xbrl/companyfacts/CIK0000813672.json';
 
 const waferPoints = [
   { year: '2020', areaValue: 12407, areaText: '12,407', revenueValue: 11.2, revenueText: '11.2' },
@@ -440,6 +743,51 @@ export const klaRdPoints = rdPoints([
   ['2026-06-30', 1532118000, '2026-08-06', '0000319201-26-000027']
 ]);
 
+export const teradyneRdPoints = rdPoints([
+  ['2013-12-31', 264055000, '2014-02-28', '0001193125-14-077218'],
+  ['2014-12-31', 291639000, '2015-02-27', '0001193125-15-067671'],
+  ['2015-12-31', 292250000, '2016-02-29', '0001193125-16-484381'],
+  ['2018-12-31', 301505000, '2019-03-01', '0001193125-19-059974'],
+  ['2019-12-31', 322824000, '2020-03-02', '0001193125-20-058676'],
+  ['2020-12-31', 374964000, '2021-02-22', '0001193125-21-050735'],
+  ['2021-12-31', 427609000, '2022-02-23', '0001193125-22-049828'],
+  ['2022-12-31', 440591000, '2023-02-22', '0001193125-23-044711'],
+  ['2023-12-31', 418089000, '2024-02-22', '0000950170-24-018701'],
+  ['2024-12-31', 460876000, '2025-02-20', '0000950170-25-023784'],
+  ['2025-12-31', 504596000, '2026-02-19', '0001193125-26-059002']
+]);
+
+function cadenceRdPoints(rows) {
+  return rows.map(([fiscalYear, start, end, value, filed, accn]) => ({
+    year: fiscalYear,
+    start,
+    end,
+    value,
+    valueText: group(value),
+    filed,
+    accn
+  }));
+}
+
+export const cadenceRdExpensePoints = cadenceRdPoints([
+  ['2010', '2010-01-03', '2011-01-01', 376413000, '2011-02-24', '0000950123-11-017955'],
+  ['2011', '2011-01-02', '2011-12-31', 400745000, '2012-02-24', '0001193125-12-076117'],
+  ['2012', '2012-01-01', '2012-12-29', 454085000, '2013-02-21', '0000813672-13-000007'],
+  ['2013', '2012-12-30', '2013-12-28', 534022000, '2014-02-20', '0000813672-14-000008'],
+  ['2014', '2013-12-29', '2015-01-03', 603006000, '2015-02-20', '0000813672-15-000008'],
+  ['2015', '2015-01-04', '2016-01-02', 637567000, '2016-02-18', '0000813672-16-000040'],
+  ['2016', '2016-01-03', '2016-12-31', 735340000, '2017-02-10', '0000813672-17-000006'],
+  ['2017', '2017-01-01', '2017-12-30', 804223000, '2018-02-20', '0000813672-18-000008'],
+  ['2018', '2017-12-31', '2018-12-29', 884816000, '2019-02-27', '0000813672-19-000008'],
+  ['2019', '2018-12-30', '2019-12-28', 935938000, '2020-02-24', '0000813672-20-000007'],
+  ['2020', '2019-12-29', '2021-01-02', 1033732000, '2021-02-22', '0000813672-21-000009'],
+  ['2021', '2021-01-03', '2022-01-01', 1134277000, '2022-02-22', '0000813672-22-000012'],
+  ['2022', '2022-01-02', '2022-12-31', 1251544000, '2023-02-13', '0000813672-23-000011'],
+  ['2023', '2023-01-01', '2023-12-31', 1441796000, '2024-02-14', '0000813672-24-000034'],
+  ['2024', '2024-01-01', '2024-12-31', 1549093000, '2025-02-21', '0000813672-25-000024'],
+  ['2025', '2025-01-01', '2025-12-31', 1768772000, '2026-02-19', '0000813672-26-000016']
+]);
+
 // 圖上有一列取自另一份公開文件時，列出那份文件的連結、網址與取用位置。
 function extraSource(chart, en) {
   if (!chart.extraUrl) return '';
@@ -464,6 +812,17 @@ function rdFigure(chart, lang, points, unit) {
   const head = hasStart
     ? `<th scope="col">${startLabel}</th><th scope="col">${endLabel}</th>`
     : `<th scope="col">${endLabel}</th>`;
+  const svg = secSeriesSvg(points, {
+    unit,
+    valueKey: 'value',
+    textKey: 'valueText',
+    titleZh: chart.titleZh,
+    titleEn: chart.titleEn,
+    yTitleZh: chart.yTitleZh || `年度研究發展費用（${chart.valueZh}）`,
+    yTitleEn: chart.yTitleEn || `Annual R&D expense (${chart.valueEn})`,
+    unitTextZh: chart.valueZh,
+    unitTextEn: chart.valueEn
+  }, en);
   return `<figure class="sourced-chart" id="chart-${chart.id}">
     <figcaption>
       <span class="sourced-badge">${en ? 'Published data' : '公開數據'}</span>
@@ -474,9 +833,8 @@ function rdFigure(chart, lang, points, unit) {
       <span class="figure-source">${esc(en ? chart.locatorEn : chart.locatorZh)}</span>
       ${extraSource(chart, en)}
     </figcaption>
-    <div class="sourced-plot" aria-hidden="true">
-      <p class="sourced-plot-title">${esc(valueLabel)}</p>
-      ${bars(points, 'value', 'valueText', unit, en)}
+    <div class="sourced-plot">
+      ${svg}
     </div>
     ${tableDisclosure(
       en ? `View raw data table (${points.length} rows)` : `展開完整原始數據表（共 ${points.length} 筆）`,
@@ -526,11 +884,8 @@ export const SOURCED_CHARTS = [
           <span class="figure-source">${esc(en ? this.locatorEn : this.locatorZh)}</span>
           ${extraSource(this, en)}
         </figcaption>
-        <div class="sourced-plot" aria-hidden="true">
-          <p class="sourced-plot-title">${esc(areaLabel)}</p>
-          ${bars(waferPoints, 'areaValue', 'areaText', en ? 'MSI' : '百萬平方英吋', en)}
-          <p class="sourced-plot-title">${esc(revenueLabel)}</p>
-          ${bars(waferPoints, 'revenueValue', 'revenueText', en ? 'US$ billion' : '十億美元', en)}
+        <div class="sourced-plot">
+          ${semiWaferDualSvg(waferPoints, en)}
         </div>
         ${tableDisclosure(
           en ? `View raw data table (${waferPoints.length} rows)` : `展開完整原始數據表（共 ${waferPoints.length} 筆）`,
@@ -579,9 +934,18 @@ export const SOURCED_CHARTS = [
           <span class="figure-source">${esc(en ? this.locatorEn : this.locatorZh)}</span>
           ${extraSource(this, en)}
         </figcaption>
-        <div class="sourced-plot" aria-hidden="true">
-          <p class="sourced-plot-title">${esc(usdLabel)}</p>
-          ${bars(ppePoints, 'usd', 'usdText', 'USD', en)}
+        <div class="sourced-plot">
+          ${secSeriesSvg(ppePoints, {
+            unit: 'USD',
+            valueKey: 'usd',
+            textKey: 'usdText',
+            titleZh: this.titleZh,
+            titleEn: this.titleEn,
+            yTitleZh: '購置不動產、廠房及設備付出現金（美元）',
+            yTitleEn: 'Cash paid for PP&E (US dollars)',
+            unitTextZh: '美元',
+            unitTextEn: 'US dollars'
+          }, en)}
         </div>
         ${tableDisclosure(
           en ? `View raw data table (${ppePoints.length} rows)` : `展開完整原始數據表（共 ${ppePoints.length} 筆）`,
@@ -792,6 +1156,8 @@ export const SOURCED_CHARTS = [
     url: MICRON_URL,
     valueZh: '美元',
     valueEn: 'US dollars',
+    yTitleZh: '來自客戶合約的年度收入（美元）',
+    yTitleEn: 'Annual revenue from contracts (US dollars)',
     locatorZh: 'SEC Company Facts，CIK 0000723125，Micron Technology, Inc.。路徑 facts.us-gaap.RevenueFromContractWithCustomerExcludingAssessedTax.units.USD。只取 form 為 10-K、fp 為 FY、fy 等於期末年度，而且期初到期末至少 300 天的那一筆。期初、期末、金額、申報日與 accession 見下表。',
     locatorEn: 'SEC Company Facts, CIK 0000723125, Micron Technology, Inc. Path: facts.us-gaap.RevenueFromContractWithCustomerExcludingAssessedTax.units.USD. Only the row with form 10-K, fp FY, fy equal to the period-end year, and a start-to-end span of at least 300 days is used. The period start, period end, amount, filing date, and accession are in the table.',
     footnoteZh: '同一期末若還有一筆約 90 天、而且也被標成 fp FY 的金額，那是季度數，沒有採用。2018 會計年度在這個科目沒有 fy 等於 2018 的 10-K 全年列，只出現在較晚 10-K 的比較欄，所以表從 2019 會計年度起。更早的年度用的是別的 XBRL 科目，沒有混進來。',
@@ -898,6 +1264,46 @@ export const SOURCED_CHARTS = [
     footnoteEn: 'The fiscal 2016 10-K reports 117,206,000 US dollars (filed 2017-02-24, accession 0001047127-17-000011). The comparative column in the fiscal 2017 10-K still reports 117,206,000 (filed 2018-02-23, accession 0001047127-18-000009). The comparative column in the fiscal 2018 10-K reports 117,210,000 (filed 2019-02-22, accession 0001047127-19-000007). The fiscal 2017 10-K reports 166,614,000 (filed 2018-02-23, accession 0001047127-18-000009). The comparative columns in the fiscal 2018 and fiscal 2019 10-Ks report 166,627,000 (the fiscal 2019 filing date is 2020-02-19, accession 0001047127-20-000006). Those two years disagree, so they are left out. The row after 2015 is 2018.',
     render(lang) {
       return rdFigure(this, lang, amkorRdPoints, 'USD');
+    }
+  },
+  {
+    id: 'teradyne-rd-expense',
+    chapterId: 'ch22',
+    headingZh: '最終測試',
+    headingEn: 'Final test',
+    titleZh: 'Teradyne 研究發展費用',
+    titleEn: 'Teradyne research and development expense',
+    noteZh: '這是 Teradyne 合併損益表的研究發展費用（不含併購進行中研發費用），單位是美元。年報涵蓋半導體測試、機器人與系統測試部門，它不是單一測試機或分類機的售價，也不是純最終測試（FT）部門的研發費用。會計年度在 12 月 31 日結束。',
+    noteEn: 'This is Teradyne’s consolidated research and development expense (excluding acquired in-process R&D), in US dollars. The annual report covers Semiconductor Test, Robotics, and System Test; this is not the price of one tester or handler, and not a pure final-test (FT) segment figure. The fiscal year ends on 31 December.',
+    url: TERADYNE_URL,
+    valueZh: '美元',
+    valueEn: 'US dollars',
+    locatorZh: 'SEC Company Facts，CIK 0000097210，TERADYNE, INC.。路徑 facts.us-gaap.ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost.units.USD。只取 form 為 10-K、fp 為 FY、fy 等於該列期末年度，而且期初到期末至少 300 天的那一筆。金額、申報日與 accession 見下表。',
+    locatorEn: 'SEC Company Facts, CIK 0000097210, TERADYNE, INC. Path: facts.us-gaap.ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost.units.USD. Only the row with form 10-K, fp FY, fy equal to the period-end year, and a start-to-end span of at least 300 days is used. The amount, filing date, and accession are in the table.',
+    footnoteZh: '2016 年當年 10-K 是 291,025,000 美元（申報日 2017-03-01，accession 0001193125-17-064638），2018 年 10-K 的比較欄是 292,159,000 美元（申報日 2019-03-01，accession 0001193125-19-059974）。2017 年當年 10-K 是 305,665,000 美元（申報日 2018-03-01，accession 0001193125-18-066579），2018 年與 2019 年 10-K 的比較欄是 307,305,000 美元（2019 年那份申報日 2020-03-02，accession 0001193125-20-058676）。2010 至 2012 年亦因比較欄整數差異不列入；這張圖從 2013 年起算並略過 2016 與 2017 年，表上 2015 的下一列是 2018。',
+    footnoteEn: 'The fiscal 2016 10-K reports 291,025,000 US dollars (filed 2017-03-01, accession 0001193125-17-064638), whereas the comparative column in the fiscal 2018 10-K reports 292,159,000 (filed 2019-03-01, accession 0001193125-19-059974). The fiscal 2017 10-K reports 305,665,000 (filed 2018-03-01, accession 0001193125-18-066579), whereas the comparative columns in the fiscal 2018 and 2019 10-Ks report 307,305,000 (the 2019 filing date is 2020-03-02, accession 0001193125-20-058676). Fiscal 2010–2012 also have comparative-column differences and are excluded; the chart begins at 2013 and omits 2016 and 2017, so the row after 2015 is 2018.',
+    render(lang) {
+      return rdFigure(this, lang, teradyneRdPoints, 'USD');
+    }
+  },
+  {
+    id: 'cadence-rd-expense',
+    chapterId: 'ch23',
+    headingZh: '數據與智慧製造',
+    headingEn: 'Data and smart manufacturing',
+    titleZh: 'Cadence Design Systems 研究發展費用',
+    titleEn: 'Cadence Design Systems research and development expense',
+    noteZh: '這是 Cadence Design Systems 合併損益表的軟體研究發展費用（不含併購進行中研發費用），單位是美元。採用 52／53 週會計年度（FY2010、2014、2015、2020、2021 的期末落在隔年 1 月 1 日至 3 日，確切期初與期末見下表）。此合併研發費用涵蓋電子設計自動化（EDA）軟體、矽智財與系統設計分析，並非晶圓廠製造執行系統（MES）廠商營收，也不是 MES 授權成本。',
+    noteEn: 'This is Cadence Design Systems’ consolidated software research and development expense (excluding acquired in-process R&D), in US dollars. The company uses a 52/53-week fiscal calendar (FY2010, 2014, 2015, 2020, and 2021 ended on Jan 1–3 of the following calendar year, with exact start and end dates shown in the table). This consolidated figure covers EDA software, IP, and system design/analysis — not fab MES vendor revenue and not MES license cost.',
+    url: CADENCE_URL,
+    valueZh: '美元',
+    valueEn: 'US dollars',
+    locatorZh: 'SEC Company Facts，CIK 0000813672，Cadence Design Systems, Inc.。路徑 facts.us-gaap.ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost.units.USD。FY2010 至 FY2025 皆取自各會計年度自己的 10-K（form 10-K、fp FY、期初到期末至少 300 天）。期初、期末、金額、申報日與 accession 見下表。',
+    locatorEn: 'SEC Company Facts, CIK 0000813672, Cadence Design Systems, Inc. Path: facts.us-gaap.ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost.units.USD. Every row from FY2010 through FY2025 comes from that fiscal year’s own 10-K (form 10-K, fp FY, span at least 300 days). Period start, period end, amount, filing date, and accession are in the table.',
+    footnoteZh: '2009 會計年度（期末 2010-01-02，金額 354,703,000 美元）僅出現在 FY2010 10-K 的比較欄，Company Facts 沒有 FY2009 自己的 10-K 列，因此未納入本圖。FY2010 至 FY2025 各年皆無比較欄金額差異。',
+    footnoteEn: 'Fiscal 2009 (period ended 2010-01-02, 354,703,000 US dollars) appears only as a comparative column in the FY2010 10-K, with no FY2009 own 10-K row in Company Facts, so it is omitted. FY2010 through FY2025 have zero comparative-column discrepancies.',
+    render(lang) {
+      return rdFigure(this, lang, cadenceRdExpensePoints, 'USD');
     }
   }
 ];

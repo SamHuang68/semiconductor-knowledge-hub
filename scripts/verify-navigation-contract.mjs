@@ -65,9 +65,11 @@ assert.match(packaging.boundary, /並列選項.*並非先後步驟/, '比較應�
 // 把 18.18 換回 18.24 後雜湊等於舊基準，沒有其他差異。下方章節正文與檢索全文同理。
 // 3.6.0：S-Connect 條目 desc 三欄由「純矽中介層」改為「局部矽橋」（清單 C6，Sam 2026-12-24「全部照建議」），其他條目未動，基準由 417d6a32… 更新。
 // 3.9.1：fab-flow.js 第 10 站 summary／summaryZh 的簡體「与」改為「與」（Sam 2026-12-25「照草稿換」），其他一字未動，基準由 738e3c5b… 更新。 // zh-tw-guard:allow
+// 4.2.0 (Phase 3)：glossary-data.js 依 2025–2026 前沿半導體製造四大缺口補齊 7 筆雙語術語（ADC、CFET、Forksheet FET、LSI、PFAS、POU Abatement、Silver Sintering，245 → 252 筆），
+// 原有 245 筆條目與 43 筆行話完整保留，基準由 8e505a7a… 更新為 3b001b5c…。
 const sourceHashes = {
   'fab-flow.js': 'dc0dceebcd8621ee0c7343fad6f50d94bd45964fb09edbaa6187b43cf92f4344',
-  'glossary-data.js': '8e505a7aa2385fb21bf0c4ce3219acf3c53cc49ea71467d773f7dcf29836cd2d'
+  'glossary-data.js': '3b001b5c63b6c5430b21078a47aa5a48017ff6d48a089fd576f3465919b964ad'
 };
 for (const [file, expected] of Object.entries(sourceHashes)) {
   const source = readFileSync(new URL(`../data/${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -100,7 +102,10 @@ const chapterDigest = createHash('sha256').update(CHAPTERS_DATA.map(c => JSON.st
 // （把標記換回原來的空格或刪除後，雜湊等於 2a7cac79…），基準由 2a7cac79… 更新。
 // 3.6.0：內容勘誤清單 B3、C1–C8（Sam 2026-12-24「全部照建議」），改 ch04、ch08、ch09、ch12、ch13、ch21 與附錄 A 的中英對應句；
 // 逐段與 3.5.5 比對，只有清單上的句子不同，其他章節檔案未動，基準由 852095ec… 更新。
-assert.equal(chapterDigest, '29688b9abf56c400cb6c89d73b0e04752c3e5942b472478373511fbac8b11190', '章節正文必須與 3.6.0 基準一致');
+// 4.2.0 (Phase 3)：於 14 章（ch01、ch04、ch06、ch07、ch08、ch09、ch12、ch13、ch15、ch16、ch17、ch20、ch21、ch23）既有 H2 節內新增 15 個 2025–2026 前沿製程雙語 H3 小節
+// （AI 製造 ADC/VM/RTD、綠色晶圓廠 Scope 1/2/3 與 PFAS/POU、Forksheet/CFET、HBM4 Base Die、CoWoS-L LSI/Warpage、SiC/GaN 高溫佈植/CMP/銀燒結），
+// 並將 app-glossary（附錄 A）同步為 252 筆；零既有正文與 H2 標題刪減，其餘 13 章完全未動，基準由 29688b9a… 更新為 0ca605bf…。
+assert.equal(chapterDigest, '0ca605bff8ce4535d10ecab9dc59ba6b353768dfe53b27b5dbcb8ed3ece4feb4', '章節正文必須與 4.2.0 (Phase 3) 基準一致');
 // 3.8.0：檢索直接讀上面這份正文，不再另存 data/search/（28 份副本，2.36.1–3.6.0 改正文時要另外同步並另記一個雜湊基準），所以只剩這一個基準。
 // 舊副本漏收的正文與檢索品質由 test-search-quality.mjs 檢查。
 assert.ok(!existsSync(new URL('../data/search', import.meta.url)), '不可再另存一份檢索資料，搜尋請直接讀 data/chapters/');

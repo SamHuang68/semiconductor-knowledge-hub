@@ -1,4 +1,4 @@
-// 只收錄 2026-10-27 以 Chrome 開啟、HTTP 狀態 200，且標題與附錄 C 對得上的來源。
+// 收錄附錄 C 已點名之公開來源，以及第 6、7、8、10 章拆出的模組專屬教科書（2026-10-27 與 2026-12-29 實測 HTTP 200）。
 const BOOKS = 'https://books.google.com/books?vid=ISBN';
 
 function book(title, authors, isbn, detailZh, detailEn) {
@@ -34,8 +34,24 @@ const SOURCES = {
     book('Introduction to Semiconductor Manufacturing Technology', 'Hong Xiao', '9780130224040', '附錄 C 把這本書列在第 2 部的製程模組。', 'Appendix C lists this book for the process modules in part 2.'),
     book('Silicon VLSI Technology', 'James D. Plummer, Michael D. Deal, Peter B. Griffin', '9780136141563', '附錄 C 把這本書列在第 2、3 部。', 'Appendix C lists this book for parts 2 and 3.')
   ],
+  ch06: [
+    book('Principles of Plasma Discharges and Materials Processing', 'Michael A. Lieberman, Allan J. Lichtenberg', '9780471720010', '第 6 章蝕刻模組專屬參考書（Wiley，第 2 版，2005）：從鞘層物理、射頻電漿放電到自由基與離子輔助蝕刻動力學的經典教材。', 'Module-specific textbook for Chapter 6 (Wiley, 2nd ed., 2005): covers plasma sheath physics, RF discharges, and radical/ion-assisted etching kinetics.'),
+    book('Plasma Etching: An Introduction', 'Dennis M. Manos, Daniel L. Flamm (eds.)', '9780124693708', '第 6 章蝕刻模組專屬參考書（Academic Press，1989）：系統整理氟系／氯系電漿化學、選擇比、側壁鈍化與表面反應機制。', 'Module-specific textbook for Chapter 6 (Academic Press, 1989): systematically covers fluorine/chlorine plasma chemistry, selectivity, sidewall passivation, and surface reaction mechanisms.')
+  ],
+  ch07: [
+    book('Handbook of Ion Implantation Technology', 'James F. Ziegler (ed.)', '9780444897350', '第 7 章離子佈植與退火模組專屬參考書（North-Holland / Elsevier，1992）：涵蓋離子射程與 LSS 停滯、溝道效應、晶格損傷與設備結構。', 'Module-specific textbook for Chapter 7 (North-Holland / Elsevier, 1992): covers ion range and LSS stopping, channeling, lattice damage, and implanter subsystems.'),
+    book('Ion Implantation and Synthesis of Materials', 'Michael Nastasi, James W. Mayer', '9783540236740', '第 7 章離子佈植與退火模組專屬參考書（Springer，2006）：探討高劑量佈植、非晶化與再結晶、高溫退火及缺陷演化。', 'Module-specific textbook for Chapter 7 (Springer, 2006): examines high-dose implantation, amorphization and recrystallization, thermal annealing, and defect evolution.')
+  ],
+  ch08: [
+    book('Chemical Mechanical Planarization of Microelectronic Materials', 'Joseph M. Steigerwald, Shyam P. Murarka, Ronald J. Gutmann', '9780471138273', '第 8 章 CMP 模組專屬參考書（Wiley，1997）：建立 Preston 移除率模型、研磨液電化學與氧化物／金屬平坦化之基礎分析。', 'Module-specific textbook for Chapter 8 (Wiley, 1997): establishes Preston removal-rate modeling, slurry electrochemistry, and oxide/metal planarization fundamentals.'),
+    book('Chemical-Mechanical Planarization of Semiconductor Materials', 'Michael R. Oliver (ed.)', '9783540431817', '第 8 章 CMP 模組專屬參考書（Springer，2004）：討論研磨墊修整、研磨液顆粒力學、碟凹與侵蝕控制及製程整合實務。', 'Module-specific textbook for Chapter 8 (Springer, 2004): covers pad conditioning, slurry particle mechanics, dishing and erosion control, and CMP process integration.')
+  ],
   ch09: [
     book('Handbook of Silicon Wafer Cleaning Technology', 'Karen A. Reinhardt, Werner Kern', '9780323510851', '附錄 C 把這本書列為第 9 章的清洗讀本。', 'Appendix C lists this handbook for wafer cleaning in chapter 9.')
+  ],
+  ch10: [
+    book('Metallization: Theory and Practice for VLSI and ULSI', 'Shyam P. Murarka', '9780750690010', '第 10 章金屬化模組專屬參考書（Butterworth-Heinemann，1993）：系統介紹矽化物接觸、擴散阻擋層、鋁／銅導線電遷移與可靠度物理。', 'Module-specific textbook for Chapter 10 (Butterworth-Heinemann, 1993): covers silicide contacts, diffusion barriers, Al/Cu interconnect electromigration, and reliability physics.'),
+    book('Copper—Fundamental Mechanisms for Microelectronic Applications', 'Shyam P. Murarka, Igor V. Verner, Ronald J. Gutmann', '9780471252566', '第 10 章金屬化模組專屬參考書（Wiley，2000）：深入解析銅電鍍填孔、雙大馬士革阻擋層／晶種層整合與介面擴散行為。', 'Module-specific textbook for Chapter 10 (Wiley, 2000): details copper electroplating gap-fill, dual-damascene barrier/seed integration, and interfacial diffusion behavior.')
   ],
   ch11: [
     book('Silicon VLSI Technology', 'James D. Plummer, Michael D. Deal, Peter B. Griffin', '9780136141563', '附錄 C 說這本書有一條完整的 CMOS 流程，並列在第 2、3 部。', 'Appendix C says this book walks through a CMOS flow and lists it for parts 2 and 3.')
@@ -92,10 +108,7 @@ const SOURCES = {
   ]
 };
 
-SOURCES.ch06 = SOURCES.ch05;
-SOURCES.ch07 = SOURCES.ch05;
-SOURCES.ch08 = SOURCES.ch05;
-SOURCES.ch10 = SOURCES.ch05;
+// ch06, ch07, ch08, ch10 split into dedicated module textbooks above.
 
 const TYPE_LABEL = {
   zh: { book: '教科書', standard: '標準', conference: '會議', consortium: '聯盟文件', paper: '論文' },
@@ -124,6 +137,6 @@ export function renderFurtherReading(chapterId, lang) {
     return `<li><a href="${escapeHtml(source.url)}" rel="noopener noreferrer">${escapeHtml(source.title)}</a><span class="further-meta">${meta}</span>${archive}<span>${escapeHtml(detail)}</span></li>`;
   }).join('');
   return `<section class="further-reading" aria-labelledby="further-${chapterId}"><h2 id="further-${chapterId}">${isEn ? 'Sources you can check' : '可核對的來源'}</h2><p>${isEn
-    ? 'These are public sources already named in Appendix C, or the official page for one of them. Each URL returned HTTP 200 when opened on 27 October 2026. Sources that could not be checked are left out.'
-    : '這裡只放附錄 C 已經點名的公開來源，或該來源的官方頁面。2026-10-27 以瀏覽器開啟時，每個網址都回傳 HTTP 200。沒有核對到的來源就不列。'}</p><ul>${items}</ul></section>`;
+    ? 'These are public sources already named in Appendix C (or their official pages), together with module-specific textbooks split out for Chapters 6, 7, 8, and 10. All cited URLs returned HTTP 200 when verified on 27 October 2026 and 29 December 2026; unverified sources are left out.'
+    : '這裡收錄附錄 C 已經點名的公開來源（或其官方頁面），以及第 6、7、8、10 章拆出的模組專屬教科書。上述書籍與標準網址於 2026-10-27 及 2026-12-29 實測回傳 HTTP 200；未核對的來源不列入。'}</p><ul>${items}</ul></section>`;
 }

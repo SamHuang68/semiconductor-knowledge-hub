@@ -3,6 +3,18 @@
 > 2.1.0–2.6.0 當時沒有寫入本檔，只記在 README「專案特色」與 Git 提交訊息；本檔自 2.6.1 起恢復逐版記錄。
 > 本檔原名 `修訂紀錄.md`。2.6.1 依規則 0013 改用英文檔名，歷史條目中的舊檔名保留原文，對照見下方「檔名英文化」條目。
 
+## 4.2.0 · 2026-12-29 · v4.0 Phase 3：公開數據圖全面 SVG 化、實拍照片換血去重與 2025–2026 前沿製造內容補完
+
+- 目的：依 v4.0 Phase 3（Batch 3）規劃完成四項主軸升級：公開數據圖表 100% 出版級 SVG 化並補入 SEC 10-K 實證圖表、實拍照片精準換血去重與技術參照補齊、2025–2026 前沿半導體製造四大缺口雙語補完，以及模組專屬延伸閱讀細化；同時嚴守規則 0003（100% 淡色系雙主題）、規則 0009 既有能力保全與段落示意圖凍結雜湊不變。
+- 修改：
+  - 公開數據圖全面 SVG 化與擴充（`sourced-charts.js`）：新增共用 `secSeriesSvg()` 與 `semiWaferDualSvg()`，將原採純 CSS 水平條之 13 張圖表升級為具 Y 軸刻度、`$B`/`$M`/`€`/`NT$` 格式化、分段趨勢折線、`<title>` 懸停提示、`aria-label`、年份缺口標記（`sourced-gap-marker`）與 `light`/`litho-amber` CSS Token 之出版級 SVG，完整保留 `<details class="sourced-table-details">` 原始數據表；另依 SEC Company Facts 10-K 實證數據新增 `ch22` Teradyne（`CIK 0000097210`，FY2013–2015 與 FY2018–2025，含 2016–2017 比較欄差異缺口）與 `ch23` Cadence Design Systems（`CIK 0000813672`，FY2010–2025 52/53 週財年含期初／期末），全站達 17 張出版級公開數據 SVG 圖表。
+  - 實拍照片精準換血、去重與參照補齊（`data/real-photos.js`、`assets/photos/*.jpg`）：替換 5 章主題失配或過時照片（`ch13` HBM DRAM 晶粒、`ch21` GP100 HBM 堆疊封裝、`ch23` 300mm 無塵室實景、`ch14` 7nm Zen2 邏輯核心晶粒、`ch24` 14nm Skylake-X 多晶矽層處理器晶粒），並解除 2 組跨章重複（`ch12` 改為 14nm HBM 邏輯基礎晶粒、`app-reading` 改為圖樣晶圓光學繞射光譜）；全站 28 筆皆通過 JPEG 像素尺寸校驗、來源網址與檔案 SHA-256 零重複，並補齊全部 28 筆 `diagramReference`。
+  - 2025–2026 前沿製造四大缺口雙語補完（14 章 `data/chapters/ch01.js`、`ch04.js`、`ch06.js`、`ch07.js`、`ch08.js`、`ch09.js`、`ch12.js`、`ch13.js`、`ch15.js`、`ch16.js`、`ch17.js`、`ch20.js`、`ch21.js`、`ch23.js`，及 `data/glossary-data.js`、`data/chapters/app-glossary.js`、`data/search-index.js`、`app.js`、`index.html`、`engineering/app-glossary.js`、`engineering/shared.js`）：於既有 `<h2>` 章節內以 1:1 中英對齊 `<h3>` 補齊 AI 驅動製造（ADC 深度學習缺陷分類、AI 跨機台／腔體根因分析、ML 虛擬量測漂移與重訓、閉環 ADC+VM+RTD 派工）、綠色晶圓廠與法規（Scope 1/2/3、UPW 水回收、POU 尾氣處理、PFAS 光阻 PAG／界面活性劑／蝕刻清洗替代）、前沿架構（Forksheet、CFET 熱預算與對準、HBM4 2048-bit 與邏輯製程 Base Die 熱密度、CoWoS-L LSI 矽橋與翹曲），以及寬能隙功率製程（SiC/GaN 高溫離子佈植與碳保護膜退火、SiC CMP、銀燒結）。`GLOSSARY_DATA` 由 245 筆擴充至 252 筆並同步全站文案與六軸雷達圖（`50+42+40+32+51+37 = 252`）；既有 `<h2>` 標題、字型子集與段落示意圖凍結雜湊全數維持不變。
+  - 模組專屬延伸閱讀拆分（`further-reading.js`）：將 `ch06`（蝕刻）、`ch07`（離子佈植與退火）、`ch08`（CMP）與 `ch10`（金屬化）從 `ch05` 通論書目拆出，各補入 2 筆具 Google Books ISBN 連結之模組專屬經典教科書。
+  - 測試與門禁更新（`scripts/test-sourced-charts.mjs`、`scripts/verify-navigation-contract.mjs`、`scripts/verify-hub.js`、`scripts/verify-bilingual-ui.mjs`、新增 `scripts/test-phase3-v4.mjs`）：更新 17 張 SVG 圖表與缺口標記斷言、更新 Phase 3 `glossary-data.js` 與 `chapterDigest` 雜湊基準、動態化術語筆數檢查並建立 Phase 3 專項驗收腳本。
+  - 版本 4.1.0 → 4.2.0：`package.json`、`app.js`、`index.html`（`sync-static-shell.mjs --write`）、`scripts/verify-extended-features.mjs`；並修復 `app.js` 跨章切換 `@container` 排版遲滯重疊根因。
+- 驗證：`npm run verify`（21/21 門禁）、`node scripts/build-site.mjs`（`_site/` 314 檔、78 靜態頁、2,771 相對參照）、`node scripts/test-phase1-v4.mjs`（12/12 × 2）、`node scripts/test-phase2-v4.mjs`（11/11）、`node scripts/test-phase3-v4.mjs`（4/4）與 `npm run verify:browser`（`verify-routes` 38/38、`verify-zh-purity-and-layout` 27/27、`verify-svg-contrast` 1,388 畫面／20,577 段文字）全數 PASS；通過 Gate 2 冷啟動審查與 Playwright 對抗實測。
+
 ## 4.1.0 · 2026-12-29 · v4.0 Phase 2：#labs 獨立互動實驗室、23 個沉睡模組全面活化與 OCAP 實戰演練
 
 - 目的：依研究蜂群盤點與使用者拍板之 Phase 2（Batch 2）計畫，打破核心互動工具深埋章節與學習狀態割裂的瓶頸，建置 `#labs` 獨立互動實驗室並活化全站 23 個零引用 `data/` 模組，同時延續現代矽業精密編輯風與規則 0003 雙主題規範。

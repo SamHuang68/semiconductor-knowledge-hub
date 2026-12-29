@@ -1,6 +1,6 @@
 /**
  * glossary-data.js
- * 附錄 A 術語總表 (245 條目) 與 附錄 B 現場行話 (43 條目)（中英對照雙語版）
+ * 附錄 A 術語總表 (252 條目) 與 附錄 B 現場行話 (43 條目)（中英對照雙語版）
  */
 export const GLOSSARY_DATA = [
   {
@@ -110,6 +110,15 @@ export const GLOSSARY_DATA = [
     "descZh": "由天車與倉儲組成，自動搬運晶圓盒",
     "descEn": "Overhead vehicles and stockers that move wafer carriers automatically",
     "chapter": "1、23"
+  },
+  {
+    "en": "Automatic Defect Classification",
+    "abbr": "ADC",
+    "zh": "自動缺陷分類",
+    "desc": "利用深度學習影像模型自動區分微粒、刮傷、微橋接與假缺陷，加速線上複檢與異常攔截",
+    "descZh": "利用深度學習影像模型自動區分微粒、刮傷、微橋接與假缺陷，加速線上複檢與異常攔截",
+    "descEn": "Using deep-learning vision models to separate particles, scratches, micro-bridges and nuisance artifacts during inline inspection and SEM review",
+    "chapter": "15、16、23"
   },
   {
     "en": "Back End of Line",
@@ -344,6 +353,15 @@ export const GLOSSARY_DATA = [
     "descZh": "找出異常晶圓共同經過的機台、腔體或時間",
     "descEn": "Finding the tools, chambers or time periods that abnormal wafers have in common",
     "chapter": "16、23"
+  },
+  {
+    "en": "Complementary FET",
+    "abbr": "CFET",
+    "zh": "互補式場效電晶體",
+    "desc": "將 NMOS 與 PMOS 垂直堆疊於同一單元面積內的 3D 電晶體架構，突破水平並排的軌道高度縮減極限",
+    "descZh": "將 NMOS 與 PMOS 垂直堆疊於同一單元面積內的 3D 電晶體架構，突破水平並排的軌道高度縮減極限",
+    "descEn": "A 3D transistor architecture that stacks NMOS and PMOS vertically in the same footprint to shrink standard-cell track height beyond planar side-by-side limits",
+    "chapter": "12"
   },
   {
     "en": "Complementary Metal-Oxide-Semiconductor",
@@ -796,6 +814,15 @@ export const GLOSSARY_DATA = [
     "chapter": "16"
   },
   {
+    "en": "Forksheet FET",
+    "abbr": "Forksheet",
+    "zh": "叉片式電晶體",
+    "desc": "在 NMOS 與 PMOS 奈米片之間夾入介電隔離牆以大幅縮減 N-P 間距的電晶體架構，為 GAA 邁向 CFET 的關鍵過渡",
+    "descZh": "在 NMOS 與 PMOS 奈米片之間夾入介電隔離牆以大幅縮減 N-P 間距的電晶體架構，為 GAA 邁向 CFET 的關鍵過渡",
+    "descEn": "A transistor architecture that places a dielectric wall between NMOS and PMOS nanosheets to tighten N-to-P spacing, bridging standard GAA to CFET",
+    "chapter": "12"
+  },
+  {
     "en": "Foundry",
     "abbr": "",
     "zh": "晶圓代工",
@@ -1120,6 +1147,15 @@ export const GLOSSARY_DATA = [
     "chapter": "6"
   },
   {
+    "en": "Local Silicon Interconnect",
+    "abbr": "LSI",
+    "zh": "局部矽互連橋",
+    "desc": "僅嵌入相鄰晶粒邊緣下方的高密度微型矽橋（如 CoWoS-L），在重佈線中介層內提供亞微米級晶片間互連並突破單片矽中介層面積上限",
+    "descZh": "僅嵌入相鄰晶粒邊緣下方的高密度微型矽橋（如 CoWoS-L），在重佈線中介層內提供亞微米級晶片間互連並突破單片矽中介層面積上限",
+    "descEn": "A compact high-density silicon bridge die embedded only beneath adjacent die edges inside a reconstituted RDL interposer (such as CoWoS-L) to scale past monolithic silicon interposer area limits",
+    "chapter": "21"
+  },
+  {
     "en": "Lot",
     "abbr": "",
     "zh": "批",
@@ -1408,6 +1444,15 @@ export const GLOSSARY_DATA = [
     "chapter": "11"
   },
   {
+    "en": "Per- and Polyfluoroalkyl Substances",
+    "abbr": "PFAS",
+    "zh": "全氟及多氟烷基物質",
+    "desc": "具極穩定碳氟鍵的合成氟化學品總稱，傳統用於光阻 PAG、界面活性劑與含氟蝕刻清洗化學品，正受歐美法規管制而加速無氟替代",
+    "descZh": "具極穩定碳氟鍵的合成氟化學品總稱，傳統用於光阻 PAG、界面活性劑與含氟蝕刻清洗化學品，正受歐美法規管制而加速無氟替代",
+    "descEn": "Synthetic fluorochemicals with persistent C–F bonds, historically used in resist PAGs, surfactants and fluorinated etch/clean chemistries, now under EU/US phase-out pressure toward PFAS-free alternatives",
+    "chapter": "4、6、9"
+  },
+  {
     "en": "Photoresist",
     "abbr": "PR",
     "zh": "光阻",
@@ -1460,6 +1505,15 @@ export const GLOSSARY_DATA = [
     "descZh": "P 型與 N 型區域的交界",
     "descEn": "The boundary between P-type and N-type regions",
     "chapter": "2"
+  },
+  {
+    "en": "Point-of-Use Abatement",
+    "abbr": "POU Abatement",
+    "zh": "機台端尾氣處理",
+    "desc": "直接裝設於蝕刻或沉積機台排氣端的高溫燃燒、電漿或觸媒洗滌系統，在尾氣進入中央管線前分解高全球暖化潛勢氟化氣體",
+    "descZh": "直接裝設於蝕刻或沉積機台排氣端的高溫燃燒、電漿或觸媒洗滌系統，在尾氣進入中央管線前分解高全球暖化潛勢氟化氣體",
+    "descEn": "Thermal, plasma or catalytic scrubbers installed directly at a tool's exhaust foreline to decompose high-GWP fluorinated process gases before they reach central fab exhaust",
+    "chapter": "6"
   },
   {
     "en": "Polysilicon",
@@ -1802,6 +1856,15 @@ export const GLOSSARY_DATA = [
     "descZh": "薄矽層下方埋有絕緣層的晶圓（透過 Smart Cut™ 製備，涵蓋 22nm/12nm FD-SOI、5G/6G RF-SOI，以及 3D 光電共封裝 TSMC COUPE 矽光子波導晶片 PIC）",
     "descEn": "A wafer with an insulating layer buried under a thin silicon layer (fabricated via Smart Cut™, spanning 22nm/12nm FD-SOI, 5G/6G RF-SOI, and 3D CPO TSMC COUPE Silicon Photonics PIC waveguides)",
     "chapter": "3"
+  },
+  {
+    "en": "Silver Sintering",
+    "abbr": "",
+    "zh": "銀燒結",
+    "desc": "以奈米或微米銀漿在加溫加壓或無壓條件下燒結形成高熔點（約 961°C）、高導熱的金屬銀接合層，取代焊錫以支撐 SiC/GaN 高溫功率封裝",
+    "descZh": "以奈米或微米銀漿在加溫加壓或無壓條件下燒結形成高熔點（約 961°C）、高導熱的金屬銀接合層，取代焊錫以支撐 SiC/GaN 高溫功率封裝",
+    "descEn": "Sintering nano- or micro-silver paste into a metallic Ag die-attach joint (~961°C melting point) with high thermal conductivity, replacing solder in high-temperature SiC/GaN power modules",
+    "chapter": "20"
   },
   {
     "en": "SLC / MLC / TLC / QLC",
