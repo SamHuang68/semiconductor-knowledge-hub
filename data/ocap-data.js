@@ -1427,8 +1427,8 @@ export const OCAP_TREES = {
           "feedbackEn": "Effective: first tell a real temperature change from an aging sensor, because the fixes are opposite."
         },
         "premature": {
-          "labelZh": "偏差的方向和大小都知道了，直接改溫度設定補回 0.5 °C",
-          "labelEn": "The size and direction of the drift are known, so change the setpoint to cancel the 0.5 °C",
+          "labelZh": "偏差的方向和大小都知道了，直接改溫度設定補回來",
+          "labelEn": "The size and direction of the drift are known, so change the setpoint to cancel it",
           "feedbackZh": "如果是熱電偶老化，爐內溫度其實沒有變。改了設定，反而讓真正的溫度偏掉。",
           "feedbackEn": "If the thermocouple has aged, the furnace itself has not changed. A new setpoint would push the real temperature off."
         },
@@ -1455,8 +1455,8 @@ export const OCAP_TREES = {
         "hardstop": {
           "labelZh": "溫度紀錄已經證明製程失控，不用再量膜厚，整爐晶圓判廢",
           "labelEn": "The temperature log already proves the process was out of control, so scrap the whole run without measuring thickness on any wafer",
-          "feedbackZh": "0.5 °C 造成的厚度差可能還在規格內。量完再決定，才不會一次丟掉上百片。",
-          "feedbackEn": "The thickness change from 0.5 °C may still be in specification. Measure first instead of losing a hundred wafers at once."
+          "feedbackZh": "這次溫差造成的厚度差可能還在規格內。量完再決定，才不會一次丟掉上百片。",
+          "feedbackEn": "The thickness change from this drift may still be in specification. Measure first instead of losing a hundred wafers at once."
         }
       },
       "disposition": {
@@ -1699,10 +1699,10 @@ export const OCAP_TREES = {
       },
       "decision": {
         "optimal": {
-          "labelZh": "量孔底剩下的重疊與接觸電阻，兩項都要高於下限",
-          "labelEn": "Measure the remaining overlap at the hole bottom and the contact resistance; both must meet their limits",
-          "feedbackZh": "判斷有依據：深孔不能重做，能不能放行，要看剩下的重疊與電阻夠不夠。",
-          "feedbackEn": "Sound basis: a deep hole cannot be redone, so release depends on whether the remaining overlap and resistance are good enough."
+          "labelZh": "量孔底剩下的重疊與接觸電阻：重疊不低於下限，電阻不超過上限",
+          "labelEn": "Measure the hole bottom: overlap must stay above its minimum and contact resistance below its maximum",
+          "feedbackZh": "判斷有依據：深孔不能重做，能不能放行，要看剩下的重疊夠不夠、電阻有沒有過高。",
+          "feedbackEn": "Sound basis: a deep hole cannot be redone, so release depends on whether enough overlap remains and the resistance is not too high."
         },
         "premature": {
           "labelZh": "記憶體有備援區塊，也有錯誤更正碼保護，偏移的批次直接放行",
@@ -3247,14 +3247,14 @@ export const OCAP_TREES = {
       },
       "decision": {
         "optimal": {
-          "labelZh": "把 0.05 度換算成膜厚誤差，再和產品的規格餘量相比",
-          "labelEn": "Convert 0.05 degrees into a thickness error and compare it with the product's margin",
+          "labelZh": "把實際量到的偏差換算成膜厚誤差，再和產品的規格餘量相比",
+          "labelEn": "Convert the measured deviation into a thickness error and compare it with the product's margin",
           "feedbackZh": "判斷有依據：角度本身看不出嚴重程度，換算成膜厚才能和規格比較。",
           "feedbackEn": "Sound basis: an angle says nothing about severity. Converted to thickness it can be compared with the specification."
         },
         "premature": {
-          "labelZh": "0.05 度是非常小的角度，不會影響膜厚，量過的批次直接放行",
-          "labelEn": "0.05 degrees is a very small angle that will not affect thickness, so release the measured lots",
+          "labelZh": "相位差只偏了一點點，不會影響膜厚，量過的批次直接放行",
+          "labelEn": "The phase is only slightly off and will not affect thickness, so release the measured lots",
           "feedbackZh": "薄膜很薄時，相位差很敏感，一點點偏移就可能超過厚度的允許範圍。",
           "feedbackEn": "For very thin films the phase is highly sensitive, and a tiny shift may exceed the thickness tolerance."
         },
