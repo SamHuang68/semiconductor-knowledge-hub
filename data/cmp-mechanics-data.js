@@ -24,7 +24,8 @@ export const CMP_MECHANICS_DATA = {
       beta: 0.88,  // Velocity exponent
       mrrChemNmMin: 45.0, // Static chemical etch rate
       selectivityCuToTa: 120.0,
-      abrasiveType: 'Colloidal Silica (35nm)'
+      abrasiveType: 'Colloidal Silica (35nm)',
+      film: { id: 'cu', initialNm: 750, eddy: true }
     },
     {
       id: 'cu_barrier_slurry',
@@ -34,7 +35,8 @@ export const CMP_MECHANICS_DATA = {
       beta: 0.95,
       mrrChemNmMin: 5.0,
       selectivityCuToTa: 1.2, // Tuned for co-planar removal
-      abrasiveType: 'High-Purity Fumed Silica'
+      abrasiveType: 'High-Purity Fumed Silica',
+      film: { id: 'barrier', initialNm: 30, eddy: false } // 極薄的高電阻阻擋層，渦電流訊號很弱，改看光學／摩擦
     },
     {
       id: 'oxide_cerium_slurry',
@@ -44,7 +46,8 @@ export const CMP_MECHANICS_DATA = {
       beta: 0.80,
       mrrChemNmMin: 2.0,
       selectivityCuToTa: 45.0, // Oxide to SiN selectivity > 35:1
-      abrasiveType: 'High Selectivity Ceria (CeO2)'
+      abrasiveType: 'High Selectivity Ceria (CeO2)',
+      film: { id: 'oxide', initialNm: 400, eddy: false } // 氧化層不導電，量不到渦電流
     }
   ],
 

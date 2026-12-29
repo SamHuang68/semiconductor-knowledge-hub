@@ -51,19 +51,70 @@ export function generate8dFromOcap(chId, lang = 'zh') {
   const rcaSummary = isEn ? (ocap.rcaEn || '') : (ocap.rcaZh || '');
   const d4Details = [rcaSummary, rcaSteps].filter(Boolean).join('\n');
 
+  // 這是教學範本：只帶入 OCAP 的標準做法，現場才知道的結果一律留白待填
   return {
     chId,
     reportId: `8D-${chId.toUpperCase()}-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`,
     date: new Date().toISOString().slice(0, 10),
-    title: isEn ? `8D Report: ${title}` : `8D 異常改善工程報告：${title}`,
-    d1: isEn ? 'Champion: Fab Director | Leader: Senior PIE Engineer | Members: Litho PE, Plasma EE, Yield Analyst, Metrology QA' : '負責人：廠長／部經理 | 主組長：資深整合工程師 (PIE) | 組員：製程工程師 (PE)、設備工程師 (EE)、良率分析 (YE)、品質保證 (QA)',
-    d2: isEn ? `[What] ${title}\n[When] Detected at inline metrology step\n[Where] Module ${chId.toUpperCase()} cleanroom bay\n[Trigger] ${trigger}\n[Scope] 25 wafers in active FOUP` : `【異常現象】${title}\n【發生時間】線上檢測時發現\n【發生位置】無塵室 ${chId.toUpperCase()} 站點機台\n【觸發標準】${trigger}\n【受害範圍】當前 FOUP 內 25 片晶圓，以及同 Recipe 關聯批次`,
-    d3: isEn ? `[Immediate Action] ${containment}\n[Traceability] Octopus sweep on preceding/succeeding 5 lots in stocker.\n[Tool State] Tool set to DOWN; RMS checksum locked.` : `【緊急防堵】${containment}\n【批次追溯】啟動章魚防堵法，清查前後 5 批同一機台在製品 (WIP)。\n【機台處置】機台轉為 Down 狀態，MES 鎖定派工卡控。`,
-    d4: isEn ? `[Root Cause Analysis]\n${d4Details || 'Analyzed via 5-Why and SEM physical failure analysis.'}` : `【物理肇因分析 5-Why】\n${d4Details || '透過雙束 FIB 切片與 SEM 電顯確認物理失效機制，追溯化學品/射頻匹配源頭。'}`,
-    d5: isEn ? `[Selected PCA] Replace degraded chamber component and recalibrate flow mass controllers.` : `【永久對策評選】更換劣化之腔體零件（如 Focus Ring/Showerhead），校正質量流量控制器 (MFC) 並進行 3 批 Dummy 驗證。`,
-    d6: isEn ? `[Validation] Processed 3 monitor wafers. Cpk recovered to >1.45. ${disposition}` : `【實施驗證】投入 3 批控片進行復機確認，量測 49 點均勻度良好，Cpk 達標 ≥ 1.45。${disposition}`,
-    d7: isEn ? `[Poka-Yoke] ${prevention}\nUpdated Control Plan and FMEA severity rank.` : `【預防再發防呆】${prevention}\n同步更新製程管制計畫書 (Control Plan) 與製程 FMEA 嚴重度評級，建立 SPC Nelson 判異自動 Hold 機互鎖。`,
-    d8: isEn ? 'Approved by QA Director. Lessons learned documented in Semiconductor Knowledge Base.' : 'QA 處長審查核准結案。將本案例物理機制與排除指引納入全廠工程知識庫，表彰改善小組。'
+    title: isEn ? `8D Report Template: ${title}` : `8D 異常改善工程報告範本：${title}`,
+    d1: isEn ? 'Champion: (fill in) | Leader: (fill in, usually a senior PIE engineer) | Members: (fill in: process, equipment, yield, quality)' : '負責人：（待填） | 主組長：（待填，通常是資深整合工程師 PIE） | 組員：（待填：製程 PE、設備 EE、良率 YE、品質 QA）',
+    d2: isEn ? `[What] ${title}\n[When] (fill in: time detected)\n[Where] Module ${chId.toUpperCase()}; tool (fill in)\n[Trigger] ${trigger}\n[Scope] (fill in: affected lots, wafer count, lots on the same recipe)` : `【異常現象】${title}\n【發生時間】（待填：檢出時間）\n【發生位置】${chId.toUpperCase()} 站點；機台（待填）\n【觸發標準】${trigger}\n【受害範圍】（待填：受影響批號、片數與同 Recipe 的關聯批次）`,
+    d3: isEn ? `[Immediate Action per OCAP] ${containment}\n[Traceability] (fill in: lots checked before and after on the same tool)\n[Tool State] (fill in: tool status and when dispatch was locked)` : `【OCAP 規定的緊急防堵】${containment}\n【批次追溯】（待填：同一機台前後清查了哪些批次）\n【機台處置】（待填：機台狀態與鎖定派工的時間）`,
+    d4: isEn ? `[Root cause direction per OCAP; confirm with evidence]\n${d4Details || '(fill in: 5-Why and failure-analysis evidence)'}` : `【OCAP 的根因方向，須以證據確認】\n${d4Details || '（待填：5-Why 與失效分析證據）'}`,
+    d5: isEn ? `[Selected PCA] (fill in: chosen action, owner, due date and why it removes the root cause)` : `【永久對策評選】（待填：選定的對策、負責人、完成日，以及它如何消除根因）`,
+    d6: isEn ? `[Validation] (fill in: monitor wafers run, sites measured, measured Cpk)\n[Acceptance rule] ${disposition}` : `【實施驗證】（待填：控片數、量測點數與實測 Cpk）\n【判定依據】${disposition}`,
+    d7: isEn ? `[Poka-Yoke per OCAP] ${prevention}\n(fill in: dates the Control Plan, FMEA and SPC hold rules were updated)` : `【OCAP 建議的防呆】${prevention}\n（待填：Control Plan、FMEA 與 SPC 自動 Hold 規則的更新日期）`,
+    d8: isEn ? '[Closure] (fill in: approver and date; close only after D6 validation is complete)' : '【結案】（待填：核准人與日期；D6 驗證完成後才能結案）'
+  };
+}
+
+/**
+ * 把演練結果寫進 8D：有偏差的階段會讓 D3、D6、D8 停在未完成，不能結案
+ */
+export function buildCustomDrill8dReport(chId, lang, drill, stages, score, outcomeText) {
+  const base = generate8dFromOcap(chId, lang);
+  const isEn = lang === 'en';
+  const lines = stages.map((stage, idx) => {
+    const decision = drill.decisions[idx];
+    const stageTitle = isEn ? stage.titleEn : stage.titleZh;
+    const chosen = decision
+      ? (isEn ? decision.choice.labelEn : decision.choice.labelZh)
+      : (isEn ? 'Not selected' : '未選擇');
+    const std = isEn ? stage.standardEn : stage.standardZh;
+    const tag = decision?.choice.isOptimal
+      ? (isEn ? 'Aligned with OCAP' : '符合標準')
+      : (isEn ? 'Deviation' : '偏差處置');
+    return isEn
+      ? `- ${stageTitle} [${tag}]\n  Your Decision: ${chosen}\n  Standard OCAP: ${std}`
+      : `- ${stageTitle}【${tag}】\n  演練決策：${chosen}\n  標準 OCAP：${std}`;
+  }).join('\n');
+
+  const summaryBlock = isEn
+    ? `[OCAP Drill Assessment]\nScore: ${score} / 100 (${outcomeText})\nProjected Scrap Risk: ${drill.scrapRisk}% | Downtime Risk: ${drill.downtimeRisk}%\n\n[Decision Comparison Log]\n${lines}`
+    : `【OCAP 實戰演練評估】\n演練得分：${score} / 100（${outcomeText}）\n預估報廢風險：${drill.scrapRisk}% ｜ 停機風險：${drill.downtimeRisk}%\n\n【四階段決策對照紀錄】\n${lines}`;
+
+  const wrong = stages.map((stage, idx) => ({ stage, choice: drill.decisions[idx]?.choice })).filter(({ choice }) => !choice?.isOptimal);
+  const missing = wrong.map(({ stage }) => isEn ? `- ${stage.titleEn}: still to do: ${stage.standardEn}` : `- ${stage.titleZh}：還要做到 ${stage.standardZh}`).join('\n');
+  const label = idx => {
+    const choice = drill.decisions[idx]?.choice;
+    return choice ? (isEn ? choice.labelEn : choice.labelZh) : (isEn ? 'Not recorded' : '未記錄');
+  };
+  const contained = Boolean(drill.decisions[0]?.choice.isOptimal);
+
+  return {
+    ...base,
+    title: isEn ? `${base.title} (Drill Log)` : `${base.title}（實戰演練客製化版）`,
+    d2: `${base.d2}\n\n${isEn ? `[Drill Risk Snapshot] Scrap Risk ${drill.scrapRisk}%, Downtime Risk ${drill.downtimeRisk}%` : `【演練風險快照】報廢風險 ${drill.scrapRisk}% ｜ 停機風險 ${drill.downtimeRisk}%`}`,
+    d3: `${base.d3}\n\n${isEn
+      ? `Stage 1 Decision: ${label(0)}\n${contained ? 'This matches the OCAP containment step.' : `[Containment incomplete] Still to do: ${stages[0].standardEn}`}`
+      : `階段 1 防堵演練決策：${label(0)}\n${contained ? '與 OCAP 的防堵步驟一致。' : `【防堵未完成】還要做到：${stages[0].standardZh}`}`}`,
+    d4: `${base.d4}\n\n${summaryBlock}`,
+    d6: `${base.d6}\n\n${isEn ? `Stage 4 Disposition Decision: ${label(3)}` : `階段 4 處置演練決策：${label(3)}`}\n${wrong.length
+      ? (isEn ? `[Validation incomplete] ${wrong.length} stage(s) deviate from the OCAP:\n${missing}` : `【驗證未完成】有 ${wrong.length} 個階段偏離 OCAP：\n${missing}`)
+      : (isEn ? 'All four stages match the OCAP. Fill in the measured results before judging recovery.' : '四個階段都符合 OCAP；仍要填入實際量測結果，才能判定是否恢復。')}`,
+    d8: `${wrong.length
+      ? (isEn ? `[Cannot close] Correct the ${wrong.length} deviating stage(s) and complete validation first.` : `【不能結案】先改正 ${wrong.length} 個偏離的階段，並完成驗證。`)
+      : base.d8}\n\n${isEn ? `Drill Score: ${score}/100 (${outcomeText})` : `演練評分：${score} / 100（${outcomeText}）`}`
   };
 }
 

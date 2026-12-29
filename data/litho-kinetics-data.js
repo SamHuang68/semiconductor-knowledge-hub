@@ -47,6 +47,7 @@ export const LITHO_KINETICS_DATA = {
     {
       id: 'euv_mor_neg',
       name: { zh: 'High-NA EUV 金屬氧化物負型光阻 (MOR)', en: 'High-NA EUV Metal-Oxide Negative Resist (MOR)' },
+      negative: true, // 曝光處交聯留下；沒有光酸，擴散項代表等效模糊
       d0: 0.0001, // nm-scale ultra-low diffusion (~1.8nm)
       ea: 0.98, // eV
       deblockingEa: 0.92, // eV
@@ -120,18 +121,23 @@ export const LITHO_KINETICS_DATA = {
    * @param {number} tempC - PEB temp
    * @param {number} devTimeSec - Development time in seconds
    * @param {string} resistId - Model ID
+   * @param {number} pebTimeSec - PEB time in seconds
    * @returns {{ sidewallAngleDeg: number, targetCdNm: number, actualCdNm: number, cdBiasNm: number }}
    */
-  evaluateResistProfile(doseMilliJoule, tempC, devTimeSec, resistId = 'arfi_car_pos') {
-    const peb = this.calculatePebDiffusion(tempC, 60, resistId);
+  evaluateResistProfile(doseMilliJoule, tempC, devTimeSec, resistId = 'arfi_car_pos', pebTimeSec = 60) {
+    const model = this.resistModels.find(m => m.id === resistId) || this.resistModels[0];
+    const peb = this.calculatePebDiffusion(tempC, pebTimeSec, resistId);
+    // 標稱條件 115 °C、60 秒、標稱劑量時印出目標線寬
+    const nominalPeb = this.calculatePebDiffusion(115, 60, resistId);
     const targetCdNm = resistId.includes('euv') ? 16 : 40;
     
     // Dose nominal is ~25 mJ/cm^2 for ArFi, ~45 mJ/cm^2 for EUV
     const nominalDose = resistId.includes('euv') ? 45 : 25;
     const doseRatio = doseMilliJoule / nominalDose;
 
-    // CD varies inversely with dose for positive CAR
-    const cdBiasNm = (1 - doseRatio) * 12 + (peb.diffusionLengthNm - 5.0) * 0.8;
+    // 留下的線條寬度：正型光阻劑量越高、烘烤擴散越多，線條越窄；負型光阻相反
+    const exposureGain = (doseRatio - 1) * 12 + (peb.diffusionLengthNm - nominalPeb.diffusionLengthNm) * 0.8;
+    const cdBiasNm = model.negative ? exposureGain : -exposureGain;
     const actualCdNm = Math.max(2, targetCdNm + cdBiasNm);
 
     // Sidewall angle: higher contrast & lower diffusion gives steeper sidewalls (> 88 deg)

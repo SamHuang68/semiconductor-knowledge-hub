@@ -4,7 +4,8 @@
  * Simulates:
  * 1. Total Film Stress:
  *    sigma_tot = sigma_intrinsic + sigma_thermal
- *    sigma_thermal = [E_f / (1 - nu_f)] * (alpha_sub - alpha_film) * (T_dep - T_room)
+ *    sigma_thermal = [E_f / (1 - nu_f)] * (alpha_film - alpha_sub) * (T_dep - T_room)
+ *    張應力為正：冷卻時收縮比矽多的膜（銅、TiN）被矽拉住而受張應力，收縮較少的 SiO2 受壓應力。
  * 2. Delamination Energy Release Rate (Fracture Mechanics):
  *    G = Z * (sigma_tot^2 * h_f) / E'_f
  *    Risk criterion: G >= G_c (Critical Adhesion Energy Release Rate)
@@ -40,7 +41,8 @@ export const FILM_STRESS_DATA = {
       youngsModulusGpa: 350,
       poissonsRatio: 0.25,
       ctePpm: 9.4,
-      typicalIntrinsicMpa: 1200, // Very High Tensile
+      // 濺鍍 TiN 通常是壓應力，薄膜約 −0.6 至 −1.4 GPa（J. Solid State Sci. Technol. 10.1149/2.0161609jss；Volinsky, USF）
+      typicalIntrinsicMpa: -1000,
       gcJouleM2: 4.0
     },
     {
@@ -58,7 +60,8 @@ export const FILM_STRESS_DATA = {
       youngsModulusGpa: 9.5,
       poissonsRatio: 0.22,
       ctePpm: 12.0,
-      typicalIntrinsicMpa: -40,
+      // UV 固化的多孔 SiCOH 約數十 MPa 張應力（Microelectron. Eng. S0167931707005904：k≈2.3 為 59 MPa）
+      typicalIntrinsicMpa: 50,
       gcJouleM2: 2.1 // Fragile, highly susceptible to peeling
     }
   ],
@@ -86,8 +89,8 @@ export const FILM_STRESS_DATA = {
 
     // Biaxial modulus E' = E / (1 - nu)
     const biaxialModulusGpa = film.youngsModulusGpa / (1 - film.poissonsRatio);
-    // Delta CTE in 1/K: (alpha_sub - alpha_film)
-    const deltaCte = (sub.ctePpm - film.ctePpm) * 1e-6;
+    // Delta CTE in 1/K: (alpha_film - alpha_sub)
+    const deltaCte = (film.ctePpm - sub.ctePpm) * 1e-6;
     // Delta T = (T_dep - T_measure)
     const deltaT = tDepC - tMeasureC;
 
@@ -115,11 +118,12 @@ export const FILM_STRESS_DATA = {
    * @param {string} filmId - Film identifier
    * @param {number} thicknessNm - Thickness in nm
    * @param {number} tDepC - Deposition temp
+   * @param {number} tMeasureC - Current ambient temp
    * @returns {{ energyReleaseRateG: number, gcCritical: number, safetyFactor: number, riskLevel: 'low' | 'moderate' | 'high' | 'critical' }}
    */
-  evaluateDelaminationRisk(filmId, thicknessNm, tDepC = 350) {
+  evaluateDelaminationRisk(filmId, thicknessNm, tDepC = 350, tMeasureC = 25) {
     const film = this.films.find(f => f.id === filmId) || this.films[0];
-    const stress = this.calculateCompositeStress(filmId, thicknessNm, tDepC, 25);
+    const stress = this.calculateCompositeStress(filmId, thicknessNm, tDepC, tMeasureC);
     
     const hM = thicknessNm * 1e-9;
     const sigmaPa = Math.abs(stress.totalStressMpa) * 1e6;

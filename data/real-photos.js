@@ -903,14 +903,14 @@ export const REAL_PHOTOS_DATA = {
     "height": 1280,
     "categoryZh": "邏輯晶粒實拍",
     "categoryEn": "Logic Die Photograph",
-    "titleZh": "AMD 14 nm HBM 邏輯基礎晶粒",
-    "titleEn": "AMD 14 nm HBM Logic Base Die",
-    "scaleZh": "來源標示屬 14 nm Vega10 HBM 堆疊的邏輯底層晶粒 · 照片無尺標",
-    "scaleEn": "Source identifies this as a 14 nm Vega10 HBM stack logic base die · No visible scale bar",
-    "captionZh": "來源說明這是 AMD Radeon RX Vega 64（14 nm）HBM 堆疊底部的邏輯基礎晶粒（Logic Die）俯拍實物。畫面可見中央亮金色縱向匯流排帶、右側密集微凸塊／I/O 陣列與邊緣彩色條帶結構；光學微距照片無法解析單顆 FinFET 鰭片或閘極氧化層。",
-    "captionEn": "The source identifies this as a top-down die shot of the logic base die at the bottom of an HBM stack from an AMD Radeon RX Vega 64 (14 nm). A central bright-gold vertical bus band, a dense micro-bump/I/O array to its right, and colored striped blocks along the edge are visible; an optical macro photograph cannot resolve individual FinFET fins or gate oxides.",
-    "matchZh": "輔助認識先進節點邏輯晶粒的實體區塊佈局；旁側 Planar／FinFET／GAA 三維立體模型為教學示意，不是本圖的幾何量測證據。",
-    "matchEn": "A visual reference for physical block layout on an advanced-node logic die; the adjacent Planar/FinFET/GAA 3D schematics are teaching models rather than measurements from this photo.",
+    "titleZh": "Radeon RX Vega 64 的 HBM 堆疊基礎晶粒",
+    "titleEn": "Base Die of the HBM Stack Used on a Radeon RX Vega 64",
+    "scaleZh": "來源未說明這顆晶粒的製程與製造商 · 照片無尺標",
+    "scaleEn": "Source gives neither the process nor the maker of this die · No visible scale bar",
+    "captionZh": "來源說明這是 AMD Radeon RX Vega 64 顯示卡所用 HBM 堆疊底部的基礎晶粒（Logic Die）俯拍實物。檔名中的 14 nm 指的是繪圖晶片 Vega10，不是這顆晶粒。畫面可見中央亮金色縱向匯流排帶、右側密集微凸塊／I/O 陣列與邊緣彩色條帶結構；光學微距照片無法解析單顆 FinFET 鰭片或閘極氧化層。",
+    "captionEn": "The source identifies this as a top-down die shot of the logic base die at the bottom of an HBM stack from an AMD Radeon RX Vega 64 graphics card. The 14 nm in the file name refers to the Vega10 graphics chip, not to this die. A central bright-gold vertical bus band, a dense micro-bump/I/O array to its right, and colored striped blocks along the edge are visible; an optical macro photograph cannot resolve individual FinFET fins or gate oxides.",
+    "matchZh": "輔助認識邏輯晶粒的實體區塊佈局；旁側 Planar／FinFET／GAA 三維立體模型為教學示意，不是本圖的幾何量測證據。",
+    "matchEn": "A visual reference for physical block layout on a logic die; the adjacent Planar/FinFET/GAA 3D schematics are teaching models rather than measurements from this photo.",
     "metrology": {
       "voltage": "Not reported by source",
       "voltageZh": "來源未提供",
@@ -939,7 +939,7 @@ export const REAL_PHOTOS_DATA = {
         "detailEn": "Dense, regularly spaced cells are visible to the right of the central band; the source provides no floorplan, so specific circuit functions cannot be confirmed."
       },
       {
-        "x": 66,
+        "x": 51,
         "y": 74,
         "labelZh": "右下彩色條帶區塊",
         "labelEn": "Lower-Right Colored Striped Blocks",
@@ -978,10 +978,10 @@ export const REAL_PHOTOS_DATA = {
     "height": 795,
     "categoryZh": "記憶體晶粒實拍",
     "categoryEn": "Memory Die Photograph",
-    "titleZh": "AMD 14 nm HBM DRAM 晶粒",
-    "titleEn": "AMD 14 nm HBM DRAM Die",
-    "scaleZh": "來源標示為 Vega10 HBM 堆疊中的 DRAM 晶粒 · 照片無尺標",
-    "scaleEn": "Source identifies this as a DRAM die from a Vega10 HBM stack · No visible scale bar",
+    "titleZh": "Radeon RX Vega 64 的 HBM 堆疊 DRAM 晶粒",
+    "titleEn": "DRAM Die of the HBM Stack Used on a Radeon RX Vega 64",
+    "scaleZh": "來源未說明這顆晶粒的製程與製造商 · 照片無尺標",
+    "scaleEn": "Source gives neither the process nor the maker of this die · No visible scale bar",
     "captionZh": "來源說明這是 AMD Radeon RX Vega 64 HBM 記憶體堆疊中單層 DRAM 晶粒的俯拍照片。畫面可見對稱分區的矩形記憶庫陣列、貫穿中央的金色 TSV／介面脊椎區，以及拆解剝離時造成的局部破損；光學照片無法分辨單一 1T1C 電容或層間微凸塊細節。",
     "captionEn": "The source identifies this as a die shot of a DRAM layer from the HBM stack on an AMD Radeon RX Vega 64. Symmetric rectangular memory bank arrays, a central gold-colored TSV/interface spine, and local mechanical chipping from physical separation are visible; an optical photo cannot resolve individual 1T1C capacitors or inter-layer micro-bumps.",
     "matchZh": "呈現真實高頻寬記憶體（HBM）DRAM 晶粒的記憶庫與中央介面配置；旁側 DRAM／3D NAND／HBM 3D 模型為教學示意，不是本圖的幾何量測。",
@@ -1007,7 +1007,7 @@ export const REAL_PHOTOS_DATA = {
       },
       {
         "x": 54,
-        "y": 52,
+        "y": 47,
         "labelZh": "中央金色介面與匯流排區",
         "labelEn": "Central Gold Interface Spine",
         "detailZh": "橫貫晶粒中軸的金色條帶區，HBM 通常在此配置高密度 TSV 與跨層訊號通道；本圖不能量測 TSV 節距。",
@@ -2012,8 +2012,8 @@ export const REAL_PHOTOS_DATA = {
     "titleEn": "Diffracted Light Spectrum on a Patterned Silicon Wafer",
     "scaleZh": "來源標示為 8 吋（200 mm）圖樣矽晶圓 · 照片無尺標",
     "scaleEn": "Source states an 8-inch (200 mm) patterned silicon wafer · No visible scale bar",
-    "captionZh": "來源說明這是一片放在透明晶圓載具中的 8 吋圖樣矽晶圓，表面週期性微結構把入射白光色散為紅、綠、藍光譜。畫面清楚呈現一格格重複晶粒與彼此相隔的深色切割道；照片不顯示製程節點或元件內部細節。",
-    "captionEn": "The source identifies this as an 8-inch patterned silicon wafer in a clear carrier whose periodic microstructures disperse incident light into red, green, and blue diffraction spectra. Repeating rectangular dies separated by dark scribe lanes are clearly visible; process node and internal device structures are not shown.",
+    "captionZh": "來源說明這是一片放在透明晶圓載具中的 8 吋圖樣矽晶圓，表面週期性微結構把入射白光色散為紅、綠、藍光譜。彩色方塊是有週期圖樣的區域，方塊之間的大片暗區沒有同樣的圖樣；真正的重複單元邊界是暗區裡的細線。照片不顯示製程節點或元件內部細節。",
+    "captionEn": "The source identifies this as an 8-inch patterned silicon wafer in a clear carrier whose periodic microstructures disperse incident light into red, green, and blue diffraction spectra. The colored squares are areas with a periodic pattern, and the wide dark areas between them lack that pattern; the actual borders of the repeating unit are the thin lines within the dark areas. Process node and internal device structures are not shown.",
     "matchZh": "輔助認識附錄 C 延伸閱讀背後對應的實體晶圓網格與週期微結構；不代表特定教科書或標準的量測數據。",
     "matchEn": "Provides visual context for patterned dies and periodic microstructures behind Appendix C's references; it does not represent measurement data from any cited textbook or standard.",
     "metrology": {
@@ -2029,19 +2029,19 @@ export const REAL_PHOTOS_DATA = {
     "hotspots": [
       {
         "x": 58,
-        "y": 56,
+        "y": 47,
         "labelZh": "週期微結構光譜繞射區",
         "labelEn": "Periodic Microstructure Diffraction Grid",
-        "detailZh": "重複矩形晶粒內部的週期性微細線條如同光柵，將白光繞射出藍、綠、紅漸層；不可據此直接推算實際線寬。",
-        "detailEn": "Periodic features within each repeating die act like a diffraction grating dispersing light into blue, green, and red bands; exact feature width cannot be inferred from color alone."
+        "detailZh": "彩色方塊內的週期性微細線條如同光柵，將白光繞射出藍、綠、紅漸層；不可據此直接推算實際線寬。",
+        "detailEn": "Periodic features within each colored square act like a diffraction grating dispersing light into blue, green, and red bands; exact feature width cannot be inferred from color alone."
       },
       {
-        "x": 41,
-        "y": 63,
-        "labelZh": "晶粒間深色切割道",
-        "labelEn": "Dark Scribe Lanes Between Dies",
-        "detailZh": "分隔相鄰矩形晶粒的縱橫深色邊界帶；因缺乏相同週期光柵而未呈現強烈彩色繞射。",
-        "detailEn": "Horizontal and vertical dark bands separating adjacent rectangular dies, lacking the strong spectral diffraction of the dense die interiors."
+        "x": 44,
+        "y": 32.5,
+        "labelZh": "重複單元之間的細線邊界",
+        "labelEn": "Thin Borders Between Repeating Units",
+        "detailZh": "縱橫交會的細線把晶圓分成一格格重複單元；每一格裡只有一部分是彩色方塊，其餘暗區沒有同樣的週期圖樣。來源未說明細線的用途。",
+        "detailEn": "Thin horizontal and vertical lines divide the wafer into repeating units. Only part of each unit is a colored square; the dark remainder lacks that periodic pattern. The source does not state what the lines are for."
       },
       {
         "x": 10,

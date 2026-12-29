@@ -45,6 +45,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'Lithography PEB Diffusion & Mack-4 Kinetics',
     summaryZh: '模擬 ArFi、EUV CAR 與 High-NA MOR 光阻之曝後烤酸擴散長度、Mack-4 顯影速率曲線與側壁角度。',
     summaryEn: 'Simulate post-exposure bake acid diffusion, Mack-4 dissolution rate curves, and resist sidewall profiles across ArFi and EUV.',
+    assumptionZh: '標稱條件（115 °C、60 秒、標稱劑量）時印出目標線寬；劑量與烘烤對線寬的斜率是示意值。正型光阻多曝光、多烘烤線條變窄，負型相反。',
+    assumptionEn: 'Prints the target width at the nominal point (115 °C, 60 s, nominal dose); the slopes against dose and bake are illustrative. More dose or bake narrows a positive-resist line and widens a negative one.',
     keywordsZh: '微影 光阻 PEB 酸擴散 Mack-4 顯影 EUV ArFi MOR 側壁',
     keywordsEn: 'lithography resist peb acid diffusion mack-4 development euv arfi mor sidewall cd'
   },
@@ -59,6 +61,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'OPC & SRAF Photomask Correction Demonstrator',
     summaryZh: '對照原始幾何與錘頭、轉角襯線、次解析度輔助圖案（SRAF）的光罩補償與晶圓成像結果。',
     summaryEn: 'Compare raw mask targets against hammerhead, corner serif, and SRAF photomask corrections and aerial wafer images.',
+    assumptionZh: '圖形是手繪示意，不是光學成像計算的結果。',
+    assumptionEn: 'Shapes are hand-drawn schematics, not the output of an optical imaging calculation.',
     keywordsZh: 'OPC 光學鄰近修正 錘頭 襯線 SRAF 繞射 微影光罩',
     keywordsEn: 'opc optical proximity correction hammerhead corner serif sraf photomask aerial image'
   },
@@ -73,6 +77,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'Deal-Grove Thermal Oxidation Kinetics',
     summaryZh: '計算乾氧與濕氧在不同晶面與爐管溫度下的線性／拋物線生長區間與目標膜厚所需時間。',
     summaryEn: 'Evaluate dry O2 and wet H2O oxide growth across linear, transition, and parabolic regimes plus target-thickness time solver.',
+    assumptionZh: '常數取自 Deal-Grove 1965 的 (111) 數據，(100) 的線性常數除以 1.68；乾氧加上 Massoud 薄膜修正。起始自然氧化層 2 nm、1 大氣壓、未摻雜矽。',
+    assumptionEn: 'Constants follow the Deal-Grove 1965 (111) data, with the linear constant divided by 1.68 for (100); dry oxidation adds the Massoud thin-film term. Assumes 2 nm native oxide, 1 atm and lightly doped silicon.',
     keywordsZh: '熱氧化 Deal-Grove 乾氧 濕氧 爐管 氧化矽 膜厚 晶面',
     keywordsEn: 'oxidation deal-grove dry o2 wet h2o steam furnace oxide thickness linear parabolic'
   },
@@ -87,6 +93,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'Thin-Film Stress & Delamination Risk Simulator',
     summaryZh: '計算本質應力與熱膨脹失配應力總和，並依 Griffith 能量釋放率評估 Low-k 與氮化矽剝落安全係數。',
     summaryEn: 'Compute intrinsic plus CTE thermal mismatch stress, wafer curvature, and Griffith fracture safety factors against peeling.',
+    assumptionZh: '正值為張應力、負值為壓應力。把薄膜當成彈性體，沒有計入降伏；銅的實際應力會因塑性變形而低於這裡的數值。本質應力是代表值，會隨沉積條件改變。',
+    assumptionEn: 'Positive is tensile, negative is compressive. The film is treated as purely elastic, so real copper stress is lower because copper yields. Intrinsic stress is a representative value and shifts with deposition conditions.',
     keywordsZh: '薄膜應力 張應力 壓應力 CTE 脫層 剝落 Low-k Si3N4',
     keywordsEn: 'film stress tensile compressive cte thermal mismatch delamination peeling griffith'
   },
@@ -101,6 +109,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'Plasma Sheath, IEDF & HARC Etch Simulator',
     summaryZh: '推導玻姆速度、德拜長度、雙頻 RF 離子能量雙峰分裂（IEDF）以及深孔 Bowing 與 ARDE 微負載效應。',
     summaryEn: 'Model Bohm velocity, Child-Langmuir sheath thickness, bimodal RF IEDF spectra, and HARC trench bowing and ARDE.',
+    assumptionZh: 'ARDE 使用深孔用的經驗式，比第 6 章速算器的一般式衰減得快：深寬比 40 時分別約 0.24 與 0.56。',
+    assumptionEn: 'ARDE uses an empirical deep-hole form that falls faster than the general one in the chapter 6 calculator: about 0.24 versus 0.56 at an aspect ratio of 40.',
     keywordsZh: '電漿 鞘層 蝕刻 IEDF HARC ARDE Bowing RF 離子能量',
     keywordsEn: 'plasma sheath bohm iedf harc arde bowing rf bias etch aspect ratio'
   },
@@ -115,6 +125,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'Ion Implantation Range & RTA Anneal Simulator',
     summaryZh: '繪製硼、磷、砷、鍺離子濃度隨深度對數曲線，比較 PAI 預非晶化抑制通道效應與 RTA 擴散接面深度。',
     summaryEn: 'Plot log-concentration depth profiles for B/P/As/Ge, channeling tail suppression with PAI, and RTA junction depth.',
+    assumptionZh: '射程與第 7 章速算器同一組近似式；接面深度以基底濃度 10^17 cm⁻³ 判定。瞬態增強擴散用固定倍率表示，沒有模擬缺陷演化。',
+    assumptionEn: 'Range uses the same fit as the chapter 7 calculator; junction depth is read at a background of 10^17 cm⁻³. Transient enhanced diffusion is a fixed multiplier; defect evolution is not simulated.',
     keywordsZh: '離子佈植 摻雜 Rp Straggle PAI 通道效應 RTA 退火 接面深度',
     keywordsEn: 'ion implantation dopant range straggle pai channeling tail rta anneal junction depth'
   },
@@ -129,6 +141,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'CMP Preston Mechanics, Dishing & EPD Simulator',
     summaryZh: '模擬 Preston 移除率、銅線碟化（Dishing）與介電層侵蝕（Erosion）隨線寬與過研磨比例之變化及渦電流終點訊號。',
     summaryEn: 'Simulate Preston removal rate, copper dishing, dielectric erosion, and eddy-current endpoint clearing traces.',
+    assumptionZh: '移除率含化學項與非線性指數，和第 8 章速算器的線性 Preston 式不同：3 psi、1.4 m/s 時銅分別約 359 與 294 nm/min。起始膜厚假設銅 750、阻擋層 30、氧化層 400 nm；碟化與侵蝕係數以銅為準。',
+    assumptionEn: 'Removal rate has a chemical term and non-linear exponents, unlike the linear Preston form in the chapter 8 calculator: about 359 versus 294 nm/min for copper at 3 psi and 1.4 m/s. Starting films are assumed to be 750 nm copper, 30 nm barrier and 400 nm oxide; dishing and erosion coefficients are set for copper.',
     keywordsZh: 'CMP 研磨 Preston 碟化 侵蝕 渦電流 終點偵測 銅',
     keywordsEn: 'cmp preston mrr dishing erosion eddy current endpoint polishing copper'
   },
@@ -143,6 +157,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'AMC Gas & TXRF Surface Metal Contamination Monitor',
     summaryZh: '評估酸／鹼／有機物／摻雜氣態微污染暴露風險，並以 TXRF 規範限值檢驗六種表面金屬離子潔淨度。',
     summaryEn: 'Assess SEMI F21 Category A-D airborne molecular contamination risk and check 6 surface metals against TXRF limits.',
+    assumptionZh: '限值是教學用的代表值，實際管制值由各廠依製程與產品訂定。',
+    assumptionEn: 'Limits are representative teaching values; each fab sets its own by process and product.',
     keywordsZh: '污染 AMC TXRF 氨氣 潔淨度 金屬雜質 FOUP 清洗',
     keywordsEn: 'contamination amc txrf bases acids organics metals cleanliness'
   },
@@ -157,6 +173,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'Transistor Process Stack Step Visualizer',
     summaryZh: '逐步拆解 Planar MOSFET、FinFET 與 GAA 奈米片電晶體自基底到 M1 銅導線的橫截面堆疊與釋放步驟。',
     summaryEn: 'Step through cross-sectional thin-film stacks from bulk silicon to M1 across Planar, FinFET, and GAA Nanosheet nodes.',
+    assumptionZh: '剖面未按比例繪製，步驟經過簡化。',
+    assumptionEn: 'Cross-sections are not to scale and the steps are simplified.',
     keywordsZh: '製程堆疊 MOSFET FinFET GAA 奈米片 HKMG STI 雙鑲嵌',
     keywordsEn: 'process stack mosfet finfet gaa nanosheet hkmg sti damascene cross section'
   },
@@ -171,6 +189,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: '16 Wafer Map Defect Signature Decoder',
     summaryZh: '互動點選 16 種經典晶圓缺陷空間分佈（環狀、甜甜圈、刮痕、光罩重複、棋盤等），檢視嫌疑機台與防堵處置。',
     summaryEn: 'Explore 16 classic wafer map defect patterns with synthetic 300mm spatial maps, suspect modules, SPC rules, and containment.',
+    assumptionZh: '晶圓圖是合成示例，嫌疑機台只是起查方向，不是定論。',
+    assumptionEn: 'Wafer maps are synthetic; the suspect tools are starting points for investigation, not verdicts.',
     keywordsZh: '缺陷 圖譜 晶圓圖 刮痕 甜甜圈 光罩重複 棋盤 良率',
     keywordsEn: 'defect pattern wafer map ring donut scratch repeat die checkerboard yield'
   },
@@ -185,6 +205,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'Defect Pareto & Hypergeometric Commonality Analyzer',
     summaryZh: '結合二八法則柏拉圖複合圖與跨機台超幾何 P-Value 檢定，定量鎖定致死率最高的核心異常站點。',
     summaryEn: 'Combine vital-few Pareto charts with hypergeometric p-value and odds-ratio commonality testing across tool lots.',
+    assumptionZh: '缺陷數與批數是示例；統計上的共通性只指出該先查哪裡，不等於因果。',
+    assumptionEn: 'Defect and lot counts are examples; statistical commonality says where to look first, not what caused it.',
     keywordsZh: '柏拉圖 Pareto 共性分析 超幾何檢定 P-value 良率殺手',
     keywordsEn: 'defect pareto commonality hypergeometric p-value odds ratio killer yield'
   },
@@ -199,6 +221,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'WAT Parametric Wafer Heatmap & Cpk Boxplot',
     summaryZh: '模擬 12 項核心 WAT 電性參數的 49 點晶圓空間熱圖、徑向邊緣梯度偏移、箱型圖分佈與 Cpk 製程能力判定。',
     summaryEn: 'Simulate 49-point wafer heatmaps, radial edge drift, boxplots, and Cpk capability across 12 WAT electrical metrics.',
+    assumptionZh: '49 點讀值由固定種子產生，規格界限是示例。',
+    assumptionEn: 'The 49 readings come from a fixed seed, and the specification limits are examples.',
     keywordsZh: 'WAT 允收測試 Vth Idsat Ioff Cpk 熱圖 箱型圖',
     keywordsEn: 'wat parametric vth idsat ioff cpk wafer heatmap boxplot'
   },
@@ -213,6 +237,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'WLR Reliability Acceleration & Lifetime Sandbox',
     summaryZh: '計算 TDDB、BTI、HCI 與 EM 電遷移在不同應力電壓與溫度下的熱／電場加速因子與 10 年壽命外推。',
     summaryEn: 'Calculate thermal and field acceleration factors and 10-year lifetime projections for TDDB, BTI, HCI, and EM.',
+    assumptionZh: '活化能與加速係數是代表值。起點是加速條件下測得的失效時間，電遷移用電流密度比的平方。10 年是教學門檻，不代表通過車規驗證；車規還要看樣本數、失效率與信賴水準。',
+    assumptionEn: 'Activation energies and acceleration factors are representative. The projection starts from a measured time to failure under stress; electromigration uses the square of the current-density ratio. Ten years is a teaching gate, not automotive qualification, which also needs sample size, failure rate and confidence level.',
     keywordsZh: '可靠度 WLR TDDB BTI HCI EM 加速因子 壽命',
     keywordsEn: 'reliability wlr tddb bti hci em acceleration factor lifetime'
   },
@@ -227,6 +253,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'Chiplet STCO vs. Monolithic SoC Economics',
     summaryZh: '比較大面積單晶片（Monolithic SoC）與小晶片（Chiplet）拆解在負二項良率、鍵合良率與基板成本下的總成本損益。',
     summaryEn: 'Compare monolithic SoC versus disaggregated chiplet total cost across die area, defect density, bonding yield, and substrate cost.',
+    assumptionZh: '成本與良率都是可調的假設值，不是任何公司的報價。',
+    assumptionEn: 'Costs and yields are adjustable assumptions, not any company’s quotes.',
     keywordsZh: 'STCO 小晶片 Chiplet 單晶片 良率 GDPW 成本 經濟學',
     keywordsEn: 'stco chiplet monolithic soc gdpw negative binomial yield cost economics'
   },
@@ -239,10 +267,12 @@ export const LABS_SIMULATORS = Object.freeze([
     icon: 'package',
     titleZh: '先進封裝熱應力與翹曲 Warpage 模擬器',
     titleEn: '3D Packaging Thermal Warpage & Stoney Simulator',
-    summaryZh: '模擬 CoWoS-S、InFO-PoP 與玻璃核心基板在迴焊溫度下的 Smile／Cry 翹曲量與 JEDEC 85 µm 風險上限。',
-    summaryEn: 'Simulate Smile/Cry warpage deflection across temperature for CoWoS-S, InFO-PoP, and Glass TGV against JEDEC reflow limits.',
-    keywordsZh: '封裝 翹曲 Warpage CoWoS InFO 玻璃基板 迴焊 CTE Smile Cry',
-    keywordsEn: 'warpage packaging cowos info glass tgv cte reflow smile cry jedec'
+    summaryZh: '模擬 CoWoS-S、InFO-PoP 與玻璃核心基板在迴焊溫度下的 Smile／Cry 翹曲量，並對照 JEITA ED-7306 依焊球間距訂的上限。',
+    summaryEn: 'Simulate Smile/Cry warpage deflection across temperature for CoWoS-S, InFO-PoP, and Glass TGV against the pitch-based limits in JEITA ED-7306.',
+    assumptionZh: '雙層片彈性近似，把晶粒當成和封裝一樣大，也沒有補強環與底部填膠，因此會高估翹曲。上限取自 JEITA ED-7306，依假設的焊球間距而定。',
+    assumptionEn: 'Elastic bi-layer approximation that treats the die as large as the package, with no stiffener or underfill, so it overestimates warpage. Limits come from JEITA ED-7306 for the assumed ball pitch.',
+    keywordsZh: '封裝 翹曲 Warpage CoWoS InFO 玻璃基板 迴焊 CTE Smile Cry JEITA',
+    keywordsEn: 'warpage packaging cowos info glass tgv cte reflow smile cry jeita'
   },
   {
     id: 'fab_facilities',
@@ -255,6 +285,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'Fab Facilities UPW, Bulk Gas & UPS Telemetry',
     summaryZh: '監控超純水電阻率、大宗特氣純度、酸鹼洗滌塔與雙迴路不斷電系統指標，支援即時異常注入演練。',
     summaryEn: 'Monitor UPW resistivity, specialty gases, exhaust scrubbers, and dual-feed UPS telemetry with excursion injection.',
+    assumptionZh: '讀值、界限與異常情境都是人工訂定的教學示例，不是即時資料。',
+    assumptionEn: 'Readings, limits and excursions are hand-set teaching examples, not live data.',
     keywordsZh: '廠務 超純水 UPW 特氣 洗滌塔 UPS 遙測 異常警報',
     keywordsEn: 'facilities upw bulk gas scrubber ups telemetry alarm'
   },
@@ -269,6 +301,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'Fab Dispatching, Q-Time & Furnace Batching',
     summaryZh: '模擬臨界比率 CR 計算、Q-Time 逾時強行插隊搶佔與同配方晶圓批次爐管最大裝載量優化。',
     summaryEn: 'Simulate Critical Ratio lot prioritization, Q-Time emergency preemption, and recipe-matched furnace batch grouping.',
+    assumptionZh: '批號、交期與等待時間是示例，派工規則經過簡化。',
+    assumptionEn: 'Lot numbers, due dates and waits are examples, and the dispatch rules are simplified.',
     keywordsZh: '派工 排程 CR 臨界比率 Q-Time 爐管 組批 MES',
     keywordsEn: 'dispatching critical ratio q-time furnace batching scheduling mes'
   },
@@ -283,6 +317,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'Kingman VUT & Little’s Law Queueing Simulator',
     summaryZh: '觀察機台稼動率逼近 88% 以上時，排隊等待時間與在製品 WIP 沿曲棍球棒曲線指數暴增之現象。',
     summaryEn: 'Visualize the hockey-stick explosion of queue time and WIP as tool utilization passes 88% under Kingman VUT.',
+    assumptionZh: '單一工站、機台相同、不停機也不重工；多台時用 G/G/m 近似式。產出率由稼動率、機台數與加工時間算出，不另外指定。',
+    assumptionEn: 'One station with identical tools, no downtime and no rework; several tools use the G/G/m approximation. Throughput follows from utilization, tool count and process time rather than being set separately.',
     keywordsZh: '排隊理論 Kingman Little WIP 稼動率 週期時間 瓶頸',
     keywordsEn: 'queueing kingman little law wip utilization cycle time bottleneck'
   },
@@ -297,6 +333,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'Micro-Bump IMC Growth & Kirkendall Void Simulator',
     summaryZh: '計算 Cu-Sn、Cu-Ni-Sn 與 Cu-Cu 混合鍵合之介金屬化合物厚度生長、純錫消耗比例與柯肯達爾孔洞脆裂風險。',
     summaryEn: 'Model Cu6Sn5/Cu3Sn intermetallic growth, micro-bump solder consumption, and Kirkendall void shear-strength risk.',
+    assumptionZh: '擴散控制的 √t 生長，兩相比例固定；活化能與孔洞門檻是代表值。銅對銅直接鍵合沒有錫，因此沒有 IMC。',
+    assumptionEn: 'Diffusion-controlled √t growth with a fixed split between the two phases; activation energies and void thresholds are representative. Direct copper bonding has no solder, so no IMC forms.',
     keywordsZh: '微凸塊 IMC 介金屬化合物 柯肯達爾孔洞 混合鍵合 Cu-Sn',
     keywordsEn: 'imc intermetallic micro-bump kirkendall void solder hybrid bonding'
   },
@@ -311,6 +349,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'SPC Control Chart Signal Reading Lab',
     summaryZh: '逐點展開基準波動、單點越界與連續同側偏移示例，練習區分圖形訊號與現場異常處置權責。',
     summaryEn: 'Step through baseline, single-point out-of-control, and consecutive run-shift traces to practice SPC signal reading.',
+    assumptionZh: '管制圖是合成示例，用來練習判讀。',
+    assumptionEn: 'Charts are synthetic examples for reading practice.',
     keywordsZh: 'SPC 管制圖 訊號判讀 單點越界 連續偏移 OCAP',
     keywordsEn: 'spc control chart signal reading out of control run shift'
   }

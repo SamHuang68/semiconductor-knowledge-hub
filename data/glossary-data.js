@@ -817,9 +817,9 @@ export const GLOSSARY_DATA = [
     "en": "Forksheet FET",
     "abbr": "Forksheet",
     "zh": "叉片式電晶體",
-    "desc": "在 NMOS 與 PMOS 奈米片之間夾入介電隔離牆以大幅縮減 N-P 間距的電晶體架構，為 GAA 邁向 CFET 的關鍵過渡",
-    "descZh": "在 NMOS 與 PMOS 奈米片之間夾入介電隔離牆以大幅縮減 N-P 間距的電晶體架構，為 GAA 邁向 CFET 的關鍵過渡",
-    "descEn": "A transistor architecture that places a dielectric wall between NMOS and PMOS nanosheets to tighten N-to-P spacing, bridging standard GAA to CFET",
+    "desc": "在 NMOS 與 PMOS 奈米片之間夾入介電隔離牆以縮小 N-P 間距的電晶體架構，是 imec 研究路線圖中奈米片與 CFET 之間的過渡選項；2025 年版本把牆移到標準元件邊界",
+    "descZh": "在 NMOS 與 PMOS 奈米片之間夾入介電隔離牆以縮小 N-P 間距的電晶體架構，是 imec 研究路線圖中奈米片與 CFET 之間的過渡選項；2025 年版本把牆移到標準元件邊界",
+    "descEn": "A transistor architecture that places a dielectric wall between NMOS and PMOS nanosheets to tighten N-to-P spacing; in imec’s research roadmap it is an option between nanosheets and CFET, and the 2025 version moves the wall to the cell boundary",
     "chapter": "12"
   },
   {
@@ -1447,9 +1447,9 @@ export const GLOSSARY_DATA = [
     "en": "Per- and Polyfluoroalkyl Substances",
     "abbr": "PFAS",
     "zh": "全氟及多氟烷基物質",
-    "desc": "具極穩定碳氟鍵的合成氟化學品總稱，傳統用於光阻 PAG、界面活性劑與含氟蝕刻清洗化學品，正受歐美法規管制而加速無氟替代",
-    "descZh": "具極穩定碳氟鍵的合成氟化學品總稱，傳統用於光阻 PAG、界面活性劑與含氟蝕刻清洗化學品，正受歐美法規管制而加速無氟替代",
-    "descEn": "Synthetic fluorochemicals with persistent C–F bonds, historically used in resist PAGs, surfactants and fluorinated etch/clean chemistries, now under EU/US phase-out pressure toward PFAS-free alternatives",
+    "desc": "具極穩定碳氟鍵的合成氟化學品總稱，傳統用於光阻 PAG、界面活性劑與含氟蝕刻清洗化學品，歐盟全面限制案仍待執委會提案（截至 2026-12），材料商正開發替代品",
+    "descZh": "具極穩定碳氟鍵的合成氟化學品總稱，傳統用於光阻 PAG、界面活性劑與含氟蝕刻清洗化學品，歐盟全面限制案仍待執委會提案（截至 2026-12），材料商正開發替代品",
+    "descEn": "Synthetic fluorochemicals with persistent C–F bonds, historically used in resist PAGs, surfactants and fluorinated etch/clean chemistries, with a broad EU restriction still awaiting a Commission proposal (as of December 2026) while suppliers develop alternatives",
     "chapter": "4、6、9"
   },
   {

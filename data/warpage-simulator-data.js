@@ -17,6 +17,10 @@ export const PACKAGING_MATERIALS = {
   copper_pillar: { nameZh: '銅柱凸塊 (Cu Pillar)', nameEn: 'Copper Pillar Micro-Bump', cte: 16.5, youngModulus: 110 }
 };
 
+/**
+ * warpageLimitUm：JEITA ED-7306（2007）表 1 對 BGA／FBGA 高溫翹曲的最大容許值，依焊球間距而定
+ * （0.4 mm 為 0.10 mm、1.0 mm 為 0.22 mm）。焊球間距是教學假設，實際值以產品規格為準。
+ */
 export const PACKAGING_ARCHITECTURES = {
   cowos_s: {
     id: 'cowos_s',
@@ -26,6 +30,8 @@ export const PACKAGING_ARCHITECTURES = {
     baseMaterial: 'bt_substrate',
     interposerMaterial: 'silicon_interposer',
     packageSizeMm: 65,
+    ballPitchMm: 1.0,
+    warpageLimitUm: 220,
     topThicknessUm: 750,
     baseThicknessUm: 1200
   },
@@ -37,6 +43,8 @@ export const PACKAGING_ARCHITECTURES = {
     baseMaterial: 'organic_rdl',
     interposerMaterial: 'mold_compound',
     packageSizeMm: 15,
+    ballPitchMm: 0.4,
+    warpageLimitUm: 100,
     topThicknessUm: 400,
     baseThicknessUm: 220
   },
@@ -48,6 +56,8 @@ export const PACKAGING_ARCHITECTURES = {
     baseMaterial: 'glass_core',
     interposerMaterial: 'copper_pillar',
     packageSizeMm: 75,
+    ballPitchMm: 1.0,
+    warpageLimitUm: 220,
     topThicknessUm: 750,
     baseThicknessUm: 1000
   }
@@ -58,7 +68,7 @@ export const PACKAGING_ARCHITECTURES = {
  * @param {string} archId 封裝架構 ID
  * @param {number} tempC 溫度 (°C)
  * @param {number} [refTempC=150] 零應力固化參考溫度 (°C)
- * @returns {{ deltaT: number, curvatureRadiusM: number, warpageUm: number, shape: 'Smile (凸)'|'Cry (凹)'|'Flat (平坦)' }}
+ * @returns {{ deltaT: number, curvatureRadiusM: number, warpageUm: number, shape: 'smile'|'cry'|'flat' }} smile：邊緣翹起、中央下凹（concave）；cry：中央拱起（convex）
  */
 export function calculatePackageWarpage(archId, tempC, refTempC = 150) {
   const arch = PACKAGING_ARCHITECTURES[archId] || PACKAGING_ARCHITECTURES.cowos_s;
@@ -84,9 +94,9 @@ export function calculatePackageWarpage(archId, tempC, refTempC = 150) {
   const warpageM = (curvature * lengthM * lengthM) / 8;
   const warpageUm = warpageM * 1e6; // µm
 
-  let shape = 'Flat (平坦)';
-  if (warpageUm > 5) shape = 'Smile (凸)';
-  else if (warpageUm < -5) shape = 'Cry (凹)';
+  let shape = 'flat';
+  if (warpageUm > 5) shape = 'smile';
+  else if (warpageUm < -5) shape = 'cry';
 
   return {
     archId,
@@ -95,6 +105,6 @@ export function calculatePackageWarpage(archId, tempC, refTempC = 150) {
     curvatureRadiusM: curvature !== 0 ? parseFloat((1 / Math.abs(curvature)).toFixed(2)) : Infinity,
     warpageUm: parseFloat(warpageUm.toFixed(1)),
     shape,
-    isReflowRisk: Math.abs(warpageUm) > 85 // 一般 JEDEC 迴焊上限約 85-100 µm
+    isReflowRisk: Math.abs(warpageUm) > arch.warpageLimitUm
   };
 }

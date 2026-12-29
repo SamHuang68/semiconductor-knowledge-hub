@@ -14,7 +14,7 @@
  * @param {number} params.processTimeHr 單批平均製程加工時間 t0 (小時)
  * @param {number} [params.ca=1.0] 到達間隔變異係數 (Coefficient of Variation of Arrivals)
  * @param {number} [params.ce=0.5] 加工時間變異係數 (Coefficient of Variation of Service)
- * @param {number} [params.throughputLotsDay=100] 產線每日產出率 TH (Lots/Day)
+ * @param {number} [params.tools=1] 並聯的同型機台數 m；大於 1 時用 G/G/m 近似（Hopp & Spearman, Factory Physics）
  */
 export function calculateKingmanQueueing(params) {
   const {
@@ -22,28 +22,28 @@ export function calculateKingmanQueueing(params) {
     processTimeHr = 1.2,
     ca = 1.0,
     ce = 0.5,
-    throughputLotsDay = 120
+    tools = 1
   } = params;
 
   const u = Math.min(0.98, Math.max(0.05, utilization));
 
   // Kingman 方程式：CTq = V * U * T
   // V = (ca^2 + ce^2) / 2
-  // U = u / (1 - u)
+  // U = u^(sqrt(2(m+1)) - 1) / (m (1 - u))；m = 1 時就是 u / (1 - u)
   // T = t0
   const vFactor = (ca * ca + ce * ce) / 2;
-  const uFactor = u / (1 - u);
-  const queueTimeHr = vFactor * uFactor * processTimeHr;
+  const uFactor = rate => Math.pow(rate, Math.sqrt(2 * (tools + 1)) - 1) / (tools * (1 - rate));
+  const queueTimeHr = vFactor * uFactor(u) * processTimeHr;
   const totalCycleTimeHr = queueTimeHr + processTimeHr;
 
-  // Little 定律：WIP = TH * CT (Lots)
-  const throughputPerHour = throughputLotsDay / 24;
+  // Little 定律：WIP = TH * CT (Lots)；產出率由稼動率、機台數與加工時間決定，不能另外指定
+  const throughputPerHour = (u * tools) / processTimeHr;
   const totalWipLots = throughputPerHour * totalCycleTimeHr;
 
   // 產生 0.1 到 0.96 稼動率之曲棍球棒曲線點
   const curvePoints = [];
   for (let rate = 0.1; rate <= 0.96; rate += 0.05) {
-    const qHr = vFactor * (rate / (1 - rate)) * processTimeHr;
+    const qHr = vFactor * uFactor(rate) * processTimeHr;
     curvePoints.push({
       u: parseFloat(rate.toFixed(2)),
       queueTimeHr: parseFloat(qHr.toFixed(2)),
@@ -55,7 +55,8 @@ export function calculateKingmanQueueing(params) {
     utilization: u,
     queueTimeHr: parseFloat(queueTimeHr.toFixed(2)),
     totalCycleTimeHr: parseFloat(totalCycleTimeHr.toFixed(2)),
-    totalWipLots: Math.round(totalWipLots),
+    throughputLotsDay: parseFloat((throughputPerHour * 24).toFixed(1)),
+    totalWipLots: parseFloat(totalWipLots.toFixed(1)),
     vFactor: parseFloat(vFactor.toFixed(2)),
     isBottleneckSaturated: u >= 0.88,
     curvePoints

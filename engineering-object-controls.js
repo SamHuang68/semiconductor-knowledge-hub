@@ -3,7 +3,7 @@ import { REAL_PHOTOS_DATA } from './data/real-photos.js';
 import { PHYSICS_CALCULATORS } from './data/calculators-data.js';
 import { OCAP_TREES } from './data/ocap-data.js';
 import { CONCEPT_QUIZZES } from './data/quiz-data.js';
-import { EIGHT_D_DISCIPLINES, generate8dFromOcap, export8dToMarkdown } from './data/eight-d-data.js';
+import { EIGHT_D_DISCIPLINES, generate8dFromOcap, buildCustomDrill8dReport, export8dToMarkdown } from './data/eight-d-data.js';
 import { recordQuizResult, recordWrongQuestion, recordOcapDrill } from './learning-state.js';
 import { renderSensitivityPlot } from './data/curve-plotter.js';
 import { prepareDiagramReading, bindDiagramReading, disposeDiagramReading, portableDiagram } from './engineering-diagram-reader.js';
@@ -984,8 +984,8 @@ export function buildOcapDrillStages(ocap) {
           id: 'optimal',
           labelZh: `依 OCAP 處置放行並強化防呆：${s4Zh}`,
           labelEn: `Execute OCAP disposition & interlock: ${s4En}`,
-          feedbackZh: `完美結案：${dispZh}，並同步更新製程防呆互鎖以防止同類異常復發。`,
-          feedbackEn: `Clean closure: ${dispEn}, paired with updated FDC/MES interlocks to prevent recurrence.`,
+          feedbackZh: `處置正確：${dispZh}，並同步更新製程防呆互鎖以防止同類異常復發。`,
+          feedbackEn: `Correct disposition: ${dispEn}, paired with updated FDC/MES interlocks to prevent recurrence.`,
           scrapDelta: -5,
           downtimeDelta: 2,
           isOptimal: true
@@ -1013,39 +1013,6 @@ export function buildOcapDrillStages(ocap) {
       ]
     }
   ];
-}
-
-function buildCustomDrill8dReport(chId, lang, drill, stages, score, outcomeText) {
-  const base = generate8dFromOcap(chId, lang);
-  const isEn = lang === 'en';
-  const lines = stages.map((stage, idx) => {
-    const decision = drill.decisions[idx];
-    const stageTitle = isEn ? stage.titleEn : stage.titleZh;
-    const chosen = decision
-      ? (isEn ? decision.choice.labelEn : decision.choice.labelZh)
-      : (isEn ? 'Not selected' : '未選擇');
-    const std = isEn ? stage.standardEn : stage.standardZh;
-    const tag = decision?.choice.isOptimal
-      ? (isEn ? 'Aligned with OCAP' : '符合標準')
-      : (isEn ? 'Deviation' : '偏差處置');
-    return isEn
-      ? `- ${stageTitle} [${tag}]\n  Your Decision: ${chosen}\n  Standard OCAP: ${std}`
-      : `- ${stageTitle}【${tag}】\n  演練決策：${chosen}\n  標準 OCAP：${std}`;
-  }).join('\n');
-
-  const summaryBlock = isEn
-    ? `[OCAP Drill Assessment]\nScore: ${score} / 100 (${outcomeText})\nProjected Scrap Risk: ${drill.scrapRisk}% | Downtime Risk: ${drill.downtimeRisk}%\n\n[Decision Comparison Log]\n${lines}`
-    : `【OCAP 實戰演練評估】\n演練得分：${score} / 100（${outcomeText}）\n預估報廢風險：${drill.scrapRisk}% ｜ 停機風險：${drill.downtimeRisk}%\n\n【四階段決策對照紀錄】\n${lines}`;
-
-  return {
-    ...base,
-    title: isEn ? `${base.title} (Drill Log)` : `${base.title}（實戰演練客製化版）`,
-    d2: `${base.d2}\n\n${isEn ? `[Drill Risk Snapshot] Scrap Risk ${drill.scrapRisk}%, Downtime Risk ${drill.downtimeRisk}%` : `【演練風險快照】報廢風險 ${drill.scrapRisk}% ｜ 停機風險 ${drill.downtimeRisk}%`}`,
-    d3: `${base.d3}\n\n${isEn ? `Stage 1 Decision: ${drill.decisions[0] ? drill.decisions[0].choice.labelEn : 'N/A'}` : `階段 1 防堵演練決策：${drill.decisions[0] ? drill.decisions[0].choice.labelZh : '未記錄'}`}`,
-    d4: `${base.d4}\n\n${summaryBlock}`,
-    d6: `${base.d6}\n\n${isEn ? `Stage 4 Disposition Decision: ${drill.decisions[3] ? drill.decisions[3].choice.labelEn : 'N/A'}` : `階段 4 處置演練決策：${drill.decisions[3] ? drill.decisions[3].choice.labelZh : '未記錄'}`}`,
-    d8: `${base.d8}\n\n${isEn ? `Drill Sign-off: ${score}/100 (${outcomeText})` : `演練結案評核：${score} / 100（${outcomeText}）`}`
-  };
 }
 
 export function openOcapModal(chId, lang, doc) {

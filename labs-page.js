@@ -355,6 +355,7 @@ function renderSimulatorsTab(state, t) {
             <p class="ds-kicker">${esc(t.simStageTitle)}</p>
             <h2 id="labsActiveSimTitle">${esc(isEn ? activeSim.titleEn : activeSim.titleZh)}</h2>
             <p class="labs-stage-summary">${esc(isEn ? activeSim.summaryEn : activeSim.summaryZh)}</p>
+            ${activeSim.assumptionZh ? `<p class="labs-stage-assumption">${isEn ? '<strong>Teaching model, not calibrated to production data.</strong>' : '<strong>教學模型，未以產線資料校準。</strong>'}${esc(isEn ? ` ${activeSim.assumptionEn}` : activeSim.assumptionZh)}</p>` : ''}
           </div>
           <a class="labs-source-link" href="#${esc(activeSim.chapterId)}">${esc(t.simChapterPrefix)} · ${esc(chapterShortLabel(activeSim.chapterId, isEn))} →</a>
         </div>

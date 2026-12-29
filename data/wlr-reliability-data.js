@@ -47,38 +47,37 @@ export const WLR_MODELS = {
 };
 
 /**
- * 計算可靠度熱應力與電壓加速因子 (Acceleration Factor, AF)
- * @param {string} modelId 模型 ID
- * @param {number} stressV 測試加速應力電壓 (V)
- * @param {number} stressTempC 測試溫度 (°C)
- * @param {number} [useV=0.75] 正常操作電壓 (V)
- * @param {number} [useTempC=55] 正常操作溫度 (°C)
- * @returns {{ thermalAF: number, voltageAF: number, totalAF: number, projectedLifeYears: number }}
+ * 計算可靠度熱加速與電壓（或電流密度）加速因子 (Acceleration Factor, AF)
+ * @param {object} p
+ * @param {string} p.modelId 模型 ID
+ * @param {number} p.stressTempC 測試溫度 (°C)
+ * @param {number} p.useTempC 正常操作溫度 (°C)
+ * @param {number} p.testHours 加速條件下測得的失效時間 (小時)，外推的起點
+ * @param {number} [p.stressV] 測試加速應力電壓 (V)
+ * @param {number} [p.useV] 正常操作電壓 (V)
+ * @param {number} [p.stressJ] 電遷移測試電流密度 (MA/cm²)
+ * @param {number} [p.useJ] 電遷移操作電流密度 (MA/cm²)
+ * @returns {{ thermalAF: number, stressAF: number, totalAF: number, projectedLifeYears: number, passes10YearRequirement: boolean }}
  */
-export function calculateReliabilityAcceleration(modelId, stressV, stressTempC, useV = 0.75, useTempC = 55) {
+export function calculateReliabilityAcceleration({ modelId, stressTempC, useTempC, testHours, stressV, useV, stressJ, useJ }) {
   const m = WLR_MODELS[modelId] || WLR_MODELS.tddb;
   const kB = 8.617e-5; // eV/K
 
-  const T_stress_k = stressTempC + 273.15;
-  const T_use_k = useTempC + 273.15;
-
   // 1. 熱加速因子 AF_thermal = exp( (Ea/kB) * (1/T_use - 1/T_stress) )
-  const thermalAF = Math.exp((m.activationEnergyEa / kB) * ((1 / T_use_k) - (1 / T_stress_k)));
+  const thermalAF = Math.exp((m.activationEnergyEa / kB) * (1 / (useTempC + 273.15) - 1 / (stressTempC + 273.15)));
 
-  // 2. 電壓加速因子 AF_voltage = exp( gamma * (V_stress - V_use) )
-  const voltageAF = Math.exp(m.voltageAccFactorGamma * (stressV - useV));
+  // 2. 電遷移用 Black 方程式的電流密度比 (J_stress / J_use)^n；其餘機制用電壓 exp( gamma * (V_stress - V_use) )
+  const stressAF = m.currentExponentN
+    ? Math.pow(stressJ / useJ, m.currentExponentN)
+    : Math.exp(m.voltageAccFactorGamma * (stressV - useV));
 
-  const totalAF = Math.max(1, thermalAF * voltageAF);
-
-  // 假設在加速條件下測得的 MTTF 為 100 小時，外推到正常使用壽命
-  const testHours = 100;
-  const projectedLifeHours = testHours * totalAF;
-  const projectedLifeYears = projectedLifeHours / (365.25 * 24);
+  const totalAF = thermalAF * stressAF;
+  const projectedLifeYears = (testHours * totalAF) / (365.25 * 24);
 
   return {
     modelId,
     thermalAF: parseFloat(thermalAF.toFixed(1)),
-    voltageAF: parseFloat(voltageAF.toFixed(1)),
+    stressAF: parseFloat(stressAF.toFixed(1)),
     totalAF: parseFloat(totalAF.toExponential(2)),
     projectedLifeYears: parseFloat(projectedLifeYears.toFixed(1)),
     passes10YearRequirement: projectedLifeYears >= 10.0

@@ -966,6 +966,10 @@
     border-bottom: 1px solid var(--ds-line-subtle);
   }
 
+  .labs-stage-header > div {
+    flex: 1 1 320px;
+  }
+
   .labs-stage-header h2 {
     margin: 2px 0 4px;
     font-size: 20px;
@@ -975,6 +979,13 @@
     margin: 0;
     color: var(--ds-slate);
     font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .labs-stage-assumption {
+    margin: 6px 0 0;
+    color: var(--ds-slate);
+    font-size: 13px;
     line-height: 1.55;
   }
 

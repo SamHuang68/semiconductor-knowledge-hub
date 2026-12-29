@@ -247,7 +247,7 @@ console.log(`[PASS] Stage 23 (Rounds 111-115): 先進微影 OPC / ILT 幾何補�
 // 17. 檢驗 Stage 24 (Rounds 116-120): 半導體元件可靠度 WLR 物理衰退模型 (data/wlr-reliability-data.js)
 const { WLR_MODELS, calculateReliabilityAcceleration } = await import(`file://${ROOT_DIR}/data/wlr-reliability-data.js`);
 assert.equal(Object.keys(WLR_MODELS).length, 4, 'WLR 必須包含 TDDB, BTI, HCI, EM 四大物理機制');
-const wlrRes = calculateReliabilityAcceleration('tddb', 1.8, 125, 0.75, 55);
+const wlrRes = calculateReliabilityAcceleration({ modelId: 'tddb', stressV: 1.8, stressTempC: 125, useV: 0.75, useTempC: 55, testHours: 100 });
 assert.ok(wlrRes.totalAF > 100, '加速因子應具備顯著數值');
 console.log(`[PASS] Stage 24 (Rounds 116-120): 半導體元件 WLR 晶圓級可靠度物理衰退與 10 年壽命外推模型通過`);
 
@@ -320,7 +320,7 @@ const rangeRes = IMPLANT_PROFILE_DATA.calculateRangeParameters('boron_b11', 30);
 assert.ok(rangeRes.rpNm > 50 && rangeRes.deltaRpNm > 10, '投影射程 Rp 與離散 Delta-Rp 計算異常');
 const profilePts = IMPLANT_PROFILE_DATA.calculateImplantProfile('boron_b11', 30, 1e15, true, 200);
 assert.ok(profilePts.length >= 20, 'Pearson-IV 分佈曲線取樣點數不足');
-const rtaRes = IMPLANT_PROFILE_DATA.simulateRtaAnnealDiffusion(rangeRes.rpNm, rangeRes.deltaRpNm, 1020, 2);
+const rtaRes = IMPLANT_PROFILE_DATA.simulateRtaAnnealDiffusion('boron_b11', 30, 1e15, 1020, 2, true);
 assert.ok(rtaRes.junctionDepthXjNm > rangeRes.rpNm, 'RTA 退火暫態增強擴散 (TED) 結深計算異常');
 console.log(`[PASS] Stage 33 (Rounds 161-165): 離子佈植 Pearson-IV 四階動差分佈與 RTA 暫態增強擴散模擬器通過`);
 
@@ -400,11 +400,76 @@ const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
 const appJs = fs.readFileSync(path.join(ROOT_DIR, 'app.js'), 'utf8');
 const pkgJson = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
 
-assert.equal(pkgJson.version, '4.2.1', 'package.json 版本號必須為 4.2.1');
+assert.equal(pkgJson.version, '4.2.2', 'package.json 版本號必須為 4.2.2');
 // 3.0.0 起預設語言改為繁體中文（與 I18N.zh 同步），頁尾版本以繁體中文格式出現
 assert.ok(indexHtml.includes(`版本 ${pkgJson.version}`), 'index.html 頁尾版本必須與 package.json 一致');
 assert.ok(appJs.includes(`版本 ${pkgJson.version}`), 'app.js 中文頁尾版本必須與 package.json 一致');
 assert.ok(appJs.includes(`· v${pkgJson.version}'`), 'app.js 英文頁尾版本必須與 package.json 一致');
 
 console.log(`[PASS] Stage 38 (Rounds 186-190): 全鍵盤導覽、ARIA-Live、112 題大滿貫與 v${pkgJson.version} 里程碑旗艦版進版驗證全數滿貫通過！`);
+// 模擬器數值基準（4.2.2）：上面各段只查「有輸出」，曾讓方向相反、差一個數量級的參數通過。
+// 這裡對照文獻值與物理方向；數字改變時先查來源，不要直接改期望值。
+const near = (actual, expected, tolerance, label) => assert.ok(Math.abs(actual - expected) <= expected * tolerance, `${label} 應約 ${expected}，實得 ${actual}`);
+const oxide = (ambient, minutes) => OXIDATION_KINETICS_DATA.calculateDealGroveThickness(1000, minutes, ambient, '(100)').thicknessNm;
+near(oxide('dry_o2', 60), 50, 0.1, '乾氧 1000 °C 60 分鐘膜厚 (nm)');
+near(oxide(OXIDATION_KINETICS_DATA.ambients[1].id, 60), 390, 0.1, '濕氧 1000 °C 60 分鐘膜厚 (nm)');
+near(OXIDATION_KINETICS_DATA.getOxidationTimeForTarget(oxide('dry_o2', 60), 1000, 'dry_o2', '(100)').requiredTimeMin, 60, 0.02, '由膜厚反推的氧化時間 (分鐘)');
+
+const cooled = id => FILM_STRESS_DATA.calculateCompositeStress(id, 200, 400, 25);
+assert.ok(cooled('cu_seed_metal').thermalStressMpa > 0, '銅的膨脹係數比矽大，降溫後應為張應力');
+assert.equal(cooled('teos_oxide').stressType, 'compressive', 'TEOS 氧化層應為壓應力');
+assert.ok(cooled('low_k_dielectric').totalStressMpa > 0, '多孔低介電薄膜應為張應力');
+
+const { implantProfile } = await import(`file://${ROOT_DIR}/data/curve-plotter.js`);
+for (const { id, ion } of IMPLANT_PROFILE_DATA.dopants) {
+  const chapter = implantProfile({ energy: 60, dose: 1, ion });
+  near(IMPLANT_PROFILE_DATA.calculateRangeParameters(id, 60).rpNm, chapter.Rp, 0.01, `${id} 的射程（與第 7 章速算器同一組式子）`);
+}
+const anneal = (id, energy, pai = true) => IMPLANT_PROFILE_DATA.simulateRtaAnnealDiffusion(id, energy, 3e14, 1020, 2, pai).junctionDepthXjNm;
+assert.equal(anneal('germanium_ge72', 35), null, '鍺與矽同族，不應算出接面深度');
+assert.ok(anneal('arsenic_as75', 35) < anneal('boron_b11', 35), '同能量下砷的接面應比硼淺');
+
+const cd = (id, dose, temp = 115, sec = 60) => LITHO_KINETICS_DATA.evaluateResistProfile(dose, temp, 60, id, sec).actualCdNm;
+for (const id of ['arfi_car_pos', 'euv_car_pos']) {
+  assert.ok(cd(id, 50) < cd(id, 40), `${id}：正型光阻劑量越高線條越窄`);
+  assert.ok(cd(id, 45, 125) < cd(id, 45) && cd(id, 45, 115, 90) < cd(id, 45), `${id}：正型光阻烘烤越多線條越窄`);
+}
+assert.ok(cd('euv_mor_neg', 50) > cd('euv_mor_neg', 40), '負型光阻劑量越高線條越寬');
+
+assert.equal(calculatePackageWarpage('cowos_s', 260, 150).shape, 'smile', '升溫時載板膨脹較多，邊緣翹起、中央下凹');
+assert.equal(calculatePackageWarpage('cowos_s', 25, 150).shape, 'cry', '降溫時中央拱起');
+
+for (const id of Object.keys(FAB_FACILITIES_SYSTEMS)) {
+  assert.ok(getFacilitiesTelemetrySnapshot(id, false).telemetry.every(t => t.status === 'nominal'), `${id}：穩態時不應有預警或警報`);
+  const abnormal = getFacilitiesTelemetrySnapshot(id, true).telemetry.filter(t => t.status !== 'nominal');
+  assert.ok(abnormal.length >= 1 && abnormal.length <= 2, `${id}：異常應只出現在相關的一到兩項`);
+}
+const readings = Object.keys(FAB_FACILITIES_SYSTEMS).flatMap(id => [false, true].flatMap(alarm => getFacilitiesTelemetrySnapshot(id, alarm).telemetry));
+assert.ok(readings.every(t => t.id !== 'resistivity' || t.currentVal <= 18.2), '超純水電阻率不能超過 18.2 MΩ·cm');
+assert.ok(readings.every(t => t.unit !== '%' || t.currentVal <= 100), '百分比讀值不能超過 100%');
+
+const station = calculateKingmanQueueing({ utilization: 0.8, processTimeHr: 2, ca: 1, ce: 1, tools: 1 });
+near(station.throughputLotsDay, 9.6, 0.01, '單台稼動率 80%、每批 2 小時的日產出');
+near(station.queueTimeHr, 8, 0.01, 'M/M/1 的等待時間 (小時)');
+assert.ok(calculateKingmanQueueing({ utilization: 0.8, processTimeHr: 2, ca: 1, ce: 1, tools: 5 }).queueTimeHr < station.queueTimeHr, '同樣稼動率下，多台並聯等得較短');
+
+const em = stressJ => calculateReliabilityAcceleration({ modelId: 'em', stressTempC: 150, useTempC: 55, testHours: 100, stressJ, useJ: 1 });
+near(em(4).stressAF, 16, 0.01, '電遷移的電流密度加速（4 倍的平方）');
+near(em(4).projectedLifeYears, em(4).totalAF * 100 / 8766, 0.02, '外推壽命');
+
+const { IMC_GROWTH_DATA: imcModel } = await import(`file://${ROOT_DIR}/data/imc-growth-data.js`);
+assert.equal(imcModel.calculateImcThickness(150, 500, 'cu_cu_hybrid_bond').imcThicknessUm, 0, '銅對銅直接鍵合沒有錫，不會長 IMC');
+
+// 8D：全部選錯時不能寫成已完成驗證或結案；範本不能預填沒做過的量測結果
+const { buildCustomDrill8dReport } = await import(`file://${ROOT_DIR}/data/eight-d-data.js`);
+const stages = [1, 2, 3, 4].map(n => ({ titleZh: `階段 ${n}`, titleEn: `Stage ${n}`, standardZh: `標準 ${n}`, standardEn: `Standard ${n}` }));
+const drillReport = (isOptimal, lang) => buildCustomDrill8dReport('ch04', lang, { scrapRisk: 90, downtimeRisk: 90, decisions: stages.map(() => ({ choice: { labelZh: '選項', labelEn: 'Choice', isOptimal } })) }, stages, isOptimal ? 100 : 0, '');
+assert.match(drillReport(false, 'zh').d3, /防堵未完成/);
+assert.match(drillReport(false, 'zh').d6, /驗證未完成[\s\S]*標準 1[\s\S]*標準 4/);
+assert.match(drillReport(false, 'zh').d8, /不能結案/);
+assert.match(drillReport(false, 'en').d8, /Cannot close/);
+assert.doesNotMatch(drillReport(true, 'zh').d6 + drillReport(true, 'zh').d8, /未完成|不能結案/);
+for (const lang of ['zh', 'en']) assert.doesNotMatch(Object.values(generate8dFromOcap('ch04', lang)).join('\n'), /1\.45|核准結案|Approved by|25 (?:片晶圓|wafers in)/, '8D 範本預填了沒有做過的結果');
+console.log('[PASS] 模擬器數值基準與 8D 結論：文獻值、物理方向、與章節速算器一致');
+
 console.log('=== 190 輪結構化工程優化驗證大滿貫 (Rounds 1–190) 全數通過 (0 錯誤) ===');

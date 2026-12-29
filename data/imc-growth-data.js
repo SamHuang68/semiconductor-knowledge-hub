@@ -36,8 +36,8 @@ export const IMC_GROWTH_DATA = {
       phases: ['(Cu,Ni)6Sn5', 'Ni3Sn4'],
       kirkendallVoidPropensity: 'very_low',
       description: {
-        zh: 'Ni 阻擋層使 IMC 生長速率降低 3~5 倍，有效抑制 Kirkendall 孔洞與過度脆裂',
-        en: 'Ni barrier reduces IMC growth rate by 3-5x and halts Kirkendall voiding'
+        zh: 'Ni 阻擋層明顯減慢 IMC 生長，有效抑制 Kirkendall 孔洞與過度脆裂',
+        en: 'Ni barrier markedly slows IMC growth and suppresses Kirkendall voiding'
       }
     },
     {
@@ -64,6 +64,8 @@ export const IMC_GROWTH_DATA = {
    */
   calculateImcThickness(tempC, agingHours, metallurgyId = 'cu_sn_standard', initialImcUm = 0.8) {
     const met = this.metallurgies.find(m => m.id === metallurgyId) || this.metallurgies[0];
+    // 無錫的銅對銅鍵合不會長出 IMC
+    if (met.kirkendallVoidPropensity === 'none') return { imcThicknessUm: 0, cu6sn5Um: 0, cu3snUm: 0 };
     const R = 8.314e-3; // kJ / (mol * K)
     const tempK = tempC + 273.15;
 
@@ -107,9 +109,12 @@ export const IMC_GROWTH_DATA = {
    * Evaluate Kirkendall void formation risk in Cu3Sn layer.
    * @param {number} agingHours - Aging time
    * @param {number} tempC - Aging temperature
+   * @param {string} metallurgyId - Metallurgy identifier；鎳阻擋層與無錫鍵合不累積 Cu3Sn 內的孔洞
    * @returns {{ voidDensityRisk: 'negligible' | 'moderate' | 'critical', shearStrengthRetentionPercent: number }}
    */
-  evaluateKirkendallVoidRisk(agingHours, tempC) {
+  evaluateKirkendallVoidRisk(agingHours, tempC, metallurgyId = 'cu_sn_standard') {
+    const met = this.metallurgies.find(m => m.id === metallurgyId) || this.metallurgies[0];
+    if (met.kirkendallVoidPropensity !== 'high') return { voidDensityRisk: 'negligible', shearStrengthRetentionPercent: 100 };
     const hours = Math.max(0, agingHours);
     // Voids accelerate above 125 C and > 500 hours
     const thermalStressMetric = (tempC / 150.0) * Math.sqrt(hours / 500.0);
