@@ -400,7 +400,7 @@ const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
 const appJs = fs.readFileSync(path.join(ROOT_DIR, 'app.js'), 'utf8');
 const pkgJson = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
 
-assert.equal(pkgJson.version, '4.3.0', 'package.json 版本號必須為 4.3.0');
+assert.equal(pkgJson.version, '4.4.0', 'package.json 版本號必須為 4.4.0');
 // 3.0.0 起預設語言改為繁體中文（與 I18N.zh 同步），頁尾版本以繁體中文格式出現
 assert.ok(indexHtml.includes(`版本 ${pkgJson.version}`), 'index.html 頁尾版本必須與 package.json 一致');
 assert.ok(appJs.includes(`版本 ${pkgJson.version}`), 'app.js 中文頁尾版本必須與 package.json 一致');
@@ -474,22 +474,33 @@ console.log('[PASS] 模擬器數值基準與 8D 結論：文獻值、物理方�
 
 console.log('=== 190 輪結構化工程優化驗證大滿貫 (Rounds 1–190) 全數通過 (0 錯誤) ===');
 
-// OCAP 演練（4.3.0）：選項不寫明答案，每階段一個正確答案，決策關卡問的是判準；有專屬題目的章節四個階段都要換掉通用的錯誤選項
+// OCAP 演練（4.3.0、4.4.0）：選項不寫明答案，每階段一個正確答案，決策關卡問的是判準；28 章的選項都是自己的，沒有兩章共用同一句
 const { buildOcapDrillStages } = await import(`file://${ROOT_DIR}/engineering-object-controls.js`);
-const plain = buildOcapDrillStages({ ...OCAP_TREES.ch18, drill: undefined });
+const usedBy = new Map();
+const longest = [0, 0, 0, 0];
 for (const [id, tree] of Object.entries(OCAP_TREES)) {
   const stages = buildOcapDrillStages(tree);
   stages.forEach((stage, at) => {
     assert.equal(stage.choices.filter(choice => choice.isOptimal).length, 1, `${id} 第 ${at + 1} 階段應恰有一個正確答案`);
     for (const choice of stage.choices) {
       assert.ok(!/依 OCAP|OCAP (?:containment|investigation|gate|disposition)/.test(choice.labelZh + choice.labelEn), `${id} 第 ${at + 1} 階段的選項寫明了答案：${choice.labelZh}`);
-      if (tree.drill && !choice.isOptimal) assert.ok(!plain[at].choices.some(item => item.labelZh === choice.labelZh || item.feedbackEn === choice.feedbackEn), `${id} 第 ${at + 1} 階段還在用通用選項：${choice.labelZh}`);
+      for (const field of ['labelZh', 'labelEn', 'feedbackZh', 'feedbackEn']) {
+        const text = choice[field];
+        assert.ok(text?.trim(), `${id} 第 ${at + 1} 階段的 ${choice.id} 缺 ${field}`);
+        assert.ok(!usedBy.has(text), `${id} 第 ${at + 1} 階段和 ${usedBy.get(text)} 用了同一句：${text}`);
+        usedBy.set(text, `${id} 第 ${at + 1} 階段`);
+      }
     }
+    const [right, ...wrong] = [...stage.choices].sort((a, b) => b.isOptimal - a.isOptimal).map(choice => choice.labelZh.length);
+    if (right > Math.max(...wrong)) longest[at] += 1;
+    if (tree.drill?.[stage.id]?.optimal) assert.ok(stage.standardZh.includes(tree.drill[stage.id].optimal.labelZh), `${id} 第 ${at + 1} 階段的標準沒有寫出專屬做法`);
   });
   const judged = stages[2].choices.find(choice => choice.isOptimal);
   assert.ok(!judged.labelZh.includes(tree.steps[3].textZh) && stages[2].standardZh.includes(judged.labelZh), `${id} 的決策關卡應問用什麼判斷，不是重複那個問題`);
 }
-assert.deepEqual(Object.keys(OCAP_TREES).filter(id => OCAP_TREES[id].drill), ['ch01', 'ch04', 'ch05', 'ch06'], '有專屬演練題目的章節');
+// 正確答案若總是最長的一個，不必讀內容就能猜對
+longest.forEach((count, at) => assert.ok(count <= 18, `第 ${at + 1} 階段有 ${count} 章的正確答案是最長的選項`));
+assert.ok(/9 點/.test(OCAP_TREES.ch17.triggerZh) && /9 points/.test(OCAP_TREES.ch17.triggerEn), 'Nelson 規則 2 是連續 9 點');
 
 // 備份（4.3.0）：合併不丟任何一邊；寫到一半失敗時，原有紀錄要全部放回
 const memory = new Map();
@@ -529,4 +540,4 @@ assert.equal(learning.getLastRead().place.zh.text, '甲節', '重新打開同一
 learning.setLastRead('ch05');
 assert.equal(learning.getLastRead().place, undefined, '換了一章，不可帶著上一章的位置');
 delete globalThis.localStorage;
-console.log('[PASS] OCAP 演練 28 章選項與判準、備份比對／合併／失敗還原、續讀位置（4.3.0）');
+console.log('[PASS] OCAP 演練 28 章專屬選項與判準（4.4.0）、備份比對／合併／失敗還原、續讀位置（4.3.0）');

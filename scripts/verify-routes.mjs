@@ -1516,6 +1516,7 @@ check('搜尋：查得到實驗室的入口與工具名稱，查名詞先到說�
   const search = async text => {
     await page.locator('#searchModalInput').fill(text);
     await page.waitForTimeout(500);
+    await page.locator('.search-result-jump').first().waitFor().catch(() => {}); // 第一次搜尋要先載入全站內容，網路慢時不只半秒；真的沒有結果由下面回報
     return page.evaluate(() => {
       const order = [...document.querySelectorAll('.search-result-jump')].filter(el => el.dataset.launchTool || el.dataset.searchTarget); // 術語定義永遠在最上面，不比
       return order.map(el => (el.dataset.launchTool ? `工具 ${el.dataset.launchTool}` : '章節'));
@@ -1607,7 +1608,7 @@ check('只用鍵盤操作實驗室：選節點、選答案、關掉快測後，�
   return failures;
 });
 
-check('OCAP 演練：選項每次重排、正確答案不寫明；只有專屬題目的章節叫演練（4.3.0）', async () => {
+check('OCAP 演練：選項每次重排、正確答案不寫明，28 章都有自己的題目（4.3.0、4.4.0）', async () => {
   const failures = [];
   const page = await open();
   await go(page, 'labs/tools');
@@ -1623,12 +1624,20 @@ check('OCAP 演練：選項每次重排、正確答案不寫明；只有專屬�
     await page.locator('.ocap-modal').waitFor({ state: 'detached' });
   }
   if (places.size < 2) failures.push('打開 12 次，正確答案都在同一個位置');
-  for (const [chapter, name] of [['ch04', '實戰演練模式'], ['ch18', '流程認識']]) {
-    await page.locator(`[data-open-modal="ocap:${chapter}"]`).click();
-    const label = await page.locator('.ocap-mode-tab[data-ocap-mode="drill"]').innerText();
-    if (label.trim() !== name) failures.push(`${chapter} 的分頁寫「${label}」，應為「${name}」`);
+  const opened = new Set();
+  const buttons = page.locator('[data-open-modal^="ocap:"]');
+  for (let at = 0; at < await buttons.count(); at += 1) {
+    const chapter = await buttons.nth(at).getAttribute('data-open-modal');
+    await buttons.nth(at).click();
+    const tab = page.locator('.ocap-mode-tab[data-ocap-mode="drill"]');
+    const label = (await tab.innerText()).trim();
+    if (label !== '實戰演練模式') failures.push(`${chapter} 的分頁寫「${label}」，應為「實戰演練模式」`);
+    await tab.click();
+    for (const text of await page.locator('.ocap-drill-choice[data-choice-idx="1"], .ocap-drill-choice[data-choice-idx="2"]').allInnerTexts()) opened.add(text.trim().slice(1).trim());
     await page.keyboard.press('Escape');
+    await page.locator('.ocap-modal').waitFor({ state: 'detached' });
   }
+  if (opened.size !== 56) failures.push(`28 章第一階段應有 56 個不同的錯誤選項，只看到 ${opened.size} 個`);
   // 每一階段都選對，才會得到「符合標準」
   await page.locator('[data-open-modal="ocap:ch06"]').click();
   await page.locator('.ocap-mode-tab[data-ocap-mode="drill"]').click();
