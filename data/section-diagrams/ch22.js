@@ -11,23 +11,28 @@ export const SECTION_DIAGRAMS = [
     "steps": [
       {
         "zh": "晶圓測試挑出好晶粒",
-        "en": "Wafer test picks good dies"
+        "en": "Wafer test picks good dies",
+        "art": "diesPicked"
       },
       {
         "zh": "封裝",
         "en": "Packaging",
         "noteZh": "可能造成打線不良、封裝應力",
-        "noteEn": "Can cause bad wire bonds or package stress"
+        "noteEn": "Can cause bad wire bonds or package stress",
+        "art": "packHurts",
+        "tone": "bad"
       },
       {
         "zh": "最終測試",
         "en": "Final test",
         "noteZh": "封裝後才測得到的特性",
-        "noteEn": "Characteristics only testable once packaged"
+        "noteEn": "Characteristics only testable once packaged",
+        "art": "hotColdSocket"
       },
       {
         "zh": "出貨",
-        "en": "Shipment"
+        "en": "Shipment",
+        "art": "trayOut"
       }
     ]
   },
@@ -294,39 +299,50 @@ export const SECTION_DIAGRAMS = [
       {
         "zh": "高溫操作壽命與預燒",
         "en": "High-temp operating life, burn-in",
-        "leafZh": "逼出早夭期閘極氧化層針孔",
+        "leafZh": "逼出早夭期\u200b閘極氧化層針孔",
         "leafEn": "Screens infant-mortality gate oxide pinholes",
-        "icon": "thermometer"
+        "icon": "thermometer",
+        "art": "burnInRack",
+        "leafArt": "oxidePinhole"
       },
       {
         "zh": "溫度循環與熱衝擊",
         "en": "Temp. cycling and thermal shock",
         "leafZh": "焊球與微凸塊熱疲勞裂紋",
         "leafEn": "Solder and micro-bump fatigue cracks",
-        "icon": "cycle"
+        "icon": "cycle",
+        "art": "hotColdLift",
+        "leafArt": "bumpShear"
       },
       {
         "zh": "高加速溫濕度應力",
         "en": "Accelerated temp & humidity stress",
-        "leafZh": "焊墊腐蝕與樹枝狀結晶短路",
+        "leafZh": "焊墊腐蝕與\u200b樹枝狀結晶短路",
         "leafEn": "Pad corrosion and dendritic shorts",
-        "icon": "drop"
+        "icon": "drop",
+        "art": "pressureChamber",
+        "leafArt": "dendriteBridge"
       },
       {
         "zh": "濕氣敏感度與迴焊爆米花",
         "en": "Moisture sensitivity and reflow",
         "leafZh": "氣爆脫層與翹曲風險",
         "leafEn": "Popcorning and warpage risk",
-        "icon": "package"
+        "icon": "package",
+        "art": "wetReflow",
+        "leafArt": "popcornBulge"
       },
       {
         "zh": "晶圓級本質可靠度",
         "en": "Wafer-level intrinsic reliability",
         "leafZh": "電晶體漂移與互連空洞風險",
         "leafEn": "Transistor drift and voiding risk",
-        "icon": "wafer"
+        "icon": "wafer",
+        "art": "waferLevelProbe",
+        "leafArt": "driftAndVoid"
       }
-    ]
+    ],
+    "tone": "test"
   },
   {
     "chapterId": "ch22",
@@ -348,19 +364,25 @@ export const SECTION_DIAGRAMS = [
         "zh": "韋伯分佈與浴缸曲線",
         "en": "Weibull and the bathtub curve",
         "leafZh": "形狀參數區分早夭、隨機、磨損",
-        "leafEn": "Shape parameter: infant, random, wear-out"
+        "leafEn": "Shape parameter: infant, random, wear-out",
+        "art": "bathtub22",
+        "leafArt": "threeShapes"
       },
       {
         "zh": "溫濕加速與 FIT 上限",
         "en": "Arrhenius-Peck AF and FIT bound",
         "leafZh": "各試驗不可共用未驗證加速因子",
-        "leafEn": "Tests can't share unvalidated AFs"
+        "leafEn": "Tests can't share unvalidated AFs",
+        "art": "stressExtrap",
+        "leafArt": "slopesDiffer"
       },
       {
         "zh": "電晶體本質老化定律",
         "en": "Transistor aging laws (BTI, TDDB)",
         "leafZh": "PDK 老化模型預留時序裕度",
-        "leafEn": "PDK aging models for EOL timing margin"
+        "leafEn": "PDK aging models for EOL timing margin",
+        "art": "trapDrift",
+        "leafArt": "agingMargin"
       }
     ]
   },
@@ -381,21 +403,28 @@ export const SECTION_DIAGRAMS = [
       {
         "zh": "早夭期缺陷逃逸",
         "en": "Infant-mortality escape",
-        "leafZh": "依核可計畫評估預燒與 SLT",
-        "leafEn": "Evaluate burn-in and SLT per qualified plan"
+        "leafZh": "依核可計畫\u200b評估預燒與 SLT",
+        "leafEn": "Evaluate burn-in and SLT per qualified plan",
+        "art": "escapeBurn",
+        "leafArt": "caughtInHouse"
       },
       {
         "zh": "老化時序違例當機",
         "en": "Aging timing-violation crash",
         "leafZh": "評估氘氣退火、老化監測與 AVS",
-        "leafEn": "Evaluate deuterium anneal, monitors, AVS"
+        "leafEn": "Evaluate deuterium anneal, monitors, AVS",
+        "art": "lateEdge",
+        "leafArt": "monitorAvs"
       },
       {
         "zh": "搬運靜電潛在損傷",
         "en": "Handler ESD latent damage",
         "leafZh": "接地、離子風機與 ESD 防護",
-        "leafEn": "Grounding, ionizers and ESD clamps"
+        "leafEn": "Grounding, ionizers and ESD clamps",
+        "art": "pickSpark",
+        "leafArt": "groundIonizer"
       }
-    ]
+    ],
+    "tone": "risk"
   }
 ];

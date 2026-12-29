@@ -1,6 +1,34 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
-import { esc, svgTextLines, TEXTS } from './shared.js';
+import { svgTextLines, TEXTS } from './shared.js';
 import { icon } from '../icons.js';
+import { box, shape, dot, line, go, MAT, SLATE, TEAL, BLUE, VIOLET } from '../pictorials/scenes.js';
+
+const n1 = v => +v.toFixed(1);
+const label = (x, y, text, color = '#334155', attrs = '') => `<text x="${x}" y="${y}" fill="${color}" font-size="13" ${attrs}>${text}</text>`;
+// 深溝剖面：三種沉積都用同一種畫法，比較得出薄膜長在哪裡
+const trench = g => shape('si', `M${g.x0} ${g.top}H${g.l}V${g.bottom}H${g.r}V${g.top}H${g.x1}V${g.base}H${g.x0}Z`, 1.6);
+// 一整片連續的薄膜：表面厚 t、開口唇部往內突出 lip、側壁上緣 s1 漸減到下緣 s2、溝底 b
+const film = (g, m, { t, lip, s1, s2, b }) => {
+  const side = s => { // s = 1 畫左半（由外往內），-1 畫右半的鏡像
+    const X = s > 0 ? g.l : g.r, p = (dx, y) => `${n1(X + s * dx)} ${n1(y)}`;
+    return [p(-t * 0.4, g.top - t), p(lip * 0.7, g.top - t), p(lip, g.top - t * 0.45), p(lip, g.top + t * 0.2), p(lip, g.top + t * 0.95), p(s1, g.top + t * 1.05), p(s1, g.top + t * 1.9), p(s2, g.bottom - b)];
+  };
+  const a = side(1), z = side(-1);
+  return shape(m, `M${g.x0} ${n1(g.top - t)}L${a[0]}C${a[1]} ${a[2]} ${a[3]}C${a[4]} ${a[5]} ${a[6]}L${a[7]}L${z[7]}L${z[6]}C${z[5]} ${z[4]} ${z[3]}C${z[2]} ${z[1]} ${z[0]}L${g.x1} ${n1(g.top - t)}V${g.top}H${g.r}V${g.bottom}H${g.l}V${g.top}H${g.x0}Z`, 1.6);
+};
+const spot = (x, y, color = '#10192b') => dot([color, ''], x, y, 2.6);
+// 原子層沉積的薄膜外緣：離原表面處處等距 d，凸角自然成圓角
+const offset = (g, d) => `M${g.x0} ${n1(g.top - d)}H${g.l}${d ? `A${n1(d)} ${n1(d)} 0 0 1 ${n1(g.l + d)} ${g.top}` : ''}V${n1(g.bottom - d)}H${n1(g.r - d)}V${g.top}${d ? `A${n1(d)} ${n1(d)} 0 0 1 ${g.r} ${n1(g.top - d)}` : ''}H${g.x1}`;
+// 表面活性位點：沿著膜面等距排開，[位置, 朝外的方向]
+const sites = (g, d) => {
+  const run = (from, to) => { const n = Math.max(2, Math.floor((to - from) / 14.5)); return Array.from({ length: n }, (_, i) => from + ((to - from) * (i + 0.5)) / n); };
+  return [
+    ...run(g.x0, g.l + 2).map(x => [x, g.top - d, 0, -1]), ...run(g.r - 2, g.x1).map(x => [x, g.top - d, 0, -1]),
+    ...run(g.top + 2, g.bottom - d - 12).flatMap(y => [[g.l + d, y, 1, 0], [g.r - d, y, -1, 0]]),
+    ...run(g.l + d + 12, g.r - d - 12).map(x => [x, g.bottom - d, 0, -1])
+  ];
+};
+const PRE_A = MAT.hot, PRE_B = MAT.hbm, CH4 = ['#ffffff', '#64748b'];
 
 export function renderDepositionMechanismObject(container, lang = 'zh') {
   const t = TEXTS[lang] || TEXTS.zh;
@@ -52,48 +80,35 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
     }
 
     if (activeTab === 'pvd') {
+      // 溝底厚度取表面的五分之一，落在 15–25% 之內；點線是繼續沉積後開口合起來、把空洞封在裡面的輪廓
+      const g = { x0: 60, x1: 490, l: 212, r: 338, top: 216, bottom: 552, base: 588 };
+      const t0 = 36, closed = `M${g.x0} ${g.top - 66}H${g.l + 10}Q275 ${g.top - 62} 275 ${g.top - 8}Q272 ${g.top + 40} ${g.l + 11} ${g.top + 74}M${g.x1} ${g.top - 66}H${g.r - 10}Q275 ${g.top - 62} 275 ${g.top - 8}Q278 ${g.top + 40} ${g.r - 11} ${g.top + 74}`;
+      const atom = (x1, y1, x2, y2, k) => {
+        const a = Math.atan2(y2 - y1, x2 - x1), at = (d, s) => `${n1(x2 - d * Math.cos(a) + s * Math.sin(a))} ${n1(y2 - d * Math.sin(a) - s * Math.cos(a))}`;
+        return `<path class="anim-data-flow" d="M${x1} ${y1}L${at(8, 0)}" fill="none" stroke="#c2410c" stroke-width="1.7" stroke-dasharray="6 6"/><path d="M${x2} ${y2}L${at(10, 4.4)}L${at(10, -4.4)}Z" fill="#c2410c"/>${dot('cu', x1 + (x2 - x1) * k, y1 + (y2 - y1) * k, 5.5)}`;
+      };
+      const ion = (x1, y1, x2, y2) => go(x1, y1, x2, y2, VIOLET, 2) + dot(['#ede9fe', VIOLET], x1, y1, 8, 1.6) + line(`M${x1 - 4} ${y1}h8m-4 -4v8`, VIOLET, 1.8);
       viewportHtml = `
-        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'PVD Sputtering Mechanism' : 'PVD 物理氣相沉積濺鍍機制'}">
-          <!-- 上方靶材 (Sputter Target) -->
-          <rect x="250" y="30" width="300" height="28" rx="3" fill="#b45309" stroke="#f59e0b" stroke-width="1.5"/>
-          <text x="400" y="49" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Sputter target: Cu / Ti" : "金屬靶材（Cu / Ti）"}</text>
+        <svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'PVD Sputtering Mechanism' : 'PVD 物理氣相沉積濺鍍機制'}">
+          <!-- 靶材：離子打到的地方被挖出凹坑 -->
+          ${shape('cu', 'M60 18H490V52H444Q432 45 420 52H196Q184 45 172 52H60Z', 1.6)}
+          ${label(275, 40, lang === 'en' ? 'Sputter target: Cu / Ti' : '金屬靶材（Cu / Ti）', '#0f172a', 'text-anchor="middle" font-weight="700"')}
 
-          <!-- 氬離子轟擊與濺射原子粒子 (Line of sight) -->
-          <g opacity="0.85">
-            <!-- Ar+ 離子向上轟擊 -->
-            <path d="M 320,110 L 340,65 M 480,110 L 460,65" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 3" class="anim-beam"/>
-            <text x="336" y="128" text-anchor="end" fill="#38bdf8" font-size="13">${lang === 'en' ? "Ar⁺ bombardment" : "Ar⁺ 離子轟擊"}</text>
-            <!-- 濺射原子向下噴發 (視線直進) -->
-            <path d="M 350,60 L 370,220 M 400,60 L 400,220 M 450,60 L 430,220" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3" class="anim-ion"/>
-          </g>
+          <!-- 帶正電的 Ar⁺ 往上撞擊靶材 -->
+          ${ion(112, 100, 166, 56)}${ion(462, 104, 437, 56)}
+          ${line('M474 104H512', VIOLET, 1.1)}${label(518, 108, lang === 'en' ? 'Ar⁺ bombardment' : 'Ar⁺ 離子轟擊', VIOLET, 'font-weight="700"')}
 
-          <!-- 下方高深寬比深溝槽 (Trench Aspect Ratio 8:1) -->
-          <g transform="translate(250, 190)">
-            <!-- 矽基底邊框 -->
-            <path d="M 20,20 L 100,20 L 100,210 L 200,210 L 200,20 L 280,20 L 280,230 L 20,230 Z" fill="#1e293b" stroke="#475569" stroke-width="2"/>
-            
-            <!-- PVD 薄膜沉積輪廓 (明顯懸垂 Overhang 與孔底覆蓋不足) -->
-            <!-- 表面平坦區：厚 (25px) -->
-            <rect x="20" y="5" width="80" height="15" fill="#f59e0b"/>
-            <rect x="200" y="5" width="80" height="15" fill="#f59e0b"/>
-            
-            <!-- 開口處懸垂 (Overhang / Pinch-off) -->
-            <path d="M 90,20 Q 120,35 100,75 L 100,20 Z" fill="#d97706"/>
-            <path d="M 210,20 Q 180,35 200,75 L 200,20 Z" fill="#d97706"/>
-            
-            <!-- 側壁中下段極薄 (3-5px) -->
-            <rect x="100" y="75" width="4" height="135" fill="#f59e0b" opacity="0.6"/>
-            <rect x="196" y="75" width="4" height="135" fill="#f59e0b" opacity="0.6"/>
-            
-            <!-- 底部沉積較薄 (6px) -->
-            <rect x="100" y="204" width="100" height="6" fill="#f59e0b" opacity="0.7"/>
+          ${trench(g)}
+          ${film(g, 'cu', { t: t0, lip: 32, s1: 7, s2: 4.5, b: t0 * 0.2 })}
+          ${line(closed, '#334155', 1.4, '2 4')}
 
-            <!-- 標註懸垂與空洞風險 -->
-            <text x="320" y="50" fill="#f59e0b" font-size="13" font-weight="700">${lang === 'en' ? "Aperture overhang" : "開口懸垂 (Overhang)"}</text>
-            <path d="M 310,47 L 215,35" stroke="#f59e0b" stroke-width="1.2"/>
-            <text x="150" y="140" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? "Void risk" : svgTextLines("空洞風險\n(Void)", 150, 140, 17)}</text>
-            <text x="320" y="200" fill="#94a3b8" font-size="13">${lang === 'en' ? "Bottom coverage: only 15-20%" : "孔底覆蓋率僅 15-20%"}</text>
-          </g>
+          <!-- 金屬原子直線飛行：斜飛的打在唇部，只有正對開口的到得了溝底 -->
+          ${atom(192, 56, 303, 190, 0.32)}${atom(424, 56, 248, 190, 0.32)}${atom(256, 56, 256, 541, 0.16)}${atom(184, 56, 140, 176, 0.5)}
+          ${line(`M512 172H352L326 ${g.top - 26}`, SLATE, 1.1)}${spot(326, g.top - 26)}
+          ${label(518, 176, lang === 'en' ? 'Aperture overhang' : '開口懸垂 (Overhang)', '#9a3412', 'font-weight="700"')}
+          ${label(297, 390, svgTextLines(lang === 'en' ? 'Void\nrisk' : '空洞風險\n(Void)', 297, 390, 17), '#9a3412', 'text-anchor="middle" font-weight="700"')}
+          ${line('M512 548H322', SLATE, 1.1)}${spot(322, 548)}
+          ${label(518, 552, lang === 'en' ? 'Bottom coverage: only 15-25%' : '孔底覆蓋率僅 15-25%', '#9a3412', 'font-weight="700"')}
         </svg>
       `;
       dashboardHtml = `
@@ -136,50 +151,36 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
         </div>
       `;
 
+      // 表面膜厚固定 t，溝底厚度等於階梯覆蓋率乘上 t；質傳受限時唇部加厚，開口漸漸合起來
+      const g = { x0: 60, x1: 490, l: 198, r: 352, top: 164, bottom: 454, base: 480 };
+      const t0 = 34, cover = stepCoverage / 100, mass = regime === 'mass';
+      const coat = { t: t0, b: t0 * cover, s1: t0 * (1 + cover) / 2, s2: t0 * cover, lip: Math.min(75, t0 * (1 + cover) / 2 + 2 + (overhangPx - 8) * 2.6) };
+      const ink = mass ? '#9a3412' : '#115e59';
+      // 前驅物分子與離開的副產物
+      const mol = (x, y) => dot(['#93c5fd', '#1d4ed8'], x, y, 5.5) + dot(['#ffffff', '#1d4ed8'], x + 6, y - 5, 2.8, 1) + dot(['#ffffff', '#1d4ed8'], x - 6, y - 4, 2.8, 1);
+      const byp = (x, y, dy) => go(x, y, x, y - dy, SLATE, 1.6) + dot(CH4, x - 3, y + 6, 3, 1.2) + dot(CH4, x + 3, y + 8, 3, 1.2);
+      const above = [[92, 67], [136, 93], [178, 59], [222, 87], [262, 61], [306, 91], [348, 63], [392, 89], [436, 65], [466, 97]];
+      const inside = mass ? [[275, 106]] : [[256, 146], [264, 194], [252, 246], [266, 298], [254, 346], [264, 391]];
       viewportHtml = `
-        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'CVD Mechanism with Arrhenius Reaction Kinetics' : 'CVD 化學氣相沉積與阿瑞尼士反應動力學'}">
-          <!-- 上方氣體前驅物分子雲 -->
-          <g transform="translate(250, 30)">
-            <rect x="0" y="0" width="300" height="35" rx="3" fill="#0284c7" stroke="#38bdf8"/>
-            <text x="150" y="22" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Precursors: SiH₄ + O₂ / WF₆ + H₂" : "前驅反應氣體 (SiH₄ + O₂ / WF₆ + H₂)"}</text>
-          </g>
+        <svg viewBox="0 0 800 488" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'CVD Mechanism with Arrhenius Reaction Kinetics' : 'CVD 化學氣相沉積與阿瑞尼士反應動力學'}">
+          <!-- 氣體噴頭與擴散下來的前驅物 -->
+          ${box(['#e0f2fe', '#075985'], 60, 8, 430, 30, 4, 1.6)}${Array.from({ length: 14 }, (_, i) => box('steel', 74 + i * 30.3, 38, 9, 6, 0, 1)).join('')}
+          ${label(275, 28, lang === 'en' ? 'Precursors: SiH₄ + O₂ / WF₆ + H₂' : '前驅反應氣體 (SiH₄ + O₂ / WF₆ + H₂)', '#0f172a', 'text-anchor="middle" font-weight="700"')}
 
-          <!-- 擴散氣體分子 (擴散進孔內) -->
-          <g fill="#38bdf8" opacity="0.75" class="anim-electron">
-            <circle cx="360" cy="100" r="4"/><circle cx="430" cy="110" r="4"/>
-            <circle cx="390" cy="140" r="4"/><circle cx="410" cy="170" r="4"/>
-            <circle cx="380" cy="220" r="3"/><circle cx="420" cy="260" r="3"/>
-          </g>
+          ${trench(g)}
+          ${film(g, 'ox', coat)}
+          <g class="anim-ion">${above.map(p => mol(...p)).join('')}</g>
+          ${inside.map(p => mol(...p)).join('')}
+          ${mass
+            ? go(275, 116, 275, 140, BLUE, 1.8) + byp(204, 114, 20) + byp(420, 118, 20)
+            : go(246, 254, n1(g.l + (coat.s1 + coat.s2) / 2 + 2), 260, BLUE, 1.8) + go(264, 401, 264, n1(g.bottom - coat.b - 2), BLUE, 1.8) + byp(300, 389, 48) + byp(300, 298, 48) + byp(300, 200, 44) + byp(118, 118, 20)}
 
-          <!-- 下方高深寬比深溝槽 (CVD 階梯覆蓋動態輪廓) -->
-          <g transform="translate(250, 170)">
-            <path d="M 20,20 L 100,20 L 100,210 L 200,210 L 200,20 L 280,20 L 280,230 L 20,230 Z" fill="#1e293b" stroke="#475569" stroke-width="2"/>
-            
-            <!-- CVD 薄膜動態輪廓 -->
-            <!-- 表面平坦區 -->
-            <rect x="20" y="${20 - overhangPx}" width="80" height="${overhangPx}" fill="#0284c7"/>
-            <rect x="200" y="${20 - overhangPx}" width="80" height="${overhangPx}" fill="#0284c7"/>
-            
-            <!-- 開口處懸垂 (Overhang) -->
-            <path d="M ${100 - overhangPx},20 Q ${100 + overhangPx * 1.3},${20 + overhangPx * 1.5} 100,${40 + overhangPx * 2} L 100,20 Z" fill="#0369a1"/>
-            <path d="M ${200 + overhangPx},20 Q ${200 - overhangPx * 1.3},${20 + overhangPx * 1.5} 200,${40 + overhangPx * 2} L 200,20 Z" fill="#0369a1"/>
-            
-            <!-- 側壁薄膜 -->
-            <path d="M 100,20 L ${100 + Math.max(3, bottomThickPx * 0.9)},20 L ${100 + Math.max(2, bottomThickPx * 0.6)},210 L 100,210 Z" fill="#0284c7"/>
-            <path d="M 200,20 L ${200 - Math.max(3, bottomThickPx * 0.9)},20 L ${200 - Math.max(2, bottomThickPx * 0.6)},210 L 200,210 Z" fill="#0284c7"/>
-            
-            <!-- 底部沉積 -->
-            <rect x="100" y="${210 - bottomThickPx}" width="100" height="${bottomThickPx}" fill="#0284c7"/>
-
-            <!-- 狀態標註 -->
-            <text x="310" y="60" fill="${regimeColor}" font-size="13" font-weight="700">${lang === 'en' ? (regime === 'surface' ? 'Surface-limited: ks < hg' : 'Transport-limited: ks ≥ hg') : (regime === 'surface' ? '表面反應受限：ks < hg' : '質傳擴散受限：ks ≥ hg')}</text>
-            <text x="310" y="85" fill="${regimeColor}" font-size="13" font-weight="700">${lang === 'en' ? "Step coverage:" : "階梯覆蓋率 Step Coverage:"} ${stepCoverage}%</text>
-            <text x="310" y="108" fill="#94a3b8" font-size="13">R_dep = ${rDep.toFixed(1)} nm/min · Ea = 1.35 eV</text>
-
-            ${regime === 'mass' ? `
-              <text x="150" y="130" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? "⚠️ Early pinch-off: void risk" : "⚠️ 孔口早閉空洞 (Void Risk)"}</text>
-            ` : ''}
-          </g>
+          <!-- 狀態：機制寫在氣體旁，覆蓋率指到溝底 -->
+          ${label(518, 76, lang === 'en' ? (regime === 'surface' ? 'Surface-limited: ks < hg' : 'Transport-limited: ks ≥ hg') : (regime === 'surface' ? '表面反應受限：ks < hg' : '質傳擴散受限：ks ≥ hg'), ink, 'font-weight="700"')}
+          ${label(518, 98, `R_dep = ${rDep.toFixed(1)} nm/min · Ea = 1.35 eV`)}
+          ${line(`M512 ${n1(g.bottom - coat.b / 2)}H336`, SLATE, 1.1)}${spot(336, g.bottom - coat.b / 2)}
+          ${label(518, n1(g.bottom - coat.b / 2 + 4), `${lang === 'en' ? 'Step coverage:' : '階梯覆蓋率 Step Coverage:'} ${stepCoverage}%`, ink, 'font-weight="700"')}
+          ${mass ? label(275, 316, svgTextLines(lang === 'en' ? 'Early\npinch-off:\nvoid risk' : '孔口早閉空洞\n(Void Risk)', 275, 316, 17), '#9a3412', 'text-anchor="middle" font-weight="700"') : ''}
         </svg>
       `;
       dashboardHtml = `
@@ -205,69 +206,55 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
       const thicknessNm = (aldCycleCount * 0.11).toFixed(2);
       const stepTitle = t[`ch05_step_${aldStep}`];
 
+      // 每循環處處長一樣厚：畫面每循環 5 單位；超過 8 循環改為壓縮層距，開口才不會塞滿
+      const g = { x0: 60, x1: 490, l: 186, r: 364, top: 186, bottom: 552, base: 588 };
+      const step = Math.min(5, 40 / aldCycleCount), grown = step * aldCycleCount;
+      const on = sites(g, grown);
+      const A = ([x, y, nx, ny]) => dot(PRE_A, x + nx * 5.5, y + ny * 5.5, 5, 1.2);
+      const B = ([x, y, nx, ny]) => dot(PRE_B, x + nx * 13.5, y + ny * 13.5, 4, 1.2);
+      const OH = ([x, y, nx, ny]) => line(`M${n1(x + nx * step)} ${n1(y + ny * step)}l${nx * 5} ${ny * 5}`, '#075985', 1.6) + dot(['#ffffff', '#075985'], x + nx * (step + 7), y + ny * (step + 7), 2.4, 1.2);
+      const body = d => `${offset(g, d)}V${g.top}H${g.r}V${g.bottom}H${g.l}V${g.top}H${g.x0}Z`;
+      const inner = grown + 22, mid = 275;
+      // 膜愈厚，表面與溝底愈高，氣相分子跟著上移
+      const lift = (x, y) => [x, y - (Math.abs(x - mid) < 20 && y > 160 ? grown * (y - 120) / 380 : grown * 0.4)];
+      const gas = (m, r, list) => list.map(([x, y]) => dot(m, x, y, r, 1.2)).join('');
+      const cloud = [[88, 106], [128, 128], [170, 100], [212, 124], [250, 98], [292, 122], [330, 98], [374, 126], [414, 102], [458, 124]].map(p => lift(...p));
+      const shaft = [[mid - 8, 168], [mid + 12, 214], [mid - 12, 264], [mid + 10, 318], [mid - 8, 372], [mid + 12, 428], [mid - 4, 486]].map(p => lift(...p));
+      const up = (x, y, h, color = SLATE) => go(x, y, x, y - h, color, 1.7);
+      const scene = {
+        1: () => on.map(A).join('') + `<g class="anim-ion">${gas(PRE_A, 5, cloud)}</g>` + gas(PRE_A, 5, shaft) + go(mid - 18, 118, mid - 18, 150, '#c2410c', 1.8),
+        2: () => on.map(A).join('')
+          + `<path class="anim-data-flow" d="M${mid - 14} 92V${g.bottom - inner - 22}Q${mid - 14} ${g.bottom - inner} ${mid} ${g.bottom - inner}T${mid + 14} ${g.bottom - inner - 22}V104" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="6 6"/><path d="M${mid + 14} 92l-5 12h10Z" fill="#2563eb"/>`
+          + [[110, 132], [154, 116], [396, 116], [440, 132]].map(p => lift(...p)).map(([x, y]) => dot(PRE_A, x, y + 6, 5, 1.2) + up(x, y - 3, 26, '#c2410c')).join('') + gas(PRE_A, 5, [[mid + 14, 150], [mid + 14, 270], [mid + 14, 400]]),
+        3: () => on.map(A).join('') + on.map(B).join('') + `<g class="anim-ion">${gas(PRE_B, 4, cloud)}</g>` + gas(PRE_B, 4, shaft) + go(mid - 18, 118, mid - 18, 150, BLUE, 1.8),
+        4: () => shape(['#ddd6fe', '#6d28d9'], `${offset(g, grown + step)}V${n1(g.top - grown)}H${g.r}A${n1(grown)} ${n1(grown)} 0 0 0 ${n1(g.r - grown)} ${g.top}V${n1(g.bottom - grown)}H${n1(g.l + grown)}V${g.top}A${n1(grown)} ${n1(grown)} 0 0 0 ${g.l} ${n1(g.top - grown)}H${g.x0}Z`, 1.4) + on.map(OH).join('')
+          + [[mid, 506], [mid - 10, 436], [mid + 10, 366], [mid - 10, 296], [mid + 10, 226], [mid, 166], [110, 138], [154, 122], [396, 122], [440, 138]].map(p => lift(...p)).map(([x, y]) => dot(CH4, x, y + 5, 4.4, 1.5) + up(x, y - 3, 30)).join('')
+      }[aldStep]();
+      const [stepInk, stepDot] = { 1: ['#9a3412', PRE_A], 2: ['#1d4ed8', null], 3: ['#075985', PRE_B], 4: ['#334155', CH4] }[aldStep];
+      const [say, why] = lang === 'en'
+        ? { 1: ['A: self-limiting monolayer adsorption', 'Stops when surface sites saturate'], 2: ['N₂ purges unadsorbed molecules', 'Prevents early gas-phase reaction'], 3: ['Precursor B bonds to form film', 'Forms one Al-O atomic layer'], 4: ['Purge CH₄ byproducts', 'Restore hydroxyl sites; 1 cycle done'] }[aldStep]
+        : { 1: ['前驅物 A 自限單分子吸附', '表面活性位點飽和後反應自動停止'], 2: ['N₂ 吹除未吸附多餘分子', '避免前驅物在氣相中提早反應'], 3: ['前驅物 B 化學鍵結成膜', '反應生成 Al-O 單一原子層'], 4: ['吹除反應副產物 (CH₄)', '恢復表面活性羥基，完成 1 循環'] }[aldStep];
+
       viewportHtml = `
-        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'ALD 4-Step Cycle' : 'ALD 四步自限循環機制'}">
-          <!-- 步驟標題指示 -->
-          <rect x="200" y="25" width="400" height="34" rx="4" fill="#0f766e" stroke="#14b8a6"/>
-          <text x="400" y="47" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${stepTitle}</text>
+        <svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'ALD 4-Step Cycle' : 'ALD 四步自限循環機制'}">
+          <!-- 步驟標題與四步進度 -->
+          <rect x="60" y="16" width="430" height="34" rx="4" fill="#115e59" stroke="#134e4a"/>
+          <text x="275" y="38" text-anchor="middle" fill="#ffffff" data-ink="light" font-size="13" font-weight="700">${stepTitle}</text>
+          ${[1, 2, 3, 4].map(i => `<rect x="${60 + (i - 1) * 109}" y="58" width="103" height="8" rx="2" fill="${i === aldStep ? '#14b8a6' : '#e2e8f0'}" stroke="${i === aldStep ? '#0f766e' : '#94a3b8'}" stroke-width="1"/>`).join('')}
 
-          <!-- 4 步驟進度膠囊 -->
-          <g transform="translate(240, 75)">
-            <rect x="0" y="0" width="70" height="8" rx="2" fill="${aldStep === 1 ? '#14b8a6' : '#334155'}"/>
-            <rect x="80" y="0" width="70" height="8" rx="2" fill="${aldStep === 2 ? '#14b8a6' : '#334155'}"/>
-            <rect x="160" y="0" width="70" height="8" rx="2" fill="${aldStep === 3 ? '#14b8a6' : '#334155'}"/>
-            <rect x="240" y="0" width="70" height="8" rx="2" fill="${aldStep === 4 ? '#14b8a6' : '#334155'}"/>
-          </g>
+          ${trench(g)}
+          <!-- 已完成的循環：表面、側壁、溝底一樣厚 -->
+          ${shape('hk', body(grown), 1.6)}
+          ${aldCycleCount <= 10 ? Array.from({ length: aldCycleCount - 1 }, (_, i) => line(offset(g, step * (i + 1)), '#6d28d9', 0.7)).join('') : ''}
+          ${scene}
 
-          <!-- 下方高深寬比深溝槽 (ALD 100% 保形性，等厚度沉積) -->
-          <g transform="translate(250, 140)">
-            <path d="M 20,20 L 100,20 L 100,230 L 200,230 L 200,20 L 280,20 L 280,250 L 20,250 Z" fill="#1e293b" stroke="#475569" stroke-width="2"/>
-            
-            <!-- 累計等厚原子層 (100% 完美保形) -->
-            <!-- 根據 aldCycleCount 繪製均勻薄層 (每循環增加 3px) -->
-            <path d="M 20,${20 - aldCycleCount * 3} L 100,${20 - aldCycleCount * 3} L 100,230 L 200,230 L 200,${20 - aldCycleCount * 3} L 280,${20 - aldCycleCount * 3} L 280,20 L 200,20 L 200,${230 - aldCycleCount * 3} L 100,${230 - aldCycleCount * 3} L 100,20 L 20,20 Z" fill="#14b8a6" opacity="0.9"/>
-
-            <!-- 步驟動態指示微觀球體 -->
-            ${aldStep === 1 ? `
-              <!-- Pulse A 前驅物分子飽和吸附 -->
-              <g fill="#f59e0b">
-                <circle cx="60" cy="15" r="4"/><circle cx="85" cy="15" r="4"/><circle cx="215" cy="15" r="4"/><circle cx="240" cy="15" r="4"/>
-                <circle cx="104" cy="60" r="4"/><circle cx="104" cy="120" r="4"/><circle cx="104" cy="180" r="4"/>
-                <circle cx="196" cy="60" r="4"/><circle cx="196" cy="120" r="4"/><circle cx="196" cy="180" r="4"/>
-                <circle cx="130" cy="226" r="4"/><circle cx="170" cy="226" r="4"/>
-              </g>
-              <text x="310" y="80" fill="#f59e0b" font-size="13" font-weight="700">${lang === 'en' ? "A: self-limiting monolayer adsorption" : "前驅物 A 自限單分子吸附"}</text>
-              <text x="310" y="105" fill="#94a3b8" font-size="13">${lang === 'en' ? "Stops when surface sites saturate" : "表面活性位點飽和後反應自動停止"}</text>
-            ` : ''}
-
-            ${aldStep === 2 ? `
-              <!-- Purge A 吹掃 -->
-              <g stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 3">
-                <line x1="150" y1="50" x2="150" y2="200"/>
-              </g>
-              <text x="310" y="80" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? "N₂ purges unadsorbed molecules" : "N₂ 吹除未吸附多餘分子"}</text>
-              <text x="310" y="105" fill="#94a3b8" font-size="13">${lang === 'en' ? "Prevents early gas-phase reaction" : "避免前驅物在氣相中提早反應"}</text>
-            ` : ''}
-
-            ${aldStep === 3 ? `
-              <!-- Pulse B 反應物形成單原子層 -->
-              <g fill="#38bdf8">
-                <circle cx="104" cy="80" r="4"/><circle cx="104" cy="140" r="4"/>
-                <circle cx="196" cy="80" r="4"/><circle cx="196" cy="140" r="4"/>
-                <circle cx="150" cy="226" r="4"/>
-              </g>
-              <text x="310" y="80" fill="#14b8a6" font-size="13" font-weight="700">${lang === 'en' ? "Precursor B bonds to form film" : "前驅物 B 化學鍵結成膜"}</text>
-              <text x="310" y="105" fill="#94a3b8" font-size="13">${lang === 'en' ? "Forms one Al-O atomic layer" : "反應生成 Al-O 單一原子層"}</text>
-            ` : ''}
-
-            ${aldStep === 4 ? `
-              <!-- Purge B 吹掃副產物 -->
-              <text x="310" y="80" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "Purge CH₄ byproducts" : "吹除反應副產物 (CH₄)"}</text>
-              <text x="310" y="105" fill="#94a3b8" font-size="13">${lang === 'en' ? "Restore hydroxyl sites; 1 cycle done" : "恢復表面活性羥基，完成 1 循環"}</text>
-            ` : ''}
-
-            <text x="150" y="160" text-anchor="middle" fill="#14b8a6" font-size="13" font-weight="700">${svgTextLines(lang === 'en' ? "100%\nconformal\nstep coverage" : "100%\n完美保形\n階梯覆蓋", 150, 82, 16)}</text>
-          </g>
+          ${stepDot ? dot(stepDot, 518, 112, 6, 1.4) : line('M511 112h14', '#2563eb', 2.4, '5 3')}
+          ${label(532, 116, say, stepInk, 'font-weight="700"')}
+          ${label(532, 138, why)}
+          <!-- 等厚：表面、側壁、溝底各指一處 -->
+          ${line(`M524 352L${g.x1 - 26} ${n1(g.top - grown / 2)}M524 360H${n1(g.r - grown / 2)}M524 368L${n1(g.r - 6 - grown / 4)} ${n1(g.bottom - grown / 2)}`, TEAL, 1.1)}
+          ${spot(g.x1 - 26, g.top - grown / 2, TEAL)}${spot(g.r - grown / 2, 360, TEAL)}${spot(g.r - 6 - grown / 4, g.bottom - grown / 2, TEAL)}
+          <text fill="#0f766e" font-weight="700" font-size="14"><tspan x="532" y="371" font-size="32">100%</tspan> ${svgTextLines(lang === 'en' ? 'conformal\nstep coverage' : '完美保形\n階梯覆蓋', 534, 394, 19)}</text>
         </svg>
       `;
 

@@ -418,34 +418,39 @@ export const SECTION_DIAGRAMS = [
     },
     "branches": [
       {
+        "art": "heatFromOneDie",
+        "leafArt": "heatTrappedStack",
         "zh": "散熱",
         "en": "Heat",
         "leafZh": "熱更難散出去",
-        "leafEn": "Heat is harder to get out",
-        "icon": "heat"
+        "leafEn": "Heat is harder to get out"
       },
       {
+        "art": "unevenExpansion",
+        "leafArt": "warpBySize",
         "zh": "翹曲",
         "en": "Warpage",
         "leafZh": "封裝越大越容易彎曲",
-        "leafEn": "Larger packages bend more",
-        "icon": "stress"
+        "leafEn": "Larger packages bend more"
       },
       {
+        "art": "probeOneDie",
+        "leafArt": "probeMissesMiddle",
         "zh": "測試",
         "en": "Test",
         "leafZh": "中間晶片很難單獨測試",
-        "leafEn": "Hard to test middle chips alone",
-        "icon": "probe-card"
+        "leafEn": "Hard to test middle chips alone"
       },
       {
+        "art": "allChipsGood",
+        "leafArt": "oneChipKillsAll",
         "zh": "良率相乘",
         "en": "Multiplied yield",
         "leafZh": "任一失敗，整個封裝受影響",
-        "leafEn": "Any failure affects the package",
-        "icon": "defect"
+        "leafEn": "Any failure affects the package"
       }
-    ]
+    ],
+    "tone": "effect"
   },
   {
     "chapterId": "ch21",
@@ -574,64 +579,77 @@ export const SECTION_DIAGRAMS = [
     "headingZh": "2.5D、扇出型與 3D／3.5D 封裝條例總覽",
     "headingEn": "2.5D, Fan-Out & 3D/3.5D Packaging Clauses",
     "foldTables": true,
-    "type": "compare",
+    "type": "pictorial",
     "foldSection": true,
     "captionZh": "2.5D 與 3D 封裝三大挑戰的瓶頸與對策",
     "captionEn": "Three 2.5D/3D packaging challenges: bottleneck and countermeasure.",
-    "columns": [
+    "draw": "stackFixes",
+    "labels": [
       {
-        "titleZh": "跨層熱阻與熱點耦合",
-        "titleEn": "Cross-tier thermal coupling",
-        "items": [
-          {
-            "keyZh": "瓶頸",
-            "keyEn": "Bottleneck",
-            "zh": "底層熱量被上方晶片阻擋",
-            "en": "Bottom-die heat trapped under upper tiers"
-          },
-          {
-            "keyZh": "對策",
-            "keyEn": "Countermeasure",
-            "zh": "結構矽、混合鍵合與液冷",
-            "en": "Structural Si, hybrid bonding, liquid cooling"
-          }
-        ]
+        "key": "k0",
+        "zh": "瓶頸",
+        "en": "Bottleneck",
+        "from": "figure"
       },
       {
-        "titleZh": "大面積翹曲與晶片封裝交互",
-        "titleEn": "Large-area warpage and CPI",
-        "items": [
-          {
-            "keyZh": "瓶頸",
-            "keyEn": "Bottleneck",
-            "zh": "矽、銅與載板熱膨脹落差",
-            "en": "CTE mismatch of silicon, copper, substrate"
-          },
-          {
-            "keyZh": "對策",
-            "keyEn": "Countermeasure",
-            "zh": "補強環、模塑底填與玻璃基板",
-            "en": "Stiffener rings, MR-MUF, glass core substrates"
-          }
-        ]
+        "key": "k1",
+        "zh": "對策",
+        "en": "Countermeasure",
+        "from": "figure"
       },
       {
-        "titleZh": "堆疊內部可測性與修復",
-        "titleEn": "Stack test access and repair",
-        "items": [
-          {
-            "keyZh": "瓶頸",
-            "keyEn": "Bottleneck",
-            "zh": "疊合後探針碰不到中間層",
-            "en": "Middle dies cannot be probed once bonded"
-          },
-          {
-            "keyZh": "對策",
-            "keyEn": "Countermeasure",
-            "zh": "堆疊測試標準與備援通道修復",
-            "en": "Stack DfT standard and redundant lane repair"
-          }
-        ]
+        "key": "t0",
+        "zh": "跨層熱阻與熱點耦合",
+        "en": "Cross-tier thermal coupling",
+        "from": "figure"
+      },
+      {
+        "key": "v00",
+        "zh": "底層熱量被上方晶片阻擋",
+        "en": "Bottom-die heat trapped under upper tiers",
+        "from": "figure"
+      },
+      {
+        "key": "v01",
+        "zh": "結構矽、混合鍵合與液冷",
+        "en": "Structural Si, hybrid bonding, liquid cooling",
+        "from": "figure"
+      },
+      {
+        "key": "t1",
+        "zh": "大面積翹曲與晶片封裝交互",
+        "en": "Large-area warpage and CPI",
+        "from": "figure"
+      },
+      {
+        "key": "v10",
+        "zh": "矽、銅與載板熱膨脹落差",
+        "en": "CTE mismatch of silicon, copper, substrate",
+        "from": "figure"
+      },
+      {
+        "key": "v11",
+        "zh": "補強環、模塑底填與玻璃基板",
+        "en": "Stiffener rings, MR-MUF, glass core substrates",
+        "from": "figure"
+      },
+      {
+        "key": "t2",
+        "zh": "堆疊內部可測性與修復",
+        "en": "Stack test access and repair",
+        "from": "figure"
+      },
+      {
+        "key": "v20",
+        "zh": "疊合後探針碰不到中間層",
+        "en": "Middle dies cannot be probed once bonded",
+        "from": "figure"
+      },
+      {
+        "key": "v21",
+        "zh": "堆疊測試標準與備援通道修復",
+        "en": "Stack DfT standard and redundant lane repair",
+        "from": "figure"
       }
     ]
   },
@@ -650,21 +668,27 @@ export const SECTION_DIAGRAMS = [
     },
     "branches": [
       {
+        "art": "densityByPitch",
+        "leafArt": "denserContacts",
         "zh": "節距平方反比密度律",
         "en": "Inverse-square pitch density law",
         "leafZh": "節距縮小，互連密度暴增",
         "leafEn": "Finer pitch multiplies I/O density"
       },
       {
+        "art": "hotLayerBuried",
+        "leafArt": "hotLayerOnTop",
         "zh": "立體堆疊熱阻耦合",
         "en": "Stacked-die thermal coupling",
         "leafZh": "高功耗層移近頂部散熱",
         "leafEn": "Put high-power logic nearest the heatsink"
       },
       {
+        "art": "bowByLength",
+        "leafArt": "glassCoreFlat",
         "zh": "Stoney 翹曲縮放律",
         "en": "Stoney warpage scaling law",
-        "leafZh": "大封裝改用玻璃核心基板",
+        "leafZh": "大封裝改用\u200b玻璃核心基板",
         "leafEn": "Large packages move to glass core substrates"
       }
     ]

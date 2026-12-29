@@ -17,6 +17,7 @@
 import { resolveBrowserLaunchOptions, resolvePlaywrightPackage } from './playwright-launch.mjs';
 import { startStaticServer } from './static-server.mjs';
 import { SOURCED_CHARTS } from '../sourced-charts.js';
+import { CHAPTER_CATALOG } from '../data/chapters-data.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import os from 'node:os';
 
@@ -736,6 +737,35 @@ check('「部」頁：每章都有自己的圖、圖文不重疊，圖下載不�
     if (shift > 0.01) results.push([`直接打開「部」頁時版面跳動 ${shift.toFixed(3)}`]);
   }
   return results.flat();
+});
+
+// 4.5.0 重畫時有 8 個分頁的圖變高，下面 3.9.0 那項只抽 ch04、ch15；這裡中英文各量一次全部有滑桿的分頁。
+// TALL：4.4.0 就放不下、內容較多的分頁，記下目前較高的那個語言，只准變矮。多留 8px 給不同系統的字型
+const TALL = { 'ch09 1': 724, 'ch21 2': 734 };
+for (const lang of ['zh', 'en']) check(`手機上每個有滑桿的模型分頁，滑桿與整張圖同時看得到（${lang}，4.5.0）`, async () => {
+  const page = await open({ lang, viewport: PHONE_WITH_BARS, touch: true });
+  const failures = [];
+  let seen = 0;
+  for (const { id } of CHAPTER_CATALOG) {
+    await go(page, id);
+    await loadModel(page);
+    const tabs = page.locator('.engineering-object-mount .eng-obj-tab:is([data-tab], [data-gen], [data-step])');
+    const count = await tabs.count();
+    for (let i = 0; i < Math.max(1, count); i += 1) {
+      if (count) await tabs.nth(i).evaluate(el => el.click());
+      const [reach, room, shown] = await page.evaluate(() => {
+        const card = document.querySelector('.engineering-object-mount .eng-obj-card'), slider = card.querySelector('.eng-obj-controls input[type="range"]');
+        return [slider ? Math.round(card.querySelector('.eng-obj-viewport').getBoundingClientRect().bottom - slider.getBoundingClientRect().top) : null, window.innerHeight - document.querySelector('.app-header').offsetHeight, document.documentElement.lang];
+      });
+      if (shown.startsWith('en') !== (lang === 'en')) return [`${id} 顯示的語言是 ${shown}`];
+      if (reach === null) continue;
+      seen += 1;
+      const limit = Math.max(room, TALL[`${id} ${i}`] || 0) + 8;
+      if (reach > limit) failures.push(`${id} 第 ${i + 1} 個分頁：滑桿到圖的底部 ${reach}px，上限 ${limit}px`);
+    }
+  }
+  if (seen < 20) failures.push(`只量到 ${seen} 個有滑桿的分頁`);
+  return failures.concat(page.errors);
 });
 
 check('手機拉滑桿時，圖或結果一直在畫面上（3.9.0）', async () => {

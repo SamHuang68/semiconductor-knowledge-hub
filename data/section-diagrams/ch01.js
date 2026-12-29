@@ -465,6 +465,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Fab Failure Signatures & Root-Cause Diagnostics",
     "foldTables": true,
     "type": "branch",
+    "tone": "risk",
     "foldSection": true,
     "captionZh": "潔淨室與廠務三類異常及各自的防堵對策。",
     "captionEn": "Three cleanroom and facility excursions and the containment for each.",
@@ -474,18 +475,24 @@ export const SECTION_DIAGRAMS = [
     },
     "branches": [
       {
-        "zh": "分子污染使光罩鏡頭霧化",
+        "art": "hazeGrowth",
+        "leafArt": "carbonFilter",
+        "zh": "分子污染使\u200b光罩鏡頭霧化",
         "en": "AMC haze on reticles and optics",
         "leafZh": "加裝化學濾網",
         "leafEn": "Add chemical filtration"
       },
       {
+        "art": "silicaPass",
+        "leafArt": "benchInterlock",
         "zh": "超純水膠體矽與溶氧超標",
         "en": "UPW colloidal silica and DO spikes",
         "leafZh": "超標即對濕洗槽停機",
         "leafEn": "Alarms block wet-bench track-in"
       },
       {
+        "art": "pumpShake",
+        "leafArt": "isolatedStage",
         "zh": "次廠務泵浦微振動",
         "en": "Sub-fab pump micro-vibration",
         "leafZh": "獨立防振基座加磁浮減振",
@@ -498,79 +505,101 @@ export const SECTION_DIAGRAMS = [
     "headingZh": "無塵室、AMHS 與廠務概覽",
     "headingEn": "Cleanroom, AMHS & Facility Overview",
     "foldTables": true,
-    "type": "compare",
+    "type": "pictorial",
+    "draw": "fabSection",
     "foldSection": true,
     "captionZh": "無塵室、自動搬運與四類廠務系統的組成。",
     "captionEn": "What makes up the cleanroom, automated handling and four utility groups.",
-    "columns": [
+    "labels": [
       {
-        "titleZh": "無塵室與迷你環境",
-        "titleEn": "Cleanroom & mini-environments",
-        "items": [
-          {
-            "zh": "FFU 加 ULPA 濾網",
-            "en": "FFUs with ULPA filters"
-          },
-          {
-            "zh": "垂直單向層流壓向高架地板",
-            "en": "Vertical laminar downflow to raised floor"
-          },
-          {
-            "zh": "混合鍵合區微粒可致局部未鍵合",
-            "en": "Hybrid-bond particles can leave unbonded areas"
-          },
-          {
-            "zh": "FOUP 與 EFEM 內部更潔淨",
-            "en": "FOUP and EFEM interiors kept cleaner"
-          }
-        ],
-        "icon": "particle"
+        "key": "zClean",
+        "zh": "無塵室與迷你環境",
+        "en": "Cleanroom & mini-environments",
+        "from": "figure"
       },
       {
-        "titleZh": "自動物料搬運 AMHS",
-        "titleEn": "Automated material handling (AMHS)",
-        "items": [
-          {
-            "zh": "空中單軌天車 OHT",
-            "en": "Overhead hoist transport (OHT)"
-          },
-          {
-            "zh": "跨樓層升降機與充氮倉儲",
-            "en": "Lifters and nitrogen-purge stockers"
-          },
-          {
-            "zh": "軌道側緩衝架與機台裝卸埠",
-            "en": "Overhead buffers and tool load ports"
-          },
-          {
-            "zh": "全程零人工接觸",
-            "en": "Zero human handling"
-          }
-        ],
-        "icon": "oht"
+        "key": "ffu",
+        "zh": "FFU 加 ULPA 濾網",
+        "en": "FFUs with ULPA filters",
+        "from": "figure"
       },
       {
-        "titleZh": "四類廠務系統",
-        "titleEn": "Four groups of fab utilities",
-        "items": [
-          {
-            "zh": "超純水",
-            "en": "Ultrapure water (UPW)"
-          },
-          {
-            "zh": "氣體與化學品、研磨液供應",
-            "en": "Gases plus chemical and slurry delivery"
-          },
-          {
-            "zh": "雙迴路供電與不斷電",
-            "en": "Dual-feed power with UPS"
-          },
-          {
-            "zh": "機台端局部尾氣處理",
-            "en": "Point-of-use local scrubbers"
-          }
-        ],
-        "icon": "valve"
+        "key": "flow",
+        "zh": "垂直單向層流壓向高架地板",
+        "en": "Vertical laminar downflow to raised floor",
+        "from": "figure"
+      },
+      {
+        "key": "bond",
+        "zh": "混合鍵合區微粒可致局部未鍵合",
+        "en": "Hybrid-bond particles can leave unbonded areas",
+        "from": "figure"
+      },
+      {
+        "key": "inner",
+        "zh": "FOUP 與 EFEM 內部更潔淨",
+        "en": "FOUP and EFEM interiors kept cleaner",
+        "from": "figure"
+      },
+      {
+        "key": "zAmhs",
+        "zh": "自動物料搬運 AMHS",
+        "en": "Automated material handling (AMHS)",
+        "from": "figure"
+      },
+      {
+        "key": "oht",
+        "zh": "空中單軌天車 OHT",
+        "en": "Overhead hoist transport (OHT)",
+        "from": "figure"
+      },
+      {
+        "key": "lift",
+        "zh": "跨樓層升降機與充氮倉儲",
+        "en": "Lifters and nitrogen-purge stockers",
+        "from": "figure"
+      },
+      {
+        "key": "ohb",
+        "zh": "軌道側緩衝架與機台裝卸埠",
+        "en": "Overhead buffers and tool load ports",
+        "from": "figure"
+      },
+      {
+        "key": "hands",
+        "zh": "全程零人工接觸",
+        "en": "Zero human handling",
+        "from": "figure"
+      },
+      {
+        "key": "zUtil",
+        "zh": "四類廠務系統",
+        "en": "Four groups of fab utilities",
+        "from": "figure"
+      },
+      {
+        "key": "upw",
+        "zh": "超純水",
+        "en": "Ultrapure water (UPW)",
+        "from": "figure"
+      },
+      {
+        "key": "gas",
+        "zh": "氣體與化學品、研磨液供應",
+        "en": "Gases plus chemical and slurry delivery",
+        "from": "figure"
+      },
+      {
+        "key": "power",
+        "zh": "雙迴路供電與不斷電",
+        "en": "Dual-feed power with UPS",
+        "from": "figure"
+      },
+      {
+        "key": "scrub",
+        "zh": "機台端局部尾氣處理",
+        "en": "Point-of-use local scrubbers",
+        "from": "figure"
       }
     ]
   },
@@ -591,18 +620,24 @@ export const SECTION_DIAGRAMS = [
     },
     "branches": [
       {
+        "art": "isoPowerLaw",
+        "leafArt": "bondVoid",
         "zh": "ISO 微粒濃度冪次定律",
         "en": "ISO particle power law",
         "leafZh": "界面微粒可能造成未鍵合",
         "leafEn": "Interface particles may leave unbonded areas"
       },
       {
+        "art": "upwResistivity",
+        "leafArt": "immersionWater",
         "zh": "超純水理論電阻率極限",
         "en": "UPW intrinsic resistivity limit",
-        "leafZh": "防止浸潤微影擾動與清洗水痕",
+        "leafZh": "防止浸潤微影\u200b擾動與清洗水痕",
         "leafEn": "Prevents immersion aberration and watermarks"
       },
       {
+        "art": "foupQueue",
+        "leafArt": "foupDryDown",
         "zh": "FOUP 吹掃與等待時間",
         "en": "FOUP purge and queue time",
         "leafZh": "降低水氣與氧氣暴露",

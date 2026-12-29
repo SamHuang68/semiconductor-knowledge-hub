@@ -8,8 +8,8 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "nodeShrink",
     "sourcedNumbers": true,
-    "sourceZh": "0.7、0.1 奈米與節點數列出自本段正文；長方形依 0.7 倍等比例縮放，節點依數值放在對數軸上，其餘為示意。",
-    "sourceEn": "The 0.7, the 0.1 nm and the node sequence come from this section. The rectangles are scaled by exactly 0.7 and the nodes sit on a log axis by value; everything else is schematic.",
+    "sourceZh": "0.7、0.1 奈米與節點數列出自本段正文；長方形依 0.7 倍等比例縮放，節點依數值放在對數軸上，下方兩條線分開的位置與其餘為示意。",
+    "sourceEn": "The 0.7, the 0.1 nm and the node sequence come from this section. The rectangles are scaled by exactly 0.7 and the nodes sit on a log axis by value; where the two lines part and everything else is schematic.",
     "captionZh": "每代縮成 0.7 倍：面積約減半；節點名稱後來與尺寸脫鉤",
     "captionEn": "Shrinking by 0.7 halves the area; node names later came apart from real sizes",
     "labels": [
@@ -167,6 +167,11 @@ export const SECTION_DIAGRAMS = [
         "key": "h12",
         "zh": "12",
         "en": "12"
+      },
+      {
+        "key": "real",
+        "zh": "實際尺寸",
+        "en": "real dimensions"
       }
     ]
   },
@@ -174,37 +179,73 @@ export const SECTION_DIAGRAMS = [
     "chapterId": "ch14",
     "headingZh": "為什麼不同公司的「幾奈米」不能直接比",
     "headingEn": "Why different companies' \"nanometers\" cannot be compared directly",
-    "type": "branch",
+    "type": "pictorial",
     "captionZh": "不同公司的「幾奈米」不能直接比較的原因",
     "captionEn": "Why node names from different companies cannot be compared directly.",
-    "root": {
-      "zh": "「幾奈米」不能直接比",
-      "en": "Node names not directly comparable",
-      "noteZh": "各家自行命名，無統一標準",
-      "noteEn": "No common standard; each names its own",
-      "icon": "ruler"
-    },
-    "branches": [
+    "draw": "namesVsDensity",
+    "labels": [
       {
+        "key": "root",
+        "zh": "「幾奈米」不能直接比",
+        "en": "Node names not directly comparable",
+        "from": "figure"
+      },
+      {
+        "key": "note",
+        "zh": "各家自行命名，無統一標準",
+        "en": "No common standard; each names its own",
+        "from": "figure"
+      },
+      {
+        "key": "b0",
         "zh": "名稱相同",
         "en": "Same name",
-        "leafZh": "密度可能差很多",
-        "leafEn": "Density can differ a lot",
-        "icon": "tag"
+        "from": "figure"
       },
       {
+        "key": "l0",
+        "zh": "密度可能差很多",
+        "en": "Density can differ a lot",
+        "from": "figure"
+      },
+      {
+        "key": "b1",
         "zh": "名稱數字較大",
         "en": "Larger number in the name",
-        "leafZh": "密度可能反而更高",
-        "leafEn": "Can even be denser",
-        "icon": "array"
+        "from": "figure"
       },
       {
+        "key": "l1",
+        "zh": "密度可能反而更高",
+        "en": "Can even be denser",
+        "from": "figure"
+      },
+      {
+        "key": "b2",
         "zh": "同一世代多個版本",
         "en": "Several versions per generation",
-        "leafZh": "特性不完全相同",
-        "leafEn": "Characteristics not all the same",
-        "icon": "terms"
+        "from": "figure"
+      },
+      {
+        "key": "l2",
+        "zh": "特性不完全相同",
+        "en": "Characteristics not all the same",
+        "from": "figure"
+      },
+      {
+        "key": "fast",
+        "zh": "效能加強版",
+        "en": "Performance-enhanced"
+      },
+      {
+        "key": "low",
+        "zh": "低功耗版",
+        "en": "Low-power"
+      },
+      {
+        "key": "cheap",
+        "zh": "低成本版",
+        "en": "Low-cost"
       }
     ]
   },
@@ -212,43 +253,52 @@ export const SECTION_DIAGRAMS = [
     "chapterId": "ch14",
     "headingZh": "成熟製程一樣重要",
     "headingEn": "Mature processes matter just as much",
-    "type": "compare",
+    "type": "pictorial",
     "captionZh": "選擇製程世代時，最先進與成熟製程的取捨",
     "captionEn": "Trade-offs between the most advanced and mature processes when choosing a node.",
-    "columns": [
+    "draw": "nodeChoice",
+    "labels": [
       {
-        "titleZh": "最先進製程",
-        "titleEn": "Most advanced processes",
-        "items": [
-          {
-            "zh": "光罩和設計成本非常高",
-            "en": "Masks and design are extremely expensive"
-          },
-          {
-            "zh": "銷量大、效能要求高才划算",
-            "en": "Worth it only for high-volume, high-performance"
-          }
-        ],
-        "icon": "gaa"
+        "key": "adv",
+        "zh": "最先進製程",
+        "en": "Most advanced processes",
+        "from": "figure"
       },
       {
-        "titleZh": "成熟製程",
-        "titleEn": "Mature processes",
-        "items": [
-          {
-            "zh": "類比與高電壓電路表現更好",
-            "en": "Analog and high-voltage circuits work better"
-          },
-          {
-            "zh": "可靠度經過長期驗證",
-            "en": "Reliability proven over many years"
-          },
-          {
-            "zh": "例：汽車電子、電源管理",
-            "en": "E.g. automotive electronics, power management"
-          }
-        ],
-        "icon": "shield-check"
+        "key": "a0",
+        "zh": "光罩和設計成本非常高",
+        "en": "Masks and design are extremely expensive",
+        "from": "figure"
+      },
+      {
+        "key": "a1",
+        "zh": "銷量大、效能要求高才划算",
+        "en": "Worth it only for high-volume, high-performance",
+        "from": "figure"
+      },
+      {
+        "key": "mature",
+        "zh": "成熟製程",
+        "en": "Mature processes",
+        "from": "figure"
+      },
+      {
+        "key": "m0",
+        "zh": "類比與高電壓電路表現更好",
+        "en": "Analog and high-voltage circuits work better",
+        "from": "figure"
+      },
+      {
+        "key": "m1",
+        "zh": "可靠度經過長期驗證",
+        "en": "Reliability proven over many years",
+        "from": "figure"
+      },
+      {
+        "key": "m2",
+        "zh": "例：汽車電子、電源管理",
+        "en": "E.g. automotive electronics, power management",
+        "from": "figure"
       }
     ]
   },
@@ -272,23 +322,27 @@ export const SECTION_DIAGRAMS = [
         "en": "Low-track cell congestion, IR drop",
         "leafZh": "電源移到晶圓背面",
         "leafEn": "Move power to the wafer backside",
-        "icon": "route"
+        "art": "railJam",
+        "leafArt": "backRails"
       },
       {
         "zh": "導線與通孔電阻暴增",
         "en": "Interconnect resistivity explosion",
         "leafZh": "改用釕、鉬無阻障金屬",
         "leafEn": "Barrierless Ru or Mo",
-        "icon": "resistance"
+        "art": "scatterWire",
+        "leafArt": "barrierlessWire"
       },
       {
         "zh": "光罩錯誤增強因子失控",
         "en": "MEEF runaway",
         "leafZh": "High-NA EUV",
         "leafEn": "High-NA EUV",
-        "icon": "reticle"
+        "art": "maskErrorBig",
+        "leafArt": "highNaPrint"
       }
-    ]
+    ],
+    "tone": "risk"
   },
   {
     "chapterId": "ch14",
@@ -520,32 +574,83 @@ export const SECTION_DIAGRAMS = [
     "headingZh": "定量物理定律與 3D 製程視窗",
     "headingEn": "Quantitative Governing Laws & 3D Process Windows",
     "foldTables": true,
-    "type": "branch",
+    "type": "pictorial",
     "foldSection": true,
     "captionZh": "製程微縮三大定律與對節點對標、小晶片拆解的意義",
     "captionEn": "Three scaling laws and what they mean for node benchmarking and chiplets.",
-    "root": {
-      "zh": "製程微縮與小晶片定律",
-      "en": "Node scaling & chiplet laws"
-    },
-    "branches": [
+    "draw": "nodeLaws",
+    "labels": [
       {
+        "key": "root",
+        "zh": "製程微縮與小晶片定律",
+        "en": "Node scaling & chiplet laws",
+        "from": "figure"
+      },
+      {
+        "key": "b0",
         "zh": "單元面積與電晶體密度",
         "en": "Cell area & transistor density law",
-        "leafZh": "跨越商業命名的客觀密度換算",
-        "leafEn": "Objective density yardstick beyond node names"
+        "from": "figure"
       },
       {
+        "key": "l0",
+        "zh": "跨越商業命名的客觀密度換算",
+        "en": "Objective density yardstick beyond node names",
+        "from": "figure"
+      },
+      {
+        "key": "b1",
         "zh": "Dennard 微縮崩潰",
         "en": "Post-Dennard power density law",
-        "leafZh": "轉向多核心、AI 加速器與液冷",
-        "leafEn": "Turn to multicore, AI cores, liquid cooling"
+        "from": "figure"
       },
       {
+        "key": "l1",
+        "zh": "轉向多核心、AI 加速器與液冷",
+        "en": "Turn to multicore, AI cores, liquid cooling",
+        "from": "figure"
+      },
+      {
+        "key": "b2",
         "zh": "異質小晶片混搭成本",
         "en": "Heterogeneous chiplet cost law",
-        "leafZh": "運算用先進，I/O 留成熟節點",
-        "leafEn": "Compute on advanced nodes, I/O on mature"
+        "from": "figure"
+      },
+      {
+        "key": "l2",
+        "zh": "運算用先進，I/O 留成熟節點",
+        "en": "Compute on advanced nodes, I/O on mature",
+        "from": "figure"
+      },
+      {
+        "key": "cpp",
+        "zh": "CPP",
+        "en": "CPP"
+      },
+      {
+        "key": "height",
+        "zh": "單元高度",
+        "en": "Cell height"
+      },
+      {
+        "key": "density",
+        "zh": "電晶體密度",
+        "en": "Transistor density"
+      },
+      {
+        "key": "power",
+        "zh": "功率密度",
+        "en": "Power density"
+      },
+      {
+        "key": "compute",
+        "zh": "運算核心",
+        "en": "Compute"
+      },
+      {
+        "key": "io",
+        "zh": "I/O",
+        "en": "I/O"
       }
     ]
   },
@@ -558,8 +663,8 @@ export const SECTION_DIAGRAMS = [
     "sourcedNumbers": true,
     "captionZh": "叫做 3 奈米，閘極之間卻相距四、五十奈米",
     "captionEn": "Called 3 nm, yet the gates sit forty to fifty nanometers apart",
-    "sourceZh": "「3 奈米」與「四、五十奈米」出自本段正文；閘極的中心距與 3 奈米短段按同一比例畫，淡色帶表示四十到五十奈米的範圍，閘極寬度只是示意。",
-    "sourceEn": "The 3 nm and the forty to fifty nanometers come from this section. The gate spacing and the 3 nm segment are drawn to the same scale; the light band marks forty to fifty nanometers, and the gate width is schematic.",
+    "sourceZh": "「3 奈米」與「四、五十奈米」出自本段正文；閘極的中心距與 3 奈米短段按同一比例畫，兩條淡刻度表示四十到五十奈米的範圍，閘極與其他結構的寬度只是示意。",
+    "sourceEn": "The 3 nm and the forty to fifty nanometers come from this section. The gate spacing and the 3 nm segment are drawn to the same scale; the two light ticks mark forty to fifty nanometers, and the widths of the gates and other parts are schematic.",
     "labels": [
       {
         "key": "process",

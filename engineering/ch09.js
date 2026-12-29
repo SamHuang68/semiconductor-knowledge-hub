@@ -1,6 +1,16 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
 import { acousticBoundaryLayer, megasonicForces } from '../data/curve-plotter.js';
 import { esc, svgTextLines, TEXTS } from './shared.js';
+import { MAT, box, shape, dot, oval, line, go, TEAL, WARM, BLUE, VIOLET, SLATE } from '../pictorials/scenes.js';
+
+// 圖中文字：13 單位字，換行用 \n
+const label = (x, y, text, fill = '#334155', attrs = '', gap = 16) => `<text x="${x}" y="${y}" fill="${fill}" font-size="13" ${attrs}>${text.includes('\n') ? svgTextLines(text, x, y, gap) : text}</text>`;
+const MID = 'text-anchor="middle"', BOLD = 'font-weight="700"';
+const AMBER = '#b45309';
+// IPA 蒸氣分子
+const ipa = (x, y, r = 2.6) => dot(['#fde68a', AMBER], x, y, r, 1.1);
+// 負電荷：短橫線
+const minus = (x, y) => line(`M${x - 4} ${y}h8`, VIOLET, 2.2);
 
 export function renderWetCleanObject(container, lang = 'zh') {
   const t = TEXTS[lang] || TEXTS.zh;
@@ -72,78 +82,63 @@ export function renderWetCleanObject(container, lang = 'zh') {
 
     if (activeTab === 'rca') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'RCA Cleans Chemistry Mechanism' : 'RCA 濕式清洗化學機制'}">
-          <!-- 背景三區域劃分 -->
-          <rect x="20" y="20" width="240" height="370" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
-          <rect x="280" y="20" width="240" height="370" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
-          <rect x="540" y="20" width="240" height="370" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+        <svg viewBox="0 0 800 384" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'RCA Cleans Chemistry Mechanism' : 'RCA 濕式清洗化學機制'}">
+          <!-- 三格是同一塊晶圓表面：矽基底頂面都在 y=250，上方淡藍是藥液 -->
+          ${[[20, '#3b82f6'], [280, '#0f766e'], [540, '#b45309']].map(([x, c]) => box(['#ffffff', c], x, 16, 240, 352, 6, 1.5)).join('')}
 
-          <!-- 區域 1: SC-1 (RCA-1) 鹼性去微粒 -->
-          <g transform="translate(30, 30)">
-            <text x="110" y="25" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "1. SC-1 (RCA-1 clean)" : "1. SC-1 (RCA-1 清洗)"}</text>
-            <text x="110" y="45" text-anchor="middle" fill="#94a3b8" font-size="13">NH₄OH : H₂O₂ : H₂O @ 70°C</text>
+          <!-- 1. SC-1：表面氧化層被咬薄，微粒腳下的氧化層底切成細柱，同號電荷把微粒推開 -->
+          ${label(140, 42, lang === 'en' ? '1. SC-1 (RCA-1 clean)' : '1. SC-1 (RCA-1 清洗)', '#075985', `${MID} ${BOLD}`)}
+          ${label(140, 62, 'NH₄OH : H₂O₂ : H₂O @ 70°C', '#334155', MID)}
+          ${box(['#eff9fd', ''], 21, 76, 238, 174)}
+          ${box('si', 30, 250, 220, 54)}
+          ${shape('ox', 'M30 232H124C131 229 133 222 130 212H150C147 222 149 229 156 232H250V250H30Z')}
+          ${line('M30 212H118M162 212H250', '#3b82f6', 1.2, '4 3')}
+          ${[52, 72, 92, 112, 168, 188, 208, 228].map(x => minus(x, 225)).join('')}
+          ${dot(['#f3d9c4', '#9a3412'], 140, 122, 31, 1.6)}
+          ${[[112, 151], [126, 159], [140, 162], [154, 159], [168, 151]].map(([x, y]) => minus(x, y)).join('')}
+          ${go(140, 206, 140, 170, TEAL, 2.6)}
+          ${label(140, lang === 'en' ? 120 : 127, lang === 'en' ? 'Particle\n(-)' : '微粒 (-)', '#0f172a', `${MID} ${BOLD}`, 15)}
+          ${label(154, lang === 'en' ? 183 : 192, lang === 'en' ? 'Electrostatic\nrepulsion' : '靜電排斥力', '#0f766e', BOLD, 15)}
+          ${label(140, 246, lang === 'en' ? 'Micro-etch removes oxide (~0.5 nm)' : '微蝕刻脫落氧化層 (~0.5 nm)', '#1e3a8a', MID)}
+          ${label(140, lang === 'en' ? 274 : 282, lang === 'en' ? 'Si substrate\nNegative charge: ζ ≈ -40mV' : 'Si 基底 (帶負電 ζ ≈ -40mV)', '#334155', MID)}
+          ${label(140, lang === 'en' ? 330 : 338, lang === 'en' ? 'Removes organics and\nsubmicron particles' : '去除有機物與次微米微粒', '#075985', MID)}
 
-            <!-- 晶圓矽基板 -->
-            <rect x="10" y="230" width="200" height="40" fill="#c7d2dc" rx="3"/>
-            <text x="110" y="255" text-anchor="middle" fill="#334155" font-size="13">${lang === 'en' ? svgTextLines("Si substrate\nNegative charge: ζ ≈ -40mV", 110, 247, 16) : "Si 基底 (帶負電 ζ ≈ -40mV)"}</text>
+          <!-- 2. DHF：左側藥液把氧化層由厚咬到沒有；右側是露出的矽，接滿氫，水聚成珠 -->
+          ${label(400, 42, lang === 'en' ? '2. DHF (dilute HF dip)' : '2. DHF 稀氫氟酸浸泡', '#0f766e', `${MID} ${BOLD}`)}
+          ${label(400, 62, 'HF : H₂O (1:50 ~ 1:100)', '#334155', MID)}
+          ${label(400, 92, 'SiO₂ + 6HF → H₂SiF₆ + 2H₂O', '#0f766e', `${MID} ${BOLD}`)}
+          ${label(400, 111, lang === 'en' ? 'Chemical oxide dissolves rapidly' : '化學氧化層快速被溶解咬除', '#334155', MID)}
+          ${box(['#eff9fd', ''], 281, 124, 109, 126)}
+          ${line('M390 124V244', '#0e7490', 1.2)}
+          ${box('si', 290, 250, 220, 54)}
+          ${shape('ox', 'M290 220H306C326 220 352 246 390 250H290Z')}
+          ${line('M310 220H390', '#3b82f6', 1.2, '4 3')}
+          ${[[306, 148, 24], [342, 142, -28], [372, 168, 200], [326, 184, 40], [360, 205, 30]].map(([x, y, r]) => `<g transform="rotate(${r} ${x} ${y})">${dot('die', x, y, 7)}${dot(['#ffffff', SLATE], x + 9, y, 4)}</g>`).join('')}
+          ${go(306, 164, 306, 211, TEAL, 1.8)}
+          ${go(340, 200, 336, 224, TEAL, 1.8)}
+          ${[398, 412, 426, 440, 454, 468, 482, 496, 507].map(x => line(`M${x} 250v-6`, SLATE, 1.4) + dot(['#ffffff', SLATE], x, 241, 3.4)).join('')}
+          ${shape('water', 'M430 237C418 200 484 200 472 237Z', 1.5)}
+          ${line('M440 219C442 213 446 211 451 210', '#ffffff', 2.4)}
+          ${label(453, lang === 'en' ? 150 : 162, lang === 'en' ? 'Forms a\nhydrophobic\nsurface' : '形成疏水性\n(Hydrophobic) 表面', '#0f766e', MID)}
+          ${label(400, 282, lang === 'en' ? 'Si substrate (Si-H passivation)' : 'Si 基底 (氫鍵鈍化 Si-H)', '#334155', MID)}
+          ${label(400, lang === 'en' ? 330 : 338, lang === 'en' ? 'Removes residual impurities\nin the oxide' : '移除氧化層中之殘留雜質', '#0f766e', MID)}
 
-            <!-- 表面微蝕刻氧化層與 Zeta 電位排斥機制（2.37.6：氧化層說明移進色帶內，箭頭與文字分開不重疊） -->
-            <rect x="0" y="212" width="220" height="18" fill="#dbeafe" opacity="0.85" stroke="#3b82f6"/>
-            <text x="110" y="226" text-anchor="middle" fill="#1e3a8a" font-size="13">${lang === 'en' ? "Micro-etch removes oxide (~0.5 nm)" : "微蝕刻脫落氧化層 (~0.5 nm)"}</text>
-            <!-- 表面負電荷（與微粒同號，所以相斥） -->
-            <text x="110" y="208" text-anchor="middle" fill="#f87171" font-size="13" font-weight="700" letter-spacing="9">− − − − − −</text>
-
-            <!-- 漂浮顆粒與排斥電場 -->
-            <circle cx="110" cy="102" r="30" fill="#f87171" stroke="#ffffff" stroke-width="1.5"/>
-            <text x="110" y="107" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Particle\n(-)", 110, 100, 15) : "微粒 (-)"}</text>
-            <!-- 負電排斥箭頭 (Repulsion)：同號電荷把微粒推離表面，箭頭只朝上，標籤放在箭頭右側 -->
-            <path d="M 110,194 L 110,140" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrow)"/>
-            <text x="122" y="168" text-anchor="start" fill="#fbbf24" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Electrostatic\nrepulsion", 122, 164, 15) : "靜電排斥力"}</text>
-            <text x="110" y="320" text-anchor="middle" fill="#38bdf8" font-size="13">${lang === 'en' ? svgTextLines("Removes organics and\nsubmicron particles", 110, 312, 16) : "去除有機物與次微米微粒"}</text>
-          </g>
-
-          <!-- 區域 2: DHF 稀氫氟酸洗去原生氧化層 -->
-          <g transform="translate(290, 30)">
-            <text x="110" y="25" text-anchor="middle" fill="#34d399" font-size="13" font-weight="750">${lang === 'en' ? "2. DHF (dilute HF dip)" : "2. DHF 稀氫氟酸浸泡"}</text>
-            <text x="110" y="45" text-anchor="middle" fill="#94a3b8" font-size="13">HF : H₂O (1:50 ~ 1:100)</text>
-
-            <!-- 晶圓矽基板 -->
-            <rect x="10" y="230" width="200" height="40" fill="#c7d2dc" rx="3"/>
-            <text x="110" y="255" text-anchor="middle" fill="#334155" font-size="13">${lang === 'en' ? "Si substrate (Si-H passivation)" : "Si 基底 (氫鍵鈍化 Si-H)"}</text>
-
-            <!-- SiO2 溶解消失動態 -->
-            <g transform="translate(20, 140)">
-              <text x="100" y="20" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">SiO₂ + 6HF → H₂SiF₆ + 2H₂O</text>
-              <text x="100" y="45" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Chemical oxide dissolves rapidly" : "化學氧化層快速被溶解咬除"}</text>
-              <line x1="20" y1="65" x2="180" y2="65" stroke="#10b981" stroke-width="2" stroke-dasharray="4 3"/>
-              <text x="100" y="85" text-anchor="middle" fill="#34d399" font-size="13">${lang === 'en' ? "Forms a hydrophobic surface" : "形成疏水性 (Hydrophobic) 表面"}</text>
-            </g>
-            <text x="110" y="320" text-anchor="middle" fill="#34d399" font-size="13">${lang === 'en' ? svgTextLines("Removes residual impurities\nin the oxide", 110, 312, 16) : "移除氧化層中之殘留雜質"}</text>
-          </g>
-
-          <!-- 區域 3: SC-2 (RCA-2) 酸性金屬離子錯化 -->
-          <g transform="translate(550, 30)">
-            <text x="110" y="25" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="750">${lang === 'en' ? "3. SC-2 (RCA-2 clean)" : "3. SC-2 (RCA-2 清洗)"}</text>
-            <text x="110" y="45" text-anchor="middle" fill="#94a3b8" font-size="13">HCl : H₂O₂ : H₂O @ 70°C</text>
-
-            <!-- 晶圓矽基板 -->
-            <rect x="10" y="230" width="200" height="40" fill="#c7d2dc" rx="3"/>
-            <text x="110" y="255" text-anchor="middle" fill="#334155" font-size="13">${lang === 'en' ? svgTextLines("Si substrate:\nclean passivating oxide", 110, 247, 16) : "Si 基底 (生成潔淨鈍化氧化膜)"}</text>
-
-            <!-- 金屬離子螯合絡合物反應 -->
-            <g transform="translate(20, 110)">
-              <!-- 2.37.4：Fe³⁺、Cu²⁺ 各自與 Cl⁻ 形成可溶性錯離子（原圖以一條線把 Fe³⁺ 連到 Cu²⁺，看起來像兩者互相反應） -->
-              <circle cx="22" cy="14" r="14" fill="#e11d48"/>
-              <text x="22" y="18" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Fe³⁺</text>
-              <text x="42" y="18" fill="#fbbf24" font-size="13" font-weight="700">+ 6Cl⁻ → [FeCl₆]³⁻</text>
-              <circle cx="22" cy="48" r="14" fill="#e11d48"/>
-              <text x="22" y="52" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Cu²⁺</text>
-              <text x="42" y="52" fill="#fbbf24" font-size="13" font-weight="700">+ 4Cl⁻ → [CuCl₄]²⁻</text>
-              <text x="100" y="80" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">${lang === 'en' ? "Soluble chloride complexes" : "可溶性氯錯離子"}</text>
-              <text x="100" y="96" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Stays dissolved; no redeposition" : "永遠溶入清洗液，不再沉積"}</text>
-            </g>
-            <text x="110" y="320" text-anchor="middle" fill="#f59e0b" font-size="13">${lang === 'en' ? "Metal residue &lt; 1E10 atoms/cm²" : "金屬離子殘留 &lt; 1E10 atoms/cm²"}</text>
-          </g>
+          <!-- 3. SC-2：金屬離子離開表面，各自被氯離子包住（Fe³⁺ 配 6 個、Cu²⁺ 配 4 個），留下新的薄氧化膜 -->
+          ${label(660, 42, lang === 'en' ? '3. SC-2 (RCA-2 clean)' : '3. SC-2 (RCA-2 清洗)', '#9a3412', `${MID} ${BOLD}`)}
+          ${label(660, 62, 'HCl : H₂O₂ : H₂O @ 70°C', '#334155', MID)}
+          ${box(['#eff9fd', ''], 541, 76, 238, 166)}
+          ${box('si', 550, 250, 220, 54)}
+          ${box('ox', 550, 241, 220, 9)}
+          ${label(660, 95, lang === 'en' ? 'Soluble chloride complexes' : '可溶性氯錯離子', '#9a3412', `${MID} ${BOLD}`)}
+          ${label(660, 112, lang === 'en' ? 'Stays dissolved; no redeposition' : '永遠溶入清洗液，不再沉積', '#334155', MID)}
+          ${[[145, 6, 'Fe³⁺', '+ 6Cl⁻ → [FeCl₆]³⁻'], [196, 4, 'Cu²⁺', '+ 4Cl⁻ → [CuCl₄]²⁻']].map(([y, n, ion, eq]) => Array.from({ length: n }, (_, i) => {
+            const a = (Math.PI * 2 * (i + 0.5)) / n;
+            return dot('nit', +(582 + 19 * Math.cos(a)).toFixed(1), +(y + 19 * Math.sin(a)).toFixed(1), 5);
+          }).join('') + dot('hot', 582, y, 14.5, 1.4) + label(582, y + 4.5, ion, '#0f172a', `${MID} ${BOLD}`) + label(612, y + 4.5, eq, '#9a3412', BOLD)).join('')}
+          ${[582, 640, 698, 748].map((x, i) => dot('hot', x, 236, 5) + go(x, 228, x, i ? 211 : 222, WARM, 1.6)).join('')}
+          ${[[626, 226], [653, 224], [684, 227], [712, 223], [735, 226], [762, 224]].map(([x, y]) => dot('nit', x, y, 4)).join('')}
+          ${label(660, lang === 'en' ? 274 : 282, lang === 'en' ? 'Si substrate:\nclean passivating oxide' : 'Si 基底 (生成潔淨鈍化氧化膜)', '#334155', MID)}
+          ${label(660, 338, lang === 'en' ? 'Metal residue &lt; 1E10 atoms/cm²' : '金屬離子殘留 &lt; 1E10 atoms/cm²', '#9a3412', MID)}
         </svg>
       `;
 
@@ -167,91 +162,95 @@ export function renderWetCleanObject(container, lang = 'zh') {
 
       footerNote = lang === 'en' ? 'SC-1 (NH₄OH/H₂O₂/H₂O @ 70°C) micro-etches the silicon surface oxide and gives particles and wafer surfaces a strong negative zeta potential. Electrostatic repulsion prevents particle reattachment. DHF removes the chemical oxide. SC-2 (HCl/H₂O₂/H₂O @ 70°C) converts heavy-metal ions such as Fe and Cu into soluble chloride complexes to dissolve metal contamination.' : t.ch09_rca_desc;
     } else if (activeTab === 'megasonic') {
-      const blHeight = Math.min(85, Math.max(12, deltaAcUm * 30));
-      const pRadius = Math.max(5, Math.min(16, particleSize / 7));
+      const SURF = 366, UM = 72, FORCE = 80; // 矽表面的 y、每 µm 的單位數、附著力箭頭長度
+      const blH = deltaAcUm * UM; // 邊界層照比例畫（2.00 MHz 約 27 單位，0.05 MHz 約 172 單位）
+      const pTrue = (particleSize / 2000) * UM; // 微粒半徑，同一比例尺
+      const pR = 13 + (particleSize - 15) * 0.18; // 放大圖裡的微粒半徑
+      const drag = FORCE * removalRatio; // 與附著力同一比例
+      const flow = 118 * Math.sqrt(acousticFreq); // 主流流速與邊界層厚度成反比（megasonicForces 的算式）
       // 拖曳力在滑桿範圍內都小於附著力；兆聲波頻段再加上 SC-1 才脫附（教學條件，不是量測門檻）
       const isDetached = chemAssist && isSafeMegasonic;
+      const liftY = 252 - pR * 1.6; // 脫附後的高度，大小微粒都在格內
       const ratioText = `${lang === 'en' ? 'Drag / adhesion:' : '拖曳力／附著力：'} ${removalRatio.toFixed(2)}x`;
 
       viewportHtml = `
         <svg viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Megasonic Acoustic Boundary Layer and Particle Stripping Physics' : '兆聲波聲學邊界層與微粒剝離物理'}">
-          <!-- 上方兆聲波石英發振器 (Megasonic Transducer Array) -->
-          <g transform="translate(80, 25)">
-            <rect x="0" y="0" width="640" height="38" rx="5" fill="#1e293b" stroke="#0ea5e9" stroke-width="2"/>
-            <text x="320" y="24" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">
-              ${lang === 'en' ? "Megasonic piezoelectric transducer array (f =" : "兆聲波壓電換能器陣列 (Megasonic Transducer: f ="} ${acousticFreq.toFixed(2)} MHz)
-            </text>
-          </g>
+          <!-- 換能器：外殼加一排壓電片 -->
+          ${box(['#f1f5f9', '#475569'], 30, 10, 740, 34, 5, 1.4)}
+          ${Array.from({ length: 18 }, (_, i) => box('al', 42 + i * 40, 44, 36, 7)).join('')}
+          ${label(400, 32, `${lang === 'en' ? 'Megasonic piezoelectric transducer array (f =' : '兆聲波壓電換能器陣列 (Megasonic Transducer: f ='} ${acousticFreq.toFixed(2)} MHz)`, '#075985', `${MID} ${BOLD}`)}
 
-          <!-- 高頻縱波聲壓震盪場 (Acoustic Wavefronts) 隨頻率密集化 -->
-          <g transform="translate(90, 75)">
-            <g class="anim-acoustic">
-            ${Array.from({ length: 5 }, (_, i) => {
-              const yPos = i * 16 + 10;
-              return `<line x1="10" y1="${yPos}" x2="610" y2="${yPos}" stroke="#0ea5e9" stroke-width="1.8" stroke-dasharray="8 4" opacity="${0.9 - i * 0.12}"/>`;
+          <!-- 縱波：疏密相間往下傳，頻率越高疏密越密 -->
+          <g class="anim-acoustic">
+            ${Array.from({ length: 21 }, (_, i) => {
+              const dense = 0.5 + 0.5 * Math.cos(2 * Math.PI * (0.6 + acousticFreq * 1.7) * (i / 20));
+              return `<rect x="44" y="${58 + i * 2}" width="712" height="2" fill="#0e7490" opacity="${(0.08 + dense * 0.62).toFixed(2)}"/>`;
             }).join('')}
+          </g>
+          ${label(400, lang === 'en' ? 119 : 127, lang === 'en' ? 'High-frequency longitudinal sound-pressure field\nAcoustic microstreaming drag: F_drag = ' + fDragNn.toFixed(2) + ' nN' : `高頻縱波聲壓場 · 聲微流剪切 (Acoustic Microstreaming Drag: F_drag = ${fDragNn.toFixed(2)} nN)`, '#075985', MID, 15)}
+
+          <!-- 左：邊界層剖面。直向 1 µm = ${UM} 單位，邊界層厚度與微粒直徑同一比例尺 -->
+          ${box(['#f5fbfe', '#94a3b8'], 30, 144, 420, 266, 4, 1)}
+          ${box(['#cfeefa', ''], 31, SURF - blH, 418, blH)}
+          ${line(`M31 ${SURF - blH}H449`, '#0e7490', 1.4, '6 3')}
+          ${box('si', 30, SURF, 420, 410 - SURF)}
+          ${label(240, SURF + 27, lang === 'en' ? 'Wafer surface · Si substrate' : '晶圓矽表面 (Wafer Surface · Si Substrate)', '#334155', `${MID} ${BOLD}`)}
+
+          <!-- 流速：貼著表面是零，離開表面越快，到邊界層頂端才接近主流 -->
+          ${line('M52 158V' + SURF, SLATE, 1.2)}
+          ${[...[0.25, 0.5, 0.75].filter(k => blH * 0.25 > 9 || k === 0.5).map(k => k * blH), blH, ...[1, 2, 3, 4, 5, 6, 7].map(i => blH + i * 24)].filter(h => SURF - h > 160).map(h => {
+            const len = flow * Math.min(1, Math.sin((Math.PI / 2) * Math.min(1, h / blH)));
+            return go(52, SURF - h, 52 + len, SURF - h, BLUE, 1.6);
+          }).join('')}
+          ${line(`M52 ${SURF}` + Array.from({ length: 12 }, (_, i) => `L${(52 + flow * Math.sin((Math.PI / 2) * (i + 1) / 12)).toFixed(1)} ${(SURF - blH * (i + 1) / 12).toFixed(1)}`).join('') + 'V160', BLUE, 1.2, '3 3')}
+
+          <!-- 邊界層厚度尺寸線 -->
+          ${line(`M238 ${SURF - blH}V${SURF}M233 ${SURF - blH}h10M233 ${SURF}h10`, '#0e7490', 1.5)}
+          ${label(248, SURF - blH / 2 + 4.5, 'δ_ac', '#075985', BOLD)}
+
+          <!-- 微粒照同一比例畫，外圈是放大範圍 -->
+          ${isDetached ? go(345, SURF - 12, 372, SURF - 22, TEAL, 1.6) : ''}
+          ${dot(isDetached ? [TEAL, ''] : [WARM, ''], isDetached ? 334 : 340, SURF - pTrue - (isDetached ? 7 : 0), Math.max(1.2, pTrue).toFixed(1))}
+          <circle cx="338" cy="${SURF - 9}" r="14" fill="none" stroke="${SLATE}" stroke-width="1.4"/>
+          ${line(`M341 ${SURF - 23}L474 144M349 ${SURF}L474 410`, SLATE, 1, '4 3')}
+
+          <!-- 物理式 -->
+          ${box(['#ffffff', '#3b82f6'], 236, 150, 206, 38, 4, 1)}
+          ${label(339, 166, 'δ_ac = √(ν / πf)', '#075985', `${MID} ${BOLD}`)}
+          ${label(339, 182, 'F_vdw = (A_H · d_p) / (12 z_0²)', '#334155', MID)}
+
+          <!-- 右：接觸點放大。兩支力箭頭同一比例，附著力固定 ${FORCE} 單位，拖曳力照比值畫 -->
+          ${box(['#f5fbfe', SLATE], 474, 144, 296, 266, 4, 1.4)}
+          ${box('si', 474, 316, 296, 94)}
+          ${isDetached ? `
+            ${shape('ox', 'M474 306H522C530 305 533 301 531 296H553C551 301 554 305 562 306H770V316H474Z')}
+            ${line('M474 296H524M560 296H770', '#3b82f6', 1.2, '4 3')}
+            <circle cx="542" cy="${296 - pR}" r="${pR}" fill="none" stroke="${SLATE}" stroke-width="1.2" stroke-dasharray="4 3"/>
+            ${[488, 506, 580, 600, 620, 640, 660, 680, 700, 720, 740, 758].map(x => minus(x, 301)).join('')}
+            ${go(542, 296, 542, 296 + FORCE, WARM, 2.6)}
+            ${label(554, 372, `F_vdw = ${fVdwNn.toFixed(2)} nN`, '#9a3412', BOLD)}
+            <g transform="translate(612, ${liftY})" class="anim-particle-lift">
+              ${dot(['#99f6e4', '#0f766e'], 0, 0, pR, 1.6)}
+              ${go(pR * 0.87, -pR * 0.5, pR * 0.87 + drag * 0.87, -pR * 0.5 - drag * 0.5, TEAL, 2.6)}
+              ${[-0.6, 0, 0.6].map(k => minus((k * pR * 0.9).toFixed(1) * 1, +(pR * (k ? 0.62 : 0.8)).toFixed(1))).join('')}
+              ${go(0, pR + 20, 0, pR + 5, VIOLET, 1.8)}
+              ${label(-pR - 6, -pR * 0.5, `${particleSize}nm`, '#0f172a', `text-anchor="end" ${BOLD}`)}
+              ${label(10, pR + 24, `F_drag = ${fDragNn.toFixed(2)} nN ↗`, '#0f766e', BOLD)}
             </g>
-            <text x="310" y="105" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="600">
-              ${lang === 'en' ? svgTextLines('High-frequency longitudinal sound-pressure field\nAcoustic microstreaming drag: F_drag = ' + fDragNn.toFixed(2) + ' nN', 310, 91, 15) : `高頻縱波聲壓場 · 聲微流剪切 (Acoustic Microstreaming Drag: F_drag = ${fDragNn.toFixed(2)} nN)`}
-            </text>
-          </g>
+          ` : `
+            ${box('ox', 474, 296, 296, 20)}
+            ${dot(['#fdba74', '#c2410c'], 542, 296 - pR, pR, 1.6)}
+            ${go(542, 296, 542, 296 + FORCE, WARM, 2.6)}
+            ${go(542 + pR, 296 - pR, 542 + pR + drag, 296 - pR, BLUE, 2.6)}
+            ${label(552, 296 - pR * 2 - 8, `${particleSize}nm`, '#0f172a', `text-anchor="end" ${BOLD}`)}
+            ${label(554, 372, `F_vdw = ${fVdwNn.toFixed(2)} nN ${lang === 'en' ? '(strong adhesion)' : '(強吸附)'}`, '#9a3412', BOLD)}
+            ${label(552 + pR, 296 - pR - 12, `F_drag = ${fDragNn.toFixed(2)} nN ${lang === 'en' ? '(trapped)' : '(受困)'}`, '#075985')}
+          `}
 
-          <!-- 下方晶圓表面邊界層微觀物理剖面 -->
-          <g transform="translate(80, 190)">
-            <!-- 背景水動力層容器 -->
-            <rect x="0" y="0" width="640" height="265" fill="#0b1329" stroke="#334155" stroke-width="1.5" rx="5"/>
-
-            <!-- 聲學邊界層 δ_ac 動態高度矩形 -->
-            <rect x="20" y="${160 - blHeight}" width="600" height="${blHeight}" fill="#0284c7" opacity="0.32" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4 2"/>
-            <text x="40" y="205" fill="#38bdf8" font-size="13" font-weight="700">
-              ${lang === 'en' ? "Acoustic boundary-layer thickness:" : "聲學邊界層厚度:"} δ_ac = √(ν / πf) = ${deltaAcUm.toFixed(3)} µm ${lang === 'en' ? (acousticFreq >= 0.8 ? '(compressed >75%)' : '(layer too thick)') : (acousticFreq >= 0.8 ? '(壓縮 >75%)' : '(邊界層過厚)')}
-            </text>
-
-            <!-- 晶圓矽基板 (Wafer Substrate) -->
-            <rect x="20" y="160" width="600" height="25" fill="#334155" stroke="#64748b" stroke-width="1.5" rx="3"/>
-            <text x="320" y="177" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="700">${lang === 'en' ? "Wafer surface · Si substrate" : "晶圓矽表面 (Wafer Surface · Si Substrate)"}</text>
-
-            <!-- 微粒物理動力學行為動態渲染 -->
-            ${isDetached ? `
-              <!-- 成功脫附：微粒向上剝離飛出 -->
-              <g transform="translate(320, ${160 - blHeight - 25})" class="anim-particle-lift">
-                <circle cx="0" cy="0" r="${pRadius}" fill="#34d399" stroke="#ffffff" stroke-width="2"/>
-                <text x="-40" y="4" text-anchor="end" fill="#e2e8f0" font-size="13" font-weight="800">${particleSize}nm</text>
-
-                <!-- 向上剪切曳力向量 F_drag -->
-                <path d="M 0,-${pRadius} L 30,-${pRadius + 35}" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrow)"/>
-                <text x="45" y="-${pRadius + 20}" fill="#34d399" font-size="13" font-weight="750">F_drag = ${fDragNn.toFixed(2)} nN ↗</text>
-
-                <!-- 凡得瓦爾吸附力向下衰退向量 -->
-                <path d="M 0,${pRadius} L 0,${pRadius + 16}" stroke="#f87171" stroke-width="1.5" stroke-dasharray="2 2"/>
-                <text x="25" y="${pRadius + 12}" fill="#f87171" font-size="13">F_vdw = ${fVdwNn.toFixed(2)} nN</text>
-
-              </g>
-              <text x="320" y="232" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750"><tspan x="320" y="232">${lang === 'en' ? "SC-1 loosens the contact; streaming carries the particle away" : "SC-1 鬆開接觸面，聲流把微粒帶走"}</tspan><tspan x="320" dy="18">(${ratioText} · ${lang === 'en' ? "SC-1 supplies the rest" : "其餘靠 SC-1"})</tspan></text>
-            ` : `
-              <!-- 未達剝離條件：微粒困於滯留死區 -->
-              <g transform="translate(320, ${160 - pRadius})">
-                <circle cx="0" cy="0" r="${pRadius}" fill="#ef4444" stroke="#ffffff" stroke-width="2"/>
-                <text x="-40" y="4" text-anchor="end" fill="#ffffff" font-size="13" font-weight="800">${particleSize}nm</text>
-
-                <!-- 向下凡得瓦爾力主導 -->
-                <path d="M 0,${pRadius} L 0,${pRadius + 18}" stroke="#ef4444" stroke-width="2.5" marker-end="url(#arrow)"/>
-                <path d="M -35,-43 L -15,-43 L 0,${pRadius + 18}" fill="none" stroke="#ef4444" stroke-width="1" stroke-dasharray="3 2"/>
-                <text x="-45" y="-40" text-anchor="end" fill="#ef4444" font-size="13" font-weight="700">F_vdw = ${fVdwNn.toFixed(2)} nN ${lang === 'en' ? "(strong adhesion)" : "(強吸附)"}</text>
-
-                <!-- 微弱剪切力 -->
-                <path d="M 0,-${pRadius} L 15,-${pRadius + 10}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="2 2"/>
-                <text x="25" y="-${pRadius}" fill="#94a3b8" font-size="13">F_drag = ${fDragNn.toFixed(2)} nN ${lang === 'en' ? "(trapped)" : "(受困)"}</text>
-
-              </g>
-              <text x="320" y="232" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="750"><tspan x="320" y="232">${isSafeMegasonic ? (lang === 'en' ? "Streaming alone cannot remove the particle" : "單靠聲流帶不走微粒") : (lang === 'en' ? "Particle is trapped in the stagnant layer" : "微粒深陷死區停滯層無法沖刷")}</tspan><tspan x="320" dy="18">(${ratioText} &lt; 1)</tspan></text>
-            `}
-
-            <!-- 物理定律標籤浮水印 -->
-            <rect x="20" y="15" width="200" height="42" rx="4" fill="#0f172a" opacity="0.85" stroke="#38bdf8" stroke-width="1"/>
-            <text x="120" y="32" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">δ_ac = √(ν / πf)</text>
-            <text x="120" y="47" text-anchor="middle" fill="#cbd5e1" font-size="13">F_vdw = (A_H · d_p) / (12 z_0²)</text>
-          </g>
+          ${label(30, 430, `${lang === 'en' ? 'Acoustic boundary-layer thickness:' : '聲學邊界層厚度:'} δ_ac = √(ν / πf) = ${deltaAcUm.toFixed(3)} µm ${lang === 'en' ? (acousticFreq >= 0.8 ? '(compressed >75%)' : '(layer too thick)') : (acousticFreq >= 0.8 ? '(壓縮 >75%)' : '(邊界層過厚)')}`, '#075985', BOLD)}
+          ${isDetached
+            ? label(400, 453, `${lang === 'en' ? 'SC-1 loosens the contact; streaming carries the particle away' : 'SC-1 鬆開接觸面，聲流把微粒帶走'}\n(${ratioText} · ${lang === 'en' ? 'SC-1 supplies the rest' : '其餘靠 SC-1'})`, '#0f766e', `${MID} ${BOLD}`, 18)
+            : label(400, 453, `${isSafeMegasonic ? (lang === 'en' ? 'Streaming alone cannot remove the particle' : '單靠聲流帶不走微粒') : (lang === 'en' ? 'Particle is trapped in the stagnant layer' : '微粒深陷死區停滯層無法沖刷')}\n(${ratioText} < 1)`, '#9a3412', `${MID} ${BOLD}`, 18)}
         </svg>
       `;
 
@@ -279,44 +278,60 @@ export function renderWetCleanObject(container, lang = 'zh') {
     } else if (activeTab === 'marangoni') {
       viewportHtml = `
         <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Marangoni Surface Tension Gradient Drying' : '馬蘭戈尼表面張力梯度乾燥'}">
-          <!-- 水槽槽體 (UPW Bath) -->
-          <rect x="80" y="180" width="640" height="210" rx="4" fill="#0284c7" opacity="0.25" stroke="#0ea5e9" stroke-width="2"/>
-          <text x="400" y="360" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? "Ultrapure water (UPW) bath: surface tension γ_high ≈ 72 mN/m" : "超純水槽 (Ultrapure Water UPW Bath: 表面張力 γ_high ≈ 72 mN/m)"}</text>
+          <!-- 左：槽體與晶圓側視。晶圓只看得到側邊，兩面的水面都沿晶圓往上爬成薄膜 -->
+          ${shape('steel', 'M36 206H48V388H424V206H436V400H36Z')}
+          ${shape(['#cfeefa', ''], 'M48 388V236C140 236 206 232 220 190C224 178 226 164 227 150H245C246 164 248 178 252 190C266 232 332 236 424 236V388Z')}
+          ${line('M48 236C140 236 206 232 220 190C224 178 226 164 227 150M424 236C332 236 266 232 252 190C248 178 246 164 245 150', '#0e7490', 1.8)}
+          ${box('si', 227, 70, 18, 268, 2)}
 
-          <!-- 頂部注入 IPA 蒸氣 (IPA Vapor Injection) -->
-          <g transform="translate(180, 30)">
-            <rect x="0" y="0" width="440" height="30" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
-            <text x="220" y="20" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">${lang === 'en' ? "Inject IPA (isopropanol vapor) + N₂ carrier gas" : "IPA (異丙醇蒸氣) + N₂ 載氣噴入"}</text>
-            <!-- IPA 氣流向下流動 -->
-            <path d="M 120,35 L 120,75" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 3"/>
-            <path d="M 220,35 L 220,75" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 3"/>
-            <path d="M 320,35 L 320,75" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 3"/>
+          <!-- IPA 供氣：總管、兩側立管與朝向彎月面的噴嘴 -->
+          ${box(['#fef3c7', '#b45309'], 30, 12, 412, 30, 4, 1.4)}
+          ${label(236, 32, lang === 'en' ? 'Inject IPA (isopropanol vapor) + N₂ carrier gas' : 'IPA (異丙醇蒸氣) + N₂ 載氣噴入', '#9a3412', `${MID} ${BOLD}`)}
+          ${shape(['#fef3c7', '#b45309'], 'M68 42V146L92 158L98 146L82 138V42Z')}
+          ${shape(['#fef3c7', '#b45309'], 'M404 42V146L380 158L374 146L390 138V42Z')}
+          ${[[108, 154], [126, 146], [130, 162], [150, 152], [156, 168], [174, 156], [186, 170], [194, 152], [204, 164], [211, 176], [215, 156]].map(([x, y]) => ipa(x, y) + ipa(472 - x, y)).join('')}
+
+          ${go(236, 68, 236, 50, TEAL, 2.4)}
+          ${line('M212 104H226', SLATE, 1.2)}
+          ${label(208, 108, lang === 'en' ? '100% clean and dry' : '100% 潔淨乾爽', '#0f766e', 'text-anchor="end"')}
+          ${label(254, 64, lang === 'en' ? 'Wafer rises slowly ↑\n(1-2 mm/s)' : '晶圓緩慢向上提拉 ↑\n(1-2 mm/s)', '#0f172a', BOLD)}
+
+          <!-- 水膜往下回流 -->
+          <g class="anim-liquid-flow">
+            ${go(222, 196, 214, 222, TEAL, 2)}
+            ${go(250, 196, 258, 222, TEAL, 2)}
           </g>
+          ${line('M196 256C176 268 150 272 122 270M276 256C296 268 322 272 350 270', TEAL, 1.6)}
+          ${go(130, 270.5, 112, 268.5, TEAL, 1.6)}${go(342, 270.5, 360, 268.5, TEAL, 1.6)}
+          ${label(236, 360, lang === 'en' ? 'Ultrapure water (UPW) bath:\nsurface tension γ_high ≈ 72 mN/m' : '超純水槽 (Ultrapure Water UPW Bath:\n表面張力 γ_high ≈ 72 mN/m)', '#075985', `${MID} ${BOLD}`)}
 
-          <!-- 緩慢向上提拉的晶圓 (Wafer Slow Pulling Up) -->
-          <g transform="translate(360, 60)">
-            <rect x="0" y="0" width="80" height="260" rx="3" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/>
-            <text x="40" y="100" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" transform="rotate(-90 40 100)">${lang === 'en' ? "Wafer rises slowly ↑ (1-2 mm/s)" : "晶圓緩慢向上提拉 ↑ (1-2 mm/s)"}</text>
-            <path d="M -15,57 L 0,57" fill="none" stroke="#34d399" stroke-width="1"/>
-            <text x="-25" y="60" text-anchor="end" fill="#34d399" font-size="13">${lang === 'en' ? "100% clean and dry" : "100% 潔淨乾爽"}</text>
-          </g>
+          <!-- 放大範圍 -->
+          ${box(['', SLATE], 240, 142, 40, 100, 4, 1.4)}
+          ${line('M280 146L466 14M280 238L466 404', SLATE, 1, '4 3')}
 
-          <!-- 彎月面 (Meniscus) 表面張力差驅動微觀流動 (Marangoni Effect) -->
-          <g transform="translate(440, 150)">
-            <g class="anim-liquid-flow">
-            <!-- 彎月水膜弧線 -->
-            <path d="M 0,20 Q 30,30 60,60" fill="none" stroke="#38bdf8" stroke-width="4"/>
-            </g>
-            <!-- IPA 融入使得頂部表面張力低 -->
-            <text x="75" y="25" fill="#fbbf24" font-size="13" font-weight="700">${lang === 'en' ? "Top: low surface tension (γ_low ≈ 22 mN/m)" : "頂部低表面張力 (γ_low ≈ 22 mN/m)"}</text>
-            <!-- 底部純水表面張力高 -->
-            <text x="75" y="70" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Bath: high surface tension\n(γ_high ≈ 72 mN/m)", 75, 86, 16) : svgTextLines("槽內高表面張力\n(γ_high ≈ 72 mN/m)", 75, 70, 16)}</text>
-            <!-- Marangoni 向下拉力箭頭 -->
-            <g class="anim-liquid-flow">
-              <path d="M 25,25 L 45,55" stroke="#10b981" stroke-width="3" marker-end="url(#arrow)"/>
-            </g>
-            <text x="75" y="48" fill="#34d399" font-size="13" font-weight="750">${lang === 'en' ? svgTextLines("⇓ Marangoni force\n(surface-tension gradient)", 75, 48, 16) : "⇓ Marangoni 表面張力梯度拉回力"}</text>
-            <text x="75" y="95" fill="#cbd5e1" font-size="13">${lang === 'en' ? svgTextLines("Water film returns down\nto the bath; no droplets\nremain to evaporate", 75, 124, 16) : svgTextLines("水膜自發被向下吸回水槽，\n無水滴殘留蒸發", 75, 110, 16)}</text>
+          <!-- 右：晶圓右面的彎月面放大 -->
+          ${box(['#ffffff', SLATE], 466, 12, 322, 394, 4, 1.4)}
+          ${shape(['#cfeefa', ''], 'M506 96C511 176 520 222 552 252C600 292 680 298 787 298V405H506Z')}
+          ${line('M506 96C511 176 520 222 552 252C600 292 680 298 787 298', '#0e7490', 2.4)}
+          ${box(['#c7d2dc', ''], 467, 13, 39, 392)}
+          ${line('M506 13V405', '#475569', 1.4)}
+
+          <!-- IPA 在膜的頂端最濃，越往槽內越稀 -->
+          ${[[516, 44], [528, 58], [515, 66], [540, 74], [524, 82], [517, 108], [530, 114], [545, 122], [519, 126], [531, 136], [521, 148], [545, 150], [533, 160], [525, 174], [562, 172], [543, 182]].map(([x, y]) => ipa(x, y, 3.4)).join('')}
+          ${[[509, 116], [510, 132], [511, 148], [511, 164], [513, 180]].map(([x, y]) => dot([AMBER, ''], x, y, 2)).join('')}
+
+          <!-- 同一段水面兩端的拉力，箭長照 22 與 72 的比例畫 -->
+          ${line('M512 96H554', '#9a3412', 1.2)}${line('M539 227L590 170', TEAL, 1.2)}
+          ${go(533, 233, 521.4, 209.7, AMBER, 3.2)}
+          ${go(533, 233, 598, 289.4, BLUE, 3.2)}
+          ${dot(['#ffffff', SLATE], 533, 233, 4.5, 1.6)}
+
+          ${label(560, 92, lang === 'en' ? 'Top: low surface tension\n(γ_low ≈ 22 mN/m)' : '頂部低表面張力\n(γ_low ≈ 22 mN/m)', '#9a3412', BOLD)}
+          ${label(594, 164, lang === 'en' ? '⇓ Marangoni force\n(surface-tension gradient)' : '⇓ Marangoni\n表面張力梯度拉回力', '#0f766e', BOLD)}
+          ${label(614, 246, lang === 'en' ? 'Bath: high surface tension\n(γ_high ≈ 72 mN/m)' : '槽內高表面張力\n(γ_high ≈ 72 mN/m)', '#075985', BOLD)}
+          ${label(540, lang === 'en' ? 348 : 356, lang === 'en' ? 'Water film returns down\nto the bath; no droplets\nremain to evaporate' : '水膜自發被向下吸回水槽，\n無水滴殘留蒸發', '#334155')}
+          <g class="anim-liquid-flow">
+            ${line('M514 248C520 274 536 296 566 314', TEAL, 2.4)}${go(556, 309, 586, 322, TEAL, 2.4)}
           </g>
         </svg>
       `;

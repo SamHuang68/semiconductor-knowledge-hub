@@ -1,5 +1,175 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
-import { esc, svgTextLines, TEXTS } from './shared.js';
+import { svgTextLines, TEXTS } from './shared.js';
+import { balls, box, dot, go, heat, line, shape, SLATE } from '../pictorials/scenes.js';
+
+// 4.5.0：三張圖改畫實物；材料色直接用 scenes.js 的 MAT，不經深色轉換
+const BLUE_INK = '#075985', TEAL_INK = '#0f766e', WARM_INK = '#9a3412', BODY = '#334155';
+const n1 = v => +v.toFixed(1);
+const label = (x, y, text, fill = '#0f172a', weight = 700, anchor = 'middle') => `<text x="${n1(x)}" y="${n1(y)}" text-anchor="${anchor}" fill="${fill}" font-size="13" font-weight="${weight}">${svgTextLines(text, n1(x), n1(y), 16)}</text>`;
+// 流動的虛線：沿路徑方向前進，減少動態時停住
+const flow = (d, color, sw) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-dasharray="6 6" class="anim-data-flow"/>`;
+const range = (from, to, step) => Array.from({ length: Math.floor((to - from) / step + 0.001) + 1 }, (_, i) => from + i * step);
+
+function cowosDrawing(en) {
+  // 由上往下每一層都貼著下一層：晶粒 66–166、微凸塊、中介層 176–252、C4、基板 272–326、BGA、電路板
+  // 微凸塊 11 單位、C4 47 單位，比例接近 35 µm 比 150 µm
+  const hbm = x => `
+          <g transform="translate(${x}, 0)">
+            ${range(0, 7, 1).map(k => box('hbm', 4, 66 + k * 10.6, 112, 9.4, 0, 1)).join('')}
+            ${[26, 50, 74, 98].map(v => line(`M${v} 68V151`, '#c2410c', 2)).join('')}
+            ${box('die', 0, 151, 120, 15)}
+            ${label(60, en ? 18 : 28, en ? 'HBM3e stack' : 'HBM3e 堆疊')}
+            ${label(60, en ? 35 : 46, en ? '8–16 DRAM dies\n+ base die' : '8–16 層 DRAM＋底層晶粒', BLUE_INK, 600)}
+          </g>`;
+  const micro = (from, to) => range(from, to, 11.2).map(x => box('cu', x - 3.2, 166, 6.4, 10, 1.5, 0.9)).join('');
+  // 重佈線：只在晶粒交界底下跨過去，兩端接到各自的微凸塊
+  const links = [[143.4, 193.2, 187], [132.2, 204.4, 192], [121, 215.6, 197]].flatMap(([a, b, y]) => [`M${a} 176V${y}H${b}V176`, `M${600 - a} 176V${y}H${600 - b}V176`]);
+  const vias = range(41, 559, 47);
+  return `
+        <svg viewBox="0 0 800 382" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${en ? '2.5D CoWoS Architecture' : '2.5D CoWoS 先進封裝架構'}">
+          <!-- 兩側 HBM 與中央運算晶片 -->
+          ${hbm(40)}${hbm(440)}
+          ${box('si', 176, 62, 248, 104, 0, 1.6)}
+          ${label(300, 106, en ? 'Compute die (SoC / GPU)' : '先進運算核心 (SoC / GPU)', '#0f172a', 750)}
+          ${label(300, 126, en ? '3nm / 4nm logic die' : '3nm / 4nm 邏輯晶片', BLUE_INK, 600)}
+
+          <!-- 微凸塊 -->
+          ${micro(42.6, 158)}${micro(182, 420)}${micro(445.8, 560)}
+
+          <!-- 矽中介層：上緣是重佈線，TSV 往下接到每顆 C4 -->
+          ${box('si', 22, 176, 556, 76, 0, 1.6)}${box('ox', 22, 176, 556, 27, 0, 1)}
+          ${vias.map(x => box('cu', x - 4, 203, 8, 49, 0, 1)).join('')}
+          ${links.map(d => line(d, '#c2410c', 2.6)).join('')}${links.filter((_, i) => i % 2 === 0).map(d => flow(d, '#ffedd5', 1.4)).join('')}${links.filter((_, i) => i % 2).map(d => flow(d, '#ffedd5', 1.4)).join('')}
+          <rect x="${en ? 178 : 202}" y="215" width="${en ? 244 : 196}" height="25" rx="3" fill="#ffffff" stroke="#475569"/>
+          ${label(300, 232, en ? '2.5D silicon interposer with TSVs' : '2.5D 矽中介層（含 TSV）', '#0f172a', 750)}
+
+          <!-- C4 凸塊、ABF 基板、BGA 錫球與電路板 -->
+          ${vias.map(x => shape('al', `M${x - 8} 252C${x - 14} 258 ${x - 14} 266 ${x - 8} 272H${x + 8}C${x + 14} 266 ${x + 14} 258 ${x + 8} 252Z`)).join('')}
+          ${box('board', 8, 272, 584, 54, 0, 1.6)}${range(41, 559, 47).map(x => box('cu', x - 13, 272, 26, 4, 0, 0.8)).join('')}
+          ${line('M16 284H584M16 314H584', '#c2410c', 1.6, '26 6')}
+          ${label(300, 304, en ? 'ABF package substrate' : 'ABF 封裝基板', '#0f172a', 750)}
+          ${range(58, 542, 80.6).map(x => box('cu', x - 14, 322, 28, 4, 0, 0.8) + shape('al', `M${n1(x - 10)} 326C${n1(x - 21)} 334 ${n1(x - 21)} 346 ${n1(x - 10)} 354H${n1(x + 10)}C${n1(x + 21)} 346 ${n1(x + 21)} 334 ${n1(x + 10)} 326Z`)).join('')}
+          ${box('board', 8, 354, 584, 18, 0, 1.2)}
+
+          <!-- 右側層名欄 -->
+          ${[
+    [171, 562, en ? 'Micro-bumps (pitch 35µm)' : '微凸塊（間距 35µm）', BODY],
+    [214, 580, en ? 'Si interposer: RDL + TSV' : '矽中介層：RDL＋TSV', BODY],
+    [262, 575, en ? 'C4 bumps (pitch 150µm)' : 'C4 凸塊（間距 150µm）', WARM_INK],
+    [299, 594, en ? 'Organic (ABF) substrate' : '有機 ABF 基板', BODY],
+    [340, 560, en ? 'BGA balls\n(pitch 1.0mm → PCB)' : 'BGA 錫球\n（間距 1.0mm → PCB）', BODY]
+  ].map(([y, x, text, ink]) => line(`M${x} ${y}H602`, '#64748b', 1.1) + label(606, y + 4.5, text, ink, 700, 'start')).join('')}
+        </svg>
+      `;
+}
+
+function soicDrawing(en) {
+  // 上：微凸塊與混合鍵合用同一比例畫（4 單位 = 1 µm）；圈起來的地方拉近成下方三格
+  const tiny = range(438, 772, 3.6).map(x => `M${n1(x)} 68V80`).join('');
+  // 下：接合面三個狀態。先對準、氧化層先黏上、退火後銅長高接成一根柱
+  const state = (i, gap, recess, art, text, ink) => {
+    const x = 14 + i * 262, mid = 296, up = mid - gap / 2, down = mid + gap / 2, pads = range(38, 218, 45);
+    const pad = (cx, face, dir) => box('cu', x + cx - 11, dir < 0 ? face - 30 : face + recess, 22, 30 - recess, 0, 1);
+    return box('si', x, up - 84, 248, 48) + box('ox', x, up - 36, 248, 36) + pads.map(p => pad(p, up, -1)).join('')
+      + box('si', x, down + 36, 248, 48) + box('ox', x, down, 248, 36) + pads.map(p => pad(p, down, 1)).join('')
+      + art(x, up, down, pads) + label(x + 124, 416, text, ink, 750);
+  };
+  const vee = (x, up, down, pads) => pads.map(p => line(`M${x + p} ${up + 3}V${down - 3}`, BLUE_INK, 1.3, '3 3')).join('') + go(x + 226, up + 1, x + 226, down - 1, SLATE, 1.6) + go(x + 16, up + 1, x + 16, down - 1, SLATE, 1.6);
+  const touch = (x, up) => line(`M${x} ${up}H${x + 248}`, '#1d4ed8', 2.4) + range(38, 218, 45).map(p => `<rect x="${x + p - 11}" y="${up - 3}" width="22" height="6" fill="#ffffff" stroke="#c2410c" stroke-width="1"/>`).join('');
+  const fused = (x, up, down, pads) => line(`M${x} ${up}H${x + 248}`, '#3b82f6', 1, '4 3')
+    + pads.map(p => box('cu', x + p - 11, up - 30, 22, 60, 0, 1.2) + go(x + p, up - 5, x + p, up - 22, WARM_INK, 1.6) + go(x + p, up + 5, x + p, up + 22, WARM_INK, 1.6)).join('')
+    + pads.slice(0, 4).map(p => heat(x + p + 17, up - 42, 11, 15)).join('');
+  return `
+        <svg viewBox="0 0 800 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${en ? '3D SoIC Bumpless Hybrid Bonding' : '3D SoIC 無凸塊混合鍵合介面'}">
+          <!-- 同一比例：左邊微凸塊把兩顆晶粒撐開，右邊兩個面直接貼住 -->
+          ${box('si', 14, 14, 346, 30)}${box('si', 14, 104, 346, 30)}
+          ${[117, 257].map(x => box('cu', x - 42, 44, 84, 14) + shape('al', `M${x - 42} 58C${x - 52} 66 ${x - 52} 82 ${x - 42} 90H${x + 42}C${x + 52} 82 ${x + 52} 66 ${x + 42} 58Z`) + box('cu', x - 42, 90, 84, 14)).join('')}
+          ${label(187, 158, en ? 'Micro-bumps' : '微凸塊', BODY)}
+          ${box('si', 432, 14, 346, 60)}${box('si', 432, 74, 346, 60)}${box('ox', 432, 67, 346, 14, 0, 0.8)}
+          <path d="${tiny}" fill="none" stroke="#c2410c" stroke-width="1.9"/>
+          ${line('M432 74H778', '#1e3a5f', 1)}
+          ${label(605, 158, en ? 'Bumpless interface · example pitch < 1.0 µm' : '無凸塊介面・教學例間距 < 1.0 µm', TEAL_INK, 750)}
+          <circle cx="446" cy="74" r="10" fill="none" stroke="${WARM_INK}" stroke-width="1.8"/>
+          ${line('M440 82L400 176', WARM_INK, 1.2, '4 3')}
+
+          <!-- 接合面放大 -->
+          ${label(400, 192, en ? 'Hybrid interface' : '無凸塊混合鍵合介面', WARM_INK, 750)}
+          ${state(0, 22, 4, vee, '', BODY)}
+          ${state(1, 0, 3, touch, en ? 'Room temp: SiO₂-SiO₂ bonding' : '常溫：SiO₂-SiO₂ 親水鍵合', '#1e40af')}
+          ${state(2, 0, 0, fused, en ? 'Anneal: Cu-Cu bonding' : '退火：Cu-Cu 熱擴散', WARM_INK)}
+          ${label(138, 228, en ? 'Top chip (e.g. SRAM cache)' : '上層晶粒（例如 SRAM 快取）')}
+          ${label(138, 372, en ? 'Bottom compute die' : '下層運算邏輯晶粒')}
+          ${[0, 1].map(i => `<path d="M${264 + i * 262} 289l9 7l-9 7z" fill="#0f766e"/>`).join('')}
+        </svg>
+      `;
+}
+
+// 兩張圖共用同一條對數間距軸：0.8–1000 µm
+const PITCH_X = pitch => 40 + (720 * Math.log10(pitch / 0.8)) / Math.log10(1000 / 0.8);
+const CLASS_COLOR = { soic: ['#99f6e4', '#0f766e'], fine: ['#bae6fd', '#075985'], cowos: ['#f4b183', '#c2410c'], c4: ['#e5e7eb', '#475569'], bga: ['#e5e7eb', '#6b7280'] };
+
+function densityDrawing({ en, bumpPitch, techName, kind }) {
+  // 剖面與俯視同一比例（1.6 單位 = 1 µm），俯視方框的邊長就是 C4 的一個間距
+  const px = 1.6, step = bumpPitch * px, r = step * 0.28, color = CLASS_COLOR[kind], hybrid = kind === 'soic';
+  const x0 = 96, gap = hybrid ? 0 : r * 1.6, mid = 188, up = mid - gap / 2, down = mid + gap / 2;
+  const first = x0 - Math.floor((x0 - 20 - r) / step) * step;
+  // 凸塊上下壓平、貼住兩面；數量很多時合成一條路徑
+  const bump = x => `M${n1(x - r * 0.6)} ${n1(up)}A${n1(r)} ${n1(r)} 0 0 0 ${n1(x - r * 0.6)} ${n1(down)}H${n1(x + r * 0.6)}A${n1(r)} ${n1(r)} 0 0 0 ${n1(x + r * 0.6)} ${n1(up)}Z`;
+  const contacts = hybrid ? `<path d="${range(20 + step, 516 - step / 2, step).map(x => `M${x.toFixed(2)} ${mid - 6}v12`).join('')}" fill="none" stroke="#c2410c" stroke-width="${(step * 0.55).toFixed(2)}"/>${line(`M16 ${mid}H520`, '#1e3a5f', 1)}`
+    : `<path d="${range(first, 520 - r, step).map(bump).join('')}" fill="${color[0]}" stroke="${color[1]}" stroke-width="${n1(Math.min(1.4, r * 0.25))}"/>`;
+  const box0 = 544, side = 240, cx = box0 + side / 2;
+  return `
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${en ? 'Packaging Interconnect Live Physics Engine' : '封裝互連密度物理即時模擬'}">
+          <!-- 目前間距屬於哪一類 -->
+          <rect x="16" y="14" width="768" height="32" rx="4" fill="#ffffff" stroke="${color[1]}" stroke-width="1.6"/>
+          ${label(400, 35, `${en ? 'Illustrative class' : '示意分類'}: ${techName}`, color[1], 750)}
+
+          <!-- 剖面：間距越小，兩顆晶粒靠得越近 -->
+          ${box('si', 16, up - 58, 504, 58)}${label(268, up - 24, en ? 'Top Die (SoC / Corelet)' : '上層晶粒（SoC／計算核心）')}
+          ${box('low', 16, down, 504, 58)}${label(268, down + 48, en ? 'Bottom Tier (Interposer / Base Die)' : '下層基板（中介層／基礎晶粒）')}
+          ${hybrid ? box('ox', 16, mid - 6, 504, 12, 0, 0.8) : ''}${contacts}
+          ${hybrid ? label(268, down + 26, en ? 'Cu-Cu bonding (zero bump)' : '原子級 Cu-Cu 擴散鍵合 (Zero Bump)', TEAL_INK, 750)
+    : line(`M${x0} ${n1(down)}V${n1(down + 20)}M${n1(x0 + step)} ${n1(down)}V${n1(down + 20)}M${x0} ${n1(down + 14)}H${n1(x0 + step)}`, '#0f172a', 1.3) + label(x0 + step + 8, down + 20, en ? `Pitch: ${bumpPitch}µm` : `凸塊節距（Pitch）：${bumpPitch}µm`, '#0f172a', 700, 'start')}
+
+          <!-- 俯視：同樣大小的一塊面積裡有多少接點 -->
+          <defs><pattern id="ch21PitchGrid" width="${step.toFixed(3)}" height="${step.toFixed(3)}" patternUnits="userSpaceOnUse" x="${box0}" y="64"><circle cx="${(step / 2).toFixed(3)}" cy="${(step / 2).toFixed(3)}" r="${r.toFixed(3)}" fill="${hybrid ? '#c2410c' : color[0]}"${hybrid ? '' : ` stroke="${color[1]}" stroke-width="${Math.min(1.4, r * 0.25).toFixed(2)}"`}/></pattern></defs>
+          ${box(['#f8fafc', '#475569'], box0, 64, side, side, 0, 1.4)}
+          <rect x="${box0}" y="64" width="${side}" height="${side}" fill="url(#ch21PitchGrid)"/>
+          ${line(`M${box0} 310V322M${box0 + side} 310V322`, SLATE, 1.2)}${go(cx - 42, 316, box0 + 1, 316, SLATE, 1.4)}${go(cx + 42, 316, box0 + side - 1, 316, SLATE, 1.4)}
+          ${label(cx, 320.5, '150 µm', BODY)}
+
+          <!-- 對數間距軸：定位點與目前間距用同一個換算 -->
+          ${line('M40 374H760', SLATE, 2.4)}${[1, 10, 100, 1000].map(p => line(`M${n1(PITCH_X(p))} 369V379`, SLATE, 1.4)).join('')}
+          ${[[0.9, 'SoIC', 'soic'], [35, 'CoWoS', 'cowos'], [150, 'C4', 'c4']].map(([p, name, k]) => `<circle cx="${n1(PITCH_X(p))}" cy="374" r="5.5" fill="${CLASS_COLOR[k][0]}" stroke="${CLASS_COLOR[k][1]}" stroke-width="1.6"/>` + label(Math.max(58, PITCH_X(p)), 359, `${p}µm ${name}`, k === 'soic' ? TEAL_INK : k === 'cowos' ? WARM_INK : BODY)).join('')}
+          <path d="M${n1(PITCH_X(bumpPitch))} 382l-7 12h14z" fill="${SLATE}"/>
+          ${label(Math.max(62, PITCH_X(bumpPitch)), 410, `${en ? 'Current' : '當前'}: ${bumpPitch.toFixed(1)}µm`, '#0f172a', 750)}
+        </svg>
+      `;
+}
+
+function generationDrawing(en, density, kind) {
+  // 長條改用對數刻度：每一格直線是 10 倍；目前密度的虛線與長條同軸
+  const x = d => 226 + (Math.log10(d) + 0.4) * 85;
+  const rows = [
+    [en ? 'Wire bonding / BGA' : '打線 / BGA', en ? 'Pitch 1000 µm · density 1 / mm²' : '間距 1000 µm · 密度 1 / mm²', 1, 'bga', BODY, dot('al', 178, 14, 11)],
+    [en ? 'Flip-chip C4' : '覆晶 (Flip-Chip C4)', en ? 'Pitch 150 µm · approx. 40 / mm²' : '間距 150 µm · 密度約 40 / mm²', 40, 'c4', BODY, balls(162, 14, 32, 2, 6.5)],
+    [en ? '2.5D CoWoS micro-bumps' : '2.5D CoWoS 微凸塊', en ? 'Pitch 35 µm · approx. 800 / mm²' : '間距 35 µm · 密度約 800 / mm²', 800, 'cowos', WARM_INK, [7, 14, 21].map(y => balls(163, y, 30, 5, 2.3, 'cu')).join('')],
+    [en ? '3D SoIC hybrid bonding' : '3D SoIC 混合鍵合', en ? 'Approx. 0.9 µm · 1,200,000 / mm² (about 1500×)' : '約 0.9 µm · 約 1,200,000 / mm²（約提升 1500 倍）', 1200000, 'soic', TEAL_INK, box('ox', 164, 1, 28, 26, 0, 1) + line(range(167, 190, 2.8).map(v => `M${n1(v)} 3V25`).join(''), '#c2410c', 1.3)]
+  ];
+  return `
+        <svg viewBox="0 0 800 268" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${en ? 'Packaging Interconnect Density Comparison' : '封裝互連密度跨世代對照圖'}">
+          ${label(400, 24, en ? 'Interconnect examples (approximate density; bars not to linear scale)' : '四世代互連參考比較（概略密度；柱長為示意，非線性比例）', BODY, 600)}
+          ${range(0, 6, 1).map(k => line(`M${n1(x(10 ** k))} 42V236`, '#cbd5e1', 1)).join('')}${line('M226 42V236', SLATE, 1.6)}
+          ${line(`M${n1(x(density))} 40V238`, '#0f172a', 1.6, '5 3')}<path d="M${n1(x(density))} 44l-6 -10h12zM${n1(x(density))} 234l-6 10h12z" fill="${SLATE}"/>${label(Math.min(770, x(density)), 260, en ? 'Current' : '當前', '#0f172a', 750)}
+          ${rows.map(([name, note, d, k, ink, icon], i) => `
+          <g transform="translate(0, ${48 + i * 48})">
+            ${box(CLASS_COLOR[k], 226, 0, x(d) - 226, 28, 0, 1.4)}<g transform="translate(20, 0)">${icon}</g>
+            ${label(172, 19, name, ink, 700, 'end')}
+            ${k === 'soic' ? label(242, 19, note, '#0f172a', 750, 'start') : `<rect x="${n1(x(d) + 6)}" y="4" width="${en ? 224 : 208}" height="20" fill="#ffffff"/>${label(x(d) + 10, 19, note, '#0f172a', 600, 'start')}`}
+          </g>`).join('')}
+        </svg>
+      `;
+}
 
 export function renderAdvancedPackagingObject(container, lang = 'zh') {
   const t = TEXTS[lang] || TEXTS.zh;
@@ -14,79 +184,7 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
     let footerNote = '';
 
     if (activeTab === 'cowos') {
-      viewportHtml = `
-        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? '2.5D CoWoS Architecture' : '2.5D CoWoS 先進封裝架構'}">
-          <!-- 頂層晶片群組 (Top Die Tier)；2.37.4 版面收窄，層名改放右側欄，不再壓在凸塊與錫球上 -->
-          <g transform="translate(44, 50)">
-            <!-- 2.37.4：HBM 畫成 DRAM 晶粒堆疊坐在底部 base die 上（原圖是一個方塊，標籤壓在 TSV 上） -->
-            ${Array.from({ length: 8 }, (_, k) => `<rect x="4" y="${4 + k * 9}" width="112" height="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1"/>`).join('')}
-            <rect x="0" y="76" width="120" height="14" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>
-            <line x1="34" y1="4" x2="34" y2="90" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="2 2"/>
-            <line x1="86" y1="4" x2="86" y2="90" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="2 2"/>
-            <text x="60" y="${lang === 'en' ? -34 : -22}" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="700">${lang === 'en' ? "HBM3e stack" : "HBM3e 堆疊"}</text>
-            <text x="60" y="-8" text-anchor="middle" fill="#f59e0b" font-size="13">${lang === 'en' ? svgTextLines("8–16 DRAM dies\n+ base die", 60, -20, 14) : "8–16 層 DRAM＋底層晶粒"}</text>
-          </g>
-
-          <!-- 中央高效能運算邏輯晶片 (SoC / GPU Die) -->
-          <g transform="translate(184, 40)">
-            <rect x="0" y="0" width="232" height="100" rx="3" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
-            <text x="116" y="45" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="750">${lang === 'en' ? "Compute die (SoC / GPU)" : "先進運算核心 (SoC / GPU)"}</text>
-            <text x="116" y="65" text-anchor="middle" fill="#38bdf8" font-size="13">${lang === 'en' ? "3nm / 4nm logic die" : "3nm / 4nm 邏輯晶片"}</text>
-          </g>
-          <g transform="translate(436, 50)">
-            <!-- 2.37.4：HBM 畫成 DRAM 晶粒堆疊坐在底部 base die 上（原圖是一個方塊，標籤壓在 TSV 上） -->
-            ${Array.from({ length: 8 }, (_, k) => `<rect x="4" y="${4 + k * 9}" width="112" height="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1"/>`).join('')}
-            <rect x="0" y="76" width="120" height="14" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>
-            <line x1="34" y1="4" x2="34" y2="90" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="2 2"/>
-            <line x1="86" y1="4" x2="86" y2="90" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="2 2"/>
-            <text x="60" y="${lang === 'en' ? -34 : -22}" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="700">${lang === 'en' ? "HBM3e stack" : "HBM3e 堆疊"}</text>
-            <text x="60" y="-8" text-anchor="middle" fill="#f59e0b" font-size="13">${lang === 'en' ? svgTextLines("8–16 DRAM dies\n+ base die", 60, -20, 14) : "8–16 層 DRAM＋base die"}</text>
-          </g>
-
-          <!-- 微凸塊層 (Micro-Bumps)：只在晶片下方 -->
-          ${[[48, 160], [188, 412], [440, 552]].map(([a, b]) => Array.from({ length: Math.floor((b - a) / 16) + 1 }, (_, i) => `<circle cx="${a + i * 16}" cy="148" r="3.5" fill="#e2e8f0"/>`).join('')).join('')}
-
-          <!-- 中層：大面積矽中介層 (Silicon Interposer, 內含超密 RDL 導線與 TSV) -->
-          <g transform="translate(30, 160)">
-            <rect x="0" y="0" width="540" height="60" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-            <path d="M 30,8 L 510,8" stroke="#10b981" stroke-width="2"/>
-            <path d="M 30,14 L 510,14" stroke="#10b981" stroke-width="2"/>
-            <path d="M 70,8 L 250,8 M 470,14 L 290,14" stroke="#6ee7b7" stroke-width="2.2" stroke-dasharray="6 6" class="anim-data-flow"/>
-            ${Array.from({ length: 10 }, (_, i) => `
-              <line x1="${i * 52 + 36}" y1="15" x2="${i * 52 + 36}" y2="55" stroke="#f59e0b" stroke-width="3"/>
-            `).join('')}
-            <!-- 2.37.6：標籤加底色並畫在 TSV 之上，橘色 TSV 線不再穿過文字 -->
-            <rect x="${lang === 'en' ? 150 : 175}" y="27" width="${lang === 'en' ? 240 : 190}" height="26" rx="5" fill="#1e293b"/>
-            <text x="270" y="44" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${lang === 'en' ? "2.5D silicon interposer with TSVs" : "2.5D 矽中介層（含 TSV）"}</text>
-          </g>
-
-          <!-- C4 凸塊層 -->
-          ${Array.from({ length: 12 }, (_, i) => `<circle cx="${i * 46 + 46}" cy="232" r="6" fill="#f59e0b"/>`).join('')}
-
-          <!-- 底層：大型 ABF 封裝基板 (Organic Substrate) -->
-          <g transform="translate(14, 245)">
-            <rect x="0" y="0" width="572" height="50" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
-            <text x="286" y="30" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="700">${lang === 'en' ? "ABF package substrate" : "ABF 封裝基板"}</text>
-          </g>
-
-          <!-- BGA 錫球 (Ball Grid Array 連接至 PCB 主機板) -->
-          ${Array.from({ length: 10 }, (_, i) => `<circle cx="${i * 58 + 39}" cy="311" r="10" fill="#94a3b8"/>`).join('')}
-
-          <!-- 右側層名欄 -->
-          <g font-size="13">
-            <path d="M 556,148 L 596,148" stroke="#94a3b8" stroke-dasharray="2 2"/>
-            <text x="600" y="152" fill="#94a3b8" font-weight="700">${lang === 'en' ? "Micro-bumps (pitch 35µm)" : "微凸塊（間距 35µm）"}</text>
-            <path d="M 572,190 L 596,190" stroke="#94a3b8" stroke-dasharray="2 2"/>
-            <text x="600" y="194" fill="#94a3b8" font-weight="700">${lang === 'en' ? "Si interposer: RDL + TSV" : "矽中介層：RDL＋TSV"}</text>
-            <path d="M 558,232 L 596,232" stroke="#94a3b8" stroke-dasharray="2 2"/>
-            <text x="600" y="236" fill="#f59e0b" font-weight="700">${lang === 'en' ? "C4 bumps (pitch 150µm)" : "C4 凸塊（間距 150µm）"}</text>
-            <path d="M 588,270 L 596,270" stroke="#94a3b8" stroke-dasharray="2 2"/>
-            <text x="600" y="274" fill="#cbd5e1" font-weight="700">${lang === 'en' ? "Organic (ABF) substrate" : "有機 ABF 基板"}</text>
-            <path d="M 572,311 L 596,311" stroke="#94a3b8" stroke-dasharray="2 2"/>
-            <text x="600" y="315" fill="#94a3b8" font-weight="700">${lang === 'en' ? "BGA balls (pitch 1.0mm → PCB)" : "BGA 錫球（間距 1.0mm → PCB）"}</text>
-          </g>
-        </svg>
-      `;
+      viewportHtml = cowosDrawing(lang === 'en');
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
@@ -113,41 +211,7 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
 
       footerNote = t.ch21_cowos_desc;
     } else if (activeTab === 'soic') {
-      viewportHtml = `
-        <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? '3D SoIC Bumpless Hybrid Bonding' : '3D SoIC 無凸塊混合鍵合介面'}">
-          <!-- 上晶片 (Top Chip) -->
-          <g transform="translate(200, 50)">
-            <rect x="0" y="0" width="400" height="90" rx="3" fill="#0f172a" stroke="#0284c7" stroke-width="1.5"/>
-            <text x="200" y="45" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Top chip (e.g. SRAM cache)" : "上層晶粒（例如 SRAM 快取）"}</text>
-            <!-- 表面微銅接點 (Cu Pads, 直徑 0.5µm, 間距 0.9µm) -->
-            ${Array.from({ length: 9 }, (_, i) => `
-              <rect x="${i * 42 + 25}" y="76" width="20" height="14" fill="#f59e0b"/>
-            `).join('')}
-          </g>
-
-          <!-- 混合鍵合介面 (Hybrid Bonding Interface: <1µm Pitch, 無凸塊 Bumpless) -->
-          <g transform="translate(200, 140)">
-            <rect x="0" y="0" width="400" height="16" fill="rgba(16, 185, 129, 0.3)" stroke="#10b981" stroke-dasharray="3 3"/>
-            ${Array.from({ length: 9 }, (_, i) => `
-              <line x1="${i * 42 + 35}" y1="-8" x2="${i * 42 + 35}" y2="24" stroke="#fde047" stroke-width="2" stroke-dasharray="3 3" class="anim-data-flow"/>
-            `).join('')}
-            <text x="200" y="12" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "Hybrid interface: SiO₂-SiO₂ + Cu-Cu bonding" : "無凸塊混合鍵合介面（SiO₂-SiO₂ 親水鍵合 + Cu-Cu 熱擴散）"}</text>
-          </g>
-
-          <!-- 下晶片 (Bottom Chip) -->
-          <g transform="translate(200, 156)">
-            <!-- 表面微銅接點精確對齊 -->
-            ${Array.from({ length: 9 }, (_, i) => `
-              <rect x="${i * 42 + 25}" y="0" width="20" height="14" fill="#f59e0b"/>
-            `).join('')}
-            <rect x="0" y="14" width="400" height="90" rx="3" fill="#1e293b" stroke="#0284c7" stroke-width="1.5"/>
-            <text x="200" y="65" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Bottom compute die" : "下層運算邏輯晶粒"}</text>
-          </g>
-
-          <!-- 說明指標 -->
-          <text x="400" y="300" text-anchor="middle" fill="#10b981" font-size="13" font-weight="750">${lang === 'en' ? "Bumpless interface · example pitch &lt; 1.0 µm" : "無凸塊介面・教學例間距 &lt; 1.0 µm"}</text>
-        </svg>
-      `;
+      viewportHtml = soicDrawing(lang === 'en');
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
@@ -181,19 +245,25 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
 
       let techName = '';
       let techBadgeColor = '';
+      let kind = '';
       if (bumpPitch <= 1.5) {
+        kind = 'soic';
         techName = lang === 'en' ? '3D SoIC (Cu-Cu hybrid bonding)' : '3D SoIC（Cu-Cu 混合鍵合）';
         techBadgeColor = 'var(--semi-teal)';
       } else if (bumpPitch <= 15) {
+        kind = 'fine';
         techName = lang === 'en' ? 'Ultra-fine-pitch 3D stacking' : '超細節距 3D 堆疊';
         techBadgeColor = '#38bdf8';
       } else if (bumpPitch <= 55) {
+        kind = 'cowos';
         techName = lang === 'en' ? '2.5D CoWoS micro-bumps' : '2.5D CoWoS 微凸塊';
         techBadgeColor = '#f59e0b';
       } else if (bumpPitch <= 160) {
+        kind = 'c4';
         techName = lang === 'en' ? 'Flip-chip C4' : '標準覆晶封裝（Flip-Chip C4）';
         techBadgeColor = '#94a3b8';
       } else {
+        kind = 'bga';
         techName = lang === 'en' ? 'BGA / wire bonding' : '傳統封裝（BGA／打線）';
         techBadgeColor = '#ef4444';
       }
@@ -217,64 +287,7 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
         </div>
       `;
 
-      // 產生動態介面 SVG
-      const numBumps = Math.max(2, Math.min(22, Math.round(360 / Math.max(12, bumpPitch * 2.2))));
-      const bumpRadius = Math.max(1.5, Math.min(10, bumpPitch * 0.28));
-      const spacingPx = 420 / (numBumps + 1);
-
-      viewportHtml = `
-        <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Packaging Interconnect Live Physics Engine' : '封裝互連密度物理即時模擬'}">
-          <g transform="translate(140, 25)">
-            <!-- 當前技術標註看板 -->
-            <rect x="0" y="0" width="520" height="34" rx="4" fill="#0f172a" stroke="${techBadgeColor}" stroke-width="1.5"/>
-            <text x="260" y="22" text-anchor="middle" fill="${techBadgeColor}" font-size="13" font-weight="750">
-              ${lang === 'en' ? 'Illustrative class' : '示意分類'}: ${techName}
-            </text>
-
-            <!-- 上層晶片 (Die A) -->
-            <rect x="40" y="55" width="440" height="50" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
-            <text x="260" y="85" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? 'Top Die (SoC / Corelet)' : '上層晶粒（SoC／計算核心）'}</text>
-
-            <!-- 介面凸塊 / 混合鍵合層 -->
-            <g transform="translate(40, 105)">
-              ${bumpPitch <= 1.5 ? `
-                <!-- 無凸塊 Cu-Cu 擴散層 -->
-                <rect x="0" y="0" width="440" height="12" fill="rgba(16, 185, 129, 0.4)" stroke="#10b981"/>
-                <text x="220" y="10" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Cu-Cu bonding (zero bump)" : "原子級 Cu-Cu 擴散鍵合 (Zero Bump)"}</text>
-              ` : `
-                <!-- 離散凸塊陣列 -->
-                ${Array.from({ length: numBumps }, (_, i) => `
-                  <circle cx="${(i + 1) * spacingPx}" cy="10" r="${bumpRadius}" fill="${bumpPitch <= 35 ? '#38bdf8' : '#f59e0b'}"/>
-                `).join('')}
-                <line x1="${spacingPx}" y1="21" x2="${spacingPx * 2}" y2="21" stroke="#94a3b8" stroke-width="1"/>
-                <text x="${spacingPx * 1.5}" y="36" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? `Pitch: ${bumpPitch}µm` : `凸塊節距（Pitch）：${bumpPitch}µm`}</text>
-              `}
-            </g>
-
-            <!-- 下層基板 / 中介層 (Die B / Interposer) -->
-            <rect x="40" y="145" width="440" height="50" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="1.2"/>
-            <text x="260" y="175" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="700">${lang === 'en' ? 'Bottom Tier (Interposer / Base Die)' : '下層基板（中介層／基礎晶粒）'}</text>
-
-            <!-- 橫向演進對照標尺 -->
-            <g transform="translate(40, 215)">
-              <line x1="0" y1="25" x2="440" y2="25" stroke="#334155" stroke-width="3"/>
-              <!-- 錨點標記 -->
-              <circle cx="10" cy="25" r="4" fill="#10b981"/>
-              <text x="10" y="15" text-anchor="middle" fill="#10b981" font-size="13">0.9µm SoIC</text>
-              
-              <circle cx="110" cy="25" r="4" fill="#38bdf8"/>
-              <text x="110" y="15" text-anchor="middle" fill="#38bdf8" font-size="13">35µm CoWoS</text>
-              
-              <circle cx="280" cy="25" r="4" fill="#f59e0b"/>
-              <text x="280" y="15" text-anchor="middle" fill="#f59e0b" font-size="13">150µm C4</text>
-
-              <!-- 當前 Pitch 指針 -->
-              <polygon points="${Math.max(5, Math.min(435, (bumpPitch / 150) * 440))},38 ${Math.max(5, Math.min(435, (bumpPitch / 150) * 440)) - 6},48 ${Math.max(5, Math.min(435, (bumpPitch / 150) * 440)) + 6},48" fill="${techBadgeColor}"/>
-              <text x="${Math.max(25, Math.min(415, (bumpPitch / 150) * 440))}" y="62" text-anchor="middle" fill="${techBadgeColor}" font-size="13" font-weight="700">${lang === 'en' ? 'Current' : '當前'}: ${bumpPitch.toFixed(1)}µm</text>
-            </g>
-          </g>
-        </svg>
-      `;
+      viewportHtml = densityDrawing({ en: lang === 'en', bumpPitch, techName, kind });
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
@@ -295,33 +308,7 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
       `;
 
       // 恢復四世代概略參考比較；現有可調模型與滑桿範圍保持不變。
-      viewportHtml += `
-        <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Packaging Interconnect Density Comparison' : '封裝互連密度跨世代對照圖'}">
-          <text x="400" y="25" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "Interconnect examples (approximate density; bars not to scale)" : "四世代互連參考比較（概略密度；柱長為示意，非線性比例）"}</text>
-          <!-- 橫向柱狀對照圖 -->
-          <g transform="translate(180, 50)">
-            <!-- 1. BGA -->
-            <rect x="0" y="0" width="8" height="28" fill="#64748b"/>
-            <text x="-15" y="19" text-anchor="end" fill="#94a3b8" font-size="13">${lang === 'en' ? "Wire bonding / BGA" : "打線 / BGA"}</text>
-            <text x="20" y="19" fill="#e2e8f0" font-size="13">${lang === 'en' ? "Pitch 1000 µm · density 1 / mm²" : "間距 1000 µm · 密度 1 / mm²"}</text>
-
-            <!-- 2. Flip-Chip C4 -->
-            <rect x="0" y="55" width="30" height="28" fill="#0284c7"/>
-            <text x="-15" y="74" text-anchor="end" fill="#94a3b8" font-size="13">${lang === 'en' ? "Flip-chip C4" : "覆晶 (Flip-Chip C4)"}</text>
-            <text x="42" y="74" fill="#e2e8f0" font-size="13">${lang === 'en' ? "Pitch 150 µm · approx. 40 / mm²" : "間距 150 µm · 密度約 40 / mm²"}</text>
-
-            <!-- 3. 2.5D CoWoS 微凸塊 -->
-            <rect x="0" y="110" width="110" height="28" fill="#f59e0b"/>
-            <text x="-15" y="129" text-anchor="end" fill="#f59e0b" font-size="13">${lang === 'en' ? '2.5D CoWoS micro-bumps' : '2.5D CoWoS 微凸塊'}</text>
-            <text x="122" y="129" fill="#e2e8f0" font-size="13">${lang === 'en' ? 'Pitch 35 µm · approx. 800 / mm²' : '間距 35 µm · 密度約 800 / mm²'}</text>
-
-            <!-- 4. 3D SoIC 混合鍵合 -->
-            <rect x="0" y="165" width="460" height="34" fill="#10b981"/>
-            <text x="-15" y="187" text-anchor="end" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "3D SoIC hybrid bonding" : "3D SoIC 混合鍵合"}</text>
-            <text x="20" y="222" fill="#10b981" font-size="13" font-weight="750">${lang === 'en' ? "Approx. 0.9 µm · 1,200,000 / mm² (about 1500×)" : "約 0.9 µm · 約 1,200,000 / mm²（約提升 1500 倍）"}</text>
-          </g>
-        </svg>
-      `;
+      viewportHtml += generationDrawing(lang === 'en', density, kind);
 
       dashboardHtml += `
         <div class="eng-obj-metric-card">

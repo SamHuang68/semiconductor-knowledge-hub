@@ -6,59 +6,162 @@ export const SECTION_DIAGRAMS = [
     "headingZh": "國際半導體標準組織與頂尖技術會議權威條例",
     "headingEn": "International Semiconductor Standards & Premier Conferences Clauses",
     "foldTables": true,
-    "type": "compare",
+    "type": "pictorial",
+    "draw": "standardsVenues",
     "captionZh": "國際標準聯盟與頂尖技術會議各自涵蓋的範圍。",
     "captionEn": "International standards bodies and premier conferences, and what each covers.",
-    "columns": [
+    "sourcedNumbers": true,
+    "sourceZh": "月份與季節取自本段表格的「主導機構與代表標準／領域」欄。",
+    "sourceEn": "Months and seasons come from the second column of the table in this section.",
+    "labels": [
       {
-        "titleZh": "國際標準聯盟",
-        "titleEn": "International standards bodies",
-        "items": [
-          {
-            "zh": "SEMI 國際標準",
-            "en": "SEMI international standards",
-            "noteZh": "晶圓、FOUP 介面與自動化通訊",
-            "noteEn": "Wafer, FOUP and fab automation protocols"
-          },
-          {
-            "zh": "JEDEC 與車規 AEC",
-            "en": "JEDEC & automotive AEC",
-            "noteZh": "記憶體介面與可靠度驗證",
-            "noteEn": "Memory interfaces, reliability qualification"
-          },
-          {
-            "zh": "UCIe、OCP 與 IEEE 聯盟",
-            "en": "UCIe, OCP & IEEE consortia",
-            "noteZh": "小晶片互連與堆疊測試架構",
-            "noteEn": "Die-to-die links and stacked-die test access"
-          }
-        ],
-        "icon": "definition"
+        "key": "bodies",
+        "zh": "國際標準聯盟",
+        "en": "International standards bodies",
+        "from": "figure"
       },
       {
-        "titleZh": "頂尖技術會議",
-        "titleEn": "Premier technical conferences",
-        "items": [
-          {
-            "zh": "IEDM 與 VLSI 研討會",
-            "en": "IEDM & VLSI Symposium",
-            "noteZh": "次世代製程節點首度公開",
-            "noteEn": "Where next-gen process nodes debut"
-          },
-          {
-            "zh": "ISSCC、ITC 與 IRPS",
-            "en": "ISSCC, ITC & IRPS",
-            "noteZh": "晶片設計、測試與可靠度物理",
-            "noteEn": "Chip design, test and reliability physics"
-          },
-          {
-            "zh": "ECTC 與 SPIE 微影會議",
-            "en": "ECTC & SPIE Advanced Lithography",
-            "noteZh": "先進封裝與微影量測藍圖",
-            "noteEn": "Advanced packaging, lithography, metrology"
-          }
-        ],
-        "icon": "usage"
+        "key": "venues",
+        "zh": "頂尖技術會議",
+        "en": "Premier technical conferences",
+        "from": "figure"
+      },
+      {
+        "key": "s1",
+        "zh": "SEMI 國際標準",
+        "en": "SEMI international standards",
+        "from": "figure"
+      },
+      {
+        "key": "sn1",
+        "zh": "晶圓、FOUP 介面與自動化通訊",
+        "en": "Wafer, FOUP and fab automation protocols",
+        "from": "figure"
+      },
+      {
+        "key": "s2",
+        "zh": "JEDEC 與車規 AEC",
+        "en": "JEDEC & automotive AEC",
+        "from": "figure"
+      },
+      {
+        "key": "sn2",
+        "zh": "記憶體介面與可靠度驗證",
+        "en": "Memory interfaces, reliability qualification",
+        "from": "figure"
+      },
+      {
+        "key": "s3",
+        "zh": "UCIe、OCP 與 IEEE 聯盟",
+        "en": "UCIe, OCP & IEEE consortia",
+        "from": "figure"
+      },
+      {
+        "key": "sn3",
+        "zh": "小晶片互連與堆疊測試架構",
+        "en": "Die-to-die links and stacked-die test access",
+        "from": "figure"
+      },
+      {
+        "key": "m1",
+        "zh": "IEDM 與 VLSI 研討會",
+        "en": "IEDM & VLSI Symposium",
+        "from": "figure"
+      },
+      {
+        "key": "mn1",
+        "zh": "次世代製程節點首度公開",
+        "en": "Where next-gen process nodes debut",
+        "from": "figure"
+      },
+      {
+        "key": "m2",
+        "zh": "ISSCC、ITC 與 IRPS",
+        "en": "ISSCC, ITC & IRPS",
+        "from": "figure"
+      },
+      {
+        "key": "mn2",
+        "zh": "晶片設計、測試與可靠度物理",
+        "en": "Chip design, test and reliability physics",
+        "from": "figure"
+      },
+      {
+        "key": "m3",
+        "zh": "ECTC 與 SPIE 微影會議",
+        "en": "ECTC & SPIE Advanced Lithography",
+        "from": "figure"
+      },
+      {
+        "key": "mn3",
+        "zh": "先進封裝與微影量測藍圖",
+        "en": "Advanced packaging, lithography, metrology",
+        "from": "figure"
+      },
+      {
+        "key": "feb",
+        "zh": "2 月",
+        "en": "February"
+      },
+      {
+        "key": "may",
+        "zh": "5 月",
+        "en": "May"
+      },
+      {
+        "key": "jun",
+        "zh": "6 月",
+        "en": "June"
+      },
+      {
+        "key": "dec",
+        "zh": "12 月",
+        "en": "December"
+      },
+      {
+        "key": "spring",
+        "zh": "春季",
+        "en": "Spring"
+      },
+      {
+        "key": "fall",
+        "zh": "秋季",
+        "en": "Fall"
+      },
+      {
+        "key": "isscc",
+        "zh": "ISSCC",
+        "en": "ISSCC"
+      },
+      {
+        "key": "spie",
+        "zh": "SPIE",
+        "en": "SPIE"
+      },
+      {
+        "key": "ectc",
+        "zh": "ECTC",
+        "en": "ECTC"
+      },
+      {
+        "key": "vlsi",
+        "zh": "VLSI",
+        "en": "VLSI"
+      },
+      {
+        "key": "iedm",
+        "zh": "IEDM",
+        "en": "IEDM"
+      },
+      {
+        "key": "irps",
+        "zh": "IRPS",
+        "en": "IRPS"
+      },
+      {
+        "key": "itc",
+        "zh": "ITC",
+        "en": "ITC"
       }
     ]
   },
@@ -67,42 +170,147 @@ export const SECTION_DIAGRAMS = [
     "headingZh": "跨領域進階研讀路線圖與標準規範對照",
     "headingEn": "Cross-Domain Study Roadmaps & Standards Matrix",
     "foldTables": true,
-    "type": "branch",
+    "type": "pictorial",
+    "draw": "studyMap",
     "captionZh": "四條職能研讀路線與各自的代表會議、標準。",
     "captionEn": "Four career-track study roadmaps with their key conferences and standards.",
-    "root": {
-      "zh": "工程職能研讀路線",
-      "en": "Engineering career tracks",
-      "icon": "route"
-    },
-    "branches": [
+    "sourcedNumbers": true,
+    "sourceZh": "章節編號與先後順序取自本段表格的「站內推薦精讀章節序列」欄。",
+    "sourceEn": "Chapter numbers and their order come from the Recommended Chapter Sequence column of the table in this section.",
+    "labels": [
       {
+        "key": "root",
+        "zh": "工程職能研讀路線",
+        "en": "Engineering career tracks",
+        "from": "figure"
+      },
+      {
+        "key": "axis",
+        "zh": "站內推薦精讀章節序列",
+        "en": "Recommended Chapter Sequence"
+      },
+      {
+        "key": "t1",
         "zh": "前段製程整合與元件研發",
         "en": "FEOL integration & device R&D",
-        "leafZh": "IEDM、VLSI 與 IRDS",
-        "leafEn": "IEDM, VLSI Symposium, IRDS Roadmap",
-        "icon": "gaa"
+        "from": "figure"
       },
       {
+        "key": "l1",
+        "zh": "IEDM、VLSI 與 IRDS",
+        "en": "IEDM, VLSI Symposium, IRDS Roadmap",
+        "from": "figure"
+      },
+      {
+        "key": "t2",
         "zh": "四大模組與在線量測控制",
         "en": "Unit modules, metrology & APC",
-        "leafZh": "SPIE 與 SEMI 標準",
-        "leafEn": "SPIE Advanced Lithography, SEMI standards",
-        "icon": "modules"
+        "from": "figure"
       },
       {
+        "key": "l2",
+        "zh": "SPIE 與 SEMI 標準",
+        "en": "SPIE Advanced Lithography, SEMI standards",
+        "from": "figure"
+      },
+      {
+        "key": "t3",
         "zh": "先進封裝與失效分析",
         "en": "Advanced packaging & physical FA",
-        "leafZh": "ECTC、ISTFA、UCIe",
-        "leafEn": "ECTC, ISTFA, UCIe",
-        "icon": "chiplets"
+        "from": "figure"
       },
       {
+        "key": "l3",
+        "zh": "ECTC、ISTFA、UCIe",
+        "en": "ECTC, ISTFA, UCIe",
+        "from": "figure"
+      },
+      {
+        "key": "t4",
         "zh": "測試、可靠度與智慧製造",
         "en": "Test, reliability & smart fab CIM",
-        "leafZh": "IRPS、ITC 與 JEDEC",
-        "leafEn": "IRPS, ITC and JEDEC",
-        "icon": "bathtub"
+        "from": "figure"
+      },
+      {
+        "key": "l4",
+        "zh": "IRPS、ITC 與 JEDEC",
+        "en": "IRPS, ITC and JEDEC",
+        "from": "figure"
+      },
+      {
+        "key": "a1",
+        "zh": "2",
+        "en": "2"
+      },
+      {
+        "key": "a2",
+        "zh": "11–12",
+        "en": "11–12"
+      },
+      {
+        "key": "a3",
+        "zh": "14",
+        "en": "14"
+      },
+      {
+        "key": "a4",
+        "zh": "16",
+        "en": "16"
+      },
+      {
+        "key": "b1",
+        "zh": "1",
+        "en": "1"
+      },
+      {
+        "key": "b2",
+        "zh": "4–9",
+        "en": "4–9"
+      },
+      {
+        "key": "b3",
+        "zh": "15",
+        "en": "15"
+      },
+      {
+        "key": "b4",
+        "zh": "17",
+        "en": "17"
+      },
+      {
+        "key": "c1",
+        "zh": "8",
+        "en": "8"
+      },
+      {
+        "key": "c2",
+        "zh": "10",
+        "en": "10"
+      },
+      {
+        "key": "c3",
+        "zh": "20–22",
+        "en": "20–22"
+      },
+      {
+        "key": "c4",
+        "zh": "16",
+        "en": "16"
+      },
+      {
+        "key": "d1",
+        "zh": "13",
+        "en": "13"
+      },
+      {
+        "key": "d2",
+        "zh": "18–19",
+        "en": "18–19"
+      },
+      {
+        "key": "d3",
+        "zh": "22–24",
+        "en": "22–24"
       }
     ]
   },

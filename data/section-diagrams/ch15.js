@@ -5,33 +5,55 @@ export const SECTION_DIAGRAMS = [
     "chapterId": "ch15",
     "headingZh": "工廠的眼睛",
     "headingEn": "The eyes of the fab",
-    "type": "flow",
+    "type": "pictorial",
+    "draw": "fabEyes",
     "captionZh": "每個重要步驟後，量測數據決定晶圓能否往下走",
     "captionEn": "After each important step, tool data decides whether the wafer can move on.",
-    "steps": [
+    "labels": [
       {
+        "key": "done",
         "zh": "完成重要步驟",
         "en": "An important step is done",
-        "icon": "check"
+        "from": "figure"
       },
       {
+        "key": "check",
         "zh": "機台確認",
         "en": "Tools check the wafer",
-        "noteZh": "厚度、線寬、有沒有缺陷",
-        "noteEn": "Thickness, line width, any defects",
-        "icon": "microscope"
+        "from": "figure"
       },
       {
+        "key": "thick",
+        "zh": "厚度",
+        "en": "Thickness"
+      },
+      {
+        "key": "width",
+        "zh": "線寬",
+        "en": "Line width"
+      },
+      {
+        "key": "defect",
+        "zh": "有沒有缺陷",
+        "en": "Any defects"
+      },
+      {
+        "key": "data",
         "zh": "產生數據",
         "en": "Data is produced",
-        "noteZh": "製程控制與良率分析的基礎",
-        "noteEn": "Basis of process control and yield analysis",
-        "icon": "tester"
+        "from": "figure"
       },
       {
+        "key": "basis",
+        "zh": "製程控制與良率分析的基礎",
+        "en": "Basis of process control and yield analysis",
+        "from": "figure"
+      },
+      {
+        "key": "decide",
         "zh": "決定晶圓能否往下走",
         "en": "Decide whether the wafer moves on",
-        "icon": "dispatch"
+        "from": "figure"
       }
     ]
   },
@@ -151,52 +173,83 @@ export const SECTION_DIAGRAMS = [
     "headingZh": "在線量測與 3D 封裝無損檢測條例總覽",
     "headingEn": "In-Line Metrology & 3D NDT Inspection Clauses",
     "foldTables": true,
-    "type": "compare",
+    "type": "pictorial",
+    "draw": "fabPackageEyes",
     "foldSection": true,
     "captionZh": "從晶圓廠在線量測、檢測延伸到先進封裝無損檢測",
     "captionEn": "Fab metrology and inspection, extended to non-destructive package inspection.",
-    "columns": [
+    "labels": [
       {
-        "titleZh": "晶圓廠在線量測與檢測",
-        "titleEn": "Fab in-line metrology & inspection",
-        "items": [
-          {
-            "zh": "臨界尺寸與結構幾何量測",
-            "en": "CD & profile metrology",
-            "noteZh": "CD-SEM 與光學散射儀",
-            "noteEn": "CD-SEM and OCD scatterometry"
-          },
-          {
-            "zh": "薄膜厚度、成分與疊對量測",
-            "en": "Film, composition & overlay metrology",
-            "noteZh": "橢偏儀、XRF 與疊對靶標",
-            "noteEn": "Ellipsometry, XRF and overlay targets"
-          },
-          {
-            "zh": "光學明暗場與電子束缺陷檢測",
-            "en": "Optical bright/dark-field & e-beam inspection",
-            "noteZh": "電壓對比抓底部接觸孔開路",
-            "noteEn": "Voltage contrast finds buried contact opens"
-          }
-        ]
+        "key": "fabT",
+        "zh": "晶圓廠在線量測與檢測",
+        "en": "Fab in-line metrology & inspection",
+        "from": "figure"
       },
       {
-        "titleZh": "先進封裝無損檢測",
-        "titleEn": "Advanced packaging NDT",
-        "items": [
-          {
-            "zh": "超音波掃描與 X 光斷層掃描",
-            "en": "Acoustic microscopy & X-ray CT",
-            "noteZh": "抓鍵合空洞、裂紋與脫層",
-            "noteEn": "Flags bonding voids, cracks, delamination"
-          },
-          {
-            "zh": "紅外線對準與翹曲光學量測",
-            "en": "IR alignment & warpage metrology",
-            "noteZh": "穿透矽對準、迴焊動態翹曲",
-            "noteEn": "Through-silicon alignment, reflow warpage"
-          }
-        ]
+        "key": "pkgT",
+        "zh": "先進封裝無損檢測",
+        "en": "Advanced packaging NDT",
+        "from": "figure"
+      },
+      {
+        "key": "cd",
+        "zh": "臨界尺寸與結構幾何量測",
+        "en": "CD & profile metrology",
+        "from": "figure"
+      },
+      {
+        "key": "cdD",
+        "zh": "CD-SEM 與光學散射儀",
+        "en": "CD-SEM and OCD scatterometry",
+        "from": "figure"
+      },
+      {
+        "key": "film",
+        "zh": "薄膜厚度、成分與疊對量測",
+        "en": "Film, composition & overlay metrology",
+        "from": "figure"
+      },
+      {
+        "key": "filmD",
+        "zh": "橢偏儀、XRF 與疊對靶標",
+        "en": "Ellipsometry, XRF and overlay targets",
+        "from": "figure"
+      },
+      {
+        "key": "defect",
+        "zh": "光學明暗場與電子束缺陷檢測",
+        "en": "Optical bright/dark-field & e-beam inspection",
+        "from": "figure"
+      },
+      {
+        "key": "defectD",
+        "zh": "電壓對比抓底部接觸孔開路",
+        "en": "Voltage contrast finds buried contact opens",
+        "from": "figure"
+      },
+      {
+        "key": "sound",
+        "zh": "超音波掃描與 X 光斷層掃描",
+        "en": "Acoustic microscopy & X-ray CT",
+        "from": "figure"
+      },
+      {
+        "key": "soundD",
+        "zh": "抓鍵合空洞、裂紋與脫層",
+        "en": "Flags bonding voids, cracks, delamination",
+        "from": "figure"
+      },
+      {
+        "key": "ir",
+        "zh": "紅外線對準與翹曲光學量測",
+        "en": "IR alignment & warpage metrology",
+        "from": "figure"
+      },
+      {
+        "key": "irD",
+        "zh": "穿透矽對準、迴焊動態翹曲",
+        "en": "Through-silicon alignment, reflow warpage",
+        "from": "figure"
       }
     ]
   },
@@ -300,6 +353,7 @@ export const SECTION_DIAGRAMS = [
     "foldTables": true,
     "type": "branch",
     "foldSection": true,
+    "tone": "risk",
     "captionZh": "量測機台三類自身異常與表中列出的對策",
     "captionEn": "Three metrology-tool failure modes and the listed countermeasures.",
     "root": {
@@ -308,18 +362,24 @@ export const SECTION_DIAGRAMS = [
     },
     "branches": [
       {
+        "art": "beamShrink",
+        "leafArt": "beamOffset",
         "zh": "電子束光阻萎縮與充電",
         "en": "E-beam resist shrinkage & charging",
         "leafZh": "低著陸能量並扣除萎縮補償",
         "leafEn": "Low landing energy; subtract shrink offset"
       },
       {
+        "art": "twinSpectra",
+        "leafArt": "lockedFilm",
         "zh": "OCD 參數耦合失真",
         "en": "OCD parameter cross-correlation",
         "leafZh": "混合量測前饋鎖定底層膜厚",
         "leafEn": "Hybrid metrology: feed forward film thickness"
       },
       {
+        "art": "nuisanceMap",
+        "leafArt": "filteredMap",
         "zh": "暗場假警報與音波邊緣盲區",
         "en": "Nuisance flood & C-SAM edge shadow",
         "leafZh": "偏振濾波、自適應閾值並補紅外線",

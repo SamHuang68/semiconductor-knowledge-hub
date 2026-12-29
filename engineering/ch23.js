@@ -1,11 +1,174 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
-import { esc, svgTextLines, TEXTS } from './shared.js';
+import { esc, TEXTS } from './shared.js';
+import { box, shape, dot, line, go, foup, machine } from '../pictorials/scenes.js';
+
+// 圖內文字：800 寬的圖一律 13 以上；顏色直接用淺色圖面的文字色
+const INK = '#0f172a', SLATE = '#334155', TEAL = '#0f766e', WARM = '#9a3412', BLUE = '#075985';
+const tx = (x, y, text, { fill = SLATE, size = 13, weight = 400, anchor = 'start', more = '' } = {}) => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${size}" font-weight="${weight}"${more}>${text}</text>`;
+// 分頁各用自己的 svg id：換分頁時整張圖換新，不沿用上一張圖的節點與它們的點擊動作
+const svgOpen = (id, h, label) => `<svg id="${id}" viewBox="0 0 800 ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">${box(['#ffffff', '#cbd5e1'], 8, 8, 784, h - 16, 8)}`;
+// 掛鎖：鎖身左上角在 (x, y)，寬 20
+const lock = (x, y, closed, color) => line(closed ? `M${x + 4} ${y}v-6a6 6 0 0 1 12 0v6` : `M${x + 4} ${y}v-9a6 6 0 0 1 12 0`, color, 2.6) + box([color, ''], x, y, 20, 15, 2) + dot(['#ffffff', ''], x + 10, y + 7, 2.4);
+
+const QTIME = {
+  safe: { left: 222, nm: 0.2, color: TEAL },
+  warning: { left: 18, nm: 0.6, color: '#b45309' },
+  expired: { left: 0, nm: 1.5, color: '#b91c1c' }
+};
+// Q-Time：左邊是倒數圓環與晶圓盒走到哪裡，右邊是同一時間表面長出多厚的氧化層
+function drawQtime(L, label, state) {
+  const q = QTIME[state], ink = state === 'safe' ? TEAL : state === 'warning' ? '#92400e' : '#991b1b';
+  const timeRemaining = state === 'safe' ? '3h 42m' : state === 'warning' ? '0h 18m' : L('逾時 12m', '12m overdue');
+  const button = (x, key, name, text) => {
+    const on = state === key;
+    return `<rect x="${x}" y="22" width="180" height="28" rx="4" class="qtime-btn" data-q="${key}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${esc(name)}" fill="${on ? QTIME[key].color : '#ffffff'}" stroke="${on ? QTIME[key].color : '#64748b'}" stroke-width="1.5" style="cursor: pointer;"/>`
+      + tx(x + 90, 41, text, { fill: on ? '#ffffff' : SLATE, weight: 700, anchor: 'middle', more: on ? ' pointer-events="none" data-ink="light"' : ' pointer-events="none"' });
+  };
+  // 圓環長度＝剩餘時間佔 4 h 示例的比例（3h42m＝92.5%、18m＝7.5%）
+  const ringC = 2 * Math.PI * 84, CX = 154, CY = 164;
+  // 晶圓盒在清洗槽與爐管之間的位置＝已過時間的比例；逾時的批次停在爐前上鎖
+  const fx = 76 + 104 * (1 - q.left / 240);
+  // 氧化層厚度：每 1 nm 畫 26 個單位；長出的氧化層約 44% 來自被吃掉的矽，所以矽面跟著下降
+  const thick = q.nm * 26, SURF = 214, oxTop = SURF - thick * 0.56, siTop = SURF + thick * 0.44;
+  const O2 = (x, y) => dot(['#dbeafe', '#3b82f6'], x - 4, y, 5) + dot(['#dbeafe', '#3b82f6'], x + 4, y, 5);
+  const H2O = (x, y) => dot(['#ffffff', '#0e7490'], x - 5, y + 4, 3) + dot(['#ffffff', '#0e7490'], x + 5, y + 4, 3) + dot(['#cfeefa', '#0e7490'], x, y, 5);
+  const cell = (x, w, name, value) => line(`M${x} 296V338`, q.color, 3) + tx(x + 10, 310, name) + tx(x + 10, 332, value, { fill: ink, weight: 800 });
+  return svgOpen('ch23Qtime', 392, label) + `
+    ${button(100, 'safe', L('安全示例', 'Safe example'), L('模擬安全進度', 'Safe example'))}
+    ${button(310, 'warning', L('警報示例', 'Warning example'), L('模擬臨界警報', 'Warning example'))}
+    ${button(520, 'expired', L('逾時示例', 'Expired example'), L('模擬逾時鎖機', 'Expired example'))}
+
+    <!-- 倒數圓環 -->
+    <circle cx="${CX}" cy="${CY}" r="84" fill="#ffffff" stroke="${q.left ? '#e2e8f0' : '#fecaca'}" stroke-width="12"/>
+    ${q.left ? `<circle cx="${CX}" cy="${CY}" r="84" fill="none" stroke="${q.color}" stroke-width="12" stroke-dasharray="${(ringC * q.left / 240).toFixed(1)}, ${ringC.toFixed(1)}" transform="rotate(-90 ${CX} ${CY})"/>` : ''}
+    ${tx(CX, CY - 22, L('Q-Time 剩餘時間', 'Q-time remaining'), { anchor: 'middle' })}
+    ${tx(CX, CY + 6, timeRemaining, { fill: ink, size: 20, weight: 800, anchor: 'middle' })}
+    ${tx(CX, CY + 32, L('清洗 → 進爐', 'Clean → furnace'), { anchor: 'middle' })}
+    ${tx(CX, CY + 48, L('（示例上限 4h）', '(example: 4h)'), { anchor: 'middle' })}
+
+    <!-- 清洗槽 → 晶圓盒 → 爐管 -->
+    ${line('M66 368H252', '#475569', 1.6)}
+    ${shape(['#ffffff', '#475569'], 'M24 316H64V366H24Z', 1.6)}${shape(['#cfeefa', ''], 'M26 330q9 -4 18 0t18 0V364H26Z')}${line('M26 330q9 -4 18 0t18 0', '#0e7490', 1.6)}
+    ${[34, 41, 48, 55].map(x => line(`M${x} 336V360`, '#475569', 2)).join('')}
+    ${box(['#fee2d5', '#475569'], 244, 300, 46, 68, 3, 1.6)}${shape(['#ffffff', '#475569'], 'M254 366V322A13 13 0 0 1 280 322V366Z', 1.4)}
+    ${[330, 338, 346, 354].map(y => line(`M258 ${y}H276`, '#475569', 2)).join('')}
+    ${[250, 284].map(x => line(`M${x} 312V360`, '#c2410c', 2.4, '3 4')).join('')}
+    ${foup(fx, 326, 1.05)}
+    ${state === 'expired' ? lock(fx + 11, 346, true, '#b91c1c') : ''}
+
+    <!-- 放大的矽表面：空氣中的氧與水氣讓氧化層慢慢變厚 -->
+    ${tx(546, 82, L('表面狀態與 MES 處置示例', 'Surface state &amp; MES example'), { fill: BLUE, weight: 750, anchor: 'middle' })}
+    ${tx(316, 108, L('矽表面自然氧化層（示意）：', 'Native oxide (schematic):'), { weight: 700 })}
+    ${box(['#f8fafc', '#cbd5e1'], 316, 118, 460, 162, 3)}
+    ${[[352, 140], [470, 134], [590, 146], [706, 136]].map(([x, y]) => O2(x, y) + go(x, y + 12, x, y + 32, '#3b82f6')).join('')}
+    ${[[410, 152], [530, 156], [648, 150], [752, 156]].map(([x, y]) => H2O(x, y) + go(x, y + 13, x, y + 30, '#0e7490')).join('')}
+    ${box('si', 316, siTop, 460, 280 - siTop, 0, 1.4)}
+    ${box('ox', 316, oxTop, 460, thick, 0, 1.4)}
+    ${tx(546, 262, L('單晶矽基板', 'Silicon substrate'), { fill: INK, weight: 700, anchor: 'middle' })}
+
+    ${cell(318, 150, L('示例厚度：', 'Example thickness:'), state === 'safe' ? L('&lt; 0.2 nm（示例）', '&lt; 0.2 nm (example)') : state === 'warning' ? L('0.6 nm（示例）', '0.6 nm (example)') : L('&gt; 1.5 nm（示例）', '&gt; 1.5 nm (example)'))}
+    ${cell(476, 150, L('MES 處置：', 'MES action:'), state === 'safe' ? L('正常排程派工', 'Normal dispatch') : state === 'warning' ? L('提高搬運優先級', 'Priority transfer') : L('鎖批待工程處置', 'Hold for disposition'))}
+    ${cell(634, 150, L('示例接阻變化：', 'Example resistance:'), state === 'safe' ? L('示例基準', 'Example baseline') : state === 'warning' ? L('+15%（示例）', '+15% (example)') : L('&gt;+300%（示例）', '&gt;+300% (example)'))}
+  </svg>`;
+}
+
+// 互鎖：任一項不符，門就不開、手臂不動；三項都過才開門取片
+function drawInterlock(L, label, failed) {
+  const ok = !failed.size, color = ok ? '#0f766e' : '#b91c1c', ink = ok ? TEAL : '#991b1b';
+  const check = (x, key, text) => {
+    const bad = failed.has(key), c = bad ? '#b91c1c' : '#0f766e';
+    return `<g class="interlock-check" data-check="${key}" role="button" tabindex="0" aria-pressed="${bad}" aria-label="${esc(L('模擬不符：', 'Fail this check: ') + text)}" style="cursor: pointer;">`
+      + box([bad ? '#fef2f2' : '#f0fdfa', c], x, 72, 226, 32, 4, 1.4) + dot([c, ''], x + 18, 88, 9)
+      + line(bad ? `M${x + 14} 84l8 8m0 -8l-8 8` : `M${x + 13.5} 88l3.2 3.6l5.6 -7`, '#ffffff', 2.2)
+      + tx(x + 34, 92.5, text, { fill: INK, weight: 700, more: ' pointer-events="none"' }) + '</g>';
+  };
+  const FLOOR = 412, TAKEN = 3; // 被取走的那一片在第幾層
+  const wafers = Array.from({ length: 6 }, (_, i) => (ok && i === TAKEN ? '' : box('si', 146, 206 + i * 11, 214, 4, 1, 1))).join('');
+  // 手臂：開門後把一片晶圓托出盒子；不符時收在機台裡
+  const link = (x1, y1, x2, y2, color, w) => line(`M${x1} ${y1}L${x2} ${y2}`, '#334155', w + 2.4) + line(`M${x1} ${y1}L${x2} ${y2}`, color, w);
+  const arm = ok
+    ? box('si', 246, 239, 214, 4, 1, 1.2) + box(['#94a3b8', '#334155'], 292, 244, 190, 4, 1, 1) + link(584, 272, 534, 260, '#cbd5e1', 9) + link(534, 258, 482, 247, '#e2e8f0', 7) + dot('steel', 534, 259, 6) + dot('steel', 584, 272, 8)
+    : box(['#94a3b8', '#334155'], 450, 250, 150, 4, 1, 1) + link(584, 272, 640, 264, '#cbd5e1', 9) + link(640, 262, 602, 252, '#e2e8f0', 7) + dot('steel', 640, 263, 6) + dot('steel', 584, 272, 8);
+  const LX = ok ? 426 : 406, LY = ok ? 336 : 204; // 門的說明跟著門板走
+  return svgOpen('ch23Interlock', 424, label) + `
+    ${tx(400, 30, L('Load Port 三項互鎖檢查示例', 'Load-port interlock: three example checks'), { fill: BLUE, weight: 750, anchor: 'middle' })}
+
+    <!-- MES：三項檢查，點任一項模擬不符 -->
+    ${box(['#ffffff', color], 60, 42, 716, 92, 6, 1.8)}
+    ${tx(72, 62, L('MES 校驗', 'MES checks'), { fill: ink, weight: 800 })}
+    ${tx(764, 62, L('點選任一項，模擬不符', 'Select a check to make it fail'), { anchor: 'end' })}
+    ${check(72, 'route', L('1. 工單合法性驗證', '1. Authorized lot route'))}
+    ${check(305, 'recipe', L('2. 配方版本與校驗碼', '2. Recipe / checksum'))}
+    ${check(538, 'pm', L('3. 腔體 PM 有效期驗證', '3. Chamber PM validity'))}
+    ${tx(418, 124, ok ? L('三項符合 · 允許繼續', 'All checks pass · proceed') : L('有一項不符 · 不能繼續', 'A check fails · cannot continue'), { fill: ink, weight: 800, anchor: 'middle' })}
+
+    <!-- 訊號：讀取器 → MES → 門 -->
+    ${go(34, 88, 59, 88, BLUE, 2)}${line('M124 344H34V88', BLUE, 2)}
+    ${go(387, 135, 387, 175, color, 2.4)}
+
+    <!-- 載入埠平台、晶圓盒與裡面的晶圓 -->
+    ${box('steel', 104, 304, 270, FLOOR - 304, 3, 1.4)}
+    ${line('M224 180H288M234 180V192M278 180V192', '#475569', 4)}
+    ${shape(['#eef6fb', '#334155'], 'M136 192H372V300H136C130 300 126 296 126 290V202C126 196 130 192 136 192Z', 1.8)}
+    ${wafers}
+    ${ok ? '' : box('steel', 366, 196, 6, 100, 1, 1.2)}
+    ${box(['#ffffff', failed.has('route') ? '#b91c1c' : '#334155'], 140, 214, 98, 26, 3, failed.has('route') ? 2.4 : 1.4)}${tx(189, 232, 'Lot #P30912', { fill: INK, weight: 800, anchor: 'middle' })}
+    ${tx(60, 182, L('300mm FOUP 晶圓盒', '300 mm FOUP'), { fill: BLUE, weight: 750 })}
+    <!-- RFID 標籤貼在盒底，讀取器在平台裡 -->
+    ${box(['#fde68a', '#b45309'], 140, 277, 36, 17, 2, 1.4)}${line('M145 282h22v7h-15v-3h10', '#92400e', 1.2)}
+    ${tx(184, 290, L('RFID 標籤', 'RFID tag'), { fill: '#92400e', weight: 800 })}
+    ${[8, 15, 22].map(r => line(`M${158 - r} ${336 - r * 0.7}Q158 ${336 - r * 1.35} ${158 + r} ${336 - r * 0.7}`, BLUE, 2)).join('')}
+    ${box(['#46566c', '#0f172a'], 124, 337, 68, 14, 2)}
+
+    <!-- 機台：前壁、滑門、機器手臂與腔體 -->
+    ${box(['#f8fafc', '#475569'], 386, 176, 392, FLOOR - 176, 3, 1.4)}
+    ${ok ? box(['#f8fafc', ''], 380, 194, 16, 108) : ''}
+    ${box('steel', 380, 176, 14, 18, 0, 1.4)}${box('steel', 380, 302, 14, FLOOR - 302, 0, 1.4)}
+    ${ok ? box('steel', 397, 306, 5, 100, 1, 1.2) + box(['#99f6e4', color], 402, 304, 14, 104, 2, 1.8) : box(['#fecaca', color], 376, 194, 18, 108, 2, 1.8)}
+    ${box('steel', 568, 278, 32, FLOOR - 278, 2, 1.4)}
+    ${arm}
+    ${box(['#e2e8f0', failed.has('pm') ? '#b91c1c' : '#475569'], 678, 196, 88, 156, 4, failed.has('pm') ? 2.6 : 1.6)}${box(['#ffffff', '#475569'], 688, 212, 68, 104, 3)}${line('M700 224H744', '#475569', 4)}${box('al', 700, 280, 44, 7, 1)}${box('steel', 716, 287, 12, 29)}
+    ${tx(LX, LY, L('Load Port 門', 'Load-port door'), { fill: ink, weight: 750 })}
+    ${lock(LX, LY + 19, !ok, color)}
+    ${tx(LX + 27, LY + 32, ok ? L('允許開門', 'Open permitted') : L('拒絕開門', 'Opening blocked'), { fill: ink, weight: 800 })}
+    ${tx(612, 396, ok ? L('機器手臂搬運晶圓', 'Robot transfers wafers') : L('機器手臂鎖住', 'Robot locked'), { fill: ok ? SLATE : ink, weight: ok ? 400 : 700 })}
+  </svg>`;
+}
+
+// OEE：同一段計畫時間，每一關切掉一小段；三關切完剩下的就是綜合效率。長度照數字畫
+function drawOee(L, label) {
+  const X = 24, W = 752, A = 0.925, P = 0.982, Q = 0.994;
+  const hatch = (x, y, w, h) => box(['#ffedd5', '#c2410c'], x, y, w, h, 0, 1.4) + (w > 8 ? `<path d="${Array.from({ length: Math.ceil((w + h) / 7) }, (_, i) => { const d = i * 7 + 4, x0 = Math.max(0, d - h), x1 = Math.min(d, w); return `M${(x + x0).toFixed(1)} ${(y + d - x0).toFixed(1)}L${(x + x1).toFixed(1)} ${(y + d - x1).toFixed(1)}`; }).join('')}" stroke="#c2410c" stroke-width="1.2" fill="none"/>` : '');
+  const row = (y, before, rate, name, pct, formula, notes, picture) => {
+    const x0 = X + W * before * rate, x1 = X + W * before;
+    return tx(X, y + 16, name, { fill: TEAL, weight: 750 }) + tx(X, y + 35, formula)
+      + (before < 1 ? tx(268, y + 32, '×', { fill: INK, size: 24, weight: 800, anchor: 'middle' }) : '') + tx(286, y + 33, pct, { fill: INK, size: 26, weight: 800 })
+      + `<g transform="translate(470 ${y - 4})">${picture}</g>` + tx(536, y + 16, notes[0], { fill: WARM }) + tx(536, y + 35, notes[1], { fill: WARM })
+      + (before < 1 ? `<rect x="${x1.toFixed(1)}" y="${y + 46}" width="${(X + W - x1).toFixed(1)}" height="26" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3"/>` : '')
+      + box(['#99f6e4', '#0f766e'], X, y + 46, x0 - X, 26, 0, 1.4) + hatch(x0, y + 46, x1 - x0, 26)
+      + line(`M${x0.toFixed(1)} ${y + 72}V${y + 138}`, '#64748b', 1.2, '3 3');
+  };
+  const down = machine(4, 14, 40, 32, '#b91c1c') + line('M16 40l14 -14', '#c2410c', 4) + dot(['#ffffff', '#c2410c'], 31, 25, 4.5, 2.4);
+  const waiting = line('M0 8H52', '#475569', 2.4) + foup(2, 14, 0.6) + foup(28, 14, 0.6) + line('M2 44H50', '#475569', 1.6);
+  const broken = `<g transform="translate(24 24)">${shape('si', 'M-4 -19A19 19 0 1 0 -2 19L2 6L-5 0L1 -8Z')}${shape('si', 'M3 -19A19 19 0 0 1 5 18.500L9 6L2 0L8 -8Z')}${dot(['#c2410c', ''], -11, 4, 2)}${dot(['#c2410c', ''], 15, -3, 2)}</g>`;
+  return svgOpen('ch23Oee', 420, label) + `
+    ${tx(400, 32, L('OEE = 可用率 (A) × 表現效率 (P) × 品質良率 (Q)', 'OEE = Availability (A) × Performance (P) × Quality (Q)'), { fill: BLUE, size: 15, weight: 750, anchor: 'middle' })}
+    ${row(48, 1, A, L('可用率 (Availability)', 'Availability'), '92.5%', L('運轉時間 / 計畫生產時間', 'Run time / planned time'), [L('• 停機分類須明確', '• Define downtime scope'), L('• 計入非計畫停機', '• Include unplanned stops')], down)}
+    ${row(140, A, P, L('表現效率 (Performance)', 'Performance'), '98.2%', L('實際產出 / 理想產能', 'Actual / ideal output'), [L('• 搬運延遲損失', '• Transfer-delay losses'), L('• 降速損失', '• Reduced-speed losses')], waiting)}
+    ${row(232, A * P, Q, L('品質良率 (Quality)', 'Quality'), '99.4%', L('良品數 / 總產出數', 'Good units / total units'), [L('• 扣除破片與刮傷', '• Breakage / scratches'), L('• 扣除微粒超標瑕疵', '• Particle defects')], broken)}
+    <!-- 三關之後剩下的 -->
+    ${box(['#ffffff', '#64748b'], X, 342, W, 48, 0, 1.4)}
+    ${box(['#0f766e', '#115e59'], X, 342, W * A * P * Q, 48, 0, 1.4)}
+    ${tx(X + W * A * P * Q / 2, 372, L('綜合 OEE ≈ 90.3%（教學示例）', 'OEE ≈ 90.3% (teaching example)'), { fill: '#ffffff', size: 17, weight: 800, anchor: 'middle', more: ' data-ink="light"' })}
+  </svg>`;
+}
 
 export function renderSmartFabAutomationObject(container, lang = 'zh') {
   const t = TEXTS[lang] || TEXTS.zh;
   const L = (zh, en) => lang === 'en' ? en : zh;
   let activeTab = 'qtime'; // 'qtime' | 'interlock' | 'oee'
   let qtimeState = 'safe'; // 'safe' | 'warning' | 'expired'
+  const failedChecks = new Set(); // 互鎖分頁模擬不符的檢查項：'route' | 'recipe' | 'pm'
 
   function update() {
     let viewportHtml = '';
@@ -13,74 +176,7 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
     let footerNote = '';
 
     if (activeTab === 'qtime') {
-      let timeRemaining = qtimeState === 'safe' ? '3h 42m' : qtimeState === 'warning' ? '0h 18m' : L("逾時 12m", "12m overdue");
-      let circleStroke = qtimeState === 'safe' ? '#10b981' : qtimeState === 'warning' ? '#f59e0b' : '#ef4444';
-      // 2.37.4：圓環長度依剩餘時間佔 4 h 示例的比例計算（3h42m＝92.5%、18m＝7.5%），原本固定 400／150 與文字不符
-      const ringC = 2 * Math.PI * 85;
-      const remainMin = qtimeState === 'safe' ? 222 : qtimeState === 'warning' ? 18 : 0;
-      let strokeDash = `${(ringC * remainMin / 240).toFixed(1)}, ${ringC.toFixed(1)}`;
-
-      viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${L('Q-Time 逾時倒數與警示模型', 'Q-Time Excursion Countdown and Alarm Model')}">
-          <!-- 上方狀態切換按鈕 -->
-          <g transform="translate(100, 20)">
-            <rect x="0" y="0" width="180" height="26" rx="4" class="qtime-btn" data-q="safe" role="button" tabindex="0" aria-pressed="${qtimeState === 'safe'}" aria-label="${esc(L("安全示例", "Safe example"))}" fill="${qtimeState === 'safe' ? '#10b981' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="90" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" pointer-events="none">${L("模擬安全進度", "Safe example")}</text>
-
-            <rect x="210" y="0" width="180" height="26" rx="4" class="qtime-btn" data-q="warning" role="button" tabindex="0" aria-pressed="${qtimeState === 'warning'}" aria-label="${esc(L("警報示例", "Warning example"))}" fill="${qtimeState === 'warning' ? '#f59e0b' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="300" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" pointer-events="none">${L("模擬臨界警報", "Warning example")}</text>
-
-            <rect x="420" y="0" width="180" height="26" rx="4" class="qtime-btn" data-q="expired" role="button" tabindex="0" aria-pressed="${qtimeState === 'expired'}" aria-label="${esc(L("逾時示例", "Expired example"))}" fill="${qtimeState === 'expired' ? '#ef4444' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="510" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" pointer-events="none">${L("模擬逾時鎖機", "Expired example")}</text>
-          </g>
-
-          <!-- 中央：Q-Time 動態倒數計時鐘與物理機制對比 -->
-          <g transform="translate(60, 65)">
-            <rect x="0" y="0" width="680" height="325" rx="8" fill="#09131b" stroke="#1e293b" stroke-width="1.5"/>
-
-            <!-- 左側：倒數圓環儀表 -->
-            <g transform="translate(80, 50)">
-              <circle cx="100" cy="100" r="85" fill="#0f172a" stroke="#334155" stroke-width="12"/>
-              <circle cx="100" cy="100" r="85" fill="none" stroke="${circleStroke}" stroke-width="12" stroke-dasharray="${strokeDash}" stroke-linecap="round" transform="rotate(-90 100 100)"/>
-              <text x="100" y="80" text-anchor="middle" fill="#94a3b8" font-size="13">${L("Q-Time 剩餘時間", "Q-time remaining")}</text>
-              <text x="100" y="108" text-anchor="middle" fill="${circleStroke}" font-size="18" font-weight="800">${timeRemaining}</text>
-              <!-- 2.37.5：步驟說明改兩行、縮小字級，三種狀態與中英文都留在圓環內緣之內 -->
-              <text x="100" y="132" text-anchor="middle" fill="#64748b" font-size="13">${L("清洗 → 進爐", "Clean → furnace")}</text>
-              <text x="100" y="146" text-anchor="middle" fill="#64748b" font-size="13">${L("（示例上限 4h）", "(example: 4h)")}</text>
-            </g>
-
-            <!-- 右側：氧化層物理厚度與系統處置動作 -->
-            <g transform="translate(320, 45)">
-              <rect x="0" y="0" width="320" height="230" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-              <text x="160" y="30" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${L("表面狀態與 MES 處置示例", "Surface state & MES example")}</text>
-              <line x1="20" y1="45" x2="300" y2="45" stroke="#334155" stroke-width="1"/>
-
-              <!-- 矽晶圓表面自然氧化層生長狀況 -->
-              <g transform="translate(20, 60)">
-                <text x="0" y="15" fill="#cbd5e1" font-size="13" font-weight="700">${L("矽表面自然氧化層（示意）：", "Native oxide (schematic):")}</text>
-                <rect x="0" y="25" width="280" height="40" rx="3" fill="#1e293b"/>
-                <!-- 矽基底 -->
-                <!-- 2.37.4：矽用材料色票的灰色（--ds-mat-si-fill），不再用氧化層慣用的淺藍 -->
-                <rect x="0" y="45" width="280" height="20" fill="#c7d2dc" stroke="#475569" stroke-width="1"/>
-                <text x="140" y="60" text-anchor="middle" fill="#09131b" font-size="13" font-weight="700">${L("單晶矽基板", "Silicon substrate")}</text>
-                <!-- 氧化層根據狀態變厚 -->
-                <rect x="0" y="${qtimeState === 'safe' ? 40 : qtimeState === 'warning' ? 34 : 26}" width="280" height="${qtimeState === 'safe' ? 5 : qtimeState === 'warning' ? 11 : 19}" fill="${circleStroke}"/>
-              </g>
-
-              <g transform="translate(20, 150)">
-                <text x="0" y="15" fill="#94a3b8" font-size="13">${L("示例厚度：", "Example thickness:")}</text>
-                <text x="120" y="15" fill="${circleStroke}" font-size="13" font-weight="800">${qtimeState === 'safe' ? L("&lt; 0.2 nm（示例）", "&lt; 0.2 nm (example)") : qtimeState === 'warning' ? L("0.6 nm（示例）", "0.6 nm (example)") : L("&gt; 1.5 nm（示例）", "&gt; 1.5 nm (example)")}</text>
-
-                <text x="0" y="40" fill="#94a3b8" font-size="13">${L("MES 處置：", "MES action:")}</text>
-                <text x="120" y="40" fill="${circleStroke}" font-size="13" font-weight="800">${qtimeState === 'safe' ? L("正常排程派工", "Normal dispatch") : qtimeState === 'warning' ? L("提高搬運優先級", "Priority transfer") : L("鎖批待工程處置", "Hold for disposition")}</text>
-
-                <text x="0" y="65" fill="#94a3b8" font-size="13">${L("示例接阻變化：", "Example resistance:")}</text>
-                <text x="120" y="65" fill="${circleStroke}" font-size="13" font-weight="700">${qtimeState === 'safe' ? L("示例基準", "Example baseline") : qtimeState === 'warning' ? L("+15%（示例）", "+15% (example)") : L("&gt;+300%（示例）", "&gt;+300% (example)")}</text>
-              </g>
-            </g>
-          </g>
-        </svg>
-      `;
+      viewportHtml = drawQtime(L, L('Q-Time 逾時倒數與警示模型', 'Q-Time Excursion Countdown and Alarm Model'), qtimeState);
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
@@ -102,63 +198,7 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
 
       footerNote = t.ch23_qtime_desc;
     } else if (activeTab === 'interlock') {
-      viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${L('RFID 載具與配方防呆互鎖', 'RFID Carrier and Recipe Poka-Yoke Interlock')}">
-          <g transform="translate(60, 40)">
-            <text x="340" y="20" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${L("Load Port 三項互鎖檢查示例", "Load-port interlock: three example checks")}</text>
-
-            <!-- 左側：FOUP 到達 Load Port -->
-            <g transform="translate(40, 60)">
-              <rect x="0" y="0" width="180" height="200" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
-              <text x="90" y="30" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${L("300mm FOUP 晶圓盒", "300 mm FOUP")}</text>
-              <rect x="30" y="50" width="120" height="80" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-              <text x="90" y="95" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">Lot #P30912</text>
-              <!-- RFID 標籤與射頻光波 -->
-              <circle cx="90" cy="155" r="14" fill="#f59e0b" opacity="0.4"/>
-              <text x="90" y="160" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="800">${L("RFID 標籤", "RFID tag")}</text>
-            </g>
-
-            <!-- 中間：MES 伺服器校驗三重檢核 -->
-            <g transform="translate(260, 60)">
-              <rect x="0" y="0" width="220" height="200" rx="6" fill="#09131b" stroke="#10b981" stroke-width="2"/>
-              <text x="110" y="28" text-anchor="middle" fill="#10b981" font-size="13" font-weight="800">${L("MES 校驗", "MES checks")}</text>
-
-              <!-- 檢核項 1 -->
-              <g transform="translate(15, 45)">
-                <circle cx="12" cy="12" r="9" fill="#10b981"/>
-                <text x="12" y="16" text-anchor="middle" fill="#ffffff" font-size="13">✓</text>
-                <text x="30" y="16" fill="#cbd5e1" font-size="13" font-weight="700">${L("1. 工單合法性驗證", "1. Authorized lot route")}</text>
-              </g>
-
-              <!-- 檢核項 2 -->
-              <g transform="translate(15, 85)">
-                <circle cx="12" cy="12" r="9" fill="#10b981"/>
-                <text x="12" y="16" text-anchor="middle" fill="#ffffff" font-size="13">✓</text>
-                <text x="30" y="16" fill="#cbd5e1" font-size="13" font-weight="700">${L("2. 配方版本與校驗碼", "2. Recipe / checksum")}</text>
-              </g>
-
-              <!-- 檢核項 3 -->
-              <g transform="translate(15, 125)">
-                <circle cx="12" cy="12" r="9" fill="#10b981"/>
-                <text x="12" y="16" text-anchor="middle" fill="#ffffff" font-size="13">✓</text>
-                <text x="30" y="16" fill="#cbd5e1" font-size="13" font-weight="700">${L("3. 腔體 PM 有效期驗證", "3. Chamber PM validity")}</text>
-              </g>
-
-              <rect x="15" y="155" width="190" height="30" rx="4" fill="#10b981" opacity="0.2"/>
-              <text x="110" y="175" text-anchor="middle" fill="#34d399" font-size="13" font-weight="800">${L("三項符合 · 允許繼續", "All checks pass · proceed")}</text>
-            </g>
-
-            <!-- 右側：機台開門允許動作 -->
-            <g transform="translate(520, 60)">
-              <rect x="0" y="0" width="150" height="200" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
-              <text x="75" y="30" text-anchor="middle" fill="#10b981" font-size="13" font-weight="750">${L("Load Port 門", "Load-port door")}</text>
-              <rect x="8" y="60" width="134" height="90" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
-              <text x="75" y="105" text-anchor="middle" fill="#34d399" font-size="13" font-weight="800">${L("允許開門 🔓", "Open permitted 🔓")}</text>
-              <text x="75" y="175" text-anchor="middle" fill="#cbd5e1" font-size="13">${L("機器手臂搬運晶圓", "Robot transfers wafers")}</text>
-            </g>
-          </g>
-        </svg>
-      `;
+      viewportHtml = drawInterlock(L, L('RFID 載具與配方防呆互鎖', 'RFID Carrier and Recipe Poka-Yoke Interlock'), failedChecks);
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
@@ -181,57 +221,7 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
       footerNote = t.ch23_interlock_desc;
     } else {
       // oee 模式
-      viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${L('晶圓廠 OEE 設備綜合效率看板', 'Fab Overall Equipment Effectiveness OEE Dashboard')}">
-          <g transform="translate(60, 40)">
-            <text x="340" y="20" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="750">${L("OEE = 可用率 (A) × 表現效率 (P) × 品質良率 (Q)", "OEE = Availability (A) × Performance (P) × Quality (Q)")}</text>
-
-            <!-- 三大指標長條 -->
-            <!-- 1. 可用率 (Availability) -->
-            <g transform="translate(40, 60)">
-              <rect x="0" y="0" width="180" height="200" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
-              <text x="90" y="30" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${L("可用率 (Availability)", "Availability")}</text>
-              <text x="90" y="70" text-anchor="middle" fill="#38bdf8" font-size="28" font-weight="800">92.5%</text>
-              <line x1="20" y1="90" x2="160" y2="90" stroke="#334155"/>
-              <text x="90" y="115" text-anchor="middle" fill="#cbd5e1" font-size="13">${L("運轉時間 / 計畫生產時間", "Run time / planned time")}</text>
-              <text x="90" y="140" text-anchor="middle" fill="#94a3b8" font-size="13">${L("• 停機分類須明確", "• Define downtime scope")}</text>
-              <text x="90" y="160" text-anchor="middle" fill="#94a3b8" font-size="13">${L("• 計入非計畫停機", "• Include unplanned stops")}</text>
-            </g>
-
-            <text x="245" y="160" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="800">×</text>
-
-            <!-- 2. 表現效率 (Performance) -->
-            <g transform="translate(270, 60)">
-              <rect x="0" y="0" width="180" height="200" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
-              <text x="90" y="30" text-anchor="middle" fill="#10b981" font-size="13" font-weight="750">${L("表現效率 (Performance)", "Performance")}</text>
-              <text x="90" y="70" text-anchor="middle" fill="#10b981" font-size="28" font-weight="800">98.2%</text>
-              <line x1="20" y1="90" x2="160" y2="90" stroke="#334155"/>
-              <text x="90" y="115" text-anchor="middle" fill="#cbd5e1" font-size="13">${L("實際產出 / 理想產能", "Actual / ideal output")}</text>
-              <text x="90" y="140" text-anchor="middle" fill="#94a3b8" font-size="13">${L("• 搬運延遲損失", "• Transfer-delay losses")}</text>
-              <text x="90" y="160" text-anchor="middle" fill="#94a3b8" font-size="13">${L("• 降速損失", "• Reduced-speed losses")}</text>
-            </g>
-
-            <text x="475" y="160" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="800">×</text>
-
-            <!-- 3. 品質良率 (Quality) -->
-            <g transform="translate(500, 60)">
-              <rect x="0" y="0" width="180" height="200" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
-              <text x="90" y="30" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="750">${L("品質良率 (Quality)", "Quality")}</text>
-              <text x="90" y="70" text-anchor="middle" fill="#f59e0b" font-size="28" font-weight="800">99.4%</text>
-              <line x1="20" y1="90" x2="160" y2="90" stroke="#334155"/>
-              <text x="90" y="115" text-anchor="middle" fill="#cbd5e1" font-size="13">${L("良品數 / 總產出數", "Good units / total units")}</text>
-              <text x="90" y="140" text-anchor="middle" fill="#94a3b8" font-size="13">${L("• 扣除破片與刮傷", "• Breakage / scratches")}</text>
-              <text x="90" y="160" text-anchor="middle" fill="#94a3b8" font-size="13">${L("• 扣除微粒超標瑕疵", "• Particle defects")}</text>
-            </g>
-
-            <!-- 下方：綜合 OEE 得分 -->
-            <g transform="translate(140, 280)">
-              <rect x="0" y="0" width="440" height="50" rx="6" fill="#09131b" stroke="#38bdf8" stroke-width="2"/>
-              <text x="220" y="32" text-anchor="middle" fill="#34d399" font-size="16" font-weight="800">${L("綜合 OEE ≈ 90.3%（教學示例）", "OEE ≈ 90.3% (teaching example)")}</text>
-            </g>
-          </g>
-        </svg>
-      `;
+      viewportHtml = drawOee(L, L('晶圓廠 OEE 設備綜合效率看板', 'Fab Overall Equipment Effectiveness OEE Dashboard'));
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
@@ -310,18 +300,23 @@ export function renderSmartFabAutomationObject(container, lang = 'zh') {
       });
     });
 
-    container.querySelectorAll('.qtime-btn').forEach(btn => {
-      const selectState = () => {
-        const restoreFocus = btn === btn.ownerDocument.activeElement;
-        qtimeState = btn.getAttribute('data-q');
-        update();
-        if (restoreFocus) container.querySelector(`[data-q="${qtimeState}"]`)?.focus();
-      };
-      bindEngineeringEvent(btn, 'click', selectState);
-      bindEngineeringEvent(btn, 'keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectState(); }
+    const bindAction = (selector, key, action) => {
+      container.querySelectorAll(selector).forEach(btn => {
+        const activate = () => {
+          const restoreFocus = btn === btn.ownerDocument.activeElement;
+          const value = btn.getAttribute(key);
+          action(value);
+          update();
+          if (restoreFocus) container.querySelector(`[${key}="${value}"]`)?.focus();
+        };
+        bindEngineeringEvent(btn, 'click', activate);
+        bindEngineeringEvent(btn, 'keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(); }
+        });
       });
-    });
+    };
+    bindAction('.qtime-btn', 'data-q', value => { qtimeState = value; });
+    bindAction('.interlock-check', 'data-check', value => { failedChecks.delete(value) || failedChecks.add(value); });
   }
 
   update();

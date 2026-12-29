@@ -1,8 +1,152 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
-import { esc, svgTextLines, TEXTS } from './shared.js';
+import { esc, TEXTS } from './shared.js';
+import { box, shape, dot, line, go, foup } from '../pictorials/scenes.js';
+
+// === 圖面 ===
+// 圖內文字：800 寬的圖一律 13 以上；顏色直接用淺色圖面的文字色
+const INK = '#0f172a', SLATE = '#334155', TEAL = '#0f766e', WARM = '#9a3412', BLUE = '#075985', BAD = '#c2410c', EDGE = '#46566c';
+const tx = (x, y, text, { fill = SLATE, size = 13, weight = 400, anchor = 'start' } = {}) => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${size}" font-weight="${weight}">${text}</text>`;
+const frame = h => box(['#ffffff', '#cbd5e1'], 8, 8, 784, h - 16, 8);
+// 分頁各用自己的 svg id：換分頁時整張圖換新，不沿用上一張圖留下的節點
+const svgOpen = (id, h, label) => `<svg id="${id}" viewBox="0 0 800 ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">${frame(h)}`;
+
+// 管制圖的 18 批數據，單位是 σ。固定數列：三組都不碰 UCL／LCL，正常組也不觸犯其他判異規則
+//（約三分之一的點在 1σ 之外，沒有連續同側或連續升降）；異常組由最後一點湊滿規則
+const SPC_DATA = {
+  normal: { run: 0, z: [0.4, -0.9, 1.3, 0.2, -0.6, -1.7, 0.7, 1.1, -0.3, -1.2, 0.5, 1.6, -0.2, -0.8, 0.9, -1.4, 0.3, 0.6] },
+  shift: { run: 9, z: [0.3, -0.8, 0.9, -0.4, -1.2, 0.6, 1.1, -0.2, -0.7, 0.8, 1.5, 0.6, 1.2, 0.4, 1.7, 0.9, 0.5, 1.4] },
+  drift: { run: 6, z: [0.5, -0.7, 1.2, 0.1, -0.4, -1.3, 0.8, -0.2, 1.0, -0.9, -0.1, 0.4, -1.1, -0.5, 0.1, 0.8, 1.5, 2.3] }
+};
+
+function drawSpc(l, label, { spcMode, oocMessage, buttons }) {
+  const { run, z } = SPC_DATA[spcMode], CL = 176, SG = 43, X0 = 40, X1 = 640;
+  const pts = z.map((v, i) => [X0 + 24 + i * 32.4, CL - v * SG]);
+  const from = z.length - run, color = run ? WARM : TEAL;
+  const path = p => 'M' + p.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L');
+  const hit = pts.slice(from), top = Math.min(...hit.map(p => p[1])) - 18;
+  // ±1σ、±2σ、±3σ 三層底色，越靠近中心越深
+  const band = (k, fill) => `<rect x="${X0}" y="${CL - k * SG}" width="${X1 - X0}" height="${2 * k * SG}" fill="${fill}"/>`;
+  const limit = (k, text) => line(`M${X0} ${CL - k * SG}H${X1}`, '#b91c1c', 2, '7 4') + tx(650, CL - k * SG + 4.5, text, { fill: WARM, weight: 700 });
+  const minor = k => tx(650, CL - k * SG + 4.5, `${k > 0 ? '+' : '-'}${Math.abs(k)}σ`);
+  return svgOpen('ch17Spc', 420, label) + `
+    ${band(3, '#f0f9f8')}${band(2, '#dff3f0')}${band(1, '#c8eae5')}
+    <!-- 觸犯規則的那幾點：先墊底色框，再畫中心線與連線 -->
+    ${run ? `<rect x="${(hit[0][0] - 13).toFixed(1)}" y="${top.toFixed(1)}" width="${(hit.at(-1)[0] - hit[0][0] + 26).toFixed(1)}" height="${(Math.max(...hit.map(p => p[1])) + 18 - top).toFixed(1)}" rx="8" fill="#ffedd5" fill-opacity=".6" stroke="${BAD}" stroke-width="1.8" stroke-dasharray="6 4"/>` : ''}
+    ${limit(3, 'UCL (+3σ)')}${limit(-3, 'LCL (-3σ)')}
+    ${minor(2)}${minor(1)}${minor(-1)}${minor(-2)}
+    ${line(`M${X0} ${CL}H${X1}`, BLUE, 2)}
+    ${tx(650, CL + 4.5, l('CL（中心線）', 'CL (Center line)'), { fill: BLUE, weight: 750 })}
+    ${line(path(pts), '#475569', 1.8)}
+    ${run ? line(path(hit), BAD, 3) : ''}
+    ${pts.map(([x, y], i) => i >= from ? dot([BAD, '#ffffff'], x, y, 6, 1.5) : dot(['#ffffff', '#334155'], x, y, 4.6, 1.8)).join('')}
+    <rect x="${X0}" y="326" width="${X1 - X0}" height="28" rx="4" fill="${run ? '#ffedd5' : '#e3f6f2'}" stroke="${run ? BAD : TEAL}"/>
+    ${tx((X0 + X1) / 2, 344.5, oocMessage, { fill: color, weight: 750, anchor: 'middle' })}
+    ${buttons}
+  </svg>`;
+}
+
+// 製程能力：曲線面積固定，越集中越高瘦。下方兩支尺：平均到較近規格線的距離，和 3σ 的長度，兩者相除就是 Cpk
+function drawCpk(l, label, { usl, lsl, target, curSigma, curMean, calcCp, calcCpk, isAcceptable }) {
+  const OX = 100, BASE = 282, peak = 5850 / curSigma; // 最集中時頂到框高，仍不碰到上方的字
+  const color = isAcceptable ? TEAL : WARM;
+  const X = v => OX + v, y = v => BASE - peak * Math.exp(-0.5 * ((v - curMean) / curSigma) ** 2);
+  const area = (a, b) => { const n = Math.max(1, Math.ceil((b - a) / 2)); return `M${X(a)} ${BASE}` + Array.from({ length: n + 1 }, (_, i) => { const v = a + (b - a) * i / n; return `L${X(v).toFixed(1)} ${y(v).toFixed(1)}`; }).join('') + `L${X(b)} ${BASE}Z`; };
+  const L = -72, R = 672;
+  const curve = area(L, R).replace(/^M\S+ \S+?L/, 'M').replace(/L\S+ \S+Z$/, '');
+  const right = usl - curMean <= curMean - lsl, near = right ? usl : lsl, far = curMean + (right ? 3 : -3) * curSigma;
+  const span = (v, yy, c, text) => `<rect x="${Math.min(X(curMean), X(v)).toFixed(1)}" y="${yy - 7}" width="${Math.abs(v - curMean).toFixed(1)}" height="14" rx="2" fill="${c[0]}" stroke="${c[1]}" stroke-width="1.4"/>`
+    + tx((right ? X(curMean) - 10 : X(curMean) + 10).toFixed(1), yy + 4.5, text, { fill: c[1], weight: 700, anchor: right ? 'end' : 'start' });
+  // Cpk 刻度尺：0 到 3
+  const SX = 190, SW = 420, at = v => SX + SW * Math.min(3, Math.max(0, v)) / 3, cpk = Number(calcCpk);
+  return svgOpen('ch17Cpk', 448, label) + `
+    <!-- 規格內是停車格，超出的兩側斜線 -->
+    <rect x="${X(lsl)}" y="48" width="${usl - lsl}" height="${BASE - 48}" fill="#f0faf8"/>
+    <path d="${area(lsl, usl)}" fill="${isAcceptable ? '#a7e3d9' : '#fde3c8'}"/>
+    <path d="${area(L, lsl)}" fill="#dc2626"/><path d="${area(usl, R)}" fill="#dc2626"/>
+    ${line(`M${X(target)} 48V${BASE}`, '#64748b', 1.6, '3 4')}
+    ${line(`M${X(curMean).toFixed(1)} ${(BASE - peak).toFixed(1)}V354`, color, 1.8, '6 3')}
+    ${line(curve, color, 3)}
+    ${line(`M${X(L)} ${BASE}H${X(R)}`, EDGE, 1.6)}
+    ${line(`M${X(lsl)} 48V${right ? BASE : 354}M${X(usl)} 48V${right ? 354 : BASE}`, WARM, 2.6)}
+    ${tx(X(lsl), 36, l('LSL（規格下限 80）', 'LSL (Lower Limit 80)'), { fill: WARM, weight: 800, anchor: 'middle' })}
+    ${tx(X(usl), 36, l('USL（規格上限 520）', 'USL (Upper Limit 520)'), { fill: WARM, weight: 800, anchor: 'middle' })}
+    ${tx(X(target), 36, l('目標中心（300）', 'Target (Center 300)'), { anchor: 'middle' })}
+    ${tx((X(curMean) + (right ? -10 : 10)).toFixed(1), 300, `μ = ${curMean.toFixed(0)}`, { fill: color, weight: 700, anchor: right ? 'end' : 'start' })}
+
+    ${span(near, 318, ['#bae6fd', BLUE], right ? 'USL-μ' : 'μ-LSL')}
+    ${span(far, 342, ['#ddd6fe', '#6d28d9'], '3σ')}
+
+    <!-- 兩道門檻：一般 1.33，較嚴 1.67 -->
+    <rect x="${SX}" y="376" width="${SW}" height="10" rx="5" fill="#e2e8f0"/>
+    <rect x="${at(1.33)}" y="376" width="${at(1.67) - at(1.33)}" height="10" fill="#bfe9e2"/><rect x="${at(1.67)}" y="376" width="${SX + SW - at(1.67)}" height="10" rx="5" fill="#5cc4b6"/>
+    ${line(`M${at(1.33)} 370V392M${at(1.67)} 370V392`, INK, 1.6)}
+    ${tx(at(1.33) - 4, 405, '1.33', { anchor: 'middle' })}${tx(at(1.67) + 4, 405, '1.67', { anchor: 'middle' })}
+    ${tx(SX - 12, 386, 'Cpk', { fill: INK, weight: 700, anchor: 'end' })}
+    <path d="M${at(cpk).toFixed(1)} 375l-7 -12h14z" fill="${color}"/>
+
+    ${tx(400, 428, `Cp = ${calcCp} · Cpk = ${calcCpk} ${isAcceptable ? l('✓ 達示範門檻', '✓ Meets example threshold') : l('✗ 未達示範門檻', '✗ Below example threshold')}`, { fill: color, weight: 800, anchor: 'middle' })}
+  </svg>`;
+}
+
+// R2R：上排是實物，下排是逐批結果。線寬誤差與修正量由 EWMA（λ = 0.3）算出：誤差每批剩七成，修正量同步補上
+function drawR2r(l, label) {
+  const lots = Array.from({ length: 12 }, (_, i) => 0.7 ** i);
+  const LX = i => 172 + i * 50, TY = 318, WY = e => TY + e * 52, AY = 408, adj = e => (1 - e) * 58;
+  const lot = (x, y) => foup(x, y, 0.72);
+  return svgOpen('ch17R2r', 500, label) + `
+    <!-- 1 蝕刻腔：氣體進來、電漿、晶圓在下電極上，抽氣口在底部 -->
+    ${shape('steel', 'M60 24H232V150H168V164H124V150H60Z')}
+    <rect x="72" y="36" width="148" height="104" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+    ${box('dark', 86, 36, 120, 9)}
+    ${[96, 121, 146, 171, 196].map(x => go(x, 48, x, 62, '#0284c7', 1.6)).join('')}
+    <path d="M88 84C88 68 114 64 146 64S204 68 204 84S178 104 146 104S88 100 88 84Z" fill="#ddd6fe" stroke="#a78bfa"/>
+    ${[108, 134, 160, 186].map(x => go(x, 92, x, 114, '#6d28d9', 1.8)).join('')}
+    ${box('si', 94, 116, 104, 6, 2)}${box('dark', 86, 123, 120, 12, 2)}
+    <!-- 2 量測：電子束掃過一條比目標細的線，虛線是目標寬度 -->
+    ${shape('steel', 'M364 20H436V48L416 70H384L364 48Z')}
+    <line x1="400" y1="70" x2="400" y2="96" stroke="#0284c7" stroke-width="2.4" class="anim-beam"/>
+    ${box('si', 312, 142, 176, 22, 2)}${box('ox', 386, 98, 28, 44)}
+    ${line('M374 142V98H426V142', TEAL, 1.8, '4 3')}
+    ${go(400, 128, 386, 128, BLUE, 1.6)}${go(400, 128, 414, 128, BLUE, 1.6)}
+    <!-- 3 控制器：螢幕上是平滑後的趨勢，右邊是往下調的旋鈕 -->
+    ${box('steel', 562, 28, 176, 118, 6)}${box(['#ffffff', EDGE], 574, 40, 104, 94, 3)}
+    ${line('M582 104H670', '#94a3b8', 1, '3 3')}
+    ${[[586, 62], [598, 84], [610, 66], [622, 92], [634, 84], [646, 102], [658, 94]].map(([x, y]) => dot(['#cbd5e1', '#64748b'], x, y, 2.8, 1)).join('')}
+    ${line('M586 64C606 74 630 90 666 99', WARM, 2.4)}
+    ${dot(['#ffffff', EDGE], 708, 66, 17, 1.6)}${line('M708 66L698 56', WARM, 2.6)}<path d="M727 56A22 22 0 0 0 700 45" fill="none" stroke="${WARM}" stroke-width="1.8"/><path d="M693 49l9 -7l1 9z" fill="${WARM}"/>
+    ${[100, 114, 128].map(y => line(`M694 ${y}H722`, '#94a3b8', 2)).join('')}
+    <!-- 批次送去量測，量測值送進控制器 -->
+    ${line('M240 122H254M296 122H300', TEAL, 2.4)}${lot(258, 92)}${go(292, 122, 308, 122, TEAL, 2.4)}
+    <path d="M446 46H546" stroke="${TEAL}" stroke-width="2.4" fill="none" class="anim-data-flow"/><path d="M556 46l-11 -5.500v11z" fill="${TEAL}"/>
+
+    ${tx(146, 188, l('1. 機台加工', '1. Tool Processing'), { fill: BLUE, weight: 750, anchor: 'middle' })}
+    ${tx(146, 206, l('蝕刻／沉積配方', 'Etch / Deposition (Recipe)'), { anchor: 'middle' })}
+    ${tx(400, 188, l('2. 在線量測', '2. In-line Metrology'), { fill: TEAL, weight: 750, anchor: 'middle' })}
+    ${tx(400, 206, l('CD-SEM / 橢偏儀', 'CD-SEM / Ellipsometer'), { anchor: 'middle' })}
+    ${tx(650, 188, l('3. R2R 控制核心', '3. R2R Controller'), { fill: WARM, weight: 750, anchor: 'middle' })}
+    ${tx(650, 206, l('EWMA 指數平滑反饋', 'EWMA Smoothing Feedback'), { anchor: 'middle' })}
+
+    <!-- 修正量送回機台 -->
+    <path d="M744 90H764V228H36V90H46" stroke="${BAD}" stroke-width="2.4" fill="none" class="anim-data-flow"/><path d="M57 90l-11 -5.500v11z" fill="${BAD}"/>
+    ${tx(400, 248, l('⇦ 未校準示例：下一批蝕刻 -1.2s 或調整沉積氣體流量 ⇦', '⇦ Uncalibrated example: next-run etch -1.2s or deposition gas-flow trim ⇦'), { fill: WARM, weight: 750, anchor: 'middle' })}
+
+    <!-- 逐批結果：線寬從偏細回到目標，修正量一批一批加上去 -->
+    ${box(['#f8fafc', '#cbd5e1'], 28, 264, 744, 216, 4)}
+    ${line(`M140 ${TY}H756`, TEAL, 1.8, '6 4')}
+    ${tx(128, TY + 4.5, l('目標', 'Target'), { fill: TEAL, weight: 700, anchor: 'end' })}
+    ${tx(44, 287, l('線寬', 'Line width'), { fill: BLUE, weight: 700 })}
+    ${line('M' + lots.map((e, i) => `${LX(i)} ${WY(e).toFixed(1)}`).join('L'), BLUE, 2)}
+    ${lots.map((e, i) => box('ox', LX(i) - 5 - (1 - e) * 5, WY(e) - 9, 10 + (1 - e) * 10, 18, 1, 1.6)).join('')}
+    ${line(`M140 ${AY}H756`, EDGE, 1.4)}
+    ${tx(44, AY - 18, l('調整量', 'Adjustment'), { fill: WARM, weight: 700 })}
+    ${lots.map((e, i) => i ? box(['#fdba74', BAD], LX(i) - 12, AY, 24, adj(e)) : '').join('')}
+    ${tx(128, AY + 62, l('批次', 'Lot'), { anchor: 'end' })}${go(140, AY + 65, 160, AY + 65, EDGE, 1.4)}
+  </svg>`;
+}
 
 export function renderProcessControlObject(container, lang = 'zh') {
   const t = TEXTS[lang] || TEXTS.zh;
+  const l = (zh, en) => (lang === 'en' ? en : zh);
   let activeTab = 'spc'; // 'spc' | 'cpk' | 'r2r'
   let spcMode = 'normal'; // 'normal' | 'shift' | 'drift'
   let cpkShift = 0.0;     // -1.5 ~ +1.5 σ
@@ -15,82 +159,30 @@ export function renderProcessControlObject(container, lang = 'zh') {
     let footerNote = '';
 
     if (activeTab === 'spc') {
-      // 產生 18 個批次點
-      const points = [];
-      for (let i = 0; i < 18; i++) {
-        let val = 150; // 中心線 CL
-        if (spcMode === 'normal') {
-          val += Math.sin(i * 1.5) * 18 + (i % 2 === 0 ? 8 : -8);
-        } else if (spcMode === 'shift') {
-          // 後段至少連續 9 點在 CL 上方 (Nelson Rule 2)
-          val += i < 8 ? (Math.sin(i) * 15) : (25 + (i % 3) * 6);
-        } else if (spcMode === 'drift') {
-          // 連續遞增趨勢 (Nelson Rule 3)，未超出 UCL
-          val += (i - 8) * 8;
-        }
-        points.push({ x: i * 36 + 80, y: 300 - val });
-      }
-
-      const pathStr = points.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x},${p.y}`).join(' ');
-
       let oocMessage = lang === 'en' ? 'Illustration: variation around the center line' : '示意：數據在中心線兩側波動';
-      let oocColor = '#10b981';
       if (spcMode === 'shift') {
         oocMessage = lang === 'en' ? 'Nelson Rule 2: 9 consecutive points on one side' : 'Nelson 規則 2：連續 9 點在中心線同側';
-        oocColor = '#ef4444';
       } else if (spcMode === 'drift') {
         oocMessage = lang === 'en' ? 'Nelson Rule 3: 6 consecutive points trending upward' : 'Nelson 規則 3：連續 6 點遞增';
-        oocColor = '#ef4444';
       }
 
-      viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'SPC Shewhart Control Chart and Nelson Rules' : 'SPC 休哈特管制圖與 Nelson 判異規則'}">
-          <!-- 圖表繪製區背景 -->
-          <g transform="translate(24, 40)">
-            <rect x="0" y="0" width="752" height="300" fill="#0f172a" stroke="#334155" stroke-width="1.5" rx="6"/>
-
-            <!-- 管制界限與規格線 -->
-            <!-- UCL (+3σ) -->
-            <line x1="20" y1="60" x2="660" y2="60" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="5 3"/>
-            <text x="665" y="64" fill="#f87171" font-size="13" font-weight="700">UCL (+3σ)</text>
-
-            <!-- CL (中心線) -->
-            <line x1="20" y1="150" x2="660" y2="150" stroke="#38bdf8" stroke-width="2"/>
-            <text x="665" y="140" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? 'CL (Target)' : 'CL（目標值）'}</text>
-
-            <!-- LCL (-3σ) -->
-            <line x1="20" y1="240" x2="660" y2="240" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="5 3"/>
-            <text x="665" y="244" fill="#f87171" font-size="13" font-weight="700">LCL (-3σ)</text>
-
-            <!-- 時序數據折線與數據點 -->
-            <path d="${pathStr}" fill="none" stroke="${oocColor}" stroke-width="2.5"/>
-            ${points.map(p => `
-              <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${p.y < 60 || p.y > 240 ? '#ef4444' : '#38bdf8'}" stroke="#ffffff" stroke-width="1.5"/>
-            `).join('')}
-
-            <!-- 狀態文字條 -->
-            <rect x="40" y="265" width="600" height="26" rx="3" fill="#1e293b" stroke="${oocColor}" stroke-width="1"/>
-            <text x="340" y="282" text-anchor="middle" fill="${oocColor}" font-size="13" font-weight="750">${oocMessage}</text>
-          </g>
-
-          <!-- 模式控制按鈕 -->
-          <g transform="translate(180, 360)">
-            ${[
-              { id: 'normal', zh: '正常受控', en: 'In-Control' },
-              { id: 'shift', zh: '均值偏移', en: 'Mean Shift' },
-              { id: 'drift', zh: '腔體磨損漂移', en: 'Tool Drift' }
-            ].map((m, idx) => `
-              <rect x="${idx * 160}" y="0" width="140" height="28" rx="4"
-                    fill="${spcMode === m.id ? '#0284c7' : '#1e293b'}"
-                    stroke="${spcMode === m.id ? '#38bdf8' : '#475569'}"
-                    style="cursor: pointer;" data-spc-mode="${m.id}" role="button" tabindex="0" aria-pressed="${spcMode === m.id}" aria-label="${esc(lang === 'zh' ? m.zh : m.en)}"/>
-              <text x="${idx * 160 + 70}" y="18" text-anchor="middle"
-                    fill="${spcMode === m.id ? '#ffffff' : '#94a3b8'}"
-                    font-size="13" font-weight="700" style="pointer-events: none;">${lang === 'zh' ? m.zh : m.en}</text>
-            `).join('')}
-          </g>
-        </svg>
-      `;
+      const buttons = `
+        <g transform="translate(110 368)">
+          ${[
+          { id: 'normal', zh: '正常受控', en: 'In-Control' },
+          { id: 'shift', zh: '均值偏移', en: 'Mean Shift' },
+          { id: 'drift', zh: '腔體磨損漂移', en: 'Tool Drift' }
+        ].map((m, idx) => `
+          <rect x="${idx * 160}" y="0" width="140" height="28" rx="4"
+                fill="${spcMode === m.id ? '#0284c7' : '#1e293b'}"
+                stroke="${spcMode === m.id ? '#38bdf8' : '#475569'}"
+                style="cursor: pointer;" data-spc-mode="${m.id}" role="button" tabindex="0" aria-pressed="${spcMode === m.id}" aria-label="${esc(lang === 'zh' ? m.zh : m.en)}"/>
+          <text x="${idx * 160 + 70}" y="18" text-anchor="middle"
+                fill="${spcMode === m.id ? '#ffffff' : '#94a3b8'}"
+                font-size="13" font-weight="700" style="pointer-events: none;">${lang === 'zh' ? m.zh : m.en}</text>
+        `).join('')}
+        </g>`;
+      viewportHtml = drawSpc(l, l('SPC 休哈特管制圖與 Nelson 判異規則', 'SPC Shewhart Control Chart and Nelson Rules'), { spcMode, oocMessage, buttons });
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
@@ -124,15 +216,6 @@ export function renderProcessControlObject(container, lang = 'zh') {
       const calcCpk = Math.min((usl - curMean) / (3 * curSigma), (curMean - lsl) / (3 * curSigma)).toFixed(2);
       const isAcceptable = calcCpk >= 1.67;
 
-      // 動態高斯鐘型曲線取樣點
-      const gaussPts = [];
-      for (let x = 20; x <= 580; x += 15) {
-        const z = (x - curMean) / curSigma;
-        const y = 270 - Math.min(220, Math.round(210 * Math.exp(-0.5 * z * z)));
-        gaussPts.push({ x, y });
-      }
-      const gaussPath = gaussPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x},${p.y}`).join(' ');
-
       controlsHtml = `
         <div class="eng-obj-slider-panel">
           <div class="eng-obj-slider-item">
@@ -151,36 +234,7 @@ export function renderProcessControlObject(container, lang = 'zh') {
         </div>
       `;
 
-      viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Process Capability Cpk Gaussian Distribution' : '製程能力 Cpk 常態分佈曲線'}">
-          <!-- 高斯常態分佈曲線動態渲染 -->
-          <g transform="translate(100, 40)">
-            <rect x="0" y="0" width="600" height="320" fill="#0f172a" stroke="#334155" stroke-width="1.5" rx="6"/>
-
-            <!-- 規格界限 (USL / LSL) -->
-            <line x1="80" y1="40" x2="80" y2="280" stroke="#f59e0b" stroke-width="2.5"/>
-            <text x="80" y="32" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="800">${lang === 'en' ? 'LSL (Lower Limit 80)' : 'LSL（規格下限 80）'}</text>
-
-            <line x1="520" y1="40" x2="520" y2="280" stroke="#f59e0b" stroke-width="2.5"/>
-            <text x="520" y="32" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="800">${lang === 'en' ? 'USL (Upper Limit 520)' : 'USL（規格上限 520）'}</text>
-
-            <!-- 目標中心線 Target -->
-            <line x1="300" y1="40" x2="300" y2="280" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 3"/>
-            <text x="300" y="32" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? 'Target (Center 300)' : '目標中心（300）'}</text>
-
-            <!-- 實際均值線 μ -->
-            <line x1="${curMean}" y1="45" x2="${curMean}" y2="280" stroke="${isAcceptable ? '#38bdf8' : '#ef4444'}" stroke-width="1.5" stroke-dasharray="4 2"/>
-            <text x="${curMean}" y="295" text-anchor="middle" fill="${isAcceptable ? '#38bdf8' : '#ef4444'}" font-size="13" font-weight="700">μ = ${curMean.toFixed(0)}</text>
-
-            <!-- 動態常態分佈鐘型曲線 -->
-            <path d="${gaussPath}" fill="none" stroke="${isAcceptable ? '#10b981' : '#ef4444'}" stroke-width="3"/>
-
-            <text x="300" y="340" text-anchor="middle" fill="${isAcceptable ? '#34d399' : '#f87171'}" font-size="13" font-weight="800">
-              Cp = ${calcCp} · Cpk = ${calcCpk} ${isAcceptable ? (lang === 'en' ? '✓ Meets example threshold' : '✓ 達示範門檻') : (lang === 'en' ? '✗ Below example threshold' : '✗ 未達示範門檻')}
-            </text>
-          </g>
-        </svg>
-      `;
+      viewportHtml = drawCpk(l, l('製程能力 Cpk 常態分佈曲線', 'Process Capability Cpk Gaussian Distribution'), { usl, lsl, target, curSigma, curMean, calcCp, calcCpk, isAcceptable });
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
@@ -204,39 +258,7 @@ export function renderProcessControlObject(container, lang = 'zh') {
 
       footerNote = t.ch17_cpk_desc;
     } else if (activeTab === 'r2r') {
-      viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Run-to-Run Closed-Loop Feedback Control' : 'R2R 批次間閉環回饋控制'}">
-          <!-- 閉環控制方塊圖 (Closed-Loop Diagram) -->
-          <!-- 1. 機台加工 (Process Chamber) -->
-          <g transform="translate(100, 100)">
-            <rect x="0" y="0" width="160" height="70" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-            <text x="80" y="32" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? '1. Tool Processing' : '1. 機台加工'}</text>
-            <text x="80" y="52" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? 'Etch / Deposition (Recipe)' : '蝕刻／沉積配方'}</text>
-          </g>
-
-          <line x1="260" y1="135" x2="330" y2="135" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrow)"/>
-
-          <!-- 2. 在線量測 (In-line Metrology) -->
-          <g transform="translate(340, 100)">
-            <rect x="0" y="0" width="160" height="70" rx="4" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-            <text x="80" y="32" text-anchor="middle" fill="#34d399" font-size="13" font-weight="750">${lang === 'en' ? '2. In-line Metrology' : '2. 在線量測'}</text>
-            <text x="80" y="52" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? 'CD-SEM / Ellipsometer' : 'CD-SEM / 橢偏儀'}</text>
-          </g>
-
-          <line x1="500" y1="135" x2="570" y2="135" stroke="#10b981" stroke-width="3" marker-end="url(#arrow)"/>
-
-          <!-- 3. R2R 控制器 (EWMA Algorithm) -->
-          <g transform="translate(580, 100)">
-            <rect x="0" y="0" width="180" height="70" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-            <text x="90" y="32" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? '3. R2R Controller' : '3. R2R 控制核心'}</text>
-            <text x="90" y="52" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? 'EWMA Smoothing Feedback' : 'EWMA 指數平滑反饋'}</text>
-          </g>
-
-          <!-- 閉環回饋回路 (Feedback Loop) -->
-          <path d="M 670,170 L 670,260 L 180,260 L 180,175" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
-          <text x="420" y="285" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? '⇦ Uncalibrated example: next-run etch -1.2s or deposition gas-flow trim ⇦' : '⇦ 未校準示例：下一批蝕刻 -1.2s 或調整沉積氣體流量 ⇦'}</text>
-        </svg>
-      `;
+      viewportHtml = drawR2r(l, l('R2R 批次間閉環回饋控制', 'Run-to-Run Closed-Loop Feedback Control'));
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">

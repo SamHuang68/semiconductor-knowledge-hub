@@ -1,6 +1,41 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
 import { esc, svgTextLines, TEXTS } from './shared.js';
 
+// 三種結構共用的等角畫法與閘極剖面（4.5.0）。材料色與 design-tokens.css 的 --ds-mat-* 一致。
+// 二等角投影：x（源極→汲極）往右下、y（通道寬度方向）往左下、z 往上；視點在 +x、+y、+z 方向，所以每塊畫前、右、上三面。
+const SI = { top: '#dbe3ea', front: '#c7d2dc', side: '#b4c1cd', line: '#475569' };
+const EPI = { top: '#c2d6e8', front: '#a7c4dd', side: '#90b2cf', line: '#1e3a5f' };
+const OX = { top: '#eaf2fe', front: '#dbeafe', side: '#c8dcf8', line: '#3b82f6' };
+const MG = { top: '#b4bfcd', front: '#94a3b8', side: '#8392a7', line: '#1e293b' };
+const NPLUS = { top: '#9aa6b1', front: '#84919e', side: '#74818e', line: '#334155' };
+const CU = { top: '#f8c9a4', front: '#f4b183', side: '#e89f6d', line: '#c2410c' };
+const HK = ['#c4b5fd', '#6d28d9'], TEAL = '#0f766e';
+
+function isoView(ox, oy, s = 1) {
+  const Q = (x, y, z) => [ox + (x * 0.94 - y * 0.6) * s, oy + (x * 0.25 + y * 0.45 - z) * s];
+  const P = (x, y, z) => Q(x, y, z).map(v => v.toFixed(1)).join(',');
+  const poly = (pts, fill, stroke, extra = '') => `<polygon points="${pts.join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"${extra}/>`;
+  const box = (x0, x1, y0, y1, z0, z1, c) => poly([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], c.front, c.line)
+    + poly([P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], c.side, c.line)
+    + poly([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], c.top, c.line);
+  const lab = (pt, dx, dy, text, fill, anchor = 'start') => {
+    const [x, y] = Q(...pt);
+    const lines = text.split('\n'), n = lines.length - 1;
+    const tx = +(x + dx + (anchor === 'end' ? -4 : anchor === 'middle' ? 0 : 4)).toFixed(1);
+    const ty = +(y + dy + (anchor === 'middle' ? (dy < 0 ? -5 - 16 * n : 15) : 4 - 8 * n)).toFixed(1);
+    return `<path d="M${x.toFixed(1)},${y.toFixed(1)} L${(x + dx).toFixed(1)},${(y + dy).toFixed(1)}" stroke="#64748b" stroke-width="1" stroke-dasharray="3 3"/><text x="${tx}" y="${ty}" text-anchor="${anchor}" fill="${fill}" font-size="13" font-weight="700">${n ? svgTextLines(text, tx, ty, 16) : text}</text>`;
+  };
+  return { Q, P, poly, box, lab };
+}
+
+// 右側的閘極剖面：垂直電流方向切開，三種結構用同一個比例（2 px / nm）。青綠粗線是閘極管得到的通道表面，總長就是 W_eff。
+const NM = 2, CX = 675;
+const flat = (m, x, y, w, h, rx = 0) => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"${rx ? ` rx="${rx}"` : ''} fill="${m.front || m[0]}" stroke="${m.line || m[1]}" stroke-width="1.2"/>`;
+const control = d => `<path d="${d}" fill="none" stroke="${TEAL}" stroke-width="3" stroke-linejoin="round"/>`;
+const note = (x, y, text, fill = '#334155', extra = '') => `<text x="${x}" y="${y}" fill="${fill}" font-size="13"${extra}>${text}</text>`;
+const mid = ' text-anchor="middle"', bold = ' font-weight="700"';
+const sectionFrame = (caption, body, top = 78, bottom = 410) => `<path d="M560,${top - 14} V${bottom}" stroke="#cbd5e1" stroke-width="1"/>${note(CX, top, caption, TEAL, mid + bold)}${body}`;
+
 export function renderTransistor3DObject(container, lang = 'zh') {
   const t = TEXTS[lang] || TEXTS.zh;
   let activeGen = 'finfet'; // 'planar' | 'finfet' | 'gaa'
@@ -94,41 +129,61 @@ export function renderTransistor3DObject(container, lang = 'zh') {
     }
 
     if (activeGen === 'planar') {
+      // 4.5.0：前面是切開的剖面。源極、汲極貼齊閘極兩緣，通道在氧化層正下方把兩者接起來；漏電走通道下方較深處。
+      const { P, poly, box, lab } = isoView(92, 162, 1.08);
+      const L = 350, D = 85, g0 = 115, g1 = 235, sub = 108, xj = 40;
+      const well = (x0, x1, inner) => { // 前切面上的接面：靠通道一側的下角是圓的
+        const s = inner > x0 ? 1 : -1, outer = inner > x0 ? x0 : x1;
+        return `<path d="M${P(outer, D, 0)} L${P(inner, D, 0)} L${P(inner, D, -xj + 14)} Q${P(inner, D, -xj)} ${P(inner - 14 * s, D, -xj)} L${P(outer, D, -xj)} Z" fill="${NPLUS.front}" stroke="${NPLUS.line}" stroke-width="1.2" stroke-linejoin="round"/>`;
+      };
+      // 漏電路徑（三次貝茲）拆成兩段，中間留空給通道的引線
+      const leak = (a, b) => {
+        const p = [[g0, -26], [g0 + 22, -78], [g1 - 22, -78], [g1, -28]];
+        const at = t => [0, 1].map(i => (1 - t) ** 3 * p[0][i] + 3 * (1 - t) ** 2 * t * p[1][i] + 3 * (1 - t) * t * t * p[2][i] + t ** 3 * p[3][i]);
+        const pts = Array.from({ length: 13 }, (_, i) => at(a + (b - a) * i / 12));
+        return `<path d="M${pts.map(([x, z]) => P(x, D, z)).join(' L')}" fill="none" stroke="#c2410c" stroke-width="2" class="anim-data-flow"/>`;
+      };
+      const y0 = 196; // 剖面的矽表面
       viewportHtml = `
-        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? `Planar MOSFET cutaway schematic; not to scale` : `平面 MOSFET 立體剖面示意；非按比例`}">
-          <g transform="translate(180, 80)">
-            <!-- 3D 等角投影基底 (Silicon Substrate Base) -->
-            <polygon points="220,40 380,120 180,220 20,140" fill="#334155" stroke="#475569" stroke-width="1.2"/>
-            <polygon points="20,140 180,220 180,260 20,180" fill="#1e293b" stroke="#334155"/>
-            <polygon points="180,220 380,120 380,160 180,260" fill="#0f172a" stroke="#334155"/>
-
-            <!-- 源極 (Source N+) 與汲極 (Drain N+) -->
-            <polygon points="60,120 120,150 90,165 30,135" fill="#f59e0b"/>
-            <text x="50" y="145" fill="#09131b" font-size="13" font-weight="700">${lang === 'en' ? 'Source (N⁺)' : '源極 (N⁺)'}</text>
-
-            <polygon points="280,100 340,130 310,145 250,115" fill="#f59e0b"/>
-            <text x="310" y="125" fill="#09131b" font-size="13" font-weight="700">${lang === 'en' ? 'Drain (N⁺)' : '汲極 (N⁺)'}</text>
-
-            <!-- 2D 通道 (Channel - 僅限表面單一平面薄層) -->
-            <polygon points="140,110 240,160 210,175 110,125" fill="#0284c7" opacity="0.85"/>
-            <path d="M 175,168 L 175,154" fill="none" stroke="#0284c7" stroke-width="1"/>
-            <text x="175" y="180" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? `2D surface channel (top-gate control)` : `2D 表面通道（單面控制）`}</text>
-
-            <!-- 閘極氧化層與金屬閘極 (Gate Electrode) -->
-            <polygon points="175,70 235,100 175,130 115,100" fill="#64748b" stroke="#94a3b8"/>
-            <polygon points="115,100 175,130 175,145 115,115" fill="#475569" stroke="#64748b"/>
-            <polygon points="175,130 235,100 235,115 175,145" fill="#334155" stroke="#64748b"/>
-            <text x="175" y="95" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" data-ink="light">${lang === 'en' ? `Gate` : `閘極`}</text>
-
-            <!-- 漏電路徑標註 -->
-            <path d="M 100,165 Q 180,210 260,135" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="3 3"/>
-            <text x="180" y="205" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? `Short-channel leakage schematic` : `短通道漏電示意`}</text>
-
-            <!-- 物理標籤浮水印 -->
-            <rect x="212" y="16" width="216" height="46" rx="4" fill="#0f172a" opacity="0.85" stroke="#ef4444" stroke-width="1"/>
-            <text x="320" y="35" text-anchor="middle" fill="#f87171" font-size="13" font-weight="750">SS = ln(10)·(kT/q)·(1+Cd/Cox)</text>
-            <text x="320" y="53" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? `SS ≈ ${ssMvDec.toFixed(1)} mV/dec (teaching value)` : `SS ≈ ${ssMvDec.toFixed(1)} mV/dec（教學例值）`}</text>
-          </g>
+        <svg viewBox="0 0 800 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? `Planar MOSFET cutaway schematic; not to scale` : `平面 MOSFET 立體剖面示意；非按比例`}">
+          <!-- 矽基底與兩側 N⁺ 區 -->
+          ${box(0, L, -D, D, -sub, 0, SI)}
+          ${poly([P(0, -D, 0), P(g0, -D, 0), P(g0, D, 0), P(0, D, 0)], NPLUS.top, NPLUS.line)}
+          ${poly([P(g1, -D, 0), P(L, -D, 0), P(L, D, 0), P(g1, D, 0)], NPLUS.top, NPLUS.line)}
+          ${poly([P(L, -D, -xj), P(L, D, -xj), P(L, D, 0), P(L, -D, 0)], NPLUS.side, NPLUS.line)}
+          ${well(0, g0, g0)}
+          ${well(g1, L, g1)}
+          <!-- 2D 通道（表面薄層） -->
+          ${poly([P(g0, D, -8), P(g1, D, -8), P(g1, D, 0), P(g0, D, 0)], '#38bdf8', '#075985')}
+          <!-- 閘極絕緣層與閘極 -->
+          ${box(g0, g1, -D, D, 0, 8, OX)}
+          ${box(g0, g1, -D, D, 8, 62, MG)}
+          <!-- 閘極只從上方控制通道 -->
+          ${[140, 175, 210].map(x => `<path d="M${P(x, D, 40)} L${P(x, D, 20)}" stroke="#ffffff" stroke-width="2.4"/><polygon points="${P(x - 6, D, 24)} ${P(x + 6, D, 24)} ${P(x, D, 12)}" fill="#ffffff"/>`).join('')}
+          <!-- 漏電路徑：通道下方較深處 -->
+          ${leak(0, 0.2)}${leak(0.27, 0.95)}
+          <polygon points="${P(g1 + 2, D, -20)} ${P(g1 - 9, D, -31)} ${P(g1 + 3, D, -35)}" fill="#c2410c"/>
+          <text x="${lang === 'en' ? 262 : 252}" y="${lang === 'en' ? 342 : 350}" text-anchor="middle" fill="#9a3412" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines('Short-channel\nleakage schematic', 262, 342, 16) : `短通道漏電示意`}</text>
+          <!-- 標籤 -->
+          ${lab([20, 10, 0], 8, -52, lang === 'en' ? 'Source (N⁺)' : '源極 (N⁺)', '#334155', 'middle')}
+          ${lab([175, -30, 62], 0, -62, lang === 'en' ? `Gate` : `閘極`, '#0f172a', 'middle')}
+          ${lab([g1, -50, 4], 34, -64, lang === 'en' ? 'Gate insulator' : '閘極絕緣層', '#1d4ed8')}
+          ${lab([300, -30, 0], 34, -40, lang === 'en' ? 'Drain (N⁺)' : '汲極 (N⁺)', '#334155')}
+          ${lab([L, 20, -80], 24, 30, lang === 'en' ? 'Si substrate' : '矽基底', '#334155')}
+          ${lab([128, D, -5], 0, 132, lang === 'en' ? '2D surface channel\n(top-gate control)' : `2D 表面通道（單面控制）`, '#075985', 'middle')}
+          <!-- 閘極剖面 -->
+          ${sectionFrame(lang === 'en' ? 'Section: 1 control face' : '剖面：1 面控制（頂閘極）', `
+            ${flat(SI, CX - 105, y0, 210, 62)}
+            ${flat(OX, CX - 105, y0 - 7, 210, 7)}
+            ${flat(MG, CX - 105, y0 - 62, 210, 55)}
+            ${control(`M${CX - weffNm * NM / 2},${y0} h${weffNm * NM}`)}
+            ${note(CX, y0 - 30, lang === 'en' ? 'Gate' : '閘極', '#0f172a', mid + bold)}
+            ${note(CX, y0 + 34, lang === 'en' ? 'Channel' : '通道', '#0f172a', mid + bold)}
+            <path d="M${CX - weffNm * NM / 2},${y0 + 72} v10 m0,-5 h${weffNm * NM} m0,-5 v10" fill="none" stroke="${TEAL}" stroke-width="1.2"/>
+            ${note(CX, y0 + 100, `W_eff = ${weffNm} nm`, TEAL, mid + bold)}
+          `)}
+          ${note(CX, 344, 'SS = ln(10)·(kT/q)·(1+Cd/Cox)', '#9a3412', mid + bold)}
+          ${note(CX, 364, lang === 'en' ? `SS ≈ ${ssMvDec.toFixed(1)} mV/dec (teaching value)` : `SS ≈ ${ssMvDec.toFixed(1)} mV/dec（教學例值）`, '#334155', mid)}
         </svg>
       `;
       dashboardHtml = `
@@ -152,39 +207,26 @@ export function renderTransistor3DObject(container, lang = 'zh') {
     } else if (activeGen === 'finfet') {
       // 2.37.5：鰭片與矽基底同一材料、連續一體，穿過 STI，只有上部 H_fin 露出 STI 表面；閘極與 high-k 只包覆露出段。
       // 2.37.4：依 H_fin、W_fin 等比例（同一 nm→px 比例）畫出高窄鰭片，沿源極→汲極方向延伸；閘極跨過鰭片中段，
-      // 包覆頂面與兩側面（Tri-Gate），閘極端面畫出鰭片截面外的 high-k 倒 U 形。等角投影，視點在 +x、+y、+z 方向。
-      const k = 2.2; // px / nm（高與寬同一比例）
-      const H = finHeight * k, W = finWidth * k, g = 12, hk = 3.5, base = 22;
-      const ox = 250, oy = 262;
-      // 二等角投影：x（源極→汲極）往右下、y（鰭寬方向）往左下、z 往上
-      const Q = (x, y, z) => [ox + x * 0.94 - y * 0.6, oy + x * 0.25 + y * 0.45 - z];
-      const P = (x, y, z) => Q(x, y, z).map(v => v.toFixed(1)).join(',');
-      const poly = (pts, fill, stroke, extra = '') => `<polygon points="${pts.join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"${extra}/>`;
-      const box = (x0, x1, y0, y1, z0, z1, c) => poly([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], c.front, c.line)
-        + poly([P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], c.side, c.line)
-        + poly([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], c.top, c.line);
-      const SI = { top: '#dbe3ea', front: '#c7d2dc', side: '#b4c1cd', line: '#475569' };
-      const EPI = { top: '#c2d6e8', front: '#a7c4dd', side: '#90b2cf', line: '#1e3a5f' };
-      const OX = { top: '#eaf2fe', front: '#dbeafe', side: '#c8dcf8', line: '#3b82f6' };
-      const MG = { top: '#b4bfcd', front: '#94a3b8', side: '#8392a7', line: '#1e293b' };
-      const L = 300, g0 = 120, g1 = 180;
+      // 包覆頂面與兩側面（Tri-Gate），閘極端面畫出鰭片截面外的 high-k 倒 U 形。
+      const k = NM; // px / nm（高與寬同一比例，也和右側剖面相同）
+      const H = finHeight * k, W = finWidth * k, g = 12, hk = 3.5, base = 16;
+      const { P, poly, box, lab } = isoView(98, 236);
+      const L = 300, g0 = 120, g1 = 180, yb = 72; // yb：基底半寬
       const zTop = base + H;
-      const lab = (pt, dx, dy, text, fill, anchor = 'start', end = null) => {
-        const [x, y] = Q(...pt);
-        return `<path d="M${x.toFixed(1)},${y.toFixed(1)} L${(x + dx).toFixed(1)},${(y + dy).toFixed(1)}" stroke="#64748b" stroke-width="1" stroke-dasharray="3 3"/><text x="${(x + dx + (anchor === 'end' ? -4 : 4)).toFixed(1)}" y="${(y + dy + 4).toFixed(1)}" text-anchor="${anchor}" fill="${fill}" font-size="13" font-weight="700">${text}</text>`;
-      };
+      // 右側剖面：鰭片寬高用 NM 比例，STI 表面在 y0
+      const y0 = 298, sh = finHeight * NM, sw = finWidth * NM / 2;
       viewportHtml = `
-        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? `FinFET (Tri-Gate) isometric schematic: tall narrow fin from source to drain, gate wrapping top and both sidewalls; fin height and width drawn to the same scale` : `FinFET（Tri-Gate）等角示意：高窄鰭片由源極延伸到汲極，閘極包覆頂面與兩側壁；鰭高與鰭寬同比例繪製`}">
-          <text x="24" y="28" fill="#0f172a" font-size="13" font-weight="700">${lang === 'en' ? `Tri-Gate wrap (H_fin=${finHeight}nm, W_fin=${finWidth}nm, H:W = ${(finHeight / finWidth).toFixed(1)} : 1)` : `Tri-Gate 三面包覆（H_fin=${finHeight}nm，W_fin=${finWidth}nm，高寬比 ${(finHeight / finWidth).toFixed(1)} : 1）`}</text>
-          <text x="24" y="46" fill="#475569" font-size="13">${lang === 'en' ? 'The Si fin is continuous with the substrate and passes through STI; only H_fin protrudes. Gate length is schematic.' : '鰭片與矽基底連續一體，穿過 STI，只有 H_fin 露出表面；閘極長度為示意。'}</text>
+        <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? `FinFET (Tri-Gate) isometric schematic: tall narrow fin from source to drain, gate wrapping top and both sidewalls; fin height and width drawn to the same scale` : `FinFET（Tri-Gate）等角示意：高窄鰭片由源極延伸到汲極，閘極包覆頂面與兩側壁；鰭高與鰭寬同比例繪製`}">
+          <text x="24" y="24" fill="#0f172a" font-size="13" font-weight="700">${lang === 'en' ? `Tri-Gate wrap (H_fin=${finHeight}nm, W_fin=${finWidth}nm, H:W = ${(finHeight / finWidth).toFixed(1)} : 1)` : `Tri-Gate 三面包覆（H_fin=${finHeight}nm，W_fin=${finWidth}nm，高寬比 ${(finHeight / finWidth).toFixed(1)} : 1）`}</text>
+          <text x="24" y="42" fill="#475569" font-size="13">${lang === 'en' ? 'The Si fin is continuous with the substrate and passes through STI; only H_fin protrudes. Gate length is schematic.' : '鰭片與矽基底連續一體，穿過 STI，只有 H_fin 露出表面；閘極長度為示意。'}</text>
           <!-- 矽基底：寬板在 STI 底部；鰭片同色、從基底頂面連續向上穿過 STI -->
-          ${box(-30, L + 30, -80, 80, -26, 0, SI)}
+          ${box(-30, L + 30, -yb, yb, -22, 0, SI)}
           <!-- 遠側 STI（鰭片槽的遠壁） -->
-          ${box(-30, L + 30, -80, -W / 2, 0, base, OX)}
+          ${box(-30, L + 30, -yb, -W / 2, 0, base, OX)}
           <!-- 穿過 STI 的連續矽鰭（z = 0 → STI 表面），兩側由 STI 填滿 -->
           ${box(0, L, -W / 2, W / 2, 0, base, SI)}
           <!-- 近側 STI -->
-          ${box(-30, L + 30, W / 2, 80, 0, base, OX)}
+          ${box(-30, L + 30, W / 2, yb, 0, base, OX)}
           <!-- 露出段：源極磊晶、通道矽、汲極磊晶（皆在 STI 表面之上） -->
           ${box(0, 70, -W / 2, W / 2, base, zTop, EPI)}
           ${box(70, g0, -W / 2, W / 2, base, zTop, SI)}
@@ -192,15 +234,28 @@ export function renderTransistor3DObject(container, lang = 'zh') {
           ${box(230, L, -W / 2, W / 2, base, zTop, EPI)}
           <!-- 閘極與 high-k 只包覆露出段（從 STI 表面起算） -->
           ${box(g0, g1, -W / 2 - g, W / 2 + g, base, zTop + g, MG)}
-          ${poly([P(g1, -W / 2 - hk, base), P(g1, -W / 2 - hk, zTop + hk), P(g1, W / 2 + hk, zTop + hk), P(g1, W / 2 + hk, base), P(g1, W / 2, base), P(g1, W / 2, zTop), P(g1, -W / 2, zTop), P(g1, -W / 2, base)], '#c4b5fd', '#6d28d9')}
+          ${poly([P(g1, -W / 2 - hk, base), P(g1, -W / 2 - hk, zTop + hk), P(g1, W / 2 + hk, zTop + hk), P(g1, W / 2 + hk, base), P(g1, W / 2, base), P(g1, W / 2, zTop), P(g1, -W / 2, zTop), P(g1, -W / 2, base)], ...HK)}
           <!-- 標籤 -->
-          ${lab([0, W / 2, zTop - 20], -46, -10, lang === 'en' ? 'Source (epi)' : '源極（磊晶）', '#1e3a5f', 'end')}
-          ${lab([L, 0, zTop], 30, -26, lang === 'en' ? 'Drain (epi)' : '汲極（磊晶）', '#1e3a5f')}
-          ${lab([150, -W / 2 - g, zTop + g], -30, -36, lang === 'en' ? 'Gate (metal) wraps top + 2 sidewalls' : '閘極（金屬）包覆頂面與兩側壁', '#0f172a', 'end')}
-          ${lab([g1, 0, zTop + hk / 2], 46, -44, lang === 'en' ? 'High-k dielectric' : 'High-k 介電層', '#6d28d9')}
-          ${lab([L + 20, -60, base], 26, -14, 'STI (SiO₂)', '#1d4ed8')}
-          ${lab([L + 20, 60, -13], 26, 18, lang === 'en' ? 'Si substrate' : '矽基底', '#334155')}
-          <text x="400" y="420" text-anchor="middle" fill="#0f766e" font-size="13" font-weight="750">
+          ${lab([12, 0, zTop], 0, -26, lang === 'en' ? 'Source (epi)' : '源極（磊晶）', '#1e3a5f', 'middle')}
+          ${lab([L, 0, zTop], 24, -26, lang === 'en' ? 'Drain (epi)' : '汲極（磊晶）', '#1e3a5f')}
+          ${lab([150, -W / 2 - g / 2, zTop + g], 0, -22, lang === 'en' ? 'Gate (metal) wraps\ntop + 2 sidewalls' : '閘極（金屬）\n包覆頂面與兩側壁', '#0f172a', 'middle')}
+          ${lab([g1, 0, zTop + hk / 2], 50, -34, lang === 'en' ? 'High-k dielectric' : 'High-k 介電層', '#6d28d9')}
+          ${lab([L + 20, -54, base], 26, -14, 'STI (SiO₂)', '#1d4ed8')}
+          ${lab([L + 30, 48, -11], 26, 10, lang === 'en' ? 'Si substrate' : '矽基底', '#334155')}
+          <!-- 閘極剖面：青綠線走過頂面與兩側壁，總長就是 W_eff -->
+          ${sectionFrame(lang === 'en' ? 'Section: three-sided gate control' : '剖面：三面閘極控制', `
+            ${flat(MG, CX - sw - 25, y0 - sh - 18, 2 * sw + 50, sh + 18)}
+            ${flat(HK, CX - sw - 4, y0 - sh - 4, 2 * sw + 8, sh + 4)}
+            ${flat(OX, CX - 100, y0, 200, 30)}
+            <path d="M${CX - 100},${y0 + 56} V${y0 + 30} H${CX - sw} V${y0 - sh} H${CX + sw} V${y0 + 30} H${CX + 100} V${y0 + 56} Z" fill="${SI.front}" stroke="${SI.line}" stroke-width="1.2"/>
+            ${control(`M${CX - sw},${y0} V${y0 - sh} H${CX + sw} V${y0}`)}
+            <path d="M${CX + sw + 30},${y0 - sh} h10 m-5,0 V${y0} m-5,0 h10" fill="none" stroke="${TEAL}" stroke-width="1.2"/>
+            ${note(CX + sw + 44, y0 - sh / 2 + 4, 'H_fin', TEAL, bold)}
+            <path d="M${CX - sw},${y0 - sh - 32} v10 m0,-5 H${CX + sw} m0,-5 v10" fill="none" stroke="${TEAL}" stroke-width="1.2"/>
+            ${note(CX, y0 - sh - 39, 'W_fin', TEAL, mid + bold)}
+            ${note(CX - 60, y0 + 20, 'STI', '#1d4ed8', mid + bold)}
+          `, 70, 364)}
+          <text x="400" y="391" text-anchor="middle" fill="#0f766e" font-size="13" font-weight="750">
             ${lang === 'en' ? `Effective gate width W_eff = 2·H_fin + W_fin = 2×${finHeight} + ${finWidth} = ${weffNm} nm` : `有效閘極寬度 W_eff = 2·H_fin + W_fin = 2×${finHeight} + ${finWidth} = ${weffNm} nm`}
           </text>
         </svg>
@@ -228,50 +283,56 @@ export function renderTransistor3DObject(container, lang = 'zh') {
       `;
       footerNote = t.ch12_finfet_desc;
     } else {
-      // 3D GAA Nanosheet
-      const nsScaleW = (nsWidth / 35);
-      const nsVisualW = Math.round(30 * nsScaleW);
-
+      // 4.5.0：前面是切開的剖面。N 片矽奈米片連接源極與汲極磊晶，中段被閘極四面包住；片寬 W_ns 跟著滑桿往後加寬，前切面不動。
+      // 閘極與源／汲極之間的間隔物省略不畫，才看得到穿過去的奈米片。
+      const k = 1.75, F = 66, m = 14, T = tNs * k, gap = 10 * k, pitch = T + gap, hk = 3;
+      const back = F - 2 * m - nsWidth * k, sy0 = F - m - nsWidth * k, sy1 = F - m;
+      const L = 360, g0 = 118, g1 = 188, d0 = 285, top = nsLayers * pitch + gap;
+      const { P, poly, box, lab } = isoView(76, 214, 1.05);
+      const layers = Array.from({ length: nsLayers }, (_, i) => gap + i * pitch); // 由下往上
+      const sheets = (x0, x1) => layers.map(z => box(x0, x1, sy0, sy1, z, z + T, SI)).join('');
+      const ringAt = z => poly([P(g1, sy0 - hk, z - hk), P(g1, sy1 + hk, z - hk), P(g1, sy1 + hk, z + T + hk), P(g1, sy0 - hk, z + T + hk)], ...HK);
+      // 右側剖面：片寬、片厚用 NM 比例
+      const sx = 648, y0 = 310, sw = nsWidth * NM, st = tNs * NM, sp = 30, sTop = y0 - nsLayers * sp - 18;
+      const sheetY = i => y0 - 18 - st - i * sp;
       viewportHtml = `
-        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? `GAA nanosheet cutaway schematic; not to scale` : `GAA 奈米片等角剖面示意；非按比例`}">
-          <g transform="translate(180, 80)">
-            <!-- 3D 矽基底 (Substrate) -->
-            <polygon points="220,50 380,130 180,230 20,150" fill="#334155" stroke="#475569" stroke-width="1.2"/>
-            <polygon points="20,150 180,230 180,270 20,190" fill="#1e293b" stroke="#334155"/>
-            <polygon points="180,230 380,130 380,170 180,270" fill="#0f172a" stroke="#334155"/>
-
-            <!-- 垂直堆疊的 N 層水平奈米片通道 (Stacked Nanosheets: 厚 5nm, 寬 W_ns) -->
-            ${Array.from({ length: nsLayers }, (_, idx) => {
-              const yOffset = 70 + idx * 24;
-              return `
-                <g>
-                  <polygon points="90,${yOffset} ${310 + nsVisualW},${yOffset - 30} ${330 + nsVisualW},${yOffset - 20} 110,${yOffset + 10}" fill="#38bdf8"/>
-                  <text x="84" y="${yOffset + 4}" text-anchor="end" fill="#38bdf8" font-size="13" font-weight="700" data-ink="halo">${lang === 'en' ? `Sheet ${nsLayers - idx}` : `第 ${nsLayers - idx} 層`}</text>
-                </g>
-              `;
-            }).join('')}
-
-            <!-- 閘極金屬 360° 全方位穿插環繞包覆 (Gate-All-Around) -->
-            <path d="M 180,30 L 240,60 L 240,165 L 180,135 Z" fill="#64748b" opacity="0.8" stroke="#38bdf8" stroke-width="1.2"/>
-            <!-- 穿插在奈米片間隙中的閘極金屬 -->
-            ${Array.from({ length: nsLayers }, (_, idx) => {
-              const yRect = 75 + idx * 24;
-              return `<rect x="195" y="${yRect}" width="30" height="7" fill="#10b981" opacity="0.9"/>`;
-            }).join('')}
-
-            <text x="210" y="20" text-anchor="middle" fill="#10b981" font-size="13" font-weight="750">
-              ${lang === 'en' ? `GAA 360° wrap (${nsLayers} sheets, width ${nsWidth}nm)` : `GAA 360° 包覆（${nsLayers} 層，寬 ${nsWidth}nm）`}
-            </text>
-            <text x="355" y="45" fill="#38bdf8" font-size="13" font-weight="700">
-              W_eff = ${nsLayers}×(2×${nsWidth}+10) = ${weffNm} nm
-            </text>
-
-            <!-- 次世代背面供電網路 (BSPDN) -->
-            <path d="M 100,240 L 100,275 M 260,190 L 260,275" stroke="#f59e0b" stroke-width="3"/>
-            <path d="M 100,275 L 100,238 M 260,275 L 260,188" stroke="#fde047" stroke-width="2" stroke-dasharray="5 5" class="anim-data-flow"/>
-            <text x="180" y="260" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="700">${lang === 'en' ? `Backside power concept (BSPDN / SuperPower Rail)` : `背面供電概念（BSPDN / SuperPower Rail）`}</text>
-            <text x="180" y="278" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? `Backside power can free frontside routing; implementation varies` : `背面供電可釋放正面繞線資源；實際架構依製程而異`}</text>
-          </g>
+        <svg viewBox="0 0 800 424" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? `GAA nanosheet cutaway schematic; not to scale` : `GAA 奈米片等角剖面示意；非按比例`}">
+          <text x="24" y="24" fill="#0f172a" font-size="13" font-weight="700">${lang === 'en' ? `GAA 360° wrap (${nsLayers} sheets, width ${nsWidth}nm)` : `GAA 360° 包覆（${nsLayers} 層，寬 ${nsWidth}nm）`}</text>
+          <!-- 背面：介電層與埋在裡面的寬電源軌，再往上是磨薄的矽 -->
+          ${box(0, L, -84, F, -64, -24, OX)}
+          ${poly([P(0, F, -60), P(L, F, -60), P(L, F, -34), P(0, F, -34)], CU.front, CU.line)}
+          ${poly([P(L, F - 60, -60), P(L, F, -60), P(L, F, -34), P(L, F - 60, -34)], CU.side, CU.line)}
+          ${box(0, L, -84, F, -24, 0, SI)}
+          <!-- 源極、左側露出的奈米片、閘極 -->
+          ${box(0, 86, back, F, 0, top, EPI)}
+          ${sheets(86, g0)}
+          ${box(g0, g1, back, F, 0, 5, OX)}
+          ${box(g0, g1, back, F, 5, top, MG)}
+          <!-- 閘極端面：每片奈米片外圍一圈 high-k，片與片之間是閘極金屬 -->
+          ${layers.map(ringAt).join('')}
+          ${sheets(g1, d0)}
+          ${box(d0, L, back, F, 0, top, EPI)}
+          <!-- 背面接點：由電源軌穿過薄矽，接到源極底部 -->
+          ${poly([P(28, F, -34), P(58, F, -34), P(58, F, 0), P(28, F, 0)], CU.front, CU.line)}
+          <path d="M${P(L - 6, F, -47)} L${P(43, F, -47)} L${P(43, F, 22)}" fill="none" stroke="#9a3412" stroke-width="2" class="anim-data-flow"/>
+          <polygon points="${P(35, F, 20)} ${P(51, F, 20)} ${P(43, F, 36)}" fill="#9a3412"/>
+          <!-- 標籤 -->
+          ${lab([30, back + 20, top], 0, -24, lang === 'en' ? 'Source (epi)' : '源極（磊晶）', '#1e3a5f', 'middle')}
+          ${lab([150, back + 16, top], 14, -30, lang === 'en' ? 'Gate (metal)' : '閘極（金屬）', '#0f172a')}
+          ${lab([330, back + 16, top], 14, -28, lang === 'en' ? 'Drain (epi)' : '汲極（磊晶）', '#1e3a5f')}
+          <text x="24" y="384" fill="#9a3412" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines('Backside power concept\n(BSPDN / SuperPower Rail)', 24, 384, 16) : svgTextLines('背面供電概念\n（BSPDN / SuperPower Rail）', 24, 384, 16)}</text>
+          <text x="412" y="412" fill="#475569" font-size="13">${lang === 'en' ? `Backside power can free frontside routing; implementation varies` : `背面供電可釋放正面繞線資源；實際架構依製程而異`}</text>
+          <!-- 閘極剖面：每一片四面都在閘極控制下 -->
+          ${sectionFrame(lang === 'en' ? 'Section: gate on all 4 sides' : '剖面：閘極從四面包住通道', `
+            ${flat(MG, sx - sw / 2 - 16, sTop, sw + 32, y0 - sTop)}
+            ${layers.map((_, i) => `${flat(HK, sx - sw / 2 - 4, sheetY(i) - 4, sw + 8, st + 8)}${flat(SI, sx - sw / 2, sheetY(i), sw, st)}${control(`M${sx - sw / 2},${sheetY(i)} h${sw} v${st} h${-sw} Z`)}
+              <text x="${sx + sw / 2 + 24}" y="${sheetY(i) + 10}" fill="#334155" font-size="13" font-weight="700">${lang === 'en' ? `Sheet ${i + 1}` : `第 ${i + 1} 層`}</text>`).join('')}
+            <path d="M${sx - sw / 2 + 8},${sheetY(nsLayers - 1) - 3} V${sTop - 14}" stroke="#6d28d9" stroke-width="1"/>
+            ${note(sx, sTop - 19, lang === 'en' ? 'High-k dielectric' : 'High-k 介電層', '#6d28d9', mid + bold)}
+            <path d="M${sx - sw / 2},${y0 + 8} v10 m0,-5 h${sw} m0,-5 v10" fill="none" stroke="${TEAL}" stroke-width="1.2"/>
+            ${note(sx, y0 + 34, 'W_ns', TEAL, mid + bold)}
+          `, 72, 388)}
+          <text x="${CX}" y="378" text-anchor="middle" fill="#0f766e" font-size="13" font-weight="700">W_eff = ${nsLayers}×(2×${nsWidth}+10) = ${weffNm} nm</text>
         </svg>
       `;
       dashboardHtml = `

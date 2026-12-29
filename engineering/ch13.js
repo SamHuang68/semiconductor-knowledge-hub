@@ -1,6 +1,18 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
 import { esc, svgTextLines, TEXTS } from './shared.js';
 
+// 圖面小工具（4.5.0）：材料色與 design-tokens.css 的 --ds-mat-* 一致，[填色, 線色]
+const M = {
+  si: ['#c7d2dc', '#475569'], ox: ['#dbeafe', '#3b82f6'], nit: ['#bbf7d0', '#15803d'], poly: ['#fbcfe8', '#be185d'], hk: ['#c4b5fd', '#6d28d9'],
+  tin: ['#94a3b8', '#1e293b'], cu: ['#f4b183', '#c2410c'], w: ['#6e879c', '#1e3a4f'], np: ['#84919e', '#334155'], solder: ['#e5e7eb', '#6b7280'],
+  hbm: ['#bae6fd', '#075985'], die: ['#99f6e4', '#0f766e'], air: ['#ffffff', '#94a3b8']
+};
+const n1 = v => +(+v).toFixed(1);
+const rc = (m, x, y, w, h, rx = 0, sw = 1.2) => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}"${rx ? ` rx="${rx}"` : ''} fill="${M[m][0]}" stroke="${M[m][1]}" stroke-width="${sw}"/>`;
+const tx = (x, y, text, fill = '#334155', anchor = 'start', weight = 400) => `<text x="${n1(x)}" y="${n1(y)}" text-anchor="${anchor}" fill="${fill}" font-size="13" font-weight="${weight}">${text}</text>`;
+const lead = d => `<path d="${d}" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="3 3"/>`;
+const ruler = (d, c = '#0f766e') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="1.2"/>`;
+
 export function renderMemoryTechObject(container, lang = 'zh') {
   const t = TEXTS[lang] || TEXTS.zh;
   let activeTab = 'dram'; // 'dram' | 'nand' | 'hbm'
@@ -57,80 +69,94 @@ export function renderMemoryTechObject(container, lang = 'zh') {
         </div>
       `;
 
-      // 圓柱電容視覺高度動態縮放
-      const capVisH = Math.round(110 + (dramAR - 35) * 1.9);
-      // 固定漏電線性放電：V(t) = 1.1 − I_leak × t / C_cell。
-      // 圖線顯示 0 ~ 128ms；到達零電位後停止外推。
-      let decayPath = 'M 0,' + Math.round(100 - (1.1 / 1.2) * 80);
-      for (let x = 0; x <= 160; x += 5) {
-        const simTime = (x / 160) * 128; // 0 ~ 128 ms
-        const v = Math.max(0, 1.1 - (iLeak * simTime) / (cCell * 1000));
-        const y = Math.round(100 - (v / 1.2) * 80);
-        decayPath += ` L ${x},${y}`;
-      }
-      // tREFW 在示波器上的 X 座標 (128ms 為 160px)
-      const refiX = Math.round((refreshWindowMs / 128) * 160);
+      // 4.5.0：沿著位元線方向切開的六個記憶胞，C3 是主角，其餘淡化。每兩個電容共用一個位元線接點。
+      // 電容寬度固定，高度與深寬比成正比；圓點是存著的電荷，到刷新視窗結束時漏掉幾顆就有幾顆是空心。
+      const capH = dramAR * 2.75, cw = 44, cBot = 288, cTop = cBot - capH, siTop = 348, siBot = 436;
+      const caps = [0, 1, 2, 3, 4, 5].map(i => 56 + i * 78), me = 2;
+      const vEnd = Math.max(0, 1.1 - (iLeak * refreshWindowMs) / (cCell * 1000)); // 刷新視窗結束時的電壓
+      const DOTS = 12, kept = Math.round(DOTS * vEnd / 1.1);
+      const escaping = 1 + Math.round((dramTemp - 25) / 20); // 漏電隨溫度增加，漏到基底的電荷跟著變多
+      const cap = (x, i) => `
+        ${rc('tin', x - cw / 2, cTop, cw, capH, 5)}
+        ${rc('hk', x - cw / 2 + 7, cTop + 7, cw - 14, capH - 7)}
+        ${rc('tin', x - cw / 2 + 12, cTop + 12, cw - 24, capH - 12)}
+        ${i === me ? Array.from({ length: DOTS }, (_, k) => {
+          const left = k % 2 === 0, y = cBot - 12 - Math.floor(k / 2) * (capH - 40) / 5.6, on = k < kept;
+          return `<circle cx="${n1(x + (left ? -5 : 5))}" cy="${n1(y - (left ? 0 : 5))}" r="3.4" fill="${on ? '#99f6e4' : 'none'}" stroke="${on ? '#0f766e' : '#ffffff'}" stroke-width="1.2"/>`;
+        }).join('') : ''}`;
+      const pair = i => { // 一段主動區：左接點、字元線、位元線接點、字元線、右接點
+        const a = caps[i], b = caps[i + 1], c = (a + b) / 2;
+        return `
+        <path d="M${a - 19},${siTop} H${b + 19} V${siTop + 66} H${a - 19} Z" fill="${M.si[0]}" stroke="none"/>
+        ${[[a - 19, 32], [c - 11, 22], [b - 13, 32]].map(([x, w]) => rc('np', x, siTop, w, 22)).join('')}`;
+      };
+      const wl = x => `<path d="M${x - 9},${siTop} V${siTop + 58} Q${x - 9},${siTop + 66} ${x},${siTop + 66} Q${x + 9},${siTop + 66} ${x + 9},${siTop + 58} V${siTop} Z" fill="${M.ox[0]}" stroke="${M.ox[1]}" stroke-width="1.2"/>${rc('w', x - 6, siTop + 18, 12, 44, 3)}`;
+      const trench = [caps[0] - 27, ...[1, 3].map(i => (caps[i] + caps[i + 1]) / 2), caps[5] + 27];
+      const sn = x => `<rect x="${x - 10}" y="319" width="20" height="${siTop - 319}" fill="#ffffff"/>${rc('w', x - 6, cBot, 12, siTop - cBot)}`;
+      const blc = x => rc('w', x - 6, 335, 12, siTop - 335);
+      const cells = keep => `
+        ${[0, 2, 4].map(i => caps[i] + 39).filter((_, i) => keep(i * 2) || keep(i * 2 + 1)).map(blc).join('')}
+        ${caps.map((x, i) => keep(i) ? cap(x, i) + sn(x) + wl(x + (i % 2 ? -20 : 20)) : '').join('')}`;
+      const fx = caps[me];
+      // 右側放電圖：X 0 ~ 128 ms、Y 0 ~ 1.2 V
+      const gx = 592, gy = 70, gw = 180, gh = 156;
+      const px = ms => n1(gx + ms / 128 * gw), py = v => n1(gy + gh - v / 1.2 * gh);
+      const zero = Math.min(128, 1.1 * cCell * 1000 / iLeak); // 電壓降到 0 的時間
+      const low = retMargin < 2.0, ink = tRet < refreshWindowMs ? '#c2410c' : '#0f766e';
 
       viewportHtml = `
-        <svg viewBox="0 0 800 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'DRAM 1T1C High-Aspect Capacitor Structure and Discharge Kinetics' : 'DRAM 1T1C 高深寬比電容結構與放電保持動力學'}">
-          <!-- 上方超高深寬比圓柱電容陣列 (動態深寬比) -->
-          <g transform="translate(50, 25)">
-            <rect x="0" y="0" width="470" height="285" fill="#0f172a" stroke="#0ea5e9" stroke-width="1.5" rx="6"/>
-            <text x="235" y="24" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? `DRAM cylinder capacitors (AR ${dramAR}:1 · C = ${cCell.toFixed(1)} fF)` : `DRAM 圓柱立體電容（深寬比 ${dramAR}:1 · C = ${cCell.toFixed(1)} fF）`}</text>
+        <svg viewBox="0 0 800 466" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'DRAM 1T1C High-Aspect Capacitor Structure and Discharge Kinetics' : 'DRAM 1T1C 高深寬比電容結構與放電保持動力學'}">
+          ${tx(20, 23, lang === 'en' ? `DRAM cylinder capacitors (AR ${dramAR}:1 · C = ${cCell.toFixed(1)} fF)` : `DRAM 圓柱立體電容（深寬比 ${dramAR}:1 · C = ${cCell.toFixed(1)} fF）`, '#0f172a', 'start', 700)}
+          ${tx(20, 41, lang === 'en' ? `TiN + 2nm ZrO₂/Al₂O₃/ZrO₂ high-k · Leakage ${iLeak.toFixed(1)} fA @ ${dramTemp}°C` : `TiN 電極 + 2nm ZrO₂/Al₂O₃/ZrO₂ 高介電質 · 漏電 ${iLeak.toFixed(1)} fA @ ${dramTemp}°C`, '#475569')}
 
-            <!-- 垂直圓柱電容結構 (動態視覺高度) -->
-            ${[45, 115, 185, 255, 325, 395].map((x, idx) => `
-              <g transform="translate(${x}, ${230 - capVisH})">
-                <!-- 外層金屬電極 (Outer TiN Plate) -->
-                <rect x="-14" y="0" width="28" height="${capVisH}" rx="4" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/>
-                <!-- 中間高介電薄膜 (High-k ZAZ: ZrO₂ / Al₂O₃ / ZrO₂) -->
-                <rect x="-10" y="2" width="20" height="${capVisH - 4}" rx="3" fill="#0284c7" opacity="0.6"/>
-                <!-- 內層金屬電極 (Inner TiN Node) -->
-                <rect x="-5" y="4" width="10" height="${capVisH - 8}" rx="2" fill="#ea580c"/>
-                <!-- 電荷儲存指示 (+) -->
-                <text x="0" y="${Math.round(capVisH / 2)}" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">Q</text>
-                <text x="0" y="${capVisH + 14}" text-anchor="middle" fill="#38bdf8" font-size="13">C${idx + 1}</text>
-              </g>
-            `).join('')}
-            <text x="235" y="268" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? `TiN + 2nm ZrO₂/Al₂O₃/ZrO₂ high-k · Leakage ${iLeak.toFixed(1)} fA @ ${dramTemp}°C` : `TiN 電極 + 2nm ZrO₂/Al₂O₃/ZrO₂ 高介電質 · 漏電 ${iLeak.toFixed(1)} fA @ ${dramTemp}°C`}</text>
-          </g>
+          <!-- 矽基底、隔離溝槽、主動區 -->
+          <rect x="17" y="${siTop}" width="468" height="${siBot - siTop}" fill="${M.si[0]}"/>
+          ${trench.map((x, i) => i === 0 ? `<rect x="17" y="${siTop}" width="20" height="60" fill="${M.ox[0]}" stroke="${M.ox[1]}" stroke-width="1.2"/>` : i === 3 ? `<rect x="465" y="${siTop}" width="20" height="60" fill="${M.ox[0]}" stroke="${M.ox[1]}" stroke-width="1.2"/>` : rc('ox', x - 20, siTop, 40, 60)).join('')}
+          ${[0, 2, 4].map(pair).join('')}
+          <rect x="17" y="${siTop}" width="468" height="${siBot - siTop}" fill="none" stroke="${M.si[1]}" stroke-width="1.2"/>
+          <!-- 位元線：水平走過整排記憶胞，從電容接點後方通過 -->
+          ${rc('w', 17, 322, 468, 13)}
+          <g opacity="0.42">${cells(i => i !== me)}</g>
+          ${cells(i => i === me)}
+          <!-- 外層電極連成一片，六個電容共用 -->
+          ${rc('tin', 17, cTop - 8, 468, 8)}
+          ${caps.map((x, i) => tx(x - 18, 315, `C${i + 1}`, i === me ? '#0f172a' : '#475569', 'middle', 700)).join('')}
 
-          <!-- 右側：電容電荷漏電動力學示波器 (Charge Retention Decay) -->
-          <g transform="translate(540, 25)">
-            <rect x="0" y="0" width="210" height="235" fill="#0b1329" stroke="#334155" stroke-width="1.5" rx="6"/>
-            <text x="105" y="22" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? `Constant-leakage V(t)` : `固定漏電放電曲線 V(t)`}</text>
-            <text x="105" y="36" text-anchor="middle" fill="#94a3b8" font-size="13">t_ret = ${tRet.toFixed(0)} ms · tREFW = ${refreshWindowMs} ms</text>
+          <!-- 漏電：電荷從接面流進基底，溫度越高越多 -->
+          <path d="M${fx - 12},${siTop + 24} C${fx - 12},${siTop + 46} ${fx - 8},${siTop + 60} ${fx - 6},${siTop + 76}" fill="none" stroke="#c2410c" stroke-width="${n1(1.2 + escaping * 0.35)}" class="anim-data-flow"/>
+          ${Array.from({ length: escaping }, (_, k) => `<circle cx="${n1(fx - 14 + (k % 3) * 9 - Math.floor(k / 3) * 3)}" cy="${n1(siTop + 74 + Math.floor(k / 3) * 9)}" r="3.2" fill="#fdba74" stroke="#c2410c" stroke-width="1.2"/>`).join('')}
 
-            <!-- 示波器座標系 (X: 0~128ms, Y: 0~1.2V) -->
-            <g transform="translate(25, 55)">
-              <rect x="0" y="0" width="160" height="110" fill="#020617" stroke="#1e293b" stroke-width="1"/>
-              <!-- 感測臨界電壓下限線 (0.7V) -->
-              <line x1="0" y1="53" x2="160" y2="53" stroke="#ef4444" stroke-width="1" stroke-dasharray="3 2"/>
-              <text x="155" y="50" text-anchor="end" fill="#ef4444" font-size="13">V_min=0.7V</text>
-              <!-- 刷新時間垂直標記線 -->
-              <line x1="${refiX}" y1="0" x2="${refiX}" y2="110" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="2 2"/>
-              <text x="${refiX}" y="122" text-anchor="middle" fill="#fbbf24" font-size="13">tREFW</text>
-              <!-- 動態電壓衰減軌跡 -->
-              <path d="${decayPath}" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
-              <text x="5" y="15" fill="#38bdf8" font-size="13">1.1V (VDD)</text>
-            </g>
+          <!-- 尺寸與層別 -->
+          ${ruler(`M${fx - cw / 2 - 12},${cTop} h8 m-4,0 V${cBot} m-4,0 h8`)}
+          ${tx(fx - cw / 2 - 14, cTop + capH / 2, 'H', '#0f766e', 'end', 700)}
+          ${ruler(`M${fx - cw / 2},${cBot + 3} v7 m0,-3.5 H${fx + cw / 2} m0,-3.5 v7`)}
+          ${tx(fx + cw / 2 + 5, cBot + 13, 'D', '#0f766e', 'start', 700)}
+          ${lead(`M${fx - 18.5},${n1(cTop + 5)} L${fx - 30},${n1(cTop - 14)}`)}${tx(fx - 32, cTop - 16, 'TiN', '#334155', 'middle', 700)}
+          ${lead(`M${fx},${n1(cTop + 20)} V${n1(cTop - 14)}`)}${tx(fx, cTop - 16, 'TiN', '#334155', 'middle', 700)}
+          ${lead(`M${fx + 12.5},${n1(cTop + 14)} L${fx + 30},${n1(cTop - 14)}`)}${tx(fx + 34, cTop - 16, 'ZAZ', '#6d28d9', 'middle', 700)}
+          ${lead(`M${fx + 9},${n1(cBot - 13)} H${fx + 27}`)}${tx(fx + 29, cBot - 9, 'Q', '#0f766e', 'start', 800)}
+          ${lead(`M${fx + 20},${siTop + 56} V${siBot + 7}`)}${tx(fx + 20, siBot + 20, lang === 'en' ? `Buried word-line (bWL)` : `埋入式字元線（bWL）`, '#1e3a4f', 'middle', 700)}
+          ${lead(`M486,328.5 H506`)}${tx(510, 333, lang === 'en' ? `Bit-line (BL)` : `位元線（BL）`, '#1e3a4f', 'start', 700)}
 
-            <text x="105" y="210" text-anchor="middle" fill="${retMargin >= 2.0 ? '#34d399' : '#ef4444'}" font-size="13" font-weight="700">
-              ${retMargin >= 2.0 ? (lang === 'en' ? svgTextLines('Model retention exceeds\nreference window', 105, 204, 16) : '模型保持時間大於參考刷新視窗') : (lang === 'en' ? svgTextLines('Low model margin;\ncheck device specs', 105, 204, 16) : '模型裕度較低，須查核實際記憶體規格')}
-            </text>
-          </g>
+          <!-- 右側：固定漏電放電曲線 -->
+          ${tx(530, 23, lang === 'en' ? `Constant-leakage V(t)` : `固定漏電放電曲線 V(t)`, '#0f172a', 'start', 700)}
+          ${tx(530, 41, `t_ret = ${tRet.toFixed(0)} ms · tREFW = ${refreshWindowMs} ms`, '#475569')}
+          <rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="#ffffff"/>
+          <rect x="${gx}" y="${py(0.7)}" width="${gw}" height="${n1(gy + gh - py(0.7))}" fill="#fff1e6"/>
+          <path d="M${gx},${py(0.7)} H${gx + gw}" stroke="#c2410c" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <path d="M${px(refreshWindowMs)},${gy} V${gy + gh + 6}" stroke="#46566c" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <path d="M${gx},${py(1.1)} L${px(zero)},${py(1.1 - iLeak * zero / (cCell * 1000))}${zero < 128 ? ` H${gx + gw}` : ''}" fill="none" stroke="#075985" stroke-width="2.4"/>
+          <path d="M${gx},${gy - 8} V${gy + gh} H${gx + gw + 8}" fill="none" stroke="#5b6b80" stroke-width="1.5"/>
+          <path d="M${gx - 3.5},${gy - 6} L${gx},${gy - 14} L${gx + 3.5},${gy - 6} Z M${gx + gw + 6},${gy + gh - 3.5} L${gx + gw + 14},${gy + gh} L${gx + gw + 6},${gy + gh + 3.5} Z" fill="#5b6b80"/>
+          <circle cx="${px(refreshWindowMs)}" cy="${py(vEnd)}" r="4.5" fill="#ffffff" stroke="${ink}" stroke-width="2.4"/>
+          ${tx(gx - 6, py(1.1) + 4, '1.1V', '#075985', 'end', 700)}${tx(gx - 6, py(1.1) + 20, '(VDD)', '#075985', 'end')}
+          ${tx(gx - 6, py(0.7) - 2, 'V_min', '#9a3412', 'end', 700)}${tx(gx - 6, py(0.7) + 14, '=0.7V', '#9a3412', 'end', 700)}
+          ${tx(px(refreshWindowMs), gy + gh + 21, 'tREFW', '#334155', 'middle', 700)}
+          ${tx(gx + gw + 8, gy + gh + 18, 't', '#334155', 'end', 700)}
+          <text x="530" y="274" fill="${low ? '#9a3412' : '#0f766e'}" font-size="13" font-weight="700">${low ? (lang === 'en' ? svgTextLines('Low model margin;\ncheck device specs', 530, 274, 17) : svgTextLines('模型裕度較低，\n須查核實際記憶體規格', 530, 274, 17)) : (lang === 'en' ? svgTextLines('Model retention exceeds\nreference window', 530, 274, 17) : svgTextLines('模型保持時間大於\n參考刷新視窗', 530, 274, 17))}</text>
 
-          <!-- 下方 1T 存取電晶體與埋入式字元線 (Buried Word-Line bWL) -->
-          <g transform="translate(50, 325)">
-            <rect x="0" y="0" width="700" height="115" fill="#1e293b" stroke="#334155" stroke-width="1.5" rx="6"/>
-            <!-- 埋入式字元線 (bWL) -->
-            <rect x="50" y="40" width="270" height="32" rx="3" fill="#475569" stroke="#f59e0b" stroke-width="1.5"/>
-            <text x="185" y="61" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">${lang === 'en' ? `Buried word-line (bWL)` : `埋入式字元線（bWL）`}</text>
-            <!-- 位元線 (Bit-Line BL) -->
-            <rect x="380" y="40" width="270" height="32" rx="3" fill="#475569" stroke="#10b981" stroke-width="1.5"/>
-            <text x="515" y="61" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">${lang === 'en' ? `Vertical bit-line (BL)` : `垂直位元線（BL）`}</text>
-            <text x="350" y="98" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? svgTextLines('The word-line controls the access transistor, connecting the cell capacitor to the bit-line.\nThe sense amplifier reads the small voltage difference.', 350, 89, 16) : svgTextLines('字元線控制存取電晶體，使儲存電容與位元線連接。\n感測放大器讀取微小電壓差。', 350, 89, 16)}</text>
-          </g>
+          <!-- 讀取動作 -->
+          <text x="510" y="366" fill="#475569" font-size="13">${lang === 'en' ? svgTextLines('The word-line controls the access transistor,\nconnecting the cell capacitor to the bit-line.\nThe sense amplifier reads the small\nvoltage difference.', 510, 366, 18) : svgTextLines('字元線控制存取電晶體，\n使儲存電容與位元線連接。\n感測放大器讀取微小電壓差。', 510, 366, 18)}</text>
         </svg>
       `;
 
@@ -171,53 +197,51 @@ export function renderMemoryTechObject(container, lang = 'zh') {
         </div>
       `;
 
-      // 繪製交替層數量 (依 nandLayers 比例映射為 10~18 條視覺代表層)
-      const visualTiers = Math.min(18, Math.max(10, Math.round(nandLayers / 18)));
-      // Deck 介面位置
-      const deckSeamY = decks > 1 ? Math.round(35 + (290 / decks)) : 0;
+      // 4.5.0：陣列與階梯是同一疊字元線的同一張剖面。每一條畫出來的字元線代表 18 層，堆疊高度與層數成正比。
+      const tiers = Math.round(nandLayers / 18), pitch = 15.4, wH = 9;
+      const base = 356, xL = 176, xA = 452, xR = 774, stairW = 270, stepW = stairW / tiers;
+      const top = base - tiers * pitch;
+      const wy = i => base - (i + 1) * pitch + 1; // 第 i 條字元線（由下往上）的頂面
+      const wEnd = i => xA + stairW - i * stepW; // 上層最短，每一階都露出來
+      // Deck 接合面：把堆疊分成 decks 段，每段的孔分開蝕刻，接合處略有偏移
+      const joints = Array.from({ length: decks - 1 }, (_, i) => Math.round(tiers * (i + 1) / decks));
+      const seg = [0, ...joints, tiers];
+      const hole = (cx, y0, y1) => { // 孔壁往內：ONO、多晶矽通道、中空
+        const w = [22, 16, 11];
+        return rc('nit', cx - w[0], y1, w[0] * 2, y0 - y1) + rc('poly', cx - w[1], y1, w[1] * 2, y0 - y1) + rc('air', cx - w[2], y1, w[2] * 2, y0 - y1);
+      };
+      const ix = 84, iy = decks > 1 ? 318 : 272; // 俯視小圖中心
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? '3D NAND Flash High Aspect Ratio Architecture and Multi-Deck Staircase' : '3D NAND 高深寬比通道孔與多階字元線階梯架構'}">
-          <!-- 左側：交替疊層與垂直通道孔 (Alternating Stack & HAR Etch) -->
-          <g transform="translate(50, 25)">
-            <rect x="0" y="0" width="350" height="360" fill="#0f172a" stroke="#0ea5e9" stroke-width="1.5" rx="6"/>
-            <text x="175" y="24" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? `${nandLayers} alternating tiers · ${stackH} µm total` : `${nandLayers} 層交替堆疊 · 總厚度 ${stackH} µm`}</text>
+        <svg viewBox="0 0 800 424" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? '3D NAND Flash High Aspect Ratio Architecture and Multi-Deck Staircase' : '3D NAND 高深寬比通道孔與多階字元線階梯架構'}">
+          ${tx((xL + xA) / 2, 26, lang === 'en' ? `${nandLayers} alternating tiers · ${stackH} µm total` : `${nandLayers} 層交替堆疊 · 總厚度 ${stackH} µm`, '#0f172a', 'middle', 700)}
+          ${tx(xR, 26, lang === 'en' ? `Word-line staircase (${nandLayers} tiers)` : `字元線階梯狀引出（${nandLayers} 層階梯）`, '#0f172a', 'end', 700)}
 
-            <!-- 多層交替氧化層與鎢閘極 (SiO2 / W pairs) -->
-            ${Array.from({ length: visualTiers }, (_, i) => `
-              <rect x="20" y="${i * (290 / visualTiers) + 35}" width="310" height="6" fill="#334155"/>
-              <rect x="20" y="${i * (290 / visualTiers) + 41}" width="310" height="${Math.max(4, Math.round(290 / visualTiers) - 8)}" fill="#ea580c" opacity="0.85"/>
-            `).join('')}
+          <!-- 介電質填滿整個剖面，鎢字元線一路從陣列延伸到階梯 -->
+          ${rc('ox', xL, top - 12, xR - xL, base - top + 12)}
+          ${Array.from({ length: tiers }, (_, i) => rc('w', xL, wy(i), wEnd(i) - xL, wH, 0, 1)).join('')}
+          <!-- 接觸插塞：每一階各落一支 -->
+          ${Array.from({ length: tiers }, (_, i) => rc('cu', wEnd(i) - stepW / 2 - 3, top - 24, 6, wy(i) - top + 24, 0, 1)).join('')}
+          <!-- 通道孔：每一段 deck 各自挖，再接起來 -->
+          ${[212, 314, 416].map(cx => seg.slice(0, -1).map((s, d) => hole(cx + (d % 2 ? 5 : 0), base - s * pitch, d === decks - 1 ? top - 12 : base - seg[d + 1] * pitch)).join('')).join('')}
+          ${rc('si', xL, base, xR - xL, 14)}
+          ${joints.map(j => `<path d="M${xL - 8},${n1(base - j * pitch)} H${xA + 6}" stroke="#c2410c" stroke-width="1.8" stroke-dasharray="6 4"/>`).join('')}
+          ${decks > 1 ? `<text x="${xL - 12}" y="${n1(base - joints[0] * pitch - (decks > 2 ? pitch * tiers / 6 : 0) + 4)}" text-anchor="end" fill="#9a3412" font-size="13" font-weight="700">${svgTextLines(lang === 'en' ? `Deck joint\n(${decks}-Stack)` : `Deck 拼接介面\n(${decks}-Stack)`, xL - 12, n1(base - joints[0] * pitch - (decks > 2 ? pitch * tiers / 6 : 0) - 4), 17)}</text>` : ''}
 
-            ${decks > 1 ? `
-              <!-- Deck 雙疊對準接合面 (Deck Joint Seam) -->
-              <line x1="15" y1="${deckSeamY}" x2="335" y2="${deckSeamY}" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 2"/>
-            ` : ''}
-
-            <!-- 貫穿垂直深孔通道 (HAR Etch Channel Holes) -->
-            ${[90, 175, 260].map(x => `
-              <rect x="${x - 6}" y="35" width="12" height="290" rx="3" fill="#38bdf8" stroke="#ffffff" stroke-width="1"/>
-            `).join('')}
-            ${decks > 1 ? `<rect x="${lang === 'en' ? 204 : 180}" y="${deckSeamY - 18}" width="${lang === 'en' ? 128 : 152}" height="16" rx="2" fill="#0f172a" opacity="0.92"/><text x="329" y="${deckSeamY - 6}" text-anchor="end" fill="#fbbf24" font-size="13" font-weight="700" data-ink="halo">${lang === 'en' ? `Deck joint (${decks}-Stack)` : `Deck 拼接介面 (${decks}-Stack)`}</text>` : ''}
-            <text x="175" y="338" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? `HAR channel holes (AR ${harAR}:1 · diameter 95nm)` : `HAR 垂直通道孔 (深寬比 ${harAR}:1 · 直徑 95nm)`}</text>
-            <text x="175" y="354" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? `Charge-trap layer (CTF: ONO) + hollow poly-Si channel` : `電荷陷阱層 (CTF: ONO) + 多晶矽中空通道`}</text>
+          <!-- 俯視：一個孔的同心圓構造 -->
+          <g transform="translate(${ix}, ${iy})">
+            ${rc('w', -46, -46, 92, 92, 4)}
+            ${[['nit', 36], ['poly', 26], ['air', 17]].map(([m, r]) => `<circle r="${r}" fill="${M[m][0]}" stroke="${M[m][1]}" stroke-width="1.4"/>`).join('')}
           </g>
+          ${lead(`M${ix + 31},${iy + 6} H${212 - 22}`)}
 
-          <!-- 右側：金字塔階梯狀接點引出 (Word-Line Staircase Contact Pads) -->
-          <g transform="translate(420, 25)">
-            <rect x="0" y="0" width="330" height="360" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" rx="6"/>
-            <text x="165" y="24" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? `Word-line staircase (${nandLayers} tiers)` : `字元線階梯狀引出（${nandLayers} 層階梯）`}</text>
+          ${lead(`M${ix - 22},${iy + 23} V${iy + 58}`)}${tx(ix - 22, iy + 71, 'ONO', '#166534', 'middle', 700)}
+          ${lead(`M${ix + 14},${iy + 17} L${ix + 24},${iy + 58}`)}${tx(ix + 26, iy + 71, lang === 'en' ? 'poly-Si' : '多晶矽', '#be185d', 'middle', 700)}
 
-            <!-- 階梯幾何形狀：由下往上逐層縮短，上層不會擋住下層的接觸面（2.37.7 修正方向：原本上層最長，接觸插塞會穿過上面的層） -->
-            ${Array.from({ length: 8 }, (_, i) => `
-              <rect x="30" y="${i * 32 + 45}" width="${270 - (7 - i) * 29}" height="26" fill="#ea580c" rx="2" stroke="#fbbf24" stroke-width="1"/>
-              <!-- 垂直接觸插塞 (Contact Vias) 落在每個階梯上 -->
-              <line x1="${285 - (7 - i) * 29}" y1="35" x2="${285 - (7 - i) * 29}" y2="${i * 32 + 45}" stroke="#cbd5e1" stroke-width="2.5"/>
-              <circle cx="${285 - (7 - i) * 29}" cy="${i * 32 + 45}" r="3" fill="#ffffff"/>
-            `).join('')}
-            <text x="165" y="336" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="750">${lang === 'en' ? `Lithographic trimming forms the staircase` : `微影「修切 (Trim)」工藝製成微型階梯`}</text>
-            <text x="165" y="352" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? `TLC die capacity: ${(dieCapacity / 1000).toFixed(2)} Tb (${dieCapacity} Gb)` : `單顆晶粒 TLC 裸晶容量: ${(dieCapacity / 1000).toFixed(2)} Tb (${dieCapacity} Gb)`}</text>
-          </g>
+          ${tx((xL + xA) / 2, 392, lang === 'en' ? `HAR channel holes (AR ${harAR}:1 · diameter 95nm)` : `HAR 垂直通道孔 (深寬比 ${harAR}:1 · 直徑 95nm)`, '#0f172a', 'middle', 700)}
+          ${tx((xL + xA) / 2, 410, lang === 'en' ? `Charge-trap layer (CTF: ONO) + hollow poly-Si channel` : `電荷陷阱層 (CTF: ONO) + 多晶矽中空通道`, '#475569', 'middle')}
+          ${tx(xR, 392, lang === 'en' ? `Lithographic trimming forms the staircase` : `微影「修切 (Trim)」工藝製成微型階梯`, '#0f172a', 'end', 700)}
+          ${tx(xR, 410, lang === 'en' ? `TLC die capacity: ${(dieCapacity / 1000).toFixed(2)} Tb (${dieCapacity} Gb)` : `單顆晶粒 TLC 裸晶容量: ${(dieCapacity / 1000).toFixed(2)} Tb (${dieCapacity} Gb)`, '#475569', 'end')}
         </svg>
       `;
 
@@ -241,38 +265,42 @@ export function renderMemoryTechObject(container, lang = 'zh') {
 
       footerNote = t.ch13_nand_desc;
     } else if (activeTab === 'hbm') {
+      // 4.5.0：HBM 堆疊與處理器並排在同一片中介層上。銅 TSV 對齊貫穿每顆晶粒，資料由基底晶粒經中介層的平行導線送到處理器。
+      const sx = 268, sw = 210, tsv = Array.from({ length: 9 }, (_, i) => sx + 21 + i * 21);
+      const dieY = i => 40 + i * 48, dieH = 32; // i = 0 在最上面
+      const baseY = dieY(4), baseH = 46, ipY = 292, ipH = 66;
+      const bumps = (xs, y, r = 5) => xs.map(x => `<ellipse cx="${x}" cy="${y}" rx="${r + 1}" ry="8" fill="${M.solder[0]}" stroke="${M.solder[1]}" stroke-width="1.2"/>`).join('');
+      const px = 582, pw = 186, lanes = 8;
+      const phy = Array.from({ length: lanes }, (_, i) => sx + sw - 14 - i * 13), rx = Array.from({ length: lanes }, (_, i) => px + 14 + i * 13);
+      const lane = i => `M${phy[i]},${ipY} V${ipY + 9 + i * 7} H${rx[i]} V${ipY}`;
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'HBM 3D TSV High-Bandwidth Stacking' : 'HBM 3D TSV 高頻寬立體堆疊架構'}">
-          <!-- 底層邏輯控制基底 (Base Die) -->
-          <g transform="translate(150, 310)">
-            <rect x="0" y="0" width="500" height="64" rx="4" fill="#0f172a" stroke="#0ea5e9" stroke-width="2"/>
-            <text x="250" y="30" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${lang === 'en' ? `Base logic die / buffer die` : `底層邏輯控制晶粒（Base Die）`}</text>
-            <text x="250" y="54" text-anchor="middle" fill="#38bdf8" font-size="13">${lang === 'en' ? `BIST self-test, repair circuits and 1024-bit PHY` : `內建 BIST 自我檢測、修復電路與 1024-bit PHY 介面`}</text>
-          </g>
-
-          <!-- 垂直堆疊 4 層 DRAM Core Dies (以 TSV 貫穿) -->
-          ${[1, 2, 3, 4].map((layer, idx) => `
-            <g transform="translate(180, ${260 - idx * 55})">
-              <!-- DRAM Die -->
-              <rect x="0" y="0" width="440" height="42" rx="3" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
-              <!-- 貫穿 TSV 柱與微凸塊 -->
-              ${[40, 100, 160, 220, 280, 340, 400].map(tx => `
-                <line x1="${tx}" y1="0" x2="${tx}" y2="42" stroke="#38bdf8" stroke-width="2.5"/>
-                <circle cx="${tx}" cy="46" r="3" fill="#fbbf24"/>
-              `).join('')}
-              <!-- 標字放在 TSV 之後，底下墊一塊與晶粒同色的底板，TSV 柱不再穿過文字 -->
-              <rect x="90" y="9" width="260" height="24" rx="3" fill="#1e293b"/>
-              <text x="220" y="24" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? `DRAM core die #${5 - layer} (~30 µm thinning)` : `DRAM 核心晶粒 #${5 - layer}（~30 µm 超薄削磨）`}</text>
-            </g>
-          `).join('')}
-
-          <!-- 側邊標記與匯流排流向 -->
-          <g transform="translate(640, 100)">
-            <path d="M 10,20 L 40,20 L 40,220 L 10,220" fill="none" stroke="#38bdf8" stroke-width="2"/>
-            <text x="50" y="120" fill="#38bdf8" font-size="13" font-weight="700">1024-bit</text>
-            <text x="50" y="137" fill="#38bdf8" font-size="13">${lang === 'en' ? svgTextLines(`Ultra-wide\nparallel bus`, 50, 137, 16) : `超寬並行總線`}</text>
-            <text x="50" y="${lang === 'en' ? 170 : 154}" fill="#34d399" font-size="13" font-weight="700">&gt; 1.2 TB/s</text>
-          </g>
+        <svg viewBox="0 0 800 424" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'HBM 3D TSV High-Bandwidth Stacking' : 'HBM 3D TSV 高頻寬立體堆疊架構'}">
+          <!-- 中介層：下方用錫球接到載板 -->
+          ${rc('si', 236, ipY, 548, ipH, 2)}
+          ${Array.from({ length: 13 }, (_, i) => `<circle cx="${258 + i * 42}" cy="${ipY + ipH + 8}" r="8" fill="${M.solder[0]}" stroke="${M.solder[1]}" stroke-width="1.2"/>`).join('')}
+          <!-- 底層邏輯控制晶粒 -->
+          ${rc('die', sx, baseY, sw, baseH, 2)}
+          ${tsv.map(x => rc('cu', x - 3, baseY, 6, baseH, 0, 1)).join('')}
+          <!-- 四顆 DRAM 核心晶粒：TSV 與微凸塊上下對齊 -->
+          ${[0, 1, 2, 3].map(i => `${rc('hbm', sx, dieY(i), sw, dieH, 2)}${tsv.map(x => rc('cu', x - 3, dieY(i), 6, dieH, 0, 1)).join('')}${bumps(tsv, dieY(i) + dieH + 8, 4)}`).join('')}
+          ${bumps(tsv, ipY - 8, 4)}
+          <!-- 處理器：主動面朝下，厚度與 HBM 堆疊相近 -->
+          ${rc('die', px, dieY(0), pw, baseY + baseH - dieY(0), 2)}
+          <rect x="${px + 1}" y="${dieY(0) + 1}" width="${pw - 2}" height="${baseY + baseH - dieY(0) - 16}" fill="#ccfbf1"/>
+          ${bumps(Array.from({ length: 13 }, (_, i) => px + 14 + i * 13), ipY - 8, 3)}
+          ${tx(px + pw / 2, 158, lang === 'en' ? 'Processor' : '處理器', '#0f172a', 'middle', 700)}
+          <!-- 平行導線：底線是銅，流動的虛線是資料 -->
+          ${Array.from({ length: lanes }, (_, i) => `<path d="${lane(i)}" fill="none" stroke="#f4b183" stroke-width="4"/><path d="${lane(i)}" fill="none" stroke="#9a3412" stroke-width="1.6" class="anim-data-flow"/>`).join('')}
+          <!-- 標籤都在左側，不蓋住 TSV -->
+          ${[0, 1, 2, 3].map(i => `${lead(`M${sx},${dieY(i) + 16} H250`)}<text x="246" y="${dieY(i) + 14}" text-anchor="end" fill="#075985" font-size="13" font-weight="700">${svgTextLines(lang === 'en' ? `DRAM core die #${i + 1}\n(~30 µm thinning)` : `DRAM 核心晶粒 #${i + 1}\n（~30 µm 超薄削磨）`, 246, dieY(i) + 13, 16)}</text>`).join('')}
+          ${lead(`M${sx},${baseY + 14} H250`)}
+          ${tx(246, baseY + 18, lang === 'en' ? `Base logic die / buffer die` : `底層邏輯控制晶粒（Base Die）`, '#0f766e', 'end', 700)}
+          <text x="24" y="290" fill="#475569" font-size="13">${lang === 'en' ? svgTextLines('BIST self-test, repair circuits\nand 1024-bit PHY', 24, 290, 17) : svgTextLines('內建 BIST 自我檢測、\n修復電路與 1024-bit PHY 介面', 24, 290, 17)}</text>
+          ${lead(`M236,${ipY + 50} H220`)}${tx(216, ipY + 54, lang === 'en' ? 'Interposer' : '中介層', '#334155', 'end', 700)}
+          ${lead(`M${tsv[8]},54 L${sx + sw + 18},54`)}${tx(sx + sw + 22, 58, 'TSV', '#9a3412', 'start', 700)}
+          ${lead(`M${tsv[8] + 5},${dieY(1) - 8} L${sx + sw + 18},${dieY(1) - 8}`)}${tx(sx + sw + 22, dieY(1) - 3, lang === 'en' ? 'Micro-bump' : '微凸塊', '#475569', 'start', 700)}
+          ${tx(268, 404, `1024-bit ${lang === 'en' ? 'Ultra-wide parallel bus' : '超寬並行總線'}`, '#9a3412', 'start', 700)}
+          ${tx(px + pw, 404, '&gt; 1.2 TB/s', '#0f766e', 'end', 700)}
         </svg>
       `;
 

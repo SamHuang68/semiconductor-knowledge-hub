@@ -288,84 +288,107 @@ export const SECTION_DIAGRAMS = [
     "headingZh": "良率數學模型與 EFA／PFA 故障分析條例總覽",
     "headingEn": "Yield Models & EFA/PFA Failure Analysis Clauses",
     "foldTables": true,
-    "type": "compare",
+    "type": "pictorial",
+    "draw": "yieldEfaPfa",
     "foldSection": true,
     "captionZh": "良率模型、非破壞電性定位與破壞性物理分析對照",
     "captionEn": "Yield models, non-destructive EFA and destructive PFA side by side.",
-    "columns": [
+    "labels": [
       {
-        "titleZh": "良率預測模型",
-        "titleEn": "Yield models",
-        "items": [
-          {
-            "keyZh": "方法",
-            "keyEn": "Methods",
-            "zh": "卜瓦松、莫菲與負二項式",
-            "en": "Poisson, Murphy, negative binomial"
-          },
-          {
-            "keyZh": "能力",
-            "keyEn": "Capability",
-            "zh": "量化大晶片的缺陷群聚衝擊",
-            "en": "Quantifies defect clustering on large dies"
-          },
-          {
-            "keyZh": "用途",
-            "keyEn": "Target",
-            "zh": "預測良率學習、評估小晶片拆分",
-            "en": "Yield-learning forecasts, chiplet split ROI"
-          }
-        ]
+        "key": "AK",
+        "zh": "方法",
+        "en": "Methods",
+        "from": "figure"
       },
       {
-        "titleZh": "電性故障定位 EFA",
-        "titleEn": "Electrical fault isolation (EFA)",
-        "items": [
-          {
-            "keyZh": "方法",
-            "keyEn": "Methods",
-            "zh": "掃描鏈、PEM、OBIRCH、熱成像",
-            "en": "Scan chain, PEM, OBIRCH, lock-in thermography"
-          },
-          {
-            "keyZh": "能力",
-            "keyEn": "Capability",
-            "zh": "熱波相位算出熱點所在層深",
-            "en": "Thermal phase pinpoints the die tier in a stack"
-          },
-          {
-            "keyZh": "用途",
-            "keyEn": "Target",
-            "zh": "不拆封裝鎖定失效層與凸塊",
-            "en": "Finds the leaking tier or bump, package intact"
-          }
-        ]
+        "key": "BK",
+        "zh": "能力",
+        "en": "Capability",
+        "from": "figure"
       },
       {
-        "titleZh": "物理故障分析 PFA",
-        "titleEn": "Physical failure analysis (PFA)",
-        "items": [
-          {
-            "keyZh": "方法",
-            "keyEn": "Methods",
-            "zh": "FIB、STEM、能譜與原子探針",
-            "en": "FIB, STEM, EELS/EDX and atom probe"
-          },
-          {
-            "keyZh": "能力",
-            "keyEn": "Capability",
-            "zh": "單原子級晶格與化學價態解析",
-            "en": "Atomic lattice and chemical-state resolution",
-            "noteZh": "電漿 FIB 一次切開整排凸塊",
-            "noteEn": "Plasma FIB cuts whole bump arrays at once"
-          },
-          {
-            "keyZh": "用途",
-            "keyEn": "Target",
-            "zh": "拍下閘極針孔、鍵合空洞鐵證",
-            "en": "Definitive proof of pinholes and bond voids"
-          }
-        ]
+        "key": "CK",
+        "zh": "用途",
+        "en": "Target",
+        "from": "figure"
+      },
+      {
+        "key": "mT",
+        "zh": "良率預測模型",
+        "en": "Yield models",
+        "from": "figure"
+      },
+      {
+        "key": "mA",
+        "zh": "卜瓦松、莫菲與負二項式",
+        "en": "Poisson, Murphy, negative binomial",
+        "from": "figure"
+      },
+      {
+        "key": "mB",
+        "zh": "量化大晶片的缺陷群聚衝擊",
+        "en": "Quantifies defect clustering on large dies",
+        "from": "figure"
+      },
+      {
+        "key": "mC",
+        "zh": "預測良率學習、評估小晶片拆分",
+        "en": "Yield-learning forecasts, chiplet split ROI",
+        "from": "figure"
+      },
+      {
+        "key": "eT",
+        "zh": "電性故障定位 EFA",
+        "en": "Electrical fault isolation (EFA)",
+        "from": "figure"
+      },
+      {
+        "key": "eA",
+        "zh": "掃描鏈、PEM、OBIRCH、熱成像",
+        "en": "Scan chain, PEM, OBIRCH, lock-in thermography",
+        "from": "figure"
+      },
+      {
+        "key": "eB",
+        "zh": "熱波相位算出熱點所在層深",
+        "en": "Thermal phase pinpoints the die tier in a stack",
+        "from": "figure"
+      },
+      {
+        "key": "eC",
+        "zh": "不拆封裝鎖定失效層與凸塊",
+        "en": "Finds the leaking tier or bump, package intact",
+        "from": "figure"
+      },
+      {
+        "key": "pT",
+        "zh": "物理故障分析 PFA",
+        "en": "Physical failure analysis (PFA)",
+        "from": "figure"
+      },
+      {
+        "key": "pA",
+        "zh": "FIB、STEM、能譜與原子探針",
+        "en": "FIB, STEM, EELS/EDX and atom probe",
+        "from": "figure"
+      },
+      {
+        "key": "pB",
+        "zh": "單原子級晶格與化學價態解析",
+        "en": "Atomic lattice and chemical-state resolution",
+        "from": "figure"
+      },
+      {
+        "key": "pBn",
+        "zh": "電漿 FIB 一次切開整排凸塊",
+        "en": "Plasma FIB cuts whole bump arrays at once",
+        "from": "figure"
+      },
+      {
+        "key": "pC",
+        "zh": "拍下閘極針孔、鍵合空洞鐵證",
+        "en": "Definitive proof of pinholes and bond voids",
+        "from": "figure"
       }
     ]
   },

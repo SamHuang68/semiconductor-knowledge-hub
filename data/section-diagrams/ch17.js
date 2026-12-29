@@ -469,8 +469,8 @@ export const SECTION_DIAGRAMS = [
     "sourcedNumbers": true,
     "captionZh": "SPC 判異、Cpk 階梯與 APC 四大支柱三大條例對照",
     "captionEn": "SPC rules, the Cpk capability ladder and the four APC pillars side by side.",
-    "sourceZh": "Cpk 與 ppm 數值出自本段表格；階梯高低只表示順序，不按比例。",
-    "sourceEn": "The Cpk and ppm values come from the table in this section. The step heights only show the order and are not to scale.",
+    "sourceZh": "Cpk 與 ppm 數值出自本段表格；曲線越窄代表 Cpk 越高；圈裡把超出規格線的部分放大，只是示意。",
+    "sourceEn": "The Cpk and ppm values come from the table in this section. A narrower curve means a higher Cpk. The circles enlarge the part beyond the specification lines and are schematic.",
     "labels": [
       {
         "key": "capT",
@@ -662,18 +662,24 @@ export const SECTION_DIAGRAMS = [
     },
     "branches": [
       {
+        "art": "shewhartChart",
+        "leafArt": "limitsApart",
         "zh": "休哈特管制界限與 Cpk",
         "en": "Shewhart limits and Cpk",
         "leafZh": "區分管制線與規格線",
         "leafEn": "Separates control limits from spec limits"
       },
       {
+        "art": "ewmaLoop",
+        "leafArt": "wearTrim",
         "zh": "EWMA 批次間回饋控制",
         "en": "EWMA run-to-run feedback",
-        "leafZh": "隨耗材磨耗逐批微調配方",
+        "leafZh": "隨耗材磨耗\u200b逐批微調配方",
         "leafEn": "Trims recipes lot by lot as pads, liners age"
       },
       {
+        "art": "sensorFusion",
+        "leafArt": "arcStop",
         "zh": "多變量 FDC 與 VM",
         "en": "Multivariate FDC and VM",
         "leafZh": "毫秒攔截微弧並預測每片晶圓",

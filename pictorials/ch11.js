@@ -6,10 +6,8 @@ import {
   MUTED,
   LINE,
   TEAL,
-  TEAL_L,
   TEAL_XL,
   BLUE,
-  BLUE_L,
   AMBER,
   AMBER_L,
   AMBER_XL,
@@ -18,7 +16,6 @@ import {
   RED,
   SI,
   LIGHT,
-  RESIST,
   tools,
   COPPER,
   AL,
@@ -35,7 +32,6 @@ import {
   tick,
   xmark,
   textW,
-  thinArrow,
   HOT,
   DIEL_C,
   PASSIV,
@@ -43,49 +39,39 @@ import {
   SILICIDE,
   wireStack
 } from './shared.js';
+import { box, shape, dot, oval, line, go, good, ring, heat, axes, plot, foup, disc, SLATE, WARM, VIOLET as SCENE_VIOLET } from './scenes.js';
 
 
-// ch11 一個反覆出現的循環：左邊五步排成一圈（③ 晶圓上仍有光阻，佈植箭頭停在光阻內，技術審查修正）；
+// ch11 一個反覆出現的循環：左邊五步順時針排成一圈，每格都是同一個位置的剖面——蝕刻開出的開口，到去光阻、量測時都還在；
+// 蝕刻與佈植拆成兩格（佈植的離子在開口處進到矽裡，其他地方停在光阻內，技術審查修正）。
 // 右邊是 FEOL、MOL、BEOL 在晶片剖面中的位置（STI 比源汲極接面深，接觸窗用鎢）
 function processLoop(spec, en, kit) {
-  const { L, t, para, arrow, lead, icon } = tools(spec, en, kit);
-  let svg = t(170, 18, L('sameLoop'), 12.5, INK, 'middle', 700);
-  // 五個節點排成一圈：上排 ①②③ 由左往右，③ 往下到 ④，④ 往左到 ⑤，⑤ 往上回到 ①；圈內放光罩層
-  // （審查意見：原本排成五角形，相鄰兩格太近，上方兩支箭頭縮成只剩箭頭頭、甚至反向）
-  const keys = ['deposit', 'litho', 'etchImplant', 'strip', 'measure'];
-  const bw = 88;
-  const textH = Math.max(...keys.map(k => para(0, 0, L(k), bw - 10, 10.5, INK, 'middle', 600).height));
-  const bh = 48 + textH + 6;
-  const r1 = 32, r2 = r1 + bh + 88, cols = [16, 126, 236];
-  const boxes = [[cols[0], r1], [cols[1], r1], [cols[2], r1], [cols[2], r2], [cols[0], r2]];
-  // 晶圓剖面的底：矽與一層材料（小圖寬 68）
-  const base = (x, y, film = true) => `<rect x="${x + 16}" y="${y + 34}" width="68" height="8" fill="${SI}" stroke="${INK_2}" stroke-width=".8"/>` + (film ? `<rect x="${x + 16}" y="${y + 28}" width="68" height="6" fill="${TEAL_L}" stroke="${TEAL}" stroke-width=".8"/>` : '');
-  const art = [
-    (x, y) => base(x, y) + [32, 50, 68].map(dx => arrow(x + dx, y + 8, x + dx, y + 24, TEAL, 1.2)).join(''),
-    (x, y) => base(x, y) + `<rect x="${x + 16}" y="${y + 22}" width="68" height="6" fill="${RESIST}" stroke="${AMBER}" stroke-width=".8"/>`
-      + `<path d="M${x + 16} ${y + 7} H${x + 42} M${x + 58} ${y + 7} H${x + 84}" stroke="${INK}" stroke-width="3"/>` + [46, 54].map(dx => arrow(x + dx, y + 4, x + dx, y + 20, '#d97706', 1.1)).join(''),
-    // 左半蝕刻出溝、右半佈植；兩邊都還有光阻，佈植箭頭停在光阻內
-    (x, y) => base(x, y, false) + `<rect x="${x + 16}" y="${y + 28}" width="12" height="6" fill="${TEAL_L}" stroke="${TEAL}" stroke-width=".8"/><rect x="${x + 38}" y="${y + 28}" width="10" height="6" fill="${TEAL_L}" stroke="${TEAL}" stroke-width=".8"/>`
-      + `<rect x="${x + 16}" y="${y + 22}" width="12" height="6" fill="${RESIST}" stroke="${AMBER}" stroke-width=".8"/><rect x="${x + 38}" y="${y + 22}" width="10" height="6" fill="${RESIST}" stroke="${AMBER}" stroke-width=".8"/>`
-      + `<rect x="${x + 52}" y="${y + 28}" width="32" height="6" fill="${TEAL_L}" stroke="${TEAL}" stroke-width=".8"/><rect x="${x + 66}" y="${y + 22}" width="18" height="6" fill="${RESIST}" stroke="${AMBER}" stroke-width=".8"/>`
-      + [56, 62, 70, 78].map(dx => arrow(x + dx, y + 6, x + dx, dx > 64 ? y + 25 : y + 30, RED, 1)).join('') + `<path d="M${x + 50} ${y + 4} L${x + 46} ${y + 42}" stroke="${MUTED}"/>`,
-    (x, y) => base(x, y, false) + `<rect x="${x + 16}" y="${y + 28}" width="12" height="6" fill="${TEAL_L}" stroke="${TEAL}" stroke-width=".8"/><rect x="${x + 38}" y="${y + 28}" width="46" height="6" fill="${TEAL_L}" stroke="${TEAL}" stroke-width=".8"/>`
-      + [30, 50, 70].map(dx => `<path d="M${x + dx} ${y + 8} c-3 5 -3 8 0 8 s3 -3 0 -8" fill="${BLUE_L}" stroke="${BLUE}"/>`).join(''),
-    (x, y) => base(x, y) + icon('microscope', x + 38, y + 2, 24, TEAL)
-  ];
-  boxes.forEach(([x, y], i) => {
-    svg += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="8" fill="#ffffff" stroke="${LINE}"/>` + art[i](x - 6, y)
-      + para(x + bw / 2, y + 56, L(keys[i]), bw - 10, 10.5, INK, 'middle', 600).svg;
-  });
-  const mid1 = r1 + bh / 2, mid2 = r2 + bh / 2, c = col => col + bw / 2;
-  svg += arrow(cols[0] + bw + 2, mid1, cols[1] - 2, mid1, TEAL, 1.5) + arrow(cols[1] + bw + 2, mid1, cols[2] - 2, mid1, TEAL, 1.5)
-    + arrow(c(cols[2]), r1 + bh + 2, c(cols[2]), r2 - 2, TEAL, 1.5) + arrow(cols[2] - 2, mid2, cols[0] + bw + 2, mid2, TEAL, 1.5)
-    + arrow(c(cols[0]), r2 - 2, c(cols[0]), r1 + bh + 2, TEAL, 1.5);
+  const { L, t, para, arrow } = tools(spec, en, kit);
+  let svg = t(170, 18, L('sameLoop'), 13, INK, 'middle', 800);
+  const w = 140, k = w / 150, th = 84, hh = 53, cols = [16, 184];
+  // 剖面：矽在 y = 64 以下，薄膜 50–64，光阻 38–50；開口固定在 60–90
+  const si = box('si', 10, 64, 130, 18), split = (m, y, h) => box(m, 10, y, 50, h, 0, 1.1) + box(m, 90, y, 50, h, 0, 1.1);
+  const pane = (x, y, h, art, up = 0) => box(['#f1f5f9', LINE], x, y, w, h, 7, 1) + `<g transform="translate(${x} ${y - up * k}) scale(${k.toFixed(4)})">${art}</g>`;
+  const label = (key, x, y) => para(x + w / 2, y + 15, L(key), w + 6, 12, INK, 'middle', 700);
+  const step = {
+    deposit: si + box('ox', 10, 50, 130, 14) + [[24, 14], [52, 24], [78, 12], [104, 22], [126, 13]].map(([x, y]) => dot('ox', x, y, 4)).join('') + [38, 91].map(x => go(x, 24, x, 45, TEAL, 1.9)).join(''),
+    litho: si + box('ox', 10, 50, 130, 14) + box('res', 10, 38, 130, 12) + [[10, 50], [90, 50]].map(([x, mw]) => box('dark', x, 9, mw, 6)).join('') + '<path d="M60 15H90V50H60Z" fill="#a78bfa" opacity=".4"/>' + [68, 82].map(x => go(x, 5, x, 36, SCENE_VIOLET, 1.8)).join(''),
+    etch: si + split('ox', 50, 14) + split('res', 38, 12) + [67, 75, 83].map(x => go(x, 33, x, 61, SCENE_VIOLET, 1.8)).join(''),
+    implant: si + box('dopN', 60, 64, 30, 9, 2, 1) + split('res', 44, 20) + [20, 34, 48, 102, 116, 130].map(x => go(x, 34, x, 53, SCENE_VIOLET, 1.5)).join('') + [67, 75, 83].map(x => go(x, 34, x, 70, SCENE_VIOLET, 1.5)).join(''),
+    strip: si + split('ox', 50, 14) + shape('steel', 'M65 4h20l-5 11h-10z', 1) + '<path d="M70 15h10l20 24c12 4 26 3 40 4v7H90v14H60V50H10v-7c14 -1 28 0 40 -4z" fill="#a5dff0" opacity=".7"/>' + [[30, 34, -9], [120, 33, 9]].map(([x, y, d]) => box('res', x - 6, y - 4, 12, 7, 1, 1) + go(x + d, y - 6, x + d * 2.4, y - 16, TEAL, 1.7)).join(''),
+    measure: si + split('ox', 50, 14) + shape('steel', 'M62 3h26v12l-7 9H69l-7 -9z', 1.2) + line('M75 25V62', BLUE, 1.8, '3 3') + line('M60 48V34M90 48V34', INK, 1.4) + go(75, 39, 61, 39, INK, 1.4) + go(75, 39, 89, 39, INK, 1.4)
+  };
+  const y1 = 30, la = label('deposit', cols[0], y1 + th), lb = label('litho', cols[1], y1 + th), t1 = Math.max(la.height, lb.height) + 4;
+  const y2 = y1 + th + t1 + 22, lc = label('etchImplant', cols[1], y2 + hh * 2 + 4), b2 = y2 + hh * 2 + 4 + lc.height + 4;
+  const y3 = b2 + 22, ld = label('strip', cols[1], y3 + th), le = label('measure', cols[0], y3 + th);
+  svg += pane(cols[0], y1, th, step.deposit) + la.svg + pane(cols[1], y1, th, step.litho) + lb.svg + pane(cols[1], y2, hh, step.etch, 28) + pane(cols[1], y2 + hh + 4, hh, step.implant, 28) + lc.svg + pane(cols[1], y3, th, step.strip) + ld.svg + pane(cols[0], y3, th, step.measure) + le.svg;
+  const cx = cols[1] + w / 2, bx = 32;
+  svg += go(cols[0] + w + 3, y1 + th / 2, cols[1] - 3, y1 + th / 2, TEAL, 2.2) + go(cx, y1 + th + t1 + 2, cx, y2 - 3, TEAL, 2.2) + go(cx, b2 + 2, cx, y3 - 3, TEAL, 2.2) + go(cols[1] - 3, y3 + th / 2, cols[0] + w + 3, y3 + th / 2, TEAL, 2.2) + go(bx, y3 - 4, bx, y1 + th + la.height + 10, TEAL, 2.2);
   // 圈內：每做一次微影就用一片光罩，稱為一個光罩層
-  const gy = r1 + bh;
-  svg += icon('reticle', c(cols[1]) - 12, gy + 6, 24, INK_2) + t(c(cols[1]), gy + 46, L('maskLayer'), 12, INK, 'middle', 700);
-  svg += para(c(cols[1]), gy + 61, L('oneMask'), 100, 10, INK_2).svg;
-  const leftBottom = r2 + bh;
+  const one = para(0, 0, L('oneMask'), 118, 11), my = (y1 + th + la.height + y3) / 2 - (56 + 20 + one.height) / 2 + 2, mx = 106;
+  svg += box('dark', mx - 28, my, 56, 50, 3) + box('glass', mx - 19, my + 8, 38, 34) + [[-13, 13, 26, 5], [-13, 23, 9, 13], [1, 23, 12, 5], [1, 32, 12, 4]].map(([dx, dy, bw2, bh2]) => box('dark', mx + dx, my + dy, bw2, bh2, 0, 0.6)).join('')
+    + t(mx, my + 68, L('maskLayer'), 12.5, INK, 'middle', 800) + para(mx, my + 84, L('oneMask'), 118, 11, INK_2).svg;
+  const leftBottom = y3 + th + Math.max(ld.height, le.height);
   // 右：FEOL、MOL、BEOL 剖面。接觸窗往上接到第一層金屬；分界用虛線，不畫成硬切
   const X0 = 352, X1 = 478, yB = 146, yM = 186, yS = 196;
   svg += `<rect x="${X0}" y="34" width="${X1 - X0}" height="${yS - 34}" fill="${LIGHT}" stroke="${LINE}"/><rect x="${X0}" y="${yB}" width="${X1 - X0}" height="${yM - yB}" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>`
@@ -100,29 +86,29 @@ function processLoop(spec, en, kit) {
   });
   svg += plugs.map(x => `<rect x="${x - 4}" y="${yB - 7}" width="8" height="7" fill="${COPPER}" stroke="${RED}" stroke-width=".7"/>`).join('');
   // 多層金屬：越往上越粗，導通孔相連
-  [[114, 14, 8, 22], [84, 22, 10, 30], [48, 36, 14, 40]].forEach(([y, w, h, pitch]) => {
-    for (let x = X0 + 6; x + w <= X1 - 4; x += pitch) svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${COPPER}" stroke="${RED}" stroke-width=".7"/>`;
+  [[114, 14, 8, 22], [84, 22, 10, 30], [48, 36, 14, 40]].forEach(([y, mw, h, pitch]) => {
+    for (let x = X0 + 6; x + mw <= X1 - 4; x += pitch) svg += `<rect x="${x}" y="${y}" width="${mw}" height="${h}" fill="${COPPER}" stroke="${RED}" stroke-width=".7"/>`;
   });
-  svg += [[379, 122, 139], [400, 94, 114], [426, 62, 84]].map(([x, y1, y2]) => `<rect x="${x}" y="${y1}" width="5" height="${y2 - y1}" fill="${COPPER}" stroke="${RED}" stroke-width=".6"/>`).join('');
+  svg += [[379, 122, 139], [400, 94, 114], [426, 62, 84]].map(([x, a, b]) => `<rect x="${x}" y="${a}" width="5" height="${b - a}" fill="${COPPER}" stroke="${RED}" stroke-width=".6"/>`).join('');
   svg += `<path d="M${X0 - 4} ${yB} H${X1 + 6} M${X0 - 4} ${yM} H${X1 + 6}" stroke="${INK}" stroke-dasharray="4 3"/>`;
   // 括號旁只放段名，基線對齊括號中點；每段做什麼列在剖面下方（審查意見：原本三組字依序往下排，對不到各自的括號）
   const segs = [['beol', 'beolDoes', 34, yB, BLUE], ['mol', 'molDoes', yB, yM, TEAL], ['feol', 'feolDoes', yM, yS + 30, PINK]];
-  segs.forEach(([name, , y1, y2, color]) => {
-    svg += `<path d="M${X1 + 10} ${y1 + 2} h4 V${y2 - 2} h-4" fill="none" stroke="${color}" stroke-width="1.6"/>` + t(X1 + 20, (y1 + y2) / 2 + 4, L(name), 12, color, 'start', 700);
+  segs.forEach(([name, , a, b, color]) => {
+    svg += `<path d="M${X1 + 10} ${a + 2} h4 V${b - 2} h-4" fill="none" stroke="${color}" stroke-width="1.6"/>` + t(X1 + 20, (a + b) / 2 + 4, L(name), 13, color, 'start', 800);
   });
-  let ny = yS + 30 + 22;
+  let ny = yS + 30 + 26;
   segs.forEach(([name, does, , , color]) => {
-    const body = para(394, ny, L(does), 228, 10.5, INK_2, 'start');
-    svg += t(352, ny, L(name), 11, color, 'start', 700) + body.svg;
-    ny += body.height + 4;
+    const body = para(398, ny, L(does), 224, 11.5, INK_2, 'start');
+    svg += t(352, ny, L(name), 11.5, color, 'start', 800) + body.svg;
+    ny += body.height + 7;
   });
-  ny += 8;
-  svg += `<rect x="352" y="${ny - 9}" width="10" height="10" fill="${W_PLUG}" stroke="${INK_2}"/>` + t(366, ny, L('contact'), 10.5, INK_2, 'start')
-    + `<rect x="440" y="${ny - 9}" width="10" height="10" fill="${COPPER}" stroke="${RED}"/>` + t(454, ny, L('metalLayer'), 10.5, INK_2, 'start');
-  const varies = para(352, ny + 20, L('varies'), 270, 10.5, INK_2, 'start');
-  const inside = para(352, ny + 22 + varies.height, en ? `${L('insideFab')}, ${L('differ')}` : `${L('insideFab')}，${L('differ')}`, 270, 10.5, MUTED, 'start');
+  ny += 10;
+  svg += `<rect x="352" y="${ny - 10}" width="12" height="12" fill="${W_PLUG}" stroke="${INK_2}"/>` + t(370, ny, L('contact'), 11.5, INK_2, 'start')
+    + `<rect x="446" y="${ny - 10}" width="12" height="12" fill="${COPPER}" stroke="${RED}"/>` + t(464, ny, L('metalLayer'), 11.5, INK_2, 'start');
+  const varies = para(352, ny + 26, L('varies'), 270, 11, INK_2, 'start');
+  const inside = para(352, ny + 32 + varies.height, en ? `${L('insideFab')}, ${L('differ')}` : `${L('insideFab')}，${L('differ')}`, 270, 11, INK_2, 'start');
   svg += varies.svg + inside.svg;
-  return { svg, height: Math.ceil(Math.max(leftBottom, ny + 22 + varies.height + inside.height) + 6) };
+  return { svg, height: Math.ceil(Math.max(leftBottom, ny + 32 + varies.height + inside.height) + 8) };
 }
 
 // ch11 MOL：取代四步方框，四步標題與註記照搬，以 A–D 標順序。底圖是 FEOL 圖最後一步的 NMOS 半邊（P 井、淺溝槽隔離、源汲極、閘極、Spacer、矽化物）。
@@ -218,72 +204,64 @@ function beolSteps(spec, en, kit) {
   return { svg, height: Math.max(252 + o + 6, p2 + p2h + 8) };
 }
 
-// ch11 光罩層數：上半是晶圓廠的俯視示意，一輪「沉積、微影、蝕刻、清洗、量測」，量測後回到沉積再做下一層；所有回圈都經過微影區入口，
-// 匯成一條粗線「重複進入」。右邊放大瓶頸機台的入口：剛投片與快完成的兩隊晶圓盒搶同一批機台，在機台前大量堆積。
-// 下半照搬比較方框：兩個光罩層數不同的產品各畫成一條由等長小格組成的長條（格數不標），每格是一層光罩；兩條各有一格放大，大小相同。不放數字（技術審查修正）
+// ch11 光罩層數：上半是同一台曝光機（光源、光罩、鏡頭、晶圓載台），剛投片與快完成的兩隊晶圓盒擠在門口；曝光完繞過蝕刻、清洗、量測、沉積再回來排隊，
+// 三條並排的回程線只代表「很多次」，不代表次數。下半是兩個光罩層數不同的產品：每格是一片光罩（格數不標），放在同一條天數軸上比總長，
+// 右邊各取一格放大，寬度相同。不放數字（技術審查修正）
 function maskCount(spec, en, kit) {
   const { L, t, para, arrow } = tools(spec, en, kit);
   let svg = '';
-  const boxes = [['dep', 24, 52], ['litho', 104, 96], ['etch', 214, 52], ['clean', 278, 52], ['meas', 342, 52]];
-  const by = 56, bh = 42;
-  boxes.forEach(([key, x, w]) => {
-    const hot = key === 'litho';
-    svg += `<rect x="${x}" y="${by}" width="${w}" height="${bh}" rx="5" fill="${hot ? AMBER_XL : '#ffffff'}" stroke="${hot ? AMBER : INK_2}" stroke-width="${hot ? 2.6 : 1}"/>`
-      + t(x + w / 2, hot ? by + 18 : by + 25, L(key), 11, INK, 'middle', 700) + (hot ? t(x + w / 2, by + 33, L('neck'), 9.5, AMBER, 'middle', 700) : '');
+  // 左：排隊的晶圓盒
+  const lot = (x, y, m) => foup(x, y, 0.64, m), NEW = ['#bae6fd', BLUE], OLD = ['#fde68a', AMBER];
+  svg += t(26, 22, L('newW'), 12, BLUE, 'start', 700) + [[28, 5], [55, 6]].map(([y, n]) => Array.from({ length: n }, (_, i) => lot(24 + (6 - n + i) * 29, y, NEW)).join('')).join('');
+  svg += [[111, 6], [138, 5]].map(([y, n]) => Array.from({ length: n }, (_, i) => lot(24 + (6 - n + i) * 29, y, OLD)).join('')).join('') + t(26, 182, L('oldW'), 12, AMBER, 'start', 700) + t(118, 105, L('pile'), 12.5, RED, 'middle', 800);
+  svg += line('M198 70C212 70 210 88 222 88', BLUE, 2) + go(218, 88, 234, 88, BLUE, 2) + line('M198 124C212 124 210 104 222 104', AMBER, 2) + go(218, 104, 234, 104, AMBER, 2);
+  // 中：曝光機
+  const mx = 237, mw = 118, c = mx + mw / 2;
+  svg += box(['#ffffff', AMBER], mx, 12, mw, 152, 8, 2.6) + t(c, 30, L('litho'), 13, INK, 'middle', 800) + t(c, 46, L('neck'), 11.5, AMBER, 'middle', 700)
+    + box('dark', c - 14, 53, 28, 10, 2) + `<path d="M${c - 8} 63H${c + 8}L${c + 20} 76H${c - 20}Z" fill="#a78bfa" opacity=".45"/>` + [[-32, 14], [-10, 8], [6, 7], [20, 12]].map(([dx, bw]) => box('dark', c + dx, 76, bw, 4, 0, 0)).join('') + line(`M${c - 34} 82H${c + 34}`, '#3b82f6', 2.6)
+    + `<path d="M${c - 20} 84H${c + 20}L${c + 15} 92H${c - 15}Z" fill="#a78bfa" opacity=".45"/>` + box('steel', c - 27, 91, 54, 34, 3) + [98, 108, 118].map((y, i) => `<ellipse cx="${c}" cy="${y}" rx="${20 - i * 3}" ry="3.6" fill="#e6f4fb" stroke="#3b82f6" stroke-width="1.2"/>`).join('')
+    + `<path d="M${c - 12} 125H${c + 12}L${c + 4} 139H${c - 4}Z" fill="#a78bfa" opacity=".5"/>` + disc(c, 141, 26, 'si', 3) + box('steel', c - 40, 152, 80, 7, 2);
+  const fight = para(c, 180, L('fight'), 150, 11.5, RED, 'middle', 700);
+  svg += fight.svg;
+  // 右：其餘四站，剖面與第一張循環圖相同
+  const base = box('si', 14, 62, 122, 18) + [14, 92].map(x => box('ox', x, 48, 44, 14)).join('');
+  const st = {
+    etch: base + [14, 92].map(x => box('res', x, 34, 44, 14)).join('') + [66, 75, 84].map(x => go(x, 10, x, 58, SCENE_VIOLET, 2.4)).join(''),
+    clean: base + shape('steel', 'M62 4h26l-6 12h-14z', 1.4) + '<path d="M68 16h14l22 20c10 3 20 4 32 4v8H92v14H58V48H14v-8c12 0 22 -1 32 -4z" fill="#a5dff0" opacity=".75"/>',
+    meas: base + shape('steel', 'M60 4h30v13l-8 9H68l-8 -9z', 1.4) + line('M75 27V60', BLUE, 2.2, '4 3') + line('M58 46V32M92 46V32M60 38H90', INK, 1.8),
+    dep: box('si', 14, 62, 122, 18) + box('ox', 14, 48, 122, 14) + [[34, 14], [75, 10], [116, 16]].map(([x, y]) => dot('ox', x, y, 5, 1.6)).join('') + [34, 75, 116].map(x => go(x, 23, x, 44, TEAL, 2.4)).join('')
+  };
+  const sw = 100, sh = 60, sx = [394, 524], sy = [12, 104];
+  const station = (key, x, y) => box(['#f1f5f9', LINE], x, y, sw, sh, 7, 1) + `<g transform="translate(${x} ${y}) scale(${(sw / 150).toFixed(4)})">${st[key]}</g>` + t(x + sw / 2, y + sh + 14, L(key), 12, INK, 'middle', 700);
+  svg += station('etch', sx[0], sy[0]) + station('clean', sx[1], sy[0]) + station('meas', sx[1], sy[1]) + station('dep', sx[0], sy[1]);
+  svg += go(mx + mw + 4, 42, sx[0] - 4, 42, TEAL, 2.2) + go(sx[0] + sw + 4, 42, sx[1] - 4, 42, TEAL, 2.2) + go(sx[1] + sw / 2, sy[0] + sh + 19, sx[1] + sw / 2, sy[1] - 3, TEAL, 2.2) + go(sx[1] - 4, sy[1] + sh / 2, sx[0] + sw + 4, sy[1] + sh / 2, TEAL, 2.2);
+  // 回程：從沉積下方繞過曝光機，回到隊伍中間；「重複進入」夾在線上
+  const ry = Math.max(sy[1] + sh + 36, 180 + fight.height + 12), bx = sx[0] + sw / 2, reW = textW(L('re'), 12.5) + 30, rcx = 226;
+  svg += [0, 1, 2].map(i => line(`M${bx + 6 - i * 6} ${sy[1] + sh + 20}V${ry + 6 - i * 6}H${5 + i * 5}V${101 - i * 5 + 5}H40`, TEAL, 1.5) + go(36, 106 - i * 5, 48, 106 - i * 5, TEAL, 1.5)).join('')
+    + box(['#ffffff', TEAL], rcx - reW / 2, ry - 12, reW, 24, 12, 1.5) + t(rcx, ry + 4.5, L('re'), 12.5, AMBER, 'middle', 800) + t(rcx, ry + 28, L('back'), 12, TEAL, 'middle', 700);
+  // 下半：兩個光罩層數不同的產品，一格是一片光罩
+  const y0 = ry + 42, cell = 25, reticle = (x, y, w, h, m) => box(m, x, y, w, h, 0, 1) + box('dark', x + w * 0.2, y + h * 0.2, w * 0.6, h * 0.6, 1, 0) + box(['#ffffff', ''], x + w * 0.34, y + h * 0.34, w * 0.12, h * 0.32) + box(['#ffffff', ''], x + w * 0.54, y + h * 0.34, w * 0.12, h * 0.32);
+  svg += `<path d="M16 ${y0} H624" stroke="${LINE}"/>` + t(16, y0 + 22, L('two'), 13, INK, 'start', 800);
+  const bars = [[6, ['#e2e8f0', '#475569'], y0 + 40], [10, 'die', y0 + 72]], bh = 24, axY = y0 + 124, zx = 344, zw = 60, zh = 44;
+  bars.forEach(([n, m, y], i) => {
+    const x2 = 16 + n * cell, zy = y0 + 34 + i * (zh + 6), stroke = i ? TEAL : '#475569';
+    svg += line(`M${x2} ${y}L${zx} ${zy}M${x2} ${y + bh}L${zx} ${zy + zh}`, stroke, 1.1, '3 2.5') + Array.from({ length: n }, (_, j) => reticle(16 + j * cell, y, cell, bh, m)).join('') + `<rect x="${x2 - cell}" y="${y}" width="${cell}" height="${bh}" fill="none" stroke="${INK}" stroke-width="2"/>` + reticle(zx, zy, zw, zh, m)
+      + line(`M${x2} ${y + bh + 2}V${axY}`, '#64748b', 1.1, '2 2') + dot([stroke, ''], x2, axY, 3.6);
   });
-  // 每一層光罩都繞一圈；四條回圈只是代表「很多次」，不代表次數
-  [0, 1, 2, 3].forEach(i => {
-    svg += `<path d="M${352 + i * 9} ${by + bh} V${by + bh + 10 + i * 8} H${50 - i * 6} V${by + bh}" fill="none" stroke="${TEAL}" stroke-opacity="${0.5 + i * 0.15}" stroke-width="1.2"/>` + thinArrow(50 - i * 6, by + bh + 6, 50 - i * 6, by + bh + 1, TEAL, 1.2);
-  });
-  svg += `<path d="M76 ${by + 21} H90" stroke="${AMBER}" stroke-width="5"/><path d="M89 ${by + 13} L103 ${by + 21} L89 ${by + 29} Z" fill="${AMBER}"/>` + t(89, by - 8, L('re'), 10.5, AMBER, 'middle', 700);
-  [[200, 214], [266, 278], [330, 342]].forEach(([a, b]) => { svg += arrow(a, by + 21, b, by + 21, TEAL, 1.3); });
-  svg += para(208, by + bh + 52, L('back'), 360, 10.5, TEAL, 'middle', 600).svg;
-  // 右：瓶頸機台的入口
-  const cx = 416, cw = 208, cy = 16, ch = 186;
-  svg += card(cx, cy, cw, ch, '#ffffff', AMBER) + t(cx + cw / 2, cy + 20, L('neck'), 11.5, AMBER, 'middle', 800);
-  const foup = (x, y, c, s) => `<rect x="${x}" y="${y}" width="16" height="11" rx="2" fill="${c}" stroke="${s}" stroke-width=".8"/><path d="M${x + 5} ${y} v-2 h6 v2" fill="none" stroke="${s}" stroke-width=".8"/>`;
-  const pile = (y0, c, s, cols) => cols.map((n, i) => Array.from({ length: n }, (_, j) => foup(cx + 14 + i * 20, y0 - j * 14, c, s)).join('')).join('');
-  const tx = cx + cw - 78;
-  svg += `<rect x="${tx}" y="${cy + 70}" width="72" height="56" rx="5" fill="${AMBER_XL}" stroke="${AMBER}" stroke-width="2.6"/>` + t(tx + 36, cy + 102, L('litho'), 9.5, INK, 'middle', 700);
-  svg += t(cx + 14, cy + 42, L('newW'), 10.5, BLUE, 'start', 700) + pile(cy + 80, BLUE_L, BLUE, [3, 2, 3, 2, 1]);
-  svg += pile(cy + 146, AMBER_L, AMBER, [2, 3, 2, 3, 1]) + t(cx + 14, cy + 174, L('oldW'), 10.5, AMBER, 'start', 700);
-  svg += `<path d="M${cx + 116} ${cy + 86} C ${tx - 16} ${cy + 86}, ${tx - 16} ${cy + 94}, ${tx - 4} ${cy + 94}" fill="none" stroke="${BLUE}" stroke-width="1.4"/><path d="M${cx + 116} ${cy + 140} C ${tx - 16} ${cy + 140}, ${tx - 16} ${cy + 102}, ${tx - 4} ${cy + 102}" fill="none" stroke="${AMBER}" stroke-width="1.4"/>`
-    + thinArrow(tx - 8, cy + 94, tx - 1, cy + 94, BLUE, 1.4) + thinArrow(tx - 8, cy + 102, tx - 1, cy + 102, AMBER, 1.4);
-  svg += para(cx + cw - 8, cy + 142, L('fight'), 84, 10, RED, 'end', 700).svg;
-  svg += t(cx + 64, cy + 106, L('pile'), 10, RED, 'middle', 700);
-  // 下半：兩個光罩層數不同的產品
-  const ly = cy + ch + 26;
-  svg += t(16, ly, L('two'), 12, INK, 'start', 800);
-  const cell = 20, bars = [[6, '#e2e8f0', MUTED], [10, TEAL_L, TEAL]];
-  bars.forEach(([n, c, s], i) => {
-    const y = ly + 14 + i * 26;
-    svg += Array.from({ length: n }, (_, j) => `<rect x="${24 + j * cell}" y="${y}" width="${cell}" height="16" fill="${c}" stroke="${s}" stroke-width=".8"/>`).join('')
-      + `<path d="M${24 + n * cell} ${y - 3} v22" stroke="${INK_2}" stroke-dasharray="2 2"/>`;
-  });
-  // 左欄：只看總天數；右欄：每層光罩幾天（兩條各取一格放大，大小相同）
-  const c1 = ly + 92, c2x = 330;
-  const col = (x, y, title, items, mk) => {
-    let out = t(x, y, L(title), 11.5, INK, 'start', 700), yy = y + 18;
+  // 共用的天數軸；右邊兩格上下對齊，寬度相同
+  svg += line(`M16 ${axY - 5}v10`, INK_2, 1.6) + go(16, axY, 296, axY, INK_2, 1.6) + kit.iconAt('clock', 300, axY - 8, 17, INK_2) + [0, 1].map(s => go(zx + zw / 2, y0 + 139, zx + (s ? zw : 0), y0 + 139, INK_2, 1.6)).join('') + line(`M${zx} ${y0 + 134}v10M${zx + zw} ${y0 + 134}v10`, INK_2, 1.4);
+  const col = (x, y, title, items, mk, width) => {
+    let out = t(x, y, L(title), 12.5, INK, 'start', 800), yy = y + 19;
     items.forEach((key, j) => {
-      const p = para(x + 16, yy, L(key), 270, 10.5, INK_2, 'start');
+      const p = para(x + 16, yy, L(key), width, 11.5, INK_2, 'start');
       out += (mk[j] ? mk[j](x + 6, yy - 4) : `<circle cx="${x + 6}" cy="${yy - 4}" r="2.5" fill="${MUTED}"/>`) + p.svg;
       yy += p.height + 4;
     });
     return { svg: out, bottom: yy };
   };
-  const left = col(16, c1, 't1', ['i1a', 'i1b'], [null, (x, y) => xmark(x, y, 3.5)]);
-  // 放大：兩條各取最後一格，放大成同樣大小、上下對齊，左右兩條虛線標出寬度相同
-  const zx = 344, zw = 40, zh = 32, za = ly + 4, zb = ly + 42;
-  bars.forEach(([n, c, st], i) => {
-    const y = ly + 14 + i * 26, x2 = 24 + n * cell, zy = i ? zb : za;
-    svg += `<rect x="${x2 - cell}" y="${y}" width="${cell}" height="16" fill="none" stroke="${st}" stroke-width="2"/>`
-      + `<path d="M${x2} ${y} L${zx} ${zy} M${x2} ${y + 16} L${zx} ${zy + zh}" fill="none" stroke="${st}" stroke-dasharray="3 2"/>`
-      + `<rect x="${zx}" y="${zy}" width="${zw}" height="${zh}" fill="${c}" stroke="${st}" stroke-width="1.4"/>`;
-  });
-  svg += `<path d="M${zx} ${za - 3} V${zb + zh + 3} M${zx + zw} ${za - 3} V${zb + zh + 3}" stroke="${INK_2}" stroke-dasharray="1.5 2"/>`;
-  const right = col(c2x, c1, 't2', ['i2a', 'i2b', 'i2c'], [null, null, (x, y) => tick(x + 1, y, 0.8)]);
-  svg += left.svg + right.svg;
-  return { svg, height: Math.ceil(Math.max(left.bottom, right.bottom) + 2) };
+  const left = col(16, axY + 28, 't1', ['i1a', 'i1b'], [null, (x, y) => xmark(x, y, 3.5)], 290);
+  const right = col(424, y0 + 48, 't2', ['i2a', 'i2b', 'i2c'], [null, null, (x, y) => tick(x + 1, y, 0.8)], 184);
+  return { svg: svg + left.svg + right.svg, height: Math.ceil(Math.max(left.bottom, right.bottom, y0 + 146) + 2) };
 }
 
 // ch11 跨層熱預算：取代四步流程，段名照搬。線性 °C 縱軸只在軸頂標「°C」；四根浮動區間條：FEOL 600–1050°C、MOL 400–550°C，
@@ -327,5 +305,64 @@ function tierThermal(spec, en, kit) {
   return { svg, height: Math.ceil(bottom + 4) };
 }
 
-export const PICTORIALS = { processLoop, molSteps, beolSteps, maskCount, tierThermal };
+// ── 定量定律與三大異常的小場景（4.5.0）：剖面、曲線與實物，字都在規格裡 ──
+const COBALT = ['#d5dce5', INK]; // 鈷、鉬等無阻障金屬：比閘極淺，兩者相鄰時分得開
+const NISI = ['#334155', '#0f172a']; // 金屬矽化物
+// 遞減的溫度階梯：每一階放該段做出來的東西（閘極、接觸窗、銅線、疊起來的晶粒），由熱到冷
+const budgetSteps = () => [[6, 34, '#fb923c'], [41, 50, '#fdba74'], [76, 64, '#ffedd5'], [111, 72, '#e0f2fe']].map(([x, y, fill], i) => box([fill, i < 3 ? WARM : '#0e7490'], x, y, 33, 86 - y)).join('')
+  + box('si', 11, 28, 23, 6, 0, 1) + box('poly', 18, 17, 9, 11, 0, 1) + [50, 62].map(x => box('w', x, 36, 5, 14, 0, 1)).join('') + box('gate', 55.5, 42, 6, 8, 0, 1)
+  + [81, 91, 101].map(x => box('cu', x, 55, 6, 9, 0, 1)).join('') + box('cu', 81, 46, 26, 6, 0, 1) + box('cu', 91, 52, 6, 3, 0, 1)
+  + box('die', 115, 65, 25, 7, 0, 1) + box('hbm', 118, 57, 19, 7, 0, 1) + line('M44 14C70 16 96 24 122 42', WARM, 1.8, '4 3') + go(118, 38.6, 126, 45.6, WARM, 1.8);
+// 假閘極撐過高溫，之後才換成高介電層加金屬閘極
+const gateFrame = x => box('si', x, 60, 56, 22) + [x, x + 41].map(v => box('dopN', v, 60, 15, 11, 0, 1)).join('') + [x + 13, x + 38].map(v => box('nit', v, 32, 5, 28, 0, 1)).join('');
+// 假閘極撐過高溫，之後才換成高介電層加金屬閘極
+const dummyGateSwap = () => gateFrame(6) + box('poly', 24, 32, 20, 28) + heat(17, 26, 34, 18) + go(66, 50, 84, 50, TEAL, 2.4)
+  + gateFrame(88) + box('hk', 106, 32, 20, 28, 0, 1) + box('gate', 110, 32, 12, 24, 0, 1) + box('gate', 110, 5, 12, 10, 0, 1) + go(116, 17, 116, 30, TEAL, 1.9);
+// 接觸窗剖面：電流從左邊的通道流進源汲極，再往上進接觸窗；fill 是孔裡的東西
+const contactFrame = fill => box('si', 6, 60, 84, 24) + shape('dopN', 'M28 60H90V74H36C30 74 28 67 28 60Z', 1) + box('ox', 28, 8, 62, 52, 0, 1) + box('gate', 8, 34, 14, 23, 0, 1) + box('hk', 8, 57, 14, 3, 0, 0.8) + box('nit', 22, 34, 6, 26, 0, 1)
+  + fill;
+// 接觸窗縮短：電流擠在靠通道的那一側，電阻隨長度縮短急升
+const contactCrowding = () => contactFrame(box('w', 40, 8, 20, 49, 0, 1) + box(NISI, 40, 57, 20, 4, 0, 0.8)) + [[42.5, 24], [46, 30], [50.5, 38]].map(([x, top], i) => line(`M10 ${62.4 + i * 1.6}H${28 + i * 3}Q${x} ${63.5 + i * 3.5} ${x} 54V${top + 6}`, WARM, 1.4) + go(x, top + 10, x, top, WARM, 1.2)).join('')
+  + axes(102, 16, 38, 58) + plot(106, 20, 32, 50, u => Math.min(1, 0.16 / (u + 0.16)), WARM, 2.4) + dot([WARM, ''], 108.4, 32, 3.2);
+// 奈秒雷射脈衝打進開好的接觸窗，只加熱源汲極最表面：電阻率下降，整條曲線往下移
+const laserContact = () => contactFrame(box(['#ffffff', '#3b82f6'], 40, 7.4, 20, 52.6, 0, 1)) + '<path d="M41 4H59V59.4H41Z" fill="#a78bfa" opacity=".35"/>' + [12, 21, 30].map(y => line(`M43 ${y}h14`, SCENE_VIOLET, 3.2)).join('') + go(50, 38, 50, 57, SCENE_VIOLET, 2)
+  + box('hot', 36, 60, 28, 5, 0, 1) + [[34, 69], [44, 70], [54, 69], [64, 70], [74, 67], [82, 70]].map(([x, y]) => dot([TEAL, ''], x, y, 1.7)).join('')
+  + axes(102, 16, 38, 58) + plot(106, 20, 32, 50, u => Math.min(1, 0.16 / (u + 0.16)), '#94a3b8', 1.6, '3 2.5') + plot(106, 20, 32, 50, u => 0.42 * Math.min(1, 0.16 / (u + 0.16)), TEAL, 2.4) + go(120, 40, 120, 60, TEAL, 1.6);
+// 正面供電：電流從頂層穿過許多層又細又長的導通孔，走到電晶體時只剩一點
+const powerRows = [[11, 9], [26, 7], [39, 6], [51, 5], [62, 4]];
+const frontPowerPath = () => box('ox', 6, 6, 96, 67, 0, 1) + box('si', 6, 73, 96, 12) + [48, 63].map(x => box('dopN', x, 73, 10, 6, 0, 0.8)).join('') + powerRows.map(([y, h], i) => box('cu', 12 + i * 3, y, 84 - i * 6, h, 0, 1)).join('')
+  + powerRows.map(([y, h], i) => box('cu', [78, 34, 70, 42, 66][i], y + h, [5, 4, 3.4, 3, 3][i], [6, 6, 6, 6, 7][i], 0, 0.8)).join('')
+  + line('M14 15.5H80.5V29.5H36V42H71.7V54H43.5V64H67.5V66', WARM, 1.6) + go(67.5, 64, 67.5, 77, WARM, 1.6) + box('gate', 57, 67, 7, 6, 0, 0.8)
+  + [[12, 30], [28, 24], [44, 17], [60, 10], [76, 5]].map(([y, w], i) => box([i > 2 ? '#fdba74' : '#e2e8f0', i > 2 ? WARM : SLATE], 110, y, w, 9, 1, 1)).join('');
+// 背面供電：晶背厚銅經一根短而粗的穿孔直接接到電晶體，正面只剩訊號線
+const backPowerPath = () => box('ox', 6, 6, 96, 32, 0, 1) + [[9, 5], [17, 4], [24, 3]].map(([y, h], i) => Array.from({ length: 5 }, (_, k) => box('cu', 12 + k * 17.6, y, 13 - i * 2, h, 0, 0.7)).join('')).join('')
+  + box('si', 6, 38, 96, 14) + box('gate', 48, 31, 9, 7, 0, 0.8) + [36, 59].map(x => box('dopN', x, 38, 11, 6, 0, 0.8)).join('') + box('ox', 6, 52, 96, 10, 0, 1)
+  + box('cu', 58, 44, 13, 20, 0, 1) + box('cu', 10, 62, 88, 22) + `<path d="M58.8 60h11.4v4h-11.4z" fill="#f4b183"/>` + go(16, 74, 54, 74, TEAL, 2.4) + go(64.5, 74, 64.5, 47, TEAL, 2.4)
+  + [[12, 30], [28, 29], [44, 28], [60, 27], [76, 26]].map(([y, w]) => box('die', 110, y, w, 9, 1, 1)).join('');
+
+// 三大異常：矽化物在超溫後斷成一顆顆球，源汲極表面不再連續
+const saliFrame = () => box('si', 6, 52, 138, 32) + shape('dopN', 'M10 52H60V60C60 68 54 70 46 70H10Z', 1) + shape('dopN', 'M140 52H90V60C90 68 96 70 104 70H140Z', 1)
+  + box('poly', 62, 24, 26, 28) + [56, 88].map(x => box('nit', x, 26, 6, 26, 0, 1)).join('');
+const silicideBalls = () => saliFrame() + [[16, 4], [29, 5], [43, 3.6], [98, 4.6], [112, 3.6], [126, 5]].map(([x, r]) => oval(NISI, x, 52, r + 1.6, r, 1)).join('') + [[68, 3.4], [80, 4]].map(([x, r]) => oval(NISI, x, 24, r + 1.4, r, 1)).join('')
+  + heat(16, 38, 26, 22) + heat(108, 38, 26, 22) + ring(36, 52, 13);
+// 熱預算金字塔：越後面的階越涼；配方溫度超過該階就被停止號擋下，晶圓盒進不了機台
+const thermalInterlock = () => [[4, 66, 58, '#fb923c'], [11, 48, 44, '#fdba74'], [18, 30, 30, '#ffedd5'], [25, 12, 16, '#e0f2fe']].map(([x, y, w, fill], i) => box([fill, i < 3 ? WARM : '#0e7490'], x, y, w, 17)).join('')
+  + line('M67 83H146', SLATE, 1.6) + `<g transform="translate(67 56) scale(.66)">${box('steel', 0, 5, 40, 34, 4)}${line('M12 0h16M14 0v5M26 0v5', SLATE, 2.4)}${[14, 21, 28].map(v => line(`M7 ${v}h26`, WARM, 2.6)).join('')}</g>`
+  + box(['#ffffff', WARM], 77, 14, 7, 26, 3.5, 1.4) + dot([WARM, ''], 80.5, 43, 5.6) + line('M80.5 41V20', WARM, 3)
+  + box('steel', 121, 36, 25, 47, 3) + box(['#ffffff', SLATE], 125, 44, 17, 14, 1, 1) + line('M139 36v-6', SLATE, 1.6) + dot([TEAL, ''], 139, 27, 3.4)
+  + box('dark', 105, 36, 5, 47, 1) + shape([WARM, '#ffffff'], 'M103 14H112L118.5 20.5V29.5L112 36H103L96.5 29.5V20.5Z', 1) + line('M101.5 25H113.5', '#ffffff', 3.6);
+// 接觸窗夾在兩個閘極之間：柱內有空洞，左側的側壁被吃薄，和閘極短路
+const sacFrame = (thin, fill) => box('si', 6, 68, 138, 16) + box('dopN', 50, 68, 50, 10, 0, 1) + box('ox', 6, 6, 138, 62, 0, 1) + [10, 104].map(x => box('gate', x, 34, 36, 34, 0, 1)).join('')
+  + (thin ? shape('nit', 'M46 68V46Q47 34 50 34V68Z', 1) + box('nit', 95, 27, 9, 41, 0, 1) : [46, 95].map(x => box('low', x, 27, 9, 41, 0, 1.2)).join('') + [10, 104].map(x => box('nit', x, 27, 36, 7, 0, 1)).join(''))
+  + fill;
+const sacVoidShort = () => sacFrame(true, shape('w', 'M46 6H104V27H95V68H50V46L46 34Z', 1) + shape(['#ffffff', WARM], 'M75 20C81 28 82 46 77 58C74 62 70 60 69 54C67 42 68 28 75 20Z', 1.6)) + line('M36 40L43 44L39 48L50 53', WARM, 2.6) + ring(44, 46, 13);
+const sacSeamless = () => sacFrame(false, shape(COBALT, 'M46 6H104V27H95V68H55V27H46Z', 1)) + [65, 75, 85].map(x => go(x, 60, x, 24, TEAL, 2)).join('') + good(134, 16, 7);
+// 淺溝槽邊緣：氧化物凹陷，閘極往下包住尖角；右邊的電流曲線在導通前多出一個駝峰
+const stiFrame = (corner, oxide, gate) => shape('ox', oxide, 1.2) + shape('si', corner, 1.2) + shape('gate', gate, 1.2);
+const stiDivotHump = () => stiFrame('M6 48H46L52 84H6Z', 'M47.8 59C53 62 58 47 68 46H92V84H52Z', 'M6 14H92V46H68C58 47 54 60 50.4 59.6L48.8 45H6Z') + line('M7 46.5H47.2L49 57.5', '#c4b5fd', 2.8) + ring(50, 51, 13)
+  + axes(104, 14, 36, 62) + line('M107 73C112 71 113 58 118 54C122 52 123 46 126 36C129 25 133 21 139 20', WARM, 2.4) + line('M113 73C119 71 122 50 126 36', '#94a3b8', 1.4, '3 2.5');
+const stiRoundCorner = () => stiFrame('M6 48H37Q46.6 48 48 60L52 84H6Z', 'M37 48V45H92V84H52L48 60Q46.6 48 37 48Z', 'M6 14H92V45H6Z') + line('M7 46.5H40', '#c4b5fd', 2.8) + line('M36 48Q46.6 48 48 61', TEAL, 3.2)
+  + axes(104, 14, 36, 62) + line('M113 73C119 71 122 50 126 36C129 25 133 21 139 20', TEAL, 2.4);
+
+export const PICTORIALS = { processLoop, molSteps, beolSteps, maskCount, tierThermal, budgetSteps, dummyGateSwap, contactCrowding, laserContact, frontPowerPath, backPowerPath, silicideBalls, thermalInterlock, sacVoidShort, sacSeamless, stiDivotHump, stiRoundCorner };
 export { processLoop, molSteps, beolSteps, maskCount, tierThermal };

@@ -392,19 +392,25 @@ export const SECTION_DIAGRAMS = [
         "zh": "遞減熱預算定律",
         "en": "Decreasing thermal budget law",
         "leafZh": "改採 RMG 後閘極整合",
-        "leafEn": "Requires RMG gate-last integration"
+        "leafEn": "Requires RMG gate-last integration",
+        "art": "budgetSteps",
+        "leafArt": "dummyGateSwap"
       },
       {
         "zh": "中段接觸電阻傳輸線模型",
         "en": "MOL contact resistance TLM law",
-        "leafZh": "奈秒雷射退火壓低接觸電阻率",
-        "leafEn": "Nanosecond laser anneal lowers resistivity"
+        "leafZh": "奈秒雷射退火\u200b壓低接觸電阻率",
+        "leafEn": "Nanosecond laser anneal lowers resistivity",
+        "art": "contactCrowding",
+        "leafArt": "laserContact"
       },
       {
         "zh": "閘延遲與背面供電壓降定律",
         "en": "RO delay and BSPDN IR-drop law",
         "leafZh": "確立背面供電為標準架構",
-        "leafEn": "Establishes backside power as the standard"
+        "leafEn": "Establishes backside power as the standard",
+        "art": "frontPowerPath",
+        "leafArt": "backPowerPath"
       }
     ]
   },
@@ -415,6 +421,7 @@ export const SECTION_DIAGRAMS = [
     "foldTables": true,
     "type": "branch",
     "foldSection": true,
+    "tone": "risk",
     "captionZh": "跨層整合三大異常與對應的永久防呆對策",
     "captionEn": "Three classic integration failures and the countermeasure for each.",
     "root": {
@@ -428,21 +435,27 @@ export const SECTION_DIAGRAMS = [
         "en": "Overheated silicide agglomeration",
         "leafZh": "熱預算金字塔並由 MES 攔截",
         "leafEn": "Thermal budget hierarchy interlocked in MES",
-        "icon": "thermometer"
+        "icon": "thermometer",
+        "art": "silicideBalls",
+        "leafArt": "thermalInterlock"
       },
       {
         "zh": "中段接觸孔空洞與短路",
         "en": "MOL contact void and SAC short",
         "leafZh": "低介電側壁加無氟鈷／鉬填孔",
         "leafEn": "Low-k spacers and F-free Co/Mo plugs",
-        "icon": "step"
+        "icon": "step",
+        "art": "sacVoidShort",
+        "leafArt": "sacSeamless"
       },
       {
         "zh": "STI 凹陷與漏電駝峰",
         "en": "STI corner divot and leakage hump",
         "leafZh": "轉角圓滑化氧化並控氧化層損耗",
         "leafEn": "Corner-rounding oxidation, oxide-loss budget",
-        "icon": "profile"
+        "icon": "profile",
+        "art": "stiDivotHump",
+        "leafArt": "stiRoundCorner"
       }
     ]
   },

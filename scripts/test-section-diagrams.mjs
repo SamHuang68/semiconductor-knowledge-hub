@@ -3,7 +3,7 @@ import { readdirSync } from 'node:fs';
 import { SECTION_DIAGRAMS } from '../data/section-diagrams.js';
 import { headingPattern, insertSectionDiagrams, renderSectionDiagram } from '../section-diagrams.js';
 import { ICON_NAMES } from '../icons.js';
-import { PICTORIALS } from '../pictorials.js';
+import { PICTORIALS, PICTORIAL_COUNT } from '../pictorials.js';
 
 const chapters = {};
 for (const file of readdirSync(new URL('../data/chapters/', import.meta.url)).filter(f => f.endsWith('.js'))) {
@@ -35,7 +35,10 @@ const sectionText = (html, heading) => {
   return part.replace(/<[^>]+>/g, ' ');
 };
 
+assert.equal(Object.keys(PICTORIALS).length, PICTORIAL_COUNT, '各章的繪製函式名稱不得重複');
+
 const seen = new Set();
+const scenes = new Map();
 let pictorials = 0, fromFigure = 0;
 for (const spec of SECTION_DIAGRAMS) {
   const id = `${spec.chapterId}「${spec.headingZh}」`;
@@ -75,7 +78,7 @@ for (const spec of SECTION_DIAGRAMS) {
     assert.ok(text && text.trim(), `${id} 有空白中文標籤`);
     assert.ok(digitsOk(text, 'zh'), `${id} 圖內文字不得帶數字（或數字不在該段正文）：${text}`);
     assert.doesNotMatch(text, SIMPLIFIED, `${id} 圖內文字含簡體字：${text}`);
-    assert.ok([...text].length <= LIMITS.zh[kind], `${id} 中文${kind}過長：${text}`);
+    assert.ok([...text.replaceAll('\u200b', '')].length <= LIMITS.zh[kind], `${id} 中文${kind}過長：${text}`);
   }
   for (const [text, kind] of enNodes) {
     assert.ok(text && text.trim(), `${id} 有空白英文標籤`);
@@ -101,6 +104,18 @@ for (const spec of SECTION_DIAGRAMS) {
 
   // 節點圖示：名稱須在 icons.js 註冊表內
   const iconsOf = node => Object.entries(node).flatMap(([key, value]) => (key === 'icon' ? [value] : value && typeof value === 'object' ? iconsOf(value) : []));
+  // 小場景（4.5.0）：存在、不含文字（字都在規格裡）、不重複使用，而且畫了夠多東西
+  for (const node of [...(spec.steps || []), ...(spec.branches || []), ...(spec.columns || [])]) for (const key of ['art', 'leafArt', 'titleArt']) {
+    const name = node[key];
+    if (!name) continue;
+    assert.equal(typeof PICTORIALS[name], 'function', `${id} 找不到場景 ${name}`);
+    assert.ok(!scenes.has(name), `${id} 場景 ${name} 已用在 ${scenes.get(name)}，不同的情形要畫不同的圖`);
+    scenes.set(name, id);
+    const art = PICTORIALS[name]();
+    assert.doesNotMatch(art, /<text|NaN|undefined/, `${id} 場景 ${name} 不得含文字或無效座標`);
+    assert.ok((art.match(/<(?:rect|path|circle|ellipse)\b/g) || []).length >= 4, `${id} 場景 ${name} 畫得太少，看不出是什麼`);
+  }
+  if (spec.tone) assert.ok(spec.type === 'branch' && ['risk', 'effect', 'test'].includes(spec.tone), `${id} tone 只用在分支圖，值為 risk、effect 或 test`);
   for (const name of iconsOf(spec)) assert.ok(ICON_NAMES.includes(name), `${id} 節點圖示不存在：${name}`);
 
   // 圖說：數字須出現在該段正文
@@ -125,9 +140,10 @@ for (const spec of SECTION_DIAGRAMS) {
     const caption = lang === 'zh' ? spec.captionZh : spec.captionEn;
     assert.ok(shownText(captionPart).includes(caption.replace(/\s+/g, '')), `${id} ${lang} 圖說沒有出現在 figcaption`);
     const shown = shownText(svgPart);
+    assert.ok(!figure.includes('\u200b'), `${id} ${lang} 斷行標記不可輸出到圖中`); // 4.5.0：資料用 \u200b 指定中文斷點
     // 直式雙引號不單獨落在行首或行尾（2.19.0 曾把 "consuming" 的閉引號斷到下一行）
     assert.doesNotMatch(svgPart, /<text\b[^>]*>&quot;(?![A-Za-z0-9])|\s&quot;<\/text>/, `${id} ${lang} 雙引號被斷到行首或行尾`);
-    for (const text of specTexts(spec, lang).filter(t => t !== caption)) assert.ok(shown.includes(text.replace(/\s+/g, '')), `${id} ${lang} 規格文字沒有出現在圖中：${text}`);
+    for (const text of specTexts(spec, lang).filter(t => t !== caption)) assert.ok(shown.includes(text.replace(/[\s\u200b]+/g, '')), `${id} ${lang} 規格文字沒有出現在圖中：${text}`);
   }
 }
 

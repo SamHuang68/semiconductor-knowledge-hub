@@ -346,8 +346,8 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "swingScale",
     "sourcedNumbers": true,
-    "sourceZh": "次臨界擺幅數值出自本段表格，是典型範圍，不是單一元件的量測值；刻度尺從 55 到 125 mV/dec 線性排列，不印刻度。",
-    "sourceEn": "Subthreshold swing values come from the table in this section: typical ranges, not measurements of one device. The scale runs linearly from 55 to 125 mV/dec without printed ticks.",
+    "sourceZh": "次臨界擺幅數值出自本段表格，是典型範圍，不是單一元件的量測值；刻度尺從 55 到 125 mV/dec 線性排列，不印刻度。上方曲線的斜率用同一組數值，範圍取中間值。",
+    "sourceEn": "Subthreshold swing values come from the table in this section: typical ranges, not measurements of one device. The scale runs linearly from 55 to 125 mV/dec without printed ticks. The curves above use the same values for their slopes, taking the middle of each range.",
     "captionZh": "三大元件物理定律，以及次臨界擺幅的數值位置",
     "captionEn": "Three device physics laws, and where the subthreshold swing values fall",
     "labels": [
@@ -444,6 +444,11 @@ export const SECTION_DIAGRAMS = [
         "en": "95–120"
       },
       {
+        "key": "leak",
+        "zh": "漏電",
+        "en": "Leakage"
+      },
+      {
         "key": "worse",
         "zh": "惡化",
         "en": "Degrades"
@@ -459,8 +464,8 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "bandgapBars",
     "sourcedNumbers": true,
-    "sourceZh": "能隙數值出自本段表格，是室溫的典型值；長條從 0 eV 起按比例。下方三欄沿用原本的重點。",
-    "sourceEn": "Bandgap values come from the table in this section and are typical room-temperature values. Bars start at 0 eV and are to scale. The three columns below keep the original key points.",
+    "sourceZh": "能隙數值出自本段表格，是室溫的典型值；長條從 0 eV 起按比例。下方能帶圖的兩個能隙同比例，電流曲線與電路為示意。",
+    "sourceEn": "Bandgap values come from the table in this section and are typical room-temperature values. Bars start at 0 eV and are to scale. The two gaps in the band sketch share one scale. The current curves and the circuit are schematic.",
     "captionZh": "五種半導體的能隙，以及三類主題的重點",
     "captionEn": "Bandgaps of five semiconductors, and key points of the three topics",
     "labels": [
@@ -588,6 +593,11 @@ export const SECTION_DIAGRAMS = [
         "from": "figure"
       },
       {
+        "key": "ioff",
+        "zh": "待機次臨界漏電流",
+        "en": "standby subthreshold leakage"
+      },
+      {
         "key": "c3",
         "zh": "CMOS 功耗分量與對策",
         "en": "CMOS power terms & countermeasures",
@@ -637,6 +647,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Fab Failure Signatures & Root-Cause Diagnostics",
     "foldTables": true,
     "type": "branch",
+    "tone": "risk",
     "foldSection": true,
     "captionZh": "三類元件物理失效與對應的防堵對策。",
     "captionEn": "Three device-physics failure scenarios and their countermeasures.",
@@ -646,18 +657,24 @@ export const SECTION_DIAGRAMS = [
     },
     "branches": [
       {
+        "art": "diblLeak",
+        "leafArt": "wrapGate",
         "zh": "DIBL 與關態漏電失控",
         "en": "DIBL and off-state leakage spikes",
         "leafZh": "轉向 FinFET 或 GAA",
         "leafEn": "Move to FinFET or GAA nanosheets"
       },
       {
+        "art": "rdfMismatch",
+        "leafArt": "undopedPair",
         "zh": "SRAM 失配讀寫失效",
         "en": "SRAM bitcell flips from mismatch",
-        "leafZh": "無摻雜通道與細晶粒功函數金屬",
+        "leafZh": "無摻雜通道與\u200b細晶粒功函數金屬",
         "leafEn": "Undoped channels, fine-grain metal gates"
       },
       {
+        "art": "gidlLatch",
+        "leafArt": "guardRing",
         "zh": "GIDL 與寄生閂鎖燒毀",
         "en": "GIDL and latch-up burnout",
         "leafZh": "緩解邊緣電場並加保護環",

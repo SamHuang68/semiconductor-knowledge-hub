@@ -152,6 +152,11 @@ export const SECTION_DIAGRAMS = [
         "en": "The gate also moved from polysilicon back to metal"
       },
       {
+        "key": "si",
+        "zh": "矽",
+        "en": "Silicon"
+      },
+      {
         "key": "poly",
         "zh": "多晶矽",
         "en": "Polysilicon"
@@ -385,32 +390,93 @@ export const SECTION_DIAGRAMS = [
     "headingZh": "定量物理定律與 3D 製程視窗",
     "headingEn": "Quantitative Governing Laws & 3D Process Windows",
     "foldTables": true,
-    "type": "branch",
+    "type": "pictorial",
     "foldSection": true,
     "captionZh": "三大微縮定律及其對電晶體架構的意義",
     "captionEn": "Three transistor scaling laws and what each means for device design.",
-    "root": {
-      "zh": "電晶體微縮定量定律",
-      "en": "Transistor scaling laws"
-    },
-    "branches": [
+    "draw": "scalingLaws",
+    "labels": [
       {
+        "key": "root",
+        "zh": "電晶體微縮定量定律",
+        "en": "Transistor scaling laws",
+        "from": "figure"
+      },
+      {
+        "key": "b0",
         "zh": "靜電特徵長度定律",
         "en": "Electrostatic scaling length law",
-        "leafZh": "極短閘長下僅 GAA 守住靜電",
-        "leafEn": "At the shortest gates only GAA keeps control"
+        "from": "figure"
       },
       {
+        "key": "l0",
+        "zh": "極短閘長下僅 GAA 守住靜電",
+        "en": "At the shortest gates only GAA keeps control",
+        "from": "figure"
+      },
+      {
+        "key": "b1",
         "zh": "立體有效通道寬度定律",
         "en": "Effective channel width law",
-        "leafZh": "奈米片寬連續可調、電流更高",
-        "leafEn": "Tunable sheet width, higher drive current"
+        "from": "figure"
       },
       {
+        "key": "l1",
+        "zh": "奈米片寬連續可調、電流更高",
+        "en": "Tunable sheet width, higher drive current",
+        "from": "figure"
+      },
+      {
+        "key": "b2",
         "zh": "汲極誘發能障降低定律",
         "en": "DIBL exponential law",
-        "leafZh": "超低電壓下仍保有開關比",
-        "leafEn": "Keeps on/off ratio at ultra-low voltage"
+        "from": "figure"
+      },
+      {
+        "key": "l2",
+        "zh": "超低電壓下仍保有開關比",
+        "en": "Keeps on/off ratio at ultra-low voltage",
+        "from": "figure"
+      },
+      {
+        "key": "planar",
+        "zh": "平面",
+        "en": "Planar"
+      },
+      {
+        "key": "finfet",
+        "zh": "FinFET",
+        "en": "FinFET"
+      },
+      {
+        "key": "gaa",
+        "zh": "GAA 奈米片",
+        "en": "GAA nanosheet"
+      },
+      {
+        "key": "drain",
+        "zh": "汲極",
+        "en": "Drain"
+      },
+      {
+        "key": "length",
+        "zh": "靜電特徵長度",
+        "en": "Scaling length"
+      },
+      {
+        "key": "integer",
+        "zh": "只能以整數顆鰭片",
+        "en": "Quantized to integer fins"
+      },
+      {
+        "key": "tune",
+        "zh": "連續微調奈米片寬度",
+        "en": "Continuous layout tuning of sheet width"
+      },
+      {
+        "key": "barrier",
+        "zh": "能障",
+        "en": "Barrier"
       }
     ]
   },
@@ -434,23 +500,27 @@ export const SECTION_DIAGRAMS = [
         "en": "Nanosheet stiction, spacer short",
         "leafZh": "乾式氣相釋放並以原子層蝕刻控深",
         "leafEn": "Dry vapor release plus ALE recess control",
-        "icon": "gaa"
+        "art": "sheetStick",
+        "leafArt": "sheetClear"
       },
       {
         "zh": "底部寄生漏電與磊晶空洞",
         "en": "Sub-fin leakage, epi merge voids",
         "leafZh": "底部介電隔離加循環沉積回蝕",
         "leafEn": "BDI layer plus cyclic dep-etch epitaxy",
-        "icon": "transistor"
+        "art": "subFinLeak",
+        "leafArt": "bottomIsolation"
       },
       {
         "zh": "背面接觸孔疊對偏移",
         "en": "Backside contact overlay shift",
         "leafZh": "自對準背面接觸加高階畸變補償",
         "leafEn": "Self-aligned backside contact plus CPE",
-        "icon": "overlay"
+        "art": "backViaOff",
+        "leafArt": "backViaAligned"
       }
-    ]
+    ],
+    "tone": "risk"
   },
   {
     "chapterId": "ch12",

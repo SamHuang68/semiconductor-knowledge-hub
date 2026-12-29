@@ -1,5 +1,12 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
-import { esc, svgTextLines, TEXTS } from './shared.js';
+import { svgTextLines, TEXTS } from './shared.js';
+import { box, shape, dot, oval, line, go, MAT, SLATE, TEAL, WARM, VIOLET } from '../pictorials/scenes.js';
+
+const n1 = v => +v.toFixed(1);
+const label = (x, y, text, color = '#334155', attrs = '') => `<text x="${n1(x)}" y="${y}" fill="${color}" font-size="13" ${attrs}>${text}</text>`;
+// 光：淡藍的光束範圍與藍色光線；鉻：光罩上不透光的圖形
+const beam = d => `<path d="${d}" fill="#60a5fa" fill-opacity="0.24"/>`;
+const RAY = '#2563eb', CHROME = ['#253247', '#0f172a'], LENS = ['#dbeefb', '#3b82f6'];
 
 export function renderLithoOpticalObject(container, lang = 'zh') {
   const t = TEXTS[lang] || TEXTS.zh;
@@ -59,98 +66,59 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
         </div>
       `;
 
+      // 折射式光路（乾式與浸潤式）。畫面上晶圓端 1 單位等於 10 nm，光罩端的圖形是晶圓端的 4 倍寬，
+      // 所以線寬隨 R、焦深括號隨 DOF、最後的會聚角隨 NA 一起變；水層夾在末片鏡頭與光阻之間，兩面都貼住。
+      const cx = 392, foc = 384, gapH = 26;
+      const w = calcR / 10, field = 2.5 * w, mField = field * 4;
+      const sin = Math.min(0.95, customNA / (isImm ? 1.44 : 1)), reach = gapH * sin / Math.sqrt(1 - sin * sin);
+      const exit = reach + field, spread = Math.max(exit, apertureGap + 26, 6 * w + 4), flat = foc - gapH, half = lang === 'en' ? 212 : 172;
+      const bars = (y, h, k, m) => [-2, 0, 2].map(i => box(m, cx + (i - 0.5) * w * k, y, w * k, h, 0, 0.8)).join('');
+      const lens = (y, r, thick) => shape(LENS, `M${cx - r} ${y}Q${cx} ${y - thick * 2} ${cx + r} ${y}Q${cx} ${y + thick * 2} ${cx - r} ${y}Z`, 1.4);
+      const both = f => f(1) + f(-1);
       viewportHtml = `
         <svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Scanner Optical Path 4x Reduction' : '曝光機 4:1 投影縮放光路示意'}" data-optics="refractive">
-          <defs>
-            <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${beamColor}" stop-opacity="0.85"/>
-              <stop offset="100%" stop-color="${beamColor}" stop-opacity="0.25"/>
-            </linearGradient>
-            <linearGradient id="lensGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#0284c7" stop-opacity="0.7"/>
-              <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.9"/>
-              <stop offset="100%" stop-color="#0284c7" stop-opacity="0.7"/>
-            </linearGradient>
-            <filter id="glow">
-              <feGaussianBlur stdDeviation="3.5" result="coloredBlur"/>
-              <feMerge>
-                <feMergeNode in="coloredBlur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-          </defs>
+          <!-- 1. 光源 -->
+          <rect x="${cx - 112}" y="16" width="224" height="34" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+          <text x="${cx}" y="38" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">${lang === 'en' ? 'ArF excimer laser' : 'ArF 準分子雷射'} (${cur.lambda} nm)</text>
 
-          <!-- 背景格線標註 -->
-          <g stroke="#1e293b" stroke-width="0.75" stroke-dasharray="3 3">
-            <line x1="60" y1="50" x2="740" y2="50"/>
-            <line x1="60" y1="130" x2="740" y2="130"/>
-            <line x1="60" y1="210" x2="740" y2="210"/>
-            <line x1="60" y1="350" x2="740" y2="350"/>
-            <line x1="400" y1="30" x2="400" y2="430" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="6 4"/>
-          </g>
+          <!-- 2. 照明光瞳：環形開口，中央不透光 -->
+          ${beam(`M${cx - 26} 50H${cx + 26}L${cx + 74} 92H${cx - 74}Z`)}
+          <line x1="${cx}" y1="52" x2="${cx}" y2="80" stroke="${RAY}" stroke-width="2" class="anim-beam"/>
+          ${oval('dark', cx, 92, 96, 10)}${oval(['#dbeafe', '#1e293b'], cx, 92, 74, 7)}${oval('dark', cx, 92, 34, 3.2)}
+          ${line(`M${cx + 98} 92H${cx + 182}`, SLATE, 1.1)}${label(cx + 188, 96, t.ch04_illuminator)}
+          ${both(s => beam(`M${cx + s * 36} 96H${cx + s * 70}L${n1(cx + s * (mField + 8))} 136H${cx + s * 6}Z`))}
 
-          <!-- 1. 光源部 (Laser/EUV Source) -->
-          <rect x="290" y="24" width="220" height="36" rx="4" fill="#0f172a" stroke="${beamColor}" stroke-width="1.5"/>
-          <text x="400" y="47" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" font-family="sans-serif">${cur.lambda === 193 ? (lang === 'en' ? 'ArF excimer laser' : 'ArF 準分子雷射') : (lang === 'en' ? 'Laser-produced Sn plasma' : '雷射激發錫電漿')} (${cur.lambda} nm)</text>
-          
-          <!-- 出射光束錐 -->
-          <polygon points="370,60 430,60 480,110 320,110" fill="url(#beamGrad)" opacity="0.6"/>
-          <line x1="400" y1="60" x2="400" y2="110" stroke="${beamCore}" stroke-width="2" class="anim-beam"/>
+          <!-- 3. 光罩：石英板，鉻圖形在朝向鏡頭的那一面 -->
+          ${box('glass', cx - 172, 136, 344, 15, 2)}${bars(151, 6, 4, CHROME)}
+          ${line(`M${cx + 173} 143H${cx + 182}`, SLATE, 1.1)}
+          <text x="${cx + 188}" y="140" fill="#0f172a" font-size="13" font-weight="700"><tspan x="${cx + 188}">${t.ch04_reticle} </tspan><tspan x="${cx + 188}" dy="18">[${lang === 'en' ? '4× reduction' : '4× 縮小'}]</tspan></text>
 
-          <!-- 2. 照明光瞳 (Illuminator) -->
-          <rect x="310" y="110" width="180" height="12" rx="2" fill="#334155" stroke="#64748b"/>
-          <text x="510" y="120" fill="#94a3b8" font-size="13" font-family="sans-serif">${t.ch04_illuminator}</text>
+          <!-- 4. 縮小投影物鏡；末片是平底，直接面對晶圓 -->
+          <rect x="${cx - 142}" y="190" width="284" height="${flat - 200}" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+          ${isImm ? shape(MAT.water, `M${cx - 104} ${flat}Q${cx - 112} ${foc - 8} ${cx - 126} ${foc}H${cx + 126}Q${cx + 112} ${foc - 8} ${cx + 104} ${flat}Z`, 1.4) : ''}
+          ${lens(216, 122, 13)}${lens(300, 108, 11)}
+          ${shape(LENS, `M${cx - 110} ${flat}V${flat - 10}Q${cx} ${flat - 48} ${cx + 110} ${flat - 10}V${flat}Z`, 1.4)}
+          ${beam(`M${n1(cx - mField - 8)} 157H${n1(cx + mField + 8)}L${cx + 112} 216L${n1(cx + apertureGap)} 258L${n1(cx + spread)} 300L${n1(cx + exit)} ${flat - 14}V${flat}L${n1(cx + field)} ${foc}H${n1(cx - field)}L${n1(cx - exit)} ${flat}V${flat - 14}L${n1(cx - spread)} 300L${n1(cx - apertureGap)} 258L${cx - 112} 216Z`)}
+          <!-- 視場兩端的主光線在光闌中心交叉，所以晶圓上的像左右相反、只有四分之一寬；到晶圓前的會聚角就是 NA -->
+          ${both(s => line(`M${n1(cx + s * 8 * w)} 157L${n1(cx + s * 7 * w)} 216L${cx} 258L${n1(cx - s * 6 * w)} 300L${n1(cx - s * 2 * w)} ${flat - 12}V${foc}`, RAY, 1.4))}
+          ${both(s => line(`M${n1(cx + s * reach)} ${flat}L${cx} ${foc}`, RAY, 1.4))}
+          ${box('dark', cx - 128, 253, n1(128 - apertureGap), 10, 1)}${box('dark', n1(cx + apertureGap), 253, n1(128 - apertureGap), 10, 1)}
+          ${line(`M${cx + 129} 258H${cx + 182}`, SLATE, 1.1)}${label(cx + 188, 262, lang === 'en' ? `NA Aperture Stop (${customNA.toFixed(2)})` : `數值孔徑光闌（NA = ${customNA.toFixed(2)}）`, '#075985')}
+          <text x="${cx - 172}" y="238" text-anchor="end" fill="#334155" font-size="13"><tspan x="${cx - 172}">${t.ch04_proj_lens.replace(/ ?([(（])/, ` </tspan><tspan x="${cx - 172}" dy="17">$1`)}</tspan></text>
+          ${line(`M${cx - 166} 242H${cx - 144}`, SLATE, 1.1)}
 
-          <!-- 光罩入射光 -->
-          <polygon points="320,122 480,122 470,150 330,150" fill="url(#beamGrad)" opacity="0.7"/>
+          <!-- 5. 浸潤水層：上面貼住鏡頭、下面貼住光阻 -->
+          ${isImm ? `${line(`M${cx + 108} ${foc - 23}H${cx + 182}`, '#0e7490', 1.1)}${label(cx + 188, foc - 19, svgTextLines(t.ch04_imm_water.replace('Water ', 'Water\n'), cx + 188, lang === 'en' ? foc - 35 : foc - 19, 16), '#075985', 'font-weight="700"')}` : ''}
 
-          <!-- 3. 光罩載台 (Reticle Stage, 4x Scale) -->
-          <rect x="250" y="150" width="300" height="16" rx="2" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.2"/>
-          <!-- 光罩鉻層微圖形 (4x 圖元) -->
-          <g fill="#f59e0b">
-            <rect x="340" y="152" width="20" height="12"/>
-            <rect x="380" y="152" width="20" height="12"/>
-            <rect x="420" y="152" width="20" height="12"/>
-          </g>
-          <path d="M 550,158 L 562,158" fill="none" stroke="#f59e0b" stroke-width="1"/>
-          <text x="570" y="157" fill="#f59e0b" font-size="13" font-weight="700" font-family="sans-serif"><tspan x="570">${t.ch04_reticle} </tspan><tspan x="570" dy="18">[${activeOpticalMode === 'high_na' ? (lang === 'en' ? '4×/8× anamorphic' : '4×/8× 變形縮小') : (lang === 'en' ? '4× reduction' : '4× 縮小')}]</tspan></text>
-
-          <!-- 4. 4:1 縮小投影物鏡系統 (Projection Lens Column) -->
-          <!-- 投影光錐 4:1 收束折射 -->
-          <polygon points="330,166 470,166 450,230 350,230" fill="url(#beamGrad)" opacity="0.75"/>
-          
-          <!-- 雙凸透鏡 1 -->
-          <path d="M 320,230 Q 400,215 480,230 Q 400,245 320,230 Z" fill="url(#lensGrad)" stroke="#38bdf8" stroke-width="1"/>
-          
-          <!-- 光闌 Aperture Stop (隨 NA 滑桿連動開合) -->
-          <rect x="${400 - apertureGap - 50}" y="255" width="50" height="8" fill="#475569"/>
-          <rect x="${400 + apertureGap}" y="255" width="50" height="8" fill="#475569"/>
-          <text x="510" y="262" fill="#38bdf8" font-size="13" font-family="sans-serif">${lang === 'en' ? `NA Aperture Stop (${customNA.toFixed(2)})` : `數值孔徑光闌（NA = ${customNA.toFixed(2)}）`}</text>
-
-          <!-- 雙凸透鏡 2 與收斂光錐 -->
-          <path d="M 340,280 Q 400,268 460,280 Q 400,292 340,280 Z" fill="url(#lensGrad)" stroke="#38bdf8" stroke-width="1"/>
-          <polygon points="${400 - apertureGap},290 ${400 + apertureGap},290 405,372 395,372" fill="url(#beamGrad)" opacity="0.9" filter="url(#glow)"/>
-          
-          <!-- 投影透鏡組說明 -->
-          <text x="180" y="235" text-anchor="end" fill="#94a3b8" font-size="13" font-family="sans-serif"><tspan x="180">${t.ch04_proj_lens.replace(' (', ' </tspan><tspan x="180" dy="17">(')}</tspan></text>
-          <path d="M 190,242 L 315,242" stroke="#64748b" stroke-width="1" stroke-dasharray="2 2"/>
-
-          <!-- 5. 浸潤式水層 (Immersion Layer) 若為 ArFi -->
-          ${isImm ? `
-            <rect x="320" y="360" width="160" height="14" rx="2" fill="rgba(56, 189, 248, 0.35)" stroke="#38bdf8" stroke-width="1"/>
-            <text x="500" y="371" fill="#71ece3" font-size="13" font-weight="600" font-family="sans-serif">${t.ch04_imm_water}</text>
-          ` : ''}
-
-          <!-- 6. 晶圓載台與 1x 光阻成像層 (Wafer Stage) -->
-          <rect x="${lang === 'en' ? 205 : 240}" y="376" width="${lang === 'en' ? 390 : 320}" height="32" rx="3" fill="#1e293b" stroke="#0284c7" stroke-width="1.5"/>
-          <rect x="280" y="376" width="240" height="6" fill="#fde68a"/>
-          <!-- 縮小成像圖案 1x (隨解析度動態計算) -->
-          <g fill="#38bdf8">
-            <rect x="${395 - calcR / 10}" y="376" width="${Math.max(3, calcR / 10)}" height="6"/>
-            <rect x="${405}" y="376" width="${Math.max(3, calcR / 10)}" height="6"/>
-          </g>
-          <text x="400" y="399" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700" font-family="sans-serif">${t.ch04_wafer_stage} [R = ${calcR} nm]</text>
-          <text x="560" y="430" fill="#38bdf8" font-size="13" font-weight="700" font-family="sans-serif">${lang === 'en' ? `Focus DOF: ±${calcDOF} nm` : `焦深範圍：±${calcDOF} nm`}</text>
+          <!-- 6. 光阻、晶圓與載台；光阻裡三條線是光罩圖形的四分之一 -->
+          ${box('res', cx - 158, foc, 316, 12)}${bars(foc, 12, 1, ['#92400e', ''])}
+          ${box('si', cx - 158, foc + 12, 316, 11)}
+          ${box('steel', cx - half, foc + 23, half * 2, 34, 4)}
+          ${label(cx, foc + 45, `${t.ch04_wafer_stage} [R = ${calcR} nm]`, '#0f172a', 'text-anchor="middle" font-weight="700"')}
+          <!-- 焦深：以光阻中央為準上下各 DOF，與線寬同一比例 -->
+          ${line(`M${cx + 160} ${foc + 6}H${cx + 218}`, TEAL, 1.1, '3 3')}
+          ${line(`M${cx + 217} ${n1(foc + 6 - calcDOF / 10)}h12m-6 0V${n1(foc + 6 + calcDOF / 10)}m-6 0h12`, TEAL, 1.6)}
+          ${label(cx + 236, foc + 11, lang === 'en' ? `Focus DOF: ±${calcDOF} nm` : `焦深範圍：±${calcDOF} nm`, '#115e59', 'font-weight="700"')}
         </svg>
       `;
 
@@ -168,20 +136,20 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
           const seg = (off, w, c) => `<path d="M${(P[0] - tx * h - nx * off).toFixed(1)},${(P[1] - ty * h - ny * off).toFixed(1)} L${(P[0] + tx * h - nx * off).toFixed(1)},${(P[1] + ty * h - ny * off).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
           return seg(5, 7, '#94a3b8') + seg(1.2, 2.4, '#0369a1');
         };
-        const ray = (pts) => `<path d="M${pts.map(q => q.join(',')).join(' L')}" fill="none" stroke="#0f766e" stroke-width="2.4" stroke-linejoin="round"/>`;
-        const arrowAt = (A, B) => { const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2; return `<path d="M${A[0]},${A[1]} L${mx.toFixed(1)},${my.toFixed(1)}" fill="none" stroke="#0f766e" stroke-width="2.4" marker-end="url(#ch04EuvArrow)"/>`; };
+        const ray = (pts) => `<path d="M${pts.map(q => q.join(',')).join(' L')}" fill="none" stroke="${RAY}" stroke-width="2" stroke-linejoin="round"/>`;
+        const arrowAt = (A, B) => { const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2; return `<path d="M${A[0]},${A[1]} L${mx.toFixed(1)},${my.toFixed(1)}" fill="none" stroke="${RAY}" stroke-width="2" marker-end="url(#ch04EuvArrow)"/>`; };
         const PL = [118, 300], IF = [240, 300], I1 = [330, 388], I2 = [430, 252], MK = [446, 92], P1 = [463, 262], P2 = [566, 186], P3 = [548, 330], P4 = [664, 246], WF = [642, 386];
         const path = [IF, I1, I2, MK, P1, P2, P3, P4, WF];
         viewportHtml = `
           <svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${en ? 'Reflective EUV optical path: tin plasma source, collector, illuminator mirrors, reflective mask at about 6 degrees, projection mirrors, wafer' : 'EUV 反射式光路：錫電漿光源、收集鏡、照明反射鏡、約 6° 斜入射的反射式光罩、投影反射鏡、晶圓'}" data-optics="reflective">
-            <defs><marker id="ch04EuvArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0f766e"/></marker><marker id="ch04LaserArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#b45309"/></marker></defs>
-            <rect x="24" y="24" width="752" height="412" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 5"/>
+            <defs><marker id="ch04EuvArrow" viewBox="0 0 8 8" markerWidth="5.5" markerHeight="5.5" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="${RAY}"/></marker><marker id="ch04LaserArrow" viewBox="0 0 8 8" markerWidth="5" markerHeight="5" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#b45309"/></marker></defs>
+            <rect x="24" y="20" width="752" height="420" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
             <text x="45" y="49" fill="#0f172a" font-size="14" font-weight="700">${en ? 'Vacuum · all-reflective optics' : '真空環境・全反射式光學'}</text>
             <text x="45" y="${en ? 65 : 69}" fill="#475569" font-size="13">${en ? 'Simplified path; mirror count, angles and<tspan x="45" dy="15">sizes are not to scale</tspan>' : '簡化光路；鏡面數量、角度與尺寸非按比例'}</text>
             <!-- 光源：Sn 液滴產生器、CO₂ 驅動雷射、電漿、收集鏡 -->
             <rect x="104" y="150" width="28" height="22" rx="3" fill="#e2e8f0" stroke="#64748b"/>
             <text x="140" y="162" fill="#0f172a" font-size="13" font-weight="700">${en ? 'Sn droplets' : 'Sn 液滴'}</text>
-            ${[190, 214, 238, 262].map(y => `<circle cx="118" cy="${y}" r="2.6" fill="#64748b"/>`).join('')}
+            ${[190, 214, 238, 262].map(y => `<circle cx="118" cy="${y}" r="3" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.4"/>`).join('')}
             <path d="M30,300 L106,300" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#ch04LaserArrow)"/>
             <path d="M36,304 L36,384" stroke="#b45309" stroke-width="1" stroke-dasharray="3 3"/>
             <text x="30" y="398" fill="#b45309" font-size="13" font-weight="700" text-anchor="start">${en ? 'CO₂ drive laser (through collector center)' : 'CO₂ 驅動雷射（穿過收集鏡中心）'}</text>
@@ -190,31 +158,31 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
             ${ray([PL, [64, 262], IF])}${ray([PL, [64, 338], IF])}
             <circle cx="${PL[0]}" cy="${PL[1]}" r="9" fill="#f59e0b" opacity="0.35"/><circle cx="${PL[0]}" cy="${PL[1]}" r="5" fill="#f59e0b"/>
             <text x="112" y="350" fill="#0f172a" font-size="13" font-weight="700">${en ? 'Sn plasma' : 'Sn 電漿'}</text>
-            <text x="112" y="366" fill="#0f766e" font-size="13">λ = ${cur.lambda} nm</text>
+            <text x="112" y="366" fill="#1d4ed8" font-size="13">λ = ${cur.lambda} nm</text>
             <text x="40" y="${en ? 211 : 226}" fill="#0f172a" font-size="13" font-weight="700">${en ? 'Collector<tspan x="40" dy="15">mirror</tspan>' : '收集鏡'}</text>
-            <circle cx="${IF[0]}" cy="${IF[1]}" r="3.5" fill="#0f172a"/>
+            <circle cx="${IF[0]}" cy="${IF[1]}" r="3.5" fill="#075985"/>
             <text x="${IF[0] + 10}" y="${IF[1] - 10}" text-anchor="start" fill="#0f172a" font-size="13">${en ? 'Intermediate focus' : '中間焦點'}</text>
             <!-- 照明、光罩、投影、晶圓 -->
             ${ray(path)}
             ${arrowAt(IF, I1)}${arrowAt(I1, I2)}${arrowAt(I2, MK)}${arrowAt(MK, P1)}${arrowAt(P1, P2)}${arrowAt(P2, P3)}${arrowAt(P3, P4)}${arrowAt(P4, WF)}
-            ${mirror(I1, IF, I2)}${mirror(I2, I1, MK)}
+            ${mirror(I1, IF, I2)}${mirror(I2, I1, MK, 30)}
             <text x="${I1[0] + 24}" y="${I1[1] + 20}" fill="#0f172a" font-size="13" font-weight="700">${en ? 'Illuminator mirrors' : '照明反射鏡'}</text>
             <rect x="392" y="62" width="112" height="18" fill="#e2e8f0" stroke="#64748b"/>
             <path d="M392,82 L504,82 M392,85 L504,85 M392,88 L504,88" stroke="#0369a1" stroke-width="1.6"/>
-            ${[402, 420, 470, 488].map(x => `<rect x="${x}" y="89" width="8" height="4" fill="#0f172a"/>`).join('')}
+            ${[402, 420, 470, 488].map(x => `<rect x="${x}" y="89" width="8" height="5" fill="${CHROME[0]}"/>`).join('')}
             <path d="M${MK[0]},${MK[1]} L${MK[0]},${MK[1] + 60}" stroke="#64748b" stroke-width="1" stroke-dasharray="3 3"/>
             <text x="${MK[0] - 14}" y="${MK[1] + 42}" text-anchor="end" fill="#b45309" font-size="13" font-weight="700">≈6°</text>
             <text x="516" y="70" fill="#0f172a" font-size="13" font-weight="700">${en ? 'Reflective mask' : '反射式光罩'}</text>
             <text x="516" y="86" fill="#475569" font-size="13">${en ? 'Mo/Si multilayer + absorber' : 'Mo/Si 多層膜＋吸收層'}</text>
             <text x="516" y="101" fill="#475569" font-size="13">${en ? 'oblique incidence, chief ray ≈6°' : '斜入射，主光線約 6°'}</text>
-            ${mirror(P1, MK, P2)}${mirror(P2, P1, P3)}${mirror(P3, P2, P4)}${mirror(P4, P3, WF)}
+            ${mirror(P1, MK, P2, 30)}${mirror(P2, P1, P3)}${mirror(P3, P2, P4)}${mirror(P4, P3, WF)}
             <text x="606" y="158" fill="#0f172a" font-size="13" font-weight="700">${en ? 'Projection mirrors' : '投影反射鏡組'}</text>
             <text x="678" y="198" fill="#475569" font-size="13">NA = ${customNA.toFixed(2)}</text>
             <text x="678" y="216" fill="#0f766e" font-size="13" font-weight="700">${scaleLabel}</text>
             <text x="678" y="234" fill="#475569" font-size="13">${en ? 'demag. (x / y)' : '縮小倍率 (x / y)'}</text>
-            <rect x="560" y="386" width="170" height="8" fill="#fde68a"/>
-            <rect x="550" y="394" width="190" height="26" rx="4" fill="#e2e8f0" stroke="#64748b"/>
-            <text x="645" y="412" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">${en ? 'Resist / wafer stage' : '光阻／晶圓載台'}</text>
+            ${box('res', 560, 386, 170, 7)}${box('si', 560, 393, 170, 7)}
+            <rect x="550" y="400" width="190" height="26" rx="4" fill="#e2e8f0" stroke="#64748b"/>
+            <text x="645" y="418" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">${en ? 'Resist / wafer stage' : '光阻／晶圓載台'}</text>
             <text x="45" y="${en ? 98 : 92}" fill="#0f172a" font-size="13">R = ${calcR} nm · DOF = ${calcDOF} nm</text>
             <text x="45" y="${en ? 114 : 110}" fill="#475569" font-size="13">${en ? 'No transmissive lens, transmissive mask or immersion water' : '無透射式透鏡、無透射式光罩、無浸潤水層'}</text>
           </svg>`;
@@ -256,68 +224,90 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
       const isPos = activePRMode === 'pos';
       const isCar = activePRMode === 'car';
 
+      // 化學增幅光阻的去保護區溶於 TMAH，和正光阻一樣是照光區被溶掉
+      const opens = isPos || isCar;
+      const [UNEXP, EXP, NET] = [MAT.res, ['#bfdbfe', '#1d4ed8'], ['#99f6e4', '#0f766e']];
+      const changed = opens ? EXP : NET;
+      const top = 236, thick = 66, L = 91, W = 64; // 卡片內座標：光阻頂面、厚度、開口左緣與寬度
+      // 高分子鏈：未照光是長鏈；照光後正光阻斷成短鏈、負光阻之間長出交聯
+      const chain = (x, y, len, color, breaks) => line(Array.from({ length: Math.round(len / 9) }, (_, i) => `${i && !(breaks && i % 2 === 0) ? '' : `M${n1(x + i * 9)} ${y}`}q2.25 -4 4.5 0t4.5 0`).join(''), color, 1.2);
+      const rows = [248, 262, 276, 290];
+      const sideChains = rows.map((y, i) => chain(20 + (i % 2) * 3, y, 63, '#b45309') + chain(161 + (i % 2) * 3, y, 63, '#b45309')).join('');
+      const acids = [[102, 256], [122, 249], [141, 260], [110, 278], [131, 284], [146, 292]];
+      const inside = (wide, baked) => {
+        const x = 123 - wide / 2, len = wide - 8, ink = opens ? '#1d4ed8' : '#0f766e';
+        const chains = rows.map((y, i) => chain(x + 4, y, len, ink, opens && (baked || !isCar))).join('');
+        const links = !opens ? rows.slice(1).flatMap((y, i) => (baked ? [0, 1, 2, 3, 4] : [0, 2, 4]).map(k => line(`M${n1(x + 9 + k * (len - 10) / 4)} ${y - 13}V${y - 1}`, ink, 1.5))).join('') : '';
+        const h = isCar ? acids.map(([ax, ay]) => dot(['#ede9fe', VIOLET], ax, ay, 3.6, 1.4)).join('') : '';
+        return box(changed, x, top, wide, thick) + chains + links + h;
+      };
+      const base = (y => `${box('si', 12, y, 222, 42)}${label(123, y + 26, lang === 'en' ? 'Si substrate' : '矽基板', '#0f172a', 'text-anchor="middle"')}`)(top + thick);
+      const chuck = box('steel', 40, top + thick + 42, 166, 14, 2) + box('steel', 108, top + thick + 56, 30, 22);
+      const card = (x, title, color, body) => `<g transform="translate(${x}, 12)">${box(['#ffffff', '#94a3b8'], 0, 0, 246, 392, 8)}<text x="123" y="28" text-anchor="middle" fill="${color}" font-size="13.5" font-weight="700">${title}</text>${body}</g>`;
+      const note = text => label(123, 50, text, '#334155', 'text-anchor="middle"');
+      const drop = (x, y, h) => `<path d="M${x} ${y}V${y + h}" stroke="${MAT.water[1]}" stroke-width="1.6" stroke-linecap="round"/>`;
+
+      const exposeName = lang === 'en' ? (isCar ? 'PAG\ngenerates H⁺' : (isPos ? 'Exposed area\nchanges\nchemically' : 'Cross-linking')) : (isCar ? 'PAG 產酸 H⁺' : (isPos ? '照光區化學\n性質改變' : '交聯聚合'));
+      const bakeName = lang === 'en' ? (isCar ? '1 H⁺ catalyzes\n100+ bonds' : (isPos ? 'Solubility-\nmultiplied\nregion' : 'Insoluble\ncross-linked\nregion')) : (isCar ? '1 個 H⁺\n催化 100+ 鍵' : (isPos ? '溶解度\n倍增區' : '耐溶\n交聯區'));
+      const bakeLines = bakeName.split('\n').length;
+
+      // 步驟 1：光從石英板上方照下來，只有鉻的開口讓光到達光阻
+      const expose = `
+        ${[24, 57, 189, 222].map(x => go(x, 66, x, 88, RAY, 1.8)).join('')}
+        ${label(123, 58, lang === 'en' ? 'Mask opening' : '光罩開口', '#334155', 'text-anchor="middle"')}
+        ${beam(`M${L} 66H${L + W}V${top}H${L}Z`)}
+        ${box('glass', 12, 92, 222, 16, 1)}${box(CHROME, 12, 108, L - 12, 8)}${box(CHROME, L + W, 108, 234 - L - W, 8)}
+        <g class="anim-beam" stroke="${RAY}" stroke-width="1.8">${[107, 123, 139].map(x => `<line x1="${x}" y1="${x === 123 ? 68 : 66}" x2="${x}" y2="${top - 10}"/>`).join('')}</g>
+        ${[107, 123, 139].map(x => `<path d="M${x} ${top - 1}l-4.5 -10h9Z" fill="${RAY}"/>`).join('')}
+        ${box(UNEXP, 12, top, 222, thick)}${sideChains}${inside(W, false)}
+        ${line(`M${L - 14} ${148 + exposeName.split('\n').length * 16}L${L + 10} ${top + 12}`, SLATE, 1.1)}
+        <text x="10" y="152" fill="#0f172a" font-size="13" font-weight="700">${svgTextLines(exposeName, 10, 152, 16)}</text>
+        ${base}${chuck}`;
+
+      // 步驟 2：熱板從底下加熱（晶圓略為架高）；放大圈看照光區邊界上的化學變化
+      const zoomX = 72, zoomY = 122, R = 54;
+      const zoom = `<g clip-path="url(#ch04PebZoom)">
+          ${box([UNEXP[0], ''], zoomX - R, zoomY - R, 30, R * 2)}${box([changed[0], ''], zoomX - R + 30, zoomY - R, R * 2, R * 2)}
+          ${line(`M${zoomX - R + 30} ${zoomY - R}v${R * 2}`, changed[1], 1.4, '4 3')}
+          ${[-34, -12, 12, 34].map((dy, i) => line(`M${zoomX - R} ${zoomY + dy}q6 -9 12 0t12 0t12 0${opens ? 'M' + (zoomX - 10) + ' ' + (zoomY + dy) : ''}q6 -9 12 0t12 0${opens ? 'M' + (zoomX + 24) + ' ' + (zoomY + dy) : ''}q6 -9 12 0t12 0t12 0`, i < 0 ? '' : changed[1], 1.8)).join('')}
+          ${!opens ? [[-14, -34], [10, -34], [32, -34], [-4, -12], [20, -12], [-14, 12], [10, 12], [32, 12]].map(([dx, dy]) => line(`M${zoomX + dx} ${zoomY + dy - 2}v24`, changed[1], 2.2)).join('') : ''}
+          ${isCar ? `${line(`M${zoomX - 6} ${zoomY + 26}Q${zoomX - 16} ${zoomY + 8} ${zoomX - 2} ${zoomY - 2}T${zoomX + 14} ${zoomY - 26}T${zoomX + 34} ${zoomY - 6}`, VIOLET, 1.8, '4 3')}
+            ${[[-13, 12], [6, -13], [20, -32], [36, -13]].map(([dx, dy]) => dot(['#ffffff', VIOLET], zoomX + dx, zoomY + dy, 4, 1.6)).join('')}
+            ${dot(['#6d28d9', '#4c1d95'], zoomX - 5, zoomY + 28, 8)}${line(`M${zoomX - 9} ${zoomY + 28}h8m-4 -4v8`, '#ffffff', 1.8)}` : ''}
+        </g>`;
+      const bake = `
+        <defs><clipPath id="ch04PebZoom"><circle cx="${zoomX}" cy="${zoomY}" r="${R}"/></clipPath></defs>
+        ${note(lang === 'en' ? (isCar ? 'Acid-catalyzed chain reaction' : 'Uniform thermal diffusion') : (isCar ? '酸催化連鎖放大反應' : '熱致化學均勻擴散'))}
+        ${line(`M${L - 10} ${top + 8}L${zoomX - 50} ${zoomY + 20}M${L + 6} ${top + 10}L${zoomX + 48} ${zoomY + 25}`, '#94a3b8', 1, '4 3')}
+        ${zoom}${dot(['none', '#334155'], zoomX, zoomY, R, 1.6)}
+        <text x="140" y="112" fill="#0f172a" font-size="13" font-weight="700">${svgTextLines(bakeName, 140, 112, 16)}</text>
+        ${line(`M160 ${120 + (bakeLines - 1) * 16}L140 ${top - 2}`, SLATE, 1.1)}
+        ${box(UNEXP, 12, top, 222, thick)}${sideChains}${inside(W + 8, true)}
+        ${line(`M${L} ${top}v${thick}M${L + W} ${top}v${thick}`, '#0f172a', 1.1, '3 3')}
+        ${dot(['none', '#334155'], L - 2, top + 17, 9, 1.4)}
+        ${base}
+        ${box('hot', 12, top + thick + 62, 222, 18, 3)}
+        <g class="anim-heat">${[42, 82, 123, 164, 204].map(x => line(`M${x} ${top + thick + 59}q-3 -3.5 0 -7t0 -7`, WARM, 1.8)).join('')}</g>`;
+
+      // 步驟 3：顯影液鋪滿表面，溶掉可溶的部分並帶走
+      const kept = opens ? box(UNEXP, 12, top, L - 12, thick) + box(UNEXP, L + W, top, 234 - L - W, thick) + sideChains : box(NET, L, top, W, thick);
+      const gone = opens ? [[108, 262], [138, 252], [120, 226], [146, 214], [98, 212]] : [[34, 262], [58, 244], [30, 226], [188, 258], [214, 240], [196, 218], [76, 214]];
+      const develop = `
+        ${note(lang === 'en' ? (opens ? 'Exposed dissolves · opening' : 'Unexposed dissolves · island') : (opens ? '光照區溶解 · 留下開口' : '未照光區溶解 · 留下立柱'))}
+        ${shape('steel', 'M112 64H134V104L128 114H118L112 104Z')}
+        ${shape(MAT.water, `M119 114H127V196Q176 197 226 203Q238 206 238 214V${top + thick}H8V214Q8 206 20 203Q70 197 119 196Z`, 1.4)}
+        <g class="anim-liquid-flow">${drop(123, 124, 14) + drop(123, 150, 14)}</g>
+        ${kept}
+        ${gone.map(([x, y]) => line(`M${x - 6} ${y}q3 -5 6 0t6 0`, opens ? '#1d4ed8' : '#b45309', 1.8)).join('')}
+        ${opens ? go(152, 212, 196, 210, TEAL, 1.8) + go(94, 212, 50, 210, TEAL, 1.8) : go(204, 212, 232, 210, TEAL, 1.8) + go(42, 212, 14, 210, TEAL, 1.8)}
+        ${label(123, opens ? 288 : 274, svgTextLines(lang === 'en' ? (opens ? 'Opening' : 'Island') : (opens ? '開口區' : '保留\n立柱'), 123, opens ? 288 : lang === 'en' ? 274 : 266, 17), '#0f172a', `text-anchor="middle" font-weight="700"`)}
+        ${base}${chuck}`;
+
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Photoresist Mechanism' : '光阻光化學反應機制'}">
-          <!-- 步驟 1: 曝光照光 -->
-          <g transform="translate(40, 40)">
-            <rect x="0" y="0" width="210" height="300" rx="6" fill="#131e2b" stroke="#334155"/>
-            <text x="105" y="28" text-anchor="middle" fill="#38bdf8" font-size="13.5" font-weight="700">${lang === 'en' ? "1. Exposure" : "1. 曝光照射"}</text>
-            <!-- 光罩遮擋 -->
-            <rect x="15" y="55" width="60" height="8" fill="#e2e8f0"/>
-            <rect x="135" y="55" width="60" height="8" fill="#e2e8f0"/>
-            <text x="105" y="50" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Mask opening" : "光罩開口"}</text>
-            <!-- 光束線束 -->
-            <g stroke="#71ece3" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.85">
-              <line x1="85" y1="65" x2="85" y2="150"/>
-              <line x1="105" y1="65" x2="105" y2="150"/>
-              <line x1="125" y1="65" x2="125" y2="150"/>
-            </g>
-            <!-- 光阻層 -->
-            <rect x="15" y="150" width="180" height="60" fill="#fde68a" opacity="0.85"/>
-            <!-- 照光感光區 -->
-            <rect x="75" y="150" width="60" height="60" fill="${isPos ? '#38bdf8' : '#059669'}" opacity="0.9"/>
-            <text x="105" y="142" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700" data-ink="halo">${lang === 'en' ? (isCar ? 'PAG generates H⁺' : (isPos ? 'Photolytic deprotection' : 'Cross-linking')) : (isCar ? 'PAG 產酸 H⁺' : (isPos ? '光解去保護' : '交聯聚合'))}</text>
-            <!-- 矽基板 -->
-            <rect x="15" y="210" width="180" height="40" fill="#c7d2dc"/>
-            <text x="105" y="235" text-anchor="middle" fill="#334155" font-size="13">${lang === 'en' ? "Si substrate" : "矽基板"}</text>
-          </g>
-
-          <!-- 步驟 2: 後烘烤 (PEB) -->
-          <g transform="translate(295, 40)">
-            <rect x="0" y="0" width="210" height="300" rx="6" fill="#131e2b" stroke="#334155"/>
-            <text x="105" y="28" text-anchor="middle" fill="#f59e0b" font-size="13.5" font-weight="700">${lang === 'en' ? "2. PEB (~110°C)" : "2. 曝後烘烤（PEB ~110°C）"}</text>
-            <text x="105" y="60" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? (isCar ? 'Acid-catalyzed chain reaction' : 'Uniform thermal diffusion') : (isCar ? '酸催化連鎖放大反應' : '熱致化學均勻擴散')}</text>
-            <!-- 熱波指示 -->
-            <path d="M 60,95 Q 75,80 90,95 T 120,95 T 150,95" fill="none" stroke="#f59e0b" stroke-width="2"/>
-            <!-- 光阻層與擴散 -->
-            <rect x="15" y="150" width="180" height="60" fill="#fde68a" opacity="0.85"/>
-            <rect x="73" y="150" width="64" height="60" fill="${isPos ? '#0369a1' : '#047857'}" opacity="0.95"/>
-            <!-- 標籤寫在感光區正上方：文字比色塊寬，疊在上面時兩端的白字會落在淡黃光阻上看不見（3.5.2） -->
-            <text x="105" y="142" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">${lang === 'en' ? (isCar ? '1 H⁺ catalyzes 100+ bonds' : (isPos ? 'Solubility-multiplied region' : 'Insoluble cross-linked region')) : (isCar ? '1 個 H⁺ 催化 100+ 鍵' : (isPos ? '溶解度倍增區' : '耐溶交聯區'))}</text>
-            <rect x="15" y="210" width="180" height="40" fill="#c7d2dc"/>
-            <text x="105" y="235" text-anchor="middle" fill="#334155" font-size="13">${lang === 'en' ? "Si substrate" : "矽基板"}</text>
-          </g>
-
-          <!-- 步驟 3: 顯影洗淨 (Development) -->
-          <g transform="translate(550, 40)">
-            <rect x="0" y="0" width="210" height="300" rx="6" fill="#131e2b" stroke="#334155"/>
-            <text x="105" y="28" text-anchor="middle" fill="#10b981" font-size="13.5" font-weight="700">${lang === 'en' ? "3. Develop (TMAH 2.38%)" : "3. 顯影洗淨（TMAH 2.38%）"}</text>
-            <text x="105" y="60" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? (isPos ? 'Exposed dissolves · opening' : 'Unexposed dissolves · island') : (isPos ? '光照區溶解 · 留下開口' : '未照光區溶解 · 留下立柱')}</text>
-            
-            <!-- 顯影後光阻殘留圖形 -->
-            ${isPos ? `
-              <!-- 正光阻：中間照光區被溶掉形成開口 -->
-              <rect x="15" y="150" width="60" height="60" fill="#fde68a"/>
-              <rect x="135" y="150" width="60" height="60" fill="#fde68a"/>
-              <text x="105" y="185" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? "Opening" : "開口區"}</text>
-            ` : `
-              <!-- 負光阻：中間照光區留存，兩側溶掉 -->
-              <rect x="75" y="150" width="60" height="60" fill="#047857"/>
-              <text x="105" y="185" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Island" : "保留立柱"}</text>
-            `}
-            <rect x="15" y="210" width="180" height="40" fill="#c7d2dc"/>
-            <text x="105" y="235" text-anchor="middle" fill="#334155" font-size="13">${lang === 'en' ? "Si substrate" : "矽基板"}</text>
-          </g>
+        <svg viewBox="0 0 800 416" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Photoresist Mechanism' : '光阻光化學反應機制'}">
+          ${card(16, lang === 'en' ? '1. Exposure' : '1. 曝光照射', '#1d4ed8', expose)}
+          ${card(277, lang === 'en' ? '2. PEB (~110°C)' : '2. 曝後烘烤（PEB ~110°C）', '#9a3412', bake)}
+          ${card(538, lang === 'en' ? '3. Develop (TMAH 2.38%)' : '3. 顯影洗淨（TMAH 2.38%）', '#115e59', develop)}
         </svg>
       `;
 
@@ -343,32 +333,70 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
     } else {
       // Step-and-Scan Slit
       controlsHtml = '';
+      // 畫面 1.25 單位等於 1 mm，縱深壓成 0.42 倍：晶圓直徑 300 mm、曝光區 33 × 26 mm、光罩圖形是它的 4 倍，
+      // 所以光罩走過的距離與速度箭頭都是晶圓的 4 倍。狹縫固定在光軸上，動的是上下兩個載台。
+      const cx = 330, K = 0.42, u = 1.25;
+      const fw = 33 * u, fh = 26 * u * K, rw = fw * 4, rh = fh * 4, slit = 8 * u;
+      const ry = 104, wy = 352, RX = 150 * u, RY = RX * K, plate = 152 * u;
+      const shift = fw * 0.16; // 靜止畫面停在掃過三分之二的位置
+      const cols = [-4, -3, -2, -1, 0, 1, 2, 3, 4], rowsAt = [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6];
+      const fields = rowsAt.flatMap(r => cols.map(c => [c, r])).filter(([c, r]) => [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]].some(([a, b]) => Math.hypot((c + a) * fw / RX, (r + b) * fh / RY) < 0.9));
+      const DONE = ['#93c5fd', '#1d4ed8'], NEXT = ['#fef3c7', '#b45309'];
+      const art = [[0.06, 0.12, 0.3, 0.32], [0.42, 0.12, 0.5, 0.12], [0.42, 0.34, 0.5, 0.1], [0.06, 0.58, 0.14, 0.3], [0.26, 0.58, 0.1, 0.3], [0.42, 0.56, 0.24, 0.32], [0.72, 0.56, 0.2, 0.32]]
+        .map(([a, b, c, d]) => box(CHROME, cx + (a - 0.5) * rw, ry + (b - 0.5) * rh, c * rw, d * rh, 0, 0)).join('');
+      const isDone = (c, r) => c > 0 || (c === 0 && r < 0); // 一欄一欄步進，已曝完的留在右邊
       viewportHtml = `
-        <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Step and Scan' : '步進掃描同步曝光示意'}">
-          <!-- 光罩載台掃描運動 (向左 4v) -->
-          <g transform="translate(150, 40)">
-            <rect x="0" y="0" width="500" height="80" rx="4" fill="#131e2b" stroke="#334155"/>
-            <text x="20" y="26" fill="#f59e0b" font-size="13" font-weight="700">${lang === 'en' ? "Reticle stage · speed: 4v ← scan" : "光罩台 · 速度：4v ← 掃描"}</text>
-            <rect x="180" y="38" width="140" height="28" fill="#334155" stroke="#f59e0b" stroke-width="1.5"/>
-            <!-- 掃描狹縫 (Exposure Slit) -->
-            <rect x="230" y="38" width="40" height="28" fill="#38bdf8" opacity="0.8"/>
-            <text x="250" y="56" text-anchor="middle" fill="#09131b" font-size="13" font-weight="700">${lang === 'en' ? "Slit" : "狹縫"}</text>
-          </g>
+        <svg viewBox="0 0 800 452" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Step and Scan' : '步進掃描同步曝光示意'}">
+          <defs>
+            <clipPath id="ch04ScanDone"><rect x="${cx - slit / 2}" y="${wy - RY}" width="${RX}" height="${RY * 2}"/></clipPath>
+            <clipPath id="ch04ScanEdge"><ellipse cx="${cx}" cy="${wy}" rx="${RX - 4}" ry="${n1(RY - 2)}"/></clipPath>
+          </defs>
+          <style>
+            @media (prefers-reduced-motion: no-preference) {
+              .ch04-reticle { animation: ch04Reticle 7s linear infinite; }
+              .ch04-wafer { animation: ch04Wafer 7s linear infinite; }
+              .ch04-done { animation: ch04Done 7s linear infinite; }
+            }
+            @keyframes ch04Reticle { 0%, 4% { transform: translateX(${n1(rw / 2 + slit * 2)}px); } 70%, 82% { transform: translateX(${n1(-rw / 2 - slit * 2)}px); } 98%, 100% { transform: translateX(${n1(rw / 2 + slit * 2)}px); } }
+            @keyframes ch04Wafer { 0%, 4% { transform: translateX(${n1(-(rw / 2 + slit * 2) / 4)}px); } 70%, 82% { transform: translateX(${n1((rw / 2 + slit * 2) / 4)}px); } 98%, 100% { transform: translateX(${n1(-(rw / 2 + slit * 2) / 4)}px); } }
+            @keyframes ch04Done { 0%, 82% { opacity: 1; } 86%, 100% { opacity: 0; } }
+          </style>
 
-          <!-- 光學縮小投影中心箭頭 -->
-          <path d="M 400,130 L 400,210" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 4"/>
-          <text x="420" y="175" fill="#38bdf8" font-size="13" font-family="sans-serif">${lang === 'en' ? "4:1 counter-scanning projection" : "4:1 反向同步投影"}</text>
+          <!-- 光從上方穿過固定的狹縫 -->
+          ${beam(`M${cx - slit * 2} 14H${cx + slit * 2}V${ry - rh / 2}H${cx - slit * 2}Z`)}
+          ${[-10, 10].map(dx => go(cx + dx, 18, cx + dx, 50, RAY, 1.8)).join('')}
 
-          <!-- 晶圓載台掃描運動 (向右 v) -->
-          <g transform="translate(150, 220)">
-            <rect x="0" y="0" width="500" height="90" rx="4" fill="#131e2b" stroke="#0284c7"/>
-            <text x="20" y="20" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? "Wafer stage · speed: v → step-and-scan" : "晶圓台 · 速度：v → 步進掃描"}</text>
-            <circle cx="250" cy="56" r="30" fill="#1e293b" stroke="#64748b"/>
-            <!-- 曝光區域 (Die Exposure Field) -->
-            <rect x="235" y="44" width="30" height="24" fill="#38bdf8" opacity="0.8"/>
-            <path d="M 266,56 H 288" stroke="#38bdf8" stroke-width="1"/>
-            <text x="292" y="60" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? 'Die 1x' : '晶粒 1x'}</text>
+          <!-- 光罩台：往左掃，速度 4v -->
+          <g class="ch04-reticle" transform="translate(${n1(-shift * 4)} 0)">
+            ${box('steel', cx - plate / 2 - 16, ry - 20, 26, 48, 3)}${box('steel', cx + plate / 2 - 10, ry - 20, 26, 48, 3)}
+            ${box('glass', cx - plate / 2, ry - rh / 2 - 12, plate, rh + 24, 2)}${box(['#cbe5f6', '#3b82f6'], cx - plate / 2, ry + rh / 2 + 12, plate, 6, 1)}
+            ${box(['#ffffff', '#64748b'], cx - rw / 2, ry - rh / 2, rw, rh)}${art}
           </g>
+          <rect x="${cx - slit * 2}" y="${ry - rh / 2 - 3}" width="${slit * 4}" height="${n1(rh + 6)}" fill="#60a5fa" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="2"/>
+
+          <!-- 狹縫的光經物鏡縮成四分之一 -->
+          ${beam(`M${cx - slit * 2} ${ry + rh / 2 + 25}H${cx + slit * 2}L${cx + 44} 218L${cx + slit / 2} ${wy - fh / 2}V${n1(wy + fh / 2)}H${cx - slit / 2}V${wy - fh / 2}L${cx - 44} 218Z`)}
+          ${shape(LENS, `M${cx - 62} 218Q${cx} 190 ${cx + 62} 218Q${cx} 246 ${cx - 62} 218Z`, 1.4)}
+          ${box('dark', cx - 82, 211, 20, 14, 2)}${box('dark', cx + 62, 211, 20, 14, 2)}
+          ${line(`M${cx - slit * 2} ${ry + rh / 2 + 25}L${cx - 34} 214M${cx + slit * 2} ${ry + rh / 2 + 25}L${cx + 34} 214M${cx - 34} 224L${cx + slit / 2} ${wy - fh / 2}M${cx + 34} 224L${cx - slit / 2} ${wy - fh / 2}`, RAY, 1.2)}
+
+          <!-- 晶圓台：往右掃，速度 v；一次曝一個曝光區，再步進到下一個 -->
+          <g class="ch04-wafer" transform="translate(${n1(shift)} 0)">
+            ${shape('si', `M${cx - RX} ${wy}V${wy + 8}A${RX} ${n1(RY)} 0 0 0 ${cx + RX} ${wy + 8}V${wy}Z`)}${oval('si', cx, wy, RX, n1(RY))}
+            <g clip-path="url(#ch04ScanEdge)">${fields.map(([c, r]) => box(isDone(c, r) ? DONE : NEXT, cx + (c - 0.5) * fw + 1, wy + (r - 0.5) * fh + 0.8, fw - 2, fh - 1.6, 0, 0.8)).join('')}</g>
+          </g>
+          <g clip-path="url(#ch04ScanDone)"><g class="ch04-done"><g class="ch04-wafer" transform="translate(${n1(shift)} 0)">${box(DONE, cx - fw / 2 + 1, wy - fh / 2 + 0.8, fw - 2, fh - 1.6, 0, 0.8)}</g></g></g>
+          ${beam(`M${cx - 44} 218L${cx - slit / 2} ${wy - fh / 2}V${n1(wy + fh / 2)}H${cx + slit / 2}V${wy - fh / 2}L${cx + 44} 218Z`)}
+          <rect x="${cx - slit / 2}" y="${n1(wy - fh / 2 - 1)}" width="${slit}" height="${n1(fh + 2)}" fill="#60a5fa" fill-opacity="0.6" stroke="#1d4ed8" stroke-width="1.8"/>
+
+          <!-- 速度箭頭按比例：光罩 120，晶圓 30 -->
+          ${line(`M${cx + 21} ${ry - rh / 2 - 1}L${cx + 40} 40`, SLATE, 1.1)}${label(cx + 44, 38, lang === 'en' ? 'Slit' : '狹縫', '#1d4ed8', 'font-weight="700"')}
+          ${label(556, 92, lang === 'en' ? 'Reticle stage · speed: 4v ← scan' : '光罩台 · 速度：4v ← 掃描', '#0f172a', 'font-weight="700"')}
+          ${go(680, 110, 560, 110, TEAL, 3)}
+          ${label(cx + 100, 223, lang === 'en' ? '4:1 counter-scanning projection' : '4:1 反向同步投影', '#1d4ed8')}
+          ${label(556, 300, lang === 'en' ? 'Exposure field 1x' : '曝光區 1x', '#1d4ed8', 'font-weight="700"')}${line('M550 296H512L470 324', SLATE, 1.1)}${dot(['#10192b', ''], 469, 325, 2.6)}
+          ${label(556, 362, lang === 'en' ? svgTextLines('Wafer stage · speed: v →\nstep-and-scan', 556, 362, 17) : '晶圓台 · 速度：v → 步進掃描', '#0f172a', 'font-weight="700"')}
+          ${go(560, lang === 'en' ? 397 : 380, 590, lang === 'en' ? 397 : 380, TEAL, 3)}
         </svg>
       `;
       dashboardHtml = `

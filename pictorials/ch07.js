@@ -1,5 +1,6 @@
-// ch07 的段落實物示意圖繪製函式（自 pictorials.js 依章拆出，函式內容未改）；共用配色與工具在 pictorials/shared.js。
+// ch07 的段落實物示意圖繪製函式（自 pictorials.js 依章拆出）；共用配色與工具在 pictorials/shared.js。
 // 章節頁經 section-diagrams.js 的 loadSectionDiagrams 只載入本章這一檔。
+import { box, shape, go } from './scenes.js';
 import {
   INK,
   INK_2,
@@ -7,7 +8,6 @@ import {
   LINE,
   TEAL,
   BLUE,
-  BLUE_L,
   AMBER,
   AMBER_L,
   AMBER_XL,
@@ -15,6 +15,8 @@ import {
   RED,
   SI,
   RESIST,
+  VIOLET,
+  ionGlyph,
   tools,
   COPPER,
   card,
@@ -63,15 +65,16 @@ function thermalBudget(spec, en, kit) {
   stages.forEach(([g, d], i) => {
     const x = xs[i], s = top + 24;
     svg += `<rect x="${x}" y="${s}" width="${w}" height="74" fill="#e2e8f0" stroke="${INK_2}"/>`
-      + `<rect x="${x + 64}" y="${s - 4}" width="40" height="4" fill="${AMBER_XL}" stroke="${AMBER}" stroke-width=".8"/><rect x="${x + 64}" y="${s - 24}" width="40" height="20" rx="2" fill="${AMBER_L}" stroke="${AMBER}"/>`;
+      + `<rect x="${x + 64}" y="${s - 4}" width="40" height="4" fill="#dbeafe" stroke="#3b82f6" stroke-width=".8"/><rect x="${x + 64}" y="${s - 24}" width="40" height="20" rx="2" fill="#fbcfe8" stroke="#be185d"/>`;
     // 擴散往各方向都一樣：內外兩側外擴相同的量；虛線是前一格的輪廓（審查意見）
-    const region = (xa, xb, dd, dashed) => `<path d="M${xa} ${s} V${s + dd - 8} q0 8 8 8 H${xb - 8} q8 0 8 -8 V${s}${dashed ? '' : ' Z'}" fill="${dashed ? 'none' : BLUE_L}" stroke="${BLUE}"${dashed ? ' stroke-dasharray="3 2"' : ''}/>`;
+    // 摻雜區用本章佈植圖的洋紅色；範圍越大、同樣的原子攤得越開，顏色越淡
+    const region = (xa, xb, dd, dashed) => `<path d="M${xa} ${s} V${s + dd - 8} q0 8 8 8 H${xb - 8} q8 0 8 -8 V${s}${dashed ? '' : ' Z'}" fill="${dashed ? 'none' : ['#d592b4', '#dcacc5', '#e2bfd1'][i]}" stroke="${PINK}"${dashed ? ' stroke-dasharray="3 2"' : ''}/>`;
     const pair = (gg, dd, dashed) => region(x + 24 - gg, x + 66 + gg, dd, dashed) + region(x + 102 - gg, x + 144 + gg, dd, dashed);
     svg += pair(g, d, false) + (i ? pair(stages[i - 1][0], stages[i - 1][1], true) : '');
     if (i < 2) svg += arrow(x + w + 8, s + 37, xs[i + 1] - 8, s + 37, AMBER, 1.8) + icon('heat', x + w + 15, s + 4, 22, AMBER);
   });
   const s = top + 24;
-  svg += t(xs[0] + 45, s + 92, L('source'), 10.5, BLUE, 'middle', 600) + t(xs[0] + 123, s + 92, L('drain'), 10.5, BLUE, 'middle', 600);
+  svg += t(xs[0] + 45, s + 92, L('source'), 10.5, PINK, 'middle', 600) + t(xs[0] + 123, s + 92, L('drain'), 10.5, PINK, 'middle', 600);
   const adds = para(xs[1] + w / 2, s + 92, L('adds'), w, 11, INK, 'middle', 600);
   const distort = para(xs[1] + w / 2, s + 94 + adds.height, L('distort'), w, 10.5, INK_2);
   const deep = para(xs[2] + w / 2, s + 92, L('tooDeep'), w, 11, INK, 'middle', 600);
@@ -179,46 +182,56 @@ function annealRepair(spec, en, kit) {
   return { svg, height: top + ch + 10 };
 }
 
-// ch07 定量物理定律：上半照搬四種退火（爐管、尖峰快速熱退火、毫秒閃光、奈秒雷射），配上等距的小圖示，奈秒雷射那張拉虛線到下半；
-// 下半是背面供電晶圓的縱剖面：最上面一薄層升至 1300°C，熱往下很快變淡，虛線以下 5 µm 維持 < 400°C，再往下是正面銅導線，
-// 最底是承載晶圓（不標）。只用正文的 1300°C、5 µm、400°C，各層厚度不按比例
+// ch07 定量物理定律：上半把四種退火放在對數時間軸上，時間越短、受熱的厚度越薄（4.5.0 補上時間軸）；
+// 下半是背面供電的奈秒雷射退火：左邊剖面、右邊同一個深度的溫度曲線
 function annealLaws(spec, en, kit) {
-  const { L, t, para, arrow, lead } = tools(spec, en, kit);
-  const cw = 134, gap = 24, xs = [0, 1, 2, 3].map(i => 16 + i * (cw + gap)), warm = '#fdba74';
-  const names = [0, 1, 2, 3].map(i => para(0, 0, L(`f${i}`), cw - 16, 11, INK, 'middle', 700)), nh = Math.max(...names.map(p => p.height));
-  const ch = 64 + nh + 8, py = 12 + ch + 30;
-  let svg = `<path d="M${xs[3] + 10} ${12 + ch} L24 ${py} M${xs[3] + cw - 10} ${12 + ch} L616 ${py}" fill="none" stroke="${AMBER}" stroke-dasharray="4 3"/>`;
-  const icons = [
-    c => `<rect x="${c - 44}" y="24" width="88" height="30" rx="15" fill="${AMBER_XL}" stroke="${AMBER}"/>` + Array.from({ length: 6 }, (_, k) => `<rect x="${c - 26 + k * 10}" y="30" width="3" height="18" fill="${warm}" stroke="${RED}" stroke-width=".5"/>`).join(''),
-    c => [-24, -8, 8, 24].map(d => `<circle cx="${c + d}" cy="28" r="5" fill="${AMBER_L}" stroke="${AMBER}"/>`).join('') + `<rect x="${c - 36}" y="44" width="72" height="6" fill="${warm}" stroke="${RED}" stroke-width=".7"/>`,
-    c => `<rect x="${c - 34}" y="22" width="68" height="9" rx="4.5" fill="${AMBER_L}" stroke="${AMBER}"/><path d="M${c - 4} 32 l-5 7 h7 l-5 8" fill="none" stroke="${RED}" stroke-width="1.6"/><rect x="${c - 36}" y="48" width="72" height="6" fill="#e2e8f0" stroke="${INK_2}"/><rect x="${c - 36}" y="48" width="72" height="1.8" fill="${RED}"/>`,
-    c => `<rect x="${c - 14}" y="20" width="28" height="12" rx="2" fill="${INK_2}"/><path d="M${c} 32 V47" stroke="${RED}" stroke-width="2.2"/><rect x="${c - 36}" y="48" width="72" height="6" fill="#e2e8f0" stroke="${INK_2}"/><rect x="${c - 8}" y="48" width="16" height="1.8" fill="${RED}"/>`
+  const { L, t, para, arrow, lead, icon } = tools(spec, en, kit);
+  // 每十倍時間一格 39；秒數取自本段表格：十的三次方、一、十的負三次方、十的負八次方
+  const cw = 116, at = e => 84 + (3 - e) * 42, xs = [3, 0, -3, -8].map(at), hot = '#fdba74', cool = '#e2e8f0';
+  const nh = Math.max(...[0, 1, 2, 3].map(i => para(0, 0, L(`f${i}`), cw - 4, 11.5, INK, 'middle', 700).height)), axis = 98 + nh + 14, py = axis + 46;
+  const lampRow = c => [-30, -10, 10, 30].map(d => `<circle cx="${c + d}" cy="22" r="6" fill="${AMBER_XL}" stroke="${AMBER}"/><path d="M${c + d} 31 v8" stroke="${AMBER}" stroke-width="1.4"/>`).join('');
+  const source = [
+    // 爐管：整批晶圓立在舟上，慢慢烤透
+    c => `<rect x="${c - 50}" y="14" width="100" height="32" rx="16" fill="${AMBER_XL}" stroke="${AMBER}" stroke-width="1.3"/>` + Array.from({ length: 8 }, (_, k) => `<rect x="${c - 33 + k * 9}" y="19" width="3.4" height="20" rx="1.7" fill="${hot}" stroke="${RED}" stroke-width=".7"/>`).join('') + `<path d="M${c - 38} 41 h76" stroke="${INK_2}" stroke-width="1.6"/>`,
+    lampRow,
+    // 閃光燈：一整條燈管瞬間放光
+    c => `<rect x="${c - 42}" y="14" width="84" height="11" rx="5.5" fill="${AMBER_L}" stroke="${AMBER}"/><path d="M${c + 2} 27 l-7 8 h9 l-6 8" fill="none" stroke="${RED}" stroke-width="1.8" stroke-linejoin="round"/>` + [-30, 30].map(d => `<path d="M${c + d} 29 v10" stroke="${AMBER}" stroke-width="1.4"/>`).join(''),
+    // 雷射：一小塊光斑掃過表面
+    c => `<rect x="${c - 15}" y="12" width="30" height="15" rx="2" fill="${INK_2}"/><path d="M${c - 5} 28 L${c - 9} 47 H${c + 9} L${c + 5} 28 Z" fill="#fecaca" stroke="${RED}" stroke-width=".8"/>`
   ];
-  xs.forEach((x, i) => {
-    const on = i === 3, c = x + cw / 2;
-    svg += card(x, 12, cw, ch, on ? AMBER_XL : '#ffffff', on ? AMBER : LINE, 6) + icons[i](c) + para(c, 76, L(`f${i}`), cw - 16, 11, on ? AMBER : INK, 'middle', 700).svg;
-    if (i < 3) svg += arrow(x + cw + 3, 40, x + cw + gap - 3, 40, TEAL, 1.5);
+  const deep = [30, 30, 8, 2.6];
+  let svg = '';
+  xs.forEach((c, i) => {
+    svg += source[i](c) + `<rect x="${c - 44}" y="48" width="88" height="30" fill="${cool}" stroke="${INK_2}"/>`
+      + (i === 3 ? `<rect x="${c - 10}" y="48" width="20" height="${deep[i]}" fill="${RED}"/>` : `<rect x="${c - 44}" y="48" width="88" height="${deep[i]}" fill="${i === 2 ? RED : hot}"${i < 2 ? ` stroke="${RED}"` : ''}/>`)
+      + para(c, 97, L(`f${i}`), cw - 4, 11.5, i === 3 ? AMBER : INK, 'middle', 700).svg
+      + `<path d="M${c} ${axis - 5} v10" stroke="${TEAL}" stroke-width="2"/>`;
   });
-  // 下半：背面供電晶圓的縱剖面
-  const sx = 40, sw = 300, top = py + 44, hot = 8, si = 64, beol = 52, carrier = 18;
-  let band = Array.from({ length: 5 }, (_, k) => thinArrow(sx + 40 + k * 55, py + 14, sx + 40 + k * 55, top - 3, RED, 1.4)).join('');
-  band += `<rect x="${sx}" y="${top}" width="${sw}" height="${hot}" fill="${RED}" fill-opacity=".85"/>`;
-  for (let k = 0; k < 16; k++) band += `<rect x="${sx}" y="${top + hot + k * si / 16}" width="${sw}" height="${si / 16 + 0.3}" fill="${mixColor(warm.slice(1), 'e2e8f0', Math.pow((k + 1) / 16, 0.45))}"/>`;
-  const dl = top + hot + si;
-  band += `<rect x="${sx}" y="${top}" width="${sw}" height="${hot + si}" fill="none" stroke="${INK_2}"/>`
-    + `<rect x="${sx}" y="${dl}" width="${sw}" height="${beol}" fill="#dbe4ee" stroke="${INK_2}"/>`
-    + [0, 1, 2].map(r => Array.from({ length: 6 - r }, (_, k) => `<rect x="${sx + 22 + r * 14 + k * (44 + r * 10)}" y="${dl + 8 + r * 15}" width="${26 + r * 8}" height="${7 + r}" fill="${COPPER}" stroke="${RED}" stroke-width=".7"/>`).join('')).join('')
-    + `<rect x="${sx}" y="${dl + beol}" width="${sw}" height="${carrier}" fill="${SI}" stroke="${INK_2}"/>`
-    + `<path d="M${sx - 8} ${dl} H${sx + sw + 18}" stroke="${BLUE}" stroke-width="1.4" stroke-dasharray="5 3"/>`;
-  const lx = sx + sw + 24;
-  const b1 = para(lx, py + 24, L('bspdn'), 240, 11.5, INK, 'start', 800);
-  band += b1.svg + t(lx, py + 24 + b1.height + 2, L('laser'), 10.5, RED, 'start', 700)
-    + lead(sx + sw + 2, top + hot / 2, lx - 4, top + 8) + para(lx, top + 12, L('top'), 240, 10.5, RED, 'start', 700).svg
-    + para(lx, dl + 4, L('deep'), 240, 10.5, BLUE, 'start', 700).svg
-    + lead(sx + sw + 2, dl + 30, lx - 4, dl + 38) + para(lx, dl + 42, L('cu'), 240, 10.5, AMBER, 'start', 700).svg;
-  const bottom = dl + beol + carrier;
-  svg += card(16, py, 608, bottom - py + 14, '#ffffff', AMBER) + band;
-  return { svg, height: bottom + 22 };
+  // 時間軸：每一小格是十倍
+  svg += arrow(26, axis, 614, axis, TEAL, 1.8) + Array.from({ length: 12 }, (_, k) => `<path d="M${at(3 - k)} ${axis - 2.5} v5" stroke="${TEAL}" stroke-width="1"/>`).join('') + icon('clock', 20, axis + 7, 18, TEAL);
+  const power = (c, e) => `<text x="${c}" y="${axis + 22}" text-anchor="middle" fill="${TEAL}" font-size="13" font-weight="700">${L('ten')}<tspan dy="-6" font-size="11">${L(e)}</tspan><tspan dy="6"> ${L('sec')}</tspan></text>`;
+  svg += power(xs[0], 'e3') + `<text x="${xs[1]}" y="${axis + 22}" text-anchor="middle" fill="${TEAL}" font-size="13" font-weight="700">${L('one')} ${L('sec')}</text>` + power(xs[2], 'em3') + power(xs[3], 'em8');
+  svg = `<path d="M${xs[3] - 40} ${axis + 30} L24 ${py} M${xs[3] + 40} ${axis + 30} L616 ${py}" fill="none" stroke="${AMBER}" stroke-dasharray="4 3"/>` + svg;
+  // 下半：背面供電晶圓的縱剖面，正面的銅導線朝下
+  const sx = 34, sw = 236, top = py + 62, skin = 8, si = 76, beol = 56, dl = top + skin + si;
+  let band = Array.from({ length: 5 }, (_, k) => thinArrow(sx + 26 + k * 46, py + 36, sx + 26 + k * 46, top - 3, RED, 1.4)).join('') + t(sx, py + 24, L('laser'), 11.5, RED, 'start', 700);
+  // 溫度曲線與色帶共用同一個函式：表面最熱，往下很快降溫，到五微米處已低於四百度
+  const temp = f => 0.22 + 0.78 * Math.exp(-3.1 * f), shade = f => mixColor(cool.slice(1), hot.slice(1), (temp(f) - 0.22) / 0.7);
+  band += `<rect x="${sx}" y="${top}" width="${sw}" height="${skin}" fill="${RED}"/>`;
+  for (let k = 0; k < 16; k++) band += `<rect x="${sx}" y="${top + skin + k * si / 16}" width="${sw}" height="${si / 16 + 0.3}" fill="${shade((k + 0.5) / 16)}"/>`;
+  band += `<rect x="${sx}" y="${top}" width="${sw}" height="${skin + si}" fill="none" stroke="${INK_2}"/><rect x="${sx}" y="${dl}" width="${sw}" height="${beol}" fill="#dbeafe" stroke="#3b82f6"/>`
+    // 導線層：越靠近晶片正面越粗，上下以導通孔相接
+    + [0, 1, 2, 3, 4, 5, 6].map(k => `<rect x="${sx + 14 + k * 31}" y="${dl + 6}" width="22" height="8" fill="${COPPER}" stroke="${RED}" stroke-width=".8"/>`).join('')
+    + [0, 1, 2, 3].map(k => `<rect x="${sx + 14 + k * 56}" y="${dl + 21}" width="40" height="10" fill="${COPPER}" stroke="${RED}" stroke-width=".8"/><rect x="${sx + 20 + k * 56}" y="${dl + 14}" width="6" height="7" fill="${COPPER}" stroke="${RED}" stroke-width=".8"/>`).join('')
+    + [0, 1].map(k => `<rect x="${sx + 14 + k * 112}" y="${dl + 39}" width="96" height="12" fill="${COPPER}" stroke="${RED}" stroke-width=".8"/><rect x="${sx + 30 + k * 112}" y="${dl + 31}" width="8" height="8" fill="${COPPER}" stroke="${RED}" stroke-width=".8"/>`).join('');
+  const gx = 292, gw = 140, tx = f => gx + gw * temp(f);
+  band += arrow(gx, top, gx, dl + beol, INK_2, 1.2) + arrow(gx, top, gx + gw + 16, top, INK_2, 1.2) + icon('thermometer', gx + gw - 2, top - 22, 16, RED)
+    + `<path d="M${tx(0).toFixed(1)} ${top} V${top + skin} ${Array.from({ length: 41 }, (_, k) => `L${tx(k / 40 * (si + beol) / si).toFixed(1)} ${(top + skin + k / 40 * (si + beol)).toFixed(1)}`).join(' ')}" fill="none" stroke="${RED}" stroke-width="2.2"/>`
+    + `<path d="M${sx - 8} ${dl} H614" stroke="${BLUE}" stroke-width="1.4" stroke-dasharray="5 3"/><circle cx="${tx(0).toFixed(1)}" cy="${top + skin / 2}" r="3.4" fill="${RED}"/><circle cx="${tx(1).toFixed(1)}" cy="${dl}" r="3.4" fill="${BLUE}"/>`;
+  band += t(gx, py + 24, L('bspdn'), 12, INK, 'start', 800) + para(gx + gw + 10, top + 18, L('top'), 168, 11, RED, 'start', 700).svg
+    + t(gx + 50, dl - 7, L('deep'), 11, BLUE, 'start', 700) + lead(sx + sw + 2, dl + 45, gx + 46, dl + 45) + t(gx + 50, dl + 49, L('cu'), 11, AMBER, 'start', 700);
+  svg += card(16, py, 608, dl + beol - py + 14, 'none', AMBER) + band;
+  return { svg, height: dl + beol + 22 };
 }
 
 // ch07 現場異常徵兆：取代三大異常分支方框，名稱與對策照搬方框。A、B 用同一個「濃度／深度」小座標，不標刻度：
@@ -271,5 +284,77 @@ function implantFailures(spec, en, kit) {
   return { svg: tree.svg, height: tree.bottom + 8 };
 }
 
-export const PICTORIALS = { doseEnergy, thermalBudget, diffuseVsImplant, annealRepair, annealLaws, implantFailures };
+// ch07 條例總覽（4.5.0 由文字並排卡改畫）：左欄佈植、右欄退火，每一項畫出摻質落在哪裡、熱走到多深
+function implantClauses(spec, en, kit) {
+  const { L, t, para, lead, icon } = tools(spec, en, kit);
+  const pw = 298, xs = [16, 326], iw = pw - 24, ih = 108;
+  const tint = (d, op) => `<path d="${d}" fill="${PINK}" fill-opacity="${op}"/>`;
+  const atoms = (pts, r = 2) => pts.map(([a, b]) => `<circle cx="${a}" cy="${b}" r="${r}" fill="${PINK}"/>`).join('');
+  const pics = [
+    // 三種能量的離子束：延伸區最淺、調 Vt 的在通道下方、逆行井最深
+    (x, y) => {
+      const s = y + 34, w = 166, g = x + 100;
+      return `<rect x="${x}" y="${s}" width="${w}" height="${ih - 34}" fill="#e2e8f0" stroke="${INK_2}"/>`
+        + tint(`M${x + 1} ${s + 50} H${x + w - 1} V${s + 68} H${x + 1} Z`, 0.22) + tint(`M${x + 1} ${s + 55} H${x + w - 1} V${s + 64} H${x + 1} Z`, 0.4)
+        + tint(`M${x + 1} ${s + 23} H${x + w - 1} V${s + 29} H${x + 1} Z`, 0.42) + tint(`M${x + 1} ${s} H${g - 16} V${s + 8} H${x + 1} Z M${g + 16} ${s} H${x + w - 1} V${s + 8} H${g + 16} Z`, 0.72)
+        + box('ox', g - 18, s - 3, 36, 3) + box('poly', g - 18, s - 24, 36, 21)
+        + [[18, 6], [38, 26], [58, 59]].map(([d, e], k) => thinArrow(x + d, y + 4, x + d, s + e, PINK, 1.3 + k * 0.5, 5 + k)).join('')
+        + [['sde', 4], ['vt', 26], ['well', 59]].map(([k, d]) => lead(x + w + 2, s + d, x + w + 12, s + d) + t(x + w + 15, s + d + 4, L(k), 11, PINK, 'start', 700)).join('');
+    },
+    // 電漿從四面八方包住鰭片，側壁與頂部摻到一樣厚；底下是低溫吸盤
+    (x, y) => {
+      const fins = [58, 136, 214], base = y + 84;
+      let out = `<rect x="${x}" y="${y}" width="${iw}" height="${base - y - 14}" rx="6" fill="#ede9fe"/>`
+        + shape('si', `M${x} ${base + 10} V${base} ${fins.map(f => `H${x + f - 12} V${y + 30} Q${x + f - 12} ${y + 26} ${x + f - 8} ${y + 26} H${x + f + 8} Q${x + f + 12} ${y + 26} ${x + f + 12} ${y + 30} V${base}`).join(' ')} H${x + iw} V${base + 10} Z`)
+        + [[0, 46], [70, 124], [148, 202], [226, iw]].map(([a, b]) => box('ox', x + a, base - 14, b - a, 14)).join('')
+        + fins.map(f => `<path d="M${x + f - 9.6} ${base - 14} V${y + 31} Q${x + f - 9.6} ${y + 28.4} ${x + f - 7} ${y + 28.4} H${x + f + 7} Q${x + f + 9.6} ${y + 28.4} ${x + f + 9.6} ${y + 31} V${base - 14}" fill="none" stroke="${PINK}" stroke-width="4.6" stroke-opacity=".75"/>`).join('');
+      for (const f of fins) {
+        out += [-6, 6].map(d => ionGlyph(x + f + d, y + 8, 3.8) + thinArrow(x + f + d, y + 13, x + f + d, y + 24, VIOLET, 1.2)).join('')
+          + [40, 57].map(d => ionGlyph(x + f - 31, y + d, 3.8) + thinArrow(x + f - 26, y + d, x + f - 14, y + d, VIOLET, 1.2) + ionGlyph(x + f + 31, y + d, 3.8) + thinArrow(x + f + 26, y + d, x + f + 14, y + d, VIOLET, 1.2)).join('');
+      }
+      return out + box('water', x, base + 10, iw, 14, 3) + [30, 100, 172, 242].map(d => icon('snowflake', x + d - 5.5, base + 11.5, 11, BLUE)).join('');
+    },
+    // 爐管整批、快速熱退火單片：整片晶圓都熱；晶格由亂變齊，摻質坐進晶格位置
+    (x, y) => {
+      const at = (i, j) => [x + 186 + i * 13, y + 26 + j * 13], dope = [[1, 1], [4, 2], [2, 4], [5, 4]], on = (i, j) => dope.some(([a, b]) => a === i && b === j);
+      let out = `<rect x="${x}" y="${y + 4}" width="122" height="44" rx="22" fill="${AMBER_XL}" stroke="${AMBER}" stroke-width="1.3"/>` + Array.from({ length: 9 }, (_, k) => `<rect x="${x + 21 + k * 9.4}" y="${y + 11}" width="4" height="27" rx="2" fill="#fdba74" stroke="${RED}" stroke-width=".8"/>`).join('') + `<path d="M${x + 16} ${y + 40} h90" stroke="${INK_2}" stroke-width="1.8"/>`
+        + [18, 47, 76, 105].map(d => `<circle cx="${x + d}" cy="${y + 65}" r="7" fill="${AMBER_XL}" stroke="${AMBER}"/><path d="M${x + d} ${y + 75} v9" stroke="${AMBER}" stroke-width="1.6"/>`).join('')
+        + box(['#fdba74', RED], x + 4, y + 88, 114, 14) + go(x + 132, y + 53, x + 164, y + 53, TEAL, 2);
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) {
+        const [a, b] = at(i, j);
+        if (i < 5) out += `<path d="M${a} ${b} h13" stroke="#94a3b8"/>`;
+        if (j < 4) out += `<path d="M${a} ${b} v13" stroke="#94a3b8"/>`;
+      }
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) out += `<circle cx="${at(i, j)[0]}" cy="${at(i, j)[1]}" r="4.6" fill="${on(i, j) ? PINK : SI}" stroke="${on(i, j) ? PINK : INK_2}"/>`;
+      return out;
+    },
+    // 只有表層一瞬間發亮：左邊閃光照正面、摻雜輪廓不擴大；右邊雷射只熱背面一小塊，正面銅線在下方不受影響
+    (x, y) => {
+      const s = y + 46, w = 126, x2 = x + iw - w, m = x + 63, m2 = x2 + 63;
+      return `<rect x="${x + 6}" y="${y + 4}" width="${w - 12}" height="13" rx="6.5" fill="${AMBER_L}" stroke="${AMBER}"/>` + [22, 43, 83, 104].map(d => thinArrow(x + d, y + 20, x + d, s - 3, AMBER, 1.5, 5)).join('')
+        + `<rect x="${x}" y="${s}" width="${w}" height="56" fill="#e2e8f0" stroke="${INK_2}"/><rect x="${x + 0.6}" y="${s}" width="${w - 1.2}" height="5" fill="#fdba74"/>`
+        + [[10, 44], [w - 44, w - 10]].map(([a, b]) => tint(`M${x + a} ${s} V${s + 12} q0 5 5 5 H${x + b - 5} q5 0 5 -5 V${s} Z`, 0.62)).join('') + `<path d="M${x} ${s} H${x + w}" stroke="${RED}" stroke-width="2"/>`
+        + box('ox', m - 14, s - 3, 28, 3) + box('poly', m - 14, s - 20, 28, 17)
+        + `<rect x="${m2 - 17}" y="${y + 2}" width="34" height="15" rx="2" fill="${INK_2}"/><path d="M${m2 - 6} ${y + 18} L${m2 - 10} ${s} H${m2 + 10} L${m2 + 6} ${y + 18} Z" fill="#fecaca" stroke="${RED}" stroke-width=".8"/>`
+        + `<rect x="${x2}" y="${s}" width="${w}" height="26" fill="#e2e8f0" stroke="${INK_2}"/><path d="M${m2 - 14} ${s} h28 v2 q0 5 -14 5 t-14 -5 z" fill="#fdba74" stroke="${RED}"/>`
+        + box('ox', x2, s + 26, w, 30) + [0, 1, 2, 3, 4].map(k => box('cu', x2 + 8 + k * 23, s + 30, 16, 7)).join('') + [0, 1, 2].map(k => box('cu', x2 + 8 + k * 38, s + 43, 32, 9) + box('cu', x2 + 12 + k * 38, s + 37, 5, 6)).join('');
+    }
+  ];
+  const rows = [['p1', null], ['p2', 'n2'], ['p3', 'n3'], ['p4', 'n4']];
+  const texts = (cx, y, i) => {
+    const h = para(cx, y, L(rows[i][0]), iw, 12, INK, 'middle', 700), n = rows[i][1] ? para(cx, y + h.height, L(rows[i][1]), iw, 11) : { svg: '', height: 0 };
+    return { svg: h.svg + n.svg, height: h.height + n.height };
+  };
+  const tops = [48], th = [0, 1].map(r => Math.max(texts(0, 0, r).height, texts(0, 0, r + 2).height));
+  tops.push(tops[0] + ih + 20 + th[0] + 14);
+  const bottom = tops[1] + ih + 20 + th[1] - 2;
+  let svg = '';
+  xs.forEach((x, c) => {
+    svg += card(x, 12, pw, bottom - 12) + t(x + pw / 2, 33, L(c ? 'anneal' : 'implant'), 13.5, TEAL, 'middle', 800);
+    [0, 1].forEach(r => { const i = c * 2 + r; svg += (r ? `<path d="M${x + 12} ${tops[1] - 12} H${x + pw - 12}" stroke="${LINE}"/>` : '') + pics[i](x + 12, tops[r]) + texts(x + pw / 2, tops[r] + ih + 20, i).svg; });
+  });
+  return { svg, height: bottom + 10 };
+}
+
+export const PICTORIALS = { implantClauses, doseEnergy, thermalBudget, diffuseVsImplant, annealRepair, annealLaws, implantFailures };
 export { doseEnergy, thermalBudget, diffuseVsImplant, annealRepair, annealLaws, implantFailures };

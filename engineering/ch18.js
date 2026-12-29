@@ -1,8 +1,166 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
-import { esc, svgTextLines, TEXTS } from './shared.js';
+import { svgTextLines, TEXTS } from './shared.js';
+import { box, shape, dot, line, go, good, bad, foup } from '../pictorials/scenes.js';
+
+// === 圖面 ===
+// 圖內文字：800 寬的圖一律 13 以上；顏色直接用淺色圖面的文字色
+const INK = '#0f172a', SLATE = '#334155', TEAL = '#0f766e', WARM = '#9a3412', BLUE = '#075985', BAD = '#c2410c', GREY = '#64748b';
+const tx = (x, y, text, { fill = SLATE, size = 13, weight = 400, anchor = 'start' } = {}) => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${size}" font-weight="${weight}">${text}</text>`;
+const frame = h => box(['#ffffff', '#cbd5e1'], 8, 8, 784, h - 16, 8);
+// 分頁各用自己的 svg id：換分頁時整張圖換新，不沿用上一張圖留下的節點
+const svgOpen = (id, h, label) => `<svg id="${id}" viewBox="0 0 800 ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">${frame(h)}`;
+
+// 一批晶圓：正常是鋼灰色晶圓盒；可疑的是橘色，另掛一把鎖
+const lock = (x, y) => line(`M${x - 4} ${y}v-4a4 4 0 0 1 8 0v4`, '#7c2d12', 1.8) + box(['#ffffff', '#7c2d12'], x - 6.5, y - 0.5, 13, 10, 1.5, 1.6);
+const lot = (x, y, suspect = false, locked = false) => foup(x, y, 0.68, suspect ? 'hot' : 'steel') + (locked ? lock(x + 14, y - 13) : '');
+
+// OCAP：同一條產線在四個狀態的樣子。批次由左往右走；機台右邊的批次都是已經加工過的
+function drawOcap(l, label, { simState, buttons }) {
+  const alarm = simState !== 'normal', held = simState === 'hold' || simState === 'disposed', done = simState === 'disposed';
+  const FY = 262, LY = FY - 27; // 地板與晶圓盒頂
+  const chart = [-0.6, 0.9, -0.3, 0.5, -1.1, 0.7, alarm ? 3.7 : -0.2].map((z, i) => [46 + i * 22, 128 - z * 13]);
+  const lampColor = held ? '#b91c1c' : alarm ? '#d97706' : '#15803d';
+  // 步驟說明：目前進行中的那一步加底色
+  const step = (x, w, on, color, title, rows) => `<g>${on ? `<rect x="${x}" y="286" width="${w}" height="98" rx="5" fill="${color === WARM ? '#fff1e6' : '#e8f6f4'}" stroke="${color === WARM ? BAD : TEAL}" stroke-width="1.6"/>` : `<rect x="${x}" y="286" width="${w}" height="98" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>`}${tx(x + 12, 307, title, { fill: color, weight: 750 })}${rows.map((r, i) => tx(x + 12, 328 + i * 20, r[0], r[1])).join('')}</g>`;
+  // 四種處置：判定前是淡色，判定後各收到一批
+  const fate = (i, color, icon, title, sub) => {
+    const y = 56 + i * 57;
+    return `<rect x="566" y="${y}" width="218" height="51" rx="5" fill="${done ? '#ffffff' : '#f8fafc'}" stroke="${done ? color : '#cbd5e1'}" stroke-width="${done ? 1.8 : 1}"/>${icon(y)}${tx(630, y + 21, title, { fill: color, weight: 800 })}${tx(630, y + 41, sub)}`;
+  };
+  const inLot = y => done ? lot(583, y + 13, true) : `<g opacity=".45">${lot(583, y + 13)}</g>`;
+  return svgOpen('ch18Ocap', 466, label) + `
+    ${buttons}
+    <!-- 管制圖：正常時在界線內波動；異常時最後一點衝出上限 -->
+    ${box(['#ffffff', '#94a3b8'], 24, 62, 176, 116, 3)}
+    <rect x="25" y="89" width="174" height="78" fill="#e3f4f1"/>
+    ${line('M25 89H199M25 167H199', '#b91c1c', 1.6, '6 4')}${line('M25 128H199', BLUE, 1.4)}
+    ${line('M' + chart.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L'), '#475569', 1.8)}
+    ${chart.map(([x, y], i) => i === 6 && alarm ? dot([BAD, '#ffffff'], x, y, 6, 1.5) + `<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="${BAD}" stroke-width="1.8"/>` : dot(['#ffffff', '#334155'], x, y, 4, 1.6)).join('')}
+
+    <!-- 產線 -->
+    ${line(`M24 ${FY}H552`, GREY, 3)}
+    ${[34, 78].map(x => lot(x, LY)).join('')}
+    ${held ? '' : go(122, FY - 14, 152, FY - 14, TEAL, 2.4) + go(330, 226, 350, 226, TEAL, 2.4)}
+    <!-- 機台：停機後觀察窗變暗、警示燈轉紅、入口柵欄放下 -->
+    ${line('M296 134V118', GREY, 2.4)}${dot([lampColor, '#ffffff'], 296, 113, 7, 1.5)}
+    ${alarm ? line('M283 104l-6 -5M283 113h-8M309 104l6 -5M309 113h8', lampColor, 2) : ''}
+    ${shape('steel', `M216 134H312V${FY}H216Z`)}${box([held ? '#46566c' : '#ddd6fe', '#475569'], 230, 148, 68, 44, 3)}
+    ${held ? lock(264, 168) : `<ellipse cx="264" cy="166" rx="24" ry="9" fill="#a78bfa"/>` + box('si', 240, 180, 48, 5, 1)}
+    ${box([held ? '#cbd5e1' : '#ffffff', '#475569'], 226, 216, 76, 38, 2)}${lot(250, 221, held)}
+    ${held ? box(['#ffffff', BAD], 164, 226, 44, 9, 2, 1.8) + line('M170 234l7 -7M182 234l7 -7M194 234l7 -7', BAD, 2.4) + line(`M208 220V${FY}`, '#7c2d12', 4) : line(`M208 220V${FY}M207 222L180 190`, GREY, 3)}
+
+    <!-- 已經通過機台的批次；勾的那一片是上一次確認正常的控片 -->
+    ${done ? '' : [338, 374, 410, 446].map(x => lot(x, LY, held, held)).join('')}
+    ${line(`M488 ${FY}V204`, TEAL, 2, '4 3')}${good(488, 194, 10)}
+    ${lot(506, LY)}
+    <!-- 可疑範圍：從上一次確認正常之後，到現在還在機台裡的都算 -->
+    ${held ? `<rect x="220" y="206" width="262" height="62" rx="5" fill="none" stroke="${BAD}" stroke-width="1.8" stroke-dasharray="6 4"/>` : ''}
+    ${done ? `<path d="M400 206V120H546M546 81.5V252.5M546 81.5H556M546 138.5H556M546 195.5H556M546 252.5H556" fill="none" stroke="${BAD}" stroke-width="2.2" stroke-dasharray="6 6" class="anim-data-flow"/>${[81.5, 138.5, 195.5, 252.5].map(y => `<path d="M564 ${y}l-10 -5v10z" fill="${BAD}"/>`).join('')}` : ''}
+
+    ${step(20, 248, simState === 'normal', TEAL, l('步驟 1: 線上監控', '1. Inline Monitoring'), [[l('• SPC 管制圖 3σ', '• SPC Charts: 3σ')], [l('• 機台 FDC 感測器', '• Tool FDC Sensors')], [l('• 線上缺陷檢測', '• Inline Defect Inspection')]])}
+    ${step(278, 248, simState === 'ooc' || simState === 'hold', WARM, l('步驟 2: 系統截停', '2. System Hold'), [[l('• 自動下達 Lot Hold', '• Automatic Lot Hold')], [l('• 機台自動閉鎖 (Down)', '• Auto Tool Lock (Down)')], [l('阻止不良品流入下站', 'Block Downstream Defects'), { fill: WARM, weight: 700 }]])}
+    ${step(536, 248, held && !done, WARM, l('步驟 3: 範圍清查', '3. Scope Review'), [[l('• 八爪魚同批追溯', '• Octopus Lot Tracing')], [l('• 上次確認正常後的各批', '• All Lots Since Last Good')], [l('• 鎖定受害晶圓清單', '• List Affected Wafers')]])}
+
+    ${fate(0, TEAL, y => inLot(y) + good(612, y + 14, 7), l('✓ 放行處置', '✓ Release'), l('評估規格內容許', 'Assess Spec Compliance'))}
+    ${fate(1, BLUE, y => inLot(y) + shape(['#fde68a', '#b45309'], `M604 ${y + 5}h10l6 6v12h-16z`) + dot(['#ffffff', '#b45309'], 609, y + 11, 1.6, 1), l('有條件放行', 'Conditional Release'), l('加強檢查或特別標記', 'Extra Checks or Marking'))}
+    ${fate(2, '#92400e', y => inLot(y) + `<path d="M579 ${y + 38}A19 19 0 1 1 610 ${y + 42}" fill="none" stroke="#b45309" stroke-width="2.2"/><path d="M603 ${y + 47}l2 -10l9 6z" fill="#b45309"/>`, l('↺ 退回重工', '↺ Rework'), l('黃光去膠重新塗佈', 'Strip Resist and Recoat'))}
+    ${fate(3, WARM, y => inLot(y) + line(`M581 ${y + 9}L613 ${y + 43}M613 ${y + 9}L581 ${y + 43}`, BAD, 3), l('✕ 判定報廢', '✕ Scrap'), l('蝕刻穿孔物理損毀', 'Etch-Through Damage'))}
+
+    <!-- 防止再發 -->
+    ${box(['#f1f8fc', '#7fb6d3'], 20, 394, 764, 54, 5)}
+    ${tx(402, 416, l('閉環防再發對策：8D 報告 + Poka-Yoke 機台配方互鎖', 'Prevent Recurrence: 8D Report + Poka-Yoke Tool / Recipe Interlocks'), { fill: BLUE, weight: 700, anchor: 'middle' })}
+    ${tx(402, 437, l('確認 Root Cause 根因，修改作業標準書 (SOP)，更新防呆規則後方可釋放機台生產', 'Confirm Root Cause, Revise SOPs and Update Interlocks Before Returning the Tool to Production'), { anchor: 'middle' })}
+  </svg>`;
+}
+
+// 重工：每一列左右各一對剖面。左欄底下的材料還在，去掉上面那層就能回到原狀；右欄的材料本身已經改變
+function drawRework(l, label) {
+  // 小剖面 72 × 62，左上為原點；矽在最下面
+  const base = box('si', 0, 44, 72, 18);
+  const copper = (dish = 0) => shape('ox', 'M0 22H72V44H0Z') + [8, 42].map(x => shape('cu', `M${x} 22Q${x + 11} ${22 + dish * 2} ${x + 22} 22V40H${x}Z`)).join('');
+  const marks = [8, 32, 56].map(x => box('w', x, 36, 8, 8, 0, 1)).join('');
+  const resist = dx => [4, 28, 52].map(x => box('res', x + dx, 8, 16, 16)).join('');
+  const film = box('ox', 0, 24, 72, 20) + marks;
+  const pit = (d, dash) => dash ? line(d, GREY, 1.4, '3 3') : '';
+  const pairs = {
+    adi: [base + film + resist(7) + line('M12 4V34M36 4V34M60 4V34', BAD, 1.2, '3 2'), base + film + resist(0) + line('M12 4V34M36 4V34M60 4V34', TEAL, 1.2, '3 2')],
+    under: [base + copper() + shape('cu', 'M0 14H72V22H0Z') + box(['#fdba74', BAD], 0, 14, 72, 8), base + copper()],
+    dust: [base + film + [[10, 21], [25, 20], [44, 21.500], [60, 20]].map(([x, y], i) => dot([BAD, '#7c2d12'], x, y, i % 2 ? 3.5 : 2.6, 1)).join(''), base + film],
+    aei: [shape('si', 'M0 18H24C24 24 14 26 13 36C13 48 20 53 30 53H42C52 53 59 48 59 36C58 26 48 24 48 18H72V62H0Z') + box('nit', 0, 8, 24, 10) + box('nit', 48, 8, 24, 10) + pit('M24 18V42H48V18', 1), shape('si', 'M0 18H24V42H48V18H72V62H0Z') + box('nit', 0, 8, 24, 10) + box('nit', 48, 8, 24, 10)],
+    implant: [box('si', 0, 18, 72, 44) + shape(['#fdba74', BAD], 'M20 18H52C54 40 48 56 36 56S18 40 20 18Z') + pit('M22 18V26Q22 31 27 31H45Q50 31 50 26V18', 1) + [26, 36, 46].map(x => go(x, 2, x, 15, '#6d28d9', 1.4)).join(''), box('si', 0, 18, 72, 44) + shape('dopN', 'M22 18V26Q22 31 27 31H45Q50 31 50 26V18Z')],
+    over: [base + shape('ox', 'M0 22H72V44H0Z') + [4, 38].map(x => shape('cu', `M${x} 22C${x + 6} 35 ${x + 24} 35 ${x + 30} 22V40H${x}Z`)).join('') + shape(['#ffffff', ''], 'M4 21.400H34C28 35 10 35 4 21.400ZM38 21.400H68C62 35 44 35 38 21.400Z', 0) + line('M4 22C10 35 28 35 34 22M38 22C44 35 62 35 68 22', BAD, 1.8) + pit('M4 22H34M38 22H68', 1), base + shape('ox', 'M0 22H72V44H0Z') + [4, 38].map(x => box('cu', x, 22, 30, 18)).join('')]
+  };
+  // 左欄：可以走回去的箭頭；右欄：同一支箭頭打叉，原狀只剩淡影
+  const row = (y, key, ok) => `<g transform="translate(14 ${y})">${pairs[key][0]}<path d="M80 36H94" fill="none" stroke="${ok ? TEAL : '#94a3b8'}" stroke-width="2.6"/><path d="M103 36l-11 -6v12z" fill="${ok ? TEAL : '#94a3b8'}"/>${ok ? '' : line('M83 27L99 45M99 27L83 45', BAD, 2.6)}<g transform="translate(108 0)"${ok ? '' : ' opacity=".4"'}>${pairs[key][1]}</g></g>`;
+  const text = (y, color, rows) => { let at = y; return rows.map(([s, kind]) => { const lines = s.split('\n'), out = tx(kind ? 208 : 200, at, svgTextLines(s, kind ? 208 : 200, at, 16), kind === 2 ? { fill: color, weight: 700 } : kind ? {} : { fill: color, weight: 750 }); at += lines.length * 16 + 3; return out; }).join(''); };
+  const Y = [52, 208, 330];
+  const column = (x, ok, head, items) => `<g transform="translate(${x} 0)">
+      <rect x="0" y="18" width="380" height="400" rx="6" fill="#ffffff" stroke="${ok ? TEAL : BAD}" stroke-width="1.6"/>
+      <path d="M0 44V24a6 6 0 0 1 6 -6H374a6 6 0 0 1 6 6V44Z" fill="${ok ? '#ccf1ea' : '#ffe3cc'}" stroke="${ok ? TEAL : BAD}" stroke-width="1.6"/>
+      ${tx(190, 36, head, { fill: ok ? '#115e59' : WARM, weight: 800, anchor: 'middle' })}
+      ${line('M14 200H366M14 322H366', '#cbd5e1', 1)}
+      ${items.map(([key, rows], i) => row(Y[i] + (i ? 14 : 34), key, ok) + text(Y[i] + 14, ok ? TEAL : WARM, rows)).join('')}
+    </g>`;
+  return svgOpen('ch18Rework', 436, label) + `
+    ${column(16, true, l('✓ 綠燈區：符合條件才可重工', '✓ Green: Conditional Rework'), [
+      ['adi', [[l('1. 光阻顯影後\n(Post-Develop / ADI)', '1. Post-Develop Resist / ADI')], [l('• 曝光劑量偏差 /\n   CD 偏寬偏窄', '• Exposure Dose Error /\n   CD Too Wide or Narrow'), 1], [l('• 步進掃描對準失誤\n   (Overlay Shift)', '• Stepper / Scanner\n   Overlay Error'), 1], [l('⇒ 氧電漿去膠 + SPM：\n   須確認材料相容性', '⇒ Plasma Strip + SPM:\n   Check Compatibility'), 2]]],
+      ['under', [[l('2. CMP 研磨不足\n(Under-Polish)', '2. CMP Under-Polish')], [l('• 氧化層殘留過厚 /\n   金屬未完全清除', '• Excess Oxide / Incomplete\n   Metal Removal'), 1], [l('⇒ 補磨情境 10-15 秒；\n   須經製程驗證', '⇒ Buff: 10-15 s Scenario;\n   Qualify First'), 2]]],
+      ['dust', [[l('3. 清洗顆粒超標\n(Post-Clean Particles)', '3. Excess Post-Clean\nParticles')], [l('⇒ RCA 兆聲波再洗：\n   須用合格配方', '⇒ RCA Megasonic Reclean:\n   Qualified Recipe'), 2]]]
+    ])}
+    ${column(404, false, l('✕ 紅燈區：不可逆損傷風險', '✕ Red: Risk of Irreversible Damage'), [
+      ['aei', [[l('1. 電漿蝕刻後\n(Post-Etch / AEI)', '1. Post-Plasma-Etch / AEI')], [l('• 側壁底切 (Undercut) /\n   底部穿孔過蝕刻', '• Sidewall Undercut /\n   Bottom Etch-Through'), 1], [l('• 實體矽材/氧化層\n   已被化學氣體挖走', '• Silicon / Oxide Removed\n   by Chemical Gases'), 1], [l('⇒ 移除材料難以回復；\n   依缺陷評估處置', '⇒ Removed Material:\n   Assess Disposition'), 2]]],
+      ['implant', [[l('2. 離子佈植打錯劑量/能量', '2. Implant Dose /\nEnergy Error')], [l('• 摻雜過深可能造成\n   接面失效', '• Excess Dopant Depth\n   May Cause Failure'), 1], [l('⇒ 摻雜已改變；\n   能否恢復須評估', '⇒ Doping Changed;\n   Assess Recoverability'), 2]]],
+      ['over', [[l('3. CMP 過磨碟化\n(Over-Polish Dishing)', '3. CMP Over-Polish /\nDishing')], [l('⇒ 銅線變薄、電阻升高；\n   須評估處置', '⇒ Thin Cu, Higher\n   Resistance: Review'), 2]]]
+    ])}
+  </svg>`;
+}
+
+// 八爪魚追溯：異常批在中央，四條觸手各連到一個共用過的實物；觸手上的晶圓盒是用過同一個實物的關聯批
+function drawContainment(l, label) {
+  // 二次貝茲曲線上的點，用來把批次排在觸手上
+  const arm = (p, n, from, to) => {
+    const at = u => [0, 1].map(k => (1 - u) ** 2 * p[0][k] + 2 * u * (1 - u) * p[1][k] + u * u * p[2][k]);
+    return `<path d="M${p[0].join(' ')}Q${p[1].join(' ')} ${p[2].join(' ')}" fill="none" stroke="#fed7aa" stroke-width="15" stroke-linecap="round"/><path d="M${p[0].join(' ')}Q${p[1].join(' ')} ${p[2].join(' ')}" fill="none" stroke="${BAD}" stroke-width="2.4" stroke-dasharray="6 6" class="anim-data-flow"/>`
+      + Array.from({ length: n }, (_, i) => { const [x, y] = at(from + (to - from) * i / (n - 1)); return `<g transform="translate(${(x - 10.5).toFixed(1)} ${(y - 11).toFixed(1)})">${foup(0, 0, 0.52, 'hot')}</g>`; }).join('');
+  };
+  const CY = 222;
+  const title = (x, y, anchor, color, a, b) => tx(x, y, a, { fill: color, weight: 750, anchor }) + tx(x, y + 19, b, { anchor });
+  return svgOpen('ch18Containment', 444, label) + `
+    ${arm([[362, 196], [300, 104], [166, 112]], 6, 0.25, 0.93)}
+    ${arm([[438, 196], [500, 104], [634, 112]], 3, 0.36, 0.84)}
+    ${arm([[362, 252], [300, 340], [166, 332]], 3, 0.36, 0.84)}
+    ${arm([[438, 252], [500, 340], [634, 332]], 3, 0.36, 0.84)}
+
+    <!-- 異常批 -->
+    <circle cx="400" cy="${CY}" r="68" fill="#fff1e6" stroke="${BAD}" stroke-width="2.4"/>
+    ${foup(372, CY - 56, 1.4, 'hot')}${bad(428, CY - 42, 10)}
+    ${tx(400, CY + 26, l('異常核心批', 'Excursion Lot'), { fill: WARM, weight: 800, anchor: 'middle' })}
+    ${tx(400, CY + 45, 'Lot #A88301', { fill: INK, anchor: 'middle' })}
+
+    <!-- 1 腔體：氣體、電漿、晶圓、下電極 -->
+    ${shape('steel', 'M34 66H156V160H112V172H78V160H34Z')}<rect x="43" y="75" width="104" height="76" rx="2" fill="#ffffff" stroke="#94a3b8"/>
+    ${box('dark', 56, 75, 78, 7)}<ellipse cx="95" cy="104" rx="42" ry="16" fill="#ddd6fe" stroke="#a78bfa"/>${[75, 95, 115].map(x => go(x, 108, x, 130, '#6d28d9', 1.6)).join('')}${box('si', 60, 131, 70, 5, 1)}${box('dark', 54, 137, 82, 9, 1)}
+    ${title(24, 36, 'start', BLUE, l('1. 同腔體 (Chamber)', '1. Same Chamber'), l('Etch-04：6 批情境，前後分配未定', 'Etch-04: 6 Lots; Split Unspecified'))}
+    <!-- 2 配方畫面：一步一列，參數長短不一 -->
+    ${box('steel', 640, 70, 126, 88, 5)}${box(['#ffffff', '#475569'], 650, 79, 106, 70, 2)}${box('steel', 688, 158, 30, 8)}${box('steel', 672, 166, 62, 6, 2)}
+    <rect x="650" y="79" width="106" height="13" fill="${BLUE}"/>
+    ${[[34, 52], [22, 40], [40, 30], [28, 58]].map(([a, b], i) => box(['#cbd5e1', ''], 657, 99 + i * 12, 14, 6) + box(['#7fb6d3', ''], 676, 99 + i * 12, a, 6) + box([TEAL, ''], 744 - b / 5, 99 + i * 12, b / 5, 6)).join('')}
+    ${title(776, 36, 'end', BLUE, l('2. 同配方版本 (Recipe)', '2. Same Recipe Version'), l('清查使用 V4.2 的所有機台', 'Review All Tools Using V4.2'))}
+    <!-- 3 光罩：外框、圖形、護膜，表面一顆微塵 -->
+    ${box('glass', 38, 278, 118, 100, 3, 1.8)}${box(['#ffffff', '#46566c'], 52, 290, 90, 76, 1, 2.4)}
+    ${[[60, 298, 26, 6], [60, 310, 14, 40], [80, 310, 6, 22], [92, 298, 6, 34], [104, 298, 30, 6], [104, 310, 12, 22], [122, 310, 12, 40], [80, 340, 36, 6], [80, 352, 24, 6]].map(v => box(['#46566c', ''], ...v)).join('')}
+    ${dot([BAD, '#ffffff'], 113, 326, 5, 1.4)}<circle cx="113" cy="326" r="11" fill="none" stroke="${BAD}" stroke-width="1.8"/>
+    ${title(24, 402, 'start', BLUE, l('3. 同光罩序號 (Reticle)', '3. Same Reticle Serial No.'), l('排除光罩表面微塵污染', 'Rule Out Reticle Particles'))}
+    <!-- 4 氣體鋼瓶與研磨液桶 -->
+    ${shape('steel', 'M650 378V306Q650 290 664 288V280H676V288Q690 290 690 306V378Z')}${box('dark', 662, 270, 16, 10, 2)}${line('M678 275H688', '#46566c', 3)}${box(['#c4b5fd', '#6d28d9'], 651, 318, 38, 18, 0, 1)}
+    ${shape(['#bae6fd', BLUE], 'M704 298V372A29 7 0 0 0 762 372V298Z')}<ellipse cx="733" cy="298" rx="29" ry="7" fill="#e6f4fb" stroke="${BLUE}" stroke-width="1.2"/>${line('M704 322A29 7 0 0 0 762 322M704 348A29 7 0 0 0 762 348', BLUE, 1.4)}${dot(['#46566c', ''], 744, 298, 4)}
+    ${title(776, 402, 'end', BLUE, l('4. 同批化學品 (Chemical)', '4. Same Chemical Batch'), l('追溯氣體鋼瓶／研磨液批號', 'Trace Gas Cylinder / Slurry Batch'))}
+  </svg>`;
+}
 
 export function renderExcursionControlObject(container, lang = 'zh') {
   const t = TEXTS[lang] || TEXTS.zh;
+  const l = (zh, en) => (lang === 'en' ? en : zh);
   let activeTab = 'ocap'; // 'ocap' | 'rework' | 'containment'
   let simState = 'hold'; // 'normal' | 'ooc' | 'hold' | 'disposed'
 
@@ -12,82 +170,22 @@ export function renderExcursionControlObject(container, lang = 'zh') {
     let footerNote = '';
 
     if (activeTab === 'ocap') {
-      viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'OCAP Decision Tree Flow' : 'OCAP 異常處置決策樹流程'}">
-          <!-- 上方控制切換 -->
-          <g transform="translate(60, 20)">
-            <rect x="0" y="0" width="150" height="26" rx="4" class="ocap-sim-btn" data-sim="normal" role="button" tabindex="0" aria-pressed="${simState === 'normal'}" aria-label="${lang === 'en' ? 'Normal Monitoring' : '模擬正常監控'}" fill="${simState === 'normal' ? '#10b981' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="75" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Normal Monitoring" : "模擬正常監控"}</text>
+      // 上方四個狀態按鈕
+      const buttons = `
+        <g transform="translate(60 18)">
+          <rect x="0" y="0" width="150" height="26" rx="4" class="ocap-sim-btn" data-sim="normal" role="button" tabindex="0" aria-pressed="${simState === 'normal'}" aria-label="${lang === 'en' ? 'Normal Monitoring' : '模擬正常監控'}" fill="${simState === 'normal' ? '#0284c7' : '#1e293b'}" style="cursor: pointer;"/>
+          <text x="75" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Normal Monitoring" : "模擬正常監控"}</text>
 
-            <rect x="170" y="0" width="160" height="26" rx="4" class="ocap-sim-btn" data-sim="ooc" role="button" tabindex="0" aria-pressed="${simState === 'ooc'}" aria-label="${lang === 'en' ? 'Trigger OOC Alarm' : '觸發 OOC 警報'}" fill="${simState === 'ooc' ? '#f59e0b' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="250" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Trigger OOC Alarm" : "觸發 OOC 警報"}</text>
+          <rect x="170" y="0" width="160" height="26" rx="4" class="ocap-sim-btn" data-sim="ooc" role="button" tabindex="0" aria-pressed="${simState === 'ooc'}" aria-label="${lang === 'en' ? 'Trigger OOC Alarm' : '觸發 OOC 警報'}" fill="${simState === 'ooc' ? '#0284c7' : '#1e293b'}" style="cursor: pointer;"/>
+          <text x="250" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Trigger OOC Alarm" : "觸發 OOC 警報"}</text>
 
-            <rect x="350" y="0" width="150" height="26" rx="4" class="ocap-sim-btn" data-sim="hold" role="button" tabindex="0" aria-pressed="${simState === 'hold'}" aria-label="${lang === 'en' ? 'Interlock: Lot Hold' : '系統連鎖截停'}" fill="${simState === 'hold' ? '#ef4444' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="425" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Interlock: Lot Hold" : "系統連鎖鎖批"}</text>
+          <rect x="350" y="0" width="150" height="26" rx="4" class="ocap-sim-btn" data-sim="hold" role="button" tabindex="0" aria-pressed="${simState === 'hold'}" aria-label="${lang === 'en' ? 'Interlock: Lot Hold' : '系統連鎖截停'}" fill="${simState === 'hold' ? '#0284c7' : '#1e293b'}" style="cursor: pointer;"/>
+          <text x="425" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Interlock: Lot Hold" : "系統連鎖鎖批"}</text>
 
-            <rect x="520" y="0" width="160" height="26" rx="4" class="ocap-sim-btn" data-sim="disposed" role="button" tabindex="0" aria-pressed="${simState === 'disposed'}" aria-label="${lang === 'en' ? 'Disposition / Release' : '工程處置放行'}" fill="${simState === 'disposed' ? '#8b5cf6' : '#1e293b'}" style="cursor: pointer;"/>
-            <text x="600" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Disposition / Release" : "工程處置放行"}</text>
-          </g>
-
-          <!-- OCAP 四步決策樹主圖 -->
-          <g transform="translate(45, 70)">
-            <!-- 步驟 1: 即時監控 -->
-            <g transform="translate(0, 40)">
-              <rect x="0" y="0" width="156" height="120" rx="6" fill="#09131b" stroke="${simState === 'normal' ? '#10b981' : '#334155'}" stroke-width="2"/>
-              <text x="78" y="30" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "1. Inline Monitoring" : "步驟 1: 線上監控"}</text>
-              <text x="78" y="55" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• SPC Charts: 3σ" : "• SPC 管制圖 3σ"}</text>
-              <text x="78" y="75" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Tool FDC Sensors" : "• 機台 FDC 感測器"}</text>
-              <text x="78" y="95" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Inline Defect Inspection" : "• 線上缺陷檢測"}</text>
-            </g>
-
-            <line x1="156" y1="100" x2="176" y2="100" stroke="#475569" stroke-width="2"/>
-
-            <!-- 步驟 2: 觸發 OOC & 系統連鎖截停 -->
-            <g transform="translate(176, 40)">
-              <rect x="0" y="0" width="178" height="120" rx="6" fill="#09131b" stroke="${simState === 'ooc' || simState === 'hold' ? '#ef4444' : '#334155'}" stroke-width="${simState === 'hold' ? 3 : 2}"/>
-              <text x="89" y="30" text-anchor="middle" fill="${simState === 'hold' ? '#ef4444' : '#f59e0b'}" font-size="13" font-weight="750">${lang === 'en' ? "2. System Hold" : "步驟 2: 系統截停"}</text>
-              <text x="89" y="55" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Automatic Lot Hold" : "• 自動下達 Lot Hold"}</text>
-              <text x="89" y="75" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Auto Tool Lock (Down)" : "• 機台自動閉鎖 (Down)"}</text>
-              <text x="89" y="95" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? "Block Downstream Defects" : "阻止不良品流入下站"}</text>
-            </g>
-
-            <line x1="354" y1="100" x2="374" y2="100" stroke="#475569" stroke-width="2"/>
-
-            <!-- 步驟 3: 影響範圍清查 -->
-            <g transform="translate(374, 40)">
-              <rect x="0" y="0" width="170" height="120" rx="6" fill="#09131b" stroke="#38bdf8" stroke-width="2"/>
-              <text x="85" y="30" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "3. Scope Review" : "步驟 3: 範圍清查"}</text>
-              <text x="85" y="55" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Octopus Lot Tracing" : "• 八爪魚同批追溯"}</text>
-              <text x="85" y="75" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Example: 2 Lots Each Side" : "• 情境：前後各抽測 2 批"}</text>
-              <text x="85" y="95" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• List Affected Wafers" : "• 鎖定受害晶圓清單"}</text>
-            </g>
-
-            <line x1="544" y1="100" x2="564" y2="100" stroke="#475569" stroke-width="2"/>
-
-            <!-- 步驟 4: 三向處置判定 -->
-            <g transform="translate(564, 0)">
-              <rect x="0" y="0" width="148" height="60" rx="4" fill="#09131b" stroke="#10b981" stroke-width="2"/>
-              <text x="74" y="25" text-anchor="middle" fill="#10b981" font-size="13" font-weight="800">${lang === 'en' ? "✓ Release" : "✓ 放行處置"}</text>
-              <text x="74" y="45" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "Assess Spec Compliance" : "評估規格內容許"}</text>
-
-              <rect x="0" y="75" width="148" height="60" rx="4" fill="#09131b" stroke="#f59e0b" stroke-width="2"/>
-              <text x="74" y="100" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="800">${lang === 'en' ? "↺ Rework" : "↺ 退回重工"}</text>
-              <text x="74" y="120" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "Strip Resist and Recoat" : "黃光去膠重新塗佈"}</text>
-
-              <rect x="0" y="150" width="148" height="60" rx="4" fill="#09131b" stroke="#ef4444" stroke-width="2"/>
-              <text x="74" y="175" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="800">${lang === 'en' ? "✕ Scrap" : "✕ 判定報廢"}</text>
-              <text x="74" y="195" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "Etch-Through Damage" : "蝕刻穿孔物理損毀"}</text>
-            </g>
-
-            <!-- 下方：防呆閉環 8D -->
-            <g transform="translate(55, 230)">
-              <rect x="0" y="0" width="600" height="60" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-              <text x="300" y="25" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? "Prevent Recurrence: 8D Report + Poka-Yoke Tool / Recipe Interlocks" : "閉環防再發對策：8D 報告 + Poka-Yoke 機台配方互鎖"}</text>
-              <text x="300" y="45" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Confirm Root Cause, Revise SOPs and Update Interlocks Before Returning the Tool to Production" : "確認 Root Cause 根因，修改作業標準書 (SOP)，更新防呆規則後方可釋放機台生產"}</text>
-            </g>
-          </g>
-        </svg>
-      `;
+          <rect x="520" y="0" width="160" height="26" rx="4" class="ocap-sim-btn" data-sim="disposed" role="button" tabindex="0" aria-pressed="${simState === 'disposed'}" aria-label="${lang === 'en' ? 'Disposition / Release' : '工程處置放行'}" fill="${simState === 'disposed' ? '#0284c7' : '#1e293b'}" style="cursor: pointer;"/>
+          <text x="600" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Disposition / Release" : "工程處置放行"}</text>
+        </g>`;
+      viewportHtml = drawOcap(l, l('OCAP 異常處置決策樹流程', 'OCAP Decision Tree Flow'), { simState, buttons });
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
@@ -109,53 +207,7 @@ export function renderExcursionControlObject(container, lang = 'zh') {
 
       footerNote = t.ch18_ocap_desc;
     } else if (activeTab === 'rework') {
-      viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Rework Feasibility Window Matrix' : '重工可行性評估矩陣'}">
-          <g transform="translate(60, 40)">
-            <!-- 綠燈區：可重工 (Reversible) -->
-            <g transform="translate(0, 0)">
-              <rect x="0" y="0" width="330" height="280" rx="8" fill="#09131b" stroke="#10b981" stroke-width="2.5"/>
-              <rect x="0" y="0" width="330" height="40" rx="8" fill="#10b981"/>
-              <text x="165" y="26" text-anchor="middle" fill="#09131b" font-size="13" font-weight="800">${lang === 'en' ? "✓ Green: Conditional Rework" : "✓ 綠燈區：符合條件才可重工"}</text>
-
-              <g transform="translate(20, 60)">
-                <text x="0" y="20" fill="#34d399" font-size="13" font-weight="750">${lang === 'en' ? "1. Post-Develop Resist / ADI" : "1. 光阻顯影後 (Post-Develop / ADI)"}</text>
-                <text x="15" y="40" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Exposure Dose Error / CD Too Wide or Narrow" : "• 曝光劑量偏差 / CD 偏寬偏窄"}</text>
-                <text x="15" y="58" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Stepper / Scanner Overlay Error" : "• 步進掃描對準失誤 (Overlay Shift)"}</text>
-                <text x="15" y="76" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "⇒ Plasma Strip + SPM: Check Compatibility" : "⇒ 氧電漿去膠 + SPM：須確認材料相容性"}</text>
-
-                <text x="0" y="110" fill="#34d399" font-size="13" font-weight="750">${lang === 'en' ? "2. CMP Under-Polish" : "2. CMP 研磨不足 (Under-Polish)"}</text>
-                <text x="15" y="130" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Excess Oxide / Incomplete Metal Removal" : "• 氧化層殘留過厚 / 金屬未完全清除"}</text>
-                <text x="15" y="148" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "⇒ Buff: 10-15 s Scenario; Qualify First" : "⇒ 補磨情境 10-15 秒；須經製程驗證"}</text>
-
-                <text x="0" y="180" fill="#34d399" font-size="13" font-weight="750">${lang === 'en' ? "3. Excess Post-Clean Particles" : "3. 清洗顆粒超標 (Post-Clean Particles)"}</text>
-                <text x="15" y="200" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "⇒ RCA Megasonic Reclean: Qualified Recipe" : "⇒ RCA 兆聲波再洗：須用合格配方"}</text>
-              </g>
-            </g>
-
-            <!-- 紅燈區：不可逆破壞 (Irreversible) -->
-            <g transform="translate(350, 0)">
-              <rect x="0" y="0" width="330" height="280" rx="8" fill="#09131b" stroke="#ef4444" stroke-width="2.5"/>
-              <rect x="0" y="0" width="330" height="40" rx="8" fill="#ef4444"/>
-              <text x="165" y="26" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">${lang === 'en' ? "✕ Red: Risk of Irreversible Damage" : "✕ 紅燈區：不可逆損傷風險"}</text>
-
-              <g transform="translate(20, 60)">
-                <text x="0" y="20" fill="#f87171" font-size="13" font-weight="750">${lang === 'en' ? "1. Post-Plasma-Etch / AEI" : "1. 電漿蝕刻後 (Post-Etch / AEI)"}</text>
-                <text x="15" y="40" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Sidewall Undercut / Bottom Etch-Through" : "• 側壁底切 (Undercut) / 底部穿孔過蝕刻"}</text>
-                <text x="15" y="58" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Silicon / Oxide Removed by Chemical Gases" : "• 實體矽材/氧化層已被化學氣體挖走"}</text>
-                <text x="15" y="76" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? "⇒ Removed Material: Assess Disposition" : "⇒ 移除材料難以回復；依缺陷評估處置"}</text>
-
-                <text x="0" y="110" fill="#f87171" font-size="13" font-weight="750">${lang === 'en' ? "2. Implant Dose / Energy Error" : "2. 離子佈植打錯劑量/能量"}</text>
-                <text x="15" y="130" fill="#cbd5e1" font-size="13">${lang === 'en' ? "• Excess Dopant Depth May Cause Failure" : "• 摻雜過深可能造成接面失效"}</text>
-                <text x="15" y="148" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? "⇒ Doping Changed; Assess Recoverability" : "⇒ 摻雜已改變；能否恢復須評估"}</text>
-
-                <text x="0" y="180" fill="#f87171" font-size="13" font-weight="750">${lang === 'en' ? "3. CMP Over-Polish / Dishing" : "3. CMP 過磨碟化 (Over-Polish Dishing)"}</text>
-                <text x="15" y="200" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? "⇒ Thin Cu, Higher Resistance: Review" : "⇒ 銅線變薄、電阻升高；須評估處置"}</text>
-              </g>
-            </g>
-          </g>
-        </svg>
-      `;
+      viewportHtml = drawRework(l, l('重工可行性評估矩陣', 'Rework Feasibility Window Matrix'));
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
@@ -178,52 +230,7 @@ export function renderExcursionControlObject(container, lang = 'zh') {
       footerNote = t.ch18_rework_desc;
     } else {
       // containment 模式 (八爪魚)
-      viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Octopus Incident Containment Model' : '八爪魚事件範圍追溯防堵模型'}">
-          <g transform="translate(60, 30)">
-            <!-- 核心：異常觸發點 -->
-            <g transform="translate(260, 110)">
-              <circle cx="80" cy="80" r="60" fill="#ef4444" opacity="0.2"/>
-              <circle cx="80" cy="80" r="45" fill="#ef4444"/>
-              <text x="80" y="75" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">${lang === 'en' ? "Excursion Lot" : "異常核心批"}</text>
-              <text x="80" y="95" text-anchor="middle" fill="#ffffff" font-size="13">Lot #A88301</text>
-            </g>
-
-            <!-- 八爪魚放射觸手 (追溯維度) -->
-            <!-- 1. 同機台腔體 (Chamber) -->
-            <g transform="translate(60, 40)">
-              <line x1="280" y1="150" x2="160" y2="70" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4,4"/>
-              <rect x="-46" y="0" width="206" height="60" rx="4" fill="#09131b" stroke="#38bdf8" stroke-width="2"/>
-              <text x="57" y="25" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="750">${lang === 'en' ? "1. Same Chamber" : "1. 同腔體 (Chamber)"}</text>
-              <text x="57" y="45" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "Etch-04: 6 Lots; Split Unspecified" : "Etch-04：6 批情境，前後分配未定"}</text>
-            </g>
-
-            <!-- 2. 同配方 (Recipe) -->
-            <g transform="translate(460, 40)">
-              <line x1="400" y1="150" x2="520" y2="70" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4,4"/>
-              <rect x="0" y="0" width="206" height="60" rx="4" fill="#09131b" stroke="#f59e0b" stroke-width="2"/>
-              <text x="103" y="25" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="750">${lang === 'en' ? "2. Same Recipe Version" : "2. 同配方版本 (Recipe)"}</text>
-              <text x="103" y="45" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "Review All Tools Using V4.2" : "清查使用 V4.2 的所有機台"}</text>
-            </g>
-
-            <!-- 3. 同光罩 (Reticle) -->
-            <g transform="translate(60, 240)">
-              <line x1="280" y1="210" x2="160" y2="270" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4,4"/>
-              <rect x="-46" y="0" width="206" height="60" rx="4" fill="#09131b" stroke="#10b981" stroke-width="2"/>
-              <text x="57" y="25" text-anchor="middle" fill="#10b981" font-size="13" font-weight="750">${lang === 'en' ? "3. Same Reticle Serial No." : "3. 同光罩序號 (Reticle)"}</text>
-              <text x="57" y="45" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "Rule Out Reticle Particles" : "排除光罩表面微塵污染"}</text>
-            </g>
-
-            <!-- 4. 同批化學品 (Slurry/Gas) -->
-            <g transform="translate(460, 240)">
-              <line x1="400" y1="210" x2="520" y2="270" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4,4"/>
-              <rect x="0" y="0" width="206" height="60" rx="4" fill="#09131b" stroke="#c084fc" stroke-width="2"/>
-              <text x="103" y="25" text-anchor="middle" fill="#c084fc" font-size="13" font-weight="750">${lang === 'en' ? "4. Same Chemical Batch" : "4. 同批化學品 (Chemical)"}</text>
-              <text x="103" y="45" text-anchor="middle" fill="#cbd5e1" font-size="13">${lang === 'en' ? "Trace Gas Cylinder / Slurry Batch" : "追溯氣體鋼瓶／研磨液批號"}</text>
-            </g>
-          </g>
-        </svg>
-      `;
+      viewportHtml = drawContainment(l, l('八爪魚事件範圍追溯防堵模型', 'Octopus Incident Containment Model'));
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">

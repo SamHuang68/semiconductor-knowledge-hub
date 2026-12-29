@@ -1,5 +1,6 @@
 // ch04 的段落實物示意圖繪製函式（自 pictorials.js 依章拆出，函式內容未改）；共用配色與工具在 pictorials/shared.js。
 // 章節頁經 section-diagrams.js 的 loadSectionDiagrams 只載入本章這一檔。
+import { box, shape, dot, oval, line as stroke, go, good, ring, wafer, rng, MAT, WARM, SLATE } from './scenes.js';
 import {
   INK,
   INK_2,
@@ -14,7 +15,6 @@ import {
   AMBER,
   AMBER_L,
   AMBER_XL,
-  PINK,
   RED,
   SI,
   LIGHT,
@@ -37,7 +37,7 @@ function overlayCd(spec, en, kit) {
   const { L, t, para, arrow, dim, lead, mark, icon } = tools(spec, en, kit);
   let svg = t(156, 24, `${L('cdTitle')} · ${L('cdName')}`, 13, INK, 'middle', 700);
   svg += `<rect x="30" y="46" width="170" height="100" rx="4" fill="${LIGHT}" stroke="${LINE}"/>`
-    + `<rect x="60" y="46" width="28" height="100" fill="${TEAL_L}" stroke="${TEAL}"/><rect x="128" y="46" width="28" height="100" fill="${TEAL_L}" stroke="${TEAL}"/>`
+    + `<rect x="60" y="46" width="28" height="100" fill="${MAT.cu[0]}" stroke="${MAT.cu[1]}"/><rect x="128" y="46" width="28" height="100" fill="${MAT.cu[0]}" stroke="${MAT.cu[1]}"/>`
     + `<rect x="120" y="46" width="44" height="100" fill="none" stroke="${RED}" stroke-width="1.3" stroke-dasharray="4 3"/>`;
   svg += lead(164, 70, 210, 70) + para(214, 66, L('cdLarge'), 82, 10.5, RED, 'start', 600).svg;
   svg += lead(128, 146, 128, 164) + lead(156, 146, 156, 164) + dim(128, 160, 156, 160, INK);
@@ -52,8 +52,8 @@ function overlayCd(spec, en, kit) {
   const odef = para(472, 42, L('overlayDef'), 290, 11, INK_2);
   svg += odef.svg;
   const my = 42 + odef.height + 34;
-  const contact = (cx, cy, stroke = BLUE) => `<rect x="${cx - 9}" y="${cy - 9}" width="18" height="18" fill="${BLUE_L}" stroke="${stroke}" stroke-width="${stroke === BLUE ? 1 : 1.8}"/>`;
-  const line = (cx, dashed) => dashed ? `<rect x="${cx - 7}" y="${my}" width="14" height="70" fill="none" stroke="${MUTED}" stroke-dasharray="3 2"/>` : `<rect x="${cx - 7}" y="${my}" width="14" height="70" fill="${TEAL_L}" fill-opacity=".9" stroke="${TEAL}"/>`;
+  const contact = (cx, cy, edge = MAT.w[1]) => `<rect x="${cx - 9}" y="${cy - 9}" width="18" height="18" fill="${MAT.w[0]}" stroke="${edge}" stroke-width="${edge === RED ? 2 : 1}"/>`;
+  const line = (cx, dashed) => dashed ? `<rect x="${cx - 7}" y="${my}" width="14" height="70" fill="none" stroke="${MUTED}" stroke-dasharray="3 2"/>` : `<rect x="${cx - 7}" y="${my}" width="14" height="70" fill="${MAT.cu[0]}" fill-opacity=".9" stroke="${MAT.cu[1]}"/>`;
   // C：旁邊的接觸點靠得較近，偏移的導線同時壓到自己與旁邊的接觸點，兩個節點被接在一起（審查意見：原本整條移到旁邊，同時變成斷路）
   const minis = [
     { x: 326, own: 46, neighbor: null, shift: 0 },
@@ -71,8 +71,8 @@ function overlayCd(spec, en, kit) {
   // 往 X 方向的偏移：B、C 兩格上方
   svg += arrow(440, my - 10, 610, my - 10, RED, 1.5) + t(525, my - 16, L('shiftX'), 10.5, RED, 'middle', 600);
   let ry = my + 136;
-  svg += `<rect x="330" y="${ry - 10}" width="12" height="12" fill="${BLUE_L}" stroke="${BLUE}"/>` + t(348, ry, L('contact'), 10.5, INK_2, 'start')
-    + `<rect x="470" y="${ry - 10}" width="12" height="12" fill="${TEAL_L}" stroke="${TEAL}"/>` + t(488, ry, L('metalLine'), 10.5, INK_2, 'start');
+  svg += `<rect x="330" y="${ry - 10}" width="12" height="12" fill="${MAT.w[0]}" stroke="${MAT.w[1]}"/>` + t(348, ry, L('contact'), 10.5, INK_2, 'start')
+    + `<rect x="470" y="${ry - 10}" width="12" height="12" fill="${MAT.cu[0]}" stroke="${MAT.cu[1]}"/>` + t(488, ry, L('metalLine'), 10.5, INK_2, 'start');
   const land = para(472, ry + 20, L('land'), 290, 11, INK);
   const few = para(472, ry + 22 + land.height, `${L('advanced')}${en ? ', ' : '，'}${L('fewNm')}`, 290, 11, INK_2);
   svg += land.svg + few.svg;
@@ -80,37 +80,44 @@ function overlayCd(spec, en, kit) {
 }
 
 // ch04 常見異常：四張卡片只放異常名稱、小圖與一句結果，可能原因留給表格（技術審查修正）
+// 4.5.0：改成兩列兩欄，圖放大；光阻一律琥珀色，Overlay 一格改畫剖面，看得出上層金屬沒有踩到下層接觸點
 function lithoDefects(spec, en, kit) {
-  const { L, t, para, lead } = tools(spec, en, kit);
-  const w = 146, gap = (608 - 4 * w) / 3;
-  const art = [
-    // CD 偏大或偏小：虛線是目標線寬，左邊偏窄、右邊偏寬
-    (x, y) => [[34, 8], [73, 12], [112, 18]].map(([dx, lw]) => `<rect x="${x + dx - lw / 2}" y="${y + 8}" width="${lw}" height="64" fill="${TEAL_L}" stroke="${TEAL}"/><rect x="${x + dx - 6}" y="${y + 8}" width="12" height="64" fill="none" stroke="${INK_2}" stroke-dasharray="3 2"/>`).join(''),
-    // 局部失焦：背面的顆粒把晶圓頂高，凸起處的圖形離開清楚成像的範圍（顆粒與頂高都誇大）
-    (x, y) => `<rect x="${x + 10}" y="${y + 48}" width="126" height="9" fill="${TEAL_XL}"/><path d="M${x + 10} ${y + 48} h126 M${x + 10} ${y + 57} h126" stroke="${TEAL}" stroke-dasharray="3 2"/>`
-      + `<rect x="${x + 10}" y="${y + 66}" width="126" height="10" rx="2" fill="#e2e8f0" stroke="${INK_2}"/><circle cx="${x + 73}" cy="${y + 61}" r="4.5" fill="${RED}"/>`
-      + `<path d="M${x + 10} ${y + 63} H${x + 52} C${x + 62} ${y + 63}, ${x + 64} ${y + 52}, ${x + 73} ${y + 52} S${x + 84} ${y + 63}, ${x + 94} ${y + 63} H${x + 136}" fill="none" stroke="#94a3b8" stroke-width="5"/>`
-      + [18, 30, 42, 104, 116, 128].map(dx => `<path d="M${x + dx} ${y + 52} v6" stroke="${TEAL}" stroke-width="2"/>`).join('')
-      + [64, 73, 82].map(dx => `<path d="M${x + dx} ${y + 40} v8" stroke="${TEAL}" stroke-width="4" stroke-opacity=".3"/>`).join('')
-      + lead(x + 78, y + 64, x + 104, y + 84) + t(x + 106, y + 88, L('particle'), 10, RED, 'start'),
-    // Overlay 超規：上層導線整排偏移，接不到下層的接觸點
-    (x, y) => [50, 96].map(dx => `<rect x="${x + dx - 8}" y="${y + 50}" width="16" height="16" fill="${BLUE_L}" stroke="${BLUE}"/><rect x="${x + dx - 6}" y="${y + 8}" width="12" height="62" fill="none" stroke="${MUTED}" stroke-dasharray="3 2"/><rect x="${x + dx + 12}" y="${y + 8}" width="12" height="62" fill="${TEAL_L}" fill-opacity=".9" stroke="${TEAL}"/>`).join(''),
-    // 光阻缺陷：顯影後的光阻線條，氣泡處缺一段、顆粒處變形
-    (x, y) => `<rect x="${x + 28}" y="${y + 8}" width="18" height="64" fill="${RESIST}" stroke="${AMBER}"/>`
-      + `<path d="M${x + 64} ${y + 8} h18 v24 h-18 z M${x + 64} ${y + 48} h18 v24 h-18 z" fill="${RESIST}" stroke="${AMBER}"/><circle cx="${x + 73}" cy="${y + 40}" r="7" fill="none" stroke="${MUTED}" stroke-dasharray="2 2"/>`
-      + `<path d="M${x + 100} ${y + 8} h18 v34 q10 6 0 14 v16 h-18 z" fill="${RESIST}" stroke="${AMBER}"/><circle cx="${x + 122}" cy="${y + 49}" r="4" fill="${RED}"/>`
+  const { L, t, para } = tools(spec, en, kit);
+  const w = 299, gap = 10, art = 122;
+  // 起伏的晶圓：中央被顆粒頂高
+  const rise = u => 27 * Math.exp(-(((u - 149) / 40) ** 2));
+  const pts = (x, y, f, back) => { const p = Array.from({ length: 56 }, (_, i) => 12 + i * 5); return (back ? p.reverse() : p).map(u => `${(x + u).toFixed(1)} ${(y + f(u)).toFixed(1)}`).join('L'); };
+  const drawn = [
+    // CD 偏大或偏小：虛線是目標線寬，中間剛好，左邊偏窄、右邊偏寬
+    (x, y) => box('si', x + 12, y + 98, 275, 16) + box('ox', x + 12, y + 88, 275, 10)
+      + [[57, 20], [149, 38], [241, 60]].map(([dx, lw]) => box('res', x + dx - lw / 2, y + 32, lw, 56) + `<path d="M${x + dx - 19} ${y + 88}V${y + 30}h38V${y + 88}" fill="none" stroke="${INK}" stroke-width="1.4" stroke-dasharray="4 3"/>`
+        + (lw === 38 ? tick(x + dx, y + 18) : go(x + dx, y + 18, x + dx - lw / 2, y + 18, RED, 1.6) + go(x + dx, y + 18, x + dx + lw / 2, y + 18, RED, 1.6))).join(''),
+    // 局部失焦：背面的顆粒把晶圓頂高，凸起處的光阻圖形離開清楚成像的範圍（虛線之間），邊緣糊成一團（顆粒與頂高都誇大）
+    (x, y) => `<rect x="${x + 12}" y="${y + 44}" width="275" height="24" fill="#ecfbf7"/>` + stroke(`M${x + 12} ${y + 44}h275M${x + 12} ${y + 68}h275`, TEAL, 1.4, '5 3')
+      + shape('si', `M${pts(x, y + 66, u => -rise(u))}L${pts(x, y + 75, u => -rise(u), true)}z`)
+      + [22, 40, 58, 76, 222, 240, 258, 276].map(u => box('res', x + u - 4.5, y + 50 - rise(u), 9, 16)).join('')
+      + [[16, 0.22], [11, 0.4], [6, 0.65]].map(([bw, o]) => [119, 139, 159, 179].map(u => `<rect x="${x + u - bw / 2}" y="${(y + 51 - rise(u) - bw / 3).toFixed(1)}" width="${bw}" height="${(15 + bw / 3).toFixed(1)}" rx="${bw / 2}" fill="#d97706" fill-opacity="${o}"/>`).join('')).join('')
+      + box('steel', x + 12, y + 84, 275, 12, 2) + Array.from({ length: 15 }, (_, i) => box('steel', x + 17 + i * 18.6, y + 75, 6, 9, 0, 1)).join('')
+      + dot([WARM, RED], x + 149, y + 66, 9.5) + stroke(`M${x + 149} ${y + 76}V${y + 104}`, RED, 1.2, '2 2') + t(x + 149, y + 116, L('particle'), 11, RED, 'middle', 700),
+    // Overlay 超規：上層導線整排往旁邊偏，底面踩在絕緣層上，接不到下層的接觸點；虛線是該在的位置
+    (x, y) => box('si', x + 12, y + 104, 275, 10) + box('ox', x + 12, y + 18, 275, 86)
+      + [52, 139, 226].map(u => box('w', x + u - 12, y + 66, 24, 38) + `<rect x="${x + u - 19}" y="${y + 38}" width="38" height="28" fill="none" stroke="${INK_2}" stroke-width="1.3" stroke-dasharray="4 3"/>` + box('cu', x + u + 13, y + 38, 38, 28) + go(x + u - 19, y + 29, x + u + 13, y + 29, RED, 1.8)).join(''),
+    // 光阻缺陷：俯視三條光阻，氣泡處缺一段、顆粒處鼓出來
+    (x, y) => box('si', x + 12, y + 14, 275, 100) + box('res', x + 12, y + 24, 275, 20)
+      + shape('res', `M${x + 12} ${y + 54}h98q12 10 0 20h-98zM${x + 287} ${y + 54}h-137q-12 10 0 20h137z`) + `<circle cx="${x + 130}" cy="${y + 64}" r="13" fill="none" stroke="${RED}" stroke-width="1.6" stroke-dasharray="3 2.5"/>`
+      + shape('res', `M${x + 12} ${y + 84}h158q10 0 14 -5q14 -8 26 0q4 5 14 5h63v20h-63q-8 4 -14 4h-24q-8 0 -14 -4h-160z`) + dot([WARM, RED], x + 197, y + 91, 8)
   ];
   const cards = [['cd', 'cdResult'], ['defocus', 'defocusResult'], ['overlay', 'overlayResult'], ['resist', 'resistResult']];
-  const texts = cards.map(([a, b]) => [para(0, 0, L(a), w - 16, 12, INK, 'middle', 700), para(0, 0, L(b), w - 16, 10.5)]);
-  const cardH = 106 + Math.max(...texts.map(([a, b]) => a.height + b.height)) + 6;
+  const textH = Math.max(...cards.map(([a, b]) => para(0, 0, L(a), w - 20, 13, INK, 'middle', 700).height + para(0, 0, L(b), w - 20, 11.5).height));
+  const cardH = Math.ceil(art + 16 + textH);
   let svg = '';
   cards.forEach(([a, b], i) => {
-    const x = 16 + i * (w + gap);
-    svg += `<rect x="${x}" y="12" width="${w}" height="${cardH}" rx="8" fill="#ffffff" stroke="${LINE}"/>` + art[i](x, 16);
-    const head = para(x + w / 2, 118, L(a), w - 16, 12, INK, 'middle', 700);
-    svg += head.svg + para(x + w / 2, 118 + head.height, L(b), w - 16, 10.5, RED).svg;
+    const x = 16 + (i % 2) * (w + gap), y = 12 + Math.floor(i / 2) * (cardH + gap);
+    svg += card(x, y, w, cardH, '#ffffff', LINE) + drawn[i](x, y);
+    const head = para(x + w / 2, y + art + 17, L(a), w - 20, 13, INK, 'middle', 700);
+    svg += head.svg + para(x + w / 2, y + art + 17 + head.height, L(b), w - 20, 11.5, RED).svg;
   });
-  return { svg, height: Math.ceil(12 + cardH + 8) };
+  return { svg, height: 12 + 2 * cardH + gap + 8 };
 }
 
 // ch04 微影的三個主角：光罩上的圖形經曝光機縮小四倍，投影到晶圓上的一個曝光區；曝完一塊再移到下一塊。
@@ -214,50 +221,129 @@ function printSmaller(spec, en, kit) {
 }
 
 // ch04 微影曝光世代與 High-NA 條例總覽：五個世代放在同一把解析度軸上，左粗右細，橫軸是對數刻度但不印刻度；
-// 引線拉到下方五欄，每欄是世代名、解析度、光源與 NA（正文原文）以及原本的用途短句（技術審查修正：不放產品名）
+// 引線拉到下方五欄，每欄是光學示意、放大窗、世代名、解析度、光源與 NA（正文原文）以及原本的用途短句（技術審查修正：不放產品名）
+// 4.5.0：五個放大窗同樣大小、同一比例，線與間距各等於該世代最細的解析度，看得出越右邊印得越密；文字逐列對齊
 function lithoGens(spec, en, kit) {
   const { L, t, para, breakAt, arrow } = tools(spec, en, kit);
-  const X = v => 40 + (560 * Math.log10(1000 / v)) / Math.log10(125), ay = 40;
-  let svg = t(16, 18, L('res'), 11.5, INK, 'start', 800) + `<path d="M24 ${ay} H600" stroke="${INK_2}" stroke-width="1.4"/>` + arrow(596, ay, 612, ay, INK_2, 1.4)
-    + t(40, ay - 10, L('endL'), 9.5, MUTED, 'middle', 600) + t(600, ay - 10, L('endR'), 9.5, MUTED, 'middle', 600);
+  const X = v => 40 + (560 * Math.log10(1000 / v)) / Math.log10(125), ay = 42;
+  let svg = t(16, 14, L('res'), 11.5, INK, 'start', 800) + `<path d="M24 ${ay} H600" stroke="${INK_2}" stroke-width="1.4"/>` + arrow(596, ay, 612, ay, INK_2, 1.4)
+    + t(16, ay - 11, L('endL'), 11, INK_2, 'start', 600) + t(600, ay - 10, L('endR'), 11, INK_2, 'middle', 600);
   const marks = [(X(1000) + X(350)) / 2, (X(180) + X(65)) / 2, X(38), X(13), X(8)];
-  svg += `<rect x="${X(1000)}" y="${ay - 5}" width="${(X(350) - X(1000)).toFixed(1)}" height="10" rx="2" fill="${AMBER_L}" stroke="${AMBER}"/>` + arrow(X(1000) + 4, ay, 28, ay, AMBER, 1.6)
-    + `<rect x="${X(180).toFixed(1)}" y="${ay - 5}" width="${(X(65) - X(180)).toFixed(1)}" height="10" rx="2" fill="${BLUE_L}" stroke="${BLUE}"/>`
-    + [X(38), X(13), X(8)].map((x, i) => `<circle cx="${x.toFixed(1)}" cy="${ay}" r="5" fill="${[TEAL, VIOLET, PINK][i]}"/>`).join('');
-  const cw = 116.8, cols = [['g0', 'r0', ['s0a', 's0b', 's0c'], 'u0'], ['g1', 'r1', ['s1a', 's1b'], 'u1'], ['g2', 'r2', ['s2a', 's2b'], 'u2'], ['g3', 'r3', ['s3b', 's3'], 'u3'], ['g4', 'r4', ['s4'], 'u4']];
-  const block = (x, keys, draw) => {
-    let y = 92, out = '';
-    const [g, r, s, u] = keys;
-    for (const [k, size, fill, w] of [[g, 10.5, INK, 700], [r, 10.5, TEAL, 700], ...s.map(k2 => [k2, 9.5, INK_2, 400]), [u, 9.5, MUTED, 400]]) {
-      const cut = { r0: '350', r4: '解析度' }[k], p = cut ? breakAt(x + 8, y, L(k), cut, cw - 16, size, fill, 'start', w) : para(x + 8, y, L(k), cw - 16, size, fill, 'start', w);
-      if (draw) out += p.svg;
-      y += p.height + (k === r || k === s[s.length - 1] ? 5 : 1);
-    }
-    return { svg: out, bottom: y };
+  svg += `<rect x="${X(1000)}" y="${ay - 5}" width="${(X(350) - X(1000)).toFixed(1)}" height="10" rx="2" fill="${TEAL}"/>` + arrow(X(1000) + 4, ay, 28, ay, TEAL, 1.6)
+    + `<rect x="${X(180).toFixed(1)}" y="${ay - 5}" width="${(X(65) - X(180)).toFixed(1)}" height="10" rx="2" fill="${TEAL}"/>`
+    + [X(38), X(13), X(8)].map(x => `<circle cx="${x.toFixed(1)}" cy="${ay}" r="5.5" fill="${TEAL}"/>`).join('');
+  const cw = 116.8, top = 72, wy = top + 62, ww = 100, wh = 54, k = 0.26, th = wy + wh + 20;
+  const rows = [
+    ['g0', 'g1', 'g2', 'g3', 'g4'].map((key, i) => [[key, { 1: 'KrF', 2: '多重' }[i], 11.5, INK, 700]]),
+    ['r0', 'r1', 'r2', 'r3', 'r4'].map((key, i) => [[key, { 0: '350', 1: '65', 2: '~', 3: '~', 4: '解析度' }[i], 11, TEAL, 700]]),
+    [[['s0a'], ['s0b'], ['s0c']], [['s1a', 'NA'], ['s1b', 'NA']], [['s2a', '超純水'], ['s2b']], [['s3b'], ['s3']], [['s4', 'NA']]].map(list => list.map(([key, cut]) => [key, cut, 11, INK_2, 400])),
+    ['u0', 'u1', 'u2', 'u3', 'u4'].map((key, i) => [[key, ['線層', '與', 'FinFET', '光罩', '雙重'][i], 11, INK_2, 400]])
+  ];
+  const text = (x, y, [key, cut, size, fill, w]) => (cut ? breakAt(x, y, L(key), cut, cw - 12, size, fill, 'middle', w) : para(x, y, L(key), cw - 12, size, fill, 'middle', w));
+  let y = th;
+  const tops = rows.map(cells => { const at = y; y += Math.max(...cells.map(list => list.reduce((sum, item) => sum + text(0, 0, item).height, 0))) + 6; return at; });
+  const bottom = y - 6;
+  // 光學示意：g/i-line 與 DUV 用透鏡，浸潤式在鏡頭下加水，EUV 只能用反射鏡；光錐越寬代表 NA 越大
+  const lens = (cx, y0, half) => `<path d="M${cx - half} ${y0 - 8}H${cx + half}V${y0 + 8}L${cx} ${wy}L${cx - half} ${y0 + 8}z" fill="#dbeafe"/>` + oval(['#eff6ff', BLUE], cx, y0 + 8, half + 5, 8, 1.6);
+  const mirror = (cx, y0, half) => {
+    const sx = cx - 36, sy = y0 + 36;
+    return `<path d="M${sx} ${sy}L${cx - half} ${y0 + 5}H${cx + half}zM${cx - half} ${y0 + 5}L${cx} ${wy}L${cx + half} ${y0 + 5}zM${sx - 12} ${y0 - 6}h10L${sx + 3} ${sy}h-6z" fill="#dbeafe"/>`
+      + stroke(`M${cx - half - 5} ${y0 + 6}Q${cx} ${y0 - 7} ${cx + half + 5} ${y0 + 6}`, SLATE, 4) + stroke(`M${sx - 9} ${sy - 1}Q${sx} ${sy + 6} ${sx + 10} ${sy - 1}`, SLATE, 4);
   };
-  const ch = Math.max(...cols.map(c => block(0, c, false).bottom)) - 70;
-  cols.forEach((c, i) => {
-    const x = 16 + i * (cw + 6);
-    svg += `<path d="M${marks[i].toFixed(1)} ${ay + 6} L${(x + cw / 2).toFixed(1)} 72" stroke="${MUTED}" stroke-dasharray="2 2"/>` + card(x, 72, cw, ch, '#ffffff', LINE) + block(x, c, true).svg;
+  const optics = [(cx, y0) => lens(cx, y0, 22), (cx, y0) => lens(cx, y0, 40), (cx, y0) => `<path d="M${cx - 42} ${y0 - 8}H${cx + 42}V${y0 + 10}L${cx} ${wy}L${cx - 42} ${y0 + 10}z" fill="#dbeafe"/>` + `<path d="M${cx - 47} ${y0 + 6}Q${cx} ${y0 - 10} ${cx + 47} ${y0 + 6}L${cx + 34} ${wy - 12}H${cx - 34}z" fill="#eff6ff" stroke="${BLUE}" stroke-width="1.6"/>` + box('water', cx - 44, wy - 12, 88, 12, 0, 1), (cx, y0) => mirror(cx, y0, 14), (cx, y0) => mirror(cx, y0, 25)];
+  [350, 65, 38, 13, 8].forEach((nm, i) => {
+    const x = 16 + i * (cw + 6), cx = x + cw / 2, wx = cx - ww / 2, lw = nm * k, id = `gen-${i}-${en ? 'en' : 'zh'}`;
+    // 線與間距等寬，從窗中央往兩側排
+    const n = Math.ceil(ww / lw / 4) + 1, bars = Array.from({ length: 2 * n + 1 }, (_, j) => cx - lw / 2 + (j - n) * 2 * lw).map(bx => `<rect x="${bx.toFixed(2)}" y="${wy}" width="${lw.toFixed(2)}" height="${wh}"/>`).join('');
+    svg += `<path d="M${marks[i].toFixed(1)} ${ay + 8}V${ay + 20}H${cx.toFixed(1)}V${top}" fill="none" stroke="${MUTED}" stroke-width="1.2"/>` + card(x, top, cw, bottom - top + 8, '#ffffff', LINE) + optics[i](cx, top + 16)
+      + `<clipPath id="${id}"><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}"/></clipPath><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="${SI}"/><g clip-path="url(#${id})" fill="${nm > 20 ? MAT.res[0] : '#d97706'}"${lw > 8 ? ` stroke="${MAT.res[1]}"` : ''}>${bars}</g><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="none" stroke="${INK_2}" stroke-width="1.4"/>`;
+    rows.forEach((cells, j) => { let ty = tops[j]; for (const item of cells[i]) { const p = text(cx, ty, item); svg += p.svg; ty += p.height; } });
   });
-  return { svg, height: 72 + ch + 8 };
+  svg += [2, 3].map(j => `<path d="M28 ${tops[j] - 14.5}H612" stroke="${LINE}" stroke-width=".8"/>`).join('');
+  return { svg, height: Math.ceil(bottom + 16) };
 }
 
-// ch04 定量物理定律：取代三定律分支方框，三欄各放分支名、正文的關鍵數字與原本的對策（技術審查修正：
+// ch04 定量物理定律：三欄各放分支名、正文的關鍵數字、機制圖與原本的對策（技術審查修正：
 // EPE < 5 nm 在正文是 TeX，不上圖；14 倍放在同一張卡裡講兩面；表格只有三列，不寫「四」）
+// 4.5.0 補上機制圖。左：光錐只在窄窄一段高度內清楚，晶圓一起伏就離開。中：同樣的劑量，十四個小光子等於一個大光子，光子少，線邊就毛。
+// 右：線、間距與偏移都按 20 nm 節距的比例畫（偏移 1.5 nm），留給旁邊那條線的距離變小
 function lithoLaws(spec, en, kit) {
-  const { L, t, para } = tools(spec, en, kit);
-  const cols = [['b1', 'l1'], ['b2', 'l2'], ['b3', 'l3']];
-  const cards = [[['dof', 10.5, INK_2, 600], ['big0', 17, TEAL, 800], ['cond0', 10, MUTED, 400]], [['photon', 10.5, INK_2, 600], ['big1', 17, TEAL, 800], ['x14', 10.5, INK, 600], ['fewer', 10.5, RED, 700], ['dose', 10, MUTED, 400]], [['ovl', 10.5, INK_2, 600], ['big2', 14, TEAL, 800], ['cond2', 10, MUTED, 400]]];
-  const hOf = rows => rows.reduce((s, [k, size]) => s + (size > 12 ? size * 0.45 : 0) + para(0, 0, L(k), 172, size).height + 4, 0);
-  const bodyH = Math.max(...cards.map(hOf)) + 26;
+  const { L, t, para, dim } = tools(spec, en, kit);
+  const cols = [['b1', 'l1'], ['b2', 'l2'], ['b3', 'l3']], bodyH = 236;
   const tree = lawColumns(L, para, 12, 'root', cols, bodyH, (i, x, y, cw) => {
-    let yy = y + 14 + 12, out = '';
-    for (const [k, size, fill, w] of cards[i]) { const pad = size > 12 ? size * 0.45 : 0, p = para(x + cw / 2, yy + pad, L(k), cw - 24, size, fill, 'middle', w); out += p.svg; yy += pad + p.height + 4; }
-    return out;
+    const cx = x + cw / 2;
+    if (i === 0) {
+      const f = y + 158, x0 = x + 12, x1 = x + cw - 12;
+      // 表面：左段在焦深內，中間凸起、右段凹下都離開範圍
+      const h = u => 17 * Math.exp(-(((u - 98) / 20) ** 2)) - 15 * Math.exp(-(((u - 160) / 17) ** 2)) + 1.5 * Math.sin(u / 9), us = Array.from({ length: 58 }, (_, k) => 12 + (k * (cw - 24)) / 57);
+      const surf = d => us.map(u => `${(x + u).toFixed(1)} ${(f - h(u) + d).toFixed(1)}`);
+      const out = (a, b) => `M${us.filter(u => u >= a && u <= b).map(u => `${(x + u).toFixed(1)} ${(f - h(u) - 3).toFixed(1)}`).join('L')}`;
+      return t(cx, y + 19, L('dof'), 11.5, INK_2, 'middle', 600) + t(cx, y + 41, L('big0'), 18, TEAL, 'middle', 800) + t(cx, y + 59, L('cond0'), 11, INK_2)
+        + `<path d="M${cx - 54} ${y + 80}L${cx - 7} ${f}L${cx - 24} ${f + 30}h48L${cx + 7} ${f}L${cx + 54} ${y + 80}z" fill="#dbeafe"/>` + oval(['#eff6ff', BLUE], cx, y + 80, 58, 9, 1.6)
+        + `<rect x="${x0}" y="${f - 9}" width="${x1 - x0}" height="18" fill="#a7e8d8" fill-opacity=".55"/>`
+        + `<path d="M${surf(3).join('L')}L${x1} ${y + 222}H${x0}z" fill="${SI}" stroke="${INK_2}"/><path d="M${surf(-3).join('L')}L${surf(3).reverse().join('L')}z" fill="${RESIST}" stroke="${MAT.res[1]}"/>`
+        + stroke(`M${x0} ${f - 9}H${x1}M${x0} ${f + 9}H${x1}`, TEAL, 1.5, '5 3') + stroke(out(83, 113) + out(145, 176), WARM, 3);
+    }
+    if (i === 1) {
+      const top = y + 86, bw = 80, xs = [x + 12, x + cw - 12 - bw], next = rng(11);
+      let out = t(cx, y + 19, L('photon'), 11.5, INK_2, 'middle', 600) + t(cx, y + 41, L('big1'), 18, TEAL, 'middle', 800) + t(cx, y + 59, L('x14'), 11, INK, 'middle', 600)
+        + t(cx, y + 80, L('dose'), 11, INK_2, 'middle', 600) + xs.map(bx => `<rect x="${bx}" y="${top}" width="${bw}" height="56" fill="#eff6ff" stroke="${BLUE}" stroke-width="1.3"/>`).join('');
+      // 面積按能量畫：十四個小圓合起來和一個大圓一樣大
+      out += Array.from({ length: 14 }, (_, k) => dot([BLUE, BLUE], xs[0] + 9 + (k % 5) * 14 + (k > 9 ? 7 : 0) + next() * 6, top + 11 + Math.floor(k / 5) * 16 + next() * 6, 3.6, 0)).join('') + dot([BLUE, BLUE], xs[1] + 46, top + 27, 13.5, 0);
+      out += t(xs[0] + bw / 2, top + 71, L('small'), 11, BLUE, 'middle', 700) + t(xs[1] + bw / 2, top + 71, L('photon'), 11, BLUE, 'middle', 700);
+      // 印出來的光阻線邊緣：光子多就平滑，光子少就忽寬忽窄
+      const ly = top + 80, rough = (x0, a) => { const e = Array.from({ length: 17 }, () => (next() - 0.5) * a), g = Array.from({ length: 17 }, () => (next() - 0.5) * a); return `M${e.map((d, k) => `${x0 + k * 5} ${(ly + 8 + d).toFixed(1)}`).join('L')}L${g.map((d, k) => `${x0 + (16 - k) * 5} ${(ly + 28 + d).toFixed(1)}`).join('L')}z`; };
+      out += xs.map((bx, k) => box('si', bx, ly, bw, 36) + shape('res', rough(bx, k ? 11 : 1.2))).join('');
+      return out + t(cx, y + 222, L('fewer'), 11.5, RED, 'middle', 700);
+    }
+    // 俯視：三條線的節距 64 對應 20 nm，線寬為節距的一半；通孔往右偏 4.8（1.5 nm）
+    const top = y + 92, bh = 128, pitch = 64, lw = 32, vy = top + 48, sh = 4.8, cs = [cx - pitch, cx, cx + pitch];
+    return t(cx, y + 19, L('ovl'), 11.5, INK_2, 'middle', 600) + t(cx, y + 40, L('big2'), 14, TEAL, 'middle', 800)
+      + box('ox', x + 6, top, cw - 12, bh, 0, 1) + cs.map(c => box('cu', c - lw / 2, top, lw, bh)).join('')
+      + t(cx - pitch / 2, y + 68, L('cond2'), 11, INK, 'middle', 700) + stroke(`M${cs[0]} ${top - 4}v-16M${cs[1]} ${top - 4}v-16`, INK, 1) + dim(cs[0], top - 11, cs[1], top - 11, INK)
+      + box('w', cx - lw / 2 + sh, vy, lw, lw) + `<rect x="${cx - lw / 2}" y="${vy}" width="${lw}" height="${lw}" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="4 3"/>`
+      + go(cx - 14, vy - 10, cx + 14, vy - 10, RED, 2) + dim(cx + lw / 2 + sh, vy + lw + 12, cs[2] - lw / 2, vy + lw + 12, TEAL) + stroke(`M${cx + lw / 2 + sh} ${vy + lw}v18`, TEAL, 1.2, '2 2');
   });
   return { svg: tree.svg, height: tree.bottom + 8 };
 }
 
-export const PICTORIALS = { overlayCd, lithoDefects, scannerFields, printSmaller, lithoGens, lithoLaws };
+// ── 小場景（4.5.0）：三種微影異常（左）與對策（右）──
+// 光子：短短一段波，箭頭朝下
+const photon = (x, y) => stroke(`M${x} ${y}q3.4 2.5 0 5t0 5`, BLUE, 1.6) + go(x, y + 10, x, y + 17, BLUE, 1.5);
+// 俯視的三條光阻線：amp 是線邊起伏
+const resistLines = (amp, seed, y0 = 34) => {
+  const next = rng(seed), edge = (y, back) => { const e = Array.from({ length: 23 }, (_, i) => `${8 + i * 6.09} ${(y + (next() - 0.5) * amp).toFixed(1)}`); return (back ? e.reverse() : e).join('L'); };
+  return box('si', 8, y0 - 4, 134, 86 - y0) + [0, 1, 2].map(i => shape('res', `M${edge(y0 + i * 18)}L${edge(y0 + 10 + i * 18, true)}z`)).join('');
+};
+// 隨機微橋接：光子又少又不均，線邊毛糙，兩條線之間連出一座橋
+const euvBridge = () => [[22, 8], [31, 5], [74, 10], [118, 6], [127, 9]].map(([x, y]) => photon(x, y)).join('') + resistLines(4.4, 7) + shape('res', 'M69 43q5 5 1 11h13q-4 -6 1 -11z') + `<path d="M68.5 42.6h16M69.5 54.4h14" stroke="#fde68a" stroke-width="3.4"/>` + ring(76.5, 48.5, 14.5);
+// 提高劑量、改用金屬氧化物光阻：光子又多又勻，光阻裡的金屬團簇（深點）多吸光，線邊平直、沒有橋
+const euvDenseDose = () => Array.from({ length: 12 }, (_, i) => photon(14 + i * 11.1, 7 + (i % 2) * 3)).join('') + resistLines(0.5, 7) + [0, 1, 2].flatMap(j => Array.from({ length: 12 }, (_, i) => dot(['#b45309', '#b45309'], 14 + i * 11.1, 39 + j * 18, 1.6, 0))).join('');
+// 晶圓台：頂面是一排小凸點，晶圓只碰到凸點
+const chuck = () => box('steel', 8, 74, 134, 11, 2) + Array.from({ length: 11 }, (_, i) => box('steel', 12 + i * 12.2, 67, 4, 7, 0, 1)).join('');
+const focusBand = '<rect x="8" y="36" width="134" height="21" fill="#a7e8d8" fill-opacity=".45"/>' + stroke('M8 36H142M8 57H142', TEAL, 1.4, '4 3');
+// 吸盤微粒：晶圓被頂高，凸起處的圖形離開焦深範圍而糊掉
+const chuckParticle = () => {
+  const up = x => 24 * Math.exp(-(((x - 75) / 21) ** 2)), xs = Array.from({ length: 35 }, (_, i) => 8 + i * (134 / 34)), edge = (y, back) => (back ? [...xs].reverse() : xs).map(x => `${x.toFixed(1)} ${(y - up(x)).toFixed(1)}`).join('L');
+  return focusBand + chuck() + dot([WARM, RED], 75, 58.5, 8.5) + shape('si', `M${edge(58)}L${edge(67, true)}z`) + [15, 25, 35, 115, 125, 135].map(x => box('res', x - 2.5, 46 - up(x), 5, 12, 0, 1)).join('')
+    + [[12, 0.25], [7.5, 0.45], [3.5, 0.7]].map(([w, o]) => [58, 69, 81, 92].map(x => `<rect x="${x - w / 2}" y="${(47 - up(x) - w / 3).toFixed(1)}" width="${w}" height="${(11 + w / 3).toFixed(1)}" rx="${w / 2}" fill="#d97706" fill-opacity="${o}"/>`).join('')).join('');
+};
+// 清刷吸盤後：刷頭把顆粒帶走，晶圓平貼在每一個凸點上，圖形都在焦深範圍裡
+const chuckClean = () => focusBand + chuck() + box('si', 8, 58, 134, 9) + [15, 27, 39, 51, 63, 75, 87, 99, 111, 123, 135].map(x => box('res', x - 2.5, 46, 5, 12, 0, 1)).join('')
+  + box('dark', 66, 5, 42, 9, 3) + Array.from({ length: 10 }, (_, i) => stroke(`M${70 + i * 3.8} 14.5V26`, '#0e7490', 1.7)).join('') + dot([WARM, RED], 88, 27, 4.6) + go(114, 17, 138, 17, TEAL, 2.2) + good(20, 18);
+// 疊對殘差：每個箭頭是那個位置的偏移，越靠邊緣越大、方向打轉，平移和放大都補不掉
+const overlayCurl = () => wafer(75, 45, 40) + [-2, -1, 0, 1, 2].flatMap(i => [-2, -1, 0, 1, 2].map(j => [i * 14, j * 14])).filter(([a, b]) => Math.hypot(a, b) < 34).map(([a, b]) => {
+  const d = Math.hypot(a, b), th = Math.atan2(b, a), q = th + 1.35 + 0.55 * Math.sin(3 * th), len = 4 + 11 * (d / 32) ** 1.6, x = 75 + a, y = 45 + b, dx = (Math.cos(q) * len) / 2, dy = (Math.sin(q) * len) / 2;
+  return d ? go(x - dx, y - dy, x + dx, y + dy, WARM, 1.7) : dot([WARM, WARM], x, y, 1.8, 0);
+}).join('');
+// 逐曝光區修正：放大的那一格原本歪斜（虛線），各自補償後拉回方正；整片只剩很小的殘差
+const overlayPerField = () => {
+  const n = 8, c = 10, hit = (i, j) => i === 5 && j === 2, inside = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (Math.hypot(Math.abs(i - 3.5) + 0.5, Math.abs(j - 3.5) + 0.5) * c < 38.8) inside.push([i, j]);
+  return wafer(46, 45, 40) + inside.map(([i, j]) => box(hit(i, j) ? 'water' : ['#ecfbf7', TEAL], 6.6 + i * c, 5.6 + j * c, c - 1.2, c - 1.2, 0, hit(i, j) ? 2 : 0.9) + (hit(i, j) ? '' : stroke(`M${9.4 + i * c} ${10 + j * c}h3.2`, TEAL, 1.8))).join('')
+    + stroke('M65.6 25.6L98 14M65.6 34.4L98 54', SLATE, 1.1, '3 2') + box('water', 98, 14, 40, 40, 0, 2) + stroke('M106 9L143 19L133 59L94 47z', WARM, 1.6, '4 3')
+    + stroke('M112 34h12M118 28v12', TEAL, 2) + good(118, 74);
+};
+
+export const PICTORIALS = { euvBridge, euvDenseDose, chuckParticle, chuckClean, overlayCurl, overlayPerField, overlayCd, lithoDefects, scannerFields, printSmaller, lithoGens, lithoLaws };
 export { overlayCd, lithoDefects, scannerFields, printSmaller, lithoGens, lithoLaws };

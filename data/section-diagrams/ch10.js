@@ -319,6 +319,7 @@ export const SECTION_DIAGRAMS = [
     "foldTables": true,
     "type": "branch",
     "foldSection": true,
+    "tone": "risk",
     "captionZh": "後段導線三大核心異常與對應的永久防呆對策",
     "captionEn": "Three critical BEOL failure modes and the countermeasure for each.",
     "root": {
@@ -330,23 +331,29 @@ export const SECTION_DIAGRAMS = [
       {
         "zh": "雙鑲嵌通孔底部開路",
         "en": "Dual-damascene via bottom open",
-        "leafZh": "無阻障層由下而上金屬填孔",
+        "leafZh": "無阻障層\u200b由下而上金屬填孔",
         "leafEn": "Barrierless bottom-up metal via fill",
-        "icon": "step"
+        "icon": "step",
+        "art": "viaResidue",
+        "leafArt": "viaBottomUp"
       },
       {
-        "zh": "超低介電質電漿損傷擊穿",
+        "zh": "超低介電質\u200b電漿損傷擊穿",
         "en": "ULK plasma damage and TDDB",
-        "leafZh": "還原電漿去光阻並修補孔隙",
+        "leafZh": "還原電漿去光阻\u200b並修補孔隙",
         "leafEn": "Reducing-plasma ash plus pore sealing",
-        "icon": "plasma"
+        "icon": "plasma",
+        "art": "ulkBreakdown",
+        "leafArt": "ulkSealed"
       },
       {
         "zh": "電遷移空洞與擠出短路",
         "en": "Electromigration void and hillock",
         "leafZh": "鈷蓋層加 Blech 長度規則",
         "leafEn": "Cobalt cap plus Blech length limits",
-        "icon": "electromigration"
+        "icon": "electromigration",
+        "art": "emHillock",
+        "leafArt": "emShortLine"
       }
     ]
   },
@@ -408,6 +415,12 @@ export const SECTION_DIAGRAMS = [
         "key": "fillCu",
         "zh": "再填銅",
         "en": "then fill them with copper"
+      },
+      {
+        "key": "polish",
+        "zh": "磨平",
+        "en": "polish",
+        "from": "figure"
       }
     ]
   },

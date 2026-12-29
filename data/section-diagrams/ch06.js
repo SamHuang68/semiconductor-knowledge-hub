@@ -165,19 +165,19 @@ export const SECTION_DIAGRAMS = [
         "en": "Ashing / strip",
         "noteZh": "氧電漿燒掉光阻",
         "noteEn": "Oxygen plasma burns off the resist",
-        "icon": "plasma"
+        "art": "ashStrip"
       },
       {
         "zh": "清洗",
         "en": "Clean",
-        "icon": "clean"
+        "art": "rinseLines"
       },
       {
         "zh": "AEI 蝕刻後檢查",
         "en": "After etch inspection (AEI)",
         "noteZh": "量測線寬與缺陷",
         "noteEn": "Measure line width and defects",
-        "icon": "microscope"
+        "art": "aeiCheck"
       }
     ]
   },

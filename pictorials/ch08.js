@@ -1,5 +1,6 @@
-// ch08 的段落實物示意圖繪製函式（自 pictorials.js 依章拆出，函式內容未改）；共用配色與工具在 pictorials/shared.js。
+// ch08 的段落實物示意圖繪製函式（自 pictorials.js 依章拆出）；共用配色與工具在 pictorials/shared.js。
 // 章節頁經 section-diagrams.js 的 loadSectionDiagrams 只載入本章這一檔。
+import { box, shape, line, go, good, bad, WARM, SLATE } from './scenes.js';
 import {
   INK,
   INK_2,
@@ -9,7 +10,6 @@ import {
   TEAL_L,
   TEAL_XL,
   BLUE,
-  BLUE_L,
   BLUE_XL,
   AMBER,
   AMBER_XL,
@@ -23,7 +23,7 @@ import {
   W_PLUG,
   card,
   midY,
-  treeRow,
+  lawColumns,
   thinArrow,
   DIEL_C,
   BARRIER,
@@ -182,51 +182,46 @@ function cmpUses(spec, en, kit) {
   return { svg, height: 12 + ch + 8 };
 }
 
-// ch08 磨到哪裡該停：取代三欄比較方框，標題與八句照搬。終點偵測：快磨完、露出下層的剖面，旁邊是摩擦力與反光隨研磨時間的小曲線，
-// 換材料那一刻同時轉折；停止層：被磨材料裡的向下箭頭長、到停止層變短；微調研磨時間：研磨速度隨研磨墊用久慢慢漂移，量測後回饋到下一批。
-// 技術審查修正：三格並列不編號，曲線不標數值，速度只畫成緩慢單調的漂移
+// ch08 磨到哪裡該停：三種做法各一張卡。4.5.0 放大剖面：終點偵測的四個時刻與下方曲線共用同一條時間軸；
+// 停止層畫出碰到前與碰到後；微調時間由前幾批量測、調整時間、再到下一批
 function cmpStop(spec, en, kit) {
-  const { L, t, para, arrow, lead, icon } = tools(spec, en, kit);
-  const cw = 196, gap = 10, xs = [0, 1, 2].map(i => 16 + i * (cw + gap)), dy = 46, dh = 96;
+  const { L, t, para, arrow, icon } = tools(spec, en, kit);
+  const cw = 196, gap = 10, xs = [0, 1, 2].map(i => 16 + i * (cw + gap)), y = 48, dh = 156;
   const items = [['i1a', 'i1b', 'i1c'], ['i2a', 'i2b'], ['i3a', 'i3b', 'i3c']];
-  const blocks = items.map(ks => ks.map(k => para(0, 0, L(k), cw - 24, 10.5)));
+  const blocks = items.map(ks => ks.map(k => para(0, 0, L(k), cw - 20, 11)));
   const th = Math.max(...blocks.map(b => b.reduce((s, p) => s + p.height + 3, 0)));
-  const ch = dy + dh + th + 14;
+  const ch = y - 12 + dh + th + 16;
   let svg = '';
   xs.forEach((x, i) => {
-    svg += card(x, 12, cw, ch, '#ffffff', LINE) + para(x + cw / 2, 34, L(`t${i + 1}`), cw - 16, 12, AMBER, 'middle', 800).svg;
-    let yy = 12 + dy + dh + 12;
-    blocks[i].forEach((p, j) => { svg += para(x + cw / 2, yy, L(items[i][j]), cw - 24, 10.5, j === blocks[i].length - 1 ? INK : INK_2, 'middle', j === blocks[i].length - 1 ? 600 : 400).svg; yy += p.height + 3; });
+    svg += card(x, 12, cw, ch, '#ffffff', LINE) + para(x + cw / 2, 34, L(`t${i + 1}`), cw - 16, 13, AMBER, 'middle', 800).svg + `<path d="M${x + 12} ${y + dh} H${x + cw - 12}" stroke="${LINE}"/>`;
+    let yy = y + dh + 18;
+    blocks[i].forEach((p, j) => { const last = j === blocks[i].length - 1; svg += para(x + cw / 2, yy, L(items[i][j]), cw - 20, 11, last ? INK : INK_2, 'middle', last ? 700 : 400).svg; yy += p.height + 3; });
   });
-  const y = 12 + dy;
-  // 終點偵測：上層材料快磨完，露出下層；右邊是摩擦力與反光的小曲線
+  const pad = (x, py, w) => box('steel', x, py - 9, w, 9, 2) + Array.from({ length: Math.floor((w - 6) / 7) }, (_, k) => line(`M${x + 6 + k * 7} ${py - 1.5}v-3`, '#94a3b8', 1.2)).join('');
+  // 終點偵測：上層的銅越磨越薄，第四格露出下面的材料；同一時刻反光下降、摩擦力上升
   let x = xs[0];
-  svg += `<rect x="${x + 10}" y="${y + 52}" width="76" height="26" fill="${BLUE_L}" stroke="${BLUE}"/><path d="M${x + 10} ${y + 52} V${y + 46} H${x + 30} Q${x + 36} ${y + 46} ${x + 38} ${y + 52} M${x + 58} ${y + 52} Q${x + 60} ${y + 46} ${x + 66} ${y + 46} H${x + 86} V${y + 52}" fill="${TEAL_L}" stroke="${TEAL}"/>`
-    + `<rect x="${x + 6}" y="${y + 36}" width="84" height="10" rx="2" fill="#cbd5e1" stroke="${INK_2}"/>` + arrow(x + 48, y + 14, x + 48, y + 34, INK_2, 1.3);
-  const gx = x + 104, gy = y + 70, gw = 80;
-  svg += arrow(gx, gy, gx + gw, gy, INK_2, 1) + arrow(gx, gy, gx, y + 4, INK_2, 1)
-    + `<path d="M${gx + 2} ${y + 46} H${gx + 50} L${gx + 56} ${y + 30} H${gx + gw - 4}" fill="none" stroke="${RED}" stroke-width="1.6"/>`
-    + `<path d="M${gx + 2} ${y + 20} H${gx + 50} L${gx + 56} ${y + 58} H${gx + gw - 4}" fill="none" stroke="${BLUE}" stroke-width="1.6"/>`
-    + `<path d="M${gx + 53} ${y + 20} V${gy}" stroke="${MUTED}" stroke-dasharray="3 2"/>`
-    + `<path d="M${x + 48} ${y + 57} H${gx + 53}" stroke="${MUTED}" stroke-dasharray="3 2"/>`
-    + t(gx + 4, y + 42, L('friction'), 9, RED, 'start', 700) + t(gx + 4, y + 16, L('reflect'), 9, BLUE, 'start', 700)
-    + t(gx + gw, gy + 12, L('ptime'), 9, MUTED, 'end', 600);
-  // 停止層：被磨材料中的向下箭頭長，到停止層變短
+  [22, 14, 6, 0].forEach((h, k) => { const px = x + 20 + k * 41, base = y + 44; svg += box('ox', px, base, 34, 16) + (h ? box('cu', px, base - h, 34, h) : '') + pad(px - 1, base - h, 36); });
+  const gx = x + 14, gy = y + 136, jump = x + 139;
+  svg += arrow(gx, gy, x + cw - 8, gy, INK_2, 1.2) + arrow(gx, gy, gx, y + 68, INK_2, 1.2) + `<path d="M${jump} ${y + 26} V${gy}" stroke="${MUTED}" stroke-width="1.2" stroke-dasharray="4 3"/>`
+    + `<path d="M${gx + 3} ${y + 88} H${jump - 5} L${jump + 5} ${y + 124} H${x + cw - 16}" fill="none" stroke="${BLUE}" stroke-width="2"/><path d="M${gx + 3} ${y + 118} H${jump - 5} L${jump + 5} ${y + 96} H${x + cw - 16}" fill="none" stroke="${RED}" stroke-width="2"/>`
+    + t(gx + 8, y + 81, L('reflect'), 11, BLUE, 'start', 700) + t(gx + 8, y + 111, L('friction'), 11, RED, 'start', 700) + t(x + cw - 10, gy + 14, L('ptime'), 11, INK_2, 'end', 600);
+  // 停止層：上圖還在磨上層材料（箭頭長、磨得快），下圖研磨墊壓到停止層（箭頭短、磨得慢）
   x = xs[1];
-  svg += `<rect x="${x + 16}" y="${y + 72}" width="164" height="10" fill="${SI}" stroke="${INK_2}"/><rect x="${x + 16}" y="${y + 58}" width="164" height="14" fill="#94a3b8" stroke="${INK_2}"/>`
-    + `<rect x="${x + 16}" y="${y + 34}" width="82" height="24" fill="${TEAL_L}" stroke="${TEAL}"/>`
-    + arrow(x + 57, y + 2, x + 57, y + 32, RED, 2) + arrow(x + 139, y + 44, x + 139, y + 56, RED, 2)
-    + t(x + 22, y + 69, L('t2'), 11, INK, 'start', 700);
-  // 微調研磨時間：研磨速度隨研磨墊用久慢慢漂移；量測後回饋到下一批
+  [[y + 40, 16], [y + 116, 0]].forEach(([s, h], k) => {
+    svg += box('si', x + 16, s + 14, 164, 12) + box('nit', x + 16, s, 164, 14) + (h ? box('ox', x + 16, s - h, 164, h) : '') + pad(x + 16, s - h, 164)
+      + go(x + 40, s - h - (k ? 20 : 30), x + 40, s - h - 10, k ? TEAL : WARM, k ? 1.8 : 3) + go(x + 156, s - h - (k ? 20 : 30), x + 156, s - h - 10, k ? TEAL : WARM, k ? 1.8 : 3)
+      + t(x + cw / 2, s + 11, k ? '' : L('t2'), 11, INK, 'middle', 700);
+  });
+  svg = svg.replace(/<text[^>]*><\/text>/g, '') + go(x + cw / 2, y + 71, x + cw / 2, y + 89, TEAL, 2);
+  // 微調研磨時間：研磨速度隨研磨墊用久慢慢下降；前幾批量測之後調整時間，再磨下一批
   x = xs[2];
-  const cx0 = x + 16, cy0 = y + 44;
-  const stack = (cx, cy, c) => [0, 5, 10].map(d => `<ellipse cx="${cx}" cy="${cy + d}" rx="15" ry="4" fill="#e2e8f0" stroke="${c}"/>`).join('');
-  svg += arrow(cx0, cy0, cx0 + 164, cy0, INK_2, 1) + arrow(cx0, cy0, cx0, y + 2, INK_2, 1)
-    + `<path d="M${cx0 + 4} ${y + 16} C${cx0 + 60} ${y + 19}, ${cx0 + 110} ${y + 28}, ${cx0 + 160} ${y + 36}" fill="none" stroke="${TEAL}" stroke-width="1.8"/>`
-    + t(cx0 + 6, y + 9, L('rate'), 9, MUTED, 'start', 600) + t(cx0 + 168, y + 14, L('wear'), 11, TEAL, 'end', 700)
-    + stack(x + 56, y + 58, INK_2) + t(x + 56, y + 86, L('prev'), 9, INK_2, 'middle', 700)
-    + arrow(x + 52, y + 68, x + 80, y + 68, AMBER, 1.4) + icon('ruler', x + 86, y + 57, 22, INK_2)
-    + arrow(x + 114, y + 68, x + 142, y + 68, AMBER, 1.4) + stack(x + 162, y + 62, TEAL) + t(x + 162, y + 92, L('next'), 9.5, TEAL, 'middle', 700);
+  svg += arrow(x + 14, y + 62, x + cw - 8, y + 62, INK_2, 1.2) + arrow(x + 14, y + 62, x + 14, y + 2, INK_2, 1.2)
+    + `<path d="M${x + 17} ${y + 22} C${x + 70} ${y + 25}, ${x + 120} ${y + 38}, ${x + cw - 18} ${y + 50}" fill="none" stroke="${TEAL}" stroke-width="2.2"/>`
+    + t(x + 20, y + 11, L('rate'), 11, INK_2, 'start', 600) + t(x + cw - 10, y + (en ? 78 : 78), L('wear'), 11, TEAL, 'end', 700);
+  const lot = (cx, cy, c) => [12, 6, 0].map(d => `<ellipse cx="${cx}" cy="${cy + d}" rx="17" ry="5" fill="#e2e8f0" stroke="${c}" stroke-width="1.2"/>`).join('');
+  const cy = y + 106;
+  svg += lot(x + 30, cy, INK_2) + arrow(x + 50, cy + 6, x + 62, cy + 6, AMBER, 1.6) + icon('ruler', x + 65, cy - 5, 22, INK_2) + arrow(x + 90, cy + 6, x + 102, cy + 6, AMBER, 1.6) + icon('clock', x + 105, cy - 5, 22, AMBER) + arrow(x + 130, cy + 6, x + 143, cy + 6, AMBER, 1.6) + lot(x + 164, cy, TEAL)
+    + t(x + 13, cy + 36, L('prev'), 11, INK_2, 'start', 700) + t(x + cw - 13, cy + 36, L('next'), 11, TEAL, 'end', 700);
   return { svg, height: 12 + ch + 8 };
 }
 
@@ -262,26 +257,25 @@ function cmpDefects(spec, en, kit) {
   return { svg, height: 12 + cardH + 8 };
 }
 
-// ch08 CMP 平坦化條例總覽：上排照搬四段條例（名稱與註記），後段銅雙鑲嵌那張以琥珀色標出並拉虛線到下半；
-// 下半是銅雙鑲嵌三步研磨的四個小剖面：起始整面厚銅 → 高速除銅（溝外剩薄銅）→ 軟著陸清銅（停在阻障層）→ 阻障層與介電質微拋（低壓）。
-// 技術審查修正：不用 Step 與數字；溝內的銅與側壁、底部的阻障層一直保留，被磨掉的只有溝外的阻障層；本圖不放數字
+// ch08 條例總覽：上半四類 CMP 各畫出磨完之後的剖面（4.5.0），後段銅那張往下展開成三步研磨
 function cmpClauses(spec, en, kit) {
   const { L, t, para, breakAt, arrow, lead } = tools(spec, en, kit);
-  const cw = 140, gap = 16, xs = [0, 1, 2, 3].map(i => 16 + i * (cw + gap)), hi = 2;
-  const nm = [0, 1, 2, 3].map(i => para(0, 0, L(`s${i}`), cw - 16, 11, INK, 'middle', 700)), nt = [0, 1, 2, 3].map(i => para(0, 0, L(`n${i}`), cw - 16, 10));
-  const nh = Math.max(...nm.map(p => p.height)), th = Math.max(...nt.map(p => p.height)), ch = 14 + nh + 4 + th + 10, py = 12 + ch + 30;
+  const cw = 140, gap = 16, xs = [0, 1, 2, 3].map(i => 16 + i * (cw + gap)), hi = 2, aw = cw - 12, ah = (aw * 90) / 150, art = [stiFlush, gateLevel, cuWithDummy, padRecess];
+  const nm = [0, 1, 2, 3].map(i => para(0, 0, L(`s${i}`), cw - 12, 11.5, INK, 'middle', 700)), nt = [0, 1, 2, 3].map(i => para(0, 0, L(`n${i}`), cw - 12, 11));
+  const nh = Math.max(...nm.map(p => p.height)), th = Math.max(...nt.map(p => p.height)), ch = 6 + ah + 18 + nh + 3 + th, py = 12 + ch + 28;
   let svg = `<path d="M${xs[hi] + 10} ${12 + ch} L24 ${py} M${xs[hi] + cw - 10} ${12 + ch} L616 ${py}" fill="none" stroke="${AMBER}" stroke-dasharray="4 3"/>`;
   xs.forEach((x, i) => {
     const on = i === hi;
-    svg += card(x, 12, cw, ch, on ? AMBER_XL : '#ffffff', on ? AMBER : LINE, 6) + para(x + cw / 2, 12 + 20, L(`s${i}`), cw - 16, 11, on ? AMBER : INK, 'middle', 700).svg
-      + para(x + cw / 2, 12 + 20 + nh + 4, L(`n${i}`), cw - 16, 10, INK_2).svg;
-    if (i < 3) svg += arrow(x + cw + 3, 12 + ch / 2, x + cw + gap - 3, 12 + ch / 2, TEAL, 1.5);
+    svg += card(x, 12, cw, ch, on ? '#fffbeb' : '#ffffff', on ? AMBER : LINE, 6) + `<rect x="${x + 6}" y="18" width="${aw}" height="${ah}" rx="5" fill="#f1f5f9"/><g transform="translate(${x + 6} 18) scale(${(aw / 150).toFixed(4)})">${art[i]()}</g>`
+      + para(x + cw / 2, 12 + ah + 22, L(`s${i}`), cw - 12, 11.5, on ? AMBER : INK, 'middle', 700).svg
+      + para(x + cw / 2, 12 + ah + 24 + nh, L(`n${i}`), cw - 12, 11, INK_2).svg;
+    if (i < 3) svg += arrow(x + cw + 3, 18 + ah / 2, x + cw + gap - 3, 18 + ah / 2, TEAL, 1.6);
   });
   // 下半：四個小剖面；溝外的銅由厚到無，最後一步磨掉溝外的阻障層、介電質頂面略降
-  const sw = 112, sx = [0, 1, 2, 3].map(i => 34 + i * (sw + 38)), top = py + 88;
+  const sw = 112, sx = [0, 1, 2, 3].map(i => 34 + i * (sw + 38)), top = py + 88, H = 46;
   const sect = (x, stage) => {
     const dTop = stage === 3 ? top + 1.6 : top, tr = [[x + 12, 46], [x + 74, 22]];
-    let o = `<rect x="${x}" y="${dTop}" width="${sw}" height="${top + 40 - dTop}" fill="#f0fdfa" stroke="${TEAL}"/>`;
+    let o = `<rect x="${x}" y="${dTop}" width="${sw}" height="${top + H - dTop}" fill="${DIEL_C}" stroke="${OXIDE_LINE}"/>`;
     if (stage < 2) { const h = stage ? 4 : 20; o += `<rect x="${x}" y="${top - h}" width="${sw}" height="${h}" fill="${COPPER}"/><path d="M${x} ${top} V${top - h} H${x + sw} V${top}" fill="none" stroke="${RED}" stroke-width=".8"/>`; }
     o += tr.map(([p, tw]) => `<rect x="${p}" y="${dTop - 0.5}" width="${tw}" height="${top + 24.5 - dTop}" fill="${COPPER}"/><path d="M${p} ${dTop} V${top + 24} H${p + tw} V${dTop}" fill="none" stroke="${BARRIER}" stroke-width="1.8"/>`).join('');
     // 溝外的阻障層只在兩個開口以外，溝內的銅和上方的銅相連（審查修正，高）
@@ -292,17 +286,17 @@ function cmpClauses(spec, en, kit) {
   const steps = [['bulk', null], ['soft', 'stopTa'], ['buff', 'low']];
   steps.forEach(([k, n], i) => {
     const ax = sx[i] + sw + 4, bx = sx[i + 1] - 4, mx = (ax + bx) / 2;
-    band += arrow(ax, top + 18, bx, top + 18, AMBER, 1.8);
+    band += arrow(ax, top + 20, bx, top + 20, AMBER, 1.8);
     // 步驟名放在兩格之間、剖面上方，虛線往下接到箭頭
-    const p = breakAt(mx, top - 48, L(k), k === 'buff' ? '微拋' : [], sw - 10, 10.5, AMBER, 'middle', 800), q = n ? para(mx, top - 48 + p.height, L(n), 120, 9.5, INK_2, 'middle', 600) : { svg: '', height: 0 };
-    band += p.svg + q.svg + lead(mx, top - 48 + p.height + q.height - 6, mx, top + 12);
+    const p = breakAt(mx, py + 24, L(k), k === 'buff' ? '微拋' : [], sw - 10, 11.5, AMBER, 'middle', 800), q = n ? para(mx, py + 24 + p.height, L(n), 120, 11, INK_2, 'middle', 600) : { svg: '', height: 0 };
+    band += p.svg + q.svg + lead(mx, py + 24 + p.height + q.height - 6, mx, top + 13);
   });
-  // 材料標籤（第一格）
+  // 材料標籤（第一格）：銅與介電質寫在材料裡，只有薄薄的阻障層拉引線
   const x0 = sx[0];
-  band += lead(x0 + 30, top + 12, x0 + 30, top + 50) + t(x0 + 30, top + 60, L('cuL'), 9.5, RED, 'middle', 700)
-    + lead(x0 + 86, top + 24, x0 + 86, top + 50) + t(x0 + (en ? 100 : 86), top + 60, L('bar'), 11, BARRIER, 'middle', 700)
-    + t(x0 + sw / 2, top + 80, L('die'), 9.5, INK_2, 'middle', 700) + lead(x0 + sw / 2, top + 36, x0 + sw / 2, top + 70);
-  const bottom = top + 92;
+  band += t(x0 + sw / 2, top + 40, L('die'), 11, BLUE, 'middle', 700)
+    + t(x0 + 35, top + 11, L('cuL'), 12, '#7c2d12', 'middle', 700)
+    + lead(x0 + 4, top + 1, x0 + 4, top + H + 8) + t(x0, top + H + 20, L('bar'), 11, BARRIER, 'start', 700);
+  const bottom = top + H + 30;
   svg += card(16, py, 608, bottom - py, '#ffffff', AMBER) + band;
   return { svg, height: bottom + 10 };
 }
@@ -346,42 +340,98 @@ function bondRecess(spec, en, kit) {
   return { svg, height: hy + ch + 8 };
 }
 
-// ch08 現場異常徵兆：取代三大異常分支方框，根、三個異常與對策照搬（樹狀三列），研磨液團簇刮痕那一列以琥珀色標出並拉虛線到下半；
-// 下半左是晶圓俯視圖：一段不與晶圓同心的圓弧上一串等間距短刻痕，跨過的晶粒標紅；右是刮痕末端的放大，留著一顆硬顆粒。
-// 技術審查修正：英文正文沒有「切斷多條金屬線」，不畫被切斷的導線；不放數字
+// ch08 現場異常：每欄上半是失效、下半是同一處用了對策之後（4.5.0，原本只畫出刮痕那一項）
 function cmpFailures(spec, en, kit) {
-  const { L, t, para, arrow, lead } = tools(spec, en, kit);
-  const tree = treeRow(L, para, arrow, 12, 'root', [['b1', 'l1'], ['b2', 'l2'], ['b3', 'l3']], 1);
-  const py = tree.bottom + 26, wc = [150, py + 104], wr = 76, die = 15;
-  let svg = tree.svg, band = t(32, py + 22, L('b2'), 11.5, AMBER, 'start', 800);
-  // 圓弧（圓心在晶圓外）
-  // 圓弧的兩端都留在晶圓內（G 審查前自查：原本有一段畫到晶圓外）
-  const ac = [wc[0] + 85, wc[1] + 75], ar = 90, a0 = -3.0, a1 = -1.8;
-  const onArc = a => [ac[0] + ar * Math.cos(a), ac[1] + ar * Math.sin(a)];
-  const hitDies = new Set();
-  for (let k = 0; k <= 40; k++) { const [px, py2] = onArc(a0 + (a1 - a0) * k / 40); hitDies.add(`${Math.floor((px - wc[0]) / die)},${Math.floor((py2 - wc[1]) / die)}`); }
-  band += `<circle cx="${wc[0]}" cy="${wc[1]}" r="${wr}" fill="#e2e8f0" stroke="${INK_2}"/>`;
-  for (let i = -6; i < 6; i++) for (let j = -6; j < 6; j++) {
-    const x = wc[0] + i * die, y = wc[1] + j * die;
-    if ([[x, y], [x + die, y], [x, y + die], [x + die, y + die]].every(([p, q]) => Math.hypot(p - wc[0], q - wc[1]) < wr - 2)) band += `<rect x="${x + 1}" y="${y + 1}" width="${die - 2}" height="${die - 2}" fill="${hitDies.has(`${i},${j}`) ? '#fecaca' : '#ffffff'}" stroke="${hitDies.has(`${i},${j}`) ? RED : LINE}" stroke-width=".7"/>`;
-  }
-  for (let k = 0; k <= 14; k++) {
-    const a = a0 + (a1 - a0) * k / 14, [px, py2] = onArc(a), nx = Math.cos(a), ny = Math.sin(a);
-    band += `<path d="M${(px - nx * 3).toFixed(1)} ${(py2 - ny * 3).toFixed(1)} L${(px + nx * 3).toFixed(1)} ${(py2 + ny * 3).toFixed(1)}" stroke="${RED}" stroke-width="2"/>`;
-  }
-  const [ex, ey] = onArc(a1);
-  band += para(wc[0] + wr + 18, py + 40, L('arc'), 170, 11, RED, 'start', 700).svg + lead(wc[0] + wr + 16, py + 44, ...onArc(a0 + (a1 - a0) * 0.75).map(v => +v.toFixed(1)));
-  // 右：刮痕末端放大，留著一顆硬顆粒
-  const zc = [520, py + 104], zr = 58;
-  band += `<path d="M${ex.toFixed(1)} ${ey.toFixed(1)} L${zc[0] - zr + 4} ${zc[1] - 20} M${ex.toFixed(1)} ${ey.toFixed(1)} L${zc[0] - zr + 4} ${zc[1] + 20}" stroke="${MUTED}" stroke-dasharray="2 2"/>`
-    + `<circle cx="${zc[0]}" cy="${zc[1]}" r="${zr}" fill="#f1f5f9" stroke="${MUTED}"/>`
-    + `<path d="M${zc[0] - 50} ${zc[1] + 18} Q${zc[0] - 10} ${zc[1] + 4} ${zc[0] + 14} ${zc[1] - 8}" fill="none" stroke="${RED}" stroke-width="3" stroke-dasharray="6 3"/>`
-    + `<path d="M${zc[0] + 14} ${zc[1] - 17} l9 2 4 8 -3 9 -9 2 -7 -6 0 -9 z" fill="#475569" stroke="${INK}"/>`
-    + para(zc[0], zc[1] + zr + 16, L('debris'), 150, 10.5, INK, 'middle', 700).svg;
-  const bottom = zc[1] + zr + 30;
-  svg += card(16, py, 608, bottom - py, '#ffffff', AMBER) + band;
-  return { svg, height: bottom + 10 };
+  const { L, t, para, lead } = tools(spec, en, kit);
+  const cols = [['b1', 'l1'], ['b2', 'l2'], ['b3', 'l3']], fixY = 160, bodyH = fixY + 96;
+  const pad = d => `<path d="${d}" fill="#e2e8f0" stroke="${SLATE}" stroke-width="1.2" stroke-linejoin="round"/>`;
+  const tree = lawColumns(L, para, 12, 'root', cols, bodyH, (i, x, y, cw) => {
+    const f = y + fixY;
+    let out = `<rect x="${x + 1}" y="${f}" width="${cw - 2}" height="${bodyH - fixY}" fill="#ecfbf7"/><path d="M${x + cw / 2 - 9} ${f - 6} h18 l-9 11 z" fill="${TEAL}"/>`;
+    if (i === 0) {
+      // 拋光墊有彈性：壓進寬銅線把銅挖凹，密集細線區連介電質一起磨低；虛線是原本的表面
+      const l = x + 12, r = x + cw - 12, s = y + 72, wide = [l + 14, l + 78], dense = [0, 1, 2, 3, 4, 5].map(k => l + 98 + k * 11);
+      const sag = u => { const k = (u - (l + 92)) / (r - 4 - (l + 92)); return k > 0 && k < 1 ? 11 * Math.sin(Math.PI * k) ** 0.8 : 0; };
+      const surf = Array.from({ length: 45 }, (_, k) => { const u = l + 90 + k * (r - l - 90) / 44; return `L${u.toFixed(1)} ${(s + sag(u)).toFixed(1)}`; }).join(' ');
+      const topD = `M${l} ${s} H${wide[0]} Q${(wide[0] + wide[1]) / 2} ${s + 25} ${wide[1]} ${s} H${l + 90} ${surf} L${r} ${s}`;
+      out += `<path d="${topD} V${s + 62} H${l} Z" fill="#dbeafe" stroke="#3b82f6"/>`
+        + `<path d="M${wide[0]} ${s} Q${(wide[0] + wide[1]) / 2} ${s + 25} ${wide[1]} ${s} V${s + 40} H${wide[0]} Z" fill="#f4b183" stroke="#c2410c" stroke-width="1.2"/>`
+        + dense.map(u => `<path d="M${u} ${(s + sag(u)).toFixed(1)} L${u + 6} ${(s + sag(u + 6)).toFixed(1)} V${s + 40} H${u} Z" fill="#f4b183" stroke="#c2410c" stroke-width="1.2"/>`).join('')
+        // 墊子的下緣順著同一條表面，畫成抬高兩個單位的同形
+        + `<g transform="translate(0 -2)"><path d="${topD} V${s - 26} H${l} Z" fill="#e2e8f0" stroke="${SLATE}" stroke-width="1.2" stroke-linejoin="round"/></g>`
+        + Array.from({ length: 17 }, (_, k) => `<path d="M${l + 8 + k * 10} ${s - 9} v-6" stroke="#94a3b8" stroke-width="1.4"/>`).join('')
+        + `<path d="M${l} ${s} H${r}" stroke="${RED}" stroke-width="1.5" stroke-dasharray="4 3"/>`
+        + [30, 86, 142].map(d => go(l + d, y + 14, l + d, s - 32, WARM, 3)).join('') + bad(r - 6, y + 20);
+      // 對策：空曠處與寬線旁補上虛設方塊，壓力小，表面平
+      const s2 = f + 40;
+      out += box('ox', l, s2, r - l, 40) + box('cu', l + 14, s2, 28, 26) + box('cu', l + 60, s2, 28, 26) + [0, 1, 2, 3].map(k => box('cu', l + 108 + k * 11, s2, 6, 26)).join('')
+        + [2, 46, 92, 157].map(d => `<rect x="${l + d}" y="${s2}" width="10" height="13" fill="#fbe0c9" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="3 2"/>`).join('')
+        + pad(`M${l} ${s2 - 2} H${r} V${s2 - 14} H${l} Z`) + Array.from({ length: 17 }, (_, k) => `<path d="M${l + 8 + k * 10} ${s2 - 4.5} v-4" stroke="#94a3b8" stroke-width="1.4"/>`).join('')
+        + [30, 86].map(d => go(l + d, f + 11, l + d, s2 - 16, TEAL, 1.6)).join('') + good(r - 8, f + 14);
+      return out;
+    }
+    if (i === 1) {
+      // 晶圓上的圓弧刮痕（圓心在晶圓外，兩端都在晶圓內），右下放大刮痕末端留下的硬顆粒
+      const wc = [x + 68, y + 92], wr = 56, die = 11.2, ac = [wc[0] + 63, wc[1] + 55], ar = 66, a0 = -3.0, a1 = -1.8;
+      const onArc = a => [ac[0] + ar * Math.cos(a), ac[1] + ar * Math.sin(a)], hit = new Set();
+      for (let k = 0; k <= 40; k++) { const [p, q] = onArc(a0 + (a1 - a0) * k / 40); hit.add(`${Math.floor((p - wc[0]) / die)},${Math.floor((q - wc[1]) / die)}`); }
+      out += `<circle cx="${wc[0]}" cy="${wc[1]}" r="${wr}" fill="#e2e8f0" stroke="${INK_2}" stroke-width="1.2"/><path d="M${wc[0] - 3} ${wc[1] + wr - 0.6} l3 -4 3 4" fill="#ffffff" stroke="${INK_2}"/>`;
+      for (let a = -6; a < 6; a++) for (let b = -6; b < 6; b++) {
+        const u = wc[0] + a * die, v = wc[1] + b * die, h = hit.has(`${a},${b}`);
+        if ([[u, v], [u + die, v], [u, v + die], [u + die, v + die]].every(([p, q]) => Math.hypot(p - wc[0], q - wc[1]) < wr - 2)) out += `<rect x="${(u + 0.8).toFixed(1)}" y="${(v + 0.8).toFixed(1)}" width="${die - 1.6}" height="${die - 1.6}" fill="${h ? '#fecaca' : '#ffffff'}" stroke="${h ? RED : LINE}" stroke-width=".7"/>`;
+      }
+      for (let k = 0; k <= 13; k++) { const a = a0 + (a1 - a0) * k / 13, [p, q] = onArc(a), nx = Math.cos(a), ny = Math.sin(a); out += `<path d="M${(p - nx * 3).toFixed(1)} ${(q - ny * 3).toFixed(1)} L${(p + nx * 3).toFixed(1)} ${(q + ny * 3).toFixed(1)}" stroke="${RED}" stroke-width="1.9"/>`; }
+      const [ex, ey] = onArc(a1), zc = [x + 160, y + 82], zr = 27, [mx, my] = onArc(a0 + (a1 - a0) * 0.6);
+      out += `<path d="M${ex.toFixed(1)} ${(ey - 2).toFixed(1)} L${zc[0] - 12} ${zc[1] - 24.4} M${ex.toFixed(1)} ${(ey + 2).toFixed(1)} L${zc[0] - 20} ${zc[1] + 18.4}" stroke="${MUTED}" stroke-dasharray="2 2"/>`
+        + `<circle cx="${zc[0]}" cy="${zc[1]}" r="${zr}" fill="#f8fafc" stroke="${MUTED}" stroke-width="1.2"/><path d="M${zc[0] - 23} ${zc[1] + 9} Q${zc[0] - 6} ${zc[1] + 5} ${zc[0] + 4} ${zc[1] - 3}" fill="none" stroke="${RED}" stroke-width="2.6" stroke-dasharray="5 3"/><path d="M${zc[0] + 5} ${zc[1] - 11} l8 2 3 6 -2 7 -8 2 -5 -5 0 -7 z" fill="#46566c" stroke="${INK}"/>`
+        + para(x + cw / 2, y + 16, L('arc'), cw - 10, 11, RED, 'middle', 700).svg + lead(mx - 2, y + 21, mx - 0.5, my - 4)
+        + para(zc[0], zc[1] + zr + 15, L('debris'), 68, 11, INK, 'middle', 700).svg;
+      // 對策：研磨液先過濾，再經過雷射計數器，才噴到拋光墊上
+      const m = f + 40, dotR = (a, b, r) => `<circle cx="${a}" cy="${b}" r="${r}" fill="#46566c" stroke="${INK}" stroke-width=".7"/>`;
+      out += box('water', x + 8, m - 8, 152, 16) + box(['#ffffff', SLATE], x + 48, m - 21, 28, 42, 4) + Array.from({ length: 5 }, (_, k) => line(`M${x + 53 + k * 4.6} ${m - 17}v34`, '#94a3b8', 1.6)).join('')
+        + [[14, -2, 4.4], [27, 3, 3.6], [38, -3, 4.8], [44, 4, 3.4]].map(([a, b, r]) => dotR(x + a, m + b, r)).join('') + Array.from({ length: 12 }, (_, k) => dotR(x + 18 + k * 12.4, m + (k % 3 - 1) * 4.4, 1)).join('')
+        + go(x + 84, m, x + 97, m, BLUE, 2)
+        // 雷射穿過管路，對側是偵測器
+        + box('dark', x + 106, m - 27, 16, 11, 2) + line(`M${x + 114} ${m - 15}V${m + 15}`, RED, 2) + box('steel', x + 104, m + 16, 20, 9, 2)
+        + shape('water', `M${x + 160} ${m - 8} h10 q8 0 8 8 v14 h-10 v-10 q0 -4 -4 -4 h-4 z`) + `<path d="M${x + 160} ${m - 7.4} v14.8" stroke="#cfeefa" stroke-width="2.4"/>` + box('steel', x + 134, m + 32, 54, 9, 2) + [0, 1, 2].map(k => line(`M${x + 170 + k * 3.4} ${m + 17}v10`, '#0e7490', 1.6)).join('') + good(x + 150, m - 24);
+      return out;
+    }
+    // 銅墊磨得太凹：退火時銅膨脹也碰不到對面，中間留下空隙
+    const c = x + cw / 2, pads = (mid, y0, rec, w, dh, half) => [-1, 1].map(s => box('ox', mid - half, s < 0 ? y0 - dh : y0, 2 * half, dh)
+      + [-1, 1].map(k => { const px = mid + k * half * 0.5 - w / 2; return `<rect x="${px}" y="${s < 0 ? y0 - rec - 0.8 : y0 - 0.8}" width="${w}" height="${rec + 1.6}" fill="#ffffff"/>` + box('cu', px, s < 0 ? y0 - dh + 6 : y0 + rec, w, dh - 6 - rec); }).join('')).join('')
+      + line(`M${mid - half} ${y0}H${mid - half * 0.5 - w / 2}M${mid - half * 0.5 + w / 2} ${y0}H${mid + half * 0.5 - w / 2}M${mid + half * 0.5 + w / 2} ${y0}H${mid + half}`, INK, 1.8);
+    out += box('si', c - 80, y + 22, 160, 16) + box('si', c - 80, y + 122, 160, 16) + pads(c, y + 80, 11, 42, 42, 80)
+      + [-1, 1].map(k => go(c + k * 40, y + 55, c + k * 40, y + 66, WARM, 2) + go(c + k * 40, y + 105, c + k * 40, y + 94, WARM, 2) + `<rect x="${c + k * 40 - 27}" y="${y + 66}" width="54" height="28" rx="6" fill="none" stroke="${WARM}" stroke-width="1.6" stroke-dasharray="4 2.5"/>`).join('') + bad(c + 82, y + 20);
+    // 對策：拋光頭分成好幾個氣囊各自加壓，下方感測器看終點；銅墊只凹一點點
+    const hx = x + 10, hw = 96, hy = f + 14, zones = [13, 16, 38, 16, 13];
+    let zx = hx;
+    out += box('steel', hx - 3, hy, hw + 6, 11, 2) + zones.map((w, k) => { const r = box('water', zx, hy + 11, w, 17, 3) + go(zx + w / 2, hy + 13, zx + w / 2, hy + 26, BLUE, [2.2, 1.4, 1.8, 1.4, 2.2][k]); zx += w; return r; }).join('')
+      + box('si', hx, hy + 28, hw, 6) + box('steel', hx - 3, hy + 36, hw + 6, 12, 2) + box('dark', hx + hw / 2 - 9, hy + 48, 18, 9, 2) + line(`M${hx + hw / 2 - 5} ${hy + 47}V${hy + 35}M${hx + hw / 2 + 5} ${hy + 35}V${hy + 47}`, RED, 1.6, '3 2')
+      + go(hx + hw + 6, hy + 30, hx + hw + 18, hy + 30, TEAL, 2) + pads(x + 157, hy + 30, 2.2, 17, 27, 30) + good(x + cw - 13, f + 12);
+    return out;
+  });
+  return { svg: tree.svg, height: tree.bottom + 8 };
 }
+
+// ── 小場景（4.5.0）：四類 CMP 磨完之後的剖面 ──
+// 研磨後的共同平面：一條青色虛線
+const flatLine = y => line(`M6 ${y}H144`, '#0f766e', 1.6, '5 3');
+// 淺溝槽隔離：氧化矽與矽柱頂上的氮化矽停止層齊平
+const stiFlush = () => shape('si', 'M8 84V34H32V66H46V34H70V66H80V34H104V66H118V34H142V84Z') + [[32, 14], [70, 10], [104, 14]].map(([x, w]) => box('ox', x, 26, w, 40)).join('')
+  + [8, 46, 80, 118].map(x => box('nit', x, 26, 24, 8)).join('') + flatLine(21) + [40, 75, 111].map(x => go(x, 6, x, 18, '#0f766e', 1.6)).join('');
+// 閘極與接觸孔：三個金屬閘極磨到同一高度（白色尺寸線），中間的鎢插塞落在源汲極上
+const gateLevel = () => box('si', 8, 68, 134, 16) + [[8, 16], [50, 18], [94, 18], [132, 10]].map(([x, w]) => shape('epi', `M${x} 68H${x + w}V74q0 4 -4 4H${x + 4}q-4 0 -4 -4Z`)).join('') + box('ox', 8, 28, 134, 40)
+  + [26, 70, 114].map(x => box('nit', x, 28, 4, 40) + box('nit', x + 18, 28, 4, 40) + box('hk', x + 4, 28, 14, 40) + box('gate', x + 7, 28, 8, 37)).join('')
+  + [55, 99].map(x => box('w', x, 28, 8, 40)).join('') + flatLine(22)
+  + [37, 81, 125].map(x => go(x, 46, x, 30, '#ffffff', 1.4) + go(x, 46, x, 63, '#ffffff', 1.4) + go(x, 6, x, 18, '#0f766e', 1.6)).join('');
+// 後段銅：寬線、密集線與空曠處的假金屬方塊（虛線框）密度相近，表面磨得平
+const cuWithDummy = () => box('ox', 8, 30, 134, 54) + [[14, 24], [44, 6], [54, 6], [64, 6]].map(([x, w]) => box('cu', x, 30, w, 28)).join('')
+  + [80, 94, 108, 122].map(x => `<rect x="${x}" y="30" width="9" height="16" fill="#f4b183" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="3 2"/>`).join('') + flatLine(24)
+  + box('steel', 26, 6, 98, 10, 3) + [34, 48, 62, 76, 90, 104, 116].map(x => line(`M${x} 14v-3`, '#94a3b8', 1.4)).join('');
+// 混合鍵合：上下兩片面對面，銅墊都比介電質低一點點；下片的銅墊接著穿矽孔
+const padRecess = () => box('si', 14, 5, 122, 12) + shape('ox', 'M14 17H136V38H116V35H96V38H54V35H34V38H14Z') + [34, 96].map(x => box('cu', x, 20, 20, 15)).join('')
+  + box('si', 14, 73, 122, 12) + shape('ox', 'M14 73V50H34V53H54V50H96V53H116V50H136V73Z') + [34, 96].map(x => box('cu', x, 53, 20, 16) + box('cu', x + 6, 69, 8, 16)).join('')
+  + line('M14 38H136M14 50H136', '#3b82f6', 1) + go(75, 26, 75, 39, '#0f766e', 2) + go(75, 62, 75, 49, '#0f766e', 2);
 
 export const PICTORIALS = { whyPlanarize, dummyFill, cmpUses, cmpStop, cmpDefects, cmpClauses, bondRecess, cmpFailures };
 export { whyPlanarize, dummyFill, cmpUses, cmpStop, cmpDefects, cmpClauses, bondRecess, cmpFailures };

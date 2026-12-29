@@ -164,35 +164,67 @@ export const SECTION_DIAGRAMS = [
     "chapterId": "ch24",
     "headingZh": "每一顆晶片都不一樣",
     "headingEn": "Every chip is different",
-    "type": "flow",
+    "type": "pictorial",
     "captionZh": "測試時寫入熔絲的資料，讓韌體為每顆晶片設定電壓與頻率",
     "captionEn": "Fuse data written at test lets firmware set each chip's voltage and frequency",
-    "steps": [
+    "draw": "chipTuning",
+    "labels": [
       {
+        "key": "s0",
         "zh": "製程變異",
         "en": "Process variation",
-        "noteZh": "速度和漏電不完全相同",
-        "noteEn": "Speed and leakage differ slightly",
-        "icon": "random"
+        "from": "figure"
       },
       {
+        "key": "n0",
+        "zh": "速度和漏電不完全相同",
+        "en": "Speed and leakage differ slightly",
+        "from": "figure"
+      },
+      {
+        "key": "s1",
         "zh": "測試時寫入熔絲",
         "en": "Written into fuses during test",
-        "noteZh": "特性或校正值",
-        "noteEn": "Characteristics or calibration values",
-        "icon": "fuse"
+        "from": "figure"
       },
       {
+        "key": "n1",
+        "zh": "特性或校正值",
+        "en": "Characteristics or calibration values",
+        "from": "figure"
+      },
+      {
+        "key": "s2",
         "zh": "韌體開機時讀取",
         "en": "Firmware reads them at boot",
-        "icon": "firmware"
+        "from": "figure"
       },
       {
+        "key": "s3",
         "zh": "設定電壓和頻率",
         "en": "Sets voltage and frequency",
-        "noteZh": "每顆晶片最適合的值",
-        "noteEn": "The most suitable for each chip",
-        "icon": "sliders"
+        "from": "figure"
+      },
+      {
+        "key": "n3",
+        "zh": "每顆晶片最適合的值",
+        "en": "The most suitable for each chip",
+        "from": "figure"
+      },
+      {
+        "key": "speed",
+        "zh": "速度",
+        "en": "Speed"
+      },
+      {
+        "key": "volt",
+        "zh": "電壓",
+        "en": "Voltage"
+      },
+      {
+        "key": "freq",
+        "zh": "頻率",
+        "en": "Frequency"
       }
     ]
   },
@@ -315,85 +347,129 @@ export const SECTION_DIAGRAMS = [
         "zh": "瞬間壓降當機",
         "en": "Transient voltage-droop crash",
         "leafZh": "自適應時脈週期延長",
-        "leafEn": "Adaptive clock stretching"
+        "leafEn": "Adaptive clock stretching",
+        "art": "droopMiss",
+        "leafArt": "stretchPeriod"
       },
       {
         "zh": "靜默資料損毀",
         "en": "Silent data corruption",
         "leafZh": "加入餘數檢查碼",
-        "leafEn": "Add residue arithmetic checks"
+        "leafEn": "Add residue arithmetic checks",
+        "art": "wrongSum",
+        "leafArt": "residueCheck"
       },
       {
         "zh": "讀取干擾掉資料",
         "en": "Read-disturb data loss",
         "leafZh": "背景搬移至新區塊",
-        "leafEn": "Background data relocation"
+        "leafEn": "Background data relocation",
+        "art": "readDisturb",
+        "leafArt": "blockCopy"
       }
-    ]
+    ],
+    "tone": "risk"
   },
   {
     "chapterId": "ch24",
     "headingZh": "硬體與韌體協同設計主題",
     "headingEn": "Hardware–Firmware Design Topics",
     "foldTables": true,
-    "type": "compare",
+    "type": "pictorial",
     "foldSection": true,
     "captionZh": "六個軟硬體協同設計主題，依記憶體、電壓時序與堆疊熱分組",
     "captionEn": "Six hardware–firmware topics grouped by memory, voltage/timing and stack heat.",
-    "columns": [
+    "draw": "coDesignTiles",
+    "labels": [
       {
-        "titleZh": "記憶體資料完整性",
-        "titleEn": "Memory data integrity",
-        "items": [
-          {
-            "zh": "DRAM 溫度相依刷新與錘擊防護",
-            "en": "Temperature-dependent DRAM refresh, Row Hammer",
-            "noteZh": "依料號設定刷新、TRR／PRAC",
-            "noteEn": "Part-specific refresh; TRR / PRAC"
-          },
-          {
-            "zh": "軟錯誤與多層錯誤更正碼",
-            "en": "Soft errors and multi-tier ECC",
-            "noteZh": "多層 ECC 與記憶體巡檢",
-            "noteEn": "Layered ECC plus memory scrubbing"
-          },
-          {
-            "zh": "NAND 快閃轉換層與壽命管理",
-            "en": "NAND flash translation layer (FTL)",
-            "noteZh": "耗損平均、讀取重試與 LDPC",
-            "noteEn": "Wear leveling, read retry, LDPC"
-          }
-        ]
+        "key": "g0",
+        "zh": "記憶體資料完整性",
+        "en": "Memory data integrity",
+        "from": "figure"
       },
       {
-        "titleZh": "電壓與時序",
-        "titleEn": "Voltage and timing",
-        "items": [
-          {
-            "zh": "製程角、自適應電壓與老化補償",
-            "en": "PVT corners, AVS/DVFS, aging guardband",
-            "noteZh": "eFuse 校準與關鍵路徑監測",
-            "noteEn": "eFuse calibration, critical-path monitors"
-          },
-          {
-            "zh": "瞬態壓降與時脈週期延長",
-            "en": "Transient droop and clock stretching",
-            "noteZh": "壓降偵測、延長時脈與分批喚醒",
-            "noteEn": "Detect droop, extend clock, stage ramp-up"
-          }
-        ]
+        "key": "g1",
+        "zh": "電壓與時序",
+        "en": "Voltage and timing",
+        "from": "figure"
       },
       {
-        "titleZh": "立體堆疊熱與排程",
-        "titleEn": "Stack thermal and scheduling",
-        "items": [
-          {
-            "zh": "立體堆疊熱耦合與小晶片排程",
-            "en": "Stack thermal coupling, chiplet NUMA scheduling",
-            "noteZh": "拓撲感知排程與分層降頻",
-            "noteEn": "Topology-aware scheduling, tier throttling"
-          }
-        ]
+        "key": "g2",
+        "zh": "立體堆疊熱與排程",
+        "en": "Stack thermal and scheduling",
+        "from": "figure"
+      },
+      {
+        "key": "t0",
+        "zh": "DRAM 溫度相依刷新與錘擊防護",
+        "en": "Temperature-dependent DRAM refresh, Row Hammer",
+        "from": "figure"
+      },
+      {
+        "key": "n0",
+        "zh": "依料號設定刷新、TRR／PRAC",
+        "en": "Part-specific refresh; TRR / PRAC",
+        "from": "figure"
+      },
+      {
+        "key": "t1",
+        "zh": "軟錯誤與多層錯誤更正碼",
+        "en": "Soft errors and multi-tier ECC",
+        "from": "figure"
+      },
+      {
+        "key": "n1",
+        "zh": "多層 ECC 與記憶體巡檢",
+        "en": "Layered ECC plus memory scrubbing",
+        "from": "figure"
+      },
+      {
+        "key": "t2",
+        "zh": "NAND 快閃轉換層與壽命管理",
+        "en": "NAND flash translation layer (FTL)",
+        "from": "figure"
+      },
+      {
+        "key": "n2",
+        "zh": "耗損平均、讀取重試與 LDPC",
+        "en": "Wear leveling, read retry, LDPC",
+        "from": "figure"
+      },
+      {
+        "key": "t3",
+        "zh": "製程角、自適應電壓與老化補償",
+        "en": "PVT corners, AVS/DVFS, aging guardband",
+        "from": "figure"
+      },
+      {
+        "key": "n3",
+        "zh": "eFuse 校準與關鍵路徑監測",
+        "en": "eFuse calibration, critical-path monitors",
+        "from": "figure"
+      },
+      {
+        "key": "t4",
+        "zh": "瞬態壓降與時脈週期延長",
+        "en": "Transient droop and clock stretching",
+        "from": "figure"
+      },
+      {
+        "key": "n4",
+        "zh": "壓降偵測、延長時脈與分批喚醒",
+        "en": "Detect droop, extend clock, stage ramp-up",
+        "from": "figure"
+      },
+      {
+        "key": "t5",
+        "zh": "立體堆疊熱耦合與小晶片排程",
+        "en": "Stack thermal coupling, chiplet NUMA scheduling",
+        "from": "figure"
+      },
+      {
+        "key": "n5",
+        "zh": "拓撲感知排程與分層降頻",
+        "en": "Topology-aware scheduling, tier throttling",
+        "from": "figure"
       }
     ]
   },
@@ -410,6 +486,7 @@ export const SECTION_DIAGRAMS = [
       {
         "titleZh": "電源分配網路壓降模型",
         "titleEn": "PDN voltage droop model",
+        "titleArt": "pdnDroop",
         "items": [
           {
             "keyZh": "核心關係",
@@ -434,11 +511,12 @@ export const SECTION_DIAGRAMS = [
       {
         "titleZh": "動態電壓頻率功耗與熱失控",
         "titleEn": "DVFS power and thermal runaway",
+        "titleArt": "powerHeat",
         "items": [
           {
             "keyZh": "核心關係",
             "keyEn": "Core relation",
-            "zh": "動態功耗與電壓平方乘頻率成正比",
+            "zh": "動態功耗與電壓\u200b平方乘頻率成正比",
             "en": "Dynamic power ∝ voltage squared × frequency"
           },
           {
@@ -458,11 +536,12 @@ export const SECTION_DIAGRAMS = [
       {
         "titleZh": "ECC 界限與錯誤尾",
         "titleEn": "ECC bound and error tail",
+        "titleArt": "errorTail",
         "items": [
           {
             "keyZh": "核心關係",
             "keyEn": "Core relation",
-            "zh": "Hamming 界限給出最少檢查位元",
+            "zh": "Hamming 界限\u200b給出最少檢查位元",
             "en": "Hamming bound gives minimum check bits"
           },
           {
