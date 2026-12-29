@@ -10,6 +10,8 @@
  * Never reads or modifies the preferred-language storage key (owned exclusively by `extended-exploration.js`).
  */
 
+import { highlightAnchor } from './data/notebook-manager.js';
+
 export const LEARNING_STATE_EVENT = 'skh:learning-state-changed';
 export const LEARNING_BACKUP_SCHEMA = 'skh-learning-backup-v1';
 export const LEARNING_BACKUP_VERSION = '4.0.0';
@@ -448,6 +450,28 @@ export function recordQuizResult(chId, result) {
 }
 
 /**
+ * Add one wrong answer as soon as it is submitted, so closing the quiz halfway keeps it for review.
+ * Best score and attempts still change only when the quiz is completed (recordQuizResult).
+ *
+ * @param {string} chId
+ * @param {number} qIdx
+ * @param {number} total
+ * @returns {{ ok: boolean, error?: string }}
+ */
+export function recordWrongQuestion(chId, qIdx, total) {
+  const id = typeof chId === 'string' ? chId.trim() : '';
+  if (!id || !Number.isInteger(qIdx) || qIdx < 0) return { ok: false, error: 'Invalid wrong question.' };
+  const records = getQuizRecords();
+  const prev = records[id] || { bestScore: 0, total, attempts: 0, lastAttemptAt: '', wrongIndices: [] };
+  if (prev.wrongIndices.includes(qIdx)) return { ok: true };
+  const record = { ...prev, wrongIndices: [...prev.wrongIndices, qIdx].sort((a, b) => a - b) };
+  const res = writeJsonKey(LEARNING_STATE_KEYS.quizRecords, { ...records, [id]: record });
+  if (!res.ok) return { ok: false, error: res.error };
+  emitLearningStateChanged({ source: 'quiz', chId: id, record });
+  return { ok: true };
+}
+
+/**
  * Return flattened list of wrong questions across all chapters.
  *
  * @returns {Array<{ chId: string, qIdx: number }>}
@@ -772,6 +796,7 @@ function validateHighlightsList(raw) {
     if (Number.isInteger(item.occurrence) && item.occurrence >= 0) {
       entry.occurrence = item.occurrence;
     }
+    Object.assign(entry, highlightAnchor(item));
     cleaned.push(entry);
   }
   return { ok: true, value: cleaned.slice(0, 200) };

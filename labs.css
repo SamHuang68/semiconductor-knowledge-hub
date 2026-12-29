@@ -9,6 +9,16 @@
     }
   }
 
+  /* 英文的導覽文字較長，1361–1420px 仍放不下：沿用 1360px 以下的緊湊標題列，中文維持原樣 */
+  @media (min-width: 1361px) and (max-width: 1420px) {
+    html[lang^="en"] .brand-subtitle { display: none; }
+    html[lang^="en"] .app-header { gap: 20px; }
+    html[lang^="en"] .header-nav { gap: 12px; }
+    html[lang^="en"] .brand-title { font-size: 16px; }
+    html[lang^="en"] .header-actions { gap: 8px; }
+    html[lang^="en"] .tool-btn.header-search { min-width: 0; }
+  }
+
   /* ── Glossary Jargon Tab & Web Speech Button (M3 + app.js) ── */
   .glossary-mode-tabs {
     display: inline-flex;
@@ -646,6 +656,8 @@
     min-height: 18px;
   }
 
+  .note-drawer-status.is-err { color: var(--ds-status-err); }
+
   .note-drawer-highlights {
     display: grid;
     gap: 10px;
@@ -683,6 +695,10 @@
     border-radius: 50%;
     border: 1px solid var(--ds-line);
     cursor: pointer;
+  }
+
+  @media (pointer: coarse) {
+    .hl-swatch { width: 40px; height: 40px; }
   }
 
   .hl-swatch[data-hl-color="amber"] {
@@ -1818,6 +1834,15 @@
   .labs-hl-actions {
     display: flex;
     gap: 8px;
+  }
+
+  .labs-note-undo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 13.5px;
   }
 
   .labs-hl-dot {

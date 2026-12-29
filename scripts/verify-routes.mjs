@@ -2,9 +2,11 @@
  * verify-routes.mjs
  *
  * 上線前把每一頁真的打開一次（3.5.5）。其他門禁多半讀原始碼，擋不住執行時才出現的錯誤。
- * 1. 逐頁打開：41 個路由 × 中英文。沒有程式錯誤、沒有本機檔案下載失敗、內容有出來；章節的互動模型與它的視窗都打得開。
+ * 1. 逐頁打開：47 個路由 × 中英文。沒有程式錯誤、沒有本機檔案下載失敗、內容有出來；章節的互動模型與它的視窗都打得開。
  * 2. 換頁與位置：從連結進來由頁首開始；返回、重新整理、切換語言回到原處；大綱與直達模型落在頁首下方；模型在上方插入、手機轉向、改變內文寬度時段落不動。
  * 3. 側欄與按鍵換章、略過連結、視窗中的快捷鍵、斷線時的說明與重試、靜態頁進互動版的語言。
+ *
+ * 4. 術語表、實驗室、筆記、劃記、錯題與手機數據圖：4.x 改版時上線才發現的故障（4.2.1）。
  *
  * 用法：node scripts/build-site.mjs && node scripts/verify-routes.mjs [只跑名稱含這段文字的檢查]
  * 外部網址一律擋掉，不需要網路。GitHub 只跑 Chrome；改到捲動或位置時，本機再用 ENGINE=firefox 與 ENGINE=webkit 各跑一次，三種瀏覽器補捲動的時機不同。
@@ -13,11 +15,12 @@
  */
 import { resolveBrowserLaunchOptions, resolvePlaywrightPackage } from './playwright-launch.mjs';
 import { startStaticServer } from './static-server.mjs';
+import { SOURCED_CHARTS } from '../sourced-charts.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import os from 'node:os';
 
 const CHAPTERS = [...Array.from({ length: 25 }, (_, i) => `ch${String(i).padStart(2, '0')}`), 'app-glossary', 'app-jargon', 'app-reading'];
-const ROUTES = ['home', ...Array.from({ length: 7 }, (_, i) => `part/part-${i}`), 'part/part-app', 'glossary', 'glossary/euv', 'explore', 'explore/journey/wafer', ...CHAPTERS];
+const ROUTES = ['home', ...Array.from({ length: 7 }, (_, i) => `part/part-${i}`), 'part/part-app', 'glossary', 'glossary/euv', 'explore', 'explore/journey/wafer', 'labs', 'labs/sim/signal_reading', 'labs/tools', 'labs/wrong-review', 'labs/topology', 'labs/notebook', ...CHAPTERS];
 const PHONE = { width: 390, height: 844 };
 const PHONE_WITH_BARS = { width: 390, height: 664 }; // 手機瀏覽器上下工具列都在時，實際看得到的範圍
 const DESKTOP = { width: 1440, height: 900 };
@@ -1050,6 +1053,388 @@ check('從靜態頁進互動版沿用該頁語言', async () => {
     if (got !== 'en') failures.push(`/en/ch04/ 按中鍵 → ${got}`);
   }
   return failures;
+});
+
+// ── 4. 4.2.1：4.x 改版後上線才被發現的故障，上線前就要擋下 ─────────────────────
+/** 讓某一章的插圖檔晚 0.8 秒到：這時章的代碼已經換了，畫面還是上一章 */
+const slowChapter = (page, id) => page.route(`**/pictorials/${id}.js*`, async route => { await new Promise(resolve => setTimeout(resolve, 800)); await route.continue(); });
+const stored = (page, key) => page.evaluate(name => JSON.parse(localStorage.getItem(name) || 'null'), key);
+
+check('術語表：手機與桌機的工具列不佔掉畫面，直達術語時標題不被蓋住，收起的分類列不佔位置（4.2.1）', async () => {
+  const failures = [];
+  await Promise.all([['zh', PHONE], ['en', PHONE], ['zh', DESKTOP], ['en', DESKTOP], ['zh', { width: 900, height: 900 }]].map(async ([lang, viewport]) => {
+    const page = await open({ lang, viewport });
+    const say = text => failures.push(`${lang} ${viewport.width}：${text}`);
+    const look = () => page.evaluate(() => {
+      const tools = document.querySelector('.glossary-tools');
+      const entry = [...document.querySelectorAll('.glossary-entry, .jargon-entry')].find(el => el.getClientRects().length && !el.hidden);
+      return {
+        share: tools.getBoundingClientRect().height / window.innerHeight,
+        hidden: [...tools.querySelectorAll('[hidden]')].filter(el => el.getClientRects().length).map(el => el.className),
+        gap: Math.round(document.querySelector('.is-targeted h2')?.getBoundingClientRect().top - tools.getBoundingClientRect().bottom),
+        side: Math.round(entry.getBoundingClientRect().left),
+        spill: document.documentElement.scrollWidth - window.innerWidth
+      };
+    });
+    await go(page, 'glossary/known-good-die');
+    const at = await look();
+    if (!(at.gap >= 0 && at.gap < 60)) say(`#glossary/known-good-die 的標題離工具列 ${at.gap}px`);
+    await page.locator('[data-glossary-tab="jargon"]').click();
+    for (const [name, state] of [['術語', at], ['行話', await look()]]) {
+      if (state.share > 0.2) say(`${name}的工具列佔畫面高度 ${Math.round(state.share * 100)}%`);
+      if (state.hidden.length) say(`${name}收起的列還佔位置：${state.hidden}`);
+      if (state.side < 12) say(`${name}的文字貼著左邊（${state.side}px）`);
+      if (state.spill > 0) say(`${name}左右溢出 ${state.spill}px`);
+    }
+  }));
+  return failures;
+});
+
+check('標題列在 1200–1440px 每種寬度都排得下，中英文都不左右溢出（4.2.1）', async () => {
+  const failures = [];
+  await Promise.all(['zh', 'en'].map(async lang => {
+    const page = await open({ lang });
+    await go(page, 'home');
+    for (const width of [1200, 1280, 1340, 1361, 1366, 1390, 1409, 1420, 1421, 1440]) {
+      await page.setViewportSize({ width, height: 768 });
+      await page.waitForTimeout(150);
+      const state = await page.evaluate(() => ({ spill: document.documentElement.scrollWidth - window.innerWidth, height: document.querySelector('.app-header').offsetHeight }));
+      if (state.spill > 0) failures.push(`${lang} ${width}px：溢出 ${state.spill}px`);
+      if (state.height > 66) failures.push(`${lang} ${width}px：標題列高 ${state.height}px`);
+    }
+  }));
+  return failures;
+});
+
+check('手機的公開數據圖：整張都在畫面裡、文字不縮小，每一年都有長條（4.2.1）', async () => {
+  const failures = [];
+  await Promise.all(['zh', 'en'].map(async lang => {
+    const page = await open({ lang, viewport: PHONE });
+    for (const route of new Set(SOURCED_CHARTS.map(chart => chart.chapterId))) {
+      await page.goto(`${rootUrl}?visit=${visit += 1}#${route}`);
+      await page.locator('.sourced-chart').first().waitFor();
+      await page.evaluate(() => document.fonts.ready.then(() => 0));
+      failures.push(...await page.evaluate(([route, lang]) => [...document.querySelectorAll('.sourced-chart')].flatMap(figure => {
+        const out = [];
+        const say = text => out.push(`${lang} #${route} ${figure.id}：${text}`);
+        const shown = [...figure.querySelectorAll('.sourced-plot svg')].filter(el => el.getClientRects().length);
+        if (shown.length !== 1) return [`${lang} #${route} ${figure.id}：畫面上有 ${shown.length} 張圖`];
+        const box = shown[0].getBoundingClientRect();
+        const plot = figure.querySelector('.sourced-plot').getBoundingClientRect();
+        if (box.right > Math.min(plot.right, window.innerWidth) + 1) say(`圖寬 ${Math.round(box.width)}px，畫面只看得到 ${Math.round(plot.width)}px`);
+        // Firefox 把描邊和整個行高算進文字框；比對重疊時改用基線與字級算出的字身
+        const texts = [...shown[0].querySelectorAll('text')].map(el => {
+          const r = el.getBoundingClientRect();
+          const m = el.getScreenCTM();
+          const base = new DOMPoint(Number(el.getAttribute('x')), Number(el.getAttribute('y'))).matrixTransform(m).y;
+          const size = Number(el.getAttribute('font-size')) * m.a;
+          const edge = Number(el.getAttribute('stroke-width') || 0) * m.a / 2;
+          return { el, r, ink: { left: r.left + edge, right: r.right - edge, top: base - size * 0.75, bottom: base + size * 0.2 } };
+        });
+        for (const { el, r } of texts) {
+          const size = Number(el.getAttribute('font-size')) * box.width / shown[0].viewBox.baseVal.width;
+          if (size < 11.5) say(`「${el.textContent}」只有 ${size.toFixed(1)}px`);
+          if (r.left < box.left - 1 || r.right > box.right + 1 || r.bottom > box.bottom + 1) say(`「${el.textContent}」超出圖框`);
+        }
+        texts.forEach((a, i) => texts.slice(i + 1).forEach(b => {
+          if (Math.min(a.ink.right, b.ink.right) - Math.max(a.ink.left, b.ink.left) > 1 && Math.min(a.ink.bottom, b.ink.bottom) - Math.max(a.ink.top, b.ink.top) > 1) say(`「${a.el.textContent}」與「${b.el.textContent}」重疊`);
+        }));
+        const rows = figure.querySelectorAll('tbody tr').length;
+        const bars = [...shown[0].querySelectorAll('rect')].filter(el => el.querySelector('title') || el.parentElement.querySelector(':scope > title') && !el.closest('.sourced-gap-marker')).length;
+        if (bars !== rows) say(`表格 ${rows} 列，圖上 ${bars} 根`);
+        return out;
+      }), [route, lang]));
+    }
+  }));
+  return failures;
+});
+
+check('列印時逐年數值表是展開的，朗讀鈕與分頁鈕不印出來（4.2.1）', async () => {
+  const failures = [];
+  const page = await open();
+  await page.goto(`${rootUrl}zh/ch01/`);
+  await page.emulateMedia({ media: 'print' });
+  const height = await page.evaluate(() => document.querySelector('.sourced-table-details tbody td').getBoundingClientRect().height);
+  if (!height) failures.push('靜態頁 ch01 的逐年數值表沒有印出來');
+  await page.emulateMedia({ media: 'screen' });
+  await go(page, 'glossary');
+  await page.emulateMedia({ media: 'print' });
+  const left = await page.evaluate(() => [...document.querySelectorAll('.glossary-page button')].filter(el => el.getClientRects().length).length);
+  if (left) failures.push(`術語表印出 ${left} 個按鈕`);
+  return failures;
+});
+
+check('實驗室的滑桿按住可以一路拖到底，放開後仍在同一個滑桿上（4.2.1）', async () => {
+  const page = await open();
+  const failures = [];
+  await go(page, 'labs');
+  const ids = await page.evaluate(() => [...document.querySelectorAll('[data-select-sim]')].map(el => el.dataset.selectSim));
+  let dragged = 0;
+  for (const id of ids) {
+    await page.evaluate(sim => { location.hash = sim === 'unit_converter' ? '#labs/unit' : `#labs/sim/${sim}`; }, id);
+    await page.waitForFunction(sim => document.querySelector(`[data-sim-card="${sim}"].is-active`) && document.querySelector('.labs-stage-body').childElementCount, id);
+    const slider = page.locator('.labs-stage-body input[type="range"][data-sim-field]').first();
+    if (!await slider.count()) continue;
+    dragged += 1;
+    await slider.evaluate(el => { window.grabbed = el; el.scrollIntoView({ block: 'center', behavior: 'instant' }); });
+    await slider.evaluate(async el => { // 等捲動停下來才按，不然會按到別的東西
+      for (let last, same = 0; same < 5;) { await new Promise(requestAnimationFrame); const y = el.getBoundingClientRect().top; same = y === last ? same + 1 : 0; last = y; }
+    });
+    const box = await slider.boundingBox();
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width * 0.2, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 8; i += 1) await page.mouse.move(box.x + box.width * (0.2 + i * 0.075), y);
+    await page.mouse.up();
+    const got = await page.evaluate(() => {
+      const el = document.querySelector('.labs-stage-body input[type="range"][data-sim-field]');
+      return { at: (el.value - el.min) / (el.max - el.min), same: el === window.grabbed, focused: document.activeElement === el, step: el.step / (el.max - el.min) };
+    });
+    if (Math.abs(got.at - 0.8) > 0.05 + got.step) failures.push(`${id}：拖到 80% 的位置，滑桿停在 ${Math.round(got.at * 100)}%`);
+    else if (!got.same) failures.push(`${id}：拖完後滑桿被換掉`);
+    else if (!got.focused && ENGINE !== 'webkit') failures.push(`${id}：拖完後鍵盤焦點不在滑桿上`); // WebKit 用滑鼠點滑桿本來就不給焦點
+  }
+  if (dragged < 10) failures.push(`只找到 ${dragged} 個有滑桿的模擬器`);
+  failures.push(...page.errors);
+  return failures;
+});
+
+check('實驗室的兩個搜尋框：組字中輸入框不被換掉，結果跟著篩選，篩出來的卡片按得動（4.2.1）', async () => {
+  const failures = [];
+  for (const [route, input, cards] of [['labs', '#labsSimSearch', '.labs-sim-card'], ['labs/tools', '#labsToolsSearch', '.labs-tool-card']]) {
+    const page = await open();
+    await go(page, route);
+    const all = await page.locator(cards).count();
+    await page.locator(input).click();
+    await page.evaluate(selector => { window.box = document.querySelector(selector); }, input);
+    if (ENGINE === 'chromium') { // 只有 Chromium 能模擬輸入法組字
+      const cdp = await page.context().newCDPSession(page);
+      for (const text of ['ㄍ', 'ㄍㄨ', 'ㄍㄨㄤ']) await cdp.send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length });
+      await cdp.send('Input.insertText', { text: '微影' });
+    } else await page.keyboard.insertText('微影');
+    const got = await page.evaluate(([selector, card]) => ({ value: document.querySelector(selector).value, same: document.querySelector(selector) === window.box, count: document.querySelectorAll(card).length }), [input, cards]);
+    if (got.value !== '微影') failures.push(`#${route} 組字後得到「${got.value}」`);
+    if (!got.same) failures.push(`#${route} 組字中輸入框被換掉`);
+    if (!(got.count > 0 && got.count < all)) failures.push(`#${route} 篩選後有 ${got.count}／${all} 張卡片`);
+    if (!got.count) continue;
+    if (route === 'labs') {
+      await page.locator('[data-select-sim]').last().click();
+      await page.waitForFunction(() => /^#labs\/(sim|unit)/.test(location.hash));
+    } else {
+      await page.locator('[data-open-modal^="quiz"]').first().click();
+      await page.locator('dialog[open]').waitFor();
+    }
+    failures.push(...page.errors);
+  }
+  return failures;
+});
+
+const NOTES = 'semi_user_chapter_notes';
+check('章節筆記：打完字立刻換章或關掉分頁都不會寫錯章、也不會不見；存不進去會說明（4.2.1）', async () => {
+  const failures = [];
+  const page = await open();
+  const write = async text => {
+    await page.locator('#toggleNoteDrawerBtn').click();
+    await page.locator('#chapterNoteTextarea').fill(text);
+  };
+  await go(page, 'ch05');
+  await slowChapter(page, 'ch12');
+  await write('第五章的筆');
+  await page.keyboard.type('記');
+  await page.evaluate(() => { location.hash = '#ch12'; });
+  await ready(page);
+  let notes = await stored(page, NOTES) || {};
+  if (notes.ch05?.text !== '第五章的筆記') failures.push(`換章後第 5 章的筆記是「${notes.ch05?.text}」`);
+  if (notes.ch12) failures.push(`第 5 章的筆記寫到第 12 章：「${notes.ch12.text}」`);
+  await go(page, 'ch07');
+  await write('第七章的筆記');
+  await page.reload();
+  notes = await stored(page, NOTES) || {};
+  if (notes.ch07?.text !== '第七章的筆記') failures.push('打完字馬上重新整理，筆記不見了');
+  await go(page, 'ch08');
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; });
+  await write('存不進去的筆記');
+  await page.waitForTimeout(400);
+  const status = await page.locator('#chapterNoteStatus').textContent();
+  if (!status.includes('沒有存成功')) failures.push(`存不進去時顯示「${status}」`);
+  return failures;
+});
+
+check('筆記總覽：沒按儲存就篩選或移除劃記，打的字還在；清除後可以復原（4.2.1）', async () => {
+  const failures = [];
+  const page = await open();
+  await go(page, 'home');
+  await page.evaluate(key => localStorage.setItem(key, JSON.stringify({ ch05: { text: '原本的筆記', updatedAt: '' } })), NOTES);
+  await go(page, 'labs/notebook');
+  await page.locator('[data-note-input="ch05"]').fill('改過的筆記');
+  await page.locator('[data-nb-color="cyan"]').click();
+  const kept = await page.locator('[data-note-input="ch05"]').inputValue();
+  if (kept !== '改過的筆記') failures.push(`篩選後筆記變回「${kept}」`);
+  await page.locator('[data-note-clear="ch05"]').click();
+  await page.locator('#labsNoteUndoBtn').click({ timeout: 3000 }).catch(() => failures.push('清除筆記後沒有復原'));
+  const back = (await stored(page, NOTES))?.ch05?.text;
+  if (back !== '改過的筆記') failures.push(`復原後是「${back}」`);
+  return failures;
+});
+
+/** 在正文裡選取一段文字並按琥珀黃；回傳選到的位置（第幾個字） */
+// 位置一律不算互動模型的字：模型捲到附近才載入，算進去的話位置會在途中改變
+const highlight = async (page, pick) => {
+  await page.evaluate(([from, to]) => {
+    const walker = document.createTreeWalker(document.querySelector('.article-body'), NodeFilter.SHOW_TEXT, node => node.parentElement.closest('.engineering-object-mount') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
+    let offset = 0;
+    const range = document.createRange();
+    for (let node; (node = walker.nextNode());) {
+      const end = offset + node.nodeValue.length;
+      if (from >= offset && from < end) range.setStart(node, from - offset);
+      if (to > offset && to <= end) range.setEnd(node, to - offset);
+      offset = end;
+    }
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    range.startContainer.parentElement.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }, pick);
+  await settled(page);
+  await page.evaluate(() => document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })));
+  await page.locator('#highlightToolbar:not([hidden]) [data-hl-color="amber"]').click();
+};
+const marked = page => page.evaluate(() => {
+  const walker = document.createTreeWalker(document.querySelector('.article-body'), NodeFilter.SHOW_TEXT, node => node.parentElement.closest('.engineering-object-mount') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
+  const spans = new Map();
+  let offset = 0;
+  for (let node; (node = walker.nextNode()); offset += node.nodeValue.length) {
+    const id = node.parentElement.closest('mark.skh-hl')?.dataset.hlId;
+    if (!id) continue;
+    if (!spans.has(id)) spans.set(id, [offset, 0]);
+    spans.get(id)[1] = offset + node.nodeValue.length;
+  }
+  return [...spans.values()].sort((a, b) => a[0] - b[0]).map(span => span.join('–'));
+});
+check('劃記：重複的詞、含數學式的句子與跨段長文，重新整理後都回到原來的位置（4.2.1）', async () => {
+  const failures = [];
+  for (const lang of ['zh', 'en']) {
+    const page = await open({ lang });
+    await go(page, 'ch04');
+    await page.evaluate(() => document.querySelectorAll('.article-body details').forEach(el => { el.open = true; })); // 含數學式的句子在收合的全文裡
+    const picks = await page.evaluate(isEn => {
+      const word = isEn ? 'resist' : '光阻';
+      const body = document.querySelector('.article-body');
+      const skip = '.engineering-object-mount, button, input, textarea, select, pre, svg, .callout-badge, .math, figure';
+      const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, node => node.parentElement.closest('.engineering-object-mount') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
+      const words = [];
+      const paragraphs = new Map();
+      let offset = 0;
+      for (let node; (node = walker.nextNode()); offset += node.nodeValue.length) {
+        const p = node.parentElement.closest('p, li');
+        if (p) { if (!paragraphs.has(p)) paragraphs.set(p, [offset, 0]); paragraphs.get(p)[1] = offset + node.nodeValue.length; }
+        if (!node.parentElement.closest(skip)) { const at = node.nodeValue.indexOf(word); if (at >= 0) words.push([offset + at, offset + at + word.length]); }
+      }
+      const plain = [...paragraphs].filter(([p]) => p.matches('p') && !p.closest(skip) && p.getClientRects().length);
+      const text = document.querySelector('.article-body').textContent;
+      const edge = p => p.firstChild?.nodeType === 3 && p.lastChild?.nodeType === 3; // 頭尾是一般文字才選得到
+      const math = plain.find(([p]) => p.querySelector('.math') && edge(p));
+      const i = plain.findIndex(([p], n) => edge(p) && plain[n + 1] && edge(plain[n + 1][0]) && plain[n + 1][0].previousElementSibling === p && p.textContent.length + plain[n + 1][0].textContent.length > 330);
+      return { late: words[5], early: words[2], math: math?.[1], long: i >= 0 ? [plain[i][1][0], plain[i + 1][1][1]] : null, size: text.length };
+    }, lang === 'en');
+    // 先劃後面的、再劃前面的：還原順序與出現次數都會影響舊版
+    for (const [name, pick] of Object.entries(picks)) {
+      if (name === 'size') continue;
+      if (!pick) { failures.push(`${lang}：第 4 章找不到「${name}」可以劃的地方，請換一章`); continue; }
+      await highlight(page, pick);
+    }
+    const before = await marked(page);
+    await page.reload();
+    await ready(page);
+    const after = await marked(page);
+    if (before.length < 4 || before.join() !== after.join()) failures.push(`${lang}：劃在 ${before.join('、')}，重新整理後在 ${after.join('、')}`);
+    failures.push(...page.errors);
+  }
+  return failures;
+});
+
+check('手機長按選字後，劃記工具列會出現且整個在畫面裡（4.2.1）', async () => {
+  const page = await open({ viewport: PHONE, touch: true });
+  await go(page, 'ch05');
+  await page.evaluate(() => {
+    const p = [...document.querySelectorAll('.article-body p')].find(el => el.firstChild?.nodeType === 3 && el.firstChild.length > 20);
+    p.scrollIntoView({ block: 'center', behavior: 'instant' });
+    window.target = p;
+  });
+  await settled(page);
+  await page.evaluate(() => { // 觸控選字不會送出 mouseup，只有選取範圍改變
+    window.target.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }));
+    getSelection().setBaseAndExtent(window.target.firstChild, 2, window.target.firstChild, 14);
+  });
+  const shown = await page.locator('#highlightToolbar:not([hidden])').waitFor({ timeout: 3000 }).then(() => true, () => false);
+  if (!shown) return ['選字後工具列沒有出現'];
+  const box = await page.locator('#highlightToolbar').boundingBox();
+  return box.x < 0 || box.x + box.width > PHONE.width ? [`工具列在 ${Math.round(box.x)}–${Math.round(box.x + box.width)}px，超出畫面`] : [];
+});
+
+check('換章的空檔還在捲動時，沒讀過的下一章不會被記成已讀；讀到七成照常記（4.2.1）', async () => {
+  const page = await open();
+  await slowChapter(page, 'ch12'); // 不用下一章：下一章會先下載好，沒有空檔
+  await go(page, 'ch05');
+  await loadModel(page);
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await settled(page);
+  await page.evaluate(() => { location.hash = '#ch12'; });
+  for (let i = 0; i < 6; i += 1) {
+    await page.evaluate(y => window.scrollBy({ top: y, behavior: 'instant' }), i % 2 ? 40 : -40);
+    await page.waitForTimeout(80);
+  }
+  await ready(page);
+  const read = await stored(page, 'semi_read_chapters') || [];
+  const failures = [];
+  if (read.includes('ch12')) failures.push('第 12 章一打開就是已讀');
+  if (!read.includes('ch05')) failures.push('讀到底的第 5 章沒有記成已讀');
+  return failures;
+});
+
+const QUIZ = 'semi_quiz_records';
+check('錯題複習：答對後看得到解析，離開再回來才收走；快測做到一半關掉，答錯的題目也在（4.2.1）', async () => {
+  const failures = [];
+  const page = await open();
+  await go(page, 'home');
+  await page.evaluate(key => localStorage.setItem(key, JSON.stringify({ ch04: { bestScore: 3, total: 4, attempts: 1, lastAttemptAt: '', wrongIndices: [0] } })), QUIZ);
+  await go(page, 'labs/wrong-review');
+  const { answer, explanation } = await page.evaluate(async () => { const q = (await import('./data/quiz-data.js')).CONCEPT_QUIZZES.ch04[0]; return { answer: q.answer, explanation: q.explanationZh }; });
+  await page.locator(`[data-wrong-pick="ch04:0:${answer}"]`).click();
+  await page.locator('[data-wrong-check="ch04:0"]').click();
+  await page.waitForTimeout(200);
+  if (!(await page.locator('#labsTabPanel').innerText()).includes(explanation)) failures.push('答對後看不到解析');
+  if ((await stored(page, QUIZ)).ch04.wrongIndices.length) failures.push('答對後沒有從錯題清單移除');
+  await go(page, 'ch04');
+  await loadModel(page);
+  await page.locator('.btn-open-quiz').first().evaluate(el => el.click());
+  const wrongText = await page.evaluate(async () => { const q = (await import('./data/quiz-data.js')).CONCEPT_QUIZZES.ch04[0]; return q.optionsZh[(q.answer + 1) % q.optionsZh.length]; });
+  await page.locator('.quiz-opt-btn', { hasText: wrongText }).click();
+  await page.locator('.quiz-submit-btn').click();
+  await page.keyboard.press('Escape');
+  const record = (await stored(page, QUIZ)).ch04;
+  if (!record.wrongIndices.includes(0)) failures.push('快測答錯第 1 題後關掉，錯題清單裡沒有');
+  if (record.attempts !== 1 || record.bestScore !== 3) failures.push(`沒做完的快測改了成績：${JSON.stringify(record)}`);
+  await page.evaluate(() => { location.hash = '#labs/wrong-review'; });
+  await page.locator('[data-wrong-key="ch04:0"]').waitFor({ timeout: 5000 }).catch(() => failures.push('錯題複習裡沒有第 1 題'));
+  if (await page.locator('.labs-wrong-feedback').count()) failures.push('再次答錯的題目一打開就顯示上次的解析');
+  return failures;
+});
+
+check('管制圖的界線標籤對準圖上的線（4.2.1）', async () => {
+  const page = await open();
+  await go(page, 'explore/quality/decision');
+  return page.evaluate(() => {
+    const charts = [...document.querySelectorAll('.signal-chart')].filter(el => el.getClientRects().length);
+    if (!charts.length) return ['找不到管制圖'];
+    return charts.flatMap(chart => {
+      const box = chart.querySelector('svg').getBoundingClientRect();
+      const labels = [...chart.querySelectorAll('.signal-axis span')].map(el => el.getBoundingClientRect());
+      return labels.flatMap((r, i) => {
+        const off = Math.round((r.top + r.height / 2 - box.top - box.height * (i + 1) / 4) * 10) / 10;
+        return Math.abs(off) > 1.5 ? [`第 ${i + 1} 條線的標籤差 ${off}px`] : [];
+      });
+    });
+  });
 });
 
 const started = Date.now();

@@ -119,6 +119,11 @@ try {
   }
   assert.ok(figures > 0, '章節頁應有圖');
 
+  // 靜態頁沒有腳本，按鈕按了不會有反應（4.1.0 的朗讀鈕曾整批留在術語頁）
+  for (const file of htmlFiles) {
+    assert.ok(!/<button\b/.test(readFileSync(path.join(OUT, file), 'utf8')), `${file} 有按了沒反應的按鈕`);
+  }
+
   // sitemap：XML 標籤成對、列出首頁與全部靜態頁，每個網址都有中英 hreflang
   const sitemap = readFileSync(path.join(OUT, 'sitemap.xml'), 'utf8');
   assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9" xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml">/);

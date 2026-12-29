@@ -286,7 +286,9 @@
   /* ── 節點解說：左圖右文 ── */
   .node-detail { display: grid; gap: 24px; margin-top: 24px; }
   .detail-visual { display: flex; flex-direction: column; justify-content: center; padding: 14px; border: 1px solid var(--ds-line); background: var(--ds-paper); color: var(--ds-paper-ink); }
-  .detail-visual svg { width: 100%; max-height: 420px; margin: 8px auto; }
+  .detail-visual svg { width: 100%; max-height: 420px; }
+  /* 訊號圖的規格與管制界線標籤是疊在圖上的文字，圖加上下邊距就會對不準線 */
+  .detail-visual svg:not(:where(.signal-chart svg)) { margin: 8px auto; }
   /* 圖欄比圖面窄時字會跟著縮小：按圖寬放大，畫面上維持 12px 以上 */
   @container explore ((max-width: 639px) or ((min-width: 860px) and (max-width: 1199px))) {
     .detail-visual > svg text { font-size: 16px; }

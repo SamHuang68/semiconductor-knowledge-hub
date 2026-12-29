@@ -66,15 +66,40 @@ function niceScale(maxVal) {
   return { yMax: best.top, step: best.step, ticks };
 }
 
-function secSeriesSvg(points, opts, en) {
+// 每張圖畫兩份：寬版 760 單位，窄版 300 單位給手機，字不必縮小、也不必左右捲才看得到最近的年份。
+// 哪一份顯示由 design-system.css 依圖框寬度決定，兩份的數值與刻度相同。
+const NARROW_W = 300;
+const bothWidths = draw => `${draw(false)}
+    ${draw(true)}`;
+// 窄版的長條很密，數值標籤會橫跨好幾根；放在它底下每一根（與折線點）之上，才不會壓在圖形上。
+const clearOf = (ty, x0, x1, marks) => Math.min(ty, ...marks.filter(m => m.x + m.half > x0 && m.x - m.half < x1).map(m => m.y - 7));
+const svgOpen = (W, H, aria, narrow) => `<svg class="sourced-svg-chart${narrow ? ' is-narrow' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">`;
+// data-year 與 data-value 只放在寬版，讓「一年一根」的檢查不會算到兩份
+const barRect = (attrs, data, tip, narrow) => (narrow
+  ? `<g><title>${esc(tip)}</title><rect ${attrs}/></g>`
+  : `<rect ${attrs}${data}><title>${esc(tip)}</title></rect>`);
+// 窄版放不下一行的軸標題，在括號前折成兩行
+const titleLines = (text, narrow) => {
+  const at = text.search(/\s?[（(]/);
+  return narrow && at > 0 ? [text.slice(0, at), text.slice(at).trim()] : [text];
+};
+const axisTitle = (text, x, y, size, narrow) => titleLines(text, narrow)
+  .map((line, i) => `<text x="${x}" y="${y + i * 18}" fill="var(--ds-slate, #334155)" font-size="${size}" font-weight="600">${esc(line)}</text>`).join('');
+
+const secSeriesSvg = (points, opts, en) => bothWidths(narrow => drawSecSeries(points, opts, en, narrow));
+const semiWaferDualSvg = (points, en) => bothWidths(narrow => drawWaferDual(points, en, narrow));
+const wstsWorldwideSvg = (points, en) => bothWidths(narrow => drawWstsWorldwide(points, en, narrow));
+const wstsRegionSvg = (points, en) => bothWidths(narrow => drawWstsRegion(points, en, narrow));
+
+function drawSecSeries(points, opts, en, narrow) {
   const unit = opts.unit || 'USD';
   const valueKey = opts.valueKey || 'value';
   const textKey = opts.textKey || 'valueText';
-  const W = 760;
-  const H = 310;
-  const padL = unit === 'TWD' ? 84 : 76;
-  const padR = 26;
-  const padT = 50;
+  const W = narrow ? NARROW_W : 760;
+  const H = narrow ? 290 : 310;
+  const padL = narrow ? (unit === 'TWD' ? 70 : 60) : (unit === 'TWD' ? 84 : 76);
+  const padR = narrow ? 8 : 26;
+  const padT = narrow ? 68 : 50;
   const padB = 56;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
@@ -105,8 +130,8 @@ function secSeriesSvg(points, opts, en) {
   }).join('');
 
   const slotW = plotW / slots.length;
-  const barW = Math.min(46, Math.max(18, slotW - 10));
-  const gapW = Math.min(40, Math.max(16, slotW - 10));
+  const barW = narrow ? Math.min(30, slotW * 0.74) : Math.min(46, Math.max(18, slotW - 10));
+  const gapW = narrow ? barW : Math.min(40, Math.max(16, slotW - 10));
 
   let peakIdx = 0;
   let lastPointIdx = 0;
@@ -117,7 +142,8 @@ function secSeriesSvg(points, opts, en) {
   });
 
   const showXLabel = new Set([0, lastPointIdx]);
-  if (slots.length <= 10) {
+  const labelGap = narrow ? 42 : 62;
+  if (slotW >= (narrow ? 38 : 0) && slots.length <= 10) {
     slots.forEach((s, idx) => { if (s.type === 'point') showXLabel.add(idx); });
   } else {
     let lastShownCx = padL + 0.5 * slotW;
@@ -125,7 +151,7 @@ function secSeriesSvg(points, opts, en) {
     slots.forEach((s, idx) => {
       if (s.type !== 'point' || idx === 0 || idx === lastPointIdx) return;
       const cx = padL + (idx + 0.5) * slotW;
-      if (cx - lastShownCx >= 62 && lastCx - cx >= 56) {
+      if (cx - lastShownCx >= labelGap && lastCx - cx >= (narrow ? labelGap : 56)) {
         showXLabel.add(idx);
         lastShownCx = cx;
       }
@@ -151,7 +177,7 @@ function secSeriesSvg(points, opts, en) {
       const gapLabel = shortGapLabel(slot.from, slot.to, en);
       const labelCx = Math.max(padL + 48, Math.min(W - padR - 48, cx));
       gapDescriptions.push(slot.gapText);
-      gapNodes.push(`<g class="sourced-gap-marker" data-gap="${esc(slot.gapText)}">`
+      gapNodes.push(`<g class="sourced-gap-marker"${narrow ? '' : ` data-gap="${esc(slot.gapText)}"`}>`
         + `<title>${esc(gapTip)}</title>`
         + `<rect x="${gx.toFixed(1)}" y="${padT}" width="${gapW.toFixed(1)}" height="${plotH}" rx="2" fill="var(--ds-surface-2, #f4f7fa)" opacity="0.85"/>`
         + `<line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${padT + plotH + 26}" stroke="var(--ds-muted, #475569)" stroke-width="1.2" stroke-dasharray="4 3"/>`
@@ -172,11 +198,11 @@ function secSeriesSvg(points, opts, en) {
     const unitLabel = en ? (opts.unitTextEn || unit) : (opts.unitTextZh || unit);
     const periodInfo = pt.start ? `${pt.start} ~ ${pt.end}` : (pt.end || pt.year);
     const tip = `${pt.year} (${periodInfo}): ${pt[textKey]} ${unitLabel} (${compact})`;
-    barNodes.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${fill}" opacity="${opacity}" data-year="${esc(pt.year)}" data-value="${val}"><title>${esc(tip)}</title></rect>`);
+    barNodes.push(barRect(`x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${fill}" opacity="${opacity}"`, ` data-year="${esc(pt.year)}" data-value="${val}"`, tip, narrow));
     currentSeg.push(`${cx.toFixed(1)},${y.toFixed(1)}`);
 
     if (showXLabel.has(idx)) {
-      xLabels.push(`<text x="${cx.toFixed(1)}" y="${H - padB + 20}" text-anchor="middle" fill="var(--ds-muted, #475569)" font-size="13.5" font-family="var(--ds-font-mono, monospace)">${esc(pt.year)}</text>`);
+      xLabels.push(`<text x="${Math.min(cx, W - 18).toFixed(1)}" y="${H - padB + 20}" text-anchor="middle" fill="var(--ds-muted, #475569)" font-size="13.5" font-family="var(--ds-font-mono, monospace)">${esc(pt.year)}</text>`);
     }
   });
   if (currentSeg.length >= 2) segments.push(currentSeg);
@@ -184,9 +210,10 @@ function secSeriesSvg(points, opts, en) {
   const lineSvg = segments.map(seg => `<polyline points="${seg.join(' ')}" fill="none" stroke="var(--ds-silicon-ink, #0c4a6e)" stroke-width="1.6" stroke-linejoin="round" opacity="0.65"/>`).join('');
 
   // Callout placement with bounding-box collision guard
-  const placedBoxes = [{ x0: padL, y0: 4, x1: W - padR, y1: 28 }]; // yTitle box
+  const placedBoxes = [{ x0: padL, y0: 4, x1: W - padR, y1: narrow ? 46 : 28 }]; // yTitle box
   const callouts = [];
   const calloutOrder = [peakIdx];
+  const marks = slots.flatMap((s, i) => s.pt ? [{ x: padL + (i + 0.5) * slotW, half: slotW / 2, y: yOf(Number(s.pt[valueKey])) }] : []);
   if (lastPointIdx !== peakIdx) calloutOrder.push(lastPointIdx);
   if (0 !== peakIdx && 0 !== lastPointIdx) calloutOrder.push(0);
 
@@ -200,9 +227,9 @@ function secSeriesSvg(points, opts, en) {
     const anchor = idx === lastPointIdx ? 'end' : (idx === 0 ? 'start' : 'middle');
     let tx = anchor === 'end' ? Math.min(W - padR, cx + 6) : (anchor === 'start' ? Math.max(padL, cx - barW / 2) : cx);
     if (anchor === 'middle') tx = Math.max(padL + estW / 2, Math.min(W - padR - estW / 2, tx));
-    const ty = Math.max(padT - 8, y - 9);
     const x0 = anchor === 'start' ? tx : (anchor === 'end' ? tx - estW : tx - estW / 2);
     const x1 = x0 + estW;
+    const ty = Math.max(padT - 8, narrow ? clearOf(y - 9, x0, x1, marks) : y - 9);
     const y0 = ty - 15;
     const y1 = ty + 3;
     const collides = placedBoxes.some(b => x0 < b.x1 + 8 && x1 > b.x0 - 8 && y0 < b.y1 + 4 && y1 > b.y0 - 4);
@@ -226,9 +253,9 @@ function secSeriesSvg(points, opts, en) {
     ? `Bar and trend chart of ${titleText}, ${firstPt.year} (${firstFmt}) to ${lastPt.year} (${lastFmt}), peak ${peakPt.year} (${peakFmt}).${gapAriaEn}`
     : `${titleText}長條趨勢圖，${firstPt.year} 年（${firstFmt}）至 ${lastPt.year} 年（${lastFmt}），最高為 ${peakPt.year} 年（${peakFmt}）。${gapAriaZh}`;
 
-  return `<svg class="sourced-svg-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">
+  return `${svgOpen(W, H, aria, narrow)}
     <rect width="${W}" height="${H}" rx="8" fill="var(--ds-surface, #ffffff)"/>
-    <text x="${padL}" y="20" fill="var(--ds-slate, #334155)" font-size="14" font-weight="600">${esc(yTitle)}</text>
+    ${axisTitle(yTitle, narrow ? 8 : padL, 20, 14, narrow)}
     ${grid}
     ${gapNodes.join('')}
     <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--ds-line, #cbd5e1)" stroke-width="1.2"/>
@@ -239,12 +266,12 @@ function secSeriesSvg(points, opts, en) {
   </svg>`;
 }
 
-function semiWaferDualSvg(points, en) {
-  const W = 760;
-  const H = 310;
-  const padL = 82;
-  const padR = 68;
-  const padT = 50;
+function drawWaferDual(points, en, narrow) {
+  const W = narrow ? NARROW_W : 760;
+  const H = narrow ? 300 : 310;
+  const padL = narrow ? 58 : 82;
+  const padR = narrow ? 44 : 68;
+  const padT = narrow ? 72 : 50;
   const padB = 46;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
@@ -268,12 +295,13 @@ function semiWaferDualSvg(points, en) {
   }).join('');
 
   const step = plotW / points.length;
-  const barW = Math.min(48, step - 24);
+  const barW = narrow ? step * 0.62 : Math.min(48, step - 24);
   const barNodes = [];
   const dotNodes = [];
   const xLabels = [];
   const linePts = [];
   const callouts = [];
+  const revMarks = points.map((pt, i) => ({ x: padL + (i + 0.5) * step, half: step / 2, y: yRev(pt.revenueValue) - 4 }));
 
   points.forEach((pt, idx) => {
     const cx = padL + (idx + 0.5) * step;
@@ -288,15 +316,18 @@ function semiWaferDualSvg(points, en) {
       ? `${pt.year} revenue: US$${pt.revenueText} billion`
       : `${pt.year} 年營收：${pt.revenueText} 十億美元`;
 
-    barNodes.push(`<rect x="${x.toFixed(1)}" y="${ya.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="var(--ds-silicon, #075985)" opacity="0.82" data-year="${esc(pt.year)}" data-value="${pt.areaValue}"><title>${esc(areaTip)}</title></rect>`);
+    barNodes.push(barRect(`x="${x.toFixed(1)}" y="${ya.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="var(--ds-silicon, #075985)" opacity="0.82"`, ` data-year="${esc(pt.year)}" data-value="${pt.areaValue}"`, areaTip, narrow));
     linePts.push(`${cx.toFixed(1)},${yr.toFixed(1)}`);
-    dotNodes.push(`<circle cx="${cx.toFixed(1)}" cy="${yr.toFixed(1)}" r="5" fill="var(--ds-wafer, #0f766e)" stroke="var(--ds-surface, #ffffff)" stroke-width="2" data-year="${esc(pt.year)}" data-value="${pt.revenueValue}"><title>${esc(revTip)}</title></circle>`);
+    dotNodes.push(`<circle cx="${cx.toFixed(1)}" cy="${yr.toFixed(1)}" r="5" fill="var(--ds-wafer, #0f766e)" stroke="var(--ds-surface, #ffffff)" stroke-width="2"${narrow ? '' : ` data-year="${esc(pt.year)}" data-value="${pt.revenueValue}"`}><title>${esc(revTip)}</title></circle>`);
     xLabels.push(`<text x="${cx.toFixed(1)}" y="${H - padB + 20}" text-anchor="middle" fill="var(--ds-muted, #475569)" font-size="13.5" font-family="var(--ds-font-mono, monospace)">${esc(pt.year)}</text>`);
 
     if (pt.year === '2020' || pt.year === '2022' || pt.year === '2025') {
       const anchor = pt.year === '2020' ? 'start' : (pt.year === '2025' ? 'end' : 'middle');
       const tx = pt.year === '2020' ? cx - 6 : (pt.year === '2025' ? cx + 8 : cx);
-      callouts.push(`<text x="${tx.toFixed(1)}" y="${(yr - 11).toFixed(1)}" text-anchor="${anchor}" fill="var(--ds-wafer, #0f766e)" font-size="14" font-weight="700" font-family="var(--ds-font-mono, monospace)" paint-order="stroke" stroke="var(--ds-surface, #ffffff)" stroke-width="3" stroke-linejoin="round">$${pt.revenueText}B</text>`);
+      const w = pt.revenueText.length * 9 + 18;
+      const left = anchor === 'start' ? tx : (anchor === 'end' ? tx - w : tx - w / 2);
+      const ty = narrow ? clearOf(yr - 11, left, left + w, revMarks) : yr - 11;
+      callouts.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" fill="var(--ds-wafer, #0f766e)" font-size="14" font-weight="700" font-family="var(--ds-font-mono, monospace)" paint-order="stroke" stroke="var(--ds-surface, #ffffff)" stroke-width="3" stroke-linejoin="round">$${pt.revenueText}B</text>`);
     }
   });
 
@@ -306,14 +337,16 @@ function semiWaferDualSvg(points, en) {
     ? 'Dual-axis chart of worldwide silicon wafer area shipments (12,407 to 12,973 MSI, peak 14,713 MSI in 2022) and revenue ($11.2B to $11.4B, peak $13.8B in 2022) from 2020 to 2025.'
     : '2020 至 2025 年全球矽晶圓出貨面積（12,407 至 12,973 百萬平方英吋，2022 年高點 14,713）與營收（112 億至 114 億美元，2022 年高點 138 億）雙軸趨勢圖。';
 
-  return `<svg class="sourced-svg-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">
+  return `${svgOpen(W, H, aria, narrow)}
     <rect width="${W}" height="${H}" rx="8" fill="var(--ds-surface, #ffffff)"/>
-    <g transform="translate(${padL}, 12)">
+    <g transform="translate(${narrow ? 8 : padL}, 12)">
       <rect width="12" height="12" rx="2" fill="var(--ds-silicon, #075985)" opacity="0.82"/>
-      <text x="18" y="11" fill="var(--ds-silicon-ink, #0c4a6e)" font-size="14" font-weight="600">${esc(areaLegend)}</text>
+      <text x="${narrow ? 28 : 18}" y="11" fill="var(--ds-silicon-ink, #0c4a6e)" font-size="14" font-weight="600">${esc(areaLegend)}</text>
+      <g${narrow ? ' transform="translate(-286, 22)"' : ''}>
       <line x1="286" y1="6" x2="306" y2="6" stroke="var(--ds-wafer, #0f766e)" stroke-width="2.5"/>
       <circle cx="296" cy="6" r="4.5" fill="var(--ds-wafer, #0f766e)"/>
       <text x="314" y="11" fill="var(--ds-wafer, #0f766e)" font-size="14" font-weight="600">${esc(revLegend)}</text>
+      </g>
     </g>
     ${grid}
     <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--ds-line, #cbd5e1)" stroke-width="1.2"/>
@@ -329,19 +362,19 @@ function fmtBillion(usdThousand) {
   return `$${(usdThousand / 1e6).toFixed(1)}B`;
 }
 
-function wstsWorldwideSvg(points, en) {
-  const W = 760;
+function drawWstsWorldwide(points, en, narrow) {
+  const W = narrow ? NARROW_W : 760;
   const H = 300;
-  const padL = 62;
-  const padR = 24;
-  const padT = 34;
+  const padL = narrow ? 54 : 62;
+  const padR = narrow ? 8 : 24;
+  const padT = narrow ? 60 : 34;
   const padB = 46;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
   const yMax = 800000000; // 800B in thousands of USD
   const ticks = [0, 200000000, 400000000, 600000000, 800000000];
   const step = plotW / points.length;
-  const barW = Math.max(8, step - 3.5);
+  const barW = narrow ? step - 1.4 : Math.max(8, step - 3.5);
   const yOf = val => padT + plotH - (val / yMax) * plotH;
 
   const grid = ticks.map(val => {
@@ -351,8 +384,11 @@ function wstsWorldwideSvg(points, en) {
       + `<text x="${padL - 8}" y="${(Number(y) + 4).toFixed(1)}" text-anchor="end" fill="var(--ds-muted, #475569)" font-size="13" font-family="var(--ds-font-mono, monospace)">${label}</text>`;
   }).join('');
 
-  const labelYears = new Set(['1986', '1990', '1995', '2000', '2005', '2010', '2015', '2020', '2025']);
+  const labelYears = new Set(narrow
+    ? ['1986', '1995', '2005', '2015', '2025']
+    : ['1986', '1990', '1995', '2000', '2005', '2010', '2015', '2020', '2025']);
   const calloutYears = new Set(['1986', '2000', '2021', '2025']);
+  const marks = points.map((pt, i) => ({ x: padL + (i + 0.5) * step, half: step / 2, y: yOf(pt.usdThousand) }));
   const barNodes = [];
   const xLabels = [];
   const callouts = [];
@@ -367,15 +403,17 @@ function wstsWorldwideSvg(points, en) {
     const fill = isPeak ? 'var(--ds-wafer, #0f766e)' : 'var(--ds-silicon, #075985)';
     const opacity = isPeak ? '0.95' : '0.78';
     const tip = `${pt.year}: ${pt.usdText} ${en ? 'thousand USD' : '千美元'} (${fmtBillion(pt.usdThousand)})`;
-    barNodes.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${fill}" opacity="${opacity}"><title>${esc(tip)}</title></rect>`);
+    barNodes.push(barRect(`x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="${narrow ? 1 : 2}" fill="${fill}" opacity="${opacity}"`, '', tip, narrow));
     linePts.push(`${cx.toFixed(1)},${y.toFixed(1)}`);
     if (labelYears.has(pt.year)) {
-      xLabels.push(`<text x="${cx.toFixed(1)}" y="${H - padB + 18}" text-anchor="middle" fill="var(--ds-muted, #475569)" font-size="13" font-family="var(--ds-font-mono, monospace)">${pt.year}</text>`);
+      xLabels.push(`<text x="${Math.min(cx, W - 18).toFixed(1)}" y="${H - padB + 18}" text-anchor="middle" fill="var(--ds-muted, #475569)" font-size="13" font-family="var(--ds-font-mono, monospace)">${pt.year}</text>`);
     }
     if (calloutYears.has(pt.year)) {
-      const anchor = pt.year === '1986' ? 'start' : (pt.year === '2025' ? 'end' : 'middle');
+      const anchor = pt.year === '1986' ? 'start' : (pt.year === '2025' || (narrow && pt.year === '2021') ? 'end' : 'middle');
       const tx = pt.year === '1986' ? Math.max(padL, cx - 2) : (pt.year === '2025' ? Math.min(W - padR, cx + 6) : cx);
-      const ty = Math.max(padT - 8, y - 8);
+      const w = fmtBillion(pt.usdThousand).length * 8;
+      const left = anchor === 'start' ? tx : (anchor === 'end' ? tx - w : tx - w / 2);
+      const ty = Math.max(padT - 8, narrow ? clearOf(y - 8, left, left + w, marks) : y - 8);
       callouts.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" fill="${isPeak ? 'var(--ds-wafer, #0f766e)' : 'var(--ds-ink, #0f172a)'}" font-size="13" font-weight="700" font-family="var(--ds-font-mono, monospace)">${fmtBillion(pt.usdThousand)}</text>`);
     }
   });
@@ -385,9 +423,9 @@ function wstsWorldwideSvg(points, en) {
     ? 'Bar chart of WSTS worldwide semiconductor billings from 1986 ($26.4B) to 2025 ($795.6B), full years only.'
     : 'WSTS 全球半導體帳單金額長條趨勢圖（1986 年 264 億美元至 2025 年 7,956 億美元，僅收錄完整年度）。';
 
-  return `<svg class="sourced-svg-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">
+  return `${svgOpen(W, H, aria, narrow)}
     <rect width="${W}" height="${H}" rx="8" fill="var(--ds-surface, #ffffff)"/>
-    <text x="${padL}" y="18" fill="var(--ds-slate, #334155)" font-size="13" font-weight="600">${esc(yTitle)}</text>
+    ${axisTitle(yTitle, narrow ? 8 : padL, 18, 13, narrow)}
     ${grid}
     <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--ds-line, #cbd5e1)" stroke-width="1.2"/>
     ${barNodes.join('')}
@@ -404,13 +442,13 @@ const REGION_ZH = {
   'Asia Pacific': '亞太'
 };
 
-function wstsRegionSvg(points, en) {
+function drawWstsRegion(points, en, narrow) {
   const regions = ['Asia Pacific', 'Americas', 'Europe', 'Japan'];
-  const W = 760;
-  const H = 248;
-  const padL = en ? 112 : 148;
-  const padR = 86;
-  const padT = 38;
+  const W = narrow ? NARROW_W : 760;
+  const H = narrow ? 326 : 248;
+  const padL = narrow ? 8 : en ? 112 : 148; // 窄版的地區名稱放在長條上方
+  const padR = narrow ? 68 : 86;
+  const padT = narrow ? 56 : 38;
   const padB = 22;
   const plotW = W - padL - padR;
   const maxVal = Math.max(...points.map(p => p.usdThousand));
@@ -420,14 +458,14 @@ function wstsRegionSvg(points, en) {
 
   const byKey = new Map(points.map(p => [`${p.year}:${p.region}`, p]));
   const rowsSvg = regions.map((region, idx) => {
-    const y0 = padT + idx * rowH + 6;
+    const y0 = padT + idx * rowH + (narrow ? 24 : 6);
     const p24 = byKey.get(`2024:${region}`);
     const p25 = byKey.get(`2025:${region}`);
     const w24 = p24 ? (p24.usdThousand / maxVal) * plotW : 0;
     const w25 = p25 ? (p25.usdThousand / maxVal) * plotW : 0;
     const label = en ? region : `${REGION_ZH[region]}（${region}）`;
     return `<g>
-      <text x="${padL - 10}" y="${(y0 + barH + gap / 2 + 3).toFixed(1)}" text-anchor="end" fill="var(--ds-ink, #0f172a)" font-size="13" font-weight="650">${esc(label)}</text>
+      <text x="${narrow ? padL : padL - 10}" y="${(narrow ? y0 - 7 : y0 + barH + gap / 2 + 3).toFixed(1)}" text-anchor="${narrow ? 'start' : 'end'}" fill="var(--ds-ink, #0f172a)" font-size="13" font-weight="650">${esc(label)}</text>
       <rect x="${padL}" y="${y0.toFixed(1)}" width="${w24.toFixed(1)}" height="${barH}" rx="3" fill="#94a3b8"><title>${esc(`2024 ${region}: ${p24?.usdText} (${fmtBillion(p24?.usdThousand || 0)})`)}</title></rect>
       <text x="${(padL + w24 + 6).toFixed(1)}" y="${(y0 + 11).toFixed(1)}" fill="var(--ds-muted, #475569)" font-size="13" font-family="var(--ds-font-mono, monospace)">${fmtBillion(p24?.usdThousand || 0)}</text>
       <rect x="${padL}" y="${(y0 + barH + gap).toFixed(1)}" width="${w25.toFixed(1)}" height="${barH}" rx="3" fill="var(--ds-silicon, #075985)"><title>${esc(`2025 ${region}: ${p25?.usdText} (${fmtBillion(p25?.usdThousand || 0)})`)}</title></rect>
@@ -439,14 +477,14 @@ function wstsRegionSvg(points, en) {
     ? 'Grouped horizontal bar chart comparing 2024 and 2025 WSTS semiconductor billings across Asia Pacific, Americas, Europe, and Japan.'
     : 'WSTS 各地區 2024 與 2025 年半導體帳單金額比較圖（亞太、美洲、歐洲、日本）。';
 
-  return `<svg class="sourced-svg-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">
+  return `${svgOpen(W, H, aria, narrow)}
     <rect width="${W}" height="${H}" rx="8" fill="var(--ds-surface, #ffffff)"/>
     <g transform="translate(${padL}, 12)">
       <rect width="12" height="12" rx="2" fill="#94a3b8"/>
       <text x="18" y="10" fill="var(--ds-slate, #334155)" font-size="13" font-weight="600">2024</text>
       <rect x="74" width="12" height="12" rx="2" fill="var(--ds-silicon, #075985)"/>
       <text x="92" y="10" fill="var(--ds-silicon-ink, #0c4a6e)" font-size="13" font-weight="700">2025</text>
-      <text x="156" y="10" fill="var(--ds-muted, #475569)" font-size="13">${esc(en ? 'Unit: US$ billion (from 1000 US$)' : '單位：十億美元（由原單位 1000 US$ 換算顯示）')}</text>
+      <text x="${narrow ? 0 : 156}" y="${narrow ? 32 : 10}" fill="var(--ds-muted, #475569)" font-size="13">${esc(en ? 'Unit: US$ billion (from 1000 US$)' : '單位：十億美元（由原單位 1000 US$ 換算顯示）')}</text>
     </g>
     ${rowsSvg}
   </svg>`;

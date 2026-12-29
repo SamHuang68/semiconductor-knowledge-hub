@@ -368,4 +368,31 @@ for (const chart of SOURCED_CHARTS) {
   }
 }
 
+// 長條長度要與數值成正比，寬版與手機窄版都要（4.2.0 改用 SVG 後沒有檢查，座標算錯也會全綠）
+const series = {
+  'semi-wafer-shipments': waferRows.map(row => Number(row[1].replace(/,/g, ''))),
+  'tsmc-ppe-purchases': ppeRows.map(row => Number(row[1].replace(/,/g, ''))),
+  'wsts-worldwide-billings': wstsWorldwidePoints.map(p => p.usdThousand),
+  'wsts-region-billings': ['Asia Pacific', 'Americas', 'Europe', 'Japan'].flatMap(region => ['2024', '2025'].map(year => wstsRegionPoints.find(p => p.region === region && p.year === year).usdThousand)),
+  'asml-rd-expense': asmlRdPoints, 'lam-rd-expense': lamRdPoints, 'tsmc-rd-expense': tsmcRdPoints, 'amat-rd-expense': amatRdPoints,
+  'axcelis-rd-expense': axcelisRdPoints, 'micron-contract-revenue': micronRevenuePoints, 'kla-rd-expense': klaRdPoints, 'entg-rd-expense': entgRdPoints,
+  'acmr-rd-expense': acmrRdPoints, 'formfactor-rd-expense': formfactorRdPoints, 'amkor-rd-expense': amkorRdPoints, 'teradyne-rd-expense': teradyneRdPoints,
+  'cadence-rd-expense': cadenceRdExpensePoints
+};
+for (const chart of SOURCED_CHARTS) {
+  const values = series[chart.id].map(point => point.value ?? point);
+  const side = chart.id === 'wsts-region-billings' ? 'width' : 'height';
+  const svgs = chart.render('zh').match(/<svg class="sourced-svg-chart[\s\S]*?<\/svg>/g);
+  assert.equal(svgs.length, 2, `${chart.id} 要有寬版與手機窄版`);
+  svgs.forEach((svg, i) => {
+    const label = `${chart.id} ${i ? '窄版' : '寬版'}`;
+    const bars = [...svg.matchAll(/<rect [^>]*?><title>|<title>[^<]*<\/title><rect x[^>]*?\/><\/g>/g)]
+      .map(m => Number(m[0].match(new RegExp(` ${side}="([\\d.]+)"`))[1]));
+    assert.equal(bars.length, values.length, `${label} 長條數須等於資料筆數`);
+    const top = Math.max(...values);
+    const scale = Math.max(...bars) / top;
+    bars.forEach((len, n) => assert.ok(Math.abs(len - values[n] * scale) < 0.3, `${label} 第 ${n + 1} 根長 ${len}，依數值應為 ${(values[n] * scale).toFixed(1)}`));
+  });
+}
+
 console.log('[PASS] 全站 17 張公開數據圖皆完成出版級 SVG 化（含 ch22 Teradyne 與 ch23 Cadence），保留原始數據表、年份缺口標記與放置契約');

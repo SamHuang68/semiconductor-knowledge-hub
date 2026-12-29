@@ -136,6 +136,8 @@ export function bindGlossaryPage(root, slug) {
   const groups = [...list.querySelectorAll('.glossary-group')];
   const toolsBottom = () => tools.getBoundingClientRect().bottom;
   bindScrollFade(alphaBar);
+  // 捲動位置與吸頂字母靠 --tools 避開工具列，換行或字級變大時高度會變，所以用量的
+  const syncToolsHeight = () => pageEl.style.setProperty('--tools', `${Math.ceil(tools.getBoundingClientRect().height)}px`);
 
   // 動態注入行話分類列與行話列表容器，避免預渲染靜態頁出現巢狀或空 div
   const jargonCatsNav = document.createElement('nav');
@@ -152,6 +154,9 @@ export function bindGlossaryPage(root, slug) {
   }).join('');
   if (count) tools.insertBefore(jargonCatsNav, count);
   else tools.append(jargonCatsNav);
+  bindScrollFade(jargonCatsNav);
+  syncToolsHeight();
+  if (typeof ResizeObserver === 'function') new ResizeObserver(syncToolsHeight).observe(tools);
 
   const jargonList = document.createElement('div');
   jargonList.id = 'glossaryJargonList';

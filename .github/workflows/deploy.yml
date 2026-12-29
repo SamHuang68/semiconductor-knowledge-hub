@@ -35,10 +35,10 @@ jobs:
         with:
           path: _site
 
-  # 在瀏覽器裡把每一頁真的打開一次（3.5.5）。和上面同時進行，不擋部署；確認在這個環境不會誤報後，再加進 deploy 的 needs
+  # 在瀏覽器裡把每一頁真的打開一次（3.5.5）。和上面同時進行；4.2.1 起沒通過就不部署
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -55,7 +55,7 @@ jobs:
         run: node scripts/build-site.mjs && node scripts/verify-routes.mjs
 
   deploy:
-    needs: verify
+    needs: [verify, browser]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
