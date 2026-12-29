@@ -40,9 +40,9 @@ const esc = str => String(str ?? '')
 // ---------------------------------------------------------------------------
 const ENUMS = {
   warpageShape: {
-    'Smile (凸)': { zh: '笑臉凸曲（Smile）', en: 'Smile (Convex)' },
-    'Cry (凹)': { zh: '哭臉凹曲（Cry）', en: 'Cry (Concave)' },
-    'Flat (平坦)': { zh: '平坦（無顯著翹曲）', en: 'Flat (Minimal Bow)' }
+    smile: { zh: '笑臉（Smile，邊緣翹起、中央下凹）', en: 'Smile (Concave, Edges Up)' },
+    cry: { zh: '哭臉（Cry，中央拱起）', en: 'Cry (Convex, Center Up)' },
+    flat: { zh: '平坦（無顯著翹曲）', en: 'Flat (Minimal Bow)' }
   },
   facilityOverall: {
     NORMAL_STEADY: { zh: '系統穩態正常', en: 'Nominal Steady' },
@@ -144,12 +144,12 @@ const SIM_STATE = {
   defect_patterns: { selectedId: 'ring', categoryFilter: 'all' },
   defect_pareto: { multiplier: 1.0, totalLots: 120, badLots: 12, toolProcessedLots: 28, toolBadLots: 10 },
   wat_parametric: { paramId: 'vth_nmos', radialGradient: 0.08 },
-  wlr_reliability: { modelId: 'tddb', stressV: 1.8, stressTempC: 150, useV: 0.75, useTempC: 55 },
+  wlr_reliability: { modelId: 'tddb', testHours: 100, stressV: 1.8, stressTempC: 150, useV: 0.75, useTempC: 55, stressJ: 5, useJ: 1 },
   stco_economics: { socAreaMm2: 620, defectDensity: 0.08, waferCostLead: 20000, computeChiplets: 4, bondingYield: 0.985, pkgSubstrateCost: 65 },
   warpage_sim: { archId: 'cowos_s', tempC: 260, refTempC: 150 },
   fab_facilities: { systemId: 'upw', alarmMode: false },
   fab_dispatching: { currentTimeHr: 102, qTimeElapsedHr: 4.8, maxCapacityWafers: 100 },
-  queueing_sim: { utilization: 0.82, processTimeHr: 1.2, ca: 1.0, ce: 0.5, throughputLotsDay: 120 },
+  queueing_sim: { utilization: 0.82, processTimeHr: 1.2, ca: 1.0, ce: 0.5, tools: 1 },
   imc_growth: { metallurgyId: 'cu_sn_standard', tempC: 150, agingHours: 500, initialImcUm: 0.8, bumpHeightUm: 12 }
 };
 
@@ -309,8 +309,10 @@ function renderUnitConverter(isEn) {
 function renderLithoKinetics(isEn) {
   const s = SIM_STATE.litho_kinetics;
   const peb = LITHO_KINETICS_DATA.calculatePebDiffusion(s.tempC, s.timeSec, s.resistId);
-  const prof = LITHO_KINETICS_DATA.evaluateResistProfile(s.dose, s.tempC, s.devTimeSec, s.resistId);
+  const prof = LITHO_KINETICS_DATA.evaluateResistProfile(s.dose, s.tempC, s.devTimeSec, s.resistId, s.timeSec);
   const model = LITHO_KINETICS_DATA.resistModels.find(m => m.id === s.resistId) || LITHO_KINETICS_DATA.resistModels[0];
+  // 金屬氧化物光阻沒有光酸：烘烤造成的是縮合交聯與等效模糊，曝光處留下
+  const mor = Boolean(model.negative);
 
   const controls = `
     <div class="labs-controls-grid">
@@ -323,7 +325,7 @@ function renderLithoKinetics(isEn) {
   `;
 
   const kpis = kpiGridHtml([
-    { label: isEn ? 'Acid Diffusion Length' : '光酸擴散長度 (σ)', value: `${peb.diffusionLengthNm} nm`, note: `${isEn ? 'Deblock' : '脫保護率'}: ${(peb.deblockFraction * 100).toFixed(1)}%` },
+    { label: mor ? (isEn ? 'Equivalent Blur Length' : '等效模糊長度 (σ)') : (isEn ? 'Acid Diffusion Length' : '光酸擴散長度 (σ)'), value: `${peb.diffusionLengthNm} nm`, note: `${mor ? (isEn ? 'Cross-linked' : '縮合交聯比例') : (isEn ? 'Deblock' : '脫保護率')}: ${(peb.deblockFraction * 100).toFixed(1)}%` },
     { label: isEn ? 'Printed CD (Target)' : '實得線寬 (目標)', value: `${prof.actualCdNm} nm`, note: `${isEn ? 'Target' : '目標'}: ${prof.targetCdNm} nm (${prof.cdBiasNm >= 0 ? '+' : ''}${prof.cdBiasNm} nm)`, tone: Math.abs(prof.cdBiasNm) > 3 ? 'warn' : 'ok' },
     { label: isEn ? 'Sidewall Angle' : '光阻側壁傾角', value: `${prof.sidewallAngleDeg}°`, note: `${isEn ? 'Contrast γ' : '對比度 γ'}: ${model.contrastGamma}`, tone: prof.sidewallAngleDeg >= 87 ? 'ok' : 'warn' }
   ]);
@@ -348,7 +350,7 @@ function renderLithoKinetics(isEn) {
     <line x1="55" y1="45" x2="55" y2="185" stroke="var(--ds-paper-border)" stroke-width="1.5"/>
     <polyline points="${pts.join(' ')}" fill="none" stroke="var(--ds-silicon)" stroke-width="2.5"/>
     <text x="165" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? 'Mack-4 Dissolution R(M)' : 'Mack-4 顯影速率曲線 R(M)'}</text>
-    <text x="165" y="210" text-anchor="middle" font-size="12" fill="var(--ds-paper-slate)">${isEn ? 'Inhibitor M (0=Exposed, 1=Dark)' : '抑制劑濃度 M（0=全曝光，1=未曝光）'}</text>
+    <text x="165" y="210" text-anchor="middle" font-size="12" fill="var(--ds-paper-slate)">${mor ? (isEn ? 'Cross-linked fraction M (0=Dark, 1=Exposed)' : '交聯比例 M（0=未曝光，1=全曝光）') : (isEn ? 'Inhibitor M (0=Exposed, 1=Dark)' : '抑制劑濃度 M（0=全曝光，1=未曝光）')}</text>
     <text x="435" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? 'Resist Profile' : '光阻線條剖面'}</text>
     <rect x="335" y="168" width="200" height="22" fill="var(--ds-mat-si-fill)" stroke="var(--ds-mat-si-line)" stroke-width="1.2"/>
     <polygon points="${(cx - halfW).toFixed(1)},168 ${(cx - halfW + inset).toFixed(1)},72 ${(cx + halfW - inset).toFixed(1)},72 ${(cx + halfW).toFixed(1)},168" fill="var(--ds-mat-resist-fill)" stroke="var(--ds-mat-resist-line)" stroke-width="2"/>
@@ -492,7 +494,7 @@ function renderOxidationKinetics(isEn) {
 function renderFilmStress(isEn) {
   const s = SIM_STATE.film_stress;
   const stress = FILM_STRESS_DATA.calculateCompositeStress(s.filmId, s.thicknessNm, s.tDepC, s.tMeasureC);
-  const risk = FILM_STRESS_DATA.evaluateDelaminationRisk(s.filmId, s.thicknessNm, s.tDepC);
+  const risk = FILM_STRESS_DATA.evaluateDelaminationRisk(s.filmId, s.thicknessNm, s.tDepC, s.tMeasureC);
 
   const controls = `
     <div class="labs-controls-grid">
@@ -589,9 +591,12 @@ function renderImplantProfile(isEn) {
   const s = SIM_STATE.implant_profile;
   const dose = Math.pow(10, s.doseLog);
   const range = IMPLANT_PROFILE_DATA.calculateRangeParameters(s.dopantId, s.energyKeV);
+  const rta = IMPLANT_PROFILE_DATA.simulateRtaAnnealDiffusion(s.dopantId, s.energyKeV, dose, s.rtaTempC, s.rtaTimeSec, s.hasPai);
+  const xj = rta.junctionDepthXjNm; // 鍺與矽同族，不形成接面時為 null
+  const maxDepth = Math.max(250, Math.ceil(Math.max(range.rpNm + 4 * range.deltaRpNm, (xj || 0) * 1.1) / 50) * 50);
   const peak = IMPLANT_PROFILE_DATA.calculatePeakConcentration(dose, range.deltaRpNm);
-  const points = IMPLANT_PROFILE_DATA.calculateImplantProfile(s.dopantId, s.energyKeV, dose, s.hasPai, 250);
-  const rta = IMPLANT_PROFILE_DATA.simulateRtaAnnealDiffusion(range.rpNm, range.deltaRpNm, s.rtaTempC, s.rtaTimeSec);
+  const points = IMPLANT_PROFILE_DATA.calculateImplantProfile(s.dopantId, s.energyKeV, dose, s.hasPai, maxDepth);
+
 
   const controls = `
     <div class="labs-controls-grid">
@@ -612,27 +617,29 @@ function renderImplantProfile(isEn) {
 
   const kpis = kpiGridHtml([
     { label: isEn ? 'Projected Range (Rp ± ΔRp)' : '投影射程 (Rp ± ΔRp)', value: `${range.rpNm} ± ${range.deltaRpNm} nm`, note: `${isEn ? 'Peak' : '峰值濃度'}: 10^${peak.peakConcentrationLog10} cm⁻³`, tone: 'accent' },
-    { label: isEn ? 'Post-RTA Junction (Xj)' : '退火後接面深度 (Xj)', value: `${rta.junctionDepthXjNm} nm`, note: `σ_post = ${rta.stragglePostAnnealNm} nm` },
+    { label: isEn ? 'Post-RTA Junction (Xj)' : '退火後接面深度 (Xj)', value: xj === null ? (isEn ? 'No junction' : '不形成接面') : `${xj} nm`, note: xj === null ? (isEn ? 'Ge is isovalent with Si: it amorphizes, it does not dope' : '鍺與矽同族，只用來預非晶化，不提供載子') : `σ_post = ${rta.stragglePostAnnealNm} nm · ${isEn ? 'background' : '基底濃度'} 10^17 cm⁻³` },
     { label: isEn ? 'Channeling Control' : '通道效應抑制狀態', value: s.hasPai ? (isEn ? 'Suppressed' : '已抑制') : (isEn ? 'Tail Present' : '具拖尾效應'), note: s.hasPai ? (isEn ? 'PAI active' : '已先非晶化矽晶格') : (isEn ? 'Channeling tail active' : '沿晶軸產生深層拖尾'), tone: s.hasPai ? 'ok' : 'warn' }
   ]);
 
   const polyPts = points.map(pt => {
-    const x = 60 + (pt.depthNm / 250) * 460;
+    const x = 60 + (pt.depthNm / maxDepth) * 460;
     const normLog = Math.max(0, Math.min(1, (pt.concentrationLog10 - 14) / 8));
     const y = 185 - normLog * 140;
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   }).join(' ');
-  const xjX = Math.min(520, 60 + (rta.junctionDepthXjNm / 250) * 460);
+  const xjX = 60 + ((xj || 0) / maxDepth) * 460;
+  const xjMark = xj === null ? '' : `
+    <line x1="${xjX.toFixed(1)}" y1="45" x2="${xjX.toFixed(1)}" y2="185" stroke="var(--ds-accent)" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="${(xjX > 430 ? xjX - 6 : xjX + 6).toFixed(1)}" y="62" text-anchor="${xjX > 430 ? 'end' : 'start'}" font-size="12" font-weight="700" fill="var(--ds-amber-rule)">Xj=${xj}nm</text>`;
 
   const svg = svgBox(`
     <rect x="0" y="0" width="560" height="230" fill="var(--ds-paper)" rx="6"/>
     <line x1="60" y1="185" x2="520" y2="185" stroke="var(--ds-paper-border)" stroke-width="1.5"/>
     <line x1="60" y1="45" x2="60" y2="185" stroke="var(--ds-paper-border)" stroke-width="1.5"/>
     <polyline points="${polyPts}" fill="none" stroke="var(--ds-silicon)" stroke-width="2.5"/>
-    <line x1="${xjX.toFixed(1)}" y1="45" x2="${xjX.toFixed(1)}" y2="185" stroke="var(--ds-accent)" stroke-width="2" stroke-dasharray="5 4"/>
-    <text x="${Math.min(475, xjX + 6).toFixed(1)}" y="62" font-size="12" font-weight="700" fill="var(--ds-amber-rule)">Xj=${rta.junctionDepthXjNm}nm</text>
+    ${xjMark}
     <text x="290" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? 'Log10 Dopant Concentration vs. Silicon Depth' : '摻雜濃度對數隨矽深度分佈曲線'}</text>
-    <text x="290" y="212" text-anchor="middle" font-size="12" fill="var(--ds-paper-slate)">${isEn ? 'Depth into Silicon (0 – 250 nm)' : '矽晶圓深度（0 – 250 nm）'}</text>
+    <text x="290" y="212" text-anchor="middle" font-size="12" fill="var(--ds-paper-slate)">${isEn ? `Depth into Silicon (0 – ${maxDepth} nm)` : `矽晶圓深度（0 – ${maxDepth} nm）`}</text>
   `, isEn ? 'Ion implantation depth profile' : '離子佈植深度濃度曲線');
 
   return `${controls}${kpis}${svg}`;
@@ -645,15 +652,21 @@ function renderCmpMechanics(isEn) {
   const s = SIM_STATE.cmp_mechanics;
   const mrr = CMP_MECHANICS_DATA.calculateMrr(s.pressurePsi, s.velocityMps, s.slurryId);
   const topo = CMP_MECHANICS_DATA.evaluateDishingErosion(s.lineWidthUm, s.patternDensity, s.overpolishPct);
-  const epd = CMP_MECHANICS_DATA.simulateEddyCurrentTrace(750, s.polishTimeSec, mrr.mrrNmMin);
+  const { film } = CMP_MECHANICS_DATA.slurryModels.find(m => m.id === s.slurryId) || CMP_MECHANICS_DATA.slurryModels[0];
+  const epd = CMP_MECHANICS_DATA.simulateEddyCurrentTrace(film.initialNm, s.polishTimeSec, mrr.mrrNmMin);
+  const oxide = film.id === 'oxide';
+  const filmName = { cu: ['銅膜', 'copper'], barrier: ['阻擋層', 'barrier'], oxide: ['氧化層', 'oxide'] }[film.id][isEn ? 1 : 0];
+  const eddyText = isEn ? 'Eddy Current EPD' : '渦電流終點訊號';
+  const cleared = isEn ? `${filmName[0].toUpperCase()}${filmName.slice(1)} cleared (endpoint)` : `${filmName}已磨除（抵達終點）`;
+  const remaining = isEn ? `Remaining ${filmName} ${epd.remainingCuNm} nm` : `殘餘${filmName} ${epd.remainingCuNm} nm`;
 
   const controls = `
     <div class="labs-controls-grid">
       ${selectHtml('slurryId', isEn ? 'Slurry Chemistry' : '研磨液化學配方', CMP_MECHANICS_DATA.slurryModels.map(m => ({ value: m.id, label: isEn ? m.name.en : m.name.zh })), s.slurryId)}
       ${sliderHtml('pressurePsi', isEn ? 'Downforce Pressure' : '下壓力 (P)', 1.0, 5.0, 0.2, s.pressurePsi, 'psi')}
       ${sliderHtml('velocityMps', isEn ? 'Platen Velocity' : '研磨盤相對線速 (V)', 0.5, 2.5, 0.1, s.velocityMps, 'm/s')}
-      ${sliderHtml('lineWidthUm', isEn ? 'Copper Line Width' : '銅導線寬度', 0.2, 100, 1, s.lineWidthUm, 'µm')}
-      ${sliderHtml('patternDensity', isEn ? 'Metal Pattern Density' : '圖形金屬密度', 0.1, 0.9, 0.05, s.patternDensity, '')}
+      ${sliderHtml('lineWidthUm', oxide ? (isEn ? 'Trench Width' : '溝槽寬度') : (isEn ? 'Copper Line Width' : '銅導線寬度'), 0.2, 100, 1, s.lineWidthUm, 'µm')}
+      ${sliderHtml('patternDensity', oxide ? (isEn ? 'Active Area Density' : '主動區密度') : (isEn ? 'Metal Pattern Density' : '圖形金屬密度'), 0.1, 0.9, 0.05, s.patternDensity, '')}
       ${sliderHtml('overpolishPct', isEn ? 'Overpolish Ratio' : '過度研磨比例', 0, 50, 5, s.overpolishPct, '%')}
       ${sliderHtml('polishTimeSec', isEn ? 'Elapsed Polish Time' : '經過研磨時間', 0, 120, 3, s.polishTimeSec, isEn ? 's' : '秒')}
     </div>
@@ -661,36 +674,42 @@ function renderCmpMechanics(isEn) {
 
   const kpis = kpiGridHtml([
     { label: isEn ? 'Removal Rate (MRR)' : '材料移除率 (MRR)', value: `${mrr.mrrNmMin} nm/min`, note: `${isEn ? 'Mech' : '機械'}: ${mrr.mechanicalComponent} / ${isEn ? 'Chem' : '化學'}: ${mrr.chemicalComponent}` },
-    { label: isEn ? 'Dishing / Erosion' : '銅碟化 ／ 介電侵蝕', value: `${topo.dishingNm} / ${topo.erosionNm} nm`, note: `${isEn ? 'Step Height' : '總段差'}: ${topo.totalStepHeightNm} nm`, tone: topo.totalStepHeightNm > 80 ? 'warn' : 'ok' },
-    { label: isEn ? 'Eddy Current EPD' : '渦電流終點訊號', value: `${epd.eddySensorMv} mV`, note: epd.isCleared ? (isEn ? 'Copper Cleared (Endpoint)' : '銅層已磨除（抵達終點）') : (isEn ? `Remaining ${epd.remainingCuNm} nm` : `殘餘銅膜 ${epd.remainingCuNm} nm`), tone: epd.isCleared ? 'ok' : 'accent' }
+    { label: oxide ? (isEn ? 'Trench Dishing / Nitride Erosion' : '溝槽碟化 ／ 氮化矽侵蝕') : (isEn ? 'Dishing / Erosion' : '銅碟化 ／ 介電侵蝕'), value: `${topo.dishingNm} / ${topo.erosionNm} nm`, note: `${isEn ? 'Step Height' : '總段差'}: ${topo.totalStepHeightNm} nm`, tone: topo.totalStepHeightNm > 80 ? 'warn' : 'ok' },
+    film.eddy
+      ? { label: eddyText, value: `${epd.eddySensorMv} mV`, note: epd.isCleared ? cleared : remaining, tone: epd.isCleared ? 'ok' : 'accent' }
+      : { label: isEn ? 'Film Remaining' : '殘餘膜厚', value: `${epd.remainingCuNm} nm`, note: `${epd.isCleared ? cleared : remaining} · ${isEn ? 'optical or friction endpoint, not eddy current' : '終點看光學或摩擦訊號，不用渦電流'}`, tone: epd.isCleared ? 'ok' : 'accent' }
   ]);
 
+  // 銅畫渦電流電壓；阻擋層與氧化層量不到，改畫殘餘膜厚
+  const traceLevel = tr => film.eddy ? tr.eddySensorMv / 5000 : tr.remainingCuNm / film.initialNm;
   const dishPx = Math.min(26, topo.dishingNm * 0.28);
   const eroPx = Math.min(20, topo.erosionNm * 0.25);
   const tracePts = [];
   for (let t = 0; t <= 120; t += 6) {
-    const tr = CMP_MECHANICS_DATA.simulateEddyCurrentTrace(750, t, mrr.mrrNmMin);
+    const tr = CMP_MECHANICS_DATA.simulateEddyCurrentTrace(film.initialNm, t, mrr.mrrNmMin);
     const x = 315 + (t / 120) * 215;
-    const y = 185 - (tr.eddySensorMv / 5000) * 135;
+    const y = 185 - traceLevel(tr) * 135;
     tracePts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
   }
+  const side = `var(--ds-mat-${oxide ? 'si' : 'oxide'}`;
+  const fillMat = `var(--ds-mat-${oxide ? 'oxide' : 'cu'}`;
   const dotX = 315 + (s.polishTimeSec / 120) * 215;
-  const dotY = 185 - (epd.eddySensorMv / 5000) * 135;
+  const dotY = 185 - traceLevel(epd) * 135;
 
   const svg = svgBox(`
     <rect x="0" y="0" width="560" height="230" fill="var(--ds-paper)" rx="6"/>
-    <text x="145" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? 'Dishing & Erosion Profile' : '銅線碟化與介電侵蝕剖面'}</text>
-    <rect x="30" y="80" width="55" height="95" fill="var(--ds-mat-oxide-fill)" stroke="var(--ds-mat-oxide-line)" stroke-width="1.5"/>
-    <rect x="205" y="80" width="55" height="95" fill="var(--ds-mat-oxide-fill)" stroke="var(--ds-mat-oxide-line)" stroke-width="1.5"/>
-    <path d="M 85,${(80 + eroPx).toFixed(1)} Q 145,${(80 + eroPx + dishPx).toFixed(1)} 205,${(80 + eroPx).toFixed(1)} L 205,175 L 85,175 Z" fill="var(--ds-mat-cu-fill)" stroke="var(--ds-mat-cu-line)" stroke-width="1.5"/>
+    <text x="145" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${oxide ? (isEn ? 'STI Trench Dishing Profile' : 'STI 溝槽碟化剖面') : (isEn ? 'Dishing & Erosion Profile' : '銅線碟化與介電侵蝕剖面')}</text>
+    <rect x="30" y="80" width="55" height="95" fill="${side}-fill)" stroke="${side}-line)" stroke-width="1.5"/>
+    <rect x="205" y="80" width="55" height="95" fill="${side}-fill)" stroke="${side}-line)" stroke-width="1.5"/>
+    <path d="M 85,${(80 + eroPx).toFixed(1)} Q 145,${(80 + eroPx + dishPx).toFixed(1)} 205,${(80 + eroPx).toFixed(1)} L 205,175 L 85,175 Z" fill="${fillMat}-fill)" stroke="${fillMat}-line)" stroke-width="1.5"/>
     <text x="145" y="210" text-anchor="middle" font-size="12" fill="var(--ds-paper-slate)">${isEn ? `Dishing ${topo.dishingNm} nm` : `碟化深度 ${topo.dishingNm} nm`}</text>
-    <text x="422" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? 'Eddy Current EPD Trace' : '渦電流終點偵測波形'}</text>
+    <text x="422" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${film.eddy ? (isEn ? 'Eddy Current EPD Trace' : '渦電流終點偵測波形') : (isEn ? `Film Remaining (${film.initialNm} nm at start)` : `殘餘膜厚（起始 ${film.initialNm} nm）`)}</text>
     <line x1="315" y1="185" x2="530" y2="185" stroke="var(--ds-paper-border)" stroke-width="1.5"/>
     <line x1="315" y1="50" x2="315" y2="185" stroke="var(--ds-paper-border)" stroke-width="1.5"/>
     <polyline points="${tracePts.join(' ')}" fill="none" stroke="var(--ds-wafer)" stroke-width="2.5"/>
     <circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="5.5" fill="var(--ds-accent)" stroke="var(--ds-paper-ink)" stroke-width="1.5"/>
     <text x="422" y="210" text-anchor="middle" font-size="12" fill="var(--ds-paper-slate)">${isEn ? 'Polish Time (0–120 s)' : '研磨時間（0–120 秒）'}</text>
-  `, isEn ? 'CMP dishing profile and eddy current endpoint trace' : 'CMP 碟化剖面與渦電流終點波形');
+  `, isEn ? 'CMP dishing profile and endpoint trace' : 'CMP 碟化剖面與終點波形');
 
   return `${controls}${kpis}${svg}`;
 }
@@ -1047,39 +1066,27 @@ function renderWatParametric(isEn) {
 function renderWlrReliability(isEn) {
   const s = SIM_STATE.wlr_reliability;
   const m = WLR_MODELS[s.modelId] || WLR_MODELS.tddb;
-  let res = calculateReliabilityAcceleration(s.modelId, s.stressV, s.stressTempC, s.useV, s.useTempC);
-
-  // Guard against data/wlr-reliability-data.js `em` model missing `voltageAccFactorGamma`
-  if (!Number.isFinite(res.voltageAF) || !Number.isFinite(res.projectedLifeYears)) {
-    const kB = 8.617e-5;
-    const thermalAF = Math.exp((m.activationEnergyEa / kB) * ((1 / (s.useTempC + 273.15)) - (1 / (s.stressTempC + 273.15))));
-    const currentRatio = Math.max(1, s.stressV / Math.max(0.2, s.useV));
-    const currentAF = Math.pow(currentRatio, m.currentExponentN || 2.0);
-    const totalAF = Math.max(1, thermalAF * currentAF);
-    const years = (100 * totalAF) / (365.25 * 24);
-    res = {
-      modelId: s.modelId,
-      thermalAF: parseFloat(thermalAF.toFixed(1)),
-      voltageAF: parseFloat(currentAF.toFixed(1)),
-      totalAF: parseFloat(totalAF.toExponential(2)),
-      projectedLifeYears: parseFloat(years.toFixed(1)),
-      passes10YearRequirement: years >= 10.0
-    };
-  }
+  const em = s.modelId === 'em'; // 電遷移由電流密度加速，其餘機制由電壓加速
+  const res = calculateReliabilityAcceleration(s);
 
   const controls = `
     <div class="labs-controls-grid">
       ${selectHtml('modelId', isEn ? 'Degradation Mechanism' : '可靠度失效物理機制', Object.values(WLR_MODELS).map(mod => ({ value: mod.id, label: isEn ? mod.nameEn : mod.nameZh })), s.modelId)}
-      ${sliderHtml('stressV', isEn ? 'Stress Voltage' : '加速應力電壓', 0.9, 2.5, 0.05, s.stressV, 'V')}
+      ${sliderHtml('testHours', isEn ? 'Time to Failure Under Stress' : '加速條件下的失效時間', 10, 1000, 10, s.testHours, isEn ? 'hr' : '小時')}
+      ${em
+        ? sliderHtml('stressJ', isEn ? 'Stress Current Density' : '加速電流密度', 1, 20, 0.5, s.stressJ, 'MA/cm²')
+        : sliderHtml('stressV', isEn ? 'Stress Voltage' : '加速應力電壓', 0.9, 2.5, 0.05, s.stressV, 'V')}
       ${sliderHtml('stressTempC', isEn ? 'Stress Temperature' : '加速應力溫度', 85, 200, 5, s.stressTempC, '°C')}
-      ${sliderHtml('useV', isEn ? 'Nominal Use Voltage' : '正常操作電壓', 0.6, 1.0, 0.05, s.useV, 'V')}
+      ${em
+        ? sliderHtml('useJ', isEn ? 'Nominal Use Current Density' : '正常操作電流密度', 0.1, 3, 0.1, s.useJ, 'MA/cm²')
+        : sliderHtml('useV', isEn ? 'Nominal Use Voltage' : '正常操作電壓', 0.6, 1.0, 0.05, s.useV, 'V')}
       ${sliderHtml('useTempC', isEn ? 'Nominal Use Temp' : '正常操作溫度', 25, 85, 5, s.useTempC, '°C')}
     </div>
   `;
 
   const kpis = kpiGridHtml([
-    { label: isEn ? 'Total Acceleration Factor' : '總加速因子 (Total AF)', value: `${res.totalAF}×`, note: `${isEn ? 'Thermal' : '熱加速'}: ${res.thermalAF}× · ${isEn ? 'Field/Current' : '電場/電流'}: ${res.voltageAF}×` },
-    { label: isEn ? 'Projected Use Lifetime' : '外推正常使用壽命', value: `${res.projectedLifeYears} ${isEn ? 'yrs' : '年'}`, note: res.passes10YearRequirement ? (isEn ? 'Meets 10-Year Target' : '符合 10 年車規/量產壽命門檻') : (isEn ? 'Below 10-Year Target' : '低於 10 年壽命目標'), tone: res.passes10YearRequirement ? 'ok' : 'err' },
+    { label: isEn ? 'Total Acceleration Factor' : '總加速因子 (Total AF)', value: `${res.totalAF}×`, note: `${isEn ? 'Thermal' : '熱加速'}: ${res.thermalAF}× · ${em ? (isEn ? 'Current density' : '電流密度') : (isEn ? 'Voltage' : '電壓')}: ${res.stressAF}×` },
+    { label: isEn ? 'Projected Use Lifetime' : '外推正常使用壽命', value: `${res.projectedLifeYears} ${isEn ? 'yrs' : '年'}`, note: res.passes10YearRequirement ? (isEn ? 'Above the 10-year teaching gate' : '高於 10 年教學門檻') : (isEn ? 'Below the 10-year teaching gate' : '低於 10 年教學門檻'), tone: res.passes10YearRequirement ? 'ok' : 'err' },
     { label: isEn ? 'Mechanism Physics' : '物理衰退機制說明', value: `Ea = ${m.activationEnergyEa} eV`, note: isEn ? m.descriptionEn : m.descriptionZh }
   ]);
 
@@ -1089,7 +1096,7 @@ function renderWlrReliability(isEn) {
 
   const svg = svgBox(`
     <rect x="0" y="0" width="560" height="230" fill="var(--ds-paper)" rx="6"/>
-    <text x="280" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? 'Projected Field Lifetime vs. 10-Year Requirement' : '正常操作壽命外推與 10 年可靠度基準'}</text>
+    <text x="280" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? 'Projected Field Lifetime vs. 10-Year Teaching Gate' : '正常操作壽命外推與 10 年教學門檻'}</text>
     <rect x="65" y="88" width="420" height="42" fill="var(--ds-surface-2)" stroke="var(--ds-line)" stroke-width="1.5" rx="4"/>
     <rect x="67" y="90" width="${Math.max(8, barW).toFixed(1)}" height="38" fill="${res.passes10YearRequirement ? 'var(--ds-wafer)' : 'var(--ds-status-err)'}" rx="3"/>
     <line x1="${thrX.toFixed(1)}" y1="68" x2="${thrX.toFixed(1)}" y2="152" stroke="var(--ds-accent)" stroke-width="2.5" stroke-dasharray="5 3"/>
@@ -1152,6 +1159,7 @@ function renderWarpageSim(isEn) {
   const s = SIM_STATE.warpage_sim;
   const res = calculatePackageWarpage(s.archId, s.tempC, s.refTempC);
   const arch = PACKAGING_ARCHITECTURES[s.archId] || PACKAGING_ARCHITECTURES.cowos_s;
+  const limit = arch.warpageLimitUm;
   const shapeText = mapEnum(ENUMS.warpageShape, res.shape, isEn);
 
   const controls = `
@@ -1164,13 +1172,13 @@ function renderWarpageSim(isEn) {
 
   const kpis = kpiGridHtml([
     { label: isEn ? 'Warpage Deflection' : '封裝翹曲高度差', value: `${res.warpageUm} µm`, note: shapeText, tone: res.isReflowRisk ? 'err' : 'ok' },
-    { label: isEn ? 'JEDEC 85 µm Reflow Gate' : 'JEDEC 85 µm 迴焊風險評估', value: res.isReflowRisk ? (isEn ? 'Reflow Risk Exceeded' : '超出迴焊風險門檻') : (isEn ? 'Within Safe Window' : '位於安全作業視窗'), note: `${isEn ? 'Curvature R' : '曲率半徑'}: ${Number.isFinite(res.curvatureRadiusM) ? `${res.curvatureRadiusM} m` : (isEn ? 'Flat' : '無窮大')}`, tone: res.isReflowRisk ? 'err' : 'ok' },
+    { label: isEn ? `JEITA ED-7306 Limit ${limit} µm` : `JEITA ED-7306 上限 ${limit} µm`, value: res.isReflowRisk ? (isEn ? 'Above the Limit' : '超出上限') : (isEn ? 'Within the Limit' : '在上限以內'), note: `${isEn ? 'Assumed ball pitch' : '假設焊球間距'}: ${arch.ballPitchMm} mm · ${isEn ? 'Curvature R' : '曲率半徑'}: ${Number.isFinite(res.curvatureRadiusM) ? `${res.curvatureRadiusM} m` : (isEn ? 'Flat' : '無窮大')}`, tone: res.isReflowRisk ? 'err' : 'ok' },
     { label: isEn ? 'Material CTE Pair' : '頂層 ／ 基板熱膨脹係數', value: `${PACKAGING_MATERIALS[arch.topMaterial].cte} vs ${PACKAGING_MATERIALS[arch.baseMaterial].cte} ppm/K`, note: `${isEn ? 'Package Span' : '封裝尺寸'}: ${arch.packageSizeMm} mm` }
   ]);
 
-  const bend = Math.max(-36, Math.min(36, (res.warpageUm / 120) * 32));
+  const bend = Math.max(-36, Math.min(36, (res.warpageUm / limit) * 24));
   const yMid = 122 + bend;
-  const gaugePct = Math.min(1, Math.abs(res.warpageUm) / 140);
+  const gaugePct = Math.min(1, Math.abs(res.warpageUm) / (limit * 1.6));
 
   const svg = svgBox(`
     <rect x="0" y="0" width="560" height="230" fill="var(--ds-paper)" rx="6"/>
@@ -1178,11 +1186,11 @@ function renderWarpageSim(isEn) {
     <path d="M 45,122 Q 165,${yMid.toFixed(1)} 285,122" fill="none" stroke="var(--ds-silicon)" stroke-width="12" stroke-linecap="round"/>
     <path d="M 75,112 Q 165,${(yMid - 10).toFixed(1)} 255,112" fill="none" stroke="var(--ds-mat-si-line)" stroke-width="7" stroke-linecap="round"/>
     <text x="165" y="198" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${esc(shapeText)} (${res.warpageUm} µm)</text>
-    <text x="430" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? 'Deflection vs. 85 µm Limit' : '翹曲量對 85 µm 上限'}</text>
+    <text x="430" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? `Deflection vs. ${limit} µm Limit` : `翹曲量對 ${limit} µm 上限`}</text>
     <rect x="340" y="96" width="180" height="26" fill="var(--ds-surface-2)" stroke="var(--ds-line)" stroke-width="1.5" rx="4"/>
     <rect x="342" y="98" width="${Math.max(6, Math.round(176 * gaugePct))}" height="22" fill="${res.isReflowRisk ? 'var(--ds-status-err)' : 'var(--ds-wafer)'}" rx="3"/>
-    <line x1="${(340 + (85 / 140) * 180).toFixed(1)}" y1="80" x2="${(340 + (85 / 140) * 180).toFixed(1)}" y2="138" stroke="var(--ds-accent)" stroke-width="2" stroke-dasharray="4 3"/>
-    <text x="449" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ds-amber-rule)">85 µm</text>
+    <line x1="452.5" y1="80" x2="452.5" y2="138" stroke="var(--ds-accent)" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="452" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ds-amber-rule)">${limit} µm</text>
   `, isEn ? 'Package warpage cross-section' : '封裝熱翹曲剖面與上限指標');
 
   return `${controls}${kpis}${svg}`;
@@ -1204,7 +1212,7 @@ function renderFabFacilities(isEn) {
       </div>
       <div class="labs-toggle-group">
         <button type="button" class="labs-pill ${!s.alarmMode ? 'is-active' : ''}" data-sim-set="alarmMode:false">${isEn ? 'Nominal Steady' : '正常穩態運轉'}</button>
-        <button type="button" class="labs-pill ${s.alarmMode ? 'is-active' : ''}" data-sim-set="alarmMode:true">${isEn ? 'Inject Excursion' : '注入超標異常'}</button>
+        <button type="button" class="labs-pill ${s.alarmMode ? 'is-active' : ''}" data-sim-set="alarmMode:true">${isEn ? 'Inject Excursion (Teaching Example)' : '注入異常（教學示例）'}</button>
       </div>
     </div>
   `;
@@ -1226,7 +1234,7 @@ function renderFabFacilities(isEn) {
             </div>
             <div class="labs-telemetry-val">${esc(pt.currentVal)} <small>${esc(pt.unit)}</small></div>
             <div class="labs-meter-track"><div class="labs-meter-fill ${pt.isAlarm ? 'is-alarm' : ''}" style="width: ${pct.toFixed(1)}%"></div></div>
-            <div class="labs-telemetry-limits">${isEn ? 'Spec Window' : '管制上下限'}: ${pt.minLimit} – ${pt.maxLimit} ${esc(pt.unit)}</div>
+            <div class="labs-telemetry-limits">${isEn ? 'Control Limit' : '管制界限'}: ${{ low: `≥ ${pt.minLimit}`, high: `≤ ${pt.maxLimit}`, both: `${pt.minLimit} – ${pt.maxLimit}` }[pt.badWhen]} ${esc(pt.unit)}</div>
           </div>
         `;
       }).join('')}
@@ -1322,14 +1330,14 @@ function renderQueueingSim(isEn) {
       ${sliderHtml('processTimeHr', isEn ? 'Raw Process Time (t0)' : '單批加工時間 (t0)', 0.5, 4.0, 0.1, s.processTimeHr, isEn ? 'hr' : '小時')}
       ${sliderHtml('ca', isEn ? 'Arrival Variability (Ca)' : '到料變異係數 (Ca)', 0.2, 1.5, 0.1, s.ca, '')}
       ${sliderHtml('ce', isEn ? 'Service Variability (Ce)' : '加工變異係數 (Ce)', 0.2, 1.5, 0.1, s.ce, '')}
-      ${sliderHtml('throughputLotsDay', isEn ? 'Fab Throughput (TH)' : '日產出量 (TH)', 50, 250, 10, s.throughputLotsDay, isEn ? 'lots/day' : '批/日')}
+      ${sliderHtml('tools', isEn ? 'Parallel Tools (m)' : '並聯的同型機台數 (m)', 1, 10, 1, s.tools, isEn ? (s.tools > 1 ? 'tools' : 'tool') : '台')}
     </div>
   `;
 
   const kpis = kpiGridHtml([
     { label: isEn ? 'Queue Wait Time (CTq)' : '排隊等待時間 (CTq)', value: `${res.queueTimeHr} ${isEn ? 'hr' : '小時'}`, note: `V = ${res.vFactor}`, tone: res.isBottleneckSaturated ? 'err' : 'accent' },
     { label: isEn ? 'Total Cycle Time (CT)' : '總生產週期 (CT)', value: `${res.totalCycleTimeHr} ${isEn ? 'hr' : '小時'}`, note: res.isBottleneckSaturated ? (isEn ? 'Bottleneck Saturated (u >= 0.88)' : '機台飽和瓶頸（稼動率 ≥ 88%）') : (isEn ? 'Stable Operating Region' : '穩定排程區間'), tone: res.isBottleneckSaturated ? 'err' : 'ok' },
-    { label: isEn ? 'Line WIP (Little’s Law)' : '在製品庫存 (WIP)', value: `${res.totalWipLots} ${isEn ? 'lots' : '批'}`, note: `WIP = TH × CT` }
+    { label: isEn ? 'Line WIP (Little’s Law)' : '在製品庫存 (WIP)', value: `${res.totalWipLots} ${isEn ? 'lots' : '批'}`, note: `WIP = TH × CT · TH = ${res.throughputLotsDay} ${isEn ? 'lots/day' : '批/日'}` }
   ]);
 
   const maxCt = Math.max(5, ...res.curvePoints.map(pt => pt.totalCycleTimeHr));
@@ -1361,21 +1369,24 @@ function renderImcGrowth(isEn) {
   const s = SIM_STATE.imc_growth;
   const imc = IMC_GROWTH_DATA.calculateImcThickness(s.tempC, s.agingHours, s.metallurgyId, s.initialImcUm);
   const cons = IMC_GROWTH_DATA.evaluateMicrobumpConsumption(s.bumpHeightUm, imc.imcThicknessUm);
-  const voidRisk = IMC_GROWTH_DATA.evaluateKirkendallVoidRisk(s.agingHours, s.tempC);
+  const voidRisk = IMC_GROWTH_DATA.evaluateKirkendallVoidRisk(s.agingHours, s.tempC, s.metallurgyId);
+  const met = IMC_GROWTH_DATA.metallurgies.find(m => m.id === s.metallurgyId) || IMC_GROWTH_DATA.metallurgies[0];
+  const solderless = met.kirkendallVoidPropensity === 'none'; // 銅對銅直接鍵合：沒有錫，也就沒有 IMC
+  const [phaseA, phaseB] = met.phases;
 
   const controls = `
     <div class="labs-controls-grid">
       ${selectHtml('metallurgyId', isEn ? 'Bump Metallurgy' : '微凸塊金屬系統', IMC_GROWTH_DATA.metallurgies.map(m => ({ value: m.id, label: isEn ? m.name.en : m.name.zh })), s.metallurgyId)}
       ${sliderHtml('tempC', isEn ? 'HTS Aging Temp' : '高溫老化溫度', 100, 250, 5, s.tempC, '°C')}
       ${sliderHtml('agingHours', isEn ? 'Aging Duration' : '高溫老化時數', 1, 1000, 10, s.agingHours, isEn ? 'hr' : '小時')}
-      ${sliderHtml('initialImcUm', isEn ? 'As-Reflowed IMC' : '初始迴焊 IMC 厚度', 0.2, 2.0, 0.1, s.initialImcUm, 'µm')}
-      ${sliderHtml('bumpHeightUm', isEn ? 'Micro-Bump Height' : '微凸塊錫柱總高度', 5, 30, 1, s.bumpHeightUm, 'µm')}
+      ${solderless ? '' : sliderHtml('initialImcUm', isEn ? 'As-Reflowed IMC' : '初始迴焊 IMC 厚度', 0.2, 2.0, 0.1, s.initialImcUm, 'µm')}
+      ${solderless ? '' : sliderHtml('bumpHeightUm', isEn ? 'Micro-Bump Height' : '微凸塊錫柱總高度', 5, 30, 1, s.bumpHeightUm, 'µm')}
     </div>
   `;
 
   const kpis = kpiGridHtml([
-    { label: isEn ? 'Total IMC Thickness' : '介金屬化合物總厚', value: `${imc.imcThicknessUm} µm`, note: `Cu6Sn5: ${imc.cu6sn5Um} µm · Cu3Sn: ${imc.cu3snUm} µm`, tone: 'accent' },
-    { label: isEn ? 'Solder Consumption' : '純錫耗盡比例', value: `${cons.consumptionPercentage}%`, note: cons.isFullyConsumed ? (isEn ? 'Fully Consumed (Brittle)' : '純錫已耗盡（脆裂風險）') : `${isEn ? 'Residual Sn' : '殘餘錫厚'}: ${cons.residualSolderUm} µm`, tone: cons.isFullyConsumed ? 'err' : 'ok' },
+    { label: isEn ? 'Total IMC Thickness' : '介金屬化合物總厚', value: `${imc.imcThicknessUm} µm`, note: solderless ? (isEn ? 'Solder-free: no intermetallic forms' : '沒有錫，不會長出介金屬化合物') : `${phaseA}: ${imc.cu6sn5Um} µm · ${phaseB}: ${imc.cu3snUm} µm`, tone: 'accent' },
+    solderless ? { label: isEn ? 'Solder Consumption' : '純錫耗盡比例', value: isEn ? 'Not applicable' : '不適用', note: isEn ? 'Copper bonds directly to copper' : '銅與銅直接鍵合，沒有錫可消耗', tone: 'ok' } : { label: isEn ? 'Solder Consumption' : '純錫耗盡比例', value: `${cons.consumptionPercentage}%`, note: cons.isFullyConsumed ? (isEn ? 'Fully Consumed (Brittle)' : '純錫已耗盡（脆裂風險）') : `${isEn ? 'Residual Sn' : '殘餘錫厚'}: ${cons.residualSolderUm} µm`, tone: cons.isFullyConsumed ? 'err' : 'ok' },
     { label: isEn ? 'Kirkendall Void Risk' : '柯肯達爾孔洞風險', value: mapEnum(ENUMS.imcVoidRisk, voidRisk.voidDensityRisk, isEn), note: `${isEn ? 'Shear Retention' : '剪力強度保留率'}: ${voidRisk.shearStrengthRetentionPercent}%`, tone: voidRisk.voidDensityRisk === 'critical' ? 'err' : voidRisk.voidDensityRisk === 'moderate' ? 'warn' : 'ok' }
   ]);
 
@@ -1383,6 +1394,20 @@ function renderImcGrowth(isEn) {
   const cu6H = Math.max(22, Math.min(48, (imc.cu6sn5Um / Math.max(1, s.bumpHeightUm)) * 60));
   const cu3H = Math.max(14, Math.min(28, (imc.cu3snUm / Math.max(1, s.bumpHeightUm)) * 42));
   const imcH = cu6H + cu3H;
+
+  const stackSvg = solderless ? `
+    <rect x="75" y="50" width="140" height="66" fill="var(--ds-mat-cu-fill)" stroke="var(--ds-mat-cu-line)" stroke-width="1.5"/>
+    <rect x="75" y="116" width="140" height="66" fill="var(--ds-mat-cu-fill)" stroke="var(--ds-mat-cu-line)" stroke-width="1.5"/>
+    <text x="145" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? 'Top Cu pad' : '上晶片銅墊'}</text>
+    <text x="145" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? 'Bottom Cu pad' : '下晶片銅墊'}</text>
+    <text x="145" y="206" text-anchor="middle" font-size="12" fill="var(--ds-paper-slate)">${isEn ? 'Bonded face to face, no solder' : '面對面直接鍵合，沒有錫'}</text>` : `
+    <rect x="75" y="42" width="140" height="${snH.toFixed(1)}" fill="var(--ds-slate)" fill-opacity="0.22" stroke="var(--ds-paper-border)" stroke-width="1.5"/>
+    <text x="145" y="${(42 + snH / 2 + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ds-paper-ink)">Sn-Ag (${cons.residualSolderUm} µm)</text>
+    <rect x="75" y="${(42 + snH).toFixed(1)}" width="140" height="${cu6H.toFixed(1)}" fill="var(--ds-amber-tint)" stroke="var(--ds-accent)" stroke-width="1.5"/>
+    <text x="145" y="${(42 + snH + cu6H / 2 + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ds-paper-ink)">${phaseA}</text>
+    <rect x="75" y="${(42 + snH + cu6H).toFixed(1)}" width="140" height="${cu3H.toFixed(1)}" fill="var(--ds-surface-tint)" stroke="var(--ds-silicon)" stroke-width="1.5"/>
+    <rect x="75" y="${(42 + snH + imcH).toFixed(1)}" width="140" height="28" fill="var(--ds-mat-cu-fill)" stroke="var(--ds-mat-cu-line)" stroke-width="1.5"/>
+    <text x="145" y="${(42 + snH + imcH + 18).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ds-paper-ink)">Cu Pillar</text>`;
 
   const curvePts = [];
   const maxImc = Math.max(3, IMC_GROWTH_DATA.calculateImcThickness(s.tempC, 1000, s.metallurgyId, s.initialImcUm).imcThicknessUm);
@@ -1395,14 +1420,8 @@ function renderImcGrowth(isEn) {
 
   const svg = svgBox(`
     <rect x="0" y="0" width="560" height="240" fill="var(--ds-paper)" rx="6"/>
-    <text x="145" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? 'Micro-Bump IMC Stack' : '微凸塊 IMC 層疊結構'}</text>
-    <rect x="75" y="42" width="140" height="${snH.toFixed(1)}" fill="var(--ds-slate)" fill-opacity="0.22" stroke="var(--ds-paper-border)" stroke-width="1.5"/>
-    <text x="145" y="${(42 + snH / 2 + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ds-paper-ink)">Sn-Ag (${cons.residualSolderUm} µm)</text>
-    <rect x="75" y="${(42 + snH).toFixed(1)}" width="140" height="${cu6H.toFixed(1)}" fill="var(--ds-amber-tint)" stroke="var(--ds-accent)" stroke-width="1.5"/>
-    <text x="145" y="${(42 + snH + cu6H / 2 + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ds-paper-ink)">Cu6Sn5</text>
-    <rect x="75" y="${(42 + snH + cu6H).toFixed(1)}" width="140" height="${cu3H.toFixed(1)}" fill="var(--ds-surface-tint)" stroke="var(--ds-silicon)" stroke-width="1.5"/>
-    <rect x="75" y="${(42 + snH + imcH).toFixed(1)}" width="140" height="28" fill="var(--ds-mat-cu-fill)" stroke="var(--ds-mat-cu-line)" stroke-width="1.5"/>
-    <text x="145" y="${(42 + snH + imcH + 18).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ds-paper-ink)">Cu Pillar</text>
+    <text x="145" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${solderless ? (isEn ? 'Cu-Cu Direct Bond' : '銅對銅直接鍵合') : (isEn ? 'Micro-Bump IMC Stack' : '微凸塊 IMC 層疊結構')}</text>
+    ${stackSvg}
     <text x="422" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? '√t IMC Growth Curve' : '√t 介金屬化合物生長曲線'}</text>
     <line x1="315" y1="192" x2="530" y2="192" stroke="var(--ds-paper-border)" stroke-width="1.5"/>
     <line x1="315" y1="58" x2="315" y2="192" stroke="var(--ds-paper-border)" stroke-width="1.5"/>

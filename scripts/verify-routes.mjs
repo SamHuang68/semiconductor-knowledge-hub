@@ -1333,8 +1333,16 @@ check('劃記：重複的詞、含數學式的句子與跨段長文，重新整�
       const text = document.querySelector('.article-body').textContent;
       const edge = p => p.firstChild?.nodeType === 3 && p.lastChild?.nodeType === 3; // 頭尾是一般文字才選得到
       const math = plain.find(([p]) => p.querySelector('.math') && edge(p));
-      const i = plain.findIndex(([p], n) => edge(p) && plain[n + 1] && edge(plain[n + 1][0]) && plain[n + 1][0].previousElementSibling === p && p.textContent.length + plain[n + 1][0].textContent.length > 330);
-      return { late: words[5], early: words[2], math: math?.[1], long: i >= 0 ? [plain[i][1][0], plain[i + 1][1][1]] : null, size: text.length };
+      // 跨段長文：從一段開始往下接相鄰的段落，至少兩段、合計超過 330 字
+      let long = null;
+      for (let i = 0; i < plain.length && !long; i++) {
+        let size = plain[i][0].textContent.length;
+        for (let n = i; edge(plain[n][0]) && plain[n + 1] && edge(plain[n + 1][0]) && plain[n + 1][0].previousElementSibling === plain[n][0] && !long; n++) {
+          size += plain[n + 1][0].textContent.length;
+          if (size > 330) long = [plain[i][1][0], plain[n + 1][1][1]];
+        }
+      }
+      return { late: words[5], early: words[2], math: math?.[1], long, size: text.length };
     }, lang === 'en');
     // 先劃後面的、再劃前面的：還原順序與出現次數都會影響舊版
     for (const [name, pick] of Object.entries(picks)) {

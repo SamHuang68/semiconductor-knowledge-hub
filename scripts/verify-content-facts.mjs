@@ -70,7 +70,14 @@ const FACTS = [
     pattern: /穿透深度僅有微米級|gases within micrometers|WECO (?:規則|Rule) 2|(?:機率低於|one side is <)\s?0\.2%|客戶提供 IC 設計光罩|沸點高達數百度|如熱載子衰退、氧化層擊穿|access of victim wordlines/g,
     reason: '隨堂快測的錯誤數值、規則編號或說法',
     correct: '約 0.1 毫米；Nelson 規則 2（WECO 規則 4 是連續 8 點）、約 0.4%；客戶提供設計資料；CuCl 沸點約 1,490°C；NBTI 受熱活化；反覆存取的是相鄰列'
-  }
+  },
+  // 4.2.2：第二批內容更正裡改掉的舊寫法
+  { pattern: /AMD 14 nm HBM|HBM stack from an AMD Radeon RX Vega 64 \(14 nm\)/g, reason: '14 nm 是繪圖晶片 Vega10 的製程，來源沒有寫 HBM 晶粒的製程', correct: 'Radeon RX Vega 64 所用 HBM 堆疊的晶粒，製程與製造商未說明' },
+  { pattern: /JEDEC 85 (?:µm|μm)|85 µm (?:Limit|上限)/g, reason: 'JEDEC 沒有 85 µm 這條翹曲上限', correct: 'JEITA ED-7306 依焊球間距訂上限（1.0 mm 為 220 µm、0.4 mm 為 100 µm）' },
+  { pattern: /不含長鏈全氟碳的<strong>無 PFAS|short-chain degradable anions/g, reason: '短鏈全氟碳依 OECD 2021 定義仍是 PFAS', correct: '陰離子不含全氟甲基與全氟亞甲基碳' },
+  { pattern: /歐美法規管制而加速無氟替代|EU\/US phase-out pressure/g, reason: '歐盟全面限制案尚未生效，美國聯邦目前是申報義務', correct: '附日期的法規現況（見第 4 章）' },
+  { pattern: /TSV 矽柱|vertical silicon vias, and embedded/g, reason: 'CoWoS-L 的垂直導通是穿過模塑料的銅導通孔', correct: 'TIV（Through Interposer Via）' },
+  { pattern: /(?:Smile|笑臉)[^\n]{0,6}(?:凸|\(Convex\))|(?:Cry|哭臉)[^\n]{0,6}(?:凹|\(Concave\))/g, reason: '笑臉是中央下凹（concave），哭臉是中央拱起（convex）', correct: 'Smile／Concave、Cry／Convex' }
 ];
 
 const files = execFileSync('git', ['-c', 'core.quotepath=false', 'ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' })
