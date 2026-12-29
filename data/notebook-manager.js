@@ -258,12 +258,26 @@ export function getAllHighlights() {
 }
 
 /**
+ * 取出劃記的位置欄位：全章文字裡的起點與長度，加上前後各一小段文字，課文前面多出或少了內容時用來找回原位。
+ * 缺任何一項就當成沒有位置的舊紀錄。
+ *
+ * @param {Record<string, unknown>} raw
+ * @returns {{ start: number, length: number, before: string, after: string } | {}}
+ */
+export function highlightAnchor(raw) {
+  const { start, length, before, after } = raw;
+  if (!Number.isInteger(start) || start < 0 || !Number.isInteger(length) || length < 1) return {};
+  if (typeof before !== 'string' || typeof after !== 'string') return {};
+  return { start, length, before: before.slice(-40), after: after.slice(0, 40) };
+}
+
+/**
  * 新增一段高亮標記（相容 3 參數舊式呼叫與 4 參數位置中繼資料）。
  *
  * @param {string} chId 章節代碼
  * @param {string} text 標記文字
  * @param {'amber'|'cyan'|'emerald'} [color='amber'] 色彩
- * @param {{ sectionId?: string, occurrence?: number }} [meta] 選填段落與出現序號
+ * @param {{ sectionId?: string, occurrence?: number }} [meta] 選填段落、出現序號與位置（見 highlightAnchor）
  * @returns {{ ok: boolean, id?: string, chId?: string, text?: string, color?: string, createdAt?: string, sectionId?: string, occurrence?: number, error?: string } | null}
  */
 export function addHighlight(chId, text, color = 'amber', meta = undefined) {
@@ -287,6 +301,7 @@ export function addHighlight(chId, text, color = 'amber', meta = undefined) {
     if (Number.isInteger(meta.occurrence) && meta.occurrence >= 0) {
       item.occurrence = meta.occurrence;
     }
+    Object.assign(item, highlightAnchor(meta));
   }
 
   const nextList = [item, ...list].slice(0, 200);
@@ -389,6 +404,7 @@ export function importNotebookData(payload) {
       if (Number.isInteger(item.occurrence) && item.occurrence >= 0) {
         entry.occurrence = item.occurrence;
       }
+      Object.assign(entry, highlightAnchor(item));
       cleanHighlights.push(entry);
     }
     const sliced = cleanHighlights.slice(0, 200);

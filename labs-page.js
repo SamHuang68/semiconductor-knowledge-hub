@@ -109,6 +109,9 @@ const LABS_UI = {
     nbSaveBtn: '儲存',
     nbClearBtn: '清除',
     nbSavedOk: '已儲存筆記',
+    nbSaveFail: '沒有存成功：瀏覽器的儲存空間已滿或被停用。請先複製這段文字。',
+    nbCleared: '已清除筆記：',
+    nbUndo: '復原',
     nbHighlightsTitle: '正文三色無塵室劃記摘錄',
     nbHighlightsEmpty: '尚無劃記摘錄。在章節正文選取文字即可加上琥珀黃、天青或合格綠螢光標記。',
     nbDeleteHl: '移除劃記',
@@ -180,6 +183,9 @@ const LABS_UI = {
     nbSaveBtn: 'Save',
     nbClearBtn: 'Clear',
     nbSavedOk: 'Note saved',
+    nbSaveFail: 'Not saved: browser storage is full or disabled. Copy this text first.',
+    nbCleared: 'Note cleared: ',
+    nbUndo: 'Undo',
     nbHighlightsTitle: '3-Color Cleanroom Highlights',
     nbHighlightsEmpty: 'No highlights saved yet. Select text inside any chapter article body to apply Amber, Cyan, or Emerald highlights.',
     nbDeleteHl: 'Remove Highlight',
@@ -204,9 +210,10 @@ const UI_STATE = {
   topoSelectedId: 'ch00',
   nbChapterFilter: 'all',
   nbColorFilter: 'all',
+  clearedNote: null, // { chId, text }，剛清除的筆記，可以復原
   backupStatus: null, // { tone: 'is-ok' | 'is-err', text: string } | null
   wrongSelectedOptions: new Map(), // `${chId}:${qIdx}` -> idx
-  wrongFeedback: new Map() // `${chId}:${qIdx}` -> { correct, text }
+  wrongFeedback: new Map() // `${chId}:${qIdx}` -> { correct }
 };
 
 let activeTeardown = null;
@@ -287,8 +294,8 @@ function chapterCode(chId) {
 // ---------------------------------------------------------------------------
 // Tab 1: Interactive Simulators
 // ---------------------------------------------------------------------------
-function renderSimulatorsTab(state, t) {
-  const { isEn, simId } = state;
+// 搜尋時只重畫卡片區：重建整頁會換掉搜尋框，注音、拼音組字到一半就中斷
+function simCardsHtml({ isEn, simId }, t) {
   const activeSim = getSimulatorMeta(simId) || LABS_SIMULATORS[0];
   const query = UI_STATE.simQuery.trim().toLowerCase();
 
@@ -298,12 +305,6 @@ function renderSimulatorsTab(state, t) {
     const hay = `${sim.id} ${sim.titleZh} ${sim.titleEn} ${sim.summaryZh} ${sim.summaryEn} ${sim.keywordsZh} ${sim.keywordsEn} ${sim.chapterId}`.toLowerCase();
     return hay.includes(query);
   });
-
-  const catPills = LABS_CATEGORIES.map(cat => `
-    <button type="button" class="labs-filter-pill ${UI_STATE.category === cat.id ? 'is-active' : ''}" data-labs-cat="${esc(cat.id)}" aria-pressed="${UI_STATE.category === cat.id}">
-      ${esc(isEn ? cat.nameEn : cat.nameZh)}
-    </button>
-  `).join('');
 
   const cards = filtered.map(sim => {
     const isActive = sim.id === activeSim.id;
@@ -325,6 +326,19 @@ function renderSimulatorsTab(state, t) {
       </article>
     `;
   }).join('');
+
+  return cards || `<p class="labs-empty-msg">${isEn ? 'No simulators match your filter.' : '找不到符合條件的工程模擬器。'}</p>`;
+}
+
+function renderSimulatorsTab(state, t) {
+  const { isEn, simId } = state;
+  const activeSim = getSimulatorMeta(simId) || LABS_SIMULATORS[0];
+
+  const catPills = LABS_CATEGORIES.map(cat => `
+    <button type="button" class="labs-filter-pill ${UI_STATE.category === cat.id ? 'is-active' : ''}" data-labs-cat="${esc(cat.id)}" aria-pressed="${UI_STATE.category === cat.id}">
+      ${esc(isEn ? cat.nameEn : cat.nameZh)}
+    </button>
+  `).join('');
 
   return `
     <section class="labs-simulators-section" aria-label="${esc(t.tabSimulators)}">
@@ -348,7 +362,7 @@ function renderSimulatorsTab(state, t) {
       </section>
 
       <div class="labs-card-grid" id="labsSimGrid">
-        ${cards || `<p class="labs-empty-msg">${isEn ? 'No simulators match your filter.' : '找不到符合條件的工程模擬器。'}</p>`}
+        ${simCardsHtml(state, t)}
       </div>
     </section>
   `;
@@ -357,13 +371,62 @@ function renderSimulatorsTab(state, t) {
 // ---------------------------------------------------------------------------
 // Tab 2: 28-Chapter Tools, 8-Domain Mastery & Wrong-Question Review
 // ---------------------------------------------------------------------------
+// 28 章工具卡。與模擬器一樣，搜尋時只重畫這一區
+function toolCardsHtml(isEn, t) {
+  const quizRecords = getQuizRecords();
+  const ocapDrills = getOcapDrills();
+  const query = UI_STATE.toolsQuery.trim().toLowerCase();
+
+  const filteredChapters = CHAPTER_CATALOG.filter(ch => {
+    if (!query) return true;
+    const hay = `${ch.id} ${ch.shortTitle} ${ch.shortTitleEn} ${ch.fullTitle} ${ch.fullTitleEn}`.toLowerCase();
+    return hay.includes(query);
+  });
+
+  return filteredChapters.map(ch => {
+    const chId = ch.id;
+    const hasCalc = Boolean(PHYSICS_CALCULATORS[chId]);
+    const hasOcap = Boolean(OCAP_TREES[chId]);
+    const hasQuiz = Boolean(CONCEPT_QUIZZES[chId]);
+    const rec = quizRecords[chId];
+    const drill = ocapDrills[chId];
+    const qTotal = (CONCEPT_QUIZZES[chId] || []).length;
+    const quizBadge = rec?.attempts
+      ? `${t.quizBestLabel}: ${rec.bestScore}/${rec.total || qTotal}`
+      : `${t.quizBestLabel}: ${t.quizNotTaken}`;
+    const drillBadge = drill
+      ? `${t.ocapDrillLabel}: ${drill.bestScore}% (${drill.completed}×)`
+      : '';
+
+    return `
+      <article class="labs-tool-card">
+        <div class="labs-tool-head">
+          <a class="labs-ch-chip" href="#${esc(chId)}">${esc(chapterCode(chId))}</a>
+          <span class="labs-tool-score">${esc(quizBadge)}</span>
+          ${drillBadge ? `<span class="labs-tool-drill">${esc(drillBadge)}</span>` : ''}
+        </div>
+        <h3>${esc(isEn ? ch.shortTitleEn : ch.shortTitle)}</h3>
+        <div class="labs-tool-actions">
+          ${hasCalc ? `<button type="button" class="labs-btn" data-open-modal="calc:${esc(chId)}">${icon('calculator')}<span>${esc(t.btnCalc)}</span></button>` : ''}
+          ${hasOcap ? `<button type="button" class="labs-btn" data-open-modal="ocap:${esc(chId)}">${icon('decision')}<span>${esc(t.btnOcap)}</span></button>` : ''}
+          ${hasQuiz ? `<button type="button" class="labs-btn" data-open-modal="quiz:${esc(chId)}">${icon('practice')}<span>${esc(t.btnQuiz)}</span></button>` : ''}
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
 function renderToolsTab(state, t) {
   const { isEn, toolsMode } = state;
   const quizRecords = getQuizRecords();
-  const ocapDrills = getOcapDrills();
-  const wrongList = getWrongQuestions();
+  // 這次答對的題目已從清單移除，但卡片留到離開這一頁，讀者才看得到解析
+  const solved = [...UI_STATE.wrongFeedback].filter(([, feedback]) => feedback.correct).map(([key]) => {
+    const [chId, idx] = key.split(':');
+    return { chId, qIdx: Number(idx) };
+  });
+  const order = ({ chId, qIdx }) => CHAPTER_CATALOG.findIndex(ch => ch.id === chId) * 100 + qIdx;
+  const wrongList = [...getWrongQuestions(), ...solved].sort((a, b) => order(a) - order(b));
   const signalPrac = getSignalPractice();
-  const query = UI_STATE.toolsQuery.trim().toLowerCase();
 
   // 8-Domain Mastery Grid
   const domainCards = Object.values(DOMAIN_MASTERY_CATEGORIES).map(dom => {
@@ -413,14 +476,14 @@ function renderToolsTab(state, t) {
         <h3 class="labs-wrong-question">${esc(qText)}</h3>
         <div class="labs-wrong-options">
           ${opts.map((optText, idx) => `
-            <button type="button" class="labs-wrong-opt ${selectedOpt === idx ? 'is-selected' : ''}" data-wrong-pick="${esc(key)}:${idx}">
+            <button type="button" class="labs-wrong-opt ${selectedOpt === idx ? 'is-selected' : ''}" data-wrong-pick="${esc(key)}:${idx}"${feedback?.correct ? ' disabled' : ''}>
               <span class="labs-opt-letter">${String.fromCharCode(65 + idx)}.</span>
               <span>${esc(optText)}</span>
             </button>
           `).join('')}
         </div>
         <div class="labs-wrong-actions">
-          <button type="button" class="labs-btn is-primary" data-wrong-check="${esc(key)}" ${selectedOpt === undefined ? 'disabled' : ''}>
+          <button type="button" class="labs-btn is-primary" data-wrong-check="${esc(key)}" ${selectedOpt === undefined || feedback?.correct ? 'disabled' : ''}>
             ${esc(t.wrongAnswerBtn)}
           </button>
           <a class="labs-source-link" href="#${esc(chId)}" data-wrong-section-link="${esc(key)}" data-ch-id="${esc(chId)}" data-section-name="${esc(secName)}">
@@ -429,52 +492,13 @@ function renderToolsTab(state, t) {
         </div>
         ${feedback ? `
           <div class="labs-wrong-feedback ${feedback.correct ? 'is-ok' : 'is-err'}">
-            <strong>${esc(feedback.text)}</strong>
+            <strong>${esc(feedback.correct ? t.wrongCorrectMsg : t.wrongRetryMsg)}</strong>
             <p>${esc(expText)}</p>
           </div>
         ` : ''}
       </article>
     `;
   }).filter(Boolean).join('');
-
-  // 28-Chapter Tool Cards
-  const filteredChapters = CHAPTER_CATALOG.filter(ch => {
-    if (!query) return true;
-    const hay = `${ch.id} ${ch.shortTitle} ${ch.shortTitleEn} ${ch.fullTitle} ${ch.fullTitleEn}`.toLowerCase();
-    return hay.includes(query);
-  });
-
-  const chapterToolCards = filteredChapters.map(ch => {
-    const chId = ch.id;
-    const hasCalc = Boolean(PHYSICS_CALCULATORS[chId]);
-    const hasOcap = Boolean(OCAP_TREES[chId]);
-    const hasQuiz = Boolean(CONCEPT_QUIZZES[chId]);
-    const rec = quizRecords[chId];
-    const drill = ocapDrills[chId];
-    const qTotal = (CONCEPT_QUIZZES[chId] || []).length;
-    const quizBadge = rec
-      ? `${t.quizBestLabel}: ${rec.bestScore}/${rec.total || qTotal}`
-      : `${t.quizBestLabel}: ${t.quizNotTaken}`;
-    const drillBadge = drill
-      ? `${t.ocapDrillLabel}: ${drill.bestScore}% (${drill.completed}×)`
-      : '';
-
-    return `
-      <article class="labs-tool-card">
-        <div class="labs-tool-head">
-          <a class="labs-ch-chip" href="#${esc(chId)}">${esc(chapterCode(chId))}</a>
-          <span class="labs-tool-score">${esc(quizBadge)}</span>
-          ${drillBadge ? `<span class="labs-tool-drill">${esc(drillBadge)}</span>` : ''}
-        </div>
-        <h3>${esc(isEn ? ch.shortTitleEn : ch.shortTitle)}</h3>
-        <div class="labs-tool-actions">
-          ${hasCalc ? `<button type="button" class="labs-btn" data-open-modal="calc:${esc(chId)}">${icon('calculator')}<span>${esc(t.btnCalc)}</span></button>` : ''}
-          ${hasOcap ? `<button type="button" class="labs-btn" data-open-modal="ocap:${esc(chId)}">${icon('decision')}<span>${esc(t.btnOcap)}</span></button>` : ''}
-          ${hasQuiz ? `<button type="button" class="labs-btn" data-open-modal="quiz:${esc(chId)}">${icon('practice')}<span>${esc(t.btnQuiz)}</span></button>` : ''}
-        </div>
-      </article>
-    `;
-  }).join('');
 
   return `
     <section class="labs-tools-section" aria-label="${esc(t.tabTools)}">
@@ -504,7 +528,7 @@ function renderToolsTab(state, t) {
           <div class="labs-filter-bar">
             <input type="search" id="labsToolsSearch" class="labs-search-input" value="${esc(UI_STATE.toolsQuery)}" placeholder="${esc(t.toolsFilterPlaceholder)}" aria-label="${esc(t.toolsFilterPlaceholder)}">
           </div>
-          <div class="labs-tools-grid">${chapterToolCards}</div>
+          <div class="labs-tools-grid" id="labsToolsGrid">${toolCardsHtml(isEn, t)}</div>
         </section>
       `}
     </section>
@@ -687,7 +711,7 @@ function renderTopologyTab(state, t) {
           </div>
         </div>
         <p class="labs-topo-quiz-meta">
-          ${selQuiz ? `${esc(t.quizBestLabel)}: ${selQuiz.bestScore}/${selQuiz.total}` : `${esc(t.quizBestLabel)}: ${esc(t.quizNotTaken)}`}
+          ${selQuiz?.attempts ? `${esc(t.quizBestLabel)}: ${selQuiz.bestScore}/${selQuiz.total}` : `${esc(t.quizBestLabel)}: ${esc(t.quizNotTaken)}`}
         </p>
         <div class="labs-topo-deps-grid">
           <div>
@@ -774,6 +798,7 @@ function renderNotebookTab(state, t) {
       <div class="labs-nb-columns">
         <section class="labs-nb-panel" aria-labelledby="labsNbNotesHeading">
           <h3 id="labsNbNotesHeading">${esc(t.nbNotesTitle)}</h3>
+          ${UI_STATE.clearedNote ? `<p class="labs-note-undo" role="status">${esc(t.nbCleared)}${esc(chapterShortLabel(UI_STATE.clearedNote.chId, isEn))} <button type="button" class="labs-btn" id="labsNoteUndoBtn">${esc(t.nbUndo)}</button></p>` : ''}
           ${noteEntries.length ? noteEntries.map(([chId, entry]) => `
             <article class="labs-note-card" data-note-card="${esc(chId)}">
               <div class="labs-note-card-head">
@@ -784,6 +809,7 @@ function renderNotebookTab(state, t) {
               <div class="labs-note-card-actions">
                 <button type="button" class="labs-btn" data-note-save="${esc(chId)}">${esc(t.nbSaveBtn)}</button>
                 <button type="button" class="labs-btn" data-note-clear="${esc(chId)}">${esc(t.nbClearBtn)}</button>
+                <span class="labs-backup-status" data-note-status="${esc(chId)}" role="status"></span>
               </div>
             </article>
           `).join('') : `<p class="labs-empty-msg">${esc(t.nbNotesEmpty)}</p>`}
@@ -1013,26 +1039,19 @@ export function bindLabsPage(root, opts = {}) {
       });
 
       const simSearch = root.querySelector('#labsSimSearch');
+      const simGrid = root.querySelector('#labsSimGrid');
       simSearch?.addEventListener('input', () => {
-        const pos = simSearch.selectionStart;
         UI_STATE.simQuery = simSearch.value;
-        refreshView();
-        const nextInput = root.querySelector('#labsSimSearch');
-        if (nextInput) {
-          nextInput.focus({ preventScroll: true });
-          if (typeof pos === 'number') nextInput.setSelectionRange(pos, pos);
-        }
+        simGrid.innerHTML = simCardsHtml(currentState, t);
       });
 
-      root.querySelectorAll('[data-select-sim]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const simId = btn.dataset.selectSim;
-          if (!simId) return;
-          UI_STATE.selectedSimId = simId;
-          const targetHash = simId === 'unit_converter' ? '#labs/unit' : `#labs/sim/${simId}`;
-          updateHashSilentlyOrRoute(targetHash);
-          refreshView({ subRoute: simId === 'unit_converter' ? 'unit' : `sim/${simId}`, lang });
-        });
+      simGrid?.addEventListener('click', event => {
+        const simId = event.target.closest('[data-select-sim]')?.dataset.selectSim;
+        if (!simId) return;
+        UI_STATE.selectedSimId = simId;
+        const targetHash = simId === 'unit_converter' ? '#labs/unit' : `#labs/sim/${simId}`;
+        updateHashSilentlyOrRoute(targetHash);
+        refreshView({ subRoute: simId === 'unit_converter' ? 'unit' : `sim/${simId}`, lang });
       });
     }
 
@@ -1049,14 +1068,8 @@ export function bindLabsPage(root, opts = {}) {
 
       const toolsSearch = root.querySelector('#labsToolsSearch');
       toolsSearch?.addEventListener('input', () => {
-        const pos = toolsSearch.selectionStart;
         UI_STATE.toolsQuery = toolsSearch.value;
-        refreshView();
-        const nextInput = root.querySelector('#labsToolsSearch');
-        if (nextInput) {
-          nextInput.focus({ preventScroll: true });
-          if (typeof pos === 'number') nextInput.setSelectionRange(pos, pos);
-        }
+        root.querySelector('#labsToolsGrid').innerHTML = toolCardsHtml(isEn, t);
       });
 
       root.querySelectorAll('[data-wrong-pick]').forEach(btn => {
@@ -1079,10 +1092,10 @@ export function bindLabsPage(root, opts = {}) {
           if (!q || picked === undefined) return;
           const isCorrect = picked === q.answer;
           if (isCorrect) {
-            UI_STATE.wrongFeedback.set(key, { correct: true, text: t.wrongCorrectMsg });
+            UI_STATE.wrongFeedback.set(key, { correct: true });
             runLocalMutation(() => clearWrongQuestion(chId, qIdx));
           } else {
-            UI_STATE.wrongFeedback.set(key, { correct: false, text: t.wrongRetryMsg });
+            UI_STATE.wrongFeedback.set(key, { correct: false });
           }
           refreshView();
         });
@@ -1114,6 +1127,24 @@ export function bindLabsPage(root, opts = {}) {
 
     // Tab 4: Notebook & JSON Backup
     if (currentState.tab === 'notebook') {
+      // 邊打邊存：篩選、移除劃記或切換分頁都會重畫這一頁，沒存的字會不見
+      const saveNote = chId => {
+        const ta = root.querySelector(`[data-note-input="${CSS.escape(chId)}"]`);
+        const statusEl = root.querySelector(`[data-note-status="${CSS.escape(chId)}"]`);
+        if (!ta || !statusEl) return;
+        const { ok } = runLocalMutation(() => saveChapterNote(chId, ta.value));
+        statusEl.className = `labs-backup-status ${ok ? 'is-ok' : 'is-err'}`;
+        statusEl.textContent = ok ? t.nbSavedOk : t.nbSaveFail;
+      };
+      root.querySelectorAll('[data-note-input]').forEach(ta => {
+        ta.addEventListener('input', () => saveNote(ta.dataset.noteInput));
+      });
+      root.querySelector('#labsNoteUndoBtn')?.addEventListener('click', () => {
+        const { chId, text } = UI_STATE.clearedNote;
+        const { ok } = runLocalMutation(() => saveChapterNote(chId, text));
+        if (ok) UI_STATE.clearedNote = null;
+        refreshView();
+      });
       root.querySelector('#labsNbChapterFilter')?.addEventListener('change', e => {
         UI_STATE.nbChapterFilter = e.target.value || 'all';
         UI_STATE.backupStatus = null;
@@ -1128,18 +1159,17 @@ export function bindLabsPage(root, opts = {}) {
       });
       root.querySelectorAll('[data-note-save]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const chId = btn.dataset.noteSave;
-          const ta = root.querySelector(`[data-note-input="${CSS.escape(chId)}"]`);
-          if (!ta) return;
           UI_STATE.backupStatus = null;
-          runLocalMutation(() => saveChapterNote(chId, ta.value));
-          refreshView();
+          saveNote(btn.dataset.noteSave);
         });
       });
       root.querySelectorAll('[data-note-clear]').forEach(btn => {
         btn.addEventListener('click', () => {
           UI_STATE.backupStatus = null;
-          runLocalMutation(() => clearChapterNote(btn.dataset.noteClear));
+          const chId = btn.dataset.noteClear;
+          const text = getAllChapterNotes()[chId]?.text;
+          const { ok } = runLocalMutation(() => clearChapterNote(chId));
+          if (ok && text) UI_STATE.clearedNote = { chId, text };
           refreshView();
         });
       });
@@ -1182,15 +1212,13 @@ export function bindLabsPage(root, opts = {}) {
     }
 
     // Shared Modal Launchers (Tools & Topology Inspector)
-    root.querySelectorAll('[data-open-modal]').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const [kind, chId] = (btn.dataset.openModal || '').split(':');
-        if (!kind || !chId) return;
-        const mod = await import('./engineering-object-controls.js');
-        if (kind === 'calc') mod.openPhysicsCalculator(chId, lang, document);
-        else if (kind === 'ocap') mod.openOcapModal(chId, lang, document);
-        else if (kind === 'quiz') mod.openQuizModal(chId, lang, document);
-      });
+    root.querySelector('#labsTabPanel')?.addEventListener('click', async event => {
+      const [kind, chId] = (event.target.closest('[data-open-modal]')?.dataset.openModal || '').split(':');
+      if (!kind || !chId) return;
+      const mod = await import('./engineering-object-controls.js');
+      if (kind === 'calc') mod.openPhysicsCalculator(chId, lang, document);
+      else if (kind === 'ocap') mod.openOcapModal(chId, lang, document);
+      else if (kind === 'quiz') mod.openQuizModal(chId, lang, document);
     });
   };
 
@@ -1242,6 +1270,12 @@ export function bindLabsPage(root, opts = {}) {
   }
 
   const teardown = () => {
+    // 離開就清掉作答：同一題再答錯時，不能一打開就顯示上次的選項與解析。切換語言時保留。
+    if (getPreferredLang() === currentState.lang) {
+      UI_STATE.wrongSelectedOptions.clear();
+      UI_STATE.wrongFeedback.clear();
+      UI_STATE.clearedNote = null;
+    }
     while (cleanups.length) {
       const fn = cleanups.pop();
       try { fn?.(); } catch {}

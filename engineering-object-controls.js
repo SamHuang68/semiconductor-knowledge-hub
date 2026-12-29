@@ -4,7 +4,7 @@ import { PHYSICS_CALCULATORS } from './data/calculators-data.js';
 import { OCAP_TREES } from './data/ocap-data.js';
 import { CONCEPT_QUIZZES } from './data/quiz-data.js';
 import { EIGHT_D_DISCIPLINES, generate8dFromOcap, export8dToMarkdown } from './data/eight-d-data.js';
-import { recordQuizResult, recordOcapDrill } from './learning-state.js';
+import { recordQuizResult, recordWrongQuestion, recordOcapDrill } from './learning-state.js';
 import { renderSensitivityPlot } from './data/curve-plotter.js';
 import { prepareDiagramReading, bindDiagramReading, disposeDiagramReading, portableDiagram } from './engineering-diagram-reader.js';
 import { bindScrollFade, revealActiveTab } from './route-chrome.js';
@@ -768,7 +768,10 @@ export function openQuizModal(chId, lang, doc) {
     dialog.querySelector('.quiz-submit-btn')?.addEventListener('click', () => {
       if (selectedOption === null) return;
       isAnswered = true;
-      if (orders[currentQ][selectedOption] !== quizList[currentQ].answer) wrong.push(currentQ);
+      if (orders[currentQ][selectedOption] !== quizList[currentQ].answer) {
+        wrong.push(currentQ);
+        recordWrongQuestion(chId, currentQ, quizList.length); // 答錯當下就記，中途關掉也留得住
+      }
       if (currentQ === quizList.length - 1 && !recorded) {
         recorded = true;
         recordQuizResult(chId, {

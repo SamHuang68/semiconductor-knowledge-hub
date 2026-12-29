@@ -36,7 +36,10 @@
     .theme-switch-cluster,
     .lang-switch-cluster,
     .header-more-btn,
-    .glossary-alpha-bar {
+    .glossary-alpha-bar,
+    .glossary-mode-tabs,
+    .jargon-cat-pills,
+    .btn-jargon-speech {
       display: none !important; /* Exception: print chrome hiding */
     }
 

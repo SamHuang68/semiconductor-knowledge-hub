@@ -1464,107 +1464,110 @@ export function renderSimulatorBody(simId, lang = getPreferredLang()) {
   return fn(isEn);
 }
 
+// 只更新有變的節點。整段重建會把拖曳中的滑桿換掉（一格就斷），也會讓正在輸入的欄位與鍵盤焦點消失。
+function morphChildren(from, to) {
+  const current = [...from.childNodes];
+  const next = [...to.childNodes];
+  next.forEach((node, idx) => {
+    const old = current[idx];
+    if (!old) from.append(node);
+    else if (old.nodeName !== node.nodeName) old.replaceWith(node);
+    else if (old.nodeType !== Node.ELEMENT_NODE) {
+      if (old.nodeValue !== node.nodeValue) old.nodeValue = node.nodeValue;
+    } else if (!old.isEqualNode(node)) {
+      for (const { name } of [...old.attributes]) if (!node.hasAttribute(name)) old.removeAttribute(name);
+      for (const { name, value } of node.attributes) if (old.getAttribute(name) !== value) old.setAttribute(name, value);
+      morphChildren(old, node);
+      // 使用者正在操作的欄位以畫面上的值為準
+      if (old.matches('input, select') && old !== document.activeElement && old.value !== node.value) old.value = node.value;
+    }
+  });
+  current.slice(next.length).forEach(node => node.remove());
+}
+
 export function mountSimulator(container, simId, lang = getPreferredLang()) {
   if (!container) return;
   const isEn = lang === 'en';
   const bodyEl = container.querySelector('.labs-stage-body') || container;
 
-  const paint = () => {
+  if (simId === 'signal_reading') {
     bodyEl.innerHTML = renderSimulatorBody(simId, lang);
-
-    if (simId === 'signal_reading') {
-      const host = bodyEl.querySelector('#labsSignalHost');
-      const mountEl = bodyEl.querySelector('#labsSignalMount');
-      if (host && mountEl) {
-        if (typeof mountSignalReadingLab === 'function') {
-          mountSignalReadingLab(mountEl);
-        } else {
-          mountEl.innerHTML = `<div hidden>${signalPreview()}</div>${renderSignalLab()}`;
-          bindSignalLab(mountEl, () => {});
-        }
-        const syncBadge = () => {
-          const badge = host.querySelector('#labsSignalBadge');
-          if (badge) {
-            const prac = getSignalPractice();
-            badge.textContent = isEn
-              ? `Practiced ${prac.completedExamples.length}/3 signals`
-              : `已演練 ${prac.completedExamples.length}/3 種訊號`;
-          }
-        };
-        if (!getSignalPractice().completedExamples.length) {
-          recordSignalPractice('baseline');
-        }
-        syncBadge();
+    const host = bodyEl.querySelector('#labsSignalHost');
+    const mountEl = bodyEl.querySelector('#labsSignalMount');
+    if (host && mountEl) {
+      if (typeof mountSignalReadingLab === 'function') {
+        mountSignalReadingLab(mountEl);
+      } else {
+        mountEl.innerHTML = `<div hidden>${signalPreview()}</div>${renderSignalLab()}`;
+        bindSignalLab(mountEl, () => {});
       }
-      return;
+      const syncBadge = () => {
+        const badge = host.querySelector('#labsSignalBadge');
+        if (badge) {
+          const prac = getSignalPractice();
+          badge.textContent = isEn
+            ? `Practiced ${prac.completedExamples.length}/3 signals`
+            : `已演練 ${prac.completedExamples.length}/3 種訊號`;
+        }
+      };
+      if (!getSignalPractice().completedExamples.length) {
+        recordSignalPractice('baseline');
+      }
+      syncBadge();
     }
+    return;
+  }
 
-    const state = SIM_STATE[simId];
-    if (!state) return;
-
-    bodyEl.querySelectorAll('[data-sim-field]').forEach(input => {
-      const eventName = input.tagName === 'SELECT' ? 'change' : 'input';
-      input.addEventListener(eventName, () => {
-        const field = input.dataset.simField;
-        if (!field) return;
-        if (field.startsWith('metal_') && state.metals) {
-          const elKey = field.slice(6);
-          state.metals[elKey] = parseFloat(input.value);
-        } else if (input.type === 'range' || input.type === 'number') {
-          const parsed = parseFloat(input.value);
-          state[field] = Number.isFinite(parsed) ? parsed : 0;
-        } else {
-          state[field] = input.value;
-        }
-        // Keep number input DOM node intact so typing multi-digit / scientific values never loses focus
-        if (input.type === 'number' && simId === 'unit_converter') {
-          const resultsEl = bodyEl.querySelector('#unitConverterResults');
-          if (resultsEl) {
-            resultsEl.innerHTML = renderUnitConverterOutputs(isEn);
-            return;
-          }
-        }
-        // Preserve active field focus across re-render
-        const activeId = input.id;
-        paint();
-        const restored = bodyEl.querySelector(`#${CSS.escape(activeId)}`);
-        if (restored) {
-          restored.focus({ preventScroll: true });
-        }
-      });
-    });
-
-    bodyEl.querySelectorAll('[data-sim-set]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const pairs = btn.dataset.simSet.split(';').filter(Boolean);
-        for (const pair of pairs) {
-          const [k, rawVal] = pair.split(':');
-          if (rawVal === 'true') state[k] = true;
-          else if (rawVal === 'false') state[k] = false;
-          else if (/^-?\d+(\.\d+)?$/.test(rawVal)) state[k] = Number(rawVal);
-          else state[k] = rawVal;
-        }
-        paint();
-      });
-    });
-
-    bodyEl.querySelectorAll('[data-sim-action]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const act = btn.dataset.simAction;
-        if (act === 'swapUnits' && simId === 'unit_converter') {
-          const tmp = state.fromUnit;
-          state.fromUnit = state.toUnit;
-          state.toUnit = tmp;
-        } else if (act === 'stackPrev' && simId === 'process_stack') {
-          state.stepIdx = Math.max(0, state.stepIdx - 1);
-        } else if (act === 'stackNext' && simId === 'process_stack') {
-          const arch = PROCESS_STACK_ARCHITECTURES[state.archId];
-          state.stepIdx = Math.min((arch?.steps.length || 1) - 1, state.stepIdx + 1);
-        }
-        paint();
-      });
-    });
+  const paint = () => {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = renderSimulatorBody(simId, lang);
+    morphChildren(bodyEl, tpl.content);
   };
-
   paint();
+
+  const state = SIM_STATE[simId];
+  if (!state) return;
+
+  // 節點會沿用，事件只在外層綁一次
+  const onField = event => {
+    const input = event.target.closest('[data-sim-field]');
+    if (!input || (input.tagName === 'SELECT') !== (event.type === 'change')) return;
+    const field = input.dataset.simField;
+    if (!field) return;
+    if (field.startsWith('metal_') && state.metals) {
+      state.metals[field.slice(6)] = parseFloat(input.value);
+    } else if (input.type === 'range' || input.type === 'number') {
+      const parsed = parseFloat(input.value);
+      state[field] = Number.isFinite(parsed) ? parsed : 0;
+    } else {
+      state[field] = input.value;
+    }
+    paint();
+  };
+  bodyEl.oninput = onField;
+  bodyEl.onchange = onField;
+
+  bodyEl.onclick = event => {
+    const btn = event.target.closest('[data-sim-set], [data-sim-action]');
+    if (!btn) return;
+    for (const pair of (btn.dataset.simSet || '').split(';').filter(Boolean)) {
+      const [k, rawVal] = pair.split(':');
+      if (rawVal === 'true') state[k] = true;
+      else if (rawVal === 'false') state[k] = false;
+      else if (/^-?\d+(\.\d+)?$/.test(rawVal)) state[k] = Number(rawVal);
+      else state[k] = rawVal;
+    }
+    const act = btn.dataset.simAction;
+    if (act === 'swapUnits' && simId === 'unit_converter') {
+      const tmp = state.fromUnit;
+      state.fromUnit = state.toUnit;
+      state.toUnit = tmp;
+    } else if (act === 'stackPrev' && simId === 'process_stack') {
+      state.stepIdx = Math.max(0, state.stepIdx - 1);
+    } else if (act === 'stackNext' && simId === 'process_stack') {
+      const arch = PROCESS_STACK_ARCHITECTURES[state.archId];
+      state.stepIdx = Math.min((arch?.steps.length || 1) - 1, state.stepIdx + 1);
+    }
+    paint();
+  };
 }

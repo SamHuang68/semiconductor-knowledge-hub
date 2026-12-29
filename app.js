@@ -133,7 +133,9 @@ import {
       note_drawer_title: '本章研習筆記與劃記',
       note_drawer_placeholder: '在此記錄本章重點、製程疑問或實驗觀察（自動儲存）...',
       note_drawer_saved: '已自動儲存',
+      note_drawer_save_fail: '沒有存成功：瀏覽器的儲存空間已滿或被停用。請先複製這段文字。',
       note_drawer_hl_title: '本章螢光劃記',
+      note_drawer_hl_lost: '這一頁找不到這段文字（在另一種語言劃的，或課文已修改）',
       note_drawer_hl_empty: '尚未在本章劃記文字。選取課文段落即可套用三色無塵室螢光標記。',
       note_drawer_export_md: '匯出筆記文件',
       note_drawer_all_notes: '前往筆記總覽 →',
@@ -157,7 +159,7 @@ import {
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 252 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 4.2.0',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 252 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 4.2.1',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜',
       atlas_stream_title: '晶圓多層微觀橫截面動態演變流',
       atlas_stream_aria: '晶圓橫截面演變圖',
@@ -328,7 +330,9 @@ import {
       note_drawer_title: 'Chapter Study Notes & Highlights',
       note_drawer_placeholder: 'Write chapter takeaways, process questions, or lab notes (auto-saved)...',
       note_drawer_saved: 'Saved automatically',
+      note_drawer_save_fail: 'Not saved: browser storage is full or disabled. Copy this text first.',
       note_drawer_hl_title: 'Chapter Highlights',
+      note_drawer_hl_lost: 'This text is not on the current page (highlighted in the other language, or the chapter has changed)',
       note_drawer_hl_empty: 'No highlights in this chapter yet. Select text in the article to highlight.',
       note_drawer_export_md: 'Export Markdown',
       note_drawer_all_notes: 'All Notes →',
@@ -352,7 +356,7 @@ import {
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 252 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v4.2.0',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 252 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v4.2.1',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -1139,7 +1143,8 @@ import {
     hideHighlightToolbar();
 
     // 捲動 >= 70% 自動判定章節已讀
-    if (document.body.classList.contains('is-chapter') && currentChapterId) {
+    // 換章時代碼先換、正文後到：畫面還是上一章時不能算新章已讀
+    if (document.body.classList.contains('is-chapter') && document.getElementById(`body-${currentChapterId}`)) {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
       if (scrollable <= 0 || (window.scrollY / scrollable) >= 0.70) {
         markChapterRead(currentChapterId);
@@ -1969,13 +1974,14 @@ import {
 
   const EXCLUDED_HIGHLIGHT_SELECTOR = '.engineering-object-mount, button, input, textarea, select, pre, svg, .callout-badge, .math';
 
-  function collectTextSegments(scopeEl) {
+  // withMarks：是否把已劃記的文字也算進去。新紀錄的位置要算（先劃後劃都不影響），舊紀錄的出現序號當時沒算
+  function collectTextSegments(scopeEl, withMarks = true) {
     if (!scopeEl) return [];
     const segments = [];
     const walker = document.createTreeWalker(scopeEl, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         const parent = node.parentElement;
-        if (!parent || parent.closest(EXCLUDED_HIGHLIGHT_SELECTOR) || parent.closest('mark.skh-hl')) {
+        if (!parent || parent.closest(EXCLUDED_HIGHLIGHT_SELECTOR) || (!withMarks && parent.closest('mark.skh-hl'))) {
           return NodeFilter.FILTER_REJECT;
         }
         return NodeFilter.FILTER_ACCEPT;
@@ -2017,50 +2023,54 @@ import {
     });
   }
 
-  function applyHighlightAtVirtualRange(scopeEl, matchStart, matchEnd, colorKey, hlId) {
-    const segments = collectTextSegments(scopeEl);
-    const hits = [];
+  const segmentText = segments => segments.map(seg => seg.node.nodeValue).join('');
+
+  function applyHighlightAtVirtualRange(segments, matchStart, matchEnd, colorKey, hlId) {
     for (const seg of segments) {
-      if (seg.globalEnd <= matchStart || seg.globalStart >= matchEnd) continue;
-      const localStart = Math.max(0, matchStart - seg.globalStart);
-      const localEnd = Math.min(seg.node.nodeValue.length, matchEnd - seg.globalStart);
-      if (localEnd > localStart) hits.push({ node: seg.node, start: localStart, end: localEnd });
+      const start = Math.max(0, matchStart - seg.globalStart);
+      const end = Math.min(seg.node.nodeValue.length, matchEnd - seg.globalStart);
+      if (end > start) wrapTextNodeSlice(seg.node, start, end, colorKey, hlId);
     }
-    for (const item of hits) {
-      wrapTextNodeSlice(item.node, item.start, item.end, colorKey, hlId);
+  }
+
+  // 有位置的紀錄：先看原位前後的文字對不對；課文前面增減過內容時，再找離原位最近、前後文字都相同的地方
+  function findAnchoredHighlight(fullText, { start, length, before, after }) {
+    const fits = pos => fullText.startsWith(before, pos - before.length) && fullText.startsWith(after, pos + length);
+    if (start >= before.length && fits(start)) return start;
+    let best = -1;
+    if (!before) return best;
+    for (let at = fullText.indexOf(before); at !== -1; at = fullText.indexOf(before, at + 1)) {
+      const pos = at + before.length;
+      if (fits(pos) && (best < 0 || Math.abs(pos - start) < Math.abs(best - start))) best = pos;
     }
+    return best;
   }
 
   function rehydrateChapterHighlights(chId, articleBody) {
     if (!chId || !articleBody) return;
-    const list = getAllHighlights().filter(h => h.chId === chId);
+    // 儲存時新的排前面；照劃的先後還原，出現序號才會與當時一致
+    const list = getAllHighlights().filter(h => h.chId === chId).reverse();
     for (const hl of list) {
-      const heading = hl.sectionId ? document.getElementById(hl.sectionId) : null;
-      const scopeEl = heading?.closest('.chapter-section') || articleBody;
-      const targetOcc = Number.isInteger(hl.occurrence) && hl.occurrence >= 0 ? hl.occurrence : 0;
-
-      const findInScope = (rootEl, occIndex) => {
-        const segs = collectTextSegments(rootEl);
-        const fullText = segs.map(s => s.node.nodeValue).join('');
-        let pos = -1;
-        let fromIdx = 0;
-        for (let i = 0; i <= occIndex; i += 1) {
-          pos = fullText.indexOf(hl.text, fromIdx);
-          if (pos === -1) break;
-          fromIdx = pos + 1;
-        }
-        return pos >= 0 ? { pos, end: pos + hl.text.length } : null;
+      const color = hl.color || 'amber';
+      if (Number.isInteger(hl.start)) {
+        const segments = collectTextSegments(articleBody);
+        const pos = findAnchoredHighlight(segmentText(segments), hl);
+        if (pos >= 0) applyHighlightAtVirtualRange(segments, pos, pos + hl.length, color, hl.id);
+        continue;
+      }
+      // 4.2.0 以前的紀錄只有文字、小標與出現序號。找不到第幾次出現時，全章只有一處才標，不猜位置
+      const nth = (scope, occurrence) => {
+        const segments = collectTextSegments(scope, false);
+        const fullText = segmentText(segments);
+        let pos = fullText.indexOf(hl.text);
+        for (let i = 0; i < occurrence && pos !== -1; i += 1) pos = fullText.indexOf(hl.text, pos + 1);
+        return pos === -1 ? null : { segments, pos };
       };
-
-      let match = findInScope(scopeEl, targetOcc);
-      let usedScope = scopeEl;
-      if (!match && scopeEl !== articleBody) {
-        match = findInScope(articleBody, 0);
-        usedScope = articleBody;
-      }
-      if (match) {
-        applyHighlightAtVirtualRange(usedScope, match.pos, match.end, hl.color || 'amber', hl.id);
-      }
+      const heading = hl.sectionId ? document.getElementById(hl.sectionId) : null;
+      const occurrence = Number.isInteger(hl.occurrence) ? hl.occurrence : 0;
+      const match = nth(heading?.closest('.chapter-section') || articleBody, occurrence)
+        || (nth(articleBody, 1) ? null : nth(articleBody, 0));
+      if (match) applyHighlightAtVirtualRange(match.segments, match.pos, match.pos + hl.text.length, color, hl.id);
     }
   }
 
@@ -2090,58 +2100,39 @@ import {
         return;
       }
 
-      const startEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
-      const sectionEl = startEl?.closest('.chapter-section') || articleBody;
-      const heading = sectionEl.querySelector('h2[id], h3[id]');
-      const sectionId = heading?.id || '';
-
-      let occurrence = 0;
-      const allSegs = collectTextSegments(sectionEl);
-      let startVirtualOffset = -1;
-      for (const seg of allSegs) {
-        if (seg.node === range.startContainer) {
-          startVirtualOffset = seg.globalStart + range.startOffset;
-          break;
-        }
-      }
-      if (startVirtualOffset >= 0) {
-        const prefixText = allSegs.map(s => s.node.nodeValue).join('').slice(0, startVirtualOffset);
-        let idx = 0;
-        while ((idx = prefixText.indexOf(selectedText, idx)) !== -1) {
-          occurrence += 1;
-          idx += 1;
-        }
-      }
-
-      const walker = document.createTreeWalker(articleBody, NodeFilter.SHOW_TEXT, {
-        acceptNode(node) {
-          const parent = node.parentElement;
-          if (!parent || parent.closest(EXCLUDED_HIGHLIGHT_SELECTOR) || parent.closest('mark.skh-hl')) {
-            return NodeFilter.FILTER_REJECT;
-          }
-          return range.intersectsNode(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
-        }
-      });
-      const slices = [];
-      let tn;
-      while ((tn = walker.nextNode())) {
-        const start = tn === range.startContainer ? range.startOffset : 0;
-        const end = tn === range.endContainer ? range.endOffset : tn.nodeValue.length;
-        if (end > start) slices.push({ node: tn, start, end });
-      }
-      if (!slices.length) {
+      // 選取範圍換算成全章文字裡的起點與終點，頭尾的空白不算
+      const segments = collectTextSegments(articleBody).filter(seg => range.intersectsNode(seg.node));
+      if (!segments.length) {
         hideHighlightToolbar();
         return;
       }
+      const first = segments[0];
+      const last = segments[segments.length - 1];
+      const allSegments = collectTextSegments(articleBody);
+      const fullText = segmentText(allSegments);
+      let start = first.globalStart + (first.node === range.startContainer ? range.startOffset : 0);
+      let end = last.node === range.endContainer ? last.globalStart + range.endOffset : last.globalEnd;
+      const picked = fullText.slice(start, end);
+      start += picked.length - picked.trimStart().length;
+      end -= picked.length - picked.trimEnd().length;
+      if (end <= start) {
+        hideHighlightToolbar();
+        return;
+      }
+      const heading = [...articleBody.querySelectorAll('h2[id], h3[id]')].findLast(el => range.comparePoint(el, 0) <= 0);
 
-      const saved = addHighlight(currentChapterId, selectedText, colorKey, { sectionId, occurrence });
+      const saved = addHighlight(currentChapterId, selectedText, colorKey, {
+        sectionId: heading?.id || '',
+        start,
+        length: end - start,
+        before: fullText.slice(Math.max(0, start - 40), start),
+        after: fullText.slice(end, end + 40)
+      });
       if (!saved || saved.ok === false) {
         hideHighlightToolbar();
         return;
       }
-      for (const s of slices) {
-        wrapTextNodeSlice(s.node, s.start, s.end, colorKey, saved.id);
-      }
+      applyHighlightAtVirtualRange(allSegments, start, end, colorKey, saved.id);
 
       window.getSelection()?.removeAllRanges();
       hideHighlightToolbar();
@@ -2205,13 +2196,23 @@ import {
     const headerBottom = document.querySelector('.app-header')?.getBoundingClientRect().bottom || 64;
     const minTop = Math.round(headerBottom + 8);
     const maxTop = Math.max(minTop, window.innerHeight - 52);
-    const left = Math.max(12, Math.min(rect.left + rect.width / 2 - 54, window.innerWidth - 130));
-    const rawTop = rect.top > headerBottom + 48 ? rect.top - 44 : rect.bottom + 8;
+    const left = Math.max(12, Math.min(rect.left + (rect.width - bar.offsetWidth) / 2, window.innerWidth - bar.offsetWidth - 12));
+    // 手機系統自己的選單在選取範圍上方、拖曳把手在下方，工具列放在把手下面
+    const rawTop = touchSelecting ? rect.bottom + 32 : rect.top > headerBottom + 48 ? rect.top - 44 : rect.bottom + 8;
     const top = Math.max(minTop, Math.min(rawTop, maxTop));
     bar.style.left = `${Math.round(left)}px`;
     bar.style.top = `${Math.round(top)}px`;
   }
 
+  // 觸控長按選字沒有 mouseup，改看選取範圍停下來沒有；滑鼠維持放開才出現
+  let touchSelecting = false;
+  let selectionTimer = 0;
+  document.addEventListener('pointerdown', e => { touchSelecting = e.pointerType === 'touch'; }, { capture: true, passive: true });
+  document.addEventListener('selectionchange', () => {
+    if (!touchSelecting) return;
+    clearTimeout(selectionTimer);
+    selectionTimer = setTimeout(updateHighlightToolbarFromSelection, 300);
+  });
   document.addEventListener('mouseup', () => setTimeout(updateHighlightToolbarFromSelection, 10));
   document.addEventListener('keyup', e => {
     if (e.shiftKey || e.key === 'Shift') setTimeout(updateHighlightToolbarFromSelection, 10);
@@ -2230,6 +2231,7 @@ import {
     host.innerHTML = items.map(hl => {
       const c = HIGHLIGHT_COLORS[hl.color] || HIGHLIGHT_COLORS.amber;
       const colorName = currentLang === 'en' ? c.nameEn : c.nameZh;
+      const placed = document.querySelector(`mark.skh-hl[data-hl-id="${CSS.escape(hl.id)}"]`);
       return `
         <div class="note-drawer-hl-item">
           <div class="labs-hl-head">
@@ -2240,13 +2242,29 @@ import {
             </div>
           </div>
           <blockquote class="labs-hl-quote is-${escapeHtml(c.id)}">${escapeHtml(hl.text)}</blockquote>
+          ${placed ? '' : `<p class="labs-muted-text">${escapeHtml(t.note_drawer_hl_lost)}</p>`}
         </div>
       `;
     }).join('');
   }
 
+  const unsavedNotes = new Map(); // 沒存成功的筆記，換章再回來時還看得到
+
+  function saveDrawerNote() {
+    const ta = noteDrawerEl.querySelector('#chapterNoteTextarea');
+    const chId = noteDrawerEl.dataset.chId; // 這份內容是哪一章的，不能用 currentChapterId：換章時它先換
+    const statusEl = noteDrawerEl.querySelector('#chapterNoteStatus');
+    const t = I18N[currentLang] || I18N.zh;
+    const { ok } = saveChapterNote(chId, ta.value);
+    if (ok) unsavedNotes.delete(chId);
+    else unsavedNotes.set(chId, ta.value);
+    statusEl.classList.toggle('is-err', !ok);
+    statusEl.textContent = ok ? t.note_drawer_saved : t.note_drawer_save_fail;
+  }
+
   function syncChapterNoteDrawerContent(chId) {
     if (!noteDrawerEl) return;
+    noteDrawerEl.dataset.chId = chId;
     const t = I18N[currentLang] || I18N.zh;
     const titleEl = noteDrawerEl.querySelector('#noteDrawerTitle');
     const ta = noteDrawerEl.querySelector('#chapterNoteTextarea');
@@ -2258,9 +2276,12 @@ import {
     if (titleEl) titleEl.textContent = `${t.note_drawer_title} (${chId.toUpperCase()})`;
     if (ta) {
       ta.placeholder = t.note_drawer_placeholder;
-      ta.value = getChapterNote(chId);
+      ta.value = unsavedNotes.get(chId) ?? getChapterNote(chId);
     }
-    if (statusEl) statusEl.textContent = '';
+    if (statusEl) {
+      statusEl.classList.toggle('is-err', unsavedNotes.has(chId));
+      statusEl.textContent = unsavedNotes.has(chId) ? t.note_drawer_save_fail : '';
+    }
     if (hlHeading) hlHeading.textContent = t.note_drawer_hl_title;
     if (exportBtn) exportBtn.textContent = t.note_drawer_export_md;
     if (allNotesLink) allNotesLink.textContent = t.note_drawer_all_notes;
@@ -2293,19 +2314,8 @@ import {
         </div>
       </div>
     `;
-    let saveTimer = null;
-    const ta = drawer.querySelector('#chapterNoteTextarea');
-    const statusEl = drawer.querySelector('#chapterNoteStatus');
-    ta?.addEventListener('input', () => {
-      if (!currentChapterId) return;
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => {
-        const res = saveChapterNote(currentChapterId, ta.value);
-        if (res.ok && statusEl) {
-          statusEl.textContent = (I18N[currentLang] || I18N.zh).note_drawer_saved;
-        }
-      }, 180);
-    });
+    // 每次輸入就存，不等計時：等待中換章會存到別章，關掉分頁會整段不見
+    drawer.querySelector('#chapterNoteTextarea').addEventListener('input', saveDrawerNote);
     drawer.querySelector('#closeNoteDrawerBtn')?.addEventListener('click', () => setChapterNoteDrawerOpen(false, true));
     drawer.querySelector('#drawerExportMdBtn')?.addEventListener('click', () => {
       const md = exportNotebookToMarkdown(currentLang);
@@ -2928,10 +2938,10 @@ import {
 
   // 列印時展開收合的長表格與範本段落，印完恢復原狀，讓紙本保留完整內容
   window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('details.table-fold:not([open]), details.section-fold:not([open])').forEach(el => { el.open = true; el.dataset.printOpened = '1'; });
+    document.querySelectorAll('details.table-fold:not([open]), details.section-fold:not([open]), details.sourced-table-details:not([open])').forEach(el => { el.open = true; el.dataset.printOpened = '1'; });
   });
   window.addEventListener('afterprint', () => {
-    document.querySelectorAll('details.table-fold[data-print-opened], details.section-fold[data-print-opened]').forEach(el => { el.open = false; delete el.dataset.printOpened; });
+    document.querySelectorAll('details[data-print-opened]').forEach(el => { el.open = false; delete el.dataset.printOpened; });
   });
 
   // 沿用現有彈窗入口，補齊焦點圈限、背景隔離與關閉後的焦點返回。
@@ -3531,7 +3541,8 @@ import {
   });
 
   // 跨模組學習狀態同步（匯入 JSON 備份、快測結算、OCAP 演練、筆記與劃記變更）
-  window.addEventListener(LEARNING_STATE_EVENT, () => {
+  window.addEventListener(LEARNING_STATE_EVENT, event => {
+    if (event.detail?.action === 'saveNote') return; // 筆記邊打邊存，不必每個字都重畫目錄與進度
     syncLearningSetsFromStore();
     updateStudyProgress();
     renderSidebar(chapterFilterEl ? chapterFilterEl.value : '');

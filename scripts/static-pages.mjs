@@ -269,10 +269,11 @@ ${chapterBody(chapter, lang, diagrams.get(meta.id))}
       });
     }
 
-    // 術語總表：沿用互動版的 renderGlossaryPage，移除需要 JS 的工具列（篩選、字母跳轉、筆數）與自帶的麵包屑
+    // 術語總表：沿用互動版的 renderGlossaryPage，移除需要 JS 的工具列（篩選、字母跳轉、筆數）、朗讀鈕與自帶的麵包屑
     const glossaryHtml = renderGlossaryPage(lang)
       .replace(/<nav class="route-crumb"[\s\S]*?<\/nav>/, '')
       .replace(/<div class="glossary-tools">[\s\S]*?<\/div>/, '')
+      .replace(/<button\b[^>]*class="btn-jargon-speech"[\s\S]*?<\/button>/g, '')
       .replace(/ data-search="[^"]*"/g, '');
     const glossaryLead = plainText(glossaryHtml.match(/<p class="home-lead">([\s\S]*?)<\/p>/)[1]);
     pages.push({
