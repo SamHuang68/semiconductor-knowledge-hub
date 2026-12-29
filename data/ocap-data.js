@@ -2,6 +2,7 @@
  * ocap-data.js
  * 晶圓廠異常反應處置程序 (Out-of-Control Action Plan, OCAP) 決策樹資料庫
  * 涵蓋全站 25 章正文與 3 篇附錄之標準異常觸發、緊急防堵 (Containment)、根因分析 (RCA) 與處置決策流程
+ * drill 是演練模式的章節專屬選項，覆寫 engineering-object-controls.js 的通用選項；沒有的章節只有通用選項，分頁顯示為「流程認識」
  */
 export const OCAP_TREES = {
   "ch00": {
@@ -96,7 +97,71 @@ export const OCAP_TREES = {
       }
     ],
     "preventionZh": "建立 FFU 濾網壓差微感測預警系統，出入口人員風淋室 (Air Shower) 強制加裝靜電除塵檢測。",
-    "preventionEn": "Install differential pressure sensors across FFUs; enforce ESD checks at personnel air showers."
+    "preventionEn": "Install differential pressure sensors across FFUs; enforce ESD checks at personnel air showers.",
+    "drill": {
+      "containment": {
+        "premature": {
+          "labelZh": "先把粒子計數器歸零，再等三個取樣區間確認是不是誤報",
+          "labelEn": "Zero the particle counter and wait three more intervals to rule out a false alarm",
+          "feedbackZh": "計數器可以之後再查。它已經連續 3 次超標，等待的這段時間，敞開的 FOUP 與負載口還在落塵。",
+          "feedbackEn": "The counter can be checked later. It has already failed three intervals in a row, and open FOUPs and load ports keep collecting particles while you wait."
+        },
+        "hardstop": {
+          "labelZh": "全廠停止派工，等微粒來源查清楚再一起恢復",
+          "labelEn": "Stop dispatch across the whole fab until the particle source is known",
+          "feedbackZh": "警報只指向這個 Bay。其他區的計數與氣流正常，全廠停工不會減少這裡的污染，卻讓所有產品延誤。",
+          "feedbackEn": "The alarm points to this bay only. Stopping bays with normal counts and airflow does nothing for the contamination here and delays every product."
+        }
+      },
+      "investigation": {
+        "premature": {
+          "labelZh": "派人進 Bay 擦拭機台與地板，計數一降就恢復作業",
+          "labelEn": "Send people in to wipe tools and floors, then resume as soon as counts drop",
+          "feedbackZh": "擦拭只清掉已經落下的微粒。氣流若還是亂的，微粒會再回來，而且人員走動本身就會揚塵。",
+          "feedbackEn": "Wiping removes only what has already settled. If the airflow is still disturbed the particles return, and people moving around raise more of them."
+        },
+        "hardstop": {
+          "labelZh": "先把整個 Bay 的 FFU 濾網全部換新，再回頭測氣流",
+          "labelEn": "Replace every FFU filter in the bay first, then test the airflow",
+          "feedbackZh": "濾網可能要換，但不是現在。還沒測氣流就不知道是哪一台、是不是濾網的問題；拆換又要停風、開天花板，會再帶來落塵。",
+          "feedbackEn": "A filter may need replacing, but not yet. Without an airflow test you do not know which unit failed or whether the filter is at fault, and opening the ceiling releases more particles."
+        }
+      },
+      "decision": {
+        "optimal": {
+          "labelZh": "量測可疑 FFU 的出風速與濾網下游微粒：微粒穿過濾網就是破損，風速掉下來先查馬達",
+          "labelEn": "Measure outlet velocity and downstream particles at the suspect FFU: particles passing the filter mean damage, a velocity drop points to the motor first",
+          "feedbackZh": "判斷有依據：兩種故障的處置不同，一個換濾網，一個修馬達，要靠量測結果才分得出來。",
+          "feedbackEn": "Sound basis: the two faults need different repairs, a new filter or a motor fix, and only the measurements tell them apart."
+        },
+        "premature": {
+          "labelZh": "計數器已經回到上限以下，判定是暫時現象，直接恢復作業",
+          "labelEn": "Counts are back under the limit, so treat it as a passing event and resume",
+          "feedbackZh": "停止作業後，計數本來就會下降，不代表氣流已經恢復。故障還在，一開門生產就會再超標。",
+          "feedbackEn": "Counts fall whenever work stops. That does not show the airflow has recovered, and the limit will be exceeded again once production restarts."
+        },
+        "hardstop": {
+          "labelZh": "不分故障種類，把這段時間在 Bay 內的晶圓全部判廢",
+          "labelEn": "Scrap every wafer that was in the bay, whatever the fault was",
+          "feedbackZh": "關在 FOUP 裡的晶圓沒有暴露；敞開過的可以送 RCA-1 洗淨再檢查，不必先判廢。",
+          "feedbackEn": "Wafers sealed in FOUPs were never exposed, and exposed wafers can go through an RCA-1 clean and inspection first."
+        }
+      },
+      "disposition": {
+        "premature": {
+          "labelZh": "濾網換好、正壓一恢復就開門生產，敞開過的批次照原排程往下走",
+          "labelEn": "Reopen as soon as the filter is replaced and pressure returns, and send exposed lots on as scheduled",
+          "feedbackZh": "太早了。正壓恢復後，還要等微粒回落到 1 count/ft³ 並置換 2 小時；敞開過的晶圓表面已有落塵，要先洗淨。",
+          "feedbackEn": "Too early. After pressure returns, counts must fall to 1 count/ft³ with a 2-hour purge, and exposed wafers already carry particles that need cleaning."
+        },
+        "hardstop": {
+          "labelZh": "計數已回到 1 count/ft³、也置換滿 2 小時，仍把整個 Bay 封閉一週觀察",
+          "labelEn": "Keep the bay closed for a week even though counts are at 1 count/ft³ and the 2-hour purge is done",
+          "feedbackZh": "重啟條件都達到了。繼續封閉不會多得到證據，之後的觀察可以靠計數器連續監測。",
+          "feedbackEn": "The restart conditions are met. Staying closed adds no evidence; continuous particle monitoring covers the follow-up."
+        }
+      }
+    }
   },
   "ch02": {
     "id": "ch02",
@@ -237,7 +302,71 @@ export const OCAP_TREES = {
       }
     ],
     "preventionZh": "每 50 批強制執行自動光罩自檢 (Pellicle Inspection)，並以 APC 閉迴路自動微調曝光能量。",
-    "preventionEn": "Enforce reticle pellicle inspection every 50 lots; apply APC closed-loop dose/focus feedback."
+    "preventionEn": "Enforce reticle pellicle inspection every 50 lots; apply APC closed-loop dose/focus feedback.",
+    "drill": {
+      "containment": {
+        "premature": {
+          "labelZh": "先重測這一批的 CD，結果出來以前曝光機照常跑下一批",
+          "labelEn": "Remeasure CD on this lot and let the scanner run the next lot meanwhile",
+          "feedbackZh": "重測可以做，但要先鎖批停派。等結果的時間裡，同一台曝光機可能又多做了幾批偏移的晶圓。",
+          "feedbackEn": "Remeasuring is fine once the lot is held and dispatch is stopped. While you wait, the same scanner may expose several more lots off target."
+        },
+        "hardstop": {
+          "labelZh": "黃光區所有曝光機一起停機，逐台重新校準",
+          "labelEn": "Take every scanner in the bay offline and recalibrate them one by one",
+          "feedbackZh": "超限的是這一台與這一批，其他曝光機沒有異常的證據。全部停機會堵住整條線最忙的一站。",
+          "feedbackEn": "Only this scanner and this lot are out of limits. Stopping the others without evidence blocks the busiest step in the line."
+        }
+      },
+      "investigation": {
+        "premature": {
+          "labelZh": "直接調整曝光劑量，把 CD 拉回目標值再繼續生產",
+          "labelEn": "Adjust the exposure dose to bring CD back to target and carry on",
+          "feedbackZh": "劑量可以把平均 CD 補回來，卻也蓋住光罩污染或對焦偏移。原因還在，可用的製程窗口反而變小。",
+          "feedbackEn": "Dose can pull the average CD back, but it hides reticle contamination or a focus shift. The cause remains and the usable process window shrinks."
+        },
+        "hardstop": {
+          "labelZh": "先拆下投影鏡組送原廠檢修，再判斷原因",
+          "labelEn": "Remove the projection optics for vendor service before looking for the cause",
+          "feedbackZh": "光罩穿透率、劑量感測器與對焦圖都可以在機上先查。先拆鏡組停機很久，裝回去還要重新驗機。",
+          "feedbackEn": "Reticle transmission, the dose sensor and the focus map can all be checked on the tool. Pulling the optics means long downtime and full requalification."
+        }
+      },
+      "decision": {
+        "optimal": {
+          "labelZh": "查 MES 的站點紀錄：還沒進蝕刻，圖形只在光阻上，可以去除重做；已經蝕刻，尺寸已轉到下層",
+          "labelEn": "Check the lot history in MES: before etch the pattern exists only in resist and can be stripped; after etch the CD is already in the layer below",
+          "feedbackZh": "判斷有依據：圖形還在光阻上就能重工，轉進下層膜之後，重新曝光也改不回來。",
+          "feedbackEn": "Sound basis: a pattern in resist can be reworked. Once it is in the underlying film, another exposure cannot bring it back."
+        },
+        "premature": {
+          "labelZh": "偏差不大，先送去蝕刻，再用蝕刻時間把 CD 補回來",
+          "labelEn": "The deviation is small, so send the lot to etch and correct CD with etch time",
+          "feedbackZh": "蝕刻補償要用事先驗證過的條件。超限的批次先往下送，等於把還能重工的晶圓變成只能判廢。",
+          "feedbackEn": "Etch compensation needs conditions qualified beforehand. Sending an out-of-limit lot onward turns reworkable wafers into scrap."
+        },
+        "hardstop": {
+          "labelZh": "不看做到哪一站，整批先判廢，重新投片",
+          "labelEn": "Scrap the whole lot and restart, whatever step it has reached",
+          "feedbackZh": "還沒蝕刻的晶圓只要去除光阻就能重做。沒查站點就判廢，前面所有製程的成本都白費了。",
+          "feedbackEn": "Wafers that have not been etched only need a resist strip. Scrapping them without checking wastes every earlier step."
+        }
+      },
+      "disposition": {
+        "premature": {
+          "labelZh": "去除光阻重照之後直接送蝕刻，不再量 CD 與套刻",
+          "labelEn": "Strip and re-expose, then go straight to etch without measuring CD and overlay again",
+          "feedbackZh": "重工後 CD 與套刻都要重量。原因若沒有排除，第二次曝光會偏在同一個地方，蝕刻後就沒有機會了。",
+          "feedbackEn": "CD and overlay must be measured again after rework. If the cause is still there, the second exposure is off in the same way, and etch removes the last chance to fix it."
+        },
+        "hardstop": {
+          "labelZh": "重工後 CD 與套刻都合格，仍把曝光機留在離線狀態，等下次保養",
+          "labelEn": "Leave the scanner offline until the next maintenance even though the reworked lot passes CD and overlay",
+          "feedbackZh": "原因已排除、量測也合格，就可以恢復派工。曝光機多停一天，前後站的排隊都會變長。",
+          "feedbackEn": "With the cause removed and the measurements in limits, the scanner can return to dispatch. Each extra day offline lengthens every queue around it."
+        }
+      }
+    }
   },
   "ch05": {
     "id": "ch05",
@@ -284,7 +413,71 @@ export const OCAP_TREES = {
       }
     ],
     "preventionZh": "設定 RF 射頻累積放電小時預防保養閥值 (RF Hour PM)，定期原位 NF3 電漿潔淨腔壁。",
-    "preventionEn": "Implement RF hour accumulation thresholds for in-situ NF3 plasma chamber clean cycles."
+    "preventionEn": "Implement RF hour accumulation thresholds for in-situ NF3 plasma chamber clean cycles.",
+    "drill": {
+      "containment": {
+        "premature": {
+          "labelZh": "讓已經排進來的兩批先做完，再鎖腔體換 Dummy 晶圓",
+          "labelEn": "Finish the two lots already queued, then lock the chamber and load a dummy wafer",
+          "feedbackZh": "順序反了。均勻度已經失真，先做完的這兩批也會一起超規；要先鎖腔體，再用 Dummy 確認。",
+          "feedbackEn": "The order is reversed. Uniformity is already off, so those two lots would fail as well. Lock the chamber first, then check with a dummy wafer."
+        },
+        "hardstop": {
+          "labelZh": "同一機台的其他腔體也一起鎖住，等這個腔體修好",
+          "labelEn": "Lock the other chambers on the same tool too until this one is repaired",
+          "feedbackZh": "異常出在這個腔體。其他腔體各有自己的量測紀錄，確認正常就能繼續生產。",
+          "feedbackEn": "The fault is in this chamber. The others have their own measurements and can keep running once those are confirmed normal."
+        }
+      },
+      "investigation": {
+        "premature": {
+          "labelZh": "先把沉積時間拉長，讓最薄的地方也達到目標厚度",
+          "labelEn": "Lengthen the deposition so that even the thinnest area reaches the target",
+          "feedbackZh": "拉長時間只會讓整片一起變厚，片內的厚薄差還在，最厚的地方會更超出規格。",
+          "feedbackEn": "More time makes the whole wafer thicker. The variation across the wafer stays, and the thickest area moves further out of spec."
+        },
+        "hardstop": {
+          "labelZh": "先破真空更換蓮蓬頭，再看均勻度有沒有回來",
+          "labelEn": "Vent the chamber and replace the showerhead first, then see whether uniformity returns",
+          "feedbackZh": "蓮蓬頭可能要換，但要等乾式潔淨與 Dummy 量測不合格之後。先破真空要重新抽真空與暖機，也分不出是沉積物還是零件造成的。",
+          "feedbackEn": "The showerhead may need replacing, but only after the dry clean and dummy check fail. Venting first costs pump-down and warm-up time, and you cannot tell residue from a bad part."
+        }
+      },
+      "decision": {
+        "optimal": {
+          "labelZh": "量 Dummy 晶圓的多點膜厚與微粒數，兩項都回到規格內才算通過",
+          "labelEn": "Measure multi-point thickness and particle count on the dummy wafer, and pass it only if both are in spec",
+          "feedbackZh": "判斷有依據：觸發條件有均勻度與微粒兩項，只看其中一項會放過另一項。",
+          "feedbackEn": "Sound basis: the trigger covers both uniformity and particles, so checking only one of them can let the other through."
+        },
+        "premature": {
+          "labelZh": "看 Dummy 晶圓的平均厚度達到目標值，就判定通過",
+          "labelEn": "Pass it once the average thickness on the dummy wafer reaches the target",
+          "feedbackZh": "平均厚度正確，邊緣與中心仍可能一厚一薄。這次的異常是均勻度，平均值看不出來。",
+          "feedbackEn": "The average can be right while the edge and center still differ. This excursion is about uniformity, which an average hides."
+        },
+        "hardstop": {
+          "labelZh": "不等 Dummy 晶圓量測，直接當作不合格，安排開腔",
+          "labelEn": "Treat it as a failure without waiting for the dummy measurement and schedule a chamber opening",
+          "feedbackZh": "乾式潔淨可能已經解決問題。少了這次量測，等於多付一次開腔與復機的時間。",
+          "feedbackEn": "The dry clean may already have fixed it. Skipping one measurement costs an unnecessary opening and recovery."
+        }
+      },
+      "disposition": {
+        "premature": {
+          "labelZh": "Dummy 晶圓不合格，但先解鎖跑產品，蓮蓬頭等下次保養再換",
+          "labelEn": "The dummy wafer failed, but unlock for production and replace the showerhead at the next maintenance",
+          "feedbackZh": "不合格就代表原因還在。先解鎖，接下來每一片產品都會帶著同樣的厚薄差。",
+          "feedbackEn": "A failed check means the cause is still there. Every product wafer run after unlocking will carry the same variation."
+        },
+        "hardstop": {
+          "labelZh": "Dummy 晶圓已合格，先前受影響的產品批仍全部判廢",
+          "labelEn": "Scrap all affected product lots even though the dummy wafer now passes",
+          "feedbackZh": "要逐批判定：膜太薄可以追加沉積，過厚的氧化層可以用 CMP 修整，微粒超標可以送清洗。",
+          "feedbackEn": "Judge lot by lot: thin film can be topped up, thick oxide can be trimmed by CMP, and particles can be cleaned off."
+        }
+      }
+    }
   },
   "ch06": {
     "id": "ch06",
@@ -331,7 +524,71 @@ export const OCAP_TREES = {
       }
     ],
     "preventionZh": "導入雙光譜多頻 OES 演算法防止單一光譜漂移，靜電吸盤加裝實時氦氣微洩漏警示器。",
-    "preventionEn": "Multi-wavelength OES algorithm preventing false endpoints; real-time backside He leak monitor."
+    "preventionEn": "Multi-wavelength OES algorithm preventing false endpoints; real-time backside He leak monitor.",
+    "drill": {
+      "containment": {
+        "premature": {
+          "labelZh": "改成固定時間蝕刻，讓後面的批次先跑完",
+          "labelEn": "Switch to a fixed etch time and let the queued lots finish",
+          "feedbackZh": "終點訊號失效時改用固定時間，等於不知道有沒有蝕刻到底就繼續跑。要先凍結傳輸，鎖住這一批。",
+          "feedbackEn": "With no endpoint signal, a fixed time means running without knowing whether the etch is complete. Freeze transfer and hold the lot first."
+        },
+        "hardstop": {
+          "labelZh": "蝕刻區所有機台一起停機，等終點偵測的原廠人員到場",
+          "labelEn": "Stop every etch tool in the bay until the endpoint vendor arrives",
+          "feedbackZh": "終點異常只出現在這個腔體。其他機台的訊號正常，沒有理由一起停。",
+          "feedbackEn": "The endpoint fault is on this chamber only. The other tools have normal signals and no reason to stop."
+        }
+      },
+      "investigation": {
+        "premature": {
+          "labelZh": "把終點判讀的門檻調低，讓這次的訊號能通過",
+          "labelEn": "Lower the endpoint threshold so that this signal passes",
+          "feedbackZh": "調低門檻只是讓警報不響。蝕刻速率若真的變慢，晶圓還是沒有蝕刻到底。",
+          "feedbackEn": "A lower threshold only silences the alarm. If the etch rate has really dropped, the wafers are still under-etched."
+        },
+        "hardstop": {
+          "labelZh": "先開腔更換靜電吸盤，再檢查氣體流量",
+          "labelEn": "Open the chamber and replace the electrostatic chuck before checking gas flow",
+          "feedbackZh": "氣體流量、氦氣背冷洩漏率與終點訊號都有紀錄，不用開腔就能先查。先換零件，停機久又可能換錯。",
+          "feedbackEn": "Gas flow, backside helium leak rate and the endpoint trace are all logged and need no chamber opening. Replacing parts first costs downtime and may target the wrong one."
+        }
+      },
+      "decision": {
+        "optimal": {
+          "labelZh": "量剩餘光阻厚度，和補刻所需時間會消耗的光阻相比，夠用才補刻",
+          "labelEn": "Measure the remaining resist and compare it with what the extra etch time will consume; continue only if there is enough",
+          "feedbackZh": "判斷有依據：補刻時光阻也會跟著變薄，要兩個數字相比，才知道撐不撐得到蝕刻完成。",
+          "feedbackEn": "Sound basis: the resist keeps thinning during the extra etch, so only comparing the two numbers shows whether it will last."
+        },
+        "premature": {
+          "labelZh": "看蝕刻深度差多少就補多少時間，光阻不另外量",
+          "labelEn": "Add etch time to match the missing depth and skip the resist measurement",
+          "feedbackZh": "光阻若先用完，原本要保護的地方也會被蝕刻到，蝕刻不足就變成無法挽回的損傷。",
+          "feedbackEn": "If the resist runs out first, the areas it protects are etched as well, and an under-etch becomes damage that cannot be undone."
+        },
+        "hardstop": {
+          "labelZh": "只要蝕刻深度不足，一律判廢",
+          "labelEn": "Scrap every wafer whose etch depth is short",
+          "feedbackZh": "蝕刻不足還有補救的機會。光阻若還夠，算好時間就能補刻，不必先判廢。",
+          "feedbackEn": "An under-etch can still be recovered. If enough resist remains, a calculated extra etch finishes the job."
+        }
+      },
+      "disposition": {
+        "premature": {
+          "labelZh": "補刻完直接去除光阻，不先量蝕刻深度",
+          "labelEn": "Strip the resist right after the extra etch without measuring depth first",
+          "feedbackZh": "去除光阻之後就沒有保護層，發現深度還是不夠也不能再補。要先量深度，合格再去光阻。",
+          "feedbackEn": "Once the resist is gone there is no protection for another etch. Measure depth first, then strip when it passes."
+        },
+        "hardstop": {
+          "labelZh": "補刻後深度與線寬都合格，仍把整批無限期留置",
+          "labelEn": "Keep the lot on hold indefinitely even though depth and CD pass after the extra etch",
+          "feedbackZh": "量測已經符合規格，就可以放行。繼續留置不會讓晶圓更好，只會佔住在製品與交期。",
+          "feedbackEn": "The measurements meet spec, so the lot can be released. Holding it longer improves nothing and ties up WIP and delivery."
+        }
+      }
+    }
   },
   "ch07": {
     "id": "ch07",

@@ -193,7 +193,16 @@ async function measure(page, svg, view) {
   seen.add(meta.signature);
   checkSize(meta, view);
   const shot = async probe => { await svg.evaluate((s, probe) => { s.dataset.probe = probe; }, probe); return (await svg.screenshot()).toString('base64'); };
-  const mask = await shot('mask'), hide = await shot('hide');
+  // 上方晚到的內容會把圖往下推，兩張就對不齊、量不到筆畫；拍照前後位置不同就重拍
+  const place = () => svg.evaluate(s => { const r = s.getBoundingClientRect(); return [r.left + scrollX, r.top + scrollY, r.width, r.height].map(Math.round).join(); });
+  let mask, hide, still = false;
+  for (let tries = 0; !still && tries < 5; tries++) {
+    const before = await place();
+    mask = await shot('mask');
+    hide = await shot('hide');
+    still = before === await place();
+  }
+  if (!still) sizeFails.add(`${view} 一直在移動，沒辦法量測`);
   await svg.evaluate(s => { delete s.dataset.probe; });
   if (shotDir) await writeFile(path.join(shotDir, `${view}.png`.replace(/[^\p{L}\p{N}.@#=-]+/gu, '_')), await svg.screenshot());
   const rated = await page.evaluate(compare, { mask, hide, texts: meta.texts });

@@ -400,7 +400,7 @@ const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
 const appJs = fs.readFileSync(path.join(ROOT_DIR, 'app.js'), 'utf8');
 const pkgJson = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
 
-assert.equal(pkgJson.version, '4.2.2', 'package.json 版本號必須為 4.2.2');
+assert.equal(pkgJson.version, '4.3.0', 'package.json 版本號必須為 4.3.0');
 // 3.0.0 起預設語言改為繁體中文（與 I18N.zh 同步），頁尾版本以繁體中文格式出現
 assert.ok(indexHtml.includes(`版本 ${pkgJson.version}`), 'index.html 頁尾版本必須與 package.json 一致');
 assert.ok(appJs.includes(`版本 ${pkgJson.version}`), 'app.js 中文頁尾版本必須與 package.json 一致');
@@ -473,3 +473,60 @@ for (const lang of ['zh', 'en']) assert.doesNotMatch(Object.values(generate8dFro
 console.log('[PASS] 模擬器數值基準與 8D 結論：文獻值、物理方向、與章節速算器一致');
 
 console.log('=== 190 輪結構化工程優化驗證大滿貫 (Rounds 1–190) 全數通過 (0 錯誤) ===');
+
+// OCAP 演練（4.3.0）：選項不寫明答案，每階段一個正確答案，決策關卡問的是判準；有專屬題目的章節四個階段都要換掉通用的錯誤選項
+const { buildOcapDrillStages } = await import(`file://${ROOT_DIR}/engineering-object-controls.js`);
+const plain = buildOcapDrillStages({ ...OCAP_TREES.ch18, drill: undefined });
+for (const [id, tree] of Object.entries(OCAP_TREES)) {
+  const stages = buildOcapDrillStages(tree);
+  stages.forEach((stage, at) => {
+    assert.equal(stage.choices.filter(choice => choice.isOptimal).length, 1, `${id} 第 ${at + 1} 階段應恰有一個正確答案`);
+    for (const choice of stage.choices) {
+      assert.ok(!/依 OCAP|OCAP (?:containment|investigation|gate|disposition)/.test(choice.labelZh + choice.labelEn), `${id} 第 ${at + 1} 階段的選項寫明了答案：${choice.labelZh}`);
+      if (tree.drill && !choice.isOptimal) assert.ok(!plain[at].choices.some(item => item.labelZh === choice.labelZh || item.feedbackEn === choice.feedbackEn), `${id} 第 ${at + 1} 階段還在用通用選項：${choice.labelZh}`);
+    }
+  });
+  const judged = stages[2].choices.find(choice => choice.isOptimal);
+  assert.ok(!judged.labelZh.includes(tree.steps[3].textZh) && stages[2].standardZh.includes(judged.labelZh), `${id} 的決策關卡應問用什麼判斷，不是重複那個問題`);
+}
+assert.deepEqual(Object.keys(OCAP_TREES).filter(id => OCAP_TREES[id].drill), ['ch01', 'ch04', 'ch05', 'ch06'], '有專屬演練題目的章節');
+
+// 備份（4.3.0）：合併不丟任何一邊；寫到一半失敗時，原有紀錄要全部放回
+const memory = new Map();
+let failOn = '';
+globalThis.localStorage = {
+  getItem: key => memory.get(key) ?? null,
+  removeItem: key => memory.delete(key),
+  setItem: (key, value) => { if (key === failOn) { failOn = ''; throw new Error('QuotaExceededError'); } memory.set(key, String(value)); }
+};
+const learning = await import(`file://${ROOT_DIR}/learning-state.js`);
+const put = (key, value) => memory.set(key, JSON.stringify(value));
+const at = day => `2026-12-${day}T00:00:00.000Z`;
+put('semi_read_chapters', ['ch01']);
+put('semi_quiz_records', { ch04: { bestScore: 4, total: 4, attempts: 2, lastAttemptAt: at('01'), wrongIndices: [] } });
+put('semi_user_chapter_notes', { ch04: { text: '甲', updatedAt: at('01') } });
+const incoming = JSON.stringify({ schema: 'skh-learning-backup-v1', exportedAt: at('20'), data: {
+  semi_read_chapters: ['ch02'],
+  semi_quiz_records: { ch04: { bestScore: 2, total: 4, attempts: 1, lastAttemptAt: at('10'), wrongIndices: [1, 3] } },
+  semi_user_chapter_notes: { ch04: { text: '乙', updatedAt: at('10') } }
+} });
+const beforeImport = JSON.stringify([...memory].sort());
+const preview = learning.previewLearningBackup(incoming);
+assert.deepEqual([preview.current.read, preview.backup.read, preview.merged.read], [1, 1, 2], '比對的已讀章節數');
+assert.equal(JSON.stringify([...memory].sort()), beforeImport, '比對時不可寫入');
+failOn = 'semi_user_chapter_notes';
+const failedImport = learning.importAllLearningData(incoming, { mode: 'replace' });
+assert.ok(!failedImport.ok && /[\u4e00-\u9fff]/.test(failedImport.errorZh), '寫入失敗要有中文說明');
+assert.equal(JSON.stringify([...memory].sort()), beforeImport, '寫入失敗後，原有紀錄必須全部放回');
+assert.ok(learning.importAllLearningData(incoming, { mode: 'merge' }).ok);
+const kept = key => JSON.parse(memory.get(key));
+assert.deepEqual(kept('semi_read_chapters'), ['ch01', 'ch02']);
+assert.deepEqual([kept('semi_quiz_records').ch04.bestScore, kept('semi_quiz_records').ch04.wrongIndices], [4, [1, 3]], '合併保留最高分與最近一次的錯題');
+assert.ok(['甲', '乙'].every(text => kept('semi_user_chapter_notes').ch04.text.includes(text)), '同一章兩份不同的筆記都要留下');
+learning.setLastReadPlace('ch04', { zh: { id: 'a', text: '甲節' }, en: { id: 'b', text: 'B' } }, 41);
+learning.setLastRead('ch04');
+assert.equal(learning.getLastRead().place.zh.text, '甲節', '重新打開同一章，不可忘記讀到哪一節');
+learning.setLastRead('ch05');
+assert.equal(learning.getLastRead().place, undefined, '換了一章，不可帶著上一章的位置');
+delete globalThis.localStorage;
+console.log('[PASS] OCAP 演練 28 章選項與判準、備份比對／合併／失敗還原、續讀位置（4.3.0）');

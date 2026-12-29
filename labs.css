@@ -1445,6 +1445,10 @@
     margin-bottom: 24px;
   }
 
+  .labs-wrong-section + .labs-domain-section {
+    margin-top: 32px;
+  }
+
   .labs-domain-section h2,
   .labs-wrong-section h2 {
     margin: 0 0 12px;
@@ -1916,6 +1920,50 @@
     gap: 6px;
     font-size: 13.5px;
     font-weight: 600;
+  }
+
+  /* 匯入前的比對 */
+  .labs-import-compare {
+    display: grid;
+    gap: 10px;
+    padding: 16px 18px;
+    border: 1px solid var(--ds-accent);
+    border-radius: var(--ds-radius);
+    background: var(--ds-surface-2);
+    scroll-margin-block: calc(var(--header-height) + 16px) 16px;
+  }
+
+  .labs-import-compare h4 {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .labs-import-compare table {
+    width: 100%;
+    max-width: 560px;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .labs-import-compare :is(th, td) {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--ds-line);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .labs-import-compare :is(th:first-child, tbody th) {
+    text-align: left;
+    font-weight: 600;
+  }
+
+  /* 從別處進來時停在該分頁的標題，不被固定頁首蓋住 */
+  #labsSimStage,
+  #labsWrongHeading,
+  #labsTopoHeading,
+  #labsNbHeading,
+  .labs-toolbox-section {
+    scroll-margin-top: calc(var(--header-height) + 20px);
   }
 
   .labs-backup-status {

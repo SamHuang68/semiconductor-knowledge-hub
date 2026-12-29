@@ -50,7 +50,9 @@ try {
     assert.ok(title, `${file} 缺 <title>`);
     assert.ok(!titles.has(title), `${file} 標題與 ${titles.get(title)} 重複：${title}`);
     titles.set(title, file);
-    const desc = html.match(/<meta name="description" content="([^"]+)">/)?.[1] || '';
+    const desc = (html.match(/<meta name="description" content="([^"]+)">/)?.[1] || '').replace(/&(?:quot|amp|lt|gt|#39);/g, '·'); // 一個字元編碼算一個字
+    assert.ok(!/[←→]/.test(desc), `${file} 的描述抓到前後章導覽：${desc}`);
+    assert.ok(html.includes('href="../../#labs"') || html.includes('href="../#labs"'), `${file} 頁尾缺互動實驗室入口`);
     assert.ok([...desc].length >= 20 && [...desc].length <= 160, `${file} 描述長度不合理（${[...desc].length}）`);
     const canonicals = [...html.matchAll(/<link rel="canonical" href="([^"]+)">/g)].map(m => m[1]);
     assert.deepEqual(canonicals, [pageUrl], `${file} canonical 須為自身絕對網址`);

@@ -7,6 +7,7 @@
  * 3. 側欄與按鍵換章、略過連結、視窗中的快捷鍵、斷線時的說明與重試、靜態頁進互動版的語言。
  *
  * 4. 術語表、實驗室、筆記、劃記、錯題與手機數據圖：4.x 改版時上線才發現的故障（4.2.1）。
+ * 5. 學習流程：續讀位置、章末模擬器、搜尋工具、實驗室的停留位置與鍵盤焦點、OCAP 演練、匯入備份（4.3.0）。
  *
  * 用法：node scripts/build-site.mjs && node scripts/verify-routes.mjs [只跑名稱含這段文字的檢查]
  * 外部網址一律擋掉，不需要網路。GitHub 只跑 Chrome；改到捲動或位置時，本機再用 ENGINE=firefox 與 ENGINE=webkit 各跑一次，三種瀏覽器補捲動的時機不同。
@@ -1314,7 +1315,7 @@ check('劃記：重複的詞、含數學式的句子與跨段長文，重新整�
   const failures = [];
   for (const lang of ['zh', 'en']) {
     const page = await open({ lang });
-    await go(page, 'ch04');
+    await go(page, 'ch07'); // 中英文都有重複的詞、數學式，和中間沒有圖隔開的相鄰長段落
     await page.evaluate(() => document.querySelectorAll('.article-body details').forEach(el => { el.open = true; })); // 含數學式的句子在收合的全文裡
     const picks = await page.evaluate(isEn => {
       const word = isEn ? 'resist' : '光阻';
@@ -1347,7 +1348,7 @@ check('劃記：重複的詞、含數學式的句子與跨段長文，重新整�
     // 先劃後面的、再劃前面的：還原順序與出現次數都會影響舊版
     for (const [name, pick] of Object.entries(picks)) {
       if (name === 'size') continue;
-      if (!pick) { failures.push(`${lang}：第 4 章找不到「${name}」可以劃的地方，請換一章`); continue; }
+      if (!pick) { failures.push(`${lang}：第 7 章找不到「${name}」可以劃的地方，請換一章`); continue; }
       await highlight(page, pick);
     }
     const before = await marked(page);
@@ -1443,6 +1444,243 @@ check('管制圖的界線標籤對準圖上的線（4.2.1）', async () => {
       });
     });
   });
+});
+
+const headerBottom = page => page.evaluate(() => Math.round(document.querySelector('.app-header').getBoundingClientRect().bottom));
+const topOf = (page, selector) => page.locator(selector).first().evaluate(el => Math.round(el.getBoundingClientRect().top));
+
+check('首頁的繼續閱讀：寫出讀到哪一節，按下去就回到那一節，換語言也對得上（4.3.0）', async () => {
+  const failures = [];
+  for (const viewport of [DESKTOP, PHONE]) {
+    const page = await open({ viewport });
+    await go(page, 'ch04');
+    await page.evaluate(() => {
+      const heading = document.querySelectorAll('.article-body h2[id]')[4];
+      window.scrollTo({ top: heading.getBoundingClientRect().top + window.scrollY + 200, behavior: 'instant' });
+    });
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('semi_last_read') || '{}').place);
+    await page.waitForTimeout(600); // 上方的互動模型到位後會再對準一次
+    const { place, pct } = (await stored(page, 'semi_last_read'));
+    if (!(pct > 0 && pct <= 100)) failures.push(`${viewport.width}px 進度記成 ${pct}`);
+    // 重新打開同一章、還沒開始讀就離開，不會忘記上次的位置
+    await go(page, 'home');
+    await page.evaluate(() => { window.scrollTo({ top: 900, behavior: 'instant' }); location.hash = '#ch04'; });
+    await ready(page);
+    await page.waitForTimeout(500);
+    for (const lang of ['zh', 'en']) {
+      await go(page, 'home');
+      if (lang === 'en') await page.locator('.lang-btn[data-lang="en"]').evaluate(el => el.click()); // 手機的語言鍵在「更多」裡
+      const bar = page.locator('#homeContinueBar');
+      if (!(await bar.innerText()).includes(place[lang].text)) failures.push(`${viewport.width}px ${lang} 的續讀列沒有寫出「${place[lang].text}」`);
+      if (await bar.locator('.home-continue-pill').count() !== 4) failures.push('續讀列少了統計數字');
+      await bar.locator('.home-continue-cta').click();
+      await page.waitForFunction(() => location.hash.startsWith('#ch04?place='));
+      await ready(page);
+      await page.waitForTimeout(600);
+      const off = await page.evaluate(id => Math.round(document.getElementById(id).getBoundingClientRect().top), place[lang].id) - await headerBottom(page);
+      if (off < 0 || off > 60) failures.push(`${viewport.width}px ${lang} 按繼續閱讀後，小標離頁首 ${off}px`);
+    }
+    failures.push(...page.errors);
+  }
+  return failures;
+});
+
+check('章末列出這一章的模擬器並打得開；沒有模擬器的章節不顯示（4.3.0）', async () => {
+  const failures = [];
+  const page = await open();
+  await go(page, 'home');
+  const sims = await page.evaluate(async () => (await import('./labs-catalog.js')).LABS_SIMULATORS.map(sim => ({ chapterId: sim.chapterId, route: sim.route, title: sim.titleZh })));
+  for (const chapter of ['ch04', 'ch17', 'ch02']) {
+    await go(page, chapter);
+    const want = sims.filter(sim => sim.chapterId === chapter);
+    const pager = page.locator('#chapterPagerEnd');
+    await pager.evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await page.waitForTimeout(600);
+    const got = await page.locator('.chapter-sim-link').evaluateAll(links => links.map(a => a.getAttribute('href')));
+    if (got.join() !== want.map(sim => sim.route).join()) failures.push(`${chapter} 章末列出 ${got.join() || '（無）'}，應為 ${want.map(sim => sim.route).join() || '（無）'}`);
+    if (await page.locator('#chapterSims').isVisible() !== Boolean(want.length)) failures.push(`${chapter} 的模擬器區塊該${want.length ? '顯示' : '隱藏'}`);
+    if (!got.length) continue;
+    await page.locator('.chapter-sim-link').last().click();
+    await page.locator('#labsActiveSimTitle').waitFor();
+    if (await page.locator('#labsActiveSimTitle').innerText() !== want.at(-1).title) failures.push(`${chapter} 打開的不是「${want.at(-1).title}」`);
+  }
+  failures.push(...page.errors);
+  return failures;
+});
+
+check('搜尋：查得到實驗室的入口與工具名稱，查名詞先到說明它的那一段（4.3.0）', async () => {
+  const failures = [];
+  const page = await open();
+  await go(page, 'home');
+  await page.keyboard.press('Control+k');
+  const search = async text => {
+    await page.locator('#searchModalInput').fill(text);
+    await page.waitForTimeout(500);
+    return page.evaluate(() => {
+      const order = [...document.querySelectorAll('.search-result-jump')].filter(el => el.dataset.launchTool || el.dataset.searchTarget); // 術語定義永遠在最上面，不比
+      return order.map(el => (el.dataset.launchTool ? `工具 ${el.dataset.launchTool}` : '章節'));
+    });
+  };
+  for (const [text, key] of [['單位換算', 'unit'], ['筆記', 'page:#labs/notebook'], ['備份', 'page:#labs/notebook'], ['錯題', 'page:#labs/wrong-review'], ['labs', 'page:#labs'], ['實驗室', 'page:#labs']]) {
+    const [first] = await search(text);
+    if (first !== `工具 ${key}`) failures.push(`查「${text}」第一筆是「${first || '沒有結果'}」，應為 ${key}`);
+  }
+  await search('單位換算');
+  for (const viewport of [DESKTOP, PHONE]) {
+    await page.setViewportSize(viewport);
+    const share = await page.locator('.search-tool-card').first().evaluate(card => card.firstElementChild.offsetWidth / card.offsetWidth);
+    if (share < 0.5) failures.push(`${viewport.width}px 工具卡的文字只剩卡片寬的 ${Math.round(share * 100)}%，被按鈕擠扁`);
+  }
+  await page.setViewportSize(DESKTOP);
+  const litho = await search('微影');
+  if (litho.slice(0, litho.indexOf('章節')).length > 1) failures.push(`查章名「微影」時，工具在章節前排了 ${litho.indexOf('章節')} 個`);
+  await search('錯題');
+  await page.locator('.search-tool-launch').first().click();
+  await page.waitForFunction(() => location.hash === '#labs/wrong-review').catch(() => failures.push('從搜尋打不開錯題複習'));
+  failures.push(...page.errors);
+  return failures;
+});
+
+check('實驗室的子頁：從別處進來停在自己的標題，頁內換分頁時畫面不動、焦點留在分頁上（4.3.0）', async () => {
+  const failures = [];
+  for (const viewport of [DESKTOP, PHONE]) {
+    const page = await open({ viewport });
+    for (const [route, selector] of [['labs/wrong-review', '#labsWrongHeading'], ['labs/tools', '.labs-toolbox-section'], ['labs/topology', '#labsTopoHeading'], ['labs/notebook', '#labsNbHeading'], ['labs/sim/signal_reading', '#labsSimStage']]) {
+      await go(page, route);
+      await page.waitForTimeout(300);
+      const off = await topOf(page, selector) - await headerBottom(page);
+      const atEnd = await page.evaluate(() => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2);
+      if (off < 0 || (off > 60 && !atEnd)) failures.push(`${viewport.width}px #${route} 的標題離頁首 ${off}px`);
+    }
+    await go(page, 'labs');
+    if (await page.evaluate(() => window.scrollY) !== 0) failures.push(`${viewport.width}px #labs 沒有從頁首開始`);
+    const tab = page.locator('[data-labs-tab="topology"]');
+    await tab.scrollIntoViewIfNeeded();
+    const before = await tab.evaluate(el => Math.round(el.getBoundingClientRect().top));
+    await tab.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => location.hash === '#labs/topology');
+    await page.waitForTimeout(400);
+    const after = await tab.evaluate(el => Math.round(el.getBoundingClientRect().top));
+    if (Math.abs(after - before) > 2) failures.push(`${viewport.width}px 換分頁後，分頁列移動 ${after - before}px`);
+    if (!await tab.evaluate(el => el === document.activeElement)) failures.push(`${viewport.width}px 換分頁後焦點不在分頁上`);
+    failures.push(...page.errors);
+  }
+  return failures;
+});
+
+check('只用鍵盤操作實驗室：選節點、選答案、關掉快測後，焦點都還在原處；選單裡按字母不會觸發快捷鍵（4.3.0）', async () => {
+  const failures = [];
+  const page = await open();
+  await go(page, 'home');
+  await page.evaluate(key => localStorage.setItem(key, JSON.stringify({ ch04: { bestScore: 3, total: 4, attempts: 1, lastAttemptAt: '', wrongIndices: [0, 1] } })), QUIZ);
+  const press = async (selector, label, key = 'Enter') => {
+    await page.locator(selector).focus();
+    await page.keyboard.press(key);
+    await page.waitForTimeout(250);
+    if (!await page.evaluate(sel => document.activeElement?.matches(sel), selector)) failures.push(`${label}後焦點跑到 ${await page.evaluate(() => document.activeElement.id || document.activeElement.className || document.activeElement.tagName)}`);
+  };
+  await go(page, 'labs/topology');
+  await press('[data-topo-node="ch12"]', '選知識拓撲的節點');
+  await go(page, 'labs/wrong-review');
+  await press('[data-wrong-pick="ch04:0:1"]', '選錯題的答案');
+  await go(page, 'labs/tools');
+  const opener = '[data-open-modal="quiz:ch04"]';
+  await page.locator(opener).focus();
+  await page.keyboard.press('Enter');
+  await page.locator('.quiz-modal[open]').waitFor();
+  for (let left = 4; left > 0; left -= 1) {
+    await page.locator('.quiz-opt-btn').first().click();
+    await page.locator('.quiz-submit-btn').click();
+    await page.locator('.quiz-next-btn').click();
+  }
+  await page.locator('.quiz-modal').waitFor({ state: 'detached' });
+  await page.waitForTimeout(200);
+  if (!await page.evaluate(sel => document.activeElement?.matches(sel), opener)) failures.push('做完快測關掉視窗後，焦點沒有回到打開它的按鈕');
+  await go(page, 'labs/notebook');
+  await page.locator('#labsNbChapterFilter').focus();
+  const hash = await page.evaluate(() => location.hash);
+  for (const key of ['ArrowLeft', 'ArrowRight', 'm', 't', '/']) await page.keyboard.press(key);
+  await page.waitForTimeout(200);
+  if (await page.evaluate(() => location.hash) !== hash || await page.locator('dialog[open]').count()) failures.push('在下拉選單裡按鍵，觸發了全站快捷鍵');
+  failures.push(...page.errors);
+  return failures;
+});
+
+check('OCAP 演練：選項每次重排、正確答案不寫明；只有專屬題目的章節叫演練（4.3.0）', async () => {
+  const failures = [];
+  const page = await open();
+  await go(page, 'labs/tools');
+  const places = new Set();
+  for (let round = 0; round < 12; round += 1) {
+    await page.locator('[data-open-modal="ocap:ch04"]').click();
+    await page.locator('.ocap-mode-tab[data-ocap-mode="drill"]').click();
+    const choices = await page.locator('.ocap-drill-choice').evaluateAll(list => list.map(el => ({ idx: el.dataset.choiceIdx, text: el.innerText })));
+    if (choices.some(item => /依 OCAP/.test(item.text))) failures.push('選項寫明了「依 OCAP」');
+    if (choices.map(item => item.text.trim()[0]).join('') !== 'ABC') failures.push('選項的字母沒有照畫面順序');
+    places.add(choices.findIndex(item => item.idx === '0'));
+    await page.keyboard.press('Escape');
+    await page.locator('.ocap-modal').waitFor({ state: 'detached' });
+  }
+  if (places.size < 2) failures.push('打開 12 次，正確答案都在同一個位置');
+  for (const [chapter, name] of [['ch04', '實戰演練模式'], ['ch18', '流程認識']]) {
+    await page.locator(`[data-open-modal="ocap:${chapter}"]`).click();
+    const label = await page.locator('.ocap-mode-tab[data-ocap-mode="drill"]').innerText();
+    if (label.trim() !== name) failures.push(`${chapter} 的分頁寫「${label}」，應為「${name}」`);
+    await page.keyboard.press('Escape');
+  }
+  // 每一階段都選對，才會得到「符合標準」
+  await page.locator('[data-open-modal="ocap:ch06"]').click();
+  await page.locator('.ocap-mode-tab[data-ocap-mode="drill"]').click();
+  for (const right of ['0', '1', '2', '0']) {
+    await page.locator(`.ocap-drill-choice[data-choice-idx="${right}"]`).click();
+    if (!await page.locator('.ocap-drill-feedback.is-optimal').count()) failures.push(`選了正確答案（原編號 ${right}）卻判成偏差`);
+    await page.locator('.ocap-drill-next-btn').click();
+  }
+  if (await page.locator('.ocap-drill-compare tr.is-optimal').count() !== 4) failures.push('四個階段都選對，結算表卻不是四個符合');
+  failures.push(...page.errors);
+  return [...new Set(failures)];
+});
+
+check('匯入備份：先比對再寫入，可以合併、取代或取消；內容不完整時說明原因並留著貼上的字（4.3.0）', async () => {
+  const failures = [];
+  const page = await open();
+  await go(page, 'home');
+  const note = text => ({ text, updatedAt: '2026-12-01T00:00:00.000Z' });
+  const mine = { semi_read_chapters: ['ch01', 'ch02'], [NOTES]: { ch04: note('這台的筆記') } };
+  const backup = JSON.stringify({ schema: 'skh-learning-backup-v1', exportedAt: '2026-12-20T00:00:00.000Z', data: { semi_read_chapters: ['ch02', 'ch03'], [NOTES]: { ch04: note('備份的筆記'), ch05: note('第五章') } } });
+  const reset = () => page.evaluate(data => { for (const [key, value] of Object.entries(data)) localStorage.setItem(key, JSON.stringify(value)); }, mine);
+  const paste = async text => {
+    await reset();
+    await go(page, 'labs/notebook');
+    await page.locator('#labsImportJsonText').fill(text);
+    await page.locator('#labsImportJsonBtn').click();
+  };
+  await paste(backup.slice(0, -20));
+  const status = await page.locator('#labsBackupStatus').innerText();
+  if (!/[\u4e00-\u9fff]/.test(status.replace('匯入失敗：', ''))) failures.push(`錯誤說明不是中文：${status}`);
+  if (await page.locator('#labsImportJsonText').inputValue() !== backup.slice(0, -20)) failures.push('匯入失敗後，貼上的內容不見了');
+
+  await paste(backup);
+  const rows = await page.locator('#labsImportCompare tbody tr').evaluateAll(list => list.map(tr => [...tr.children].map(td => td.innerText).join(' ')));
+  for (const want of ['已讀章節 2 2 3', '章節筆記 1 2 2']) if (!rows.includes(want)) failures.push(`比對表沒有「${want}」：${rows.slice(0, 5).join('｜')}`);
+  if ((await stored(page, 'semi_read_chapters')).length !== 2) failures.push('還沒選做法就寫入了');
+  await page.locator('#labsImportCancelBtn').click();
+  if ((await stored(page, 'semi_read_chapters')).length !== 2 || await page.locator('#labsImportCompare').count()) failures.push('取消後仍有變動');
+
+  await paste(backup);
+  await page.locator('#labsImportMergeBtn').click();
+  await page.locator('#labsBackupStatus.is-ok').waitFor();
+  const merged = (await stored(page, NOTES)).ch04.text;
+  if (!merged.includes('這台的筆記') || !merged.includes('備份的筆記')) failures.push(`合併後筆記少了一邊：${merged}`);
+  if ((await stored(page, 'semi_read_chapters')).length !== 3) failures.push('合併後已讀章節不是 3 章');
+
+  await paste(backup);
+  await page.locator('#labsImportReplaceBtn').click();
+  await page.locator('#labsBackupStatus.is-ok').waitFor();
+  if ((await stored(page, NOTES)).ch04.text !== '備份的筆記') failures.push('取代後不是備份的筆記');
+  failures.push(...page.errors);
+  return failures;
 });
 
 const started = Date.now();

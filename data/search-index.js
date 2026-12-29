@@ -49,8 +49,8 @@ function htmlSections(html) {
   return html.slice(html.indexOf('<h1')).replace(/<hr class="semi-hr" \/>\s*<p class="semi-p">(?:(?!<\/p>)[\s\S])*href="#explore"(?:(?!<\/p>)[\s\S])*<\/p>\s*$/, '')
     .split(/(?=<h[1-3] id=")/)
     .map(part => {
-      const [, id = '', heading = '', body = part] = part.match(/^<h[1-3] id="([^"]*)"[^>]*>([\s\S]*?)<\/h[1-3]>([\s\S]*)$/) || [];
-      return { id, heading: htmlToText(heading), text: htmlToText(body) };
+      const [, level = '1', id = '', heading = '', body = part] = part.match(/^<h([1-3]) id="([^"]*)"[^>]*>([\s\S]*?)<\/h[1-3]>([\s\S]*)$/) || [];
+      return { id, level: Number(level), heading: htmlToText(heading), text: htmlToText(body) };
     });
 }
 
@@ -148,7 +148,10 @@ function scoreEntry(entry, isEn, terms, phrase, home, partial) {
     phrases += together;
     const inHeading = count(section.heading, phrase) ? 6 : heading.every(Boolean) ? 4 : 0;
     if (index) headingScore = Math.max(headingScore, inHeading);
-    const score = inHeading + counts.reduce((sum, n) => sum + log(n), 0) + log(together) + (counts.every(Boolean) ? 3 : 0) - (/延伸閱讀|Further reading/i.test(section.heading) ? 6 : 0);
+    // 選段落：查「光阻」要先到說明光阻是什麼的那一段，不是標題剛好有「光阻」的 PFAS 法規（4.3.0）
+    // h3 是延伸主題，小標只算一半；「詞（英文）：說明」是定義，和標題一樣重
+    const defined = section.level !== 3 && count(section.text, regex(`(?:^|[^a-z\\u4e00-\\u9fff])(?:${phrase.source})\\s*(?:（[^）]*）|\\([^)]*\\))?\\s*[：:]`)) ? 6 : 0;
+    const score = (section.level === 3 ? inHeading / 2 : inHeading) + defined + counts.reduce((sum, n) => sum + log(n), 0) + log(together) + (counts.every(Boolean) ? 3 : 0) - (/延伸閱讀|Further reading/i.test(section.heading) ? 6 : 0);
     if (!best || score > best.score) best = { score, index, section };
   });
   const missing = totals.filter(n => !n).length;

@@ -74,6 +74,16 @@ for (const isEn of [false, true]) {
   assert.ok(!otpHits.includes('ch12'), `搜尋 OTP（${isEn ? '英' : '中'}）不應誤中含 footprint 的 ch12：${otpHits.join(', ')}`);
 }
 
+// 4.3.0：查名詞要先到說明它的那一段，不是標題剛好有這個詞的延伸小節
+for (const [q, isEn, chId, sectionId] of [
+  ['光阻', false, 'ch04', '微影的三個主角'], ['Photoresist', true, 'ch04', 'the-three-key-players'],
+  ['超純水', false, 'ch01', '工廠的血液廠務系統'], ['浸潤式微影', false, 'ch04', '怎麼印得更小'],
+  ['翹曲', false, 'ch21', '多材料異質整合的翹曲warpage風險與抑制'], ['銀燒結', false, 'ch20', '寬能隙功率封裝的銀燒結silver-sintering互連']
+]) {
+  const [first] = searchEntries(entries, q, isEn);
+  assert.equal(`${first.chId}/${first.sectionId}`, `${chId}/${sectionId}`, `搜尋「${q}」應先到說明它的段落`);
+}
+
 // 顯示前再清一次：摘要從連結中間截斷時，也不顯示路徑
 assert.equal(cleanSearchText('見[第 22 章](../../5 backend/22 final test/README.md)。'), '見第 22 章。');
 assert.equal(cleanSearchText('相關章節 ：[第 9 章 清洗與污染控制](../../2 process modules/09 cleaning/READM'), '相關章節 ：第 9 章 清洗與污染控制');

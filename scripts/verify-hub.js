@@ -116,6 +116,10 @@ async function verify() {
 
     const { GLOSSARY_DATA, JARGON_DATA } = await import(`file://${ROOT_DIR}/data/glossary-data.js`);
     console.log(`[PASS] GLOSSARY_DATA (${GLOSSARY_DATA.length} 筆) 與 JARGON_DATA (${JARGON_DATA.length} 筆) 載入成功`);
+    const readme = fs.readFileSync(path.join(ROOT_DIR, 'README.md'), 'utf8').split('## 舊版說明')[0];
+    for (const count of [`${GLOSSARY_DATA.length} 筆術語`, `${JARGON_DATA.length} 筆現場行話`]) {
+      if (!readme.includes(count)) { console.error(`[FAIL] README「現在有什麼」沒有寫「${count}」，和資料不一致`); errors++; }
+    }
     if (GLOSSARY_DATA.length === 0 || JARGON_DATA.length === 0) {
       console.error('[FAIL] GLOSSARY 或 JARGON 資料為空');
       errors++;

@@ -468,6 +468,22 @@
   .chapter-content .further-reading { margin: 72px 0 0; }
   .chapter-content .further-reading h2 { margin: 0 0 10px; line-height: 1.3; }
   .chapter-content .further-reading p { max-width: 42em; color: var(--ds-slate); line-height: 1.75; }
+
+  /* ── 章末的模擬器 ── */
+  .chapter-sims { padding: 40px var(--chapter-pad) 44px; border-top: 1px solid var(--ds-line); }
+  .chapter-sims > h2 { margin: 0 0 6px; }
+  .chapter-sims > p { max-width: 42em; margin: 0; color: var(--ds-slate); line-height: 1.75; }
+  .chapter-sims-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; }
+  .chapter-sim-link { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; height: 100%; padding: 18px 20px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius); background: var(--ds-surface); color: var(--ds-ink); text-decoration: none; }
+  .chapter-sim-link .ui-icon { flex: none; width: 28px; height: 28px; color: var(--ds-silicon-ink); }
+  .chapter-sim-text { flex: 1 1 200px; display: grid; gap: 2px; line-height: 1.65; }
+  .chapter-sim-text strong { font-size: 1.0625rem; }
+  .chapter-sim-text > span { color: var(--ds-slate); font-size: var(--ds-text-ui); }
+  .chapter-sim-open { color: var(--ds-link); font-weight: 700; font-size: var(--ds-text-ui); white-space: nowrap; }
+  .chapter-sim-link:hover { border-color: var(--ds-accent); }
+  .chapter-sim-link:hover .chapter-sim-open { text-decoration: underline; }
+  .chapter-sim-link:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 3px; }
+
   body.is-chapter-sample #chapterPagerEnd { gap: 0; max-width: none; margin: 0; padding: 0; border-top: 1px solid var(--ds-line); }
   body.is-chapter-sample #chapterPagerEnd .page-nav-card { justify-content: center; gap: 8px; padding: 32px var(--chapter-pad); border: 0; border-radius: 0; background: var(--ds-surface); }
   body.is-chapter-sample #chapterPagerEnd .page-nav-card:last-child { background: var(--ds-sky); }

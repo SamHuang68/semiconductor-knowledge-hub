@@ -6,6 +6,14 @@ export const LABEL_ICONS = {
   '現場用法': 'usage', 'On the floor': 'usage',
   '相關名詞': 'terms', 'Related terms': 'terms',
   '常見混淆': 'confusion', 'Common confusion': 'confusion',
+  // 晶圓廠碳排的三個範疇（第 1 章）
+  'Scope 1（直接排放）': 'exhaust', 'Scope 1 (direct emissions)': 'exhaust',
+  'Scope 2（間接能源排放）': 'conductor', 'Scope 2 (indirect energy emissions)': 'conductor',
+  'Scope 3（價值鏈上下游排放）': 'route', 'Scope 3 (value-chain emissions)': 'route',
+  // PFAS 在微影的三個角色（第 4 章）
+  '光酸產生劑（PAG）': 'particle', 'Photoacid generators (PAGs)': 'particle',
+  '氟化界面活性劑': 'drop', 'Fluorinated surfactants': 'drop',
+  '疏水頂塗層（Topcoat）或抗反射保護層': 'immersion', 'Hydrophobic topcoats or barrier additives': 'immersion',
   // Know-how
   '情境': 'situation', 'Situation': 'situation',
   '做法': 'practice', 'Practice': 'practice',
