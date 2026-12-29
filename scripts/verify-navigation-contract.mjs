@@ -109,7 +109,10 @@ const chapterDigest = createHash('sha256').update(CHAPTERS_DATA.map(c => JSON.st
 // 4.2.2：內容數字更正（Sam 2026-12-29「做第二批」），中英同步改 ch04（PFAS 法規現況）、ch06（POU 範圍）、ch09（PFAS）、ch12（Forksheet 內外牆）、
 // ch13（HBM4 基礎晶粒依供應商分述）、ch20（SiC／GaN 接面溫度）、ch21（CoWoS-L 結構與翹曲限值）與附錄 A 的 Forksheet、PFAS 兩筆；
 // 已逐段與 4.2.1 比對，只有這些段落不同，其餘 20 章未動，基準由 0ca605bf… 更新為 d4249340…。
-assert.equal(chapterDigest, 'd4249340d12919a9303791e1324b83d37b1ff93cff38ef2a2bfae011dc01bdc2', '章節正文必須與 4.2.2 基準一致');
+// 4.3.0：4.2.0 新增的 15 個 H3 小節（Sam 2026-12-29「做第三批」）長段拆短並補來源，中英同步；ch04 的 PFAS 小節移到「微影的流程」一節最後，標題與錨點不變；
+// ch01 更正「外購電力占比最大」只在廠區自身排放內成立，整條價值鏈是 Scope 3 最大。已逐段與 4.2.2 比對，只有這些段落不同，其餘 14 章未動，
+// 基準由 d4249340… 更新為 d049f97b…。
+assert.equal(chapterDigest, 'd049f97bf0993f6584cb2e97194f70e16ec10a0b51d36ef0efa4078b9407075b', '章節正文必須與 4.3.0 基準一致');
 // 3.8.0：檢索直接讀上面這份正文，不再另存 data/search/（28 份副本，2.36.1–3.6.0 改正文時要另外同步並另記一個雜湊基準），所以只剩這一個基準。
 // 舊副本漏收的正文與檢索品質由 test-search-quality.mjs 檢查。
 assert.ok(!existsSync(new URL('../data/search', import.meta.url)), '不可再另存一份檢索資料，搜尋請直接讀 data/chapters/');

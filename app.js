@@ -22,7 +22,7 @@ import { SCENARIOS, scenarioForChapter, chapterReturnContext } from './data/scen
 import { normalizeChapterHref, labelHeadingAnchorLinks, figurePrefix } from './chapter-links.js';
 import { mountFabFlow } from './fab-flow-diagram.js';
 import { bindScrollFade, breadcrumbHtml, chapterNavTarget, chapterPagerHtml, notFoundHtml, readingProgressText, revealActiveTab } from './route-chrome.js';
-import { enterPage, holdPlace, jumpTo, leavePage, savePlace } from './reading-place.js';
+import { enterPage, holdPlace, jumpTo, leavePage, savePlace, watchHeading } from './reading-place.js';
 import { mountEngineeringObject } from './engineering-objects.js';
 import { playSound, toggleSound, isSoundEnabled } from './data/sound-fx.js';
 import {
@@ -31,6 +31,7 @@ import {
   markChapterRead as persistMarkChapterRead,
   toggleChapterRead as persistToggleChapterRead,
   setLastRead,
+  setLastReadPlace,
   getBookmarkedChapters,
   toggleChapterBookmark,
   getExploredModels,
@@ -80,6 +81,7 @@ import {
       home_parts_lead: '每一部是一組章節的入口。章節數來自目錄，不是產能或市場數字。',
       continue_kicker: '接續上次閱讀',
       continue_cta: '繼續閱讀 →',
+      continue_place: (heading, pct) => `讀到「${heading}」${pct ? `，約 ${pct}%` : ''}`,
       continue_labs_cta: '前往實驗室 →',
       continue_metric_read: '閱讀進度',
       continue_metric_models: '已探索模型',
@@ -143,6 +145,9 @@ import {
       note_drawer_delete: '移除',
       hl_toolbar_aria: '文字螢光標記工具列',
       search_tools_heading: '工程實驗室與互動工具',
+      chapter_sims_title: '動手試試',
+      chapter_sims_lead: '這一章的觀念可以在實驗室裡調參數看結果。模擬器是教學模型，未以產線資料校準。',
+      chapter_sims_open: '開啟模擬器 →',
       search_tool_launch: '開啟工具 →',
       jargon_speak_aria: '語音朗讀詞條',
       labs_route_title: '互動實驗室',
@@ -159,7 +164,7 @@ import {
       explore_open: '開啟互動情境 ↗',
       no_matching_chapters: '查無相符章節',
       footer_attribution: `本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> （採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0 創用 CC 姓名標示-非商業性-相同方式分享</a> 授權）重製與架構升級。`,
-      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 252 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 4.2.2',
+      footer_desc: '涵蓋 25 章從沙子到晶片的完整晶圓製造旅程 · 28 大模組實體電顯與機台照片並列對照 · 252 筆核心術語與現場實務行話 · 中英雙語無縫支援 · 純前端極速架構 · 零中系依賴 · 版本 4.3.0',
       atlas_title: '晶圓廠 12 大核心製程全景圖譜',
       atlas_stream_title: '晶圓多層微觀橫截面動態演變流',
       atlas_stream_aria: '晶圓橫截面演變圖',
@@ -277,6 +282,7 @@ import {
       home_parts_lead: 'Each part is an entrance to a group of chapters. Counts come from the catalog, not from capacity or market data.',
       continue_kicker: 'Continue Learning',
       continue_cta: 'Resume →',
+      continue_place: (heading, pct) => `Stopped at “${heading}”${pct ? `, about ${pct}% in` : ''}`,
       continue_labs_cta: 'Open Labs →',
       continue_metric_read: 'Reading',
       continue_metric_models: 'Models',
@@ -340,6 +346,9 @@ import {
       note_drawer_delete: 'Remove',
       hl_toolbar_aria: 'Text highlighter toolbar',
       search_tools_heading: 'Engineering Labs & Interactive Tools',
+      chapter_sims_title: 'Try It Yourself',
+      chapter_sims_lead: 'Adjust the parameters behind this chapter in Labs. The simulators are teaching models, not calibrated to production data.',
+      chapter_sims_open: 'Open simulator →',
       search_tool_launch: 'Launch Tool →',
       jargon_speak_aria: 'Pronounce term',
       labs_route_title: 'Engineering Labs',
@@ -356,7 +365,7 @@ import {
       explore_open: 'Open Scenario ↗',
       no_matching_chapters: 'No matching chapters found',
       footer_attribution: `Adapted from the open-source book <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" target="_blank" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a> licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.`,
-      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 252 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v4.2.2',
+      footer_desc: 'Comprehensive 25-chapter wafer fabrication guide from sand to chip · 28-module authentic SEM & tool photo side-by-side view · 252 core terms & 43 fab jargon · Native bilingual support · Zero Chinese-origin dependencies · v4.3.0',
       theme_light_title: 'Light Precision Mode',
       theme_amber_title: 'Cleanroom 500nm Litho Amber Mode',
       sound_btn_title: 'Toggle Cleanroom Sound FX (On/Mute)',
@@ -858,6 +867,21 @@ import {
     // 僅記錄最後訪問章節，不在進入時誤記已讀（改由捲動 >= 70% 或手動切換決定）
     setLastRead(chapter.id);
 
+    // 記下讀到哪個小標，首頁的「繼續閱讀」用。中英文的小標數量與次序相同，兩種語言都記，換語言後也回得到同一節
+    let headings;
+    watchHeading(headingId => {
+      if (token !== chapterLoadToken) return;
+      headings ||= [rawChapter.contentHtml, rawChapter.contentHtmlEn].map(html => {
+        const list = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('h2[id], h3[id]')];
+        for (const h of list) h.querySelector('.anchor-link')?.remove();
+        return list.map(h => ({ id: h.id, text: h.textContent.trim() }));
+      });
+      const [zh, en] = headings;
+      const i = (currentLang === 'en' ? en : zh).findIndex(h => h.id === headingId);
+      // 在頁首不清掉舊位置：從目錄重新打開、還沒開始讀時，也會因為畫面捲回頁首而來到這裡
+      if (i >= 0) setLastReadPlace(chapter.id, { zh: zh[i], en: en[i] }, Number(readingProgressBar?.getAttribute('aria-valuenow')));
+    });
+
     // 更新網址 Hash (若不同)
     const returnContext = chapterReturnContext(chapter.id, from);
     const origin = returnContext ? connectionOrigin(returnContext.scenario.id, via) : null;
@@ -959,6 +983,7 @@ import {
           </div>
         </div>
       </div>
+      <section class="chapter-sims" id="chapterSims" aria-labelledby="chapterSimsTitle" hidden></section>
       ${paginationHtml}
     `;
 
@@ -1030,6 +1055,32 @@ import {
     if (readingHtml) routeDynamicEl.querySelector('.chapter-content')?.insertAdjacentHTML('beforeend', readingHtml);
     updateReadingProgress();
     syncRouteMeta();
+    renderChapterSims(chapter.id, token).catch(err => console.error('章末模擬器載入失敗:', err));
+  }
+
+  // 章末列出這一章的模擬器（4.3.0）。目錄會帶進速算器與 OCAP 資料，快讀到章末才下載；模擬器本體不下載
+  async function renderChapterSims(chId, token) {
+    const host = document.getElementById('chapterSims');
+    await whenNearViewport(document.getElementById('chapterPagerEnd'), 1500);
+    const { LABS_SIMULATORS } = await import('./labs-catalog.js');
+    if (token !== chapterLoadToken || !host.isConnected) return;
+    const sims = LABS_SIMULATORS.filter(sim => sim.chapterId === chId);
+    if (!sims.length) return;
+    const t = I18N[currentLang] || I18N.zh;
+    const isEn = currentLang === 'en';
+    host.innerHTML = `
+      <h2 id="chapterSimsTitle">${escapeHtml(t.chapter_sims_title)}</h2>
+      <p>${escapeHtml(t.chapter_sims_lead)}</p>
+      <ul class="chapter-sims-list">
+        ${sims.map(sim => `
+          <li><a class="chapter-sim-link" href="${escapeHtml(sim.route)}">
+            ${icon(sim.icon)}
+            <span class="chapter-sim-text"><strong>${escapeHtml(isEn ? sim.titleEn : sim.titleZh)}</strong><span>${escapeHtml(isEn ? sim.summaryEn : sim.summaryZh)}</span></span>
+            <span class="chapter-sim-open">${escapeHtml(t.chapter_sims_open)}</span>
+          </a></li>`).join('')}
+      </ul>
+    `;
+    host.hidden = false;
   }
 
   // 重排章節的既有節點：大綱移到正文左側，晶圓位置移到開頭，本章重點與名詞、現場經驗排在該節右側。
@@ -1603,7 +1654,30 @@ import {
       const prefixToolMatcher = search.textMatcher(keyword, true);
       toolHits = catalog.filter(item => prefixToolMatcher([item.title, item.subtitle, item.searchText]));
     }
-    toolHits = toolHits.slice(0, 8);
+    // 查的是工具的名稱（單位換算、筆記）：最相符的一兩個放在術語定義後、章節前。
+    // 查的字也是第一筆章節的章名（微影、良率），多半是要讀那一章，只放一個（4.3.0）
+    const toolNames = item => [item.title, ...(item.names || [])];
+    const nameFit = item => Math.min(...toolNames(item).filter(name => strictToolMatcher([name])).map(name => name.length));
+    const kindOrder = ['page', 'simulator', 'calculator', 'ocap'];
+    const namedTools = toolHits.filter(item => strictToolMatcher(toolNames(item)))
+      .sort((a, b) => (a.kind === 'page' ? 0 : 1) - (b.kind === 'page' ? 0 : 1) || nameFit(a) - nameFit(b) || kindOrder.indexOf(a.kind) - kindOrder.indexOf(b.kind))
+      .slice(0, hits.length && strictToolMatcher([hits[0].title]) ? 1 : 2);
+    toolHits = [...namedTools, ...toolHits.filter(item => !namedTools.includes(item))].slice(0, 8);
+    const toolGroup = items => (items.length ? `
+        <div class="search-tool-group" role="region" aria-label="${escapeHtml(t.search_tools_heading)}">
+          <div class="search-result-part">${escapeHtml(t.search_tools_heading)}</div>
+          ${items.map(item => `
+            <div class="search-tool-card">
+              <div>
+                <span class="labs-cat-badge">${escapeHtml(item.badge)}</span>
+                <div class="jargon-term">${escapeHtml(item.title)}</div>
+                <div class="jargon-meaning">${escapeHtml(item.subtitle)}</div>
+              </div>
+              <button type="button" class="search-result-jump search-tool-launch" data-launch-tool="${escapeHtml(item.launchKey)}">${escapeHtml(t.search_tool_launch)}</button>
+            </div>
+          `).join('')}
+        </div>
+      ` : '');
 
     if (!hits.length && !terms.length && !toolHits.length) {
       say(t.search_not_found(keyword));
@@ -1625,6 +1699,7 @@ import {
         </div>
       `;
     }).join('');
+    html += toolGroup(namedTools);
     if (hits[0]?.partial) html += `<p class="search-note">${t.search_partial}</p>`;
 
     hits.forEach(hit => {
@@ -1656,23 +1731,7 @@ import {
       `;
     });
 
-    if (toolHits.length) {
-      html += `
-        <div class="search-tool-group" role="region" aria-label="${escapeHtml(t.search_tools_heading)}">
-          <div class="search-result-part">${escapeHtml(t.search_tools_heading)}</div>
-          ${toolHits.map(item => `
-            <div class="search-tool-card">
-              <div>
-                <span class="labs-cat-badge">${escapeHtml(item.badge)}</span>
-                <div class="jargon-term">${escapeHtml(item.title)}</div>
-                <div class="jargon-meaning">${escapeHtml(item.subtitle)}</div>
-              </div>
-              <button type="button" class="search-result-jump search-tool-launch" data-launch-tool="${escapeHtml(item.launchKey)}">${escapeHtml(t.search_tool_launch)}</button>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
+    html += toolGroup(toolHits.filter(item => !namedTools.includes(item)));
 
     searchResultsEl.innerHTML = html;
   }
@@ -2624,11 +2683,14 @@ import {
       ctaHref = `#${lastChapter.id}`;
       ctaLabel = t.continue_cta;
     }
+    const heading = lastChapter?.id === lastRead?.id ? lastRead?.place?.[currentLang === 'en' ? 'en' : 'zh'] : null;
+    if (heading) ctaHref += `?place=${encodeURIComponent(heading.id)}`;
 
     continueBar.innerHTML = `
       <div class="home-continue-meta">
         <span class="home-continue-kicker">${escapeHtml(t.continue_kicker)}</span>
         <span class="home-continue-title">${escapeHtml(displayTitle)}</span>
+        ${heading ? `<span class="home-continue-place">${escapeHtml(t.continue_place(heading.text, lastRead.pct))}</span>` : ''}
         <div class="home-continue-stats">
           <span class="home-continue-pill">${escapeHtml(t.continue_metric_read)} <strong>${summary.readCoreCount} / 25</strong></span>
           <span class="home-continue-pill">${escapeHtml(t.continue_metric_models)} <strong>${summary.exploredCount} / 28</strong></span>
@@ -2905,8 +2967,8 @@ import {
         const host = document.getElementById('route-dynamic');
         host.innerHTML = renderLabsPage({ subRoute, lang: currentLang });
         disposeLabsPage = bindLabsPage(host, { subRoute, lang: currentLang });
-        mainCanvasEl.focus({ preventScroll: true });
-        enterPage(subRoute.startsWith('sim/') || subRoute === 'unit');
+        if (!host.contains(document.activeElement)) mainCanvasEl.focus({ preventScroll: true });
+        enterPage(true); // 第一次進來的位置由 labs-page.js 決定：頁首，或該分頁自己的標題
         updateReadingProgress();
         syncRouteMeta();
       });
@@ -3068,6 +3130,8 @@ import {
       queueMicrotask(() => requestAnimationFrame(async () => {
         if (launchKey === 'unit') {
           window.location.hash = '#labs/unit';
+        } else if (launchKey.startsWith('page:')) {
+          window.location.hash = launchKey.slice(5);
         } else if (launchKey.startsWith('sim:')) {
           window.location.hash = `#labs/sim/${launchKey.slice(4)}`;
         } else if (launchKey.startsWith('calc:')) {
@@ -3272,7 +3336,7 @@ import {
   // 9. 全域熱鍵 (Keyboard Shortcuts)
   window.addEventListener('keydown', (e) => {
     // 忽略在輸入框中的按鍵
-    const isInputActive = document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
+    const isInputActive = Boolean(document.activeElement?.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])'));
 
     if (searchModalEl?.classList.contains('is-open') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       const items = [...searchModalEl.querySelectorAll('.search-result-jump')];

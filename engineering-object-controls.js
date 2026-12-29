@@ -243,7 +243,12 @@ async function copySvg(container) {
 function createModal(doc) {
   const dialog = doc.createElement('dialog');
   dialog.setAttribute('aria-modal', 'true');
-  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  const opener = doc.activeElement;
+  dialog.addEventListener('close', () => {
+    dialog.remove();
+    // 實驗室頁在視窗開著時重畫過（例如記下快測成績），原來的按鈕已換成新的一顆，焦點要放到新的按鈕
+    if (opener?.isConnected === false && opener.dataset.openModal) doc.querySelector(`[data-open-modal="${opener.dataset.openModal}"]`)?.focus({ preventScroll: true });
+  }, { once: true });
   return dialog;
 }
 
@@ -680,8 +685,8 @@ export function openQuizModal(chId, lang, doc) {
     const score = isLast ? `<p class="quiz-score">${lang === 'en' ? `You got ${right} of ${total} right` : `${total} 題答對 ${right} 題`}</p>` : '';
     const savedNotice = isLast && wrong.length > 0
       ? `<p class="quiz-saved-notice">${lang === 'en'
-        ? 'Wrong items saved for #labs review. '
-        : '錯題已記錄，可至 #labs 複習。'}<a class="quiz-labs-review-link" href="#labs/wrong-review">${lang === 'en' ? 'Open Wrong-Question Review →' : '前往錯題複習 →'}</a></p>`
+        ? 'Missed questions are saved for review in Labs. '
+        : '錯題已記錄，可到實驗室複習。'}<a class="quiz-labs-review-link" href="#labs/wrong-review">${lang === 'en' ? 'Open Wrong-Question Review →' : '前往錯題複習 →'}</a></p>`
       : '';
     const review = links ? `<p>${lang === 'en' ? 'Reread in this chapter' : '回到課文看這一段'}</p><ul>${links}</ul>` : '';
     return score || review || savedNotice ? `<div class="quiz-review">${score}${savedNotice}${review}</div>` : '';
@@ -843,7 +848,7 @@ export function buildOcapDrillStages(ocap) {
   const dispZh = ocap?.dispositionZh || s4Zh;
   const dispEn = ocap?.dispositionEn || s4En;
 
-  return [
+  const stages = [
     {
       id: 'containment',
       stageNum: 1,
@@ -856,8 +861,8 @@ export function buildOcapDrillStages(ocap) {
       choices: [
         {
           id: 'optimal',
-          labelZh: `依 OCAP 立即執行防堵：${s1Zh}`,
-          labelEn: `Follow OCAP containment: ${s1En}`,
+          labelZh: s1Zh,
+          labelEn: s1En,
           feedbackZh: `處置精準：即時鎖定風險晶圓並隔離機台，防止異常繼續蔓延至後續在製品（${contZh}）。`,
           feedbackEn: `Optimal containment: Affected wafers are quarantined and tool dispatch is locked before defect propagation (${contEn}).`,
           scrapDelta: -5,
@@ -908,8 +913,8 @@ export function buildOcapDrillStages(ocap) {
         },
         {
           id: 'optimal',
-          labelZh: `依 OCAP 執行根因查核：${s2Zh}`,
-          labelEn: `Follow OCAP investigation: ${s2En}`,
+          labelZh: s2Zh,
+          labelEn: s2En,
           feedbackZh: `排查有效：透過數據軌跡與物性檢測鎖定源頭（${rcaZh}），兼顧除錯精準與修復時效。`,
           feedbackEn: `Effective RCA: Sensor traces and metrology data isolate the excursion source (${rcaEn}) with controlled downtime.`,
           scrapDelta: -5,
@@ -960,8 +965,8 @@ export function buildOcapDrillStages(ocap) {
         },
         {
           id: 'optimal',
-          labelZh: `依 OCAP 決策門檻評估：${s3Zh}`,
-          labelEn: `Apply OCAP gate: ${s3En}`,
+          labelZh: '先拿到能回答這個問題的量測結果，再依結果選擇處置；還沒有結果前維持鎖批',
+          labelEn: 'Get the measurement that answers this question, then choose the disposition from the result; keep the lot on hold until then',
           feedbackZh: '決策合規：以實測數據對照重工耐受與放行準則，避免盲目報廢也杜絕異常漏網。',
           feedbackEn: 'Compliant gate decision: Metrology evidence governs rework vs scrap boundaries with zero blind escapes.',
           scrapDelta: -5,
@@ -982,8 +987,8 @@ export function buildOcapDrillStages(ocap) {
       choices: [
         {
           id: 'optimal',
-          labelZh: `依 OCAP 處置放行並強化防呆：${s4Zh}`,
-          labelEn: `Execute OCAP disposition & interlock: ${s4En}`,
+          labelZh: s4Zh,
+          labelEn: s4En,
           feedbackZh: `處置正確：${dispZh}，並同步更新製程防呆互鎖以防止同類異常復發。`,
           feedbackEn: `Correct disposition: ${dispEn}, paired with updated FDC/MES interlocks to prevent recurrence.`,
           scrapDelta: -5,
@@ -1013,6 +1018,17 @@ export function buildOcapDrillStages(ocap) {
       ]
     }
   ];
+
+  for (const stage of stages) {
+    const own = ocap?.drill?.[stage.id];
+    if (own) stage.choices = stage.choices.map(choice => ({ ...choice, ...own[choice.id] }));
+  }
+  // 決策關卡的標準不只是那個問題，還要寫出用什麼判斷
+  const gate = stages[2];
+  const judged = gate.choices.find(choice => choice.isOptimal);
+  gate.standardZh = `${s3Zh}（${judged.labelZh}）`;
+  gate.standardEn = `${s3En} (${judged.labelEn})`;
+  return stages;
 }
 
 export function openOcapModal(chId, lang, doc) {
@@ -1032,6 +1048,8 @@ export function openOcapModal(chId, lang, doc) {
   const prevention = isEn ? ocap.preventionEn : ocap.preventionZh;
   const steps = ocap.steps || [];
   const stages = buildOcapDrillStages(ocap);
+  // 選項的位置每次演練都重排；data-choice-idx 仍是原本的編號
+  let orders = [];
 
   const stepTypeLabelsZh = {
     trigger: '觸發警報',
@@ -1043,6 +1061,8 @@ export function openOcapModal(chId, lang, doc) {
 
   let activeMode = 'view';
   let customDrillReport = null;
+  const shuffleStages = () => { orders = stages.map(stage => shuffledOrder(stage.choices.length)); };
+  shuffleStages();
   const drill = {
     stepIdx: 0,
     scrapRisk: 15,
@@ -1209,7 +1229,8 @@ export function openOcapModal(chId, lang, doc) {
           <p>${escapeHtml(stagePrompt)}</p>
         </div>
         <div class="ocap-drill-choices" role="group" aria-label="${escapeHtml(stageTitle)}">
-          ${stage.choices.map((ch, idx) => {
+          ${orders[drill.stepIdx].map((idx, at) => {
+            const ch = stage.choices[idx];
             const isPicked = currentDecision?.choiceIdx === idx;
             const cls = [
               'ocap-drill-choice',
@@ -1218,7 +1239,7 @@ export function openOcapModal(chId, lang, doc) {
             ].filter(Boolean).join(' ');
             return `
               <button type="button" class="${cls}" data-choice-idx="${idx}" ${currentDecision ? 'disabled' : ''}>
-                <span class="opt-prefix">${String.fromCharCode(65 + idx)}.</span>
+                <span class="opt-prefix">${String.fromCharCode(65 + at)}.</span>
                 <span class="opt-text">${escapeHtml(isEn ? ch.labelEn : ch.labelZh)}</span>
               </button>
             `;
@@ -1248,7 +1269,7 @@ export function openOcapModal(chId, lang, doc) {
           <h2 class="ocap-title">${escapeHtml(title)}</h2>
           <nav class="ocap-mode-tabs" role="tablist" aria-label="${isEn ? 'OCAP mode switcher' : 'OCAP 模式切換'}">
             <button type="button" class="ocap-mode-tab is-active" role="tab" aria-selected="true" data-ocap-mode="view">${isEn ? 'Standard View' : '標準流程檢視'}</button>
-            <button type="button" class="ocap-mode-tab" role="tab" aria-selected="false" data-ocap-mode="drill">${isEn ? 'Drill Mode' : '實戰演練模式'}</button>
+            <button type="button" class="ocap-mode-tab" role="tab" aria-selected="false" data-ocap-mode="drill">${ocap.drill ? (isEn ? 'Drill Mode' : '實戰演練模式') : (isEn ? 'Procedure Walkthrough' : '流程認識')}</button>
           </nav>
         </div>
         <div class="ocap-header-actions">
@@ -1394,6 +1415,7 @@ export function openOcapModal(chId, lang, doc) {
       drill.decisions = [];
       drill.finished = false;
       drill.recorded = false;
+      shuffleStages();
       customDrillReport = null;
       renderOcapBody();
       ocapBody.querySelector('.ocap-drill-choice')?.focus({ preventScroll: true });

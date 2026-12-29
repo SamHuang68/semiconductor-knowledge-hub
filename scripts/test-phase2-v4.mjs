@@ -1085,6 +1085,7 @@ async function main() {
         });
         await page.locator('#labsImportJsonText').fill(exportedJson);
         await page.locator('#labsImportJsonBtn').click();
+        await page.locator('#labsImportReplaceBtn').click(); // 4.3.0：先比對，再選合併或取代
         const backupStatusOk = await page.waitForFunction(
           () => Boolean(document.querySelector('#labsBackupStatus.is-ok')),
           null,

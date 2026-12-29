@@ -1956,7 +1956,7 @@ html:not([lang="en"]) .atlas-card-meta > div { padding-left: 5em; text-indent: -
 
 .search-result-item { display: block; }
 
-.search-result-jump {
+.search-result-jump:not(.search-tool-launch) {
   display: grid;
   gap: 2px;
   width: 100%;

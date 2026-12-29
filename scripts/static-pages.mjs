@@ -39,14 +39,14 @@ function readPartLeads() {
 const T = {
   zh: {
     home: '首頁', contents: '目錄', glossary: '術語總表', explore: '情境探索', breadcrumb: '路徑', prev: '上一章', next: '下一章',
-    interactive: '開啟互動版（含互動模型、測驗與速算器）', other: 'English', partKicker: '教材分部',
+    interactive: '開啟互動版（含互動模型、測驗、速算器與實驗室）', labs: '互動實驗室', other: 'English', partKicker: '教材分部',
     contentsLead: '半導體製造概論的全部章節與附錄。每一頁都可直接閱讀，章節附示意圖與公開數據圖；互動模型、測驗與學習進度在互動版。',
     attribution: '本專案基於開源教材 <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a>（採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" rel="noopener">CC BY-NC-SA 4.0</a> 授權）重製與架構升級。',
     staticNote: '這是靜態閱讀版。'
   },
   en: {
     home: 'Home', contents: 'Contents', glossary: 'Glossary', explore: 'Scenario Map', breadcrumb: 'Breadcrumb', prev: 'Previous chapter', next: 'Next chapter',
-    interactive: 'Open the interactive version (interactive models, quizzes and calculators)', other: '繁體中文', partKicker: 'Curriculum part',
+    interactive: 'Open the interactive version (interactive models, quizzes, calculators and labs)', labs: 'Labs', other: '繁體中文', partKicker: 'Curriculum part',
     contentsLead: 'Every chapter and appendix of the introduction to semiconductor manufacturing. Each page reads on its own, and chapters include diagrams and published data charts; interactive models, quizzes and progress tracking are in the interactive version.',
     attribution: 'Adapted from the open textbook <a href="https://github.com/chenwei810/Semiconductor_Manufacturing_Introduction" rel="noopener">chenwei810/Semiconductor_Manufacturing_Introduction</a>, licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>.',
     staticNote: 'This is the static reading version.'
@@ -113,8 +113,10 @@ function chapterBody(chapter, lang, { specs, pictorials }) {
 // 全是引導句時（如附錄 C）取第一段並把冒號改成句號，再不行才用標題
 function chapterDescription(chapter, lang) {
   const html = lang === 'en' ? (chapter.contentHtmlEn || chapter.contentHtml) : chapter.contentHtml;
-  const afterH2 = html.slice(Math.max(0, html.indexOf('<h2')));
-  const long = [...afterH2.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(m => inlineMathToText(plainText(m[1]))).filter(text => [...text].length >= 30);
+  const at = Math.max(0, html.indexOf('<h2'));
+  // 章末的前後章導覽（← 上一章 ｜ 下一章 →）不是內容，不能當描述
+  const paragraphs = part => [...part.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(m => inlineMathToText(plainText(m[1]))).filter(text => [...text].length >= 30 && !/[←→]/.test(text));
+  const long = [...paragraphs(html.slice(at)), ...paragraphs(html.slice(0, at))];
   const text = long.find(t => !/[：:]$/.test(t)) || long[0]?.replace(/：$/, '。').replace(/:$/, '.');
   if (text) return clip(text);
   return lang === 'en' ? chapter.fullTitleEn : chapter.fullTitle;
@@ -184,7 +186,7 @@ function page({ lang, slug, title, description, h1, crumbs, body, interactiveHas
       ${body(h1)}
     </article>
   </main>
-  <footer class="app-footer"><div class="footer-inner"><div class="footer-top"><a class="footer-brand" href="${root}"><span class="footer-brand-name">${siteName}</span></a><div class="footer-links"><a href="${root}">${t.home}</a><a href="${root}#explore">${t.explore}</a><a href="${slug === 'glossary' ? './' : `${slug ? '../' : ''}glossary/`}">${t.glossary}</a><a href="${rootPrefix(slug)}${pagePath(other, slug)}" hreflang="${HTML_LANG[other]}" lang="${HTML_LANG[other]}">${t.other}</a><a href="https://hub.samhuang68.org/" target="_blank" rel="noopener">NVM Hub ↗</a><a href="https://samhuang68.github.io/" target="_blank" rel="noopener">Portal ↗</a></div></div><p class="footer-attribution">${t.staticNote} ${t.attribution}</p></div></footer>
+  <footer class="app-footer"><div class="footer-inner"><div class="footer-top"><a class="footer-brand" href="${root}"><span class="footer-brand-name">${siteName}</span></a><div class="footer-links"><a href="${root}">${t.home}</a><a href="${root}#explore">${t.explore}</a><a href="${root}#labs">${t.labs}</a><a href="${slug === 'glossary' ? './' : `${slug ? '../' : ''}glossary/`}">${t.glossary}</a><a href="${rootPrefix(slug)}${pagePath(other, slug)}" hreflang="${HTML_LANG[other]}" lang="${HTML_LANG[other]}">${t.other}</a><a href="https://hub.samhuang68.org/" target="_blank" rel="noopener">NVM Hub ↗</a><a href="https://samhuang68.github.io/" target="_blank" rel="noopener">Portal ↗</a></div></div><p class="footer-attribution">${t.staticNote} ${t.attribution}</p></div></footer>
   <script>
     // 從這一頁進互動版時沿用這一頁的語言
     function keepLang(e) {

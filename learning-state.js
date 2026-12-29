@@ -34,6 +34,7 @@ const ALL_MANAGED_KEYS = Object.freeze(Object.values(LEARNING_STATE_KEYS));
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const DEFAULT_TOTAL_CHAPTERS = 28;
 const DEFAULT_TOTAL_QUESTIONS = 112;
+const MAX_BACKUP_HIGHLIGHTS = 200;
 
 /**
  * Resolve localStorage safely in both browser and Node environments.
@@ -267,39 +268,64 @@ export function toggleChapterRead(chId) {
 }
 
 /**
- * Read the last-visited chapter record.
- *
- * @returns {{ id: string, ts: number } | null}
+ * Keep only the known fields of a last-read record. `place` holds the heading in both languages, so Home can
+ * name it and link to it without loading the chapter; `pct` is how far down the chapter the reader was.
  */
-export function getLastRead() {
-  const raw = readJsonKey(LEARNING_STATE_KEYS.lastRead, null);
-  if (!isPlainObject(raw) || typeof raw.id !== 'string' || !raw.id.trim()) {
-    return null;
-  }
-  return {
+function cleanLastRead(raw) {
+  if (!isPlainObject(raw) || typeof raw.id !== 'string' || !raw.id.trim()) return null;
+  const record = {
     id: raw.id.trim(),
     ts: typeof raw.ts === 'number' && Number.isFinite(raw.ts) ? raw.ts : Date.now()
   };
+  const heading = h => isPlainObject(h) && typeof h.id === 'string' && h.id && typeof h.text === 'string' && h.text
+    ? { id: h.id.slice(0, 200), text: h.text.slice(0, 200) } : null;
+  const zh = heading(raw.place?.zh);
+  const en = heading(raw.place?.en);
+  if (zh && en) {
+    record.place = { zh, en };
+    if (Number.isFinite(raw.pct)) record.pct = Math.max(0, Math.min(100, Math.round(raw.pct)));
+  }
+  return record;
 }
 
 /**
- * Persist the last-visited chapter ID with timestamp.
+ * Read the last-visited chapter record.
+ *
+ * @returns {{ id: string, ts: number, place?: { zh: { id: string, text: string }, en: { id: string, text: string } }, pct?: number } | null}
+ */
+export function getLastRead() {
+  return cleanLastRead(readJsonKey(LEARNING_STATE_KEYS.lastRead, null));
+}
+
+/**
+ * Persist the last-visited chapter ID with timestamp. Reopening the same chapter keeps the saved heading
+ * until the reader scrolls again.
  *
  * @param {string} chId
- * @returns {{ ok: boolean, lastRead: { id: string, ts: number } | null, error?: string }}
  */
 export function setLastRead(chId) {
   const id = typeof chId === 'string' ? chId.trim() : '';
+  const prev = getLastRead();
   if (!id) {
-    return { ok: false, lastRead: getLastRead(), error: 'Invalid chapter ID.' };
+    return { ok: false, lastRead: prev, error: 'Invalid chapter ID.' };
   }
-  const record = { id, ts: Date.now() };
+  const record = { ...(prev?.id === id ? prev : {}), id, ts: Date.now() };
   const res = writeJsonKey(LEARNING_STATE_KEYS.lastRead, record);
   if (!res.ok) {
-    return { ok: false, lastRead: getLastRead(), error: res.error };
+    return { ok: false, lastRead: prev, error: res.error };
   }
   emitLearningStateChanged({ source: 'lastRead', chId: id });
   return { ok: true, lastRead: record };
+}
+
+/**
+ * Remember which heading of the last-read chapter the reader reached.
+ * Runs whenever scrolling stops, so it does not emit a change event.
+ */
+export function setLastReadPlace(chId, place, pct) {
+  const record = cleanLastRead({ id: chId, ts: Date.now(), place, pct });
+  if (!record) return { ok: false, error: 'Invalid chapter ID.' };
+  return writeJsonKey(LEARNING_STATE_KEYS.lastRead, record);
 }
 
 /**
@@ -799,7 +825,7 @@ function validateHighlightsList(raw) {
     Object.assign(entry, highlightAnchor(item));
     cleaned.push(entry);
   }
-  return { ok: true, value: cleaned.slice(0, 200) };
+  return { ok: true, value: cleaned.slice(0, MAX_BACKUP_HIGHLIGHTS) };
 }
 
 /**
@@ -837,35 +863,51 @@ export function exportAllLearningData() {
   return JSON.stringify(payload, null, 2);
 }
 
+const invalid = (error, errorZh) => ({ ok: false, error, errorZh });
+const badField = (error, key) => invalid(error, `備份檔裡「${BACKUP_FIELD_NAMES[key].zh}」的格式不對。`);
+const BACKUP_FIELD_NAMES = {
+  readChapters: { zh: '已讀章節', en: 'read chapters' },
+  lastRead: { zh: '上次閱讀位置', en: 'last reading place' },
+  bookmarkedChapters: { zh: '收藏章節', en: 'bookmarks' },
+  exploredModels: { zh: '已探索模型', en: 'explored models' },
+  chapterNotes: { zh: '章節筆記', en: 'chapter notes' },
+  highlights: { zh: '螢光劃記', en: 'highlights' },
+  worksheets8d: { zh: '8D 草稿', en: '8D drafts' },
+  quizRecords: { zh: '快測紀錄', en: 'quiz records' },
+  scenarioPractice: { zh: '情境練習', en: 'scenario practice' },
+  signalPractice: { zh: '訊號判讀練習', en: 'signal practice' },
+  ocapDrills: { zh: 'OCAP 演練', en: 'OCAP drills' }
+};
+
 /**
- * Validate and import a `skh-learning-backup-v1` JSON string into localStorage.
- * Rejects prototype-pollution keys and leaves the preferred-language storage key untouched.
+ * Validate a `skh-learning-backup-v1` JSON string without writing anything.
+ * Rejects prototype-pollution keys.
  *
  * @param {string} jsonText
- * @returns {{ ok: boolean, summary?: Record<string, number>, error?: string }}
+ * @returns {{ ok: true, data: Record<string, unknown> } | { ok: false, error: string, errorZh: string }}
  */
-export function importAllLearningData(jsonText) {
+function parseLearningBackup(jsonText) {
   if (typeof jsonText !== 'string' || !jsonText.trim()) {
-    return { ok: false, error: 'Backup payload must be a non-empty JSON string.' };
+    return invalid('The backup is empty.', '沒有備份內容。');
   }
 
   let parsed;
   try {
     parsed = JSON.parse(jsonText);
   } catch {
-    return { ok: false, error: 'Invalid JSON syntax in backup payload.' };
+    return invalid('This is not valid JSON. The text may be cut off.', '內容不是完整的 JSON，可能沒有複製到結尾。');
   }
 
   if (!isPlainObject(parsed) || hasUnsafeKeys(parsed)) {
-    return { ok: false, error: 'Unsafe or invalid backup object.' };
+    return invalid('Unsafe or invalid backup object.', '備份內容含有不安全或不正確的資料，沒有匯入。');
   }
 
   if (parsed.schema !== LEARNING_BACKUP_SCHEMA) {
-    return { ok: false, error: `Unsupported backup schema: expected "${LEARNING_BACKUP_SCHEMA}".` };
+    return invalid(`This is not a backup from this site: expected "${LEARNING_BACKUP_SCHEMA}".`, `這不是本站匯出的備份檔（缺少「${LEARNING_BACKUP_SCHEMA}」標記）。`);
   }
 
   if (!isPlainObject(parsed.data)) {
-    return { ok: false, error: 'Backup "data" field must be an object.' };
+    return invalid('Backup "data" field must be an object.', '備份檔裡沒有學習紀錄。');
   }
 
   const incoming = parsed.data;
@@ -874,7 +916,7 @@ export function importAllLearningData(jsonText) {
   if (LEARNING_STATE_KEYS.readChapters in incoming) {
     if (!Array.isArray(incoming[LEARNING_STATE_KEYS.readChapters]) ||
         incoming[LEARNING_STATE_KEYS.readChapters].some(v => typeof v !== 'string')) {
-      return { ok: false, error: 'semi_read_chapters must be an array of strings.' };
+      return badField('semi_read_chapters must be an array of strings.', 'readChapters');
     }
     validated[LEARNING_STATE_KEYS.readChapters] = normalizeIdList(incoming[LEARNING_STATE_KEYS.readChapters]);
   }
@@ -882,13 +924,9 @@ export function importAllLearningData(jsonText) {
   if (LEARNING_STATE_KEYS.lastRead in incoming) {
     const lr = incoming[LEARNING_STATE_KEYS.lastRead];
     if (lr !== null) {
-      if (!isPlainObject(lr) || typeof lr.id !== 'string' || !lr.id.trim()) {
-        return { ok: false, error: 'semi_last_read must be null or { id, ts }.' };
-      }
-      validated[LEARNING_STATE_KEYS.lastRead] = {
-        id: lr.id.trim(),
-        ts: typeof lr.ts === 'number' && Number.isFinite(lr.ts) ? lr.ts : Date.now()
-      };
+      const record = cleanLastRead(lr);
+      if (!record) return badField('semi_last_read must be null or { id, ts }.', 'lastRead');
+      validated[LEARNING_STATE_KEYS.lastRead] = record;
     } else {
       validated[LEARNING_STATE_KEYS.lastRead] = null;
     }
@@ -897,7 +935,7 @@ export function importAllLearningData(jsonText) {
   if (LEARNING_STATE_KEYS.bookmarkedChapters in incoming) {
     if (!Array.isArray(incoming[LEARNING_STATE_KEYS.bookmarkedChapters]) ||
         incoming[LEARNING_STATE_KEYS.bookmarkedChapters].some(v => typeof v !== 'string')) {
-      return { ok: false, error: 'semi_bookmarked_chapters must be an array of strings.' };
+      return badField('semi_bookmarked_chapters must be an array of strings.', 'bookmarkedChapters');
     }
     validated[LEARNING_STATE_KEYS.bookmarkedChapters] = normalizeIdList(incoming[LEARNING_STATE_KEYS.bookmarkedChapters]);
   }
@@ -905,27 +943,27 @@ export function importAllLearningData(jsonText) {
   if (LEARNING_STATE_KEYS.exploredModels in incoming) {
     if (!Array.isArray(incoming[LEARNING_STATE_KEYS.exploredModels]) ||
         incoming[LEARNING_STATE_KEYS.exploredModels].some(v => typeof v !== 'string')) {
-      return { ok: false, error: 'semi_explored_models must be an array of strings.' };
+      return badField('semi_explored_models must be an array of strings.', 'exploredModels');
     }
     validated[LEARNING_STATE_KEYS.exploredModels] = normalizeIdList(incoming[LEARNING_STATE_KEYS.exploredModels]);
   }
 
   if (LEARNING_STATE_KEYS.chapterNotes in incoming) {
     const check = validateChapterNotesMap(incoming[LEARNING_STATE_KEYS.chapterNotes]);
-    if (!check.ok) return { ok: false, error: check.error };
+    if (!check.ok) return badField(check.error, 'chapterNotes');
     validated[LEARNING_STATE_KEYS.chapterNotes] = check.value;
   }
 
   if (LEARNING_STATE_KEYS.highlights in incoming) {
     const check = validateHighlightsList(incoming[LEARNING_STATE_KEYS.highlights]);
-    if (!check.ok) return { ok: false, error: check.error };
+    if (!check.ok) return badField(check.error, 'highlights');
     validated[LEARNING_STATE_KEYS.highlights] = check.value;
   }
 
   if (LEARNING_STATE_KEYS.worksheets8d in incoming) {
     const ws = incoming[LEARNING_STATE_KEYS.worksheets8d];
     if (!isPlainObject(ws)) {
-      return { ok: false, error: 'semi_8d_worksheets must be an object.' };
+      return badField('semi_8d_worksheets must be an object.', 'worksheets8d');
     }
     validated[LEARNING_STATE_KEYS.worksheets8d] = ws;
   }
@@ -933,13 +971,13 @@ export function importAllLearningData(jsonText) {
   if (LEARNING_STATE_KEYS.quizRecords in incoming) {
     const qr = incoming[LEARNING_STATE_KEYS.quizRecords];
     if (!isPlainObject(qr)) {
-      return { ok: false, error: 'semi_quiz_records must be an object.' };
+      return badField('semi_quiz_records must be an object.', 'quizRecords');
     }
     const cleanQr = {};
     for (const [chId, entry] of Object.entries(qr)) {
       const normalized = normalizeQuizRecord(entry);
       if (!normalized) {
-        return { ok: false, error: `Invalid quiz record entry for "${chId}".` };
+        return badField(`Invalid quiz record entry for "${chId}".`, 'quizRecords');
       }
       cleanQr[chId] = normalized;
     }
@@ -949,12 +987,12 @@ export function importAllLearningData(jsonText) {
   if (LEARNING_STATE_KEYS.scenarioPractice in incoming) {
     const sp = incoming[LEARNING_STATE_KEYS.scenarioPractice];
     if (!isPlainObject(sp)) {
-      return { ok: false, error: 'semi_scenario_practice must be an object.' };
+      return badField('semi_scenario_practice must be an object.', 'scenarioPractice');
     }
     const cleanSp = {};
     for (const [scId, entry] of Object.entries(sp)) {
       if (!isPlainObject(entry) || !Number.isInteger(entry.selected) || entry.selected < 0 || typeof entry.correct !== 'boolean') {
-        return { ok: false, error: `Invalid scenario practice entry for "${scId}".` };
+        return badField(`Invalid scenario practice entry for "${scId}".`, 'scenarioPractice');
       }
       cleanSp[scId] = {
         selected: entry.selected,
@@ -968,7 +1006,7 @@ export function importAllLearningData(jsonText) {
   if (LEARNING_STATE_KEYS.signalPractice in incoming) {
     const sig = incoming[LEARNING_STATE_KEYS.signalPractice];
     if (!isPlainObject(sig) || (sig.completedExamples !== undefined && !Array.isArray(sig.completedExamples))) {
-      return { ok: false, error: 'semi_signal_practice must be a valid object.' };
+      return badField('semi_signal_practice must be a valid object.', 'signalPractice');
     }
     validated[LEARNING_STATE_KEYS.signalPractice] = {
       completedExamples: normalizeIdList(sig.completedExamples || []),
@@ -981,12 +1019,12 @@ export function importAllLearningData(jsonText) {
   if (LEARNING_STATE_KEYS.ocapDrills in incoming) {
     const od = incoming[LEARNING_STATE_KEYS.ocapDrills];
     if (!isPlainObject(od)) {
-      return { ok: false, error: 'semi_ocap_drills must be an object.' };
+      return badField('semi_ocap_drills must be an object.', 'ocapDrills');
     }
     const cleanOd = {};
     for (const [chId, entry] of Object.entries(od)) {
       if (!isPlainObject(entry) || !Number.isFinite(entry.bestScore)) {
-        return { ok: false, error: `Invalid OCAP drill entry for "${chId}".` };
+        return badField(`Invalid OCAP drill entry for "${chId}".`, 'ocapDrills');
       }
       cleanOd[chId] = {
         completed: Number.isInteger(entry.completed) && entry.completed >= 0 ? entry.completed : 0,
@@ -998,26 +1036,130 @@ export function importAllLearningData(jsonText) {
     validated[LEARNING_STATE_KEYS.ocapDrills] = cleanOd;
   }
 
+  return { ok: true, data: validated };
+}
+
+const newer = (a, b, field) => (String(b?.[field] || '') > String(a?.[field] || '') ? b : a);
+const mergeMaps = (a = {}, b = {}, pick) => {
+  const out = { ...a };
+  for (const [id, entry] of Object.entries(b)) out[id] = id in out ? pick(out[id], entry) : entry;
+  return out;
+};
+
+/** Same chapter, two notes: keep both, newest first, unless one already contains the other. */
+function mergeNote(a, b) {
+  const first = newer(a, b, 'updatedAt');
+  const second = first === a ? b : a;
+  if (first.text.includes(second.text)) return first;
+  if (second.text.includes(first.text)) return { ...second, updatedAt: first.updatedAt };
+  return { ...first, text: `${first.text}\n\n----------\n\n${second.text}` };
+}
+
+/** Combine this device's records with a validated backup. Nothing on either side is dropped except beyond the highlight limit. */
+function mergeLearningData(current, incoming) {
+  const K = LEARNING_STATE_KEYS;
+  const out = {};
+  const union = (a = [], b = []) => normalizeIdList([...a, ...b]);
+  const mergers = {
+    [K.readChapters]: union,
+    [K.bookmarkedChapters]: union,
+    [K.exploredModels]: union,
+    [K.lastRead]: (a, b) => (!a || (b && b.ts > a.ts) ? b : a),
+    [K.chapterNotes]: (a, b) => mergeMaps(a, b, mergeNote),
+    [K.highlights]: (a, b) => {
+      const same = (x, y) => x.id === y.id || (x.chId === y.chId && x.text === y.text && x.sectionId === y.sectionId && x.occurrence === y.occurrence);
+      return [...a, ...b.filter(item => !a.some(mine => same(mine, item)))].slice(0, MAX_BACKUP_HIGHLIGHTS);
+    },
+    [K.worksheets8d]: (a, b) => mergeMaps(a, b, (x, y) => newer(x, y, 'updatedAt')),
+    [K.quizRecords]: (a, b) => mergeMaps(a, b, (x, y) => ({
+      ...newer(x, y, 'lastAttemptAt'),
+      bestScore: Math.max(x.bestScore, y.bestScore),
+      total: Math.max(x.total, y.total),
+      attempts: Math.max(x.attempts, y.attempts)
+    })),
+    [K.scenarioPractice]: (a, b) => mergeMaps(a, b, (x, y) => (x.correct === y.correct ? newer(x, y, 'completedAt') : x.correct ? x : y)),
+    [K.signalPractice]: (a, b) => ({ ...newer(a, b, 'lastPracticedAt'), completedExamples: union(a.completedExamples, b.completedExamples), totalChecks: Math.max(a.totalChecks, b.totalChecks) }),
+    [K.ocapDrills]: (a, b) => mergeMaps(a, b, (x, y) => ({ ...newer(x, y, 'lastDrillAt'), completed: Math.max(x.completed, y.completed), bestScore: Math.max(x.bestScore, y.bestScore) }))
+  };
+  for (const key of Object.keys(incoming)) out[key] = mergers[key](current[key], incoming[key]);
+  return out;
+}
+
+const backupCounts = data => {
+  const K = LEARNING_STATE_KEYS;
+  const size = value => (Array.isArray(value) ? value.length : Object.keys(value || {}).length);
+  return {
+    read: size(data[K.readChapters]),
+    bookmarks: size(data[K.bookmarkedChapters]),
+    models: size(data[K.exploredModels]),
+    notes: size(data[K.chapterNotes]),
+    highlights: size(data[K.highlights]),
+    quizzes: size(data[K.quizRecords]),
+    drills: size(data[K.ocapDrills]),
+    worksheets: size(data[K.worksheets8d])
+  };
+};
+
+/**
+ * Compare a backup with this device before anything is written.
+ *
+ * @param {string} jsonText
+ */
+export function previewLearningBackup(jsonText) {
+  const parsed = parseLearningBackup(jsonText);
+  if (!parsed.ok) return parsed;
+  const exportedAt = JSON.parse(jsonText).exportedAt;
+  const current = JSON.parse(exportAllLearningData()).data;
+  const missing = Object.keys(BACKUP_FIELD_NAMES).filter(name => !(LEARNING_STATE_KEYS[name] in parsed.data)).map(name => BACKUP_FIELD_NAMES[name]);
+  return {
+    ok: true,
+    exportedAt: typeof exportedAt === 'string' && !Number.isNaN(Date.parse(exportedAt)) ? exportedAt : '',
+    current: backupCounts(current),
+    backup: backupCounts(parsed.data),
+    merged: backupCounts({ ...current, ...mergeLearningData(current, parsed.data) }),
+    missing
+  };
+}
+
+/**
+ * Import a validated backup. `replace` overwrites every record the backup contains; `merge` keeps both sides.
+ * If any key cannot be written, every key goes back to what it was. The preferred-language key is never touched.
+ *
+ * @param {string} jsonText
+ * @param {{ mode?: 'replace' | 'merge' }} [options]
+ * @returns {{ ok: boolean, summary?: Record<string, number>, error?: string, errorZh?: string }}
+ */
+export function importAllLearningData(jsonText, { mode = 'replace' } = {}) {
+  const parsed = parseLearningBackup(jsonText);
+  if (!parsed.ok) return parsed;
+  const validated = mode === 'merge'
+    ? mergeLearningData(JSON.parse(exportAllLearningData()).data, parsed.data)
+    : parsed.data;
+
   const storage = getStorage();
   if (!storage) {
-    return { ok: false, error: 'localStorage is not available.' };
+    return invalid('Browser storage is not available.', '瀏覽器的儲存空間不能使用。');
   }
 
-  for (const key of ALL_MANAGED_KEYS) {
-    if (!(key in validated)) continue;
-    const value = validated[key];
-    try {
-      if (key === LEARNING_STATE_KEYS.lastRead && value === null) {
-        storage.removeItem(key);
-      } else {
-        storage.setItem(key, JSON.stringify(value));
-      }
-    } catch (err) {
-      return {
-        ok: false,
-        error: err instanceof Error ? err.message : `Failed to persist "${key}".`
-      };
+  const keys = ALL_MANAGED_KEYS.filter(key => key in validated);
+  let before;
+  try {
+    before = keys.map(key => [key, storage.getItem(key)]);
+    for (const key of keys) {
+      const value = validated[key];
+      if (key === LEARNING_STATE_KEYS.lastRead && value === null) storage.removeItem(key);
+      else storage.setItem(key, JSON.stringify(value));
     }
+  } catch {
+    // 先全部移除再寫回：空間已滿時，先放舊值會因為新值還占著位置而失敗
+    let restored = Boolean(before);
+    for (const [key] of before || []) { try { storage.removeItem(key); } catch { restored = false; } }
+    for (const [key, raw] of before || []) {
+      try { if (raw !== null) storage.setItem(key, raw); } catch { restored = false; }
+    }
+    return restored
+      ? invalid('Browser storage is full or disabled. Your existing records are unchanged.', '瀏覽器的儲存空間已滿或被停用，原有紀錄沒有變動。')
+      : invalid('Browser storage failed and some records could not be put back. Keep the backup file.', '瀏覽器的儲存空間出錯，有些原有紀錄沒能放回，請保留備份檔。');
   }
 
   emitLearningStateChanged({ source: 'import' });

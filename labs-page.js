@@ -33,7 +33,8 @@ import {
   getSignalPractice,
   getLearningSummary,
   exportAllLearningData,
-  importAllLearningData
+  importAllLearningData,
+  previewLearningBackup
 } from './learning-state.js';
 import { LABS_CATEGORIES, LABS_SIMULATORS, getSimulatorMeta } from './labs-catalog.js';
 import { mountSimulator } from './labs-simulators.js';
@@ -55,7 +56,7 @@ const LABS_UI = {
     crumbLabs: '互動實驗室',
     kicker: '半導體工程實戰實驗室',
     title: '半導體製造互動實驗室與學習總覽',
-    lead: '整合 21 座互動工程模擬器與單位換算、28 章物理速算與 OCAP 實戰演練、知識拓撲技能樹與研習筆記備份。',
+    lead: '整合 21 座互動工程模擬器與單位換算、28 章物理速算與 OCAP 演練、知識拓撲技能樹與研習筆記備份。',
     statSims: '互動模擬器',
     statTools: '章節工具箱',
     statMastery: '快測掌握度',
@@ -120,8 +121,19 @@ const LABS_UI = {
     nbExportJson: '匯出 JSON 備份',
     nbImportFile: '從 JSON 檔案匯入還原',
     nbImportPaste: '或貼上 JSON 備份內容並匯入',
-    nbImportBtn: '套用 JSON 還原',
-    nbImportOk: '學習紀錄與筆記已成功還原並即時同步！',
+    nbImportBtn: '比對這份備份',
+    nbImportOk: '已用備份取代這台裝置的紀錄。',
+    nbMergeOk: '已合併兩邊的紀錄。',
+    nbCompareTitle: '匯入前先比對',
+    nbCompareDate: day => `備份日期：${day}`,
+    nbCompareCols: ['項目', '這台裝置', '備份檔', '合併後'],
+    nbCompareRows: { read: '已讀章節', bookmarks: '收藏章節', models: '已探索模型', notes: '章節筆記', highlights: '螢光劃記', quizzes: '快測紀錄', drills: 'OCAP 演練', worksheets: '8D 草稿' },
+    nbCompareHelp: '合併會保留兩邊的紀錄；同一章的筆記不同時，兩份都留下，新的在前。取代會用備份檔的內容蓋掉這台裝置的同名項目，不能復原。',
+    nbCompareMissing: names => `備份檔沒有這幾項，兩種做法都不會更動：${names.join('、')}。`,
+    nbCompareLimit: '螢光劃記最多保留 200 筆，合併時先保留這台裝置的。',
+    nbMergeBtn: '合併（建議）',
+    nbReplaceBtn: '用備份取代',
+    nbCancelBtn: '取消',
     nbImportErr: '匯入失敗：'
   },
   en: {
@@ -194,8 +206,19 @@ const LABS_UI = {
     nbExportJson: 'Export JSON Backup',
     nbImportFile: 'Restore from JSON File',
     nbImportPaste: 'Or paste JSON backup text to import',
-    nbImportBtn: 'Apply JSON Restore',
-    nbImportOk: 'Learning state and notes restored and synchronized!',
+    nbImportBtn: 'Compare This Backup',
+    nbImportOk: 'The records on this device were replaced with the backup.',
+    nbMergeOk: 'Records from both sides were merged.',
+    nbCompareTitle: 'Compare Before Importing',
+    nbCompareDate: day => `Backup date: ${day}`,
+    nbCompareCols: ['Item', 'This device', 'Backup', 'After merging'],
+    nbCompareRows: { read: 'Read chapters', bookmarks: 'Bookmarks', models: 'Explored models', notes: 'Chapter notes', highlights: 'Highlights', quizzes: 'Quiz records', drills: 'OCAP drills', worksheets: '8D drafts' },
+    nbCompareHelp: 'Merging keeps the records from both sides. If a chapter has two different notes, both are kept, newest first. Replacing overwrites the same items on this device and cannot be undone.',
+    nbCompareMissing: names => `Not in the backup, so left unchanged either way: ${names.join(', ')}.`,
+    nbCompareLimit: 'At most 200 highlights are kept. When merging, the ones on this device come first.',
+    nbMergeBtn: 'Merge (Recommended)',
+    nbReplaceBtn: 'Replace with Backup',
+    nbCancelBtn: 'Cancel',
     nbImportErr: 'Import failed: '
   }
 };
@@ -212,11 +235,23 @@ const UI_STATE = {
   nbColorFilter: 'all',
   clearedNote: null, // { chId, text }，剛清除的筆記，可以復原
   backupStatus: null, // { tone: 'is-ok' | 'is-err', text: string } | null
+  importDraft: '', // 貼上的備份內容；內容有誤時留著，讓讀者補齊
+  pendingImport: '', // 等讀者選「合併」或「取代」的備份內容
   wrongSelectedOptions: new Map(), // `${chId}:${qIdx}` -> idx
   wrongFeedback: new Map() // `${chId}:${qIdx}` -> { correct }
 };
 
 let activeTeardown = null;
+// 在頁內換分頁時，網址改變會讓整頁重畫一次：畫面留在原處，焦點回到剛按的按鈕。null 表示從別處進來
+let inPageTrail = null;
+
+// 各子路由進來時停在哪裡；不在表內的由頁首開始
+const LANDINGS = {
+  tools: '.labs-toolbox-section',
+  'wrong-review': '#labsWrongHeading',
+  topology: '#labsTopoHeading',
+  notebook: '#labsNbHeading'
+};
 
 function parseOpts(opts) {
   let subRoute = '';
@@ -240,17 +275,17 @@ function parseOpts(opts) {
   let tab = 'simulators';
   let simId = UI_STATE.selectedSimId;
   let toolsMode = UI_STATE.toolsSubMode;
-  let shouldScrollStage = false;
+  let landing = LANDINGS[clean] || '';
 
   if (clean === 'unit') {
     tab = 'simulators';
     simId = 'unit_converter';
-    shouldScrollStage = true;
+    landing = '#labsSimStage';
   } else if (clean.startsWith('sim/')) {
     const candidate = clean.slice(4);
     if (getSimulatorMeta(candidate)) {
       simId = candidate;
-      shouldScrollStage = true;
+      landing = '#labsSimStage';
     }
     tab = 'simulators';
   } else if (clean === 'simulators' || clean === '') {
@@ -270,7 +305,7 @@ function parseOpts(opts) {
   UI_STATE.selectedSimId = simId;
   UI_STATE.toolsSubMode = toolsMode;
 
-  return { tab, simId, toolsMode, lang, isEn: lang === 'en', shouldScrollStage };
+  return { tab, simId, toolsMode, lang, isEn: lang === 'en', landing };
 }
 
 function chapterShortLabel(chId, isEn) {
@@ -294,6 +329,9 @@ function chapterCode(chId) {
 // ---------------------------------------------------------------------------
 // Tab 1: Interactive Simulators
 // ---------------------------------------------------------------------------
+// 篩選時卡片排在操作台前面：操作台很高，結果放在下面會在畫面外
+const isFilteringSims = () => Boolean(UI_STATE.simQuery.trim()) || UI_STATE.category !== 'all';
+
 // 搜尋時只重畫卡片區：重建整頁會換掉搜尋框，注音、拼音組字到一半就中斷
 function simCardsHtml({ isEn, simId }, t) {
   const activeSim = getSimulatorMeta(simId) || LABS_SIMULATORS[0];
@@ -340,6 +378,11 @@ function renderSimulatorsTab(state, t) {
     </button>
   `).join('');
 
+  const gridHtml = `
+      <div class="labs-card-grid" id="labsSimGrid">
+        ${simCardsHtml(state, t)}
+      </div>`;
+
   return `
     <section class="labs-simulators-section" aria-label="${esc(t.tabSimulators)}">
       <div class="labs-filter-bar">
@@ -349,6 +392,7 @@ function renderSimulatorsTab(state, t) {
         <input type="search" id="labsSimSearch" class="labs-search-input" value="${esc(UI_STATE.simQuery)}" placeholder="${esc(t.simFilterPlaceholder)}" aria-label="${esc(t.simFilterPlaceholder)}">
       </div>
 
+      ${isFilteringSims() ? gridHtml : ''}
       <section class="labs-sim-stage" id="labsSimStage" aria-labelledby="labsActiveSimTitle">
         <div class="labs-stage-header">
           <div>
@@ -361,10 +405,7 @@ function renderSimulatorsTab(state, t) {
         </div>
         <div class="labs-stage-body" id="labsStageBody"></div>
       </section>
-
-      <div class="labs-card-grid" id="labsSimGrid">
-        ${simCardsHtml(state, t)}
-      </div>
+      ${isFilteringSims() ? '' : gridHtml}
     </section>
   `;
 }
@@ -501,6 +542,12 @@ function renderToolsTab(state, t) {
     `;
   }).filter(Boolean).join('');
 
+  const domainSection = `
+      <section class="labs-domain-section" aria-labelledby="labsDomainHeading">
+        <h2 id="labsDomainHeading">${esc(t.domainHeading)}</h2>
+        <div class="labs-domain-grid">${domainCards}</div>
+      </section>`;
+
   return `
     <section class="labs-tools-section" aria-label="${esc(t.tabTools)}">
       <div class="labs-submode-bar">
@@ -514,16 +561,13 @@ function renderToolsTab(state, t) {
         </div>
       </div>
 
-      <section class="labs-domain-section" aria-labelledby="labsDomainHeading">
-        <h2 id="labsDomainHeading">${esc(t.domainHeading)}</h2>
-        <div class="labs-domain-grid">${domainCards}</div>
-      </section>
-
+      ${toolsMode === 'wrong-review' ? '' : domainSection}
       ${toolsMode === 'wrong-review' ? `
         <section class="labs-wrong-section" aria-labelledby="labsWrongHeading">
           <h2 id="labsWrongHeading">${esc(t.wrongHeading)} (${wrongList.length})</h2>
           ${wrongCards ? `<div class="labs-wrong-list">${wrongCards}</div>` : `<div class="labs-empty-card"><p>${esc(t.wrongEmpty)}</p></div>`}
         </section>
+        ${domainSection}
       ` : `
         <section class="labs-toolbox-section" aria-label="${esc(t.toolsSubToolbox)}">
           <div class="labs-filter-bar">
@@ -740,6 +784,29 @@ function renderTopologyTab(state, t) {
 // ---------------------------------------------------------------------------
 // Tab 4: Study Notes, 3-Color Highlights & Unified JSON Backup
 // ---------------------------------------------------------------------------
+function comparePanelHtml(isEn, t) {
+  const preview = UI_STATE.pendingImport && previewLearningBackup(UI_STATE.pendingImport);
+  if (!preview?.ok) return '';
+  const { exportedAt, current, backup, merged, missing } = preview;
+  return `
+        <div class="labs-import-compare" id="labsImportCompare" role="group" aria-labelledby="labsCompareHeading" tabindex="-1">
+          <h4 id="labsCompareHeading">${esc(t.nbCompareTitle)}</h4>
+          ${exportedAt ? `<p>${esc(t.nbCompareDate(exportedAt.slice(0, 10)))}</p>` : ''}
+          <table>
+            <thead><tr>${t.nbCompareCols.map(col => `<th scope="col">${esc(col)}</th>`).join('')}</tr></thead>
+            <tbody>${Object.entries(t.nbCompareRows).map(([key, name]) => `<tr><th scope="row">${esc(name)}</th><td>${current[key]}</td><td>${backup[key]}</td><td>${merged[key]}</td></tr>`).join('')}</tbody>
+          </table>
+          <p>${esc(t.nbCompareHelp)}</p>
+          ${missing.length ? `<p>${esc(t.nbCompareMissing(missing.map(name => (isEn ? name.en : name.zh))))}</p>` : ''}
+          ${merged.highlights >= 200 ? `<p>${esc(t.nbCompareLimit)}</p>` : ''}
+          <div class="labs-backup-actions">
+            <button type="button" class="labs-btn is-primary" id="labsImportMergeBtn">${esc(t.nbMergeBtn)}</button>
+            <button type="button" class="labs-btn" id="labsImportReplaceBtn">${esc(t.nbReplaceBtn)}</button>
+            <button type="button" class="labs-btn" id="labsImportCancelBtn">${esc(t.nbCancelBtn)}</button>
+          </div>
+        </div>`;
+}
+
 function renderNotebookTab(state, t) {
   const { isEn } = state;
   const allNotes = getAllChapterNotes();
@@ -849,12 +916,13 @@ function renderNotebookTab(state, t) {
         </div>
         <div class="labs-backup-paste">
           <label for="labsImportJsonText">${esc(t.nbImportPaste)}</label>
-          <textarea id="labsImportJsonText" class="labs-note-textarea" rows="3" placeholder="{&quot;schema&quot;:&quot;skh-learning-backup-v1&quot;,...}"></textarea>
+          <textarea id="labsImportJsonText" class="labs-note-textarea" rows="3" placeholder="{&quot;schema&quot;:&quot;skh-learning-backup-v1&quot;,...}">${esc(UI_STATE.importDraft)}</textarea>
           <div class="labs-backup-paste-row">
             <button type="button" class="labs-btn" id="labsImportJsonBtn">${icon('upload')}<span>${esc(t.nbImportBtn)}</span></button>
             <span id="labsBackupStatus" class="labs-backup-status${UI_STATE.backupStatus ? ` ${esc(UI_STATE.backupStatus.tone)}` : ''}" role="status" aria-live="polite">${UI_STATE.backupStatus ? esc(UI_STATE.backupStatus.text) : ''}</span>
           </div>
         </div>
+        ${comparePanelHtml(isEn, t)}
       </section>
     </section>
   `;
@@ -950,16 +1018,43 @@ export function bindLabsPage(root, opts = {}) {
     }
   };
 
-  const updateHashSilentlyOrRoute = targetHash => {
+  const updateHashSilentlyOrRoute = (targetHash, trail) => {
     if (typeof window !== 'undefined' && window.location) {
       if (window.location.hash !== targetHash) {
+        inPageTrail = trail;
         window.location.hash = targetHash;
       }
     }
   };
 
+  // 重畫會換掉所有按鈕，焦點跟著消失。先記下焦點元素和外層的識別，重畫後由內往外找回第一個還能用的
+  const trailOf = el => {
+    const trail = [];
+    for (let node = el; node && node !== root && root.contains(node); node = node.parentElement) {
+      const attr = node.id ? node.getAttributeNode('id') : [...node.attributes].find(({ name }) => name.startsWith('data-'));
+      if (attr) trail.push(`[${attr.name}="${CSS.escape(attr.value)}"]`);
+    }
+    return trail;
+  };
+  const focusTrail = trail => {
+    for (const selector of trail) {
+      const el = root.querySelector(selector);
+      if (!el || el.disabled) continue;
+      if (el.tabIndex < 0) el.tabIndex = -1;
+      el.focus({ preventScroll: true });
+      if (document.activeElement === el) return;
+    }
+  };
+  const land = selector => {
+    const el = selector && root.querySelector(selector);
+    if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
   const refreshView = (nextOpts = null) => {
     if (!root.isConnected) return;
+    const trail = trailOf(document.activeElement);
+    const topoLeft = root.querySelector('.labs-topology-scroll')?.scrollLeft;
     if (nextOpts) currentState = parseOpts(nextOpts);
     root.innerHTML = renderLabsPage({
       subRoute: currentState.tab === 'tools' && UI_STATE.toolsSubMode === 'wrong-review'
@@ -970,6 +1065,9 @@ export function bindLabsPage(root, opts = {}) {
       lang: getPreferredLang()
     });
     attachInnerHandlers();
+    const topo = root.querySelector('.labs-topology-scroll');
+    if (topo && topoLeft) topo.scrollLeft = topoLeft; // 手機上點了右側的節點，圖不能跳回最左邊
+    focusTrail(trail);
   };
 
   const resolveWrongSectionLinks = () => {
@@ -1013,10 +1111,11 @@ export function bindLabsPage(root, opts = {}) {
         const tab = btn.dataset.labsTab;
         if (!tab) return;
         UI_STATE.backupStatus = null;
+        UI_STATE.pendingImport = '';
         const targetHash = tab === 'simulators' ? '#labs/simulators' : `#labs/${tab}`;
         currentState.tab = tab;
         if (tab === 'tools') UI_STATE.toolsSubMode = 'toolbox';
-        updateHashSilentlyOrRoute(targetHash);
+        updateHashSilentlyOrRoute(targetHash, trailOf(btn));
         refreshView({ subRoute: tab, lang });
       });
     });
@@ -1026,10 +1125,6 @@ export function bindLabsPage(root, opts = {}) {
       const stage = root.querySelector('#labsSimStage');
       if (stage) {
         mountSimulator(stage, currentState.simId, lang);
-        if (currentState.shouldScrollStage) {
-          currentState.shouldScrollStage = false;
-          stage.scrollIntoView({ behavior: 'auto', block: 'start' });
-        }
       }
 
       root.querySelectorAll('[data-labs-cat]').forEach(btn => {
@@ -1044,6 +1139,7 @@ export function bindLabsPage(root, opts = {}) {
       simSearch?.addEventListener('input', () => {
         UI_STATE.simQuery = simSearch.value;
         simGrid.innerHTML = simCardsHtml(currentState, t);
+        stage[isFilteringSims() ? 'before' : 'after'](simGrid);
       });
 
       simGrid?.addEventListener('click', event => {
@@ -1051,8 +1147,10 @@ export function bindLabsPage(root, opts = {}) {
         if (!simId) return;
         UI_STATE.selectedSimId = simId;
         const targetHash = simId === 'unit_converter' ? '#labs/unit' : `#labs/sim/${simId}`;
-        updateHashSilentlyOrRoute(targetHash);
+        updateHashSilentlyOrRoute(targetHash, ['#labsSimStage']);
         refreshView({ subRoute: simId === 'unit_converter' ? 'unit' : `sim/${simId}`, lang });
+        focusTrail(['#labsSimStage']);
+        land('#labsSimStage');
       });
     }
 
@@ -1062,7 +1160,7 @@ export function bindLabsPage(root, opts = {}) {
         btn.addEventListener('click', () => {
           const mode = btn.dataset.toolsMode === 'wrong-review' ? 'wrong-review' : 'toolbox';
           UI_STATE.toolsSubMode = mode;
-          updateHashSilentlyOrRoute(mode === 'wrong-review' ? '#labs/wrong-review' : '#labs/tools');
+          updateHashSilentlyOrRoute(mode === 'wrong-review' ? '#labs/wrong-review' : '#labs/tools', trailOf(btn));
           refreshView({ subRoute: mode === 'wrong-review' ? 'wrong-review' : 'tools', lang });
         });
       });
@@ -1190,25 +1288,42 @@ export function bindLabsPage(root, opts = {}) {
         downloadFile(`skh-learning-backup-${new Date().toISOString().slice(0, 10)}.json`, json, 'application/json;charset=utf-8');
       });
 
-      const applyImport = jsonText => {
-        const res = runLocalMutation(() => importAllLearningData(jsonText));
-        if (res.ok) {
-          UI_STATE.backupStatus = { tone: 'is-ok', text: t.nbImportOk };
-        } else {
-          UI_STATE.backupStatus = { tone: 'is-err', text: `${t.nbImportErr}${res.error || 'Invalid JSON'}` };
-        }
+      const errorText = res => `${t.nbImportErr}${isEn ? res.error : res.errorZh}`;
+      // 先比對、不寫入；選了合併或取代才匯入
+      const compareImport = jsonText => {
+        const res = previewLearningBackup(jsonText);
+        UI_STATE.pendingImport = res.ok ? jsonText : '';
+        UI_STATE.backupStatus = res.ok ? null : { tone: 'is-err', text: errorText(res) };
         refreshView();
+        if (!res.ok) return;
+        const panel = root.querySelector('#labsImportCompare');
+        panel.focus({ preventScroll: true });
+        panel.scrollIntoView({ behavior: 'instant', block: 'nearest' });
+      };
+      const finishImport = status => {
+        UI_STATE.backupStatus = status;
+        UI_STATE.pendingImport = '';
+        if (status?.tone !== 'is-err') UI_STATE.importDraft = '';
+        refreshView();
+        focusTrail(['#labsImportJsonBtn']);
+      };
+      const applyImport = mode => {
+        const res = runLocalMutation(() => importAllLearningData(UI_STATE.pendingImport, { mode }));
+        finishImport(res.ok
+          ? { tone: 'is-ok', text: mode === 'merge' ? t.nbMergeOk : t.nbImportOk }
+          : { tone: 'is-err', text: errorText(res) });
       };
 
-      root.querySelector('#labsImportJsonBtn')?.addEventListener('click', () => {
-        const ta = root.querySelector('#labsImportJsonText');
-        applyImport(ta?.value || '');
-      });
+      const importText = root.querySelector('#labsImportJsonText');
+      importText?.addEventListener('input', () => { UI_STATE.importDraft = importText.value; });
+      root.querySelector('#labsImportJsonBtn')?.addEventListener('click', () => compareImport(importText?.value || ''));
+      root.querySelector('#labsImportMergeBtn')?.addEventListener('click', () => applyImport('merge'));
+      root.querySelector('#labsImportReplaceBtn')?.addEventListener('click', () => applyImport('replace'));
+      root.querySelector('#labsImportCancelBtn')?.addEventListener('click', () => finishImport(null));
       root.querySelector('#labsImportFileInput')?.addEventListener('change', async e => {
         const file = e.target.files?.[0];
         if (!file) return;
-        const text = await file.text();
-        applyImport(text);
+        compareImport(await file.text());
       });
     }
 
@@ -1224,6 +1339,10 @@ export function bindLabsPage(root, opts = {}) {
   };
 
   attachInnerHandlers();
+  const arrivalTrail = inPageTrail;
+  inPageTrail = null;
+  if (arrivalTrail) focusTrail(arrivalTrail);
+  if (!arrivalTrail || currentState.landing === '#labsSimStage') land(currentState.landing);
 
   const updateSummaryStripInPlace = () => {
     const strip = root.querySelector('#labsSummaryStrip');
@@ -1276,6 +1395,7 @@ export function bindLabsPage(root, opts = {}) {
       UI_STATE.wrongSelectedOptions.clear();
       UI_STATE.wrongFeedback.clear();
       UI_STATE.clearedNote = null;
+      UI_STATE.pendingImport = '';
     }
     while (cleanups.length) {
       const fn = cleanups.pop();

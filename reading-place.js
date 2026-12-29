@@ -70,6 +70,18 @@ export function savePlace() {
   try { history.replaceState({ ...history.state, place: currentPlace() }, ''); } catch { /* Safari 限制 10 秒內 100 次，少記一次無妨 */ }
 }
 
+let watcher = null;
+/** 停止捲動時告訴章節頁讀到哪個小標（h2／h3 的 id；頁首是空字串），首頁的「繼續閱讀」用它回到原處 */
+export function watchHeading(fn) { watcher = fn; }
+
+function currentHeading() {
+  if (window.scrollY < 1) return '';
+  const line = readingLine();
+  const passed = [...document.querySelectorAll('.route-panel:not([hidden]) .article-body :is(h2, h3)[id]')]
+    .filter(el => el.getClientRects().length && el.getBoundingClientRect().top <= line);
+  return passed[passed.length - 1]?.id || '';
+}
+
 /** 開始換頁：新內容出來以前不記位置 */
 export function leavePage() {
   shownHash = null;
@@ -151,6 +163,7 @@ window.addEventListener('scroll', () => {
     saveTimer = 0;
     if (canvas.clientWidth !== width) return; // 已經轉向，但還沒輪到 keepOnWidth：照新版面挑會挑到別段，留著轉向前記的
     savePlace();
+    if (window.location.hash === shownHash && (!target || target.reached)) watcher?.(currentHeading());
     if (!target || (target.reached && target !== reading)) reading = currentBlock();
   }, 200);
 }, { passive: true });

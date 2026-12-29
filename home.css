@@ -67,6 +67,11 @@
   font-variant-numeric: tabular-nums;
   color: var(--ds-ink);
 }
+.home-continue-place {
+  flex-basis: 100%;
+  font: 500 13px/1.5 var(--ds-font-sans);
+  color: var(--ds-slate);
+}
 .home-continue-progress {
   font: 500 13px/1.4 var(--ds-font-mono);
   font-variant-numeric: tabular-nums;

@@ -91,7 +91,7 @@ export function buildCustomDrill8dReport(chId, lang, drill, stages, score, outco
 
   const summaryBlock = isEn
     ? `[OCAP Drill Assessment]\nScore: ${score} / 100 (${outcomeText})\nProjected Scrap Risk: ${drill.scrapRisk}% | Downtime Risk: ${drill.downtimeRisk}%\n\n[Decision Comparison Log]\n${lines}`
-    : `【OCAP 實戰演練評估】\n演練得分：${score} / 100（${outcomeText}）\n預估報廢風險：${drill.scrapRisk}% ｜ 停機風險：${drill.downtimeRisk}%\n\n【四階段決策對照紀錄】\n${lines}`;
+    : `【OCAP 演練評估】\n演練得分：${score} / 100（${outcomeText}）\n預估報廢風險：${drill.scrapRisk}% ｜ 停機風險：${drill.downtimeRisk}%\n\n【四階段決策對照紀錄】\n${lines}`;
 
   const wrong = stages.map((stage, idx) => ({ stage, choice: drill.decisions[idx]?.choice })).filter(({ choice }) => !choice?.isOptimal);
   const missing = wrong.map(({ stage }) => isEn ? `- ${stage.titleEn}: still to do: ${stage.standardEn}` : `- ${stage.titleZh}：還要做到 ${stage.standardZh}`).join('\n');
@@ -103,7 +103,7 @@ export function buildCustomDrill8dReport(chId, lang, drill, stages, score, outco
 
   return {
     ...base,
-    title: isEn ? `${base.title} (Drill Log)` : `${base.title}（實戰演練客製化版）`,
+    title: isEn ? `${base.title} (Drill Log)` : `${base.title}（演練紀錄）`,
     d2: `${base.d2}\n\n${isEn ? `[Drill Risk Snapshot] Scrap Risk ${drill.scrapRisk}%, Downtime Risk ${drill.downtimeRisk}%` : `【演練風險快照】報廢風險 ${drill.scrapRisk}% ｜ 停機風險 ${drill.downtimeRisk}%`}`,
     d3: `${base.d3}\n\n${isEn
       ? `Stage 1 Decision: ${label(0)}\n${contained ? 'This matches the OCAP containment step.' : `[Containment incomplete] Still to do: ${stages[0].standardEn}`}`

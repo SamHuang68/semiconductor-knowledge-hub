@@ -356,6 +356,40 @@ export const LABS_SIMULATORS = Object.freeze([
   }
 ]);
 
+// 實驗室自己的五個入口；names 是讀者會打的說法，查到就排在最前面（4.3.0）
+const LABS_PAGES = Object.freeze([
+  {
+    id: 'page-labs', route: '#labs',
+    titleZh: '互動實驗室首頁', titleEn: 'Engineering Labs home',
+    summaryZh: '21 座互動模擬器、章節工具、知識拓撲與研習筆記的總入口。', summaryEn: 'The entry point for 21 simulators, chapter tools, the topology tree and your notebook.',
+    namesZh: '實驗室、工程實驗室、互動實驗室、模擬器、labs、lab', namesEn: 'labs、lab、engineering labs、simulator、simulators'
+  },
+  {
+    id: 'page-tools', route: '#labs/tools',
+    titleZh: '28 章工具箱', titleEn: '28-chapter toolkit',
+    summaryZh: '每一章的物理速算器、OCAP 決策樹與隨堂快測。', summaryEn: 'The calculator, OCAP decision tree and quick quiz for every chapter.',
+    namesZh: '工具、工具箱、章節工具、速算器、計算器、隨堂快測、測驗、OCAP、OCAP 決策樹、8D', namesEn: 'tools、toolkit、calculator、calculators、quiz、quizzes、OCAP、OCAP drill、8D'
+  },
+  {
+    id: 'page-wrong', route: '#labs/wrong-review',
+    titleZh: '錯題複習', titleEn: 'Wrong-question review',
+    summaryZh: '快測答錯的題目集中在這裡重做，並可回到課文段落。', summaryEn: 'Retry the quiz questions you missed and jump back to the text.',
+    namesZh: '錯題、錯題複習、錯題本、複習', namesEn: 'wrong answers、wrong questions、wrong question review、review'
+  },
+  {
+    id: 'page-topology', route: '#labs/topology',
+    titleZh: '知識拓撲：先修與延伸章節', titleEn: 'Knowledge topology: prerequisites and next chapters',
+    summaryZh: '28 章的先後關係圖，並顯示每章的學習狀態。', summaryEn: 'How the 28 chapters depend on each other, with your status for each.',
+    namesZh: '知識拓撲、技能樹、學習路徑、先修、學習地圖', namesEn: 'topology、knowledge topology、skill tree、learning path、prerequisites'
+  },
+  {
+    id: 'page-notebook', route: '#labs/notebook',
+    titleZh: '研習筆記與備份', titleEn: 'Notebook and backup',
+    summaryZh: '所有章節筆記與螢光劃記；可匯出 Markdown、備份或還原學習紀錄。', summaryEn: 'All chapter notes and highlights; export Markdown, back up or restore your records.',
+    namesZh: '筆記、我的筆記、研習筆記、劃記、螢光筆、備份、還原、匯出、匯入', namesEn: 'notes、my notes、notebook、highlights、backup、restore、export、import'
+  }
+]);
+
 const CHAPTER_LABEL_MAP = new Map(CHAPTER_CATALOG.map(ch => [ch.id, ch]));
 
 export function getSimulatorMeta(id) {
@@ -363,12 +397,23 @@ export function getSimulatorMeta(id) {
 }
 
 /**
- * Build searchable catalog covering all 21 #labs items, 28 calculators, and 28 OCAP trees.
+ * Build searchable catalog covering the 5 #labs pages, 21 simulators, 28 calculators, and 28 OCAP trees.
  * @param {'zh'|'en'} [lang='zh']
  */
 export function getLabsSearchCatalog(lang = 'zh') {
   const isEn = lang === 'en';
-  const items = [];
+  const items = LABS_PAGES.map(page => ({
+    id: page.id,
+    kind: 'page',
+    launchKey: `page:${page.route}`,
+    route: page.route,
+    chapterId: '',
+    badge: isEn ? 'Labs' : '實驗室',
+    title: isEn ? page.titleEn : page.titleZh,
+    subtitle: isEn ? page.summaryEn : page.summaryZh,
+    names: (isEn ? page.namesEn : page.namesZh).split('、'),
+    searchText: isEn ? page.namesEn : page.namesZh
+  }));
 
   for (const sim of LABS_SIMULATORS) {
     const ch = CHAPTER_LABEL_MAP.get(sim.chapterId);
