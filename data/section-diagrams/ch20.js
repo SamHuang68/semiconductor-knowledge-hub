@@ -5,69 +5,88 @@ export const SECTION_DIAGRAMS = [
     "chapterId": "ch20",
     "headingZh": "常見的封裝形式",
     "headingEn": "Common package types",
-    "type": "compare",
+    "type": "pictorial",
     "captionZh": "常見封裝形式的特色與常見用途對照",
     "captionEn": "Common package types compared by their features and typical uses.",
-    "columns": [
+    "draw": "packageForms",
+    "labels": [
       {
-        "titleZh": "導線架封裝",
-        "titleEn": "Lead frame packages",
-        "items": [
-          {
-            "zh": "成本低",
-            "en": "Low cost"
-          },
-          {
-            "zh": "接腳在四周或底部周圍",
-            "en": "Leads around the sides or bottom edge"
-          },
-          {
-            "zh": "微控制器、電源管理晶片",
-            "en": "Microcontrollers, power management chips",
-            "keyZh": "常見用途",
-            "keyEn": "Typical use"
-          }
-        ]
+        "key": "use",
+        "zh": "常見用途",
+        "en": "Typical use",
+        "from": "figure"
       },
       {
-        "titleZh": "BGA 球柵陣列",
-        "titleEn": "BGA (ball grid array)",
-        "items": [
-          {
-            "zh": "底部整面布滿錫球",
-            "en": "Whole bottom covered with solder balls"
-          },
-          {
-            "zh": "接點多",
-            "en": "Many contacts"
-          },
-          {
-            "zh": "處理器、繪圖晶片",
-            "en": "Processors, graphics chips",
-            "keyZh": "常見用途",
-            "keyEn": "Typical use"
-          }
-        ]
+        "key": "t0",
+        "zh": "導線架封裝",
+        "en": "Lead frame packages",
+        "from": "figure"
       },
       {
-        "titleZh": "晶圓級封裝",
-        "titleEn": "Wafer-level packaging",
-        "items": [
-          {
-            "zh": "直接在晶圓上完成封裝",
-            "en": "Packaged directly on the wafer"
-          },
-          {
-            "zh": "尺寸接近晶粒本身",
-            "en": "About the size of the die"
-          },
-          {
-            "zh": "手機中的小型晶片",
-            "en": "Small chips in phones",
-            "keyZh": "常見用途",
-            "keyEn": "Typical use"
-          }
-        ]
+        "key": "v00",
+        "zh": "成本低",
+        "en": "Low cost",
+        "from": "figure"
+      },
+      {
+        "key": "v01",
+        "zh": "接腳在四周或底部周圍",
+        "en": "Leads around the sides or bottom edge",
+        "from": "figure"
+      },
+      {
+        "key": "v02",
+        "zh": "微控制器、電源管理晶片",
+        "en": "Microcontrollers, power management chips",
+        "from": "figure"
+      },
+      {
+        "key": "t1",
+        "zh": "BGA 球柵陣列",
+        "en": "BGA (ball grid array)",
+        "from": "figure"
+      },
+      {
+        "key": "v10",
+        "zh": "底部整面布滿錫球",
+        "en": "Whole bottom covered with solder balls",
+        "from": "figure"
+      },
+      {
+        "key": "v11",
+        "zh": "接點多",
+        "en": "Many contacts",
+        "from": "figure"
+      },
+      {
+        "key": "v12",
+        "zh": "處理器、繪圖晶片",
+        "en": "Processors, graphics chips",
+        "from": "figure"
+      },
+      {
+        "key": "t2",
+        "zh": "晶圓級封裝",
+        "en": "Wafer-level packaging",
+        "from": "figure"
+      },
+      {
+        "key": "v20",
+        "zh": "直接在晶圓上完成封裝",
+        "en": "Packaged directly on the wafer",
+        "from": "figure"
+      },
+      {
+        "key": "v21",
+        "zh": "尺寸接近晶粒本身",
+        "en": "About the size of the die",
+        "from": "figure"
+      },
+      {
+        "key": "v22",
+        "zh": "手機中的小型晶片",
+        "en": "Small chips in phones",
+        "from": "figure"
       }
     ]
   },
@@ -157,24 +176,31 @@ export const SECTION_DIAGRAMS = [
     },
     "branches": [
       {
+        "art": "cornerBumpSkew",
+        "leafArt": "cornerBumpTorn",
         "zh": "邊角凸塊剪應變",
         "en": "Corner bump shear strain",
         "leafZh": "錫球斷裂、低介電層撕裂",
         "leafEn": "Cracked solder balls, torn low-k"
       },
       {
+        "art": "wetPackageReflow",
+        "leafArt": "popcornBurst",
         "zh": "封裝吸濕後過迴焊爐",
         "en": "Absorbed moisture, then reflow",
         "leafZh": "爆米花裂開與脫層",
         "leafEn": "Popcorning and delamination"
       },
       {
+        "art": "goldAluminumMix",
+        "leafArt": "ballLiftOff",
         "zh": "打線金屬互相擴散",
         "en": "Wire-bond metal interdiffusion",
         "leafZh": "柯肯達爾空洞、焊球脫落",
         "leafEn": "Kirkendall voids, ball lift-off"
       }
-    ]
+    ],
+    "tone": "effect"
   },
   {
     "chapterId": "ch20",
@@ -191,18 +217,24 @@ export const SECTION_DIAGRAMS = [
     },
     "branches": [
       {
+        "art": "bumpShearByDistance",
+        "leafArt": "cornerCrackUnderfill",
         "zh": "焊球熱疲勞定律",
         "en": "Coffin-Manson solder fatigue",
         "leafZh": "邊角焊球先裂，填膠延長壽命",
         "leafEn": "Corner bumps fail first; underfill adds life"
       },
       {
+        "art": "capillaryStall",
+        "leafArt": "filmOrMoldFill",
         "zh": "毛細底部填充流動",
         "en": "Washburn capillary underfill flow",
-        "leafZh": "間隙縮小改採先貼膜或模壓底填",
+        "leafZh": "間隙縮小改採\u200b先貼膜或模壓底填",
         "leafEn": "Narrow gaps shift to TC-NCF or MR-MUF"
       },
       {
+        "art": "heatUnderMold",
+        "leafArt": "exposedDieCooling",
         "zh": "封裝熱阻網路",
         "en": "Package thermal resistance network",
         "leafZh": "改採裸晶直露加銦片或均溫板",

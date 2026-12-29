@@ -186,7 +186,7 @@ export const TEXTS = {
     ch08_tab_kinematics: 'CMP 機台運動學',
     ch08_tab_micro: '化學＋機械協同平坦化',
     ch08_tab_defects: '研磨缺陷與假圖形填補',
-    ch08_pad_label: '旋轉研磨墊（聚氨酯墊 ~100 RPM）',
+    ch08_pad_label: '旋轉研磨墊（聚氨酯墊 {rpm} RPM）',
     ch08_head_label: '多區氣囊晶圓研磨頭',
     ch08_slurry_arm: '研磨液滴注臂（SiO₂/CeO₂ 研磨液 + H₂O₂）',
     ch08_conditioner: '鑽石修整盤',
@@ -217,7 +217,7 @@ export const TEXTS = {
     ch10_risk_label: "模型壽命區間（非產品認證）：",
     ch10_damascene_desc: "在常用傳統條件下，銅難以用乾式電漿蝕刻形成易揮發副產物，因此常採先蝕刻溝槽、再填銅、最後 CMP 的鑲嵌製程。雙鑲嵌將導通孔與上方溝槽共同填銅；接觸電阻改善須依實際結構與製程驗證。",
     ch10_superfill_desc: "適當添加劑與製程控制可使抑制劑限制孔口沉積、加速劑促進孔底生長，形成由下而上的超填。本圖為理想化示意；接縫與空洞風險仍取決於幾何、添加劑與製程條件。",
-    ch10_em_desc: '在電流密度 > 10⁶ A/cm² 下，高速電子流對銅原子產生衝撞力（電子風 Electron Wind）。銅原子沿晶界遷移，上游形成孔洞 (Void) 引發斷路，下游堆積成凸起 (Hillock) 刺穿相鄰線路引發短路。',
+    ch10_em_desc: '在電流密度 > 10⁶ A/cm² 下，高速電子流對銅原子產生衝撞力（電子風 Electron Wind）。銅原子沿頂部銅／介電質界面遷移，上游形成孔洞 (Void) 引發斷路，下游堆積成凸起 (Hillock) 刺穿相鄰線路引發短路。',
 
     // Ch 21 先進封裝
     ch21_title: '2.5D CoWoS 矽中介層與 3D SoIC 混合鍵合立體架構模型',
@@ -507,7 +507,7 @@ export const TEXTS = {
     ch18_metric_hold_time: "處置反應時間：情境值",
     ch18_metric_rework_limit: "單片重工次數上限：情境值",
     ch18_metric_scrap_cost: "單批 12 吋晶圓損失：成本情境",
-    ch18_ocap_desc: "本教學情境以機台感測器、SPC 或線上檢測的 OOC/OOS 警報啟動 OCAP：依核准流程對受影響批次施加 Lot Hold、互鎖相關機台，再由製程與整合工程師調查。抽測前後各 2 批、處置 &lt; 2.0 小時及最多 2 次重工皆為未校準情境，不是通用規格；實際範圍與時限依追溯證據、材料堆疊與 Q-Time 要求決定。",
+    ch18_ocap_desc: "本教學情境以機台感測器、SPC 或線上檢測的 OOC/OOS 警報啟動 OCAP：依核准流程對受影響批次施加 Lot Hold、互鎖相關機台，再由製程與整合工程師調查。上一次確認正常之後經過該機台的晶圓都列入可疑範圍。處置 &lt; 2.0 小時及最多 2 次重工皆為未校準情境，不是通用規格；實際範圍與時限依追溯證據、材料堆疊與 Q-Time 要求決定。",
     ch18_rework_desc: "顯影後的 CD 或對準缺陷可能可重工，但須確認材料堆疊相容性及合格的去膠、清洗與重新圖案化流程；氧電漿／SPM、RCA 兆聲波再洗與 10-15 秒補磨只作待驗證情境，不保證無損。蝕刻與佈植後應依材料損傷、缺陷嚴重度及合格恢復選項評估，由 MRB 按核准程序決定放行、重工或報廢。",
     ch18_containment_desc: "單一異常可能涉及其他批次。八爪魚追溯依加工履歷，調查同機台／腔體、配方版本、光罩序號、氣體鋼瓶與研磨液批號的關聯批次；依證據決定防禦性 Hold 範圍，不能把前後加工批次一律視為分批／合批的親子批次。100% 阻絕不良與零流出是防堵目標，不是已驗證績效；放行須符合核准條件。",
 
@@ -533,14 +533,14 @@ export const TEXTS = {
     ch24_metric_rowhammer_t: '本教學模型翻轉門檻',
     ch24_metric_pvt_spread: 'PVT 延遲離散示例',
     ch24_metric_irdrop_v: '瞬態壓降示例 (ΔV)',
-    ch24_rowhammer_desc: '反覆激發 DRAM 一行可擾動鄰近儲存格並產生位元翻轉。圖中的電荷比例及 100,000 次門檻是教學模型，非實測規格。TRR 在資料翻轉前刷新可能降低風險，但不能恢復已遺失的資料，也不能保證攔截所有擾動型態；此處刷新按鈕會重設示例。',
+    ch24_rowhammer_desc: '反覆激發 DRAM 一列可擾動鄰近儲存格並產生位元翻轉。圖中的電荷比例及 100,000 次門檻是教學模型，非實測規格。TRR 在資料翻轉前刷新可能降低風險，但不能恢復已遺失的資料，也不能保證攔截所有擾動型態；此處刷新按鈕會重設示例。',
     ch24_pvt_desc: '製程角 P、電壓 V 與溫度 T 是獨立驗證維度。圖示把 SS/TT/FF 各搭配一組溫壓作教學情境，不代表製程角本身由溫度決定；延遲比例、電壓與溫度均非產品校準數據。DVFS 設定須使用核准的工作範圍與實際時序、漏電、老化驗證。',
     ch24_irdrop_desc: '負載電流透過供電網路電阻會產生 IR 壓降，瞬態還可能包含電感與去耦效應。本圖波形及延遲為未校準示例：12 A × 1.4 mΩ 約為 16.8 mV，因此閒置基準不代表零壓降；85 A 的電阻項約為 119 mV。圖示未求解完整 PDN 瞬態，不能用來保證時序或背面供電效益。',
 
     // App-Glossary 附錄 A 術語知識星系
-    app_glossary_title: '半導體全域術語知識拓撲星系與領域雷達圖',
-    app_glossary_sub: '252 條跨學科核心術語多維分類、六大工程領域分佈雷達與關聯拓撲網路',
-    app_glossary_tab_radar: '六大領域術語雷達圖',
+    app_glossary_title: '半導體全域術語知識拓撲星系與領域分佈圖',
+    app_glossary_sub: '252 條跨學科核心術語多維分類、六大工程領域分佈與關聯拓撲網路',
+    app_glossary_tab_radar: '六大領域術語分佈圖',
     app_glossary_tab_galaxy: '拓撲知識星系網路',
     app_glossary_tab_acronyms: '必備縮寫高頻矩陣',
     app_glossary_metric_terms: '全域權威術語總數',
@@ -736,7 +736,7 @@ export const TEXTS = {
     ch08_tab_kinematics: 'CMP Tool Kinematics (Carrier Head & Pad)',
     ch08_tab_micro: 'Chemical + Mechanical Synergy',
     ch08_tab_defects: 'Dishing, Erosion & Dummy Fill',
-    ch08_pad_label: 'Rotating Polishing Pad (~100 RPM)',
+    ch08_pad_label: 'Rotating Polishing Pad ({rpm} RPM)',
     ch08_head_label: 'Wafer Carrier Head (Multi-Zone Air Bladders)',
     ch08_slurry_arm: 'Slurry Delivery Arm (SiO₂/CeO₂ + H₂O₂)',
     ch08_conditioner: 'Diamond Conditioner Disk',
@@ -767,7 +767,7 @@ export const TEXTS = {
     ch10_risk_label: "Model lifetime regime (not qualification):",
     ch10_damascene_desc: "Under conventional processing conditions, copper is difficult to dry-etch into readily volatile products, so damascene commonly etches trenches first, fills copper and then applies CMP. Dual damascene fills vias and trenches together; contact-resistance improvement requires validation for the actual structure and process.",
     ch10_superfill_desc: "With suitable additives and process control, suppressors can limit deposition near openings while accelerators promote bottom-up growth. This is an idealized superfilling schematic; seam and void risk still depends on geometry, additives and process conditions.",
-    ch10_em_desc: 'At extreme current densities (> 10⁶ A/cm²), momentum transfer from drifting electrons (Electron Wind) nudges copper atoms along grain boundaries. Atoms migrate away forming voids (opens), or pile up forming hillocks (shorts).',
+    ch10_em_desc: 'At extreme current densities (> 10⁶ A/cm²), momentum transfer from drifting electrons (Electron Wind) nudges copper atoms along the top Cu/dielectric cap interface. Atoms migrate away forming voids (opens), or pile up forming hillocks (shorts).',
 
     // Ch 21 Advanced Packaging
     ch21_title: '2.5D CoWoS Interposer & 3D SoIC Hybrid Bonding Model',
@@ -1057,7 +1057,7 @@ export const TEXTS = {
     ch18_metric_hold_time: "Disposition Time: Scenario",
     ch18_metric_rework_limit: "Rework Cycle Limit per Wafer: Scenario",
     ch18_metric_scrap_cost: "Loss per 12-Inch Wafer Lot: Cost Scenario",
-    ch18_ocap_desc: "This teaching scenario starts OCAP from tool-sensor, SPC or inline-inspection OOC/OOS alarms: hold affected lots and interlock relevant tools under the approved procedure, then investigate with process and integration engineers. Sampling 2 lots on each side, disposition &lt; 2.0 hours and at most 2 rework cycles are uncalibrated scenarios, not universal specifications. Actual scope and limits depend on traceability evidence, the material stack and Q-Time requirements.",
+    ch18_ocap_desc: "This teaching scenario starts OCAP from tool-sensor, SPC or inline-inspection OOC/OOS alarms: hold affected lots and interlock relevant tools under the approved procedure, then investigate with process and integration engineers. Every wafer that went through the tool after the last confirmed-good check is treated as suspect. Disposition &lt; 2.0 hours and at most 2 rework cycles are uncalibrated scenarios, not universal specifications. Actual scope and limits depend on traceability evidence, the material stack and Q-Time requirements.",
     ch18_rework_desc: "Post-develop CD or overlay defects may be reworkable after confirming stack compatibility and qualified strip, clean and re-patterning processes. Oxygen plasma / SPM, RCA megasonic recleaning and a 10-15-second buff are scenarios requiring validation, not damage-free guarantees. After etch or implant, assess material damage, defect severity and qualified recovery options; MRB reviews release, rework or scrap under the approved procedure.",
     ch18_containment_desc: "An excursion may involve other lots. Octopus tracing uses process history to investigate lots linked by tool / chamber, recipe version, reticle serial number, gas-cylinder ID and slurry batch. Evidence determines defensive-hold scope; lots processed before or after an event are not necessarily split / merge parent-child lots. 100% defect blocking and zero escapes are containment goals, not verified performance; release requires approved criteria.",
 
@@ -1088,9 +1088,9 @@ export const TEXTS = {
     ch24_irdrop_desc: 'Load current through PDN resistance causes IR drop; transients may also involve inductance and decoupling. The waveform and delay values are uncalibrated examples: 12 A × 1.4 mΩ is about 16.8 mV, so the idle baseline does not mean zero drop; the resistive term at 85 A is about 119 mV. This diagram does not solve the full PDN transient or guarantee timing or backside-power benefits.',
 
     // App-Glossary Appendix A Knowledge Galaxy
-    app_glossary_title: 'Semiconductor Terminology Topology Galaxy & Domain Radar',
+    app_glossary_title: 'Semiconductor Terminology Topology Galaxy & Domain Distribution',
     app_glossary_sub: 'Multidimensional classification of 252 terms across 6 domains with topological cross-links',
-    app_glossary_tab_radar: 'Six-Domain Terminology Radar',
+    app_glossary_tab_radar: 'Six-Domain Terminology Distribution',
     app_glossary_tab_galaxy: 'Topological Knowledge Galaxy',
     app_glossary_tab_acronyms: 'Top Industry Acronyms Matrix',
     app_glossary_metric_terms: 'Total Authoritative Terms',

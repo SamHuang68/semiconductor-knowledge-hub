@@ -161,6 +161,7 @@
   min-height: 0;
   display: block;
   overflow: auto;
+  align-content: safe center; /* 圖比旁邊的照片矮時上下置中，不把空白全留在下面（4.5.0） */
   user-select: none;
 }
 
@@ -408,11 +409,13 @@
 }
 
 .anim-rotate-pad {
+  transform-box: fill-box; /* 繞圖形自己的中心轉，不是整張圖的中心 */
   transform-origin: center;
   animation: rotateCW 12s linear infinite;
 }
 
 .anim-rotate-head {
+  transform-box: fill-box; /* 繞圖形自己的中心轉，不是整張圖的中心 */
   transform-origin: center;
   animation: rotateCW 6s linear infinite;
 }
@@ -424,6 +427,8 @@
 }
 
 .anim-heat {
+  transform-box: fill-box;
+  transform-origin: center;
   animation: heatPulse 1.6s ease-in-out infinite;
 }
 
@@ -650,8 +655,9 @@
   .eng-obj-header .eng-obj-title { font-weight: 700; letter-spacing: -0.02em; }
   .eng-obj-header > .eng-obj-hud-actions { grid-area: auto; }
   .eng-obj-controls {
-    padding: 10px 16px;
+    padding: 10px 16px 4px;
   }
+  :is(.eng-obj-slider-panel, .eng-obj-slider-cluster, .ch01-model-controls, .ch09-acoustic-controls, .ch12-geometry-controls, .ch20-model-controls) { padding-bottom: 4px; row-gap: 6px; line-height: 1.35; } /* 名稱折成兩行時，圖與滑桿仍放得進同一個畫面（4.5.0） */
   .eng-diagram-toolbar { padding-inline: 16px; }
   .eng-diagram-help { padding-inline: 16px; }
   .eng-diagram-reader { padding: 16px; }

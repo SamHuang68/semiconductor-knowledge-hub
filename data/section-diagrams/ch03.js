@@ -434,6 +434,7 @@ export const SECTION_DIAGRAMS = [
     "foldTables": true,
     "type": "branch",
     "foldSection": true,
+    "tone": "risk",
     "captionZh": "三類基板異常與對應的永久防呆對策",
     "captionEn": "Three substrate failure signatures and their permanent countermeasures",
     "root": {
@@ -442,18 +443,24 @@ export const SECTION_DIAGRAMS = [
     },
     "branches": [
       {
+        "art": "copVoid",
+        "leafArt": "pullRate",
         "zh": "結晶空洞 COP",
         "en": "Crystal originated pits (COP)",
         "leafZh": "校準拉速／溫梯，評估氫退火或磊晶",
         "leafEn": "Calibrate V/G; evaluate hydrogen anneal or epi"
       },
       {
+        "art": "slipLines",
+        "leafArt": "ringBoat",
         "zh": "熱滑移差排線",
         "en": "Thermal slip dislocation lines",
         "leafZh": "管控間隙氧、改用環形支撐舟",
         "leafEn": "Control interstitial oxygen; use ring boats"
       },
       {
+        "art": "grindCrack",
+        "leafArt": "stressRelief",
         "zh": "背磨次表面微裂紋",
         "en": "Backgrind subsurface micro-cracks",
         "leafZh": "應力釋放拋光或蝕刻，載片支撐",
@@ -477,13 +484,17 @@ export const SECTION_DIAGRAMS = [
     },
     "branches": [
       {
+        "art": "czEpiWafer",
+        "leafArt": "logicMemory",
         "zh": "柴氏單晶矽與磊晶矽",
         "en": "CZ/MCZ bulk & epitaxial Si",
-        "leafZh": "先進邏輯與記憶體主力基板",
+        "leafZh": "先進邏輯與\u200b記憶體主力基板",
         "leafEn": "Main substrate for advanced logic and memory",
         "icon": "ingot"
       },
       {
+        "art": "floatZone",
+        "leafArt": "powerMmwave",
         "zh": "浮區法高阻值矽",
         "en": "Float-zone high-resistivity Si",
         "leafZh": "高壓功率元件與毫米波射頻",
@@ -491,6 +502,8 @@ export const SECTION_DIAGRAMS = [
         "icon": "float-zone"
       },
       {
+        "art": "soiLayers",
+        "leafArt": "soiUses",
         "zh": "絕緣層上覆矽 SOI",
         "en": "Silicon-on-insulator (SOI)",
         "leafZh": "低功耗晶片、射頻開關與矽光子",
@@ -498,6 +511,8 @@ export const SECTION_DIAGRAMS = [
         "icon": "soi"
       },
       {
+        "art": "hexGan",
+        "leafArt": "evPowerOptic",
         "zh": "寬能隙與三五族基板",
         "en": "Wide-bandgap & III-V substrates",
         "leafZh": "電動車逆變器、氮化鎵電源、光通訊",
@@ -505,6 +520,8 @@ export const SECTION_DIAGRAMS = [
         "icon": "hexagon"
       },
       {
+        "art": "carrierBond",
+        "leafArt": "hbmBackside",
         "zh": "堆疊與背面供電載片",
         "en": "Stacking & backside-power carriers",
         "leafZh": "HBM、CoWoS 與背面供電",
@@ -522,8 +539,8 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "scheilIngots",
     "sourcedNumbers": true,
-    "sourceZh": "偏析係數出自本段表格；顏色越深表示摻質越濃，深淺依本段的 Scheil 式計算，每根以自己的頭端為基準，畫到晶棒約九成處。",
-    "sourceEn": "Segregation coefficients come from the table in this section. Darker means more dopant. Shading follows the Scheil equation in this section, relative to the head end of each ingot, up to about 90% of the ingot.",
+    "sourceZh": "偏析係數出自本段表格；顏色越深表示摻質越濃，深淺依本段的 Scheil 式計算，每根以自己的頭端為基準，畫到晶棒約九成處。左右兩欄的機制圖為示意，起伏與厚薄差都誇大。",
+    "sourceEn": "Segregation coefficients come from the table in this section. Darker means more dopant. Shading follows the Scheil equation in this section, relative to the head end of each ingot, up to about 90% of the ingot. The mechanisms in the left and right columns are schematic; surface height and thickness variation are exaggerated.",
     "captionZh": "三大長晶與基板定律，以及三種摻質沿晶棒的濃度變化",
     "captionEn": "Three crystal and substrate laws, and how three dopants vary along an ingot",
     "labels": [
@@ -568,6 +585,31 @@ export const SECTION_DIAGRAMS = [
         "zh": "超規致 EUV 失焦、鍵合氣泡",
         "en": "Excess causes EUV defocus and bonding voids",
         "from": "figure"
+      },
+      {
+        "key": "ratio",
+        "zh": "V/G",
+        "en": "V/G"
+      },
+      {
+        "key": "vacancy",
+        "zh": "傾向空位主導",
+        "en": "favors vacancies"
+      },
+      {
+        "key": "interstitial",
+        "zh": "傾向自間隙主導",
+        "en": "favors self-interstitials"
+      },
+      {
+        "key": "sfqr",
+        "zh": "SFQR",
+        "en": "SFQR"
+      },
+      {
+        "key": "ttv",
+        "zh": "TTV",
+        "en": "TTV"
       },
       {
         "key": "coef",

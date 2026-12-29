@@ -30,15 +30,18 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // （492 張章節圖新舊逐張比對：文字內容與數值相同，沒有截斷、出框或互相重疊），有意更新此值。
 // 3.6.0：內容勘誤清單 C3–C5：ch13 HBM4 頻寬標註、ch21 混合鍵合世代標註（逐張比對：424 張中 4 張有差異，即這兩張圖的中英文），有意更新此值。
 // 3.9.0：外框的圖說多一個「看整張」按鈕。先確認每張剛好一個、名稱帶圖說，拿掉它再算，圖與圖說須與 3.6.0 完全相同，所以此值不變。
-const FROZEN_DIAGRAM_SHA256 = '24e7740a80f34c5402ff4b4a649d7754f1f37106c269a190e7ba0aef95c23e70';
+// 4.5.0：全部段落示意圖改為實物畫面重畫。中英文字逐張與 4.4.0 比對，字句與數值的差異列在 revision-history.md；另由六位沒參與繪圖的審查者逐張看過，有意更新此值。
+const FROZEN_DIAGRAM_SHA256 = '77ac8c9922b2e0781ecf524fc00c3c814a082a6408ebcb261b957910ec959ba3';
 const diagramHash = createHash('sha256');
 let renderCount = 0;
 let specCount = 0;
+// 本章用到的繪製函式：實物示意的 draw，加上小場景 art、leafArt、titleArt（4.5.0）
+const drawsOf = specs => [...new Set(specs.flatMap(s => [s.draw, ...[...(s.steps || []), ...(s.branches || []), ...(s.columns || [])].flatMap(n => [n.art, n.leafArt, n.titleArt])]).filter(Boolean))];
 for (const { id } of CHAPTER_CATALOG) {
   const { specs, pictorials } = await loadSectionDiagrams(id);
   const expected = SECTION_DIAGRAMS.filter(s => s.chapterId === id);
   assert.equal(JSON.stringify(specs), JSON.stringify(expected), `${id} 本章規格須與彙總相同`);
-  const draws = [...new Set(specs.filter(s => s.type === 'pictorial').map(s => s.draw))];
+  const draws = drawsOf(specs);
   assert.deepEqual(Object.keys(pictorials).sort(), draws.sort(), `${id} 繪製函式須剛好是本章用到的`);
   for (const draw of draws) assert.equal(pictorials[draw], PICTORIALS[draw], `${id} ${draw} 須與彙總為同一函式`);
   const chapter = await loadChapterRecord(id);
@@ -56,7 +59,7 @@ for (const { id } of CHAPTER_CATALOG) {
 assert.equal(specCount, SECTION_DIAGRAMS.length, '各章規格合計須等於彙總，不可有規格不屬於任何章節');
 assert.equal(renderCount, 424, '中英段落示意圖合計須為 424 張');
 assert.equal(diagramHash.digest('hex'), FROZEN_DIAGRAM_SHA256, '按章載入的段落示意圖中英輸出須與凍結雜湊（拆檔前 origin/main）相同');
-assert.equal(Object.keys(PICTORIALS).length, new Set(SECTION_DIAGRAMS.filter(s => s.type === 'pictorial').map(s => s.draw)).size, '每個繪製函式都須有章節使用');
+assert.equal(Object.keys(PICTORIALS).length, drawsOf(SECTION_DIAGRAMS).length, '每個繪製函式都須有章節使用');
 
 // 2. 靜態 import 圖：開站與章節正文首輪輸出不得帶入整包示意圖或情境探索模組
 const STATIC_IMPORT = /(?:^|\n)\s*(?:import|export)\s+(?:[^'"`;]*?\s+from\s+)?['"](\.{1,2}\/[^'"]+)['"]/g;

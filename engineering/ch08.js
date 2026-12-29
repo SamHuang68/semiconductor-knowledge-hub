@@ -1,6 +1,29 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
 import { PRESTON_KP, prestonRemovalRate, relativeVelocity } from '../data/curve-plotter.js';
 import { esc, svgTextLines, TEXTS } from './shared.js';
+import { INK, SLATE, TEAL, WARM, BLUE, box, shape, dot, line, go, rng } from '../pictorials/scenes.js';
+
+const RISK = '#9a3412', GREY = '#334155', GOOD = '#115e59';
+// 標籤：s 內的換行各成一行
+const label = (x, y, s, color = INK, anchor = 'start', bold = false, gap = 17, size = 13) => `<text text-anchor="${anchor}" fill="${color}" font-size="${size}"${bold ? ' font-weight="700"' : ''}>${svgTextLines(s, x, y, gap)}</text>`;
+// 引線：細線，末端的小圓點落在所指的東西上
+const leader = (x1, y1, x2, y2) => line(`M${x1} ${y1}L${x2} ${y2}`, SLATE, 1) + dot([SLATE, ''], x2, y2, 2.4);
+// 極座標（度，順時針）與沿圓周的順時針箭頭
+const at = (r, deg) => [r * Math.cos(deg * Math.PI / 180), r * Math.sin(deg * Math.PI / 180)].map(v => +v.toFixed(1));
+const spin = (r, from, to, color, sw = 2.4) => {
+  const [x, y] = at(r, to), [a, b] = at(r, to - 540 / r);
+  return line(`M${at(r, from)}A${r} ${r} 0 0 1 ${at(r, to - 300 / r)}`, color, sw) + go(a, b, x, y, color, sw);
+};
+// 研磨墊本體與裡面的氣孔（互不重疊，避開 clear 列出的箭頭位置）
+const PAD = ['#e8e4dc', '#6b6257'];
+const pores = (x, y, w, h, n, clear = []) => {
+  const r = rng(12), spots = [];
+  for (let i = 0; i < 2000 && spots.length < n; i++) {
+    const p = [Math.round(x + r() * w), Math.round(y + r() * h)];
+    if (clear.every(c => Math.abs(c - p[0]) > 14) && spots.every(q => Math.hypot(q[0] - p[0], (q[1] - p[1]) * 1.4) > 21)) spots.push(p);
+  }
+  return spots.map(([a, b], i) => `<ellipse cx="${a}" cy="${b}" rx="${4 + i % 3 * 1.4}" ry="${3 + i % 2}" fill="#ffffff" stroke="#a39a8c" stroke-width="0.9"/>`).join('');
+};
 
 export function renderCMPObject(container, lang = 'zh') {
   const t = TEXTS[lang] || TEXTS.zh;
@@ -35,57 +58,70 @@ export function renderCMPObject(container, lang = 'zh') {
           </div>
         </div>
       `;
+      // 比例：研磨墊 760 mm 畫成半徑 190，晶圓 300 mm 就是半徑 75；研磨頭中心離研磨墊中心 0.2 m（V 的教學假設）就是 100
+      const padR = 190, waferR = 75, [headX, headY] = at(100, -28);
+      const turn = `animation-duration: ${(12 * 90 / speed).toFixed(1)}s`; // 同向等速，轉速越高轉得越快
+      const press = (pressure - 1) / 5;
+      const film = (r, from, to) => `${at(r, from)}A${r} ${r} 0 0 1 ${at(r, to)}`;
+
       viewportHtml = `
-        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'CMP Tool Kinematics' : 'CMP 化學機械研磨運動學'}">
-          <!-- 1. 旋轉研磨大盤 (Polishing Pad, 直徑 760mm) -->
-          <g transform="translate(320, 220)">
-            <circle cx="0" cy="0" r="180" fill="#1e293b" stroke="#475569" stroke-width="2"/>
-            <!-- 研磨墊同心圓與同向旋轉動畫 -->
-            <g class="anim-rotate-pad">
-              <circle cx="0" cy="0" r="140" fill="none" stroke="#334155" stroke-dasharray="8 6"/>
-              <circle cx="0" cy="0" r="100" fill="none" stroke="#334155" stroke-dasharray="8 6"/>
-              <circle cx="0" cy="0" r="60" fill="none" stroke="#334155" stroke-dasharray="8 6"/>
-              <line x1="-180" y1="0" x2="180" y2="0" stroke="#38bdf8" stroke-width="1.2" opacity="0.6"/>
-              <line x1="0" y1="-180" x2="0" y2="180" stroke="#38bdf8" stroke-width="1.2" opacity="0.6"/>
+        <svg viewBox="0 0 800 452" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'CMP Tool Kinematics' : 'CMP 化學機械研磨運動學'}">
+          <g transform="translate(308, 232)">
+            <!-- 1. 旋轉研磨大盤 (Polishing Pad, 直徑 760mm)：同心溝槽與徑向溝槽隨大盤轉動 -->
+            <circle cx="0" cy="0" r="${padR}" fill="${PAD[0]}" stroke="${PAD[1]}" stroke-width="2"/>
+            <g class="anim-rotate-pad" style="${turn}">
+              ${[40, 65, 90, 115, 140, 165].map(r => `<circle cx="0" cy="0" r="${r}" fill="none" stroke="#c4bcae" stroke-width="1.2"/>`).join('')}
+              ${[0, 45, 90, 135, 180, 225, 270, 315].map(a => line(`M${at(18, a)}L${at(padR - 4, a)}`, '#b3a999', a ? 1.3 : 2.6)).join('')}
             </g>
-            <text x="0" y="206" text-anchor="middle" fill="#94a3b8" font-size="13">${t.ch08_pad_label}</text>
-          </g>
 
-          <!-- 2. 晶圓研磨頭 (Carrier Head, 倒扣 300mm 晶圓) -->
-          <g transform="translate(420, 170)">
-            <circle cx="0" cy="0" r="80" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
-            <!-- 研磨頭旋轉與分區環 -->
-            <g class="anim-rotate-head">
-              <circle cx="0" cy="0" r="60" fill="none" stroke="#38bdf8" stroke-dasharray="4 4"/>
-              <circle cx="0" cy="0" r="35" fill="none" stroke="#38bdf8" stroke-dasharray="4 4"/>
-              <circle cx="0" cy="0" r="8" fill="#f59e0b"/>
+            <!-- 研磨液：滴下後被轉動的研磨墊帶進晶圓底下 -->
+            <path d="M${film(152, -140, 20)}L${at(44, 20)}A44 44 0 0 0 ${at(44, -140)}A54 54 0 0 1 ${at(152, -140)}Z" fill="#cfeefa" fill-opacity="0.85"/>
+            ${[[124, -128], [84, -122], [106, -108], [62, -96], [134, -100], [92, -84], [140, -76], [66, -66], [44, 4], [138, 12]].map(([r, a]) => dot([BLUE, ''], ...at(r, a), 2.2)).join('')}
+
+            <!-- 4. 鑽石修整器 (Diamond Conditioner Disk) -->
+            <g transform="translate(${at(126, 142)})">
+              <circle cx="0" cy="0" r="48" fill="#e2e8f0" stroke="${SLATE}" stroke-width="1.8"/>
+              ${Array.from({ length: 24 }, (_, i) => at(42, i * 15)).map(([x, y]) => shape(['#ffffff', SLATE], `M${x} ${y - 3}l2.8 3l-2.8 3l-2.8 -3Z`, 1)).join('')}
+              ${label(0, lang === 'en' ? -11 : 5, lang === 'en' ? 'Diamond\nconditioner\ndisk' : '鑽石修整盤', INK, 'middle', true, 15, lang === 'en' ? 12.8 : 13)}
             </g>
-            <line x1="80" y1="0" x2="120" y2="0" stroke="#0284c7" stroke-width="1.2"/>
-            <text x="135" y="-8" text-anchor="start" fill="#38bdf8" font-size="13" font-weight="700">${svgTextLines(t.ch08_head_label.replace(' (', '\n('), 135, -8)}</text>
-            <text x="0" y="98" text-anchor="middle" fill="#94a3b8" font-size="13" data-ink="halo">${lang === 'en' ? svgTextLines(`300mm wafer\n(down-force P:\n${pressure.toFixed(1)} psi)`, 0, 92, 15) : svgTextLines(`300mm 晶圓\n(下向壓 P: ${pressure.toFixed(1)} psi)`, 0, 98, 15)}</text>
-          </g>
 
-          <!-- 3. 研磨液滴注臂 (Slurry Delivery Arm) -->
-          <g transform="translate(180, 70)">
-            <rect x="0" y="0" width="160" height="14" rx="2" fill="#475569" stroke="#64748b"/>
-            <circle cx="150" cy="7" r="5" fill="#38bdf8"/>
-            <!-- 滴落研磨液滴 -->
-            <circle cx="150" cy="30" r="4" fill="#38bdf8" opacity="0.8"/>
-            <circle cx="150" cy="60" r="5" fill="#38bdf8" opacity="0.85"/>
-            <text x="0" y="-40" fill="#38bdf8" font-size="13">${t.ch08_slurry_arm}</text>
-          </g>
+            <!-- 2. 晶圓研磨頭 (Carrier Head, 倒扣 300mm 晶圓)：同心氣囊分區加壓，顏色越深壓力越大 -->
+            <g transform="translate(${headX}, ${headY})">
+              <circle cx="0" cy="0" r="${waferR + 8}" fill="#cbd5e1" stroke="${SLATE}" stroke-width="1.8"/>
+              <circle cx="0" cy="0" r="${waferR}" fill="#ffffff" stroke="${SLATE}" stroke-width="1.4"/>
+              <circle cx="0" cy="0" r="${waferR}" fill="${BLUE}" fill-opacity="${(0.08 + press * 0.34).toFixed(2)}"/>
+              <g class="anim-rotate-head" style="${turn}">
+                ${[58, 40, 21].map(r => `<circle cx="0" cy="0" r="${r}" fill="none" stroke="${BLUE}" stroke-width="1.5"/>`).join('')}
+                ${[0, 90, 180, 270].map(a => dot(['#ffffff', BLUE], ...at(66.5, a), 3.6, 1.4)).join('')}
+                <circle cx="0" cy="0" r="6" fill="${BLUE}"/>
+              </g>
+              ${spin(49, 190, 330, BLUE, 2.6)}
+            </g>
+            ${spin(178, 52, 104, TEAL, 3)}
 
-          <!-- 4. 鑽石修整器 (Diamond Conditioner Disk) -->
-          <g transform="translate(190, 290)">
-            <circle cx="0" cy="0" r="42" fill="#334155" stroke="#f59e0b" stroke-width="1.5"/>
-            <text x="0" y="4" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Diamond\nconditioner\ndisk", 0, -11, 15) : "鑽石修整盤"}</text>
-            <text x="46" y="4" fill="#94a3b8" font-size="13" data-ink="halo">${svgTextLines(lang === 'en' ? "Deglaze /\nroughen" : "去除釉質 /\n粗糙化", 46, 4, 15)}</text>
+            <!-- 3. 研磨液滴注臂 (Slurry Delivery Arm) -->
+            <g transform="translate(-128, -118)">
+              ${shape('steel', 'M-150 -36L34 7A9 9 0 0 1 30 25L-150 -20Z', 1.5)}
+              ${dot('water', 30, 16, 6, 1.5)}
+            </g>
           </g>
+          ${label(10, 24, t.ch08_slurry_arm, INK)}
+          ${leader(56, 32, 56, 84)}
+          ${label(118, 446, t.ch08_pad_label.replace('{rpm}', speed), INK)}
+          ${label(82, 394, lang === 'en' ? 'Deglaze /\nroughen' : '去除釉質 /\n粗糙化', GREY, 'end')}
+          ${leader(88, 384, 178, 338)}
+
+          <!-- 右側說明 -->
+          ${label(556, 132, t.ch08_head_label.replace(' (', '\n('), INK, 'start', true)}
+          ${leader(550, 140, 472, 160)}
+          ${label(556, 196, lang === 'en' ? `300mm wafer\n(down-force P: ${pressure.toFixed(1)} psi)` : `300mm 晶圓\n(下向壓 P: ${pressure.toFixed(1)} psi)`, GREY)}
+          ${leader(550, 204, 468, 192)}
 
           <!-- 速度與 Preston 標註 -->
-          <text x="680" y="80" text-anchor="middle" fill="#f59e0b" font-size="14" font-weight="700">${lang === 'en' ? "Preston equation" : "Preston 方程"}</text>
-          <text x="680" y="105" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="600">MRR = Kp · P · V</text>
-          <text x="680" y="130" text-anchor="middle" fill="#38bdf8" font-size="16" font-weight="750">≈ ${mrr} nm/min</text>
+          ${line('M556 262H786', '#cbd5e1', 1.2)}
+          ${label(556, 296, lang === 'en' ? 'Preston equation' : 'Preston 方程', RISK, 'start', true, 17, 14)}
+          ${label(556, 322, 'MRR = Kp · P · V', INK, 'start', true)}
+          ${label(556, 350, `≈ ${mrr} nm/min`, BLUE, 'start', true, 17, 18)}
         </svg>
       `;
 
@@ -109,40 +145,47 @@ export function renderCMPObject(container, lang = 'zh') {
 
       footerNote = t.ch08_preston_note;
     } else if (activeTab === 'micro') {
+      // 高點的銅面 y=196、低處 y=262。微峰間距 32：在高點上隔著磨粒頂到表面，經過低處時墊子只下彎一點，碰不到低處
+      const high = 196, low = 262, highs = [188, 508], width = 134;
+      const padY = x => {
+        const from = x < 188 ? 20 : x > 322 && x < 508 ? 322 : null, span = from === 20 ? 168 : 186;
+        return 168 + (from === null || x > 642 ? 0 : 24 * Math.sin(Math.PI * (x - from) / span)) + 15 * (0.5 - 0.5 * Math.cos(2 * Math.PI * (x - 190) / 32)) ** 1.6;
+      };
+      const contour = Array.from({ length: 211 }, (_, i) => 20 + i * 3).map(x => `L${x} ${padY(x).toFixed(1)}`).join('');
+      const crumb = (x, y, turn) => `<g transform="translate(${x}, ${y}) rotate(${turn})">${shape(['#bbf7d0', '#15803d'], 'M-6 2.5l2 -5h7l3 5Z', 1.1)}</g>`;
+
       viewportHtml = `
-        <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'CMP Chemical Mechanical Mechanism' : 'CMP 化學機械協同作用機制'}">
-          <!-- 上方旋轉聚氨酯研磨墊 (Pad Asperities 微孔微突起) -->
-          <g transform="translate(100, 30)">
-            <rect x="0" y="0" width="600" height="40" fill="#334155" stroke="#64748b"/>
-            <!-- 墊表面粗糙微峰 (Asperities) -->
-            <path d="M 0,40 Q 50,55 100,40 Q 150,55 200,40 Q 250,55 300,40 Q 350,55 400,40 Q 450,55 500,40 Q 550,55 600,40 Z" fill="#475569"/>
-            <text x="300" y="24" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="700">${lang === 'en' ? "Polyurethane polishing pad asperities press down for abrasion" : "聚氨酯研磨墊粗糙微峰 (Pad Asperities 下壓磨削)"}</text>
-          </g>
+        <svg viewBox="0 0 800 412" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'CMP Chemical Mechanical Mechanism' : 'CMP 化學機械協同作用機制'}">
+          <!-- 研磨液填滿研磨墊與晶圓之間 -->
+          ${box(['#cfeefa', ''], 20, 120, 630, low - 120)}
 
-          <!-- 研磨液納米磨粒 (CeO2 / SiO2 Abrasive Particles) -->
-          <g fill="#38bdf8">
-            <circle cx="220" cy="115" r="7"/><circle cx="350" cy="118" r="7"/><circle cx="480" cy="116" r="7"/>
-            <circle cx="280" cy="140" r="6"/><circle cx="410" cy="142" r="6"/>
-          </g>
-          <text x="650" y="125" fill="#38bdf8" font-size="13">${lang === 'en' ? svgTextLines("Nano-abrasives\n(SiO₂ / CeO₂)", 650, 125, 17) : "奈米磨粒 (SiO₂ / CeO₂)"}</text>
+          <!-- 銅與底下的介電層：低處正下方是銅導線的溝槽 -->
+          ${shape('cu', `M20 ${low}H176L188 ${high}H322L334 ${low}H496L508 ${high}H650V390H20Z`, 1.8)}
+          ${shape('ox', 'M20 400V338H34V382H162V338H348V382H482V338H650V400Z', 1.4)}
 
-          <!-- 下方晶圓表面微觀輪廓：突出高點 vs 低窪處 -->
-          <g transform="translate(100, 180)">
-            <!-- 矽基底 -->
-            <path d="M 0,140 L 0,80 L 150,80 L 150,40 L 300,40 L 300,80 L 450,80 L 450,40 L 600,40 L 600,140 Z" fill="#c7d2dc" stroke="#475569" stroke-width="2"/>
-            
-            <!-- 表面水合鈍化層 (Chemical Passivation Layer ~3nm) -->
-            <!-- 高點：鈍化層被磨粒強烈磨除 (露出純銅繼續氧化) -->
-            <rect x="150" y="36" width="150" height="6" fill="#f4b183" opacity="0.6"/>
-            <rect x="450" y="36" width="150" height="6" fill="#f4b183" opacity="0.6"/>
-            <!-- 低窪處：鈍化層完好無損，阻擋化學溶蝕 -->
-            <rect x="0" y="76" width="150" height="6" fill="#10b981"/>
-            <rect x="300" y="76" width="150" height="6" fill="#10b981"/>
+          <!-- 表面水合鈍化層：低處完好；高點的膜被刮斷，露出底下的銅 -->
+          ${shape(['#bbf7d0', '#15803d'], `M20 ${low}H176L178 ${low - 7}H20ZM334 ${low}H496L494 ${low - 7}H332Z`, 1.3)}
+          ${highs.flatMap(x => [[x + 1, 10], [x + 27, 15], [x + 60, 13], [x + 92, 14], [x + 122, 11]]).map(([x, w]) => shape(['#bbf7d0', '#15803d'], `M${x} ${high}l2 -5h${w - 5}l3 5Z`, 1.1)).join('')}
 
-            <text x="225" y="25" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("High spots under pressure:\nmechanical oxide removal", 225, 8, 17) : "高點受壓：機械磨除氧化層"}</text>
-            <text x="79" y="115" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Low areas: no pressure;\npassivation protection", 79, 115, 17) : svgTextLines("低處不承受壓力：\n鈍化保護", 79, 115, 17)}</text>
-            <text x="375" y="115" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Low areas: no pressure;\npassivation protection", 375, 115, 17) : svgTextLines("低處不承受壓力：\n鈍化保護", 375, 115, 17)}</text>
-          </g>
+          <!-- 旋轉聚氨酯研磨墊 (Pad Asperities 微孔微突起)：正往右滑動 -->
+          ${shape(PAD, `M20 20${contour}V20Z`, 1.8)}
+          ${pores(34, 72, 600, 76, 40, highs.flatMap(x => [x + 34, x + 100]))}
+          ${label(335, 48, lang === 'en' ? "Polyurethane polishing pad asperities press down for abrasion" : "聚氨酯研磨墊粗糙微峰 (Pad Asperities 下壓磨削)", INK, 'middle', true)}
+          ${go(666, 60, 744, 60, TEAL, 3)}
+
+          <!-- 研磨液奈米磨粒 (CeO2 / SiO2 Abrasive Particles)：夾在微峰與高點之間的才磨得到；只有接觸點受力 -->
+          ${highs.flatMap(x => [18, 50, 82, 114].map(d => x + d)).map(x => dot(['#bae6fd', BLUE], x, 189.6, 6, 1.6)).join('')}
+          ${[[46, 232], [112, 240], [150, 222], [352, 212], [470, 216]].map(([x, y]) => dot(['#bae6fd', BLUE], x, y, 6, 1.6)).join('')}
+          ${highs.flatMap(x => [34, 100].map(d => go(x + d, 88, x + d, 152, SLATE, 2.6))).join('')}
+
+          <!-- 刮下的碎屑隨研磨液帶走 -->
+          ${[[346, 238, 20], [378, 230, -24], [404, 236, 12]].map(p => crumb(...p)).join('')}
+          ${go(420, 234, 456, 234, '#0e7490', 2)}
+          ${label(664, 176, lang === 'en' ? "Nano-abrasives\n(SiO₂ / CeO₂)" : "奈米磨粒\n(SiO₂ / CeO₂)", BLUE, 'start', true)}
+          ${leader(660, 180, 622, 189.6)}
+
+          ${label(255, lang === 'en' ? 222 : 232, lang === 'en' ? "High spots\nunder pressure:\nmechanical\noxide removal" : "高點受壓：\n機械磨除氧化層", INK, 'middle', true)}
+          ${[98, 415].map(x => label(x, 300, lang === 'en' ? "Low areas: no pressure;\npassivation protection" : "低處不承受壓力：\n鈍化保護", INK, 'middle', true)).join('')}
         </svg>
       `;
 
@@ -167,34 +210,35 @@ export function renderCMPObject(container, lang = 'zh') {
       footerNote = t.ch08_micro_desc;
     } else {
       // Defects & Dummy Fill
-      viewportHtml = `
-        <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'CMP Defects' : 'CMP 研磨異常缺陷'}">
-          <!-- 1. 碟化 (Dishing) -->
-          <g transform="translate(60, 40)">
-            <rect x="0" y="0" width="310" height="260" rx="4" fill="#131e2b" stroke="#ef4444"/>
-            <text x="155" y="26" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? "Wide-line dishing" : "寬導線碟化 (Dishing)"}</text>
-            <!-- 介電層 -->
-            <rect x="25" y="80" width="70" height="140" fill="#dbeafe"/>
-            <rect x="215" y="80" width="70" height="140" fill="#dbeafe"/>
-            <!-- 寬銅導線中央下陷 -->
-            <path d="M 95,80 Q 155,105 215,80 L 215,220 L 95,220 Z" fill="#f4b183"/>
-            <text x="155" y="125" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700" data-ink="halo">${lang === 'en' ? svgTextLines("Elastic pad bends down,\ndepressing the center", 155, 125, 17) : "研磨墊彈性下彎造成中央凹陷"}</text>
-          </g>
+      const top = 166, dish = 30; // 原本的平面與寬銅線中央的碟化深度（示意）
+      // 右側上下兩格：同一塊版圖，填補前後；左半是密集銅線，右半原本沒有圖形
+      const dense = y => [0, 1, 2, 3, 4, 5].map(i => box('cu', 436 + i * 27, y, 14, 62, 0, 1.4)).join('');
+      const dummies = y => [0, 1, 2, 3, 4, 5].map(i => `<rect x="${612 + i * 27}" y="${y}" width="14" height="62" fill="#fbe3d0" stroke="${WARM}" stroke-width="1.3" stroke-dasharray="4 2.5"/>`).join('');
 
-          <!-- 2. 假圖形填補 (Dummy Metal Fill) -->
-          <g transform="translate(430, 40)">
-            <rect x="0" y="0" width="310" height="260" rx="4" fill="#131e2b" stroke="#10b981"/>
-            <text x="155" y="26" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? "Dummy metal fill" : "假圖形填補 (Dummy Metal Fill)"}</text>
-            <!-- 均勻平整表面 -->
-            <rect x="25" y="80" width="260" height="140" fill="#dbeafe"/>
-            <!-- 均勻分佈之虛擬金屬方塊 -->
-            <g fill="#10b981">
-              <rect x="45" y="80" width="25" height="140"/><rect x="85" y="80" width="25" height="140"/>
-              <rect x="125" y="80" width="25" height="140"/><rect x="165" y="80" width="25" height="140"/>
-              <rect x="205" y="80" width="25" height="140"/><rect x="245" y="80" width="25" height="140"/>
-            </g>
-            <text x="155" y="238" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Dummy fill balances pattern density\nSchematic; not a flatness guarantee", 155, 238, 15) : "虛設填補平衡圖形密度 · 示意非平坦度保證"}</text>
-          </g>
+      viewportHtml = `
+        <svg viewBox="0 0 800 402" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'CMP Defects' : 'CMP 研磨異常缺陷'}">
+          <!-- 1. 碟化 (Dishing)：有彈性的研磨墊壓進較軟的寬銅線，中央被磨得最多 -->
+          ${label(200, 28, lang === 'en' ? "Wide-line dishing" : "寬導線碟化 (Dishing)", RISK, 'middle', true)}
+          ${shape('ox', `M20 ${top}H104V300H296V${top}H380V344H20Z`, 1.6)}
+          ${shape('cu', `M104 ${top}Q200 ${top + dish * 2} 296 ${top}V300H104Z`, 1.8)}
+          ${shape(PAD, `M20 84H380V${top}H296Q200 ${top + dish * 2} 104 ${top}H20Z`, 1.8)}
+          ${pores(34, 96, 332, 58, 24)}
+          ${[80, 200, 320].map(x => go(x, 52, x, 82, SLATE, 2.6)).join('')}
+          ${line(`M104 ${top}H296`, INK, 1.4, '5 4')}
+          ${go(200, top, 200, top + dish, WARM, 2.2)}
+          ${label(200, 374, lang === 'en' ? "Elastic pad bends down,\ndepressing the center" : "研磨墊彈性下彎造成中央凹陷", RISK, 'middle', true)}
+
+          <!-- 2. 假圖形填補 (Dummy Metal Fill)：填補前密集區磨得較低，空曠區補上假圖形後表面一樣高 -->
+          ${label(600, 28, lang === 'en' ? "Dummy metal fill" : "假圖形填補 (Dummy Metal Fill)", GOOD, 'middle', true)}
+          ${shape('ox', 'M420 86H586C602 86 606 66 622 66H780V166H420Z', 1.6)}
+          ${dense(86)}
+          ${line('M420 66H616', INK, 1.4, '5 4')}
+          ${go(508, 67, 508, 85, WARM, 2)}
+          ${go(600, 178, 600, 216, TEAL, 3)}
+          ${box('ox', 420, 232, 360, 112, 0, 1.6)}
+          ${dense(232)}${dummies(232)}
+          ${line('M420 232H780', TEAL, 2.6)}
+          ${label(600, 374, lang === 'en' ? "Dummy fill balances pattern density\nSchematic; not a flatness guarantee" : "虛設填補平衡圖形密度 · 示意非平坦度保證", GOOD, 'middle', true)}
         </svg>
       `;
 

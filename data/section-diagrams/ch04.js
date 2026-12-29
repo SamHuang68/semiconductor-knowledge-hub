@@ -236,6 +236,7 @@ export const SECTION_DIAGRAMS = [
     "foldTables": true,
     "type": "branch",
     "foldSection": true,
+    "tone": "risk",
     "captionZh": "微影三大核心異常與對應的防堵對策",
     "captionEn": "The three core lithography failure modes and their containment actions",
     "root": {
@@ -244,18 +245,24 @@ export const SECTION_DIAGRAMS = [
     },
     "branches": [
       {
+        "art": "euvBridge",
+        "leafArt": "euvDenseDose",
         "zh": "EUV 隨機微橋接",
         "en": "EUV stochastic micro-bridging",
         "leafZh": "提高劑量並改用金屬氧化物光阻",
         "leafEn": "Raise dose; switch to metal-oxide resist"
       },
       {
+        "art": "chuckParticle",
+        "leafArt": "chuckClean",
         "zh": "吸盤微粒局部失焦",
         "en": "Chuck-particle focus hotspot",
         "leafZh": "暫停曝光、清刷吸盤並重工",
         "leafEn": "Halt exposure, clean chuck, rework wafer"
       },
       {
+        "art": "overlayCurl",
+        "leafArt": "overlayPerField",
         "zh": "高階非線性疊對超規",
         "en": "High-order overlay out of spec",
         "leafZh": "逐曝光區修正，超規重工",
@@ -272,8 +279,8 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "lithoGens",
     "sourcedNumbers": true,
-    "sourceZh": "解析度、波長與 NA 出自本段表格；橫軸是對數刻度，左端約 1000 nm、右端約 8 nm，不印刻度。世代名與用途沿用原本的流程圖。",
-    "sourceEn": "Resolution, wavelength and NA come from the table in this section. The axis is logarithmic, from about 1000 nm on the left to about 8 nm on the right, without printed ticks. Generation names and uses are kept from the original flow diagram.",
+    "sourceZh": "解析度、波長與 NA 出自本段表格；橫軸是對數刻度，左端約 1000 nm、右端約 8 nm，不印刻度。世代名與用途沿用原本的流程圖。五個放大窗同一比例，線與間距等於各世代最細的解析度；鏡頭與反射鏡只是示意。",
+    "sourceEn": "Resolution, wavelength and NA come from the table in this section. The axis is logarithmic, from about 1000 nm on the left to about 8 nm on the right, without printed ticks. Generation names and uses are kept from the original flow diagram. The five magnified windows share one scale: line and space equal the finest resolution of each generation. Lenses and mirrors are schematic.",
     "captionZh": "各世代微影的解析度與主要用途（橫軸為對數刻度）",
     "captionEn": "Resolution and main uses of each lithography generation (log scale)",
     "labels": [
@@ -438,8 +445,8 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "lithoLaws",
     "sourcedNumbers": true,
-    "sourceZh": "數值出自本段表格；三欄的名稱與對策沿用原本的分支圖。",
-    "sourceEn": "Values come from the table in this section. Column names and responses are kept from the original branch diagram.",
+    "sourceZh": "數值出自本段表格；三欄的名稱與對策沿用原本的分支圖。光子的面積按能量畫，右圖的線、間距與偏移按節距的比例畫；光錐、晶圓起伏與線邊粗糙只是示意。",
+    "sourceEn": "Values come from the table in this section. Column names and responses are kept from the original branch diagram. Photon areas follow their energy, and lines, spaces and the overlay shift on the right are drawn to the pitch. The light cone, wafer topography and edge roughness are schematic.",
     "captionZh": "微影定律的關鍵數字與各自推動的對策",
     "captionEn": "Key numbers of the lithography laws and the response each drives",
     "labels": [
@@ -509,6 +516,11 @@ export const SECTION_DIAGRAMS = [
         "key": "big1",
         "zh": "91.8 eV",
         "en": "91.8 eV"
+      },
+      {
+        "key": "small",
+        "zh": "193nm 光子",
+        "en": "193nm DUV"
       },
       {
         "key": "x14",

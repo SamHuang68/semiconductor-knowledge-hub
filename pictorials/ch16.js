@@ -1,5 +1,6 @@
 // ch16 的段落實物示意圖繪製函式（自 pictorials.js 依章拆出，函式內容未改）；共用配色與工具在 pictorials/shared.js。
 // 章節頁經 section-diagrams.js 的 loadSectionDiagrams 只載入本章這一檔。
+import { box, shape, dot, oval, line, go, ring, balls, axes, plot, MAT, SLATE, WARM, VIOLET as ION, TEAL as GO } from './scenes.js';
 import {
   INK,
   INK_2,
@@ -13,12 +14,10 @@ import {
   BLUE_XL,
   AMBER,
   AMBER_L,
-  AMBER_XL,
   PINK,
   PINK_L,
   RED,
   RED_D,
-  SI,
   LIGHT,
   tools,
   waferTop,
@@ -129,16 +128,23 @@ function yieldStages(spec, en, kit) {
   let svg = '';
   cols.forEach(([k, dk], i) => {
     const x = 16 + i * (cw + gap);
-    svg += card(x, y0, cw, H) + mark(x + 16, y0 + 18, 'ABC'[i]) + para(x + 32, y0 + 22, L(k), cw - 40, 11.5, INK, 'start', 700).svg + art[i](x) + para(x + cw / 2, yd + 4, L(dk), cw - 16, 10.5).svg;
+    svg += card(x, y0, cw, H) + mark(x + 16, y0 + 18, 'ABC'[i]) + para(x + 32, y0 + 22, L(k), cw - 40, 11.5, INK, 'start', 700).svg + art[i](x) + L(dk).split(/(?<=，)/).map((s, n) => para(x + cw / 2, yd + 4 + n * para(0, 0, s, cw - 16, 10.5).height, s, cw - 16, 10.5).svg).join(''); // 中文在逗號後換行，不拆開「多少」
     if (i < 2) svg += arrow(x + cw + 2, ya + 40, x + cw + gap - 2, ya + 40);
   });
-  // 算式帶
+  // 算式帶：上面四條橫條依 100%、×98%、×90%、×99% 逐次變短（按比例），斜線是這一次失去的部分；
+  // 正文沒有說哪個百分比屬於哪一階段，橫條只照算式的順序，不標階段名稱（4.5.0）
   const yf = y0 + H + 14;
   const prod = para(320, yf + 22, L('product'), 560, 11.5, INK, 'middle', 700);
-  const ye = yf + 22 + prod.height + 16;
-  const eqw = textW(L('eq'), 16), rw = textW(L('result'), 16), gapw = 56, x0 = 320 - (eqw + gapw + rw) / 2;
-  svg += card(16, yf, 608, ye - yf + 14, AMBER_XL, AMBER) + prod.svg
-    + t(x0, ye, L('eq'), 16, INK, 'start', 800) + arrow(x0 + eqw + 12, ye - 5, x0 + eqw + gapw - 12, ye - 5, AMBER, 1.6) + t(x0 + eqw + gapw, ye, L('result'), 16, RED, 'start', 800);
+  const yb = yf + 22 + prod.height - 4, bx = 60, full = 520, keep = [1, 0.98, 0.98 * 0.9, 0.98 * 0.9 * 0.99];
+  const bars = keep.map((f, i) => {
+    const y = yb + i * 14, w = full * f, last = i === 3;
+    return (i ? hatchFill(+(bx + w).toFixed(1), y, +(full * (keep[i - 1] - f)).toFixed(1), 10, '#ffffff', BAD_S) : '') + `<rect x="${bx}" y="${y}" width="${w.toFixed(1)}" height="10" fill="${last ? TEAL : TEAL_L}" stroke="${TEAL}"/>`
+      + (i ? `<path d="M${(bx + w).toFixed(1)} ${y} v-4" stroke="${TEAL}"/>` : '');
+  }).join('');
+  const ye = yb + 4 * 14 + 22;
+  const eqw = textW(L('eq'), 16) * 1.12, rw = textW(L('result'), 16) * 1.05, gapw = 64, x0 = 320 - (eqw + gapw + rw) / 2;
+  svg += card(16, yf, 608, ye - yf + 14, '#ffffff', LINE) + prod.svg + bars
+    + t(x0 + eqw, ye, L('eq'), 16, INK, 'end', 800) + arrow(x0 + eqw + 16, ye - 5, x0 + eqw + gapw - 16, ye - 5, TEAL, 1.8) + t(x0 + eqw + gapw, ye, L('result'), 16, TEAL, 'start', 800);
   return { svg, height: ye + 14 + 10 };
 }
 
@@ -187,12 +193,11 @@ function commonality(spec, en, kit) {
   return { svg, height: yn + 12 };
 }
 
-// ch16 故障分析：取代五格方框。A 統計分析另用淺藍底，只告訴我們「可能是哪裡」；B–E 上方括號是故障分析。
-// B 晶片上的熱點發出微弱的光或熱；C 一層一層去掉；D 聚焦離子束垂直往下銑出階梯坑，露出故障位置的剖面（技術審查修正：不是斜射）；
-// E 電子顯微鏡看剖面，四個小圖示是短路、斷路、空洞、污染
+// ch16 故障分析：統計分析先指出可疑位置，再依序定位、剝層、切割、觀察（技術審查：FA 括號只涵蓋後四步）。
+// 4.5.0：同一個橘色故障點從 B 帶到 E，在每一格的位置相同；E 放大成四格剖面，看得出短路、斷路、空洞、污染各長什麼樣
 function faSteps(spec, en, kit) {
   const { L, t, para, arrow, mark, breakAt } = tools(spec, en, kit);
-  const ws = [96, 106, 106, 106, 150], xs = [], G = 11;
+  const ws = [96, 98, 98, 104, 172], xs = [], G = 10;
   let x = 16;
   ws.forEach(w => { xs.push(x); x += w + G; });
   const keys = [['stat', 'where'], ['iso', 'glow'], ['peel', 'peelD'], ['cut', 'cutAt'], ['obs', null]];
@@ -200,60 +205,99 @@ function faSteps(spec, en, kit) {
   const fx = (xs[1] + xs[4] + ws[4]) / 2, fa = para(fx, 22, L('fa'), 480, 11.5, PINK, 'middle', 800), ev = para(fx, 24 + fa.height, L('evidence'), 480, 10.5, PINK, 'middle', 600);
   const yt = 22 + fa.height + ev.height + 4, y0 = yt + 10;
   let svg = fa.svg + ev.svg + `<path d="M${xs[1] + 4} ${yt + 6} V${yt} H${xs[4] + ws[4] - 4} V${yt + 6}" fill="none" stroke="${PINK}" stroke-width="1.4"/>`;
-  const ya = y0 + 34 + th, ah = 80, yd = ya + ah + 12;
-  const dh = Math.max(...keys.map(([, k], i) => (k ? para(0, 0, L(k), ws[i] - 12, 10).height : 0)), para(0, 0, L('fib'), ws[3] - 12, 10).height + para(0, 0, L('cutAt'), ws[3] - 12, 10).height);
-  const H = Math.max(yd - y0 + dh + 6, ya + 113 - y0);
+  const ya = y0 + 32 + th, ah = 112, yd = ya + ah + 14;
+  const fib = w => para(0, 0, L('fib'), w - 12, 10, INK, 'middle', 700).height;
+  const dh = Math.max(...keys.map(([, k], i) => (k ? para(0, 0, L(k), ws[i] - 12, 10).height + (i === 3 ? fib(ws[3]) : 0) : 0)));
+  const H = Math.max(yd + dh + 2, ya + 31 + 128) - y0;
+  const spot = (cx, cy) => [13, 8, 4].map((r, k) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${HOT}" fill-opacity="${[0.22, 0.45, 1][k]}"/>`).join('');
+  // C、D 共用的晶片剖面：由下往上是矽、氧化層與三層銅線；top 是還剩幾層
+  const chip = (x0, w, top) => {
+    const yb = ya + 104;
+    let o = box('si', x0, yb - 18, w, 18);
+    for (let k = 0; k < top; k++) { const y = yb - 18 - (k + 1) * 17; o += box('ox', x0, y, w, 17, 0, 0.8) + [6, 26, 46, 66].filter(d => d + 13 < w).map(d => box('cu', x0 + d, y + 5, 13, 8, 0, 0.8)).join(''); }
+    return o;
+  };
   const art = [
-    (x, w) => { // 晶圓圖上，壞晶粒聚在一區，虛線圈出可能的位置
-      const cx = x + w / 2, cy = ya + 38, rnd = seeded(5);
-      const dies = fullDies(cx, cy, 32, 7);
-      return waferTop(cx, cy, 32, '#f1f5f9') + dies.map(d => { const bad = d.i >= 4 && d.j <= 2 ? rnd() < 0.8 : rnd() < 0.05; return `<rect x="${(d.x + 0.5).toFixed(1)}" y="${(d.y + 0.5).toFixed(1)}" width="${(d.s - 1).toFixed(1)}" height="${(d.s - 1).toFixed(1)}" fill="${bad ? BAD : TEAL_L}" stroke="${bad ? BAD_S : TEAL}" stroke-width=".5"/>`; }).join('')
-        + `<circle cx="${cx + 15}" cy="${cy - 13}" r="15" fill="none" stroke="${RED}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+    (x, w) => { // 晶圓圖上壞晶粒聚在一區，虛線圈出可能的位置（圈在晶圓裡面）
+      const cx = x + w / 2, cy = ya + 54, rnd = seeded(5);
+      return waferTop(cx, cy, 42, '#f1f5f9') + fullDies(cx, cy, 42, 8).map(d => { const near = Math.hypot(d.x + d.s / 2 - cx - 13, d.y + d.s / 2 - cy + 13) < 12, bad = near || rnd() < 0.05; return `<rect x="${(d.x + 0.5).toFixed(1)}" y="${(d.y + 0.5).toFixed(1)}" width="${(d.s - 1).toFixed(1)}" height="${(d.s - 1).toFixed(1)}" fill="${bad ? BAD : TEAL_L}" stroke="${bad ? BAD_S : TEAL}" stroke-width=".5"/>`; }).join('')
+        + `<circle cx="${cx + 13}" cy="${cy - 13}" r="18" fill="none" stroke="${RED}" stroke-width="1.8" stroke-dasharray="4 3"/>`;
     },
-    (x, w) => { // 晶片俯視：一個熱點發出微弱的光
-      const cx = x + w / 2;
-      let o = `<rect x="${cx - 38}" y="${ya + 6}" width="76" height="64" rx="3" fill="#e2e8f0" stroke="${INK_2}"/>`;
-      for (let k = 1; k < 4; k++) o += `<path d="M${cx - 38} ${ya + 6 + k * 16} H${cx + 38} M${cx - 38 + k * 19} ${ya + 6} V${ya + 70}" stroke="#ffffff" stroke-width="1.2"/>`;
-      return o + [16, 11, 6].map((r, k) => `<circle cx="${cx + 10}" cy="${ya + 30}" r="${r}" fill="${HOT}" fill-opacity="${[0.18, 0.35, 0.9][k]}"/>`).join('');
+    (x, w) => { // 晶片俯視：電路方塊之間有一點發出微弱的光或熱
+      const x0 = x + 8, ww = w - 16;
+      return box('steel', x0, ya + 14, ww, 82, 3) + [[6, 20, 26, 28], [36, 20, 40, 16], [6, 52, 26, 38], [36, 60, 18, 30], [58, 60, 18, 30]].map(([dx, dy, a, b]) => box(['#cbd5e1', '#94a3b8'], x0 + dx, ya + dy, a, b, 1.5, 0.9)).join('')
+        + line(`M${x0 + 34} ${ya + 20}v70M${x0 + 38} ${ya + 40}h38M${x0 + 38} ${ya + 44}h38M${x0 + 38} ${ya + 54}h38`, '#94a3b8', 1) + spot(x0 + 52, ya + 49);
     },
-    (x, w) => { // 逐層剝除：上方幾層一層層掀開成階梯
-      const cx = x + w / 2, colors = [SI, AMBER_L, BLUE_L, TEAL_L];
-      let o = '';
-      colors.forEach((c, k) => { const ww = 84 - k * 18; o += `<rect x="${cx - 42}" y="${ya + 62 - k * 12}" width="${ww}" height="12" fill="${c}" stroke="${INK_2}" stroke-width=".8"/>`; });
-      o += `<rect x="${cx - 42}" y="${ya + 6}" width="30" height="10" fill="${TEAL_L}" stroke="${INK_2}" stroke-width=".8" transform="rotate(-12 ${cx - 27} ${ya + 11})"/>`;
-      return o + thinArrow(cx - 4, ya + 22, cx - 4, ya + 4, INK_2, 1.2);
+    (x, w) => { // 逐層剝除：最上面兩層已經去掉（虛線是原本的位置），故障點露在剩下的那一層
+      const x0 = x + 8, ww = w - 16, yb = ya + 104;
+      return `<path d="M${x0} ${yb - 52} V${yb - 86} H${x0 + ww} V${yb - 52} M${x0} ${yb - 69} H${x0 + ww}" fill="none" stroke="${MUTED}" stroke-dasharray="3 2.5"/>` + chip(x0, ww, 2)
+        + `<g transform="rotate(-9 ${x0 + 40} ${ya + 10})">` + box('ox', x0 + 8, ya + 2, ww - 18, 13, 0, 0.8) + [14, 34, 54].map(d => box('cu', x0 + d, ya + 5, 12, 7, 0, 0.8)).join('') + '</g>' + go(x0 + 20, yb - 58, x0 + 20, ya + 22, SLATE, 1.6) + spot(x0 + 52, yb - 43);
     },
-    (x, w) => { // 聚焦離子束垂直往下，在熱點位置銑出階梯坑
-      const cx = x + w / 2, top = ya + 36;
-      let o = `<path d="M${cx + 10} ${ya} H${cx + 34} L${cx + 26} ${ya + 14} H${cx + 18} Z" fill="${PINK}"/>`
-        + [0, 4, 8].map(d => `<path d="M${cx + 18 + d} ${ya + 14} V${top + 30}" stroke="${PINK}" stroke-width="1.2" stroke-dasharray="3 2"/>`).join('');
-      o += `<rect x="${cx - 44}" y="${top}" width="88" height="40" fill="#e2e8f0" stroke="${INK_2}"/>`
-        + `<path d="M${cx - 30} ${top} V${top + 8} H${cx - 16} V${top + 16} H${cx - 2} V${top + 24} H${cx + 12} V${top + 32} H${cx + 32} V${top} Z" fill="#ffffff" stroke="${INK_2}"/>`;
-      return o + `<circle cx="${cx + 33}" cy="${top + 26}" r="3.2" fill="${HOT}"/>`;
+    (x, w) => { // 聚焦離子束垂直往下，在故障點旁銑出一階一階的坑，露出垂直的剖面
+      const x0 = x + 8, ww = w - 16, yb = ya + 104, top = yb - 52, f = x0 + 52;
+      return chip(x0, ww, 2) + `<path d="M${f + 2} ${top - 1} V${yb - 8} H${f + 10} V${yb - 20} H${f + 18} V${yb - 32} H${f + 26} V${top - 1} Z" fill="#ffffff"/><path d="M${f + 2} ${top} V${yb - 8} H${f + 10} V${yb - 20} H${f + 18} V${yb - 32} H${f + 26} V${top}" fill="none" stroke="${INK_2}" stroke-width="1.4"/>`
+        + shape([ION, ''], `M${f - 6} ${ya}h22l-4 14h-14Z`) + [2, 5, 8].map(d => line(`M${f + d} ${ya + 16}V${yb - 12}`, ION, 1.3, '3 2')).join('') + spot(f, yb - 43);
     },
-    (x, w) => { // 電子顯微鏡看剖面；下方四個小圖示
-      const cx = x + 38;
-      let o = `<path d="M${cx - 12} ${ya} H${cx + 12} L${cx + 6} ${ya + 14} H${cx - 6} Z" fill="${INK_2}"/><path d="M${cx} ${ya + 14} V${ya + 26}" stroke="${BLUE}" stroke-width="1.2" stroke-dasharray="3 2"/>`
-        + `<rect x="${cx - 26}" y="${ya + 26}" width="52" height="18" fill="#e2e8f0" stroke="${INK_2}"/><path d="M${cx - 26} ${ya + 35} H${cx + 26}" stroke="${COPPER}" stroke-width="3"/>`;
-      o += para(cx + 32, ya + 10, L('sem'), w - 76, 10, INK_2, 'start', 600).svg;
-      const icons = [['short', g => `<path d="M${g} 0 h22 M${g} 10 h22" stroke="${COPPER}" stroke-width="3"/><circle cx="${g + 11}" cy="5" r="4.5" fill="${INK_2}"/>`],
-        ['open', g => `<path d="M${g} 5 h8 M${g + 14} 5 h8" stroke="${COPPER}" stroke-width="3"/>`],
-        ['void', g => `<rect x="${g}" y="0" width="22" height="10" fill="${COPPER}"/><ellipse cx="${g + 11}" cy="5" rx="5" ry="3" fill="#ffffff"/>`],
-        ['contam', g => `<rect x="${g}" y="0" width="22" height="10" fill="#e2e8f0" stroke="${INK_2}" stroke-width=".6"/>` + [[4, 3], [10, 7], [16, 4], [7, 6]].map(([a, b]) => `<circle cx="${g + a}" cy="${b}" r="1.3" fill="${INK}"/>`).join('')]];
-      icons.forEach(([k, draw], i) => {
-        const gx = x + 27 + (i % 2) * 68, gy = ya + 52 + Math.floor(i / 2) * 30;
-        o += `<g transform="translate(0 ${gy})">${draw(gx)}</g>` + t(gx + 11, gy + 23, L(k), 11, INK, 'middle', 600);
+    (x, w) => { // 電子顯微鏡看剖面；下面四格是四種常見的失效，各自的材料顏色和 C、D 一樣
+      const cx = x + 46, gw = 74, gh = 44, step = Math.min(80, (y0 + H - 8 - ya - 32) / 2);
+      let o = shape('dark', `M${cx - 13} ${ya}h26v8l-6 8h-14l-6 -8Z`) + line(`M${cx} ${ya + 18}v9`, BLUE, 1.8, '3 2') + para(cx + 24, ya + 12, L('sem'), w - 76, 11, INK_2, 'start', 700).svg;
+      const cells = [['short', g => box('cu', 8, 14, 18, 18) + box('cu', 48, 14, 18, 18) + shape('cu', 'M26 20c7 -3 15 3 22 -1v7c-7 3 -15 -2 -22 1Z') + ring(37, 23, 11)],
+        ['open', g => box('cu', 0, 16, 28, 14) + box('cu', 46, 16, 28, 14) + line('M28 16l3 5 -3 4 2 5M46 16l-3 5 3 4 -2 5', MAT.cu[1], 1.4) + ring(37, 23, 13)],
+        ['void', g => box('cu', 0, 32, 74, 12) + box('cu', 0, 0, 74, 9) + shape('cu', 'M24 9h26l-4 23H28Z') + oval(['#ffffff', WARM], 37, 24, 6, 7) + ring(37, 23, 13)],
+        ['contam', g => box('cu', 0, 30, 74, 14) + box('cu', 0, 0, 74, 9) + shape('dark', 'M30 22l5 -6 8 1 4 6 -5 6 -9 -1Z') + dot('dark', 22, 25, 1.8) + dot('dark', 54, 19, 1.8) + ring(37, 23, 13)]];
+      cells.forEach(([k, draw], i) => {
+        const gx = x + 8 + (i % 2) * (gw + 8), gy = +(ya + 31 + Math.floor(i / 2) * step).toFixed(1);
+        o += `<svg x="${gx}" y="${gy}" width="${gw}" height="${gh}" viewBox="0 0 ${gw} ${gh}">${box(['#dbeafe', ''], 0, 0, gw, gh)}${draw()}</svg><rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="none" stroke="${INK_2}" stroke-width="1.2"/>` + t(gx + gw / 2, gy + gh + 13, L(k), 11, INK, 'middle', 700);
       });
       return o;
     }
   ];
   keys.forEach(([k, dk], i) => {
     const x = xs[i], w = ws[i];
-    svg += card(x, y0, w, H, i === 0 ? BLUE_XL : '#ffffff', i === 0 ? BLUE : LINE) + mark(x + 14, y0 + 16, 'ABCDE'[i]) + para(x + w / 2, y0 + 40, L(k), w - 12, 11, INK, 'middle', 700).svg + art[i](x, w);
-    if (i === 3) { const f = para(x + w / 2, yd + 4, L('fib'), w - 12, 10, PINK, 'middle', 700); svg += f.svg + breakAt(x + w / 2, yd + 4 + f.height, L('cutAt'), '精準地', w - 12, 10, INK_2, 'middle', 400).svg; }
+    svg += card(x, y0, w, H, i === 0 ? BLUE_XL : '#ffffff', i === 0 ? BLUE : LINE) + mark(x + 14, y0 + 14, 'ABCDE'[i]) + para(x + w / 2, y0 + 36, L(k), w - 12, 11, INK, 'middle', 700).svg + art[i](x, w);
+    if (i === 3) { const f = breakAt(x + w / 2, yd + 4, L('fib'), '（', w - 12, 10, ION, 'middle', 700); svg += f.svg + breakAt(x + w / 2, yd + 4 + f.height, L('cutAt'), '精準地', w - 12, 10, INK_2, 'middle', 400).svg; }
     else if (dk) svg += breakAt(x + w / 2, yd + 4, L(dk), dk === 'glow' ? '微弱' : [], w - 12, 10, INK_2, 'middle', 400).svg;
-    if (i < 4) svg += arrow(x + w + 1, ya + 40, x + w + G - 1, ya + 40, TEAL, 1.3);
+    if (i < 4) svg += arrow(x + w + 1, ya + 54, x + w + G - 1, ya + 54, TEAL, 1.3);
   });
+  return { svg, height: y0 + H + 10 };
+}
+
+// ch16 條例總覽（4.5.0）：三欄各一張圖加原本的三列文字。良率模型：隨機與群聚的晶圓圖，壞晶粒一樣多，群聚時良率曲線較高；
+// EFA 與 PFA 畫同一顆封裝：先不拆、由熱波的時間差推算熱點在第幾層，再用離子束切開，看到原子級的剖面。中間的箭頭是先後順序
+function yieldEfaPfa(spec, en, kit) {
+  const { L, para, arrow } = tools(spec, en, kit);
+  const cw = 190, gap = 19, xs = [0, 1, 2].map(i => 16 + i * (cw + gap)), y0 = 12, aw = 174, ah = 162;
+  const cols = [['m', false], ['e', false], ['p', true]];
+  const cell = (c, k, x, y) => { const a = para(x, y, L(`${k}K`), cw - 20, 11, MUTED, 'start', 700), b = para(x, y + a.height + 1, L(`${c}${k}`), cw - 20, en ? 11.5 : 12, INK, 'start', 700); const n = c === 'p' && k === 'B' ? para(x, y + a.height + b.height + 2, L('pBn'), cw - 20, 11, INK_2, 'start') : { svg: '', height: 0 }; return { svg: a.svg + b.svg + n.svg, h: a.height + b.height + n.height }; };
+  const th = Math.max(...cols.map(([c]) => para(0, 0, L(`${c}T`), cw - 12, 13.5, TEAL, 'middle', 700).height));
+  const ya = y0 + th + 16, rows = ['A', 'B', 'C'].map(k => Math.max(...cols.map(([c]) => cell(c, k, 0, 0).h)) + 14);
+  const H = ya - y0 + ah + rows.reduce((a, b) => a + b, 0) + 10;
+  // 同一顆封裝：基板、錫球與五層裸晶；座標在 174 × 162 的圖框裡
+  const tiers = [0, 1, 2, 3, 4], pkg = (x0, x1) => box('board', 12, 104, 150, 9, 1.5) + balls(12, 117, 150, 9, 3.6)
+    + tiers.map(i => box('hbm', x0, 92 - i * 12, x1 - x0, 9, 0, 1) + Array.from({ length: Math.floor((x1 - x0) / 11) }, (_, k) => dot('al', x0 + 6 + k * 11, 102.5 - i * 12, 1.7, 0.7)).join('')).join('');
+  const art = [
+    () => {
+      const map = (cx, bad) => waferTop(cx, 36, 31, '#f1f5f9') + fullDies(cx, 36, 31, 8).map(d => { const b = bad.has(`${d.i},${d.j}`); return `<rect x="${(d.x + 0.5).toFixed(1)}" y="${(d.y + 0.5).toFixed(1)}" width="${(d.s - 1).toFixed(1)}" height="${(d.s - 1).toFixed(1)}" fill="${b ? BAD : TEAL_L}" stroke="${b ? BAD_S : TEAL}" stroke-width=".5"/>`; }).join('');
+      const f = x => Math.exp(-2.4 * x), g = x => (1 + (2.4 * x) / 0.7) ** -0.7;
+      return map(46, new Set(['2,1', '5,2', '1,3', '3,4', '6,4', '4,6', '2,5'])) + map(128, new Set(['4,1', '5,1', '4,2', '5,2', '6,2', '5,3', '6,3'])) + line('M36 74h20', SLATE, 2.6, '5 3') + line('M118 74h20', GO, 2.6)
+        + axes(18, 88, 140, 56) + plot(18, 92, 132, 50, f, SLATE, 2.2, '5 3') + plot(18, 92, 132, 50, g, GO, 2.6)
+        + box('die', 26, 150, 6, 6, 0, 0.9) + box('die', 132, 147, 14, 12, 0, 0.9);
+    },
+    () => pkg(30, 144) + [0, 1, 2].map(k => `<path d="M${76 - k * 9} ${64 - k * 13}Q100 ${50 - k * 14} ${124 + k * 9} ${64 - k * 13}" fill="none" stroke="${WARM}" stroke-width="${2.4 - k * 0.5}"/>`).join('') + [12, 7, 3.6].map((r, k) => `<circle cx="100" cy="72" r="${r}" fill="${HOT}" fill-opacity="${[0.25, 0.5, 1][k]}"/>`).join('')
+      + box('dark', 82, 2, 36, 12, 2) + shape('dark', 'M90 14h20l4 6H86Z') + line('M20 38V70', INK, 1.3) + line('M16 38h8M16 70h8', INK, 1.3) + line('M24 72H30', INK, 1, '2 2')
+      + `<rect x="12" y="126" width="150" height="34" rx="2" fill="#ffffff" stroke="${SLATE}"/>` + plot(16, 131, 142, 24, u => 0.5 + 0.45 * Math.sin(u * 12.57), SLATE, 1.6) + plot(16, 131, 142, 24, u => 0.5 + 0.38 * Math.sin(u * 12.57 - 1.1), WARM, 2),
+    () => pkg(30, 100) + shape([ION, ''], 'M112 2h30l-6 13h-18Z') + [120, 127, 134].map(x => line(`M${x} 18V100`, ION, 1.5, '4 2.5')).join('') + line('M100 40V102', ION, 2.4) + `<path d="M101 44H144V101" fill="none" stroke="${MUTED}" stroke-dasharray="3 2.5"/>` + dot([HOT, WARM], 98, 72, 4)
+      + `<path d="M95 75L20 124M101 75L154 124" stroke="${WARM}" stroke-dasharray="3 2.5"/><rect x="12" y="124" width="150" height="36" rx="2" fill="#ffffff" stroke="${WARM}" stroke-width="1.4"/>`
+      + [0, 1, 2, 3, 4].map(r => Array.from({ length: 21 }, (_, c) => { const px = 16 + c * 7.05 + (r % 2) * 1, py = 128.5 + r * 7, film = r === 2, hole = film && c > 8 && c < 12; return dot(hole ? [HOT, WARM] : film ? ['#a78bfa', ''] : r < 2 ? ['#64748b', ''] : ['#94a3b8', ''], px, py, hole ? 2 : 2.3, 0.6); }).join('')).join('')
+  ];
+  let svg = '';
+  cols.forEach(([c], i) => {
+    const x = xs[i];
+    svg += card(x, y0, cw, H) + para(x + cw / 2, y0 + 22, L(`${c}T`), cw - 12, 13.5, TEAL, 'middle', 700).svg + `<rect x="${x + 8}" y="${ya}" width="${aw}" height="${ah + 2}" rx="7" fill="#f8fafc" stroke="${LINE}"/><g transform="translate(${x + 8} ${ya + 1})">${art[i]()}</g>`;
+    let y = ya + ah + 6;
+    ['A', 'B', 'C'].forEach((k, r) => { svg += `<path d="M${x + 10} ${y} H${x + cw - 10}" stroke="#e2e8f0"/>` + cell(c, k, x + 10, y + 16).svg; y += rows[r]; });
+  });
+  svg += arrow(xs[1] + cw + 2, ya + ah / 2, xs[2] - 2, ya + ah / 2, TEAL, 2);
   return { svg, height: y0 + H + 10 };
 }
 
@@ -322,5 +366,5 @@ function chamberMask(spec, en, kit) {
   return { svg, height: bottom + 12 };
 }
 
-export const PICTORIALS = { yieldMoney, yieldStages, commonality, faSteps, yieldLaws, chamberMask };
-export { yieldMoney, yieldStages, commonality, faSteps, yieldLaws, chamberMask };
+export const PICTORIALS = { yieldMoney, yieldStages, commonality, faSteps, yieldEfaPfa, yieldLaws, chamberMask };
+export { yieldMoney, yieldStages, commonality, faSteps, yieldEfaPfa, yieldLaws, chamberMask };

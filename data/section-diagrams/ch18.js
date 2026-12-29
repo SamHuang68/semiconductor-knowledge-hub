@@ -10,34 +10,37 @@ export const SECTION_DIAGRAMS = [
     "captionEn": "The basic order for handling an abnormality, step by step.",
     "steps": [
       {
+        "art": "detectJump",
+        "tone": "bad",
         "zh": "發現異常",
-        "en": "Detect",
-        "icon": "risk"
+        "en": "Detect"
       },
       {
+        "art": "stopLots",
         "zh": "擋住影響",
-        "en": "Contain",
-        "icon": "stop"
+        "en": "Contain"
       },
       {
+        "art": "scopeBack",
         "zh": "找出範圍",
-        "en": "Find the scope",
-        "icon": "search"
+        "en": "Find the scope"
       },
       {
+        "art": "sortTracks",
         "zh": "判定處置",
-        "en": "Disposition",
-        "icon": "selectivity"
+        "en": "Disposition"
       },
       {
+        "art": "leakFound",
+        "tone": "bad",
         "zh": "找出根本原因",
-        "en": "Find the root cause",
-        "icon": "why"
+        "en": "Find the root cause"
       },
       {
+        "art": "interlocked",
+        "tone": "good",
         "zh": "防止再發",
-        "en": "Prevent recurrence",
-        "icon": "shield-check"
+        "en": "Prevent recurrence"
       }
     ]
   },
@@ -188,28 +191,29 @@ export const SECTION_DIAGRAMS = [
     "captionEn": "Every engineering change is assessed, verified and approved before production.",
     "steps": [
       {
+        "art": "riskDials",
         "zh": "評估風險",
         "en": "Assess the risk",
         "noteZh": "電性、良率和可靠度",
-        "noteEn": "Electrical behavior, yield and reliability",
-        "icon": "rate"
+        "noteEn": "Electrical behavior, yield and reliability"
       },
       {
+        "art": "splitGroups",
         "zh": "用實驗批驗證",
-        "en": "Verify with experimental lots",
-        "icon": "batch"
+        "en": "Verify with experimental lots"
       },
       {
+        "art": "ovenStress",
         "zh": "必要時做可靠度測試",
-        "en": "Run reliability tests when needed",
-        "icon": "thermometer"
+        "en": "Run reliability tests when needed"
       },
       {
+        "art": "gateOpen",
+        "tone": "good",
         "zh": "通過審核才正式上線",
         "en": "Production only after approval",
         "noteZh": "重大變更須事先通知客戶",
-        "noteEn": "Major changes: notify customers in advance",
-        "icon": "check"
+        "noteEn": "Major changes: notify customers in advance"
       }
     ]
   },
@@ -456,6 +460,7 @@ export const SECTION_DIAGRAMS = [
     "foldTables": true,
     "type": "branch",
     "foldSection": true,
+    "tone": "risk",
     "captionZh": "三類異常防堵與變更失效及對應對策",
     "captionEn": "Three containment and change-control failures and their countermeasures.",
     "root": {
@@ -464,21 +469,27 @@ export const SECTION_DIAGRAMS = [
     },
     "branches": [
       {
+        "art": "sistersEscape",
+        "leafArt": "octopusHold",
         "zh": "姊妹批漏網出貨",
         "en": "Sister lots escape containment",
         "leafZh": "章魚防堵，自最後正常點追鎖",
         "leafEn": "Octopus hold back to the last known good"
       },
       {
+        "art": "marginalPass",
+        "leafArt": "inkOut",
         "zh": "邊際離群晶粒流出",
         "en": "Marginal maverick die escape",
         "leafZh": "動態 PAT 與 GDBN 剔除",
         "leafEn": "Dynamic PAT and GDBN ink-out"
       },
       {
+        "art": "downstreamFail",
+        "leafArt": "threeLots",
         "zh": "配方變更引發下游良率崩跌",
         "en": "ECN crashes downstream yield",
-        "leafZh": "重大變更須三批全流程驗證",
+        "leafZh": "重大變更須\u200b三批全流程驗證",
         "leafEn": "Major changes need three full-flow qual lots"
       }
     ]

@@ -115,23 +115,27 @@ export const SECTION_DIAGRAMS = [
         "en": "DRAM variable retention time",
         "leafZh": "晶粒內建 ECC",
         "leafEn": "On-die ECC",
-        "icon": "clock"
+        "art": "retentionJump",
+        "leafArt": "eccCorrect"
       },
       {
         "zh": "NAND 字元線置換空洞",
         "en": "NAND wordline replacement voids",
         "leafZh": "無氟 ALD 鉬取代鎢",
         "leafEn": "Fluorine-free ALD Mo instead of W",
-        "icon": "layers"
+        "art": "tungstenVoid",
+        "leafArt": "molyFill"
       },
       {
         "zh": "HBM 微凸塊橋接",
         "en": "HBM micro-bump solder bridging",
         "leafZh": "無凸塊銅對銅混合鍵合",
         "leafEn": "Bumpless Cu-Cu hybrid bonding",
-        "icon": "bumps"
+        "art": "bumpBridge",
+        "leafArt": "directBond"
       }
-    ]
+    ],
+    "tone": "risk"
   },
   {
     "chapterId": "ch13",
@@ -274,6 +278,26 @@ export const SECTION_DIAGRAMS = [
         "key": "pol",
         "zh": "極化",
         "en": "Polarization"
+      },
+      {
+        "key": "buried",
+        "zh": "埋入式字元線",
+        "en": "Buried-wordline"
+      },
+      {
+        "key": "vertical",
+        "zh": "垂直通道",
+        "en": "Vertical Channel"
+      },
+      {
+        "key": "capless",
+        "zh": "無電容",
+        "en": "Capacitorless"
+      },
+      {
+        "key": "horizontal",
+        "zh": "水平疊層",
+        "en": "Horizontally stacked"
       }
     ]
   },
@@ -288,8 +312,8 @@ export const SECTION_DIAGRAMS = [
     "sourcedNumbers": true,
     "captionZh": "記憶體三大定量定律與工程意義，加上多態視窗與 HBM 介面",
     "captionEn": "Three memory laws and their impact, plus the Vt window and HBM interface width",
-    "sourceZh": "TLC、QLC 的狀態數、約 5 V 視窗、HBM 的介面位元數與頻寬出自本段表格；分佈寬度、間隔與匯流排線數只是示意。根與三條分支沿用原本的分支圖。",
-    "sourceEn": "The TLC and QLC state counts, the ~5 V window, and the HBM interface widths and bandwidth come from the table in this section. Distribution widths, spacing and bus line counts are schematic. The root and three branches are kept from the original branch diagram.",
+    "sourceZh": "TLC、QLC 的狀態數、約 5 V 視窗、HBM 的介面位元數與頻寬出自本段表格；分佈寬度、間隔與匯流排線數只是示意。三條定律的名稱與結論沿用原本的分支圖。",
+    "sourceEn": "The TLC and QLC state counts, the ~5 V window, and the HBM interface widths and bandwidth come from the table in this section. Distribution widths, spacing and bus line counts are schematic. The three law names and conclusions are kept from the original branch diagram.",
     "labels": [
       {
         "key": "root",
@@ -402,6 +426,21 @@ export const SECTION_DIAGRAMS = [
         "key": "bwNow",
         "zh": "2026 年量產品公布約 2.8–3.3 TB/s",
         "en": "about 2.8–3.3 TB/s announced for 2026 volume products"
+      },
+      {
+        "key": "cell",
+        "zh": "單元電容",
+        "en": "DRAM capacitor"
+      },
+      {
+        "key": "bitline",
+        "zh": "位元線電容",
+        "en": "Bit-line capacitance"
+      },
+      {
+        "key": "amp",
+        "zh": "感測放大器",
+        "en": "Sense amplifier"
       }
     ]
   },

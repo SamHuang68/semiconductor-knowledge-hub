@@ -82,109 +82,131 @@ function textBlock(x, cy, lines, size, color, weight = 400) {
   return lines.map((line, i) => `<text x="${x}" y="${top + i * lh}" text-anchor="middle" fill="${color}" font-size="${size}"${weight > 400 ? ` font-weight="${weight}"` : ''}>${esc(line)}</text>`).join('');
 }
 
-// 方框文字最多四行；各圖型依 boxHeight 算出所需高度，不截斷內容
-// 節點有圖示時（2.17.0）圖示放在方框左側，文字可用寬度少 ICON_W
 const MAX_LINES = 4;
-const ICON_W = 24;
-const labelSize = en => (en ? 11.5 : 12.5);
-function boxHeight(w, label, note, en, icon) {
-  const textW = w - 12 - (icon ? ICON_W : 0);
-  const labelLines = wrap(label, textW, labelSize(en), en, MAX_LINES).length;
-  const noteLines = note ? wrap(note, textW, 11, en, MAX_LINES).length : 0;
-  return 16 + labelLines * labelSize(en) * 1.25 + (noteLines ? 6 + noteLines * 11 * 1.25 : 0);
-}
 
-function box(x, y, w, h, tone, label, note, en, icon) {
-  const size = labelSize(en);
-  const textW = w - 12 - (icon ? ICON_W : 0);
-  const cx = x + w / 2 + (icon ? ICON_W / 2 : 0);
-  const labelLines = wrap(label, textW, size, en, MAX_LINES);
-  const noteLines = note ? wrap(note, textW, 11, en, MAX_LINES) : [];
-  const block = labelLines.length * size * 1.25 + (noteLines.length ? 6 + noteLines.length * 11 * 1.25 : 0);
-  const top = y + (h - block) / 2;
-  const labelCy = top + (labelLines.length * size * 1.25) / 2;
-  const noteCy = top + labelLines.length * size * 1.25 + 6 + (noteLines.length * 11 * 1.25) / 2;
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${tone.fill}" stroke="${tone.stroke}" stroke-width="1.2"/>`
-    + (icon ? iconAt(icon, x + 7, y + h / 2 - 9, 18, tone.stroke) : '')
-    + textBlock(cx, labelCy, labelLines, size, INK, 600)
-    + (noteLines.length ? textBlock(cx, noteCy, noteLines, 11, INK_2) : '');
-}
-
-const arrowHead = (x, y, dir) => {
-  const d = { right: `M${x - 6} ${y - 4} L${x} ${y} L${x - 6} ${y + 4}`, down: `M${x - 4} ${y - 6} L${x} ${y} L${x + 4} ${y - 6}`, left: `M${x + 6} ${y - 4} L${x} ${y} L${x + 6} ${y + 4}`, up: `M${x - 4} ${y + 6} L${x} ${y} L${x + 4} ${y + 6}` }[dir];
-  return `<path d="${d}" fill="none" stroke="${LINE}" stroke-width="1.5"/>`;
+// ── 有小場景的版面（4.5.0）──
+// 分支、流程、循環與並排圖的每一格都可以指定一個場景（art、leafArt、titleArt），畫出現象或機制；沒有場景時放大該格圖示，也沒有圖示就只排文字。
+// 場景的顏色有意義：暖色底是問題或後果，青色底是對策或正常狀態，灰底是中性。場景一律 150 × 90，見 pictorials/scenes.js。
+const PAPER = {
+  plain: { fill: '#f1f5f9', line: '#cbd5e1', ink: '#334155' },
+  bad: { fill: '#fff4ea', line: '#f0c9a4', ink: '#9a3412' },
+  good: { fill: '#ecfbf7', line: '#a5dccf', ink: '#0f766e' }
 };
-
-// 線性流程：3–4 步單列，5–8 步自動折成兩列（蛇形）
-function flow(spec, en) {
-  const steps = spec.steps;
-  const rows = steps.length <= 4 ? 1 : 2;
-  const perRow = Math.ceil(steps.length / rows);
-  const gap = 26;
-  const w = (608 - gap * (perRow - 1)) / perRow;
-  const noteOf = step => (step.noteZh ? pick({ zh: step.noteZh, en: step.noteEn }, en) : '');
-  const h = Math.ceil(Math.max(58, ...steps.map(step => boxHeight(w, pick(step, en), noteOf(step), en, step.icon))));
-  const rowGap = 34;
-  const height = 40 + rows * h + (rows - 1) * rowGap + 24;
-  let svg = '';
-  steps.forEach((step, i) => {
-    const row = Math.floor(i / perRow);
-    const col = row % 2 === 0 ? i % perRow : perRow - 1 - (i % perRow);
-    const x = 16 + col * (w + gap);
-    const y = 32 + row * (h + rowGap);
-    svg += box(x, y, w, h, TONES[i % TONES.length], pick(step, en), noteOf(step), en, step.icon);
-    svg += `<circle cx="${x + 2}" cy="${y + 2}" r="8.5" fill="#ffffff" stroke="${LINE}"/><text x="${x + 2}" y="${y + 5.5}" text-anchor="middle" fill="${LINE}" font-size="11" font-weight="700">${stepMark(i)}</text>`;
-    if (i < steps.length - 1) {
-      const nextRow = Math.floor((i + 1) / perRow);
-      if (nextRow === row) {
-        const dir = row % 2 === 0 ? 'right' : 'left';
-        const x1 = dir === 'right' ? x + w + 2 : x - 2;
-        const x2 = dir === 'right' ? x + w + gap - 2 : x - gap + 2;
-        svg += `<path d="M${x1} ${y + h / 2} H${x2}" stroke="${LINE}" stroke-width="1.5"/>${arrowHead(x2, y + h / 2, dir)}`;
-      } else {
-        svg += `<path d="M${x + w / 2} ${y + h + 2} V${y + h + rowGap - 2}" stroke="${LINE}" stroke-width="1.5"/>${arrowHead(x + w / 2, y + h + rowGap - 2, 'down')}`;
-      }
-    }
-  });
-  return { svg, height };
-}
-
+const ART_W = 150, ART_H = 90;
+const artH = w => (w * ART_H) / ART_W;
+const markAt = (x, y, i) => `<circle cx="${x}" cy="${y}" r="9.5" fill="${LINE}"/><text x="${x}" y="${y + 4}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${stepMark(i)}</text>`;
 // 步驟編號用圈字母，避免圖內出現阿拉伯數字（既有圖規範：圖內文字不帶數字）
 const stepMark = i => 'ABCDEFGH'[i];
 
-// 循環：節點排成環，箭頭順時針，最後一步接回第一步
-function cycle(spec, en) {
+const noteOf = (node, en) => (node.noteZh ? pick({ zh: node.noteZh, en: node.noteEn }, en) : '');
+// 一格場景：底板加場景；沒有場景就把圖示放大置中
+function tile(x, y, w, tone, art, icon, draw) {
+  const h = artH(w), paper = PAPER[tone], k = w / ART_W;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${paper.fill}" stroke="${paper.line}"/>`
+    + (art ? `<g class="scene" transform="translate(${x} ${y}) scale(${+k.toFixed(4)})">${draw(art)}</g>`
+      : icon ? iconAt(icon, x + w / 2 - h * 0.26, y + h * 0.24, h * 0.52, paper.ink) : '');
+}
+// 中文剛好兩行時優先斷在頓號、逗號後面，不把詞拆開；兩段都放得下才用
+// 文字裡的 \u200b 是資料指定的斷點，避免拆開「電漿」「閘極」這類詞；放得下一行就不斷，標記不會輸出
+function split(marked, w, size, en) {
+  const parts = marked.split('\u200b'), text = parts.join('');
+  const rows = wrap(text, w, size, en, MAX_LINES);
+  if (rows.length > 1 && parts.length > 1 && parts.every(part => textWidth(part, size) <= w)) return parts;
+  if (en || rows.length !== 2) return rows;
+  const cuts = [...text.matchAll(/[、，；／]/g)].map(m => m.index + 1).map(k => [text.slice(0, k), text.slice(k)]).filter(parts => parts.every(part => part && textWidth(part, size) <= w));
+  const uneven = parts => Math.abs(textWidth(parts[0], size) - textWidth(parts[1], size));
+  return cuts.length ? cuts.sort((p, q) => uneven(p) - uneven(q))[0] : rows;
+}
+// 標題加補充：由上往下排，回傳圖與高度；anchor 為 start 時 x 是左緣
+function caption(x, y, w, node, en, { size = labelSize(en), color = INK, anchor = 'middle', key = '' } = {}) {
+  const rows = [
+    ...(key ? wrap(key, w, 11, en, 2).map(text => [text, 11, INK_2, 600]) : []),
+    ...split(pick(node, en), w, size, en).map(text => [text, size, color, 700]),
+    ...(noteOf(node, en) ? split(noteOf(node, en), w, 11, en).map(text => [text, 11, INK_2, 400]) : [])
+  ];
+  let at = y;
+  const svg = rows.map(([text, px, fill, weight]) => {
+    at += px * 1.28;
+    return `<text x="${x}" y="${(at - px * 0.26).toFixed(1)}" text-anchor="${anchor}" fill="${fill}" font-size="${px}"${weight > 400 ? ` font-weight="${weight}"` : ''}>${esc(text)}</text>`;
+  }).join('');
+  return { svg, height: at - y };
+}
+const labelSize = en => (en ? 12 : 13);
+
+// 箭頭：直線加實心三角，方向由兩端點決定
+function link(x1, y1, x2, y2, color = LINE) {
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  const at = (len, side) => `${(x2 - len * Math.cos(a) + side * Math.sin(a)).toFixed(1)} ${(y2 - len * Math.sin(a) - side * Math.cos(a)).toFixed(1)}`;
+  return `<path d="M${x1} ${y1} L${at(6, 0)}" stroke="${color}" stroke-width="2" fill="none"/><path d="M${x2} ${y2} L${at(8, 4.5)} L${at(8, -4.5)} Z" fill="${color}"/>`;
+}
+
+// 線性流程：3–4 步單列，5–8 步折成兩列；兩列都由左往右讀
+function flow(spec, en, draw) {
   const steps = spec.steps;
-  const n = steps.length;
-  const w = n > 5 ? 128 : 144;
-  const noteOf = step => (step.noteZh ? pick({ zh: step.noteZh, en: step.noteEn }, en) : '');
-  const h = Math.ceil(Math.max(52, ...steps.map(step => boxHeight(w, pick(step, en), noteOf(step), en, step.icon))));
+  const perRow = steps.length <= 4 ? steps.length : Math.ceil(steps.length / 2);
+  const gap = 28;
+  const w = Math.min(176, (608 - gap * (perRow - 1)) / perRow), th = artH(w);
+  const left = (640 - perRow * w - (perRow - 1) * gap) / 2;
+  let svg = '', y = 14;
+  for (let start = 0; start < steps.length; start += perRow) {
+    const row = steps.slice(start, start + perRow);
+    let tall = 0;
+    row.forEach((step, k) => {
+      const i = start + k, x = left + k * (w + gap);
+      const text = caption(x + w / 2, y + th + 6, w + 8, step, en);
+      svg += tile(x, y, w, step.tone || 'plain', step.art, step.icon, draw) + markAt(x + 4, y + 4, i) + text.svg;
+      if (k < row.length - 1) svg += link(x + w + 4, y + th / 2, x + w + gap - 4, y + th / 2);
+      tall = Math.max(tall, text.height);
+    });
+    const end = y + th + 6 + tall;
+    if (start + perRow < steps.length) {
+      // 換列：從這列最後一格右側往下，沿兩列之間走回下一列開頭
+      const x = left + perRow * w + (perRow - 1) * gap, mid = end + 12, to = left + w / 2;
+      svg += `<path d="M${x + 4} ${y + th / 2} H${Math.min(632, x + 14)} V${mid} H${to} V${mid + 8}" fill="none" stroke="${LINE}" stroke-width="2" stroke-linejoin="round"/>` + link(to, mid + 6, to, mid + 18);
+      y = end + 34;
+    } else y = end;
+  }
+  return { svg, height: y + 14 };
+}
+
+// 循環：場景排成環，實線弧與箭頭順時針，最後一步接回第一步
+function cycle(spec, en, draw) {
+  const steps = spec.steps, n = steps.length;
+  const w = 124, th = artH(w), cx = 320, rx = 228;
+  const texts = steps.map(step => caption(0, 0, w + 30, step, en).height);
+  const h = th + 6 + Math.max(...texts);
   const angle = i => -Math.PI / 2 + (i * 2 * Math.PI) / n;
-  const rx = 220;
   // 同側上下相鄰、水平距離不足的節點不可重疊：依節點高度放大縱向半徑
-  let ry = 92;
-  for (let i = 0; i < n; i++) {
-    for (let j = i + 1; j < n; j++) {
-      const k = Math.abs(Math.sin(angle(i)) - Math.sin(angle(j)));
-      if (k > 0 && rx * Math.abs(Math.cos(angle(i)) - Math.cos(angle(j))) < w + 8) ry = Math.max(ry, (h + 12) / k);
-    }
+  let ry = 96;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const k = Math.abs(Math.sin(angle(i)) - Math.sin(angle(j)));
+    if (k > 0 && rx * Math.abs(Math.cos(angle(i)) - Math.cos(angle(j))) < w + 34) ry = Math.max(ry, (h + 40) / k);
   }
-  const cx = 320, cy = 16 + h / 2 + ry;
-  const pts = steps.map((_, i) => [cx + rx * Math.cos(angle(i)), cy + ry * Math.sin(angle(i))]);
-  let svg = `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${LINE}" stroke-width="1.2" stroke-dasharray="5 5"/>`;
-  for (let i = 0; i < n; i++) {
-    const a = -Math.PI / 2 + ((i + 0.5) * 2 * Math.PI) / n;
-    const ax = cx + rx * Math.cos(a), ay = cy + ry * Math.sin(a);
-    const tangent = Math.atan2(ry * Math.cos(a), -rx * Math.sin(a)) * 180 / Math.PI;
-    svg += `<path d="M-6 -4 L0 0 L-6 4" transform="translate(${ax} ${ay}) rotate(${tangent})" fill="none" stroke="${LINE}" stroke-width="1.6"/>`;
-  }
+  // 中心文字放在第一格說明與最下面一格之間，兩邊都要留空
+  const below = th / 2 + 6 + texts[0];
+  if (spec.centerZh) ry = Math.max(ry, n % 2 ? below + 28 : (below + 56 + th / 2) / 2);
+  const cy = 14 + th / 2 + ry, centerY = n % 2 ? Math.max(cy, cy - ry + below + 28) : cy + (below - th / 2) / 2;
+  const at = a => [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
+  let svg = `<ellipse cx="${cx}" cy="${cy.toFixed(1)}" rx="${rx}" ry="${ry.toFixed(1)}" fill="none" stroke="#7cc7bb" stroke-width="2.4"/>`;
+  const pads = [];
+  let bottom = 0;
   steps.forEach((step, i) => {
-    const [x, y] = pts[i];
-    svg += box(x - w / 2, y - h / 2, w, h, TONES[i % TONES.length], pick(step, en), noteOf(step), en, step.icon);
-    svg += `<circle cx="${x - w / 2 + 2}" cy="${y - h / 2 + 2}" r="8.5" fill="#ffffff" stroke="${LINE}"/><text x="${x - w / 2 + 2}" y="${y - h / 2 + 5.5}" text-anchor="middle" fill="${LINE}" font-size="11" font-weight="700">${stepMark(i)}</text>`;
+    const [x, y] = at(angle(i)), text = caption(x, y + th / 2 + 6, w + 30, step, en);
+    // 文字底下墊白，環線不穿過字
+    pads.push([x - w / 2 - 14, y - th / 2 - 14, x + w / 2 + 14, y + th / 2 + text.height + 18]);
+    svg += `<rect x="${(x - w / 2 - 5).toFixed(1)}" y="${(y - th / 2 - 5).toFixed(1)}" width="${w + 10}" height="${(th + 14 + text.height).toFixed(1)}" rx="8" fill="#ffffff"/>`;
+    svg += tile(+(x - w / 2).toFixed(1), +(y - th / 2).toFixed(1), w, step.tone || 'plain', step.art, step.icon, draw) + text.svg + markAt(+(x - w / 2 + 4).toFixed(1), +(y - th / 2 + 4).toFixed(1), i);
+    bottom = Math.max(bottom, y + th / 2 + 6 + text.height);
   });
-  if (spec.centerZh) svg += textBlock(cx, cy, wrap(pick({ zh: spec.centerZh, en: spec.centerEn }, en), 200, 13, en, 2), 13, INK_2, 600);
-  return { svg, height: Math.ceil(cy + ry + h / 2 + 16) };
+  // 箭頭放在相鄰兩格之間看得見的弧線中段，不壓到場景與文字
+  for (let i = 0; i < n; i++) {
+    const open = Array.from({ length: 99 }, (_, k) => angle(i + (k + 1) / 100)).filter(b => { const [x, y] = at(b); return !pads.some(([l, t, rr, bb]) => x > l && x < rr && y > t && y < bb); });
+    const a = open.length ? open[Math.floor(open.length / 2)] : angle(i + 0.5), [x, y] = at(a);
+    const turn = Math.atan2(ry * Math.cos(a), -rx * Math.sin(a)) * 180 / Math.PI;
+    svg += `<path d="M6 0 L-5 -6 L-5 6 Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(1)})" fill="${LINE}"/>`;
+  }
+  if (spec.centerZh) svg += textBlock(cx, centerY, wrap(pick({ zh: spec.centerZh, en: spec.centerEn }, en), 200, 14, en, 2), 14, LINE, 700);
+  return { svg, height: Math.ceil(bottom + 14) };
 }
 
 // 層疊結構：由上到下畫出層次，右側可加註每層作用
@@ -208,88 +230,76 @@ function stack(spec, en) {
   return { svg, height: 24 + layers.length * (h + 4) + 16 };
 }
 
-// 並排比較：二到三欄，每欄標題加要點；要點可在上方加列標題（key）、下方加補充（note）
-function compare(spec, en) {
-  const cols = spec.columns;
-  const gap = 18;
+// 並排比較：二到三欄，欄頂可放一個場景（titleArt），下面是標題與逐列對齊的要點；要點可帶列標題（key）、補充（note）與圖示
+function compare(spec, en, draw) {
+  const cols = spec.columns, gap = 20;
   const w = (608 - gap * (cols.length - 1)) / cols.length;
-  const maxItems = Math.max(...cols.map(c => c.items.length));
-  const SMALL = 11;
-  // 條目有圖示時以 16px 圖示取代項目圓點，文字再往右讓出 4px
-  const indent = item => (item.icon ? 28 : 24);
-  const partsOf = item => [
-    ...(item.keyZh ? wrap(pick({ zh: item.keyZh, en: item.keyEn }, en), w - indent(item) - 10, SMALL, en, 2).map(text => ({ text, size: SMALL, color: INK_2, weight: 600 })) : []),
-    ...wrap(pick(item, en), w - indent(item) - 10, 11.5, en, MAX_LINES).map(text => ({ text, size: 11.5, color: INK, weight: 400 })),
-    ...(item.noteZh ? wrap(pick({ zh: item.noteZh, en: item.noteEn }, en), w - indent(item) - 10, SMALL, en, MAX_LINES).map(text => ({ text, size: SMALL, color: INK_2, weight: 400 })) : []),
-  ];
-  const blockOf = parts => parts.reduce((sum, p) => sum + p.size * 1.25, 0);
+  const hasArt = cols.some(c => c.titleArt);
+  const aw = Math.min(w - 20, 190), ah = hasArt ? artH(aw) + 10 : 0;
+  const indent = item => (item.icon ? 38 : 24);
+  const title = c => wrap(pick({ zh: c.titleZh, en: c.titleEn }, en), w - 16 - (c.icon && !hasArt ? 26 : 0), 14, en, 2);
+  const titleH = Math.max(...cols.map(c => title(c).length)) * 18 + 16;
+  const textOf = item => caption(0, 0, w - indent(item) - 8, item, en, { size: en ? 11.5 : 12.5, anchor: 'start', key: item.keyZh ? pick({ zh: item.keyZh, en: item.keyEn }, en) : '' });
   // 同一列的要點等高，取各欄該列所需高度的最大值
-  const rowH = Array.from({ length: maxItems }, (_, ii) => Math.max(38, ...cols.map(c => (c.items[ii] ? blockOf(partsOf(c.items[ii])) + 12 : 0))));
-  const titleW = c => w - 16 - (c.icon ? ICON_W : 0);
-  const titleLines = Math.max(...cols.map(c => wrap(pick({ zh: c.titleZh, en: c.titleEn }, en), titleW(c), 13, en, 2).length));
-  const titleH = titleLines > 1 ? 52 : 40;
-  const height = 16 + titleH + 10 + rowH.reduce((a, b) => a + b + 8, 0) + 20;
+  const rows = Array.from({ length: Math.max(...cols.map(c => c.items.length)) }, (_, k) => Math.max(34, ...cols.map(c => (c.items[k] ? textOf(c.items[k]).height + 14 : 0))));
+  const height = 12 + 10 + ah + titleH + rows.reduce((sum, h) => sum + h, 0) + 8 + 12;
   let svg = '';
   cols.forEach((col, ci) => {
-    const x = 16 + ci * (w + gap);
-    const tone = TONES[(ci * 2) % TONES.length];
-    svg += `<rect x="${x}" y="16" width="${w}" height="${height - 28}" rx="8" fill="#ffffff" stroke="${tone.stroke}" stroke-width="1.2"/>`;
-    svg += `<rect x="${x}" y="16" width="${w}" height="${titleH}" rx="8" fill="${tone.fill}" stroke="${tone.stroke}" stroke-width="1.2"/>`;
-    const titleText = wrap(pick({ zh: col.titleZh, en: col.titleEn }, en), titleW(col), 13, en, 2);
-    if (col.icon) {
-      // 圖示貼在標題文字左側，圖示與文字整組置中
-      const tw = Math.max(...titleText.map(line => textWidth(line, 13)));
-      const left = x + w / 2 - (tw + ICON_W) / 2;
-      svg += iconAt(col.icon, left, 16 + titleH / 2 - 9, 18, tone.stroke) + textBlock(left + ICON_W + tw / 2, 16 + titleH / 2, titleText, 13, INK, 700);
-    } else svg += textBlock(x + w / 2, 16 + titleH / 2, titleText, 13, INK, 700);
-    let y = 16 + titleH + 10;
-    col.items.forEach((item, ii) => {
-      svg += item.icon ? iconAt(item.icon, x + 6, y + rowH[ii] / 2 - 8, 16, tone.stroke) : `<circle cx="${x + 14}" cy="${y + rowH[ii] / 2}" r="3" fill="${tone.stroke}"/>`;
-      const parts = partsOf(item);
-      let cursor = y + rowH[ii] / 2 - blockOf(parts) / 2;
-      for (const p of parts) {
-        svg += `<text x="${x + indent(item)}" y="${cursor + p.size * 0.625 + p.size * 0.35}" fill="${p.color}" font-size="${p.size}"${p.weight > 400 ? ` font-weight="${p.weight}"` : ''}>${esc(p.text)}</text>`;
-        cursor += p.size * 1.25;
-      }
-      y += rowH[ii] + 8;
+    const x = 16 + ci * (w + gap), mid = x + w / 2;
+    svg += `<rect x="${x}" y="12" width="${w}" height="${height - 24}" rx="10" fill="#ffffff" stroke="#cbd5e1"/>`;
+    if (hasArt) svg += tile(mid - aw / 2, 22, aw, col.tone || 'plain', col.titleArt, col.icon, draw);
+    const lines = title(col), ty = 22 + ah + titleH / 2 - 2;
+    if (col.icon && !hasArt) {
+      const tw = Math.max(...lines.map(text => textWidth(text, 14)));
+      svg += iconAt(col.icon, mid - tw / 2 - 26, ty - 10, 20, LINE) + textBlock(mid + 2, ty, lines, 14, LINE, 700);
+    } else svg += textBlock(mid, ty, lines, 14, LINE, 700);
+    let y = 22 + ah + titleH;
+    col.items.forEach((item, k) => {
+      const text = textOf(item), top = y + (rows[k] - text.height) / 2;
+      svg += `<path d="M${x + 10} ${y} H${x + w - 10}" stroke="#e2e8f0"/>`
+        + (item.icon ? iconAt(item.icon, x + 10, y + rows[k] / 2 - 10, 20, LINE) : `<circle cx="${x + 14}" cy="${(y + rows[k] / 2).toFixed(1)}" r="2.6" fill="${LINE}"/>`)
+        + `<g transform="translate(${x + indent(item)} ${top.toFixed(1)})">${text.svg}</g>`;
+      y += rows[k];
     });
   });
   return { svg, height };
 }
 
-// 分支：左側起點（徵兆或決策點），右側分出二到五個結果，可附後續動作
-function branch(spec, en) {
-  const items = spec.branches;
-  const leafOf = item => (item.leafZh ? pick({ zh: item.leafZh, en: item.leafEn }, en) : '');
-  // 每列高度依該列分支與後續動作所需行數決定
-  const rowH = items.map(item => Math.ceil(Math.max(items.length > 4 ? 40 : 46, boxHeight(item.leafZh ? 180 : 390, pick(item, en), '', en, item.icon), item.leafZh ? boxHeight(180, leafOf(item), '', en) : 0)));
-  const rootNote = spec.root.noteZh ? pick({ zh: spec.root.noteZh, en: spec.root.noteEn }, en) : '';
-  const rootH = Math.ceil(Math.max(70, boxHeight(150, pick(spec.root, en), rootNote, en, spec.root.icon)));
-  const height = Math.max(150, rootH + 32, 22 + rowH.reduce((a, b) => a + b + 10, 0));
-  const rootY = height / 2 - rootH / 2;
-  let svg = box(16, rootY, 150, rootH, TONES[2], pick(spec.root, en), rootNote, en, spec.root.icon);
-  let y = 16;
-  items.forEach((item, i) => {
-    const midY = y + rowH[i] / 2;
-    svg += `<path d="M168 ${height / 2} C 200 ${height / 2}, 200 ${midY}, 230 ${midY}" fill="none" stroke="${LINE}" stroke-width="1.4"/>${arrowHead(232, midY, 'right')}`;
-    svg += box(234, y, item.leafZh ? 180 : 390, rowH[i], TONES[(i + 1) % TONES.length], pick(item, en), '', en, item.icon);
-    if (item.leafZh) {
-      svg += `<path d="M416 ${midY} H440" stroke="${LINE}" stroke-width="1.4"/>${arrowHead(442, midY, 'right')}`;
-      svg += box(444, y, 180, rowH[i], TONES[3], leafOf(item), '', en);
-    }
-    y += rowH[i] + 10;
+// 分支：上方是共同主題，下面每一列左邊是一種情形、右邊是它的對策或結果；左右各有一個場景
+// tone 決定顏色：risk 左邊是問題、右邊是對策；effect 右邊是後果；test 左邊是試驗、右邊是它攔下的失效；不寫就是中性
+const SIDES = { risk: ['bad', 'good'], effect: ['plain', 'bad'], test: ['good', 'bad'], plain: ['plain', 'good'] };
+function branch(spec, en, draw) {
+  const items = spec.branches, [leftTone, rightTone] = SIDES[spec.tone || 'plain'];
+  const aw = items.length > 3 ? 112 : 126, th = artH(aw);
+  const x0 = 34, arrow = 26, cell = (640 - x0 - 12 - arrow) / 2, tw = cell - aw - 14;
+  const leafOf = item => ({ zh: item.leafZh, en: item.leafEn });
+  const root = spec.root, rootText = caption(root.icon ? 44 : 18, 0, 560, root, en, { size: en ? 13 : 14, anchor: 'start' });
+  let y = 12 + rootText.height + 12, last = 0;
+  let svg = (root.icon ? iconAt(root.icon, 16, 11, 21, LINE) : '') + `<g transform="translate(0 12)">${rootText.svg}</g>`;
+  const spine = y - 6;
+  items.forEach(item => {
+    const left = caption(x0 + aw + 10, 0, tw, item, en, { anchor: 'start' });
+    const right = caption(0, 0, tw, leafOf(item), en, { anchor: 'start', color: PAPER[rightTone].ink });
+    const h = Math.max(th, left.height, right.height), mid = y + h / 2, x2 = x0 + cell + arrow;
+    svg += `<path d="M20 ${mid} H${x0 - 4}" stroke="#94a3b8" stroke-width="1.6"/><circle cx="20" cy="${mid}" r="3.4" fill="${LINE}"/>`
+      + tile(x0, mid - th / 2, aw, leftTone, item.art, item.icon, draw) + `<g transform="translate(0 ${(mid - left.height / 2).toFixed(1)})">${left.svg}</g>`
+      + link(x0 + cell + 1, mid, x2 - 5, mid)
+      + tile(x2, mid - th / 2, aw, rightTone, item.leafArt, '', draw) + `<g transform="translate(${x2 + aw + 10} ${(mid - right.height / 2).toFixed(1)})">${right.svg}</g>`;
+    last = mid;
+    y += h + 12;
   });
-  return { svg, height };
+  return { svg: `<path d="M20 ${spine} V${last}" stroke="#94a3b8" stroke-width="1.6"/>` + svg, height: y };
 }
 
-// 實物示意（第 2 階段）：繪製函式在 pictorials/<章節>.js，由呼叫端傳入；斷行與圖示工具由這裡傳入
-const pictorial = (spec, en, pictorials) => pictorials[spec.draw](spec, en, { wrap, esc, iconAt });
+// 實物示意（第 2 階段）：繪製函式在 pictorials/<章節>.js，由呼叫端傳入；斷行與圖示工具由 renderSectionDiagram 傳入
+const pictorial = (spec, en, draw) => draw(spec.draw);
 
 const TEMPLATES = { flow, cycle, stack, compare, branch, pictorial };
 
 export function renderSectionDiagram(spec, lang, pictorials = {}) {
   const en = lang === 'en';
-  const { svg, height } = TEMPLATES[spec.type](spec, en, pictorials);
+  const draw = name => pictorials[name](spec, en, { wrap, esc, iconAt });
+  const { svg, height } = TEMPLATES[spec.type](spec, en, draw);
   const sourced = spec.sourcedNumbers ? { zh: spec.sourceZh, en: spec.sourceEn } : null;
   return frame(en ? spec.captionEn : spec.captionZh, en, svg, Math.ceil(height), '', sourced);
 }

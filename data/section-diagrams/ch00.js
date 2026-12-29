@@ -81,9 +81,24 @@ export const SECTION_DIAGRAMS = [
         "en": "Equipment and materials suppliers"
       },
       {
-        "key": "supplies",
-        "zh": "機台、化學品、氣體、晶圓",
-        "en": "tools, chemicals, gases and wafers"
+        "key": "tool",
+        "zh": "機台",
+        "en": "tools"
+      },
+      {
+        "key": "chem",
+        "zh": "化學品",
+        "en": "chemicals"
+      },
+      {
+        "key": "gas",
+        "zh": "氣體",
+        "en": "gases"
+      },
+      {
+        "key": "waferIn",
+        "zh": "晶圓",
+        "en": "wafers"
       }
     ]
   },
@@ -197,26 +212,31 @@ export const SECTION_DIAGRAMS = [
     "captionEn": "The same set of actions the front end repeats for each layer.",
     "steps": [
       {
+        "art": "loopDeposit",
         "zh": "鋪上材料",
         "en": "Deposit a material",
         "icon": "layers"
       },
       {
+        "art": "loopLitho",
         "zh": "用微影定義圖形",
         "en": "Define a pattern with lithography",
         "icon": "litho"
       },
       {
+        "art": "loopEtch",
         "zh": "蝕刻或佈植",
         "en": "Etch or implant",
         "icon": "etch"
       },
       {
+        "art": "loopClean",
         "zh": "清洗",
         "en": "Clean",
         "icon": "clean"
       },
       {
+        "art": "loopMeasure",
         "zh": "量測",
         "en": "Measure",
         "icon": "microscope"
@@ -236,30 +256,36 @@ export const SECTION_DIAGRAMS = [
     "captionEn": "How die area, yield and cost lead to chiplets and pre-bond KGD screening.",
     "steps": [
       {
+        "art": "dieAreaGrow",
         "zh": "晶粒面積放大",
         "en": "Die area grows",
         "noteZh": "毛晶粒變少、邊緣廢料多",
         "noteEn": "Fewer gross dies, more edge loss"
       },
       {
+        "art": "dieYieldDrop",
         "zh": "良率下降",
         "en": "Yield drops"
       },
       {
+        "art": "goodDieCost",
         "zh": "好晶粒成本超線性上升",
         "en": "Good-die cost rises super-linearly"
       },
       {
+        "art": "splitChiplets",
         "zh": "拆解為高良率小晶片",
         "en": "Split into high-yield chiplets"
       },
       {
+        "art": "stackYieldFall",
         "zh": "堆疊使組合良率下降",
         "en": "Stacking drops compound yield",
         "noteZh": "各顆裸晶良率相乘",
         "noteEn": "Die yields multiply together"
       },
       {
+        "art": "knownGoodDie",
         "zh": "堆疊前篩選合格裸晶",
         "en": "Pre-bond KGD screening",
         "noteZh": "單次鍵合良率也須極高",
@@ -272,70 +298,101 @@ export const SECTION_DIAGRAMS = [
     "headingZh": "價值鏈與 Foundry 2.0 條例總覽",
     "headingEn": "Value Chain & Foundry 2.0 Clauses",
     "foldTables": true,
-    "type": "compare",
+    "type": "pictorial",
+    "draw": "foundryChain",
     "foldSection": true,
     "captionZh": "Foundry 2.0 生態系六類分工與各自的演進。",
     "captionEn": "The six Foundry 2.0 ecosystem roles and how each is evolving.",
-    "columns": [
+    "labels": [
       {
-        "titleZh": "設計與矽智財",
-        "titleEn": "Design & IP",
-        "items": [
-          {
-            "zh": "EDA 與矽智財供應商",
-            "en": "EDA & silicon IP vendors",
-            "noteZh": "導入 AI 輔助佈局",
-            "noteEn": "AI-driven physical design",
-            "icon": "eda"
-          },
-          {
-            "zh": "無廠 IC 設計與雲端業者",
-            "en": "Fabless design houses & hyperscalers",
-            "noteZh": "轉向多晶粒拆分",
-            "noteEn": "Shift to chiplet disaggregation",
-            "icon": "cloud"
-          }
-        ]
+        "key": "zDesign",
+        "zh": "設計與矽智財",
+        "en": "Design & IP",
+        "from": "figure"
       },
       {
-        "titleZh": "晶圓製造",
-        "titleEn": "Wafer fabrication",
-        "items": [
-          {
-            "zh": "純晶圓代工整合平台",
-            "en": "Pure-play foundry platforms",
-            "noteZh": "前段與先進封裝在廠內合一",
-            "noteEn": "Front end and packaging converge in-house",
-            "icon": "fab"
-          },
-          {
-            "zh": "整合元件製造廠 IDM",
-            "en": "Integrated device manufacturers (IDM)",
-            "noteZh": "記憶體廠主導 HBM 堆疊",
-            "noteEn": "Memory IDMs lead HBM stacking",
-            "icon": "circuit"
-          }
-        ]
+        "key": "eda",
+        "zh": "EDA 與矽智財供應商",
+        "en": "EDA & silicon IP vendors",
+        "from": "figure"
       },
       {
-        "titleZh": "封測與供應鏈",
-        "titleEn": "Assembly, test & supply chain",
-        "items": [
-          {
-            "zh": "委外封裝測試廠 OSAT",
-            "en": "Outsourced assembly & test (OSAT)",
-            "noteZh": "升級至中道製程",
-            "noteEn": "Moves into middle-end processing",
-            "icon": "package"
-          },
-          {
-            "zh": "設備、材料與特氣供應商",
-            "en": "Equipment & materials suppliers",
-            "noteZh": "晶圓廠與封裝廠的物理基石",
-            "noteEn": "Physical foundation of fabs and packaging",
-            "icon": "gas-cylinder"
-          }
-        ]
+        "key": "edaN",
+        "zh": "導入 AI 輔助佈局",
+        "en": "AI-driven physical design",
+        "from": "figure"
+      },
+      {
+        "key": "fabless",
+        "zh": "無廠 IC 設計與雲端業者",
+        "en": "Fabless design houses & hyperscalers",
+        "from": "figure"
+      },
+      {
+        "key": "fablessN",
+        "zh": "轉向多晶粒拆分",
+        "en": "Shift to chiplet disaggregation",
+        "from": "figure"
+      },
+      {
+        "key": "zMake",
+        "zh": "晶圓製造",
+        "en": "Wafer fabrication",
+        "from": "figure"
+      },
+      {
+        "key": "foundry",
+        "zh": "純晶圓代工整合平台",
+        "en": "Pure-play foundry platforms",
+        "from": "figure"
+      },
+      {
+        "key": "foundryN",
+        "zh": "前段與先進封裝在廠內合一",
+        "en": "Front end and packaging converge in-house",
+        "from": "figure"
+      },
+      {
+        "key": "idm",
+        "zh": "整合元件製造廠 IDM",
+        "en": "Integrated device manufacturers (IDM)",
+        "from": "figure"
+      },
+      {
+        "key": "idmN",
+        "zh": "記憶體廠主導 HBM 堆疊",
+        "en": "Memory IDMs lead HBM stacking",
+        "from": "figure"
+      },
+      {
+        "key": "zTest",
+        "zh": "封測與供應鏈",
+        "en": "Assembly, test & supply chain",
+        "from": "figure"
+      },
+      {
+        "key": "osat",
+        "zh": "委外封裝測試廠 OSAT",
+        "en": "Outsourced assembly & test (OSAT)",
+        "from": "figure"
+      },
+      {
+        "key": "osatN",
+        "zh": "升級至中道製程",
+        "en": "Moves into middle-end processing",
+        "from": "figure"
+      },
+      {
+        "key": "supply",
+        "zh": "設備、材料與特氣供應商",
+        "en": "Equipment & materials suppliers",
+        "from": "figure"
+      },
+      {
+        "key": "supplyN",
+        "zh": "晶圓廠與封裝廠的物理基石",
+        "en": "Physical foundation of fabs and packaging",
+        "from": "figure"
       }
     ]
   },
@@ -345,6 +402,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Fab Failure Signatures & Root-Cause Diagnostics",
     "foldTables": true,
     "type": "branch",
+    "tone": "risk",
     "foldSection": true,
     "captionZh": "全旅程三大跨站失效徵兆與防堵對策。",
     "captionEn": "Three cross-value-chain failure signatures and their containment.",
@@ -354,18 +412,24 @@ export const SECTION_DIAGRAMS = [
     },
     "branches": [
       {
-        "zh": "良率驟跌與光罩拼接斷路",
+        "art": "stitchOpen",
+        "leafArt": "stitchOverlap",
+        "zh": "良率驟跌與\u200b光罩拼接斷路",
         "en": "Yield crash and stitch-line opens",
         "leafZh": "拆解為小晶片，拼接區重疊曝光",
         "leafEn": "Chiplet partitioning; stitch overlap zones"
       },
       {
-        "zh": "漏網壞晶使堆疊模組報廢",
+        "art": "kgdEscape",
+        "leafArt": "patLaneRepair",
+        "zh": "漏網壞晶使\u200b堆疊模組報廢",
         "en": "KGD escape scraps whole module",
         "leafZh": "PAT 離群篩選與通道備援修復",
         "leafEn": "PAT outlier screening and lane repair"
       },
       {
+        "art": "padOxide",
+        "leafArt": "purgePlasma",
         "zh": "跨廠交接焊墊氧化與受潮",
         "en": "Handover pad oxidation, moisture",
         "leafZh": "充氮 FOUP 運送並電漿預清洗",

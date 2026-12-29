@@ -5,59 +5,76 @@ export const SECTION_DIAGRAMS = [
     "chapterId": "ch19",
     "headingZh": "兩種晶圓測試",
     "headingEn": "Two kinds of wafer test",
-    "type": "compare",
+    "type": "pictorial",
     "captionZh": "WAT 與 CP 兩種晶圓測試的對象與目的對照",
     "captionEn": "WAT and CP side by side: what each wafer test measures and why.",
-    "columns": [
+    "draw": "watOrCp",
+    "labels": [
       {
-        "titleZh": "WAT",
-        "titleEn": "WAT",
-        "items": [
-          {
-            "zh": "切割道上的測試結構",
-            "en": "Test structures in the scribe lines",
-            "keyZh": "測什麼",
-            "keyEn": "What it tests"
-          },
-          {
-            "zh": "確認製程是否正常",
-            "en": "Confirms the process was normal",
-            "keyZh": "目的",
-            "keyEn": "Purpose"
-          },
-          {
-            "zh": "檢查製程做得對不對",
-            "en": "Checks: was the process done right",
-            "keyZh": "簡單來說",
-            "keyEn": "Put simply"
-          }
-        ],
-        "icon": "tester"
+        "key": "t0",
+        "zh": "WAT",
+        "en": "WAT",
+        "from": "figure"
       },
       {
-        "titleZh": "CP",
-        "titleEn": "CP",
-        "items": [
-          {
-            "zh": "每一顆晶粒的功能",
-            "en": "The function of every die",
-            "keyZh": "測什麼",
-            "keyEn": "What it tests"
-          },
-          {
-            "zh": "找出哪些晶粒是好的",
-            "en": "Finds out which dies are good",
-            "keyZh": "目的",
-            "keyEn": "Purpose"
-          },
-          {
-            "zh": "檢查每顆晶片能不能用",
-            "en": "Checks: does each chip work",
-            "keyZh": "簡單來說",
-            "keyEn": "Put simply"
-          }
-        ],
-        "icon": "probe-card"
+        "key": "t1",
+        "zh": "CP",
+        "en": "CP",
+        "from": "figure"
+      },
+      {
+        "key": "k0",
+        "zh": "測什麼",
+        "en": "What it tests",
+        "from": "figure"
+      },
+      {
+        "key": "k1",
+        "zh": "目的",
+        "en": "Purpose",
+        "from": "figure"
+      },
+      {
+        "key": "k2",
+        "zh": "簡單來說",
+        "en": "Put simply",
+        "from": "figure"
+      },
+      {
+        "key": "v00",
+        "zh": "切割道上的測試結構",
+        "en": "Test structures in the scribe lines",
+        "from": "figure"
+      },
+      {
+        "key": "v01",
+        "zh": "確認製程是否正常",
+        "en": "Confirms the process was normal",
+        "from": "figure"
+      },
+      {
+        "key": "v02",
+        "zh": "檢查製程做得對不對",
+        "en": "Checks: was the process done right",
+        "from": "figure"
+      },
+      {
+        "key": "v10",
+        "zh": "每一顆晶粒的功能",
+        "en": "The function of every die",
+        "from": "figure"
+      },
+      {
+        "key": "v11",
+        "zh": "找出哪些晶粒是好的",
+        "en": "Finds out which dies are good",
+        "from": "figure"
+      },
+      {
+        "key": "v12",
+        "zh": "檢查每顆晶片能不能用",
+        "en": "Checks: does each chip work",
+        "from": "figure"
       }
     ]
   },
@@ -244,24 +261,31 @@ export const SECTION_DIAGRAMS = [
     },
     "branches": [
       {
+        "art": "probeDebris",
+        "leafArt": "goodDieRejected",
         "zh": "探針接觸電阻過高",
         "en": "High probe contact resistance",
         "leafZh": "好晶被誤判為壞晶",
         "leafEn": "Healthy dies falsely rejected"
       },
       {
+        "art": "probeTooDeep",
+        "leafArt": "padCrater",
         "zh": "扎針過深",
         "en": "Excessive overdrive",
         "leafZh": "打裂底層低介電質",
         "leafEn": "Cracks sub-pad low-k dielectric"
       },
       {
+        "art": "probeManyDies",
+        "leafArt": "supplySag",
         "zh": "多顆晶粒同時測試",
         "en": "Multi-site parallel testing",
         "leafZh": "電源塌陷與時序誤殺",
         "leafEn": "Power droop, at-speed false fails"
       }
-    ]
+    ],
+    "tone": "effect"
   },
   {
     "chapterId": "ch19",

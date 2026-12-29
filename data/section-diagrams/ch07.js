@@ -233,8 +233,8 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "annealLaws",
     "sourcedNumbers": true,
-    "sourceZh": "溫度與深度出自本段表格；各層厚度沒有按比例畫，上方四種退火的圖示只是示意。四種退火的名稱沿用原本的流程圖。",
-    "sourceEn": "Temperatures and depth come from the table in this section. Layer thicknesses are not to scale, and the four anneal icons above are schematic. The four anneal names are kept from the original flow diagram.",
+    "sourceZh": "時間、溫度與深度出自本段表格；時間軸是對數刻度，各層厚度沒有按比例畫，四種退火的圖示只是示意。四種退火的名稱沿用原本的流程圖。",
+    "sourceEn": "Times, temperatures and depth come from the table in this section. The time axis is logarithmic; layer thicknesses are not to scale, and the four anneal pictures are schematic. The four anneal names are kept from the original flow diagram.",
     "captionZh": "退火時間越來越短，背面雷射只加熱頂層",
     "captionEn": "Anneals moved to ever shorter times; a backside laser heats only the top",
     "labels": [
@@ -286,6 +286,36 @@ export const SECTION_DIAGRAMS = [
         "key": "cu",
         "zh": "正面銅導線",
         "en": "Frontside BEOL Cu/ULK"
+      },
+      {
+        "key": "ten",
+        "zh": "10",
+        "en": "10"
+      },
+      {
+        "key": "one",
+        "zh": "1",
+        "en": "1"
+      },
+      {
+        "key": "sec",
+        "zh": "s",
+        "en": "s"
+      },
+      {
+        "key": "e3",
+        "zh": "3",
+        "en": "3"
+      },
+      {
+        "key": "em3",
+        "zh": "-3",
+        "en": "-3"
+      },
+      {
+        "key": "em8",
+        "zh": "-8",
+        "en": "-8"
       }
     ]
   },
@@ -294,46 +324,83 @@ export const SECTION_DIAGRAMS = [
     "headingZh": "離子佈植與毫秒／奈秒退火條例總覽",
     "headingEn": "Ion Implant & Ultra-Fast Anneal Clauses",
     "foldTables": true,
-    "type": "compare",
+    "type": "pictorial",
+    "draw": "implantClauses",
     "foldSection": true,
     "captionZh": "佈植與退火兩類條例的方法與代表應用。",
     "captionEn": "Implant and anneal clauses: the methods in each and their key uses.",
-    "columns": [
+    "labels": [
       {
-        "titleZh": "離子佈植",
-        "titleEn": "Ion implantation",
-        "items": [
-          {
-            "zh": "中電流、大電流與高能佈植",
-            "en": "Medium-current, high-current & MeV implant",
-            "noteZh": "逆行井、Vt 微調、源汲極延伸",
-            "noteEn": "Retrograde wells, Vt tuning, S/D extensions"
-          },
-          {
-            "zh": "低溫佈植與電漿共形摻雜",
-            "en": "Cryo-implant & plasma doping (PLAD)",
-            "noteZh": "鰭片側壁與頂部均勻摻雜",
-            "noteEn": "Uniform doping of fin sidewalls and tops"
-          }
-        ]
+        "key": "implant",
+        "zh": "離子佈植",
+        "en": "Ion implantation",
+        "from": "figure"
       },
       {
-        "titleZh": "退火熱處理",
-        "titleEn": "Thermal annealing",
-        "items": [
-          {
-            "zh": "爐管與尖峰快速熱退火",
-            "en": "Furnace & spike RTA",
-            "noteZh": "修復晶格、活化源汲極",
-            "noteEn": "Heals the lattice, activates S/D"
-          },
-          {
-            "zh": "毫秒閃光與奈秒雷射退火",
-            "en": "Millisecond flash & nanosecond laser anneal",
-            "noteZh": "零擴散活化、背面局部退火",
-            "noteEn": "Zero-diffusion activation, backside anneal"
-          }
-        ]
+        "key": "p1",
+        "zh": "中電流、大電流與高能佈植",
+        "en": "Medium-current, high-current & MeV implant",
+        "from": "figure"
+      },
+      {
+        "key": "sde",
+        "zh": "源汲極延伸",
+        "en": "S/D extensions",
+        "from": "figure"
+      },
+      {
+        "key": "vt",
+        "zh": "Vt 微調",
+        "en": "Vt tuning",
+        "from": "figure"
+      },
+      {
+        "key": "well",
+        "zh": "逆行井",
+        "en": "Retrograde wells",
+        "from": "figure"
+      },
+      {
+        "key": "p2",
+        "zh": "低溫佈植與電漿共形摻雜",
+        "en": "Cryo-implant & plasma doping (PLAD)",
+        "from": "figure"
+      },
+      {
+        "key": "n2",
+        "zh": "鰭片側壁與頂部均勻摻雜",
+        "en": "Uniform doping of fin sidewalls and tops",
+        "from": "figure"
+      },
+      {
+        "key": "anneal",
+        "zh": "退火熱處理",
+        "en": "Thermal annealing",
+        "from": "figure"
+      },
+      {
+        "key": "p3",
+        "zh": "爐管與尖峰快速熱退火",
+        "en": "Furnace & spike RTA",
+        "from": "figure"
+      },
+      {
+        "key": "n3",
+        "zh": "修復晶格、活化源汲極",
+        "en": "Heals the lattice, activates S/D",
+        "from": "figure"
+      },
+      {
+        "key": "p4",
+        "zh": "毫秒閃光與奈秒雷射退火",
+        "en": "Millisecond flash & nanosecond laser anneal",
+        "from": "figure"
+      },
+      {
+        "key": "n4",
+        "zh": "零擴散活化、背面局部退火",
+        "en": "Zero-diffusion activation, backside anneal",
+        "from": "figure"
       }
     ]
   },

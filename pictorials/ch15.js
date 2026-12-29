@@ -1,5 +1,6 @@
 // ch15 的段落實物示意圖繪製函式（自 pictorials.js 依章拆出，函式內容未改）；共用配色與工具在 pictorials/shared.js。
 // 章節頁經 section-diagrams.js 的 loadSectionDiagrams 只載入本章這一檔。
+import { box, shape, dot, oval, line, go, good as okMark, bad as noMark, ring, wafer, foup, rng, SLATE, WARM, VIOLET, TEAL as GO, BLUE as BEAM } from './scenes.js';
 import {
   INK,
   INK_2,
@@ -23,12 +24,55 @@ import {
   card,
   tick,
   fullDies,
+  textW,
   glyph,
   treeRow,
   BAD,
   BAD_S
 } from './shared.js';
 
+
+// 掃描電子顯微鏡的鏡柱：上寬下窄，中間一圈電磁透鏡；x 是中線、y 是頂端
+const semColumn = (x, y, k = 1) => shape('dark', `M${x - 13 * k} ${y}h${26 * k}v${12 * k}l${-7 * k} ${11 * k}h${-12 * k}l${-7 * k} ${-11 * k}Z`) + box('steel', x - 15 * k, y + 5 * k, 30 * k, 5 * k, 1.5, 1);
+// 梯形的線條剖面（光阻或鰭）：x 是中線、yb 是底、w 是底寬、h 是高
+const ridge = (m, x, yb, w, h, slope = 3) => shape(m, `M${x - w / 2} ${yb}l${slope} ${-h}h${w - 2 * slope}l${slope} ${h}Z`);
+// 尺寸線：兩端箭頭
+const span = (x1, y1, x2, y2, color = INK, sw = 1.3) => go((x1 + x2) / 2, (y1 + y2) / 2, x1, y1, color, sw) + go((x1 + x2) / 2, (y1 + y2) / 2, x2, y2, color, sw);
+
+// ch15 工廠的眼睛：一條產線由左往右。晶圓離開製程腔體後停在量測鏡柱下，三個放大圖是正文列的三項確認；
+// 讀值進到數據螢幕，再由數據扳動軌道的岔口：合格往上繼續走，不合格往下停在柵欄前
+function fabEyes(spec, en, kit) {
+  const { L, para, breakAt, mark } = tools(spec, en, kit);
+  const yt = 104, sw = 474;
+  let svg = line(`M22 ${yt}H${sw}`, '#94a3b8', 5) + line(`M${sw} ${yt}C500 ${yt} 500 62 528 62H616`, GO, 5) + line(`M${sw} ${yt}C500 ${yt} 500 142 528 142H594`, '#f0c9a4', 5);
+  // A 製程腔體：噴頭、電漿與承座上的晶圓
+  svg += box('steel', 28, 26, 100, 86, 6, 1.4) + box(['#ffffff', SLATE], 38, 36, 80, 62, 3) + box('gate', 48, 36, 60, 7) + `<path d="M46 47h64l6 34H40Z" fill="#ddd6fe" opacity=".75"/>`
+    + [[54, 54], [70, 62], [88, 52], [102, 64], [60, 72], [82, 74], [96, 76]].map(([x, y]) => dot(['#a78bfa', ''], x, y, 2.2)).join('') + box('gate', 52, 90, 52, 8) + oval('si', 78, 88, 28, 5) + mark(28, 26, 'A');
+  svg += para(78, 134, L('done'), 118, en ? 12 : 13, INK, 'middle', 700).svg;
+  svg += oval('si', 162, yt - 5, 17, 5.5) + go(186, yt - 5, 208, yt - 5, GO, 2);
+  // B 量測鏡柱與三個放大圖
+  svg += semColumn(244, 20, 1.5) + line(`M244 56V${yt - 12}`, BEAM, 2, '4 3') + oval('si', 244, yt - 6, 28, 8) + mark(208, 28, 'B') + para(276, 40, L('check'), 150, en ? 12 : 13, INK, 'start', 700).svg;
+  const iw = 70, xi = [140, 220, 300], yi = 146, ih = 60;
+  svg += `<path d="M218 ${yt} L${xi[0]} ${yi}M270 ${yt} L${xi[2] + iw} ${yi}" stroke="${TEAL}" stroke-dasharray="3 3"/>`;
+  svg += xi.map(x => `<rect x="${x}" y="${yi}" width="${iw}" height="${ih}" rx="6" fill="#ffffff" stroke="${TEAL}" stroke-width="1.4"/>`).join('');
+  svg += box('si', 148, 186, 54, 12) + box('ox', 148, 166, 54, 20) + span(175, 166, 175, 186, INK, 1.4);
+  svg += box('si', 228, 186, 54, 12) + ridge('res', 255, 186, 30, 24) + line('M241 170v-13M269 170v-13', MUTED, 1, '2 2') + span(241, 158, 269, 158, INK, 1.4);
+  svg += box('si', 308, 186, 54, 12) + [315, 329, 354].map(x => ridge('res', x, 186, 9, 18, 1.2)).join('') + dot('dark', 341.5, 181, 4.6) + `<circle cx="341.5" cy="180.5" r="9.5" fill="none" stroke="${WARM}" stroke-width="1.8"/>`;
+  svg += ['thick', 'width', 'defect'].map((k, i) => para(xi[i] + iw / 2, yi + ih + 15, L(k), iw + 8, 11, INK_2).svg).join('');
+  // C 數據螢幕：趨勢點落在上下界限之間，最新一點正要拿來判斷
+  svg += go(374, yi + 30, 396, yi + 30, GO, 2);
+  svg += box(['#ffffff', INK_2], 400, yi, 104, ih, 5, 1.6) + shape(['#cbd5e1', INK_2], 'M440 206h24l4 8h-32Z') + line(`M408 ${yi + 14}h88M408 ${yi + 46}h88`, '#94a3b8', 1.2, '4 3') + line(`M412 ${yi + 32}l14 -5 14 8 14 -6 14 4 16 -6`, BEAM, 1.6)
+    + [[412, 32], [426, 27], [440, 35], [454, 29], [468, 33], [484, 27]].map(([x, y]) => dot([BEAM, ''], x, yi + y, 2.8)).join('') + mark(402, yi + 2, 'C');
+  const c1 = para(452, yi + ih + 25, L('data'), 120, en ? 12 : 13, INK, 'middle', 700);
+  const c2 = para(452, yi + ih + 25 + c1.height, L('basis'), 170, 11, INK_2);
+  svg += c1.svg + c2.svg;
+  // D 岔口：由數據扳動；上面放行、下面攔住
+  svg += go(sw, yi - 4, sw, yt + 10, GO, 2) + dot(['#ffffff', INK_2], sw, yt, 6.5, 2) + line(`M${sw} ${yt}l13 -9`, INK_2, 3) + mark(sw - 2, 80, 'D');
+  svg += oval('si', 560, 56, 17, 5.5) + go(584, 56, 612, 56, GO, 2.4) + okMark(560, 34, 9) + oval(['#fdba74', WARM], 552, 136, 17, 5.5)
+    + line('M590 122v32M606 122v32', INK_2, 2.4) + [126, 138].map(y => box(['#ffffff', WARM], 584, y, 28, 7, 1.5, 1.4) + line(`M590 ${y + 7}l5 -7M600 ${y + 7}l5 -7`, WARM, 2.2)).join('') + noMark(552, 114, 9);
+  svg += breakAt(570, 180, L('decide'), '能否', 104, en ? 12 : 13, INK, 'middle', 700).svg;
+  return { svg, height: Math.ceil(yi + ih + 25 + c1.height + c2.height) };
+}
 
 // ch15 量測與檢測不一樣：量測得到一組數字（數值格只畫灰條，不放示範數字），檢測得到標出缺陷位置的分佈圖
 function metrologyVsInspection(spec, en, kit) {
@@ -70,7 +114,7 @@ function metrologyVsInspection(spec, en, kit) {
 // ch15 常見的量測：五種量測各畫原理小圖（技術審查修正：膜厚畫表面與介面兩道反射光；線寬的雙箭頭畫在線條中段；
 // OCD 只畫一道斜入射光與主反射光，旁邊是無刻度的光譜小曲線，虛線模型輪廓疊在實際形狀上；四根探針不畫接法）
 function fiveMeasurements(spec, en, kit) {
-  const { L, t, para, arrow, dim, lead } = tools(spec, en, kit);
+  const { L, t, para, breakAt, arrow, dim, lead } = tools(spec, en, kit);
   const cw = 114, gap = (608 - 5 * cw) / 4, y0 = 12;
   const cols = [['thickness', 'thickHow', 'thickWhen'], ['cd', 'cdHow', 'cdWhen'], ['profile', 'ocdHow', 'ocdWhen'], ['overlay', 'ovlHow', 'ovlWhen'], ['sheet', 'sheetHow', 'sheetWhen']];
   const th = Math.max(...cols.map(([k]) => para(0, 0, L(k), cw - 10, 11.5, INK, 'middle', 700).height));
@@ -88,9 +132,9 @@ function fiveMeasurements(spec, en, kit) {
     },
     x => { // 線寬：電子束從正上方往下
       const yt = ya + 40, yb = ya + 62, ym = (yt + yb) / 2;
-      return sub(x, yb) + `<path d="M${x + 36} ${yb} L${x + 44} ${yt} H${x + 70} L${x + 78} ${yb} Z" fill="${RESIST}" stroke="${AMBER}"/>`
-        + `<path d="M${x + 47} ${ya} H${x + 67} L${x + 62} ${ya + 20} H${x + 52} Z" fill="${INK_2}"/><path d="M${x + 57} ${ya + 20} V${yt}" stroke="${BLUE}" stroke-width="1.3" stroke-dasharray="3 2"/>`
-        + dim(x + 40, ym, x + 74, ym, INK) + t(x + 72, ya + 12, L('cdSem'), 10, INK_2, 'start', 600);
+      return sub(x, yb) + `<path d="M${x + 20} ${yb} L${x + 28} ${yt} H${x + 54} L${x + 62} ${yb} Z" fill="${RESIST}" stroke="${AMBER}"/>`
+        + `<path d="M${x + 31} ${ya} H${x + 51} L${x + 46} ${ya + 20} H${x + 36} Z" fill="${INK_2}"/><path d="M${x + 41} ${ya + 20} V${yt}" stroke="${BLUE}" stroke-width="1.3" stroke-dasharray="3 2"/>`
+        + dim(x + 24, ym, x + 58, ym, INK) + t(x + 57, ya + 13, L('cdSem'), 10, INK_2, 'start', 600);
     },
     x => { // 立體輪廓：週期排列的線條
       const yt = ya + 48, yb = ya + 62;
@@ -101,9 +145,12 @@ function fiveMeasurements(spec, en, kit) {
         + `<path d="M${x + 90} ${ya + 30} L${x + 56} ${ya + 45}" stroke="${INK}" stroke-width=".9" stroke-dasharray="2 1.5"/>`;
       return o + t(x + 84, ya + 44, L('ocd'), 10, INK_2, 'start', 600);
     },
-    x => { // 對準：俯視兩個同心方框記號，外框是下層、內框是上層，內框略為偏心
-      const cx = x + 57, cy = ya + 38;
-      return `<rect x="${cx - 28}" y="${cy - 28}" width="56" height="56" fill="none" stroke="${INK_2}" stroke-width="5" stroke-opacity=".5"/><rect x="${cx - 8}" y="${cy - 9}" width="26" height="26" fill="none" stroke="${TEAL}" stroke-width="5"/>`;
+    x => { // 對準：上面是俯視的兩個方框記號，外框在下層、內框在上層，左右間隙不相等就是偏移；下面是同一對記號的剖面（4.5.0）
+      const cx = x + 57, cy = ya + 23, gapBar = (x1, x2) => `<path d="M${x1} ${cy} H${x2} M${x1} ${cy - 4} v8 M${x2} ${cy - 4} v8" stroke="${RED}" stroke-width="1.4"/>`;
+      return `<rect x="${cx - 22}" y="${cy - 22}" width="44" height="44" fill="#ffffff" stroke="${MUTED}" stroke-width="5"/><rect x="${cx - 6}" y="${cy - 9}" width="20" height="18" fill="#ffffff" stroke="${TEAL}" stroke-width="4"/>`
+        + gapBar(cx - 19, cx - 8) + gapBar(cx + 16, cx + 19)
+        + `<rect x="${x + 8}" y="${ya + 68}" width="98" height="10" fill="${SI}" stroke="${INK_2}"/><rect x="${x + 8}" y="${ya + 58}" width="98" height="10" fill="${TEAL_L}" stroke="${TEAL}"/><rect x="${cx - 8}" y="${ya + 69}" width="16" height="5" fill="${INK_2}"/><rect x="${cx - 4}" y="${ya + 54}" width="16" height="5" fill="${TEAL}"/>`
+        + `<path d="M${cx} ${ya + 51} V${ya + 78} M${cx + 4} ${ya + 51} V${ya + 68}" stroke="${RED}" stroke-width="1" stroke-dasharray="2 1.5"/>`;
     },
     x => { // 片電阻：四根探針排成一列接觸表面
       const yf = ya + 48, yb = ya + 62;
@@ -115,7 +162,7 @@ function fiveMeasurements(spec, en, kit) {
   const yl = y0 + cardH + 20, yc = yl + 10;
   cols.forEach(([k, how, when], i) => {
     const x = 16 + i * (cw + gap);
-    svg += card(x, y0, cw, cardH) + para(x + cw / 2, y0 + 18, L(k), cw - 10, 11.5, INK, 'middle', 700).svg + art[i](x) + para(x + cw / 2, yh, L(how), cw - 12, 10.5).svg
+    svg += card(x, y0, cw, cardH) + para(x + cw / 2, y0 + 18, L(k), cw - 10, 11.5, INK, 'middle', 700).svg + art[i](x) + breakAt(x + cw / 2, yh, L(how), { thickHow: '分析', ocdHow: '搭配', sheetHow: '接觸' }[how], cw - 12, 11).svg
       + `<rect x="${x + 4}" y="${yc}" width="${cw - 8}" height="${wh + 10}" rx="6" fill="${TEAL_XL}" stroke="${TEAL}" stroke-opacity=".4"/>`
       + para(x + cw / 2, yc + 14 + (wh - para(0, 0, L(when), cw - 16, 10).height) / 2, L(when), cw - 16, 10, TEAL, 'middle', 600).svg;
   });
@@ -139,15 +186,18 @@ function fiveMeasurements(spec, en, kit) {
     + lead(zx + 82, y1 + 2, zx + 70, yb + 18) + t(zx + 82, y1, L('circuits'), 10.5, INK, 'start', 700)
     + lead(zx + zw, yb + zh / 2, 408, yb + zh / 2) + t(412, yb + zh / 2 + 4, L('scribe'), 10.5, INK, 'start', 700)
     + lead(zx + zw / 2, yb + zh - 13, zx + zw / 2, yb + zh + 8) + t(zx + zw / 2, yb + zh + 20, L('patterns'), 10.5, TEAL, 'middle', 700);
-  const nr = para(404, y1, L('notReal'), 220, 11, INK, 'start', 700), st = para(404, yb + 84, L('stable'), 220, 10.5, TEAL, 'start', 700);
-  svg += nr.svg + st.svg;
+  const nr = para(404, y1, L('notReal'), 220, 11, INK, 'start', 700), half = textW(L('patterns'), 11) / 2 + 8;
+  // 「比較穩定」接在量測圖形後面，用引線連起來，不再懸在放大圖旁邊（4.5.0）
+  svg += nr.svg + lead(zx + zw / 2 + half, yb + zh + 16, 400, yb + zh + 16) + t(406, yb + zh + 20, L('stable'), 10.5, TEAL, 'start', 700);
   return { svg, height: yb + zh + 30 };
 }
 
 // ch15 抽樣：部分批次 → 每批中的部分晶圓 → 每片晶圓上的部分位置（技術審查修正：晶圓盒側剖面裡晶圓水平疊放，
-// 放大線從有量測記號的那一盒拉出；量測點由中心分散到邊緣）。中段是抽樣比例的高低；下段保留被取代的對照圖：量得少與量得多各自的代價
+// 放大線從有量測記號的那一盒拉出；量測點由中心分散到邊緣）。
+// 下段（4.5.0）把兩份條列改成兩條產線：同樣十四批、異常從同一批開始（虛線）。量得少，等到很後面才量到，橘色的批很多；
+// 量得多，下一次量測就抓到，但量測機台前排起隊來。原有句子各自放在對應的位置
 function samplingLevels(spec, en, kit) {
-  const { L, t, para, lines, icon } = tools(spec, en, kit);
+  const { L, t, para, lines, icon, arrow } = tools(spec, en, kit);
   const y0 = 12, ph = 120;
   let svg = card(16, y0, 196, ph) + card(228, y0, 180, ph) + card(424, y0, 200, ph);
   // ① 一排晶圓盒，兩盒有量測記號
@@ -171,31 +221,38 @@ function samplingLevels(spec, en, kit) {
   svg += `<path d="M${bx + 103} ${wy} L${cx - 30} ${cy - 16} M${bx + 103} ${wy} L${cx - 30} ${cy + 16}" stroke="${TEAL}" stroke-dasharray="3 3"/>`;
   svg += waferTop(cx, cy, 34, '#ffffff', TEAL) + [[0, 0], [-14, -9], [16, -14], [-20, 14], [23, 15]].map(([dx, dy]) => `<circle cx="${cx + dx}" cy="${cy + dy}" r="3.6" fill="${TEAL_L}" stroke="${TEAL}" stroke-width="1.4"/>`).join('');
   svg += para(114, y0 + 92, L('someLots'), 180, 12, INK, 'middle', 700).svg + para(318, y0 + 98, L('someWafers'), 164, 12, INK, 'middle', 700).svg + para(524, y0 + 102, L('someSites'), 184, 12, INK, 'middle', 700).svg;
-  // 中段：抽樣比例，點越密代表量得越多
-  const y1 = y0 + ph + 26;
-  svg += t(320, y1, L('rates'), 12, INK, 'middle', 700);
-  let x = 190, s = 20;
-  while (x <= 440) { svg += `<circle cx="${x}" cy="${y1 + 16}" r="2.6" fill="${TEAL}"/>`; x += s; s = Math.max(4.5, s * 0.84); }
-  const lowA = para(16, y1 + 4, L('lower'), 150, 11.5, INK, 'start', 700), lowB = para(16, y1 + 4 + lowA.height + 2, L('stable'), 150, 10.5, INK_2, 'start');
-  const hiA = para(624, y1 + 4, L('higher'), 176, 11.5, INK, 'end', 700);
-  const hiB = en ? para(624, y1 + 4 + hiA.height + 2, `${L('newProducts')}, ${L('freshTools')}, ${L('recentProblems')}`, 176, 10.5, INK_2, 'end')
-    : lines(624, y1 + 4 + hiA.height + 2, [`${L('newProducts')}、${L('freshTools')}、`, L('recentProblems')], 10.5, INK_2, 'end');
-  svg += lowA.svg + lowB.svg + hiA.svg + hiB.svg;
-  // 下段：量得少與量得多各自的代價（被取代的對照圖內容，改用正文原句）
-  const y2 = y1 + 4 + Math.max(lowA.height + lowB.height, hiA.height + hiB.height) + 26;
-  svg += t(320, y2, L('tradeOff'), 12, INK, 'middle', 700);
-  const good = (x0, y) => tick(x0 + 5, y - 3, 0.9);
-  const bad = (x0, y) => `<circle cx="${x0 + 5}" cy="${y - 4}" r="5" fill="#fff1f2" stroke="${RED}"/><path d="M${x0 + 2.5} ${y - 4} h5" stroke="${RED}" stroke-width="1.6"/>`;
-  const side = (x0, name, items) => {
-    let yy = y2 + 44, out = '';
-    for (const [k, kind] of items) { const p = para(x0 + 30, yy, L(k), 250, 10.5, INK, 'start'); out += (kind ? good : bad)(x0 + 14, yy) + p.svg; yy += p.height + 6; }
-    return { svg: t(x0 + 148, y2 + 28, L(name), 12, TEAL, 'middle', 700) + out, h: yy - y2 - 4 };
+  // 下段：兩條產線
+  const y1 = y0 + ph + 28;
+  svg += t(16, y1, L('tradeOff'), 12.5, INK, 'start', 700) + t(612, y1, L('rates'), 12, INK_2, 'end', 700);
+  const n = 14, X = i => 30 + i * 30, start = 4, rx = 462, rw = 150;
+  const lot = (i, y, hot) => { const m = hot ? [BAD, BAD_S] : ['#ffffff', MUTED]; return box(m, X(i), y, 23, 20, 3, 1.2) + line(`M${X(i) + 8} ${y - 3.5}h7M${X(i) + 9} ${y - 3.5}v3M${X(i) + 14} ${y - 3.5}v3`, m[1], 1.1) + line(`M${X(i) + 5} ${y + 6}h13M${X(i) + 5} ${y + 10.5}h13M${X(i) + 5} ${y + 15}h13`, m[1], 1.3); };
+  // gauged：有量測的批；第一個落在異常之後的就是發現點
+  const track = (y, gauged) => {
+    const caught = gauged.find(i => i >= start), yl = y + 48;
+    let o = line(`M24 ${yl + 23}H452`, LINE, 2.4) + `<path d="M${X(start) - 3.5} ${y + 24}V${yl + 27}" stroke="${BAD_S}" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+    for (let i = 0; i < n; i++) {
+      o += lot(i, yl, i >= start && i <= caught);
+      if (gauged.includes(i)) o += icon('microscope', X(i) + 3.5, yl - 23, 16, i === caught ? BAD_S : TEAL);
+    }
+    return { svg: o + `<path d="M${X(start)} ${yl + 27}v5H${X(caught) + 23}v-5" fill="none" stroke="${BAD_S}" stroke-width="1.6"/>`, yl, from: X(start), to: X(caught) + 23 };
   };
-  const less = side(16, 'lessName', [['lessFast', 1], ['lessRisk', 0], ['lessLate', 0], ['lessLots', 0]]);
-  const more = side(328, 'moreName', [['moreEarly', 1], ['moreCost', 0], ['moreSlow', 0]]);
-  const ch = Math.max(less.h, more.h);
-  svg += card(16, y2 + 8, 296, ch) + card(328, y2 + 8, 296, ch) + less.svg + more.svg;
-  return { svg, height: y2 + 8 + ch + 8 };
+  const rate = (y, head, notes) => { const a = para(rx + rw, y, L(head), rw, 12, TEAL, 'end', 700); return a.svg + (notes.length > 1 && !en ? lines(rx + rw, y + a.height + 2, [`${notes[0]}、`, `${notes[1]}、`, notes[2]], 11, INK_2, 'end') : para(rx + rw, y + a.height + 2, notes.join(', '), rw, 11, INK_2, 'end')).svg; };
+  // 量得越少：速度快，但發現得晚
+  const ya = y1 + 10, A = track(ya, [1, 13]);
+  const la = para(A.from, A.yl + 47, L('lessLate'), A.to - A.from, 11, RED, 'start', 700), lb = para(A.from, A.yl + 47 + la.height, L('lessLots'), 150, 11, RED, 'start', 700);
+  const ha = A.yl + 47 + la.height + lb.height - ya + 2;
+  svg += card(16, ya, 608, ha) + t(30, ya + 20, L('lessName'), 13, INK, 'start', 700) + A.svg + la.svg + lb.svg
+    + rate(ya + 20, 'lower', [L('stable')]) + go(rx + 14, A.yl + 10, rx + rw, A.yl + 10, GO, 3) + t(rx + rw, A.yl + 30, L('lessFast'), 11, GO, 'end', 700)
+    + para(30, A.yl + 47, L('lessRisk'), 100, 11, RED, 'start', 700).svg;
+  // 量得越多：馬上抓到，但量測機台前排隊
+  const yb = ya + ha + 10, B = track(yb, [1, 3, 5, 7, 9, 11, 13]);
+  const early = para(B.from, B.yl + 47, L('moreEarly'), en ? 80 : 150, 11, GO, 'start', 700);
+  const qx = 262, qy = B.yl + 38;
+  const queue = box('steel', qx + 92, qy, 34, 34, 3) + box(['#ffffff', SLATE], qx + 97, qy + 5, 24, 13, 1.5, 1) + icon('microscope', qx + 101, qy + 4, 15, TEAL) + [0, 1, 2, 3].map(i => foup(qx + i * 22, qy + 14, 0.5)).join('');
+  const cost = para(qx + 136, qy + 11, L('moreCost'), 222, 11, RED, 'start', 700), slow = para(qx + 136, qy + 13 + cost.height, L('moreSlow'), 222, 11, RED, 'start', 700);
+  const hb = Math.max(B.yl + 47 + early.height, qy + 13 + cost.height + slow.height, qy + 40) - yb + 2;
+  svg += card(16, yb, 608, hb) + t(30, yb + 20, L('moreName'), 13, INK, 'start', 700) + B.svg + early.svg + queue + cost.svg + slow.svg + rate(yb + 20, 'higher', [L('newProducts'), L('freshTools'), L('recentProblems')]);
+  return { svg, height: yb + hb + 10 };
 }
 
 // ch15 破壞性分析：切開晶圓 → 用電子顯微鏡觀察剖面 → 每一層的厚度和形狀（只畫「切開」，不畫特定切割方法；剖面的立體結構只畫溝槽一種）
@@ -282,6 +339,42 @@ function metrologyPitfalls(spec, en, kit) {
   return { svg, height: y0 + H + 10 };
 }
 
+// ch15 條例總覽（4.5.0）：五類方法各畫出「怎麼看、看到什麼」。左欄三類在晶圓廠、右欄兩類在封裝；每格左右各畫一種儀器，說明文字照舊
+function fabPackageEyes(spec, en, kit) {
+  const { L, para } = tools(spec, en, kit);
+  const cw = 296, xs = [16, 328], y0 = 12, pw = 272, lh = 92;
+  const rowsL = [['cd', 'cdD'], ['film', 'filmD'], ['defect', 'defectD']], rowsR = [['sound', 'soundD'], ['ir', 'irD']];
+  const words = ([a, b], x, y) => { const p = para(x, y, L(a), pw, en ? 12 : 13, INK, 'start', 700), q = para(x, y + p.height + 1, L(b), pw, 11, INK_2, 'start'); return { svg: p.svg + q.svg, h: p.height + q.height + 1 }; };
+  const th = Math.max(...[...rowsL, ...rowsR].map(r => words(r, 0, 0).h)), top = y0 + 38;
+  const pitch = lh + th + 26, total = pitch * 3 - 6, rh = (total - 20 - 2 * (th + 14)) / 2;
+  const pane = (x, y, h) => `<rect x="${x}" y="${y}" width="${pw}" height="${h}" rx="7" fill="#f1f5f9" stroke="${LINE}"/><path d="M${x + pw / 2} ${y + 10} V${y + h - 10}" stroke="${LINE}"/>`;
+  const at = (x, y, art) => `<g transform="translate(${x} ${y})">${art}</g>`;
+  // 每格半邊 136 寬；座標以半邊的左上角為準
+  const left = [
+    // CD-SEM：電子束掃過線條，邊緣訊號最強；光學散射儀：斜射光打在週期線條上，得到一條光譜
+    [box('si', 10, 74, 116, 10) + [32, 68, 104].map(x => ridge('res', x, 74, 22, 22)).join('') + semColumn(68, 5) + line('M68 28v21', BEAM, 1.8, '3 2') + line('M14 44h5l3 -10 3 10h14l3 -10 3 10M91 44l3 -10 3 10h14l3 -10 3 10h5', WARM, 1.5) + span(58, 66, 78, 66, INK, 1.1),
+      box('si', 10, 74, 116, 10) + [22, 38, 54, 70, 86, 102].map(x => ridge('res', x, 74, 9, 20, 1)).join('') + box(['#fde68a', '#b45309'], 8, 8, 20, 12, 2) + go(27, 21, 55, 50, BEAM, 2) + go(63, 50, 84, 25, BEAM, 2) + box('dark', 78, 10, 18, 14, 2) + box(['#ffffff', SLATE], 100, 8, 30, 26, 2) + line('M104 28c3 -14 6 -14 8 -4s4 6 6 -4 4 -6 8 -6', BEAM, 1.6)],
+    // 橢偏儀：偏振光經薄膜反射後變成橢圓；疊對靶標：上下兩層的光柵錯開一點
+    [box('si', 10, 72, 116, 12) + box('ox', 10, 60, 116, 12) + go(22, 16, 60, 58, BEAM, 2) + go(74, 58, 112, 16, BEAM, 2) + line('M33 38l14 -8', VIOLET, 2.2) + `<ellipse cx="94" cy="35" rx="9" ry="4.5" transform="rotate(40 94 35)" fill="#ffffff" stroke="${VIOLET}" stroke-width="2"/>` + span(68, 60, 68, 72, INK, 1),
+      box(['#ffffff', SLATE], 32, 6, 72, 72, 3) + [[38, 12, 0], [70, 12, 1], [38, 44, 1], [70, 44, 0]].map(([x, y, v]) => [0, 1, 2].map(k => (v ? box('gate', x + 2 + k * 9, y, 5, 11, 0, 0.8) + box('die', x + 5 + k * 9, y + 15, 5, 11, 0, 0.8) : box('gate', x, y + 2 + k * 9, 11, 5, 0, 0.8) + box('die', x + 15, y + 5 + k * 9, 11, 5, 0, 0.8))).join('')).join('')],
+    // 暗場：平滑表面把光反射走，微粒才有散射光進到偵測器；電壓對比：底部沒接通的接觸孔在電子束下明暗不同
+    [box('si', 10, 74, 116, 10) + dot('dark', 68, 69.5, 4.5) + go(12, 34, 58, 66, BEAM, 2) + go(76, 68, 124, 38, '#94a3b8', 1.6) + [[60, 60, 52, 30], [68, 59, 68, 28], [76, 60, 84, 30]].map(a => go(...a, WARM, 1.7)).join('') + box('dark', 46, 8, 44, 14, 3),
+      box('ox', 10, 40, 116, 32) + box('si', 10, 72, 116, 12) + [26, 54, 82, 110].map((x, i) => shape(i === 2 ? 'dark' : 'cu', `M${x - 7} 40h14l-2 ${i === 2 ? 22 : 32}h-10Z`)).join('') + [26, 54, 110].map(x => [-4, 0, 4].map(d => line(`M${x + d} 34l${d * 0.6} -9`, BEAM, 1.4)).join('')).join('') + semColumn(82, 4, 0.8) + line('M82 23v14', BEAM, 1.8, '3 2') + ring(82, 63, 11)]
+  ];
+  const right = [
+    // 超音波：接合良好處聲波穿過，空洞處反射；X 光斷層：凸塊一顆顆看得見，其中一顆有裂縫
+    [box('water', 8, 26, 120, 34) + box('hbm', 8, 60, 120, 24) + box('hbm', 8, 84, 120, 24) + line('M8 84h120', INK_2, 1.6) + oval(['#ffffff', WARM], 94, 84, 17, 4.5, 1.6) + [40, 94].map(x => box('dark', x - 13, 12, 26, 14, 3)).join('') + go(34, 30, 34, 104, BEAM, 2) + go(46, 82, 46, 62, BEAM, 1.1) + go(86, 30, 86, 78, BEAM, 2) + go(101, 78, 101, 30, WARM, 3),
+      `<path d="M18 54L112 14V108Z" fill="#ddd6fe" opacity=".55"/>` + shape('dark', 'M4 44h12l5 10 -5 10h-12Z') + box('steel', 112, 10, 10, 102, 2) + `<g transform="rotate(-14 66 62)">` + box('hbm', 46, 38, 44, 12) + box('hbm', 46, 72, 44, 12) + [54, 68, 82].map(x => oval('al', x, 61, 5.5, 11)).join('') + line('M62 60l4 3 3 -4 5 3', WARM, 2) + '</g>' + line('M42 106c14 10 36 10 48 0', GO, 2) + `<path d="M94 102l-9 1 6 7z" fill="${GO}"/>`],
+    // 紅外線穿透矽，看見上下兩片的對準記號；迴焊加熱時封裝翹起，格線條紋跟著彎
+    [box(['#dde5ec', '#475569'], 8, 30, 120, 22) + box(['#dde5ec', '#475569'], 8, 52, 120, 22) + [36, 100].map(x => box('cu', x - 11, 45, 6, 7, 0, 0.9) + box('cu', x + 5, 45, 6, 7, 0, 0.9) + box('w', x - 3, 52, 6, 7, 0, 0.9)).join('') + [36, 100].map(x => box('dark', x - 12, 96, 24, 16, 2) + `<path d="M${x - 9} 94L${x - 11} 30h22L${x + 9} 94Z" fill="#93c5fd" opacity=".4"/>` + go(x, 94, x, 63, BEAM, 1.8)).join('') + [36, 100].map(x => box('steel', x - 12, 8, 24, 12, 2)).join(''),
+      [0, 1, 2, 3, 4].map(i => line(`M${14 + i * 6} ${14 + i * 5}Q68 ${30 + i * 5} ${122 - i * 6} ${14 + i * 5}`, i % 2 ? '#94a3b8' : SLATE, 1.6)).join('') + shape('board', 'M12 62Q68 88 124 62V70Q68 96 12 70Z') + shape('mold', 'M34 58Q68 72 102 58V70Q68 84 34 70Z') + [18, 32, 46, 60, 76, 90, 104, 118].map(x => dot('al', x, 74 + 13 * (1 - ((x - 68) / 56) ** 2), 3.6, 1)).join('') + box('gate', 12, 106, 112, 6, 2) + [28, 54, 82, 108].map(x => line(`M${x} 103c-3 -3 3 -5 0 -9`, WARM, 1.8)).join('') + line('M12 60v-9M124 60v-9', WARM, 1.2) + go(12, 60, 12, 48, WARM, 1.6) + go(124, 60, 124, 48, WARM, 1.6)]
+  ];
+  let svg = xs.map((x, i) => card(x, y0, cw, 38 + total) + para(x + cw / 2, y0 + 24, L(['fabT', 'pkgT'][i]), cw - 16, 14, TEAL, 'middle', 700).svg).join('');
+  rowsL.forEach((r, i) => { const x = xs[0] + 12, y = top + i * pitch; svg += pane(x, y, lh) + at(x, y, left[i][0]) + at(x + 136, y, left[i][1]) + words(r, x, y + lh + 16).svg; });
+  rowsR.forEach((r, i) => { const x = xs[1] + 12, y = top + i * (rh + th + 34); svg += pane(x, y, rh) + right[i].map((art, j) => at(x + j * 136, +(y + rh / 2 - 60).toFixed(1), art)).join('') + words(r, x, y + rh + 16).svg; });
+  return { svg, height: y0 + 38 + total + 12 };
+}
+
 // ch15 定量物理定律：上半照搬三條定律（樹狀三列），第二列瑞利散射與聲阻抗反射以琥珀色標出並拉虛線到下半。
 // 下半是超音波掃描的剖面：探頭與晶圓之間是傳遞聲波的液體（淺藍，不標字）；兩片矽在中間鍵合，右邊介面有一個扁平的空氣氣泡。
 // 接合良好處聲波大多往下穿透、只有很弱的回波；遇到氣泡幾乎全部反射，下方沒有穿透（技術審查修正：刪公式框，反射率用正文的 99.99%）
@@ -314,5 +407,36 @@ function metrologyLaws(spec, en, kit) {
   return { svg, height: bottom + 12 };
 }
 
-export const PICTORIALS = { metrologyVsInspection, fiveMeasurements, samplingLevels, crossSectionAnalysis, metrologyPitfalls, metrologyLaws };
-export { metrologyVsInspection, fiveMeasurements, samplingLevels, crossSectionAnalysis, metrologyPitfalls, metrologyLaws };
+// ── 小場景（4.5.0）：量測機台自身的異常與對策 ──
+const lineBase = () => box('si', 8, 72, 134, 12) + box('ox', 8, 64, 134, 8);
+// 帶負電的電子：圈內一條橫線
+const electron = (x, y, r = 4) => dot(['#ede9fe', VIOLET], x, y, r, 1.2) + line(`M${x - r * 0.5} ${y}h${r}`, VIOLET, 1.3);
+// 光阻萎縮與充電：虛線是原本的寬度，電子束照過後變細；絕緣層表面積了負電荷，電子軌跡被推歪
+const beamShrink = () => lineBase() + semColumn(75, 5) + [-5, 0, 5].map(d => line(`M${75 + d * 0.5} 28L${75 + d} 38`, BEAM, 2)).join('')
+  + line('M56 64l3 -28h32l3 28', '#b45309', 1.4, '3 2.5') + ridge('res', 75, 64, 24, 24) + go(46, 52, 60, 52, WARM, 2) + go(104, 52, 90, 52, WARM, 2)
+  + [18, 30, 42, 108, 120, 132].map(x => electron(x, 60)).join('') + line('M82 38C98 34 100 20 122 22', VIOLET, 1.6, '3 2') + `<path d="M128 23l-8 -4 1 7z" fill="${VIOLET}"/>` + line('M68 38C52 34 50 20 28 22', VIOLET, 1.6, '3 2') + `<path d="M22 23l8 -4 -1 7z" fill="${VIOLET}"/>`;
+// 低能量電子束加補償：線條幾乎不變；量到的寬度兩端各補回一小段，才是原本的寬度
+const beamOffset = () => lineBase() + semColumn(75, 3, 0.8) + line('M75 22v14', BEAM, 1.2, '2.5 2.5') + line('M56 64l3 -28h32l3 28', '#b45309', 1.4, '3 2.5') + ridge('res', 75, 64, 33, 27)
+  + line('M59 52v-4M91 52v-4', INK, 1) + box(['#475569', ''], 61, 50, 28, 6) + box([GO, ''], 55, 50, 6, 6) + box([GO, ''], 89, 50, 6, 6) + go(36, 53, 53, 53, GO, 2) + go(114, 53, 97, 53, GO, 2) + okMark(128, 20);
+// 參數耦合：厚膜配窄線、薄膜配寬線，兩種結構反射出幾乎重疊的光譜
+const spectrumFrame = box(['#ffffff', SLATE], 40, 6, 70, 32, 2);
+const coupledStack = (x, film, w) => box('si', x, 76, 50, 8) + box('ox', x, 76 - film, 50, film) + ridge('res', x + 25, 76 - film, w, 14, 2);
+const twinSpectra = () => coupledStack(10, 14, 14) + coupledStack(90, 6, 26) + spectrumFrame + line('M45 32c6 -26 12 -26 18 -8s10 4 14 -6 10 -10 28 -6', BEAM, 2) + line('M45 30c6 -26 13 -24 19 -7s10 4 14 -5 10 -11 27 -7', WARM, 2, '4 3')
+  + go(30, 46, 40, 40, BEAM, 1.8) + go(120, 52, 110, 40, WARM, 1.8) + noMark(75, 60);
+// 前饋鎖定：前一站先單獨量出膜厚，帶到這一站鎖住，只剩線寬要解
+const padlock = (x, y, c = GO) => line(`M${x - 4.5} ${y}v-4a4.5 4.5 0 0 1 9 0v4`, c, 2) + box([c, ''], x - 7, y, 14, 11, 2) + dot(['#ffffff', ''], x, y + 5.5, 1.8);
+const lockedFilm = () => box('si', 6, 74, 46, 10) + box('ox', 6, 60, 46, 14) + go(12, 34, 25, 57, BEAM, 1.8) + go(33, 57, 46, 34, BEAM, 1.8) + span(16, 60, 16, 74, INK, 1) + go(57, 67, 76, 67, GO, 2.6)
+  + box('si', 82, 74, 62, 10) + box('ox', 82, 60, 62, 14) + ridge('res', 113, 60, 24, 18) + padlock(93, 62) + box(['#ffffff', SLATE], 82, 6, 62, 28, 2) + line('M87 28c6 -24 12 -22 17 -7s9 3 13 -5 8 -9 22 -5', BEAM, 2);
+// 假警報與盲區：粗糙的金屬晶粒散射出一大片假訊號；超音波在倒角邊緣繞射，邊緣下方照不到
+const bondEdge = shape('si', 'M84 48h42q8 0 10 6q-2 6 -10 6H84Z') + shape('si', 'M84 60h42q8 0 10 6q-2 6 -10 6H84Z');
+const probeHead = x => box('dark', x - 9, 12, 18, 11, 2) + line(`M${x} 12V5`, SLATE, 2.4);
+const nuisanceMap = () => { const r = rng(11); return wafer(39, 45, 33) + line('M20 30l12 8 14 -10 14 12M12 52l16 -6 10 14 16 -8 14 4M32 38l-4 8M54 40l0 12M26 70l12 -10 12 10', '#94a3b8', 1)
+  + Array.from({ length: 46 }, () => { const a = r() * 6.3, d = Math.sqrt(r()) * 28; return dot([WARM, ''], 39 + d * Math.cos(a), 45 + d * Math.sin(a), 1.8); }).join('') + bondEdge + probeHead(118)
+  + `<path d="M124 60h14v14h-14z" fill="${WARM}" opacity=".28"/>` + go(110, 26, 110, 57, BEAM, 1.8) + go(124, 26, 134, 48, BEAM, 1.8) + go(136, 50, 146, 34, WARM, 1.6) + ring(130, 62, 13); };
+// 偏振濾波加自適應閾值：只剩真正的缺陷；邊緣改用紅外線穿透矽補看
+const filteredMap = () => wafer(31, 34, 26) + [[24, 24], [42, 42]].map(([x, y]) => dot([WARM, ''], x, y, 2.6) + `<circle cx="${x}" cy="${y}" r="5.6" fill="none" stroke="${GO}" stroke-width="1.6"/>`).join('')
+  + box('glass', 60, 12, 8, 46, 2) + [18, 25, 32, 39, 46, 53].map(y => line(`M62 ${y}h4`, BEAM, 1.4)).join('') + line('M8 82l6 -3 5 4 6 -5 5 3 4 -14 4 14 6 -3 6 4 6 -4 5 3 7 -1', SLATE, 1.5) + line('M8 73h60', GO, 1.6, '4 3')
+  + bondEdge + shape('dark', 'M118 6h18v10l-5 5h-8l-5 -5Z') + [122, 132].map(x => go(x, 25, x, 71, BEAM, 1.6)).join('') + okMark(96, 24);
+
+export const PICTORIALS = { beamShrink, beamOffset, twinSpectra, lockedFilm, nuisanceMap, filteredMap, fabEyes, fabPackageEyes, metrologyVsInspection, fiveMeasurements, samplingLevels, crossSectionAnalysis, metrologyPitfalls, metrologyLaws };
+export { fabEyes, fabPackageEyes, metrologyVsInspection, fiveMeasurements, samplingLevels, crossSectionAnalysis, metrologyPitfalls, metrologyLaws };

@@ -1,6 +1,60 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
 import { esc, svgTextLines, TEXTS } from './shared.js';
 
+import { SLATE, TEAL, WARM, GREEN, box, shape, dot, line, go, bad, foup, machine } from '../pictorials/scenes.js';
+
+// 穿無塵衣的人：(x, y) 是腳底中央，dir 是手伸出的方向（1 右、-1 左）
+const person = (x, y, dir = 1) => `<g transform="translate(${x} ${y}) scale(${dir} 1)">${shape(['#ffffff', SLATE], 'M-13 0V-30Q-13 -42 0 -42Q13 -42 13 -30V0H3V-16H-3V0Z', 1.4)
+  + shape(['#ffffff', SLATE], 'M6 -36L27 -28V-22L6 -26Z', 1.4) + dot(['#ffffff', SLATE], 0, -51, 10, 1.4) + box('glass', -3, -55, 12, 6, 2.5)}</g>`;
+const clipboard = (x, y) => box(['#ffffff', SLATE], x, y, 18, 24, 2) + box('dark', x + 5, y - 3, 8, 5, 1) + [7, 12, 17].map(d => line(`M${x + 4} ${y + d}h10`, SLATE, 1.2)).join('');
+const lock = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${line('M-6 0V-6A6 6 0 0 1 6 -6V0', WARM, 2.6)}${box(['#fdba74', WARM], -10, 0, 20, 15, 2.5, 1.6)}${line('M0 5V10', WARM, 2.4)}</g>`;
+// 三色燈塔：lit 是亮著的那一格（0 紅、1 黃、2 綠）
+const tower = (x, y, lit) => line(`M${x} ${y}V${y - 8}`, SLATE, 2) + [['#fee2e2', '#dc2626'], ['#fef3c7', '#f59e0b'], ['#dcfce7', '#16a34a']].map(([off, on], i) => box([i === lit ? on : off, SLATE], x - 5, y - 35 + i * 9, 10, 9, 1)).join('');
+const rays = (x, y) => line(`M${x - 11} ${y - 7}l-9 -5M${x - 12} ${y}h-10M${x - 11} ${y + 7}l-9 5M${x + 11} ${y - 7}l9 -5M${x + 12} ${y}h10M${x + 11} ${y + 7}l9 5`, WARM, 2);
+// 天車：吊在軌道下、夾著晶圓盒
+const oht = (x, m) => box('dark', x - 17, 9, 34, 9, 2) + line(`M${x - 9} 18V26M${x + 9} 18V26`, SLATE, 1.6) + foup(x - 16, 24, 0.8, m);
+// 碎成幾片的晶圓：斜看的橢圓被三道裂縫切開
+const shattered = (x, y) => shape('si', `M${x - 40} ${y}Q${x - 36} ${y - 12} ${x - 12} ${y - 13}L${x - 8} ${y - 3}L${x - 16} ${y + 1}L${x - 13} ${y + 12}Q${x - 37} ${y + 10} ${x - 40} ${y}Z`)
+  + shape('si', `M${x - 7} ${y - 15}Q${x + 20} ${y - 17} ${x + 34} ${y - 10}L${x + 14} ${y - 3}L${x - 2} ${y - 5}Z`) + shape('si', `M${x - 9} ${y + 2}L${x + 14} ${y + 1}L${x + 40} ${y - 6}Q${x + 44} ${y + 11} ${x + 12} ${y + 15}L${x - 8} ${y + 14}Z`);
+
+// 四大情境的實景，每張 360 × 100
+const SCENARIO_ART = [
+  // 交接：兩班人站在看板兩側逐項對；看板上有一筆亮橘燈（卡住的批）
+  () => box(['#ffffff', SLATE], 108, 4, 144, 84, 3, 1.6) + [16, 32, 48, 64].map((y, i) => box(i === 2 ? 'hot' : 'low', 118, y - 4, 16, 10, 2) + line(`M142 ${y + 1}H${[214, 204, 218, 196][i]}`, SLATE, 1.8)
+    + dot(i === 2 ? [WARM, WARM] : ['#16a34a', '#15803d'], 238, y + 1, 4.5, 0.8)).join('') + line('M112 80H248', '#94a3b8', 1) + person(56, 96) + person(304, 96, -1) + clipboard(78, 56) + line('M20 97H340', SLATE, 1.6),
+  // 急件：橘色晶圓盒走天車軌道，越過緩存倉直接到已預約、空著的裝載埠
+  () => box('steel', 8, 46, 92, 50, 2) + [0, 1, 2].map(i => foup(14 + i * 28, 58, 0.62)).join('') + line('M4 6H356', SLATE, 4) + line('M4 6H356', '#ffffff', 1.2, '6 6') + oht(170, 'hot')
+    + go(200, 40, 246, 40, WARM, 2.4) + line('M58 38V28Q58 22 66 22H140', TEAL, 1.6, '4 4') + box('steel', 290, 36, 64, 60, 3) + box(['#ffffff', SLATE], 300, 46, 42, 20, 2) + tower(344, 36, 2)
+    + box('dark', 254, 82, 36, 6, 1) + `<rect x="259" y="50" width="28" height="30" rx="3" fill="none" stroke="${WARM}" stroke-width="1.6" stroke-dasharray="4 3"/>` + go(273, 34, 273, 48, WARM, 2),
+  // 警報：紅燈亮，先把晶圓盒鎖住；破片留在腔體裡不動，先看真空計與反射波
+  () => foup(20, 42, 1.25) + lock(45, 66, 1.25) + box('steel', 112, 42, 118, 54, 3) + box(['#ffffff', SLATE], 122, 50, 98, 38, 3) + shattered(171, 69) + tower(218, 42, 0) + rays(218, 12)
+    + line('M230 50H262M230 80H262', SLATE, 1.6) + dot(['#ffffff', SLATE], 284, 42, 20, 1.6) + line('M271 50A15 15 0 1 1 297 50', SLATE, 1.4) + line('M284 42L296 34', WARM, 2.4) + dot(['#46566c', '#46566c'], 284, 42, 2.4, 0)
+    + box(['#ffffff', SLATE], 262, 70, 86, 27, 3, 1.6) + line('M268 90H280L286 77L292 90L298 77L304 90L310 77L316 90L322 77L328 90H342', WARM, 1.8),
+  // 壓線：時間條長度代表 4 小時上限，剩下的 15 分鐘就是最後十六分之一
+  () => shape('water', 'M6 34H78V88H6Z') + shape(['none', SLATE], 'M4 24V90H80V24', 2) + [20, 32, 44, 56, 68].map(x => box('si', x - 2, 42, 4, 38, 1)).join('')
+    + box('steel', 284, 10, 70, 86, 4) + box('hot', 296, 18, 46, 70, 6) + [30, 41, 52, 63, 74].map(y => line(`M304 ${y}h30`, '#334155', 3)).join('')
+    + box('low', 98, 70, 150, 14) + box('hot', 248, 70, 10, 14) + line('M258 62V94', WARM, 2.4) + foup(224, 14, 1.2) + line('M102 77H244', '#ffffff', 1.6, '7 5') + go(264, 78, 281, 78, WARM, 2)
+];
+
+// 解碼卡的實景，每張 640 × 128
+const JARGON_ART = {
+  // 上一站做完，系統把整批鎖住，過不去下一站
+  hold: () => line('M20 122H620', SLATE, 1.6) + machine(40, 44, 120, 78) + go(172, 84, 234, 84, TEAL, 2.6) + foup(256, 32, 2.2) + lock(300, 66, 2) + line('M360 84H420', WARM, 2.6, '7 6') + bad(440, 84, 15)
+    + machine(490, 44, 120, 78, '#94a3b8') + line('M462 84H482', '#94a3b8', 2.4, '6 5'),
+  // 晶圓在牙叉上碎裂，碎屑掉在腔體底部，也被抽進真空管路
+  broken: () => box('steel', 210, 6, 300, 92, 5, 2) + box(['#ffffff', SLATE], 222, 16, 276, 72, 3) + box(['#ffffff', null], 206, 44, 20, 18) + box('dark', 26, 78, 74, 40, 3) + box('steel', 48, 44, 30, 34, 3) + box('steel', 60, 48, 250, 8, 3) + box('steel', 296, 48, 96, 5, 2)
+    + `<g transform="translate(350 38) scale(1.15)">${shattered(0, 0)}</g>` + [[300, 78], [322, 70], [336, 82], [352, 74], [374, 81], [392, 68], [404, 80], [420, 74], [438, 82], [452, 72], [283, 83], [466, 82]].map(([x, y], i) => shape([WARM, null], `M${x} ${y}l4 ${i % 2 ? 1 : -2}l1 4l-5 1z`)).join('')
+    + shape('steel', 'M446 88H466V108H560V96H620V122H446Z') + [[456, 98], [470, 115], [498, 114], [526, 116], [554, 114], [584, 108]].map(([x, y]) => shape([WARM, null], `M${x} ${y}l4 -1l1 4l-5 1z`)).join(''),
+  // 等得越久，表面氧化層越厚；橘線是核定上限
+  qtime: () => [[20, 2], [190, 6], [360, 11]].map(([x, h]) => box('si', x, 50, 130, 34) + box('ox', x, 50 - h, 130, h)).join('') + [[40, 14], [88, 20], [126, 12]].map(([x, y]) => [0, 170, 340].map(d => dot('low', x + d, y, 3.4)).join('')).join('')
+    + go(156, 60, 184, 60) + go(326, 60, 354, 60) + box('low', 20, 102, 470, 12) + line('M20 108H474', '#ffffff', 1.4, '7 5') + box('hot', 470, 102, 20, 12) + line('M490 94V122', WARM, 2.6)
+    + shape(['#ffffff', SLATE], 'M536 12H604L574 62L604 112H536L566 62Z', 1.8) + shape('hot', 'M558 48H582L571 62H569ZM541 106Q570 74 599 106L601 110H539Z') + line('M570 60V90', WARM, 1.6, '2 3') + box('dark', 530, 6, 80, 7, 2) + box('dark', 530, 111, 80, 7, 2),
+  // 標籤對得上才開門；對不上，門就是不開
+  poka: () => [0, 330].map((d, i) => `<g transform="translate(${d} 0)">${foup(18, 28, 1.7)}${box(['#ffffff', SLATE], 34, 66, 36, 18, 2)}${(i ? [0, 3, 6, 11, 14, 21, 25, 28] : [0, 5, 8, 14, 19, 22, 27]).map((x, k) => line(`M${38 + x} 70v10`, i ? '#c2410c' : '#334155', k % 3 ? 1.4 : 2.6)).join('')}
+    ${line('M92 74H120', i ? WARM : TEAL, 2, '4 4')}${box('dark', 122, 58, 18, 32, 2)}${box('steel', 170, 12, 122, 104, 4)}${box(['#ffffff', SLATE], 184, 30, 60, 74, 2)}${i ? box('dark', 184, 30, 60, 74, 2) + lock(214, 60, 1.6) : box('dark', 184, 92, 60, 12, 2) + [44, 54, 64, 74].map(y => line(`M194 ${y}h40`, TEAL, 2.4)).join('')}
+    ${line('M140 74H170', i ? WARM : TEAL, 2)}${box(['#ffffff', SLATE], 254, 30, 28, 22, 2)}${i ? line('M260 36l16 10m0 -10l-16 10', WARM, 2.2) : line('M260 41l6 6l11 -11', GREEN, 2.4)}</g>`).join('') + line('M311 8V120', '#cbd5e1', 1.4)
+};
+
 export function renderFabJargonDecoderObject(container, lang = 'zh') {
   const t = TEXTS[lang] || TEXTS.zh;
   const tx = (zh, en) => lang === 'en' ? en : zh;
@@ -23,53 +77,28 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
     let footerNote = '';
 
     if (activeTab === 'scenarios') {
+      const scenarios = [
+        [tx("1. 四班二輪交接班 (Shift Handover)", "1. Four-Team, Two-Shift Handover"), tx("「卡批狀況與機台 Alarm 請務必逐項交接」", "\"Hand over every held lot and tool alarm.\""),
+          tx("• 交代在線 WIP、當機機台 (Tool Down) 與等待 PM", "• Review WIP, down tools and pending PM"), tx("• 確認 Hot Lot (急件批) 當前站點與天車優先級", "• Confirm hot-lot station and transport priority"), tx("✓ 核心原則：不留隱患給下一班，交接不清是最大殺手", "✓ Principle: leave no unresolved risk unreported")],
+        [tx("2. 帶線跑貨 (Lot Expediting)", "2. Lot Expediting"), tx("「這批 Super Hot Run 客戶在催，一路綠燈通行」", "\"The customer needs this super-hot lot expedited.\""),
+          tx("• OHT 天車插隊搶先搬運，不進 Stocker 緩存倉", "• Prioritize OHT moves and bypass stocker buffering"), tx("• 預先預約機台 Load Port，到站零等待直接進機", "• Reserve the load port for direct loading on arrival"), tx("✓ 核心指標：極限壓縮 Cycle Time (生產週期)", "✓ Metric: minimize cycle time")],
+        [tx("3. 機台警報排除 (Tool Alarm)", "3. Tool Alarm Response"), tx("「Alarm 狂響先下 Hold，絕對不要盲目按 Clear。」", "\"Hold first; never clear an alarm blindly.\""),
+          tx("• 檢查真空值 (Vacuum)、射頻反射波 (Reflected Power)", "• Check vacuum and reflected RF power"), tx("• 若懷疑破片 (Wafer Breakage) 立即停機，不可移動晶圓", "• Suspected wafer break: stop; do not move wafers"), tx("✓ 核心原則：保全現場第一證據，啟動 OCAP 流程", "✓ Preserve evidence and initiate OCAP")],
+        [tx("4. Q-Time 逾時壓線 (Q-Time Rush)", "4. Q-Time Rush"), tx("示例：Q-Time 剩 15 分鐘，依規定調度", "Example: 15 min remain; follow dispatch rules."),
+          tx("• 清洗至進爐上限示例：4 小時，依製程核定", "• Example clean-to-furnace limit: 4 h; validate."), tx("• 倒數可觸發 MES 優先調度，依現場設定", "• MES priority dispatch depends on configuration."), tx("✓ 逾時 1 秒示例：鎖批，依核准程序評估重洗", "✓ Example: 1 s overdue; hold; assess reclean.")]
+      ];
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('晶圓廠現場高頻真實情境圖', 'Fab High-Frequency Real Scenarios')}">
-          <g transform="translate(50, 40)">
-            <!-- 情境 1: 交接班 Handover -->
-            <g transform="translate(0, 0)">
-              <rect x="0" y="0" width="345" height="140" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
-              <rect x="0" y="0" width="345" height="32" rx="6" fill="#38bdf8"/>
-              <text x="172" y="21" text-anchor="middle" fill="#09131b" font-size="13" font-weight="800">${tx("1. 四班二輪交接班 (Shift Handover)", "1. Four-Team, Two-Shift Handover")}</text>
-              <text x="15" y="55" fill="#f59e0b" font-size="13" font-weight="750">${tx("「卡批狀況與機台 Alarm 請務必逐項交接」", "\"Hand over every held lot and tool alarm.\"")}</text>
-              <text x="15" y="78" fill="#cbd5e1" font-size="13">${tx("• 交代在線 WIP、當機機台 (Tool Down) 與等待 PM", "• Review WIP, down tools and pending PM")}</text>
-              <text x="15" y="98" fill="#cbd5e1" font-size="13">${tx("• 確認 Hot Lot (急件批) 當前站點與天車優先級", "• Confirm hot-lot station and transport priority")}</text>
-              <text x="15" y="118" fill="#34d399" font-size="13" font-weight="700">${tx("✓ 核心原則：不留隱患給下一班，交接不清是最大殺手", "✓ Principle: leave no unresolved risk unreported")}</text>
-            </g>
-
-            <!-- 情境 2: 帶線催貨 Expediting -->
-            <g transform="translate(355, 0)">
-              <rect x="0" y="0" width="345" height="140" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
-              <rect x="0" y="0" width="345" height="32" rx="6" fill="#10b981"/>
-              <text x="172" y="21" text-anchor="middle" fill="#09131b" font-size="13" font-weight="800">${tx("2. 帶線跑貨 (Lot Expediting)", "2. Lot Expediting")}</text>
-              <text x="15" y="55" fill="#38bdf8" font-size="13" font-weight="750">${tx("「這批 Super Hot Run 客戶在催，一路綠燈通行」", "\"The customer needs this super-hot lot expedited.\"")}</text>
-              <text x="15" y="78" fill="#cbd5e1" font-size="13">${tx("• OHT 天車插隊搶先搬運，不進 Stocker 緩存倉", "• Prioritize OHT moves and bypass stocker buffering")}</text>
-              <text x="15" y="98" fill="#cbd5e1" font-size="13">${tx("• 預先預約機台 Load Port，到站零等待直接進機", "• Reserve the load port for direct loading on arrival")}</text>
-              <text x="15" y="118" fill="#38bdf8" font-size="13" font-weight="700">${tx("✓ 核心指標：極限壓縮 Cycle Time (生產週期)", "✓ Metric: minimize cycle time")}</text>
-            </g>
-
-            <!-- 情境 3: 機台警報 Tool Alarm -->
-            <g transform="translate(0, 160)">
-              <rect x="0" y="0" width="345" height="140" rx="6" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
-              <rect x="0" y="0" width="345" height="32" rx="6" fill="#ef4444"/>
-              <text x="172" y="21" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">${tx("3. 機台警報排除 (Tool Alarm)", "3. Tool Alarm Response")}</text>
-              <text x="15" y="55" fill="#ef4444" font-size="13" font-weight="750">${tx("「Alarm 狂響先下 Hold，絕對不要盲目按 Clear。」", "\"Hold first; never clear an alarm blindly.\"")}</text>
-              <text x="15" y="78" fill="#cbd5e1" font-size="13">${tx("• 檢查真空值 (Vacuum)、射頻反射波 (Reflected Power)", "• Check vacuum and reflected RF power")}</text>
-              <text x="15" y="98" fill="#cbd5e1" font-size="13">${tx("• 若懷疑破片 (Wafer Breakage) 立即停機，不可移動晶圓", "• Suspected wafer break: stop; do not move wafers")}</text>
-              <text x="15" y="118" fill="#ef4444" font-size="13" font-weight="700">${tx("✓ 核心原則：保全現場第一證據，啟動 OCAP 流程", "✓ Preserve evidence and initiate OCAP")}</text>
-            </g>
-
-            <!-- 情境 4: Q-Time 壓線急救 -->
-            <g transform="translate(355, 160)">
-              <rect x="0" y="0" width="345" height="140" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
-              <rect x="0" y="0" width="345" height="32" rx="6" fill="#f59e0b"/>
-              <text x="172" y="21" text-anchor="middle" fill="#09131b" font-size="13" font-weight="800">${tx("4. Q-Time 逾時壓線 (Q-Time Rush)", "4. Q-Time Rush")}</text>
-              <text x="15" y="55" fill="#f59e0b" font-size="13" font-weight="750">${tx("示例：Q-Time 剩 15 分鐘，依規定調度", "Example: 15 min remain; follow dispatch rules.")}</text>
-              <text x="15" y="78" fill="#cbd5e1" font-size="13">${tx("• 清洗至進爐上限示例：4 小時，依製程核定", "• Example clean-to-furnace limit: 4 h; validate.")}</text>
-              <text x="15" y="98" fill="#cbd5e1" font-size="13">${tx("• 倒數可觸發 MES 優先調度，依現場設定", "• MES priority dispatch depends on configuration.")}</text>
-              <text x="15" y="118" fill="#10b981" font-size="13" font-weight="700">${tx("✓ 逾時 1 秒示例：鎖批，依核准程序評估重洗", "✓ Example: 1 s overdue; hold; assess reclean.")}</text>
-            </g>
-          </g>
+        <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('晶圓廠現場高頻真實情境圖', 'Fab High-Frequency Real Scenarios')}">
+          ${scenarios.map(([title, quote, a, b, rule], i) => `
+            <g transform="translate(${14 + (i % 2) * 392}, ${10 + Math.floor(i / 2) * 244})">
+              <rect x="0" y="0" width="380" height="236" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+              <text x="12" y="23" fill="#0f172a" font-size="14" font-weight="800">${title}</text>
+              <g transform="translate(10, 34)">${SCENARIO_ART[i]()}</g>
+              <text x="12" y="157" fill="#9a3412" font-size="13" font-weight="750">${quote}</text>
+              <text x="12" y="179" fill="#334155" font-size="13">${a}</text>
+              <text x="12" y="199" fill="#334155" font-size="13">${b}</text>
+              <text x="12" y="222" fill="#0f766e" font-size="13" font-weight="700">${rule}</text>
+            </g>`).join('')}
         </svg>
       `;
 
@@ -93,32 +122,34 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
 
       footerNote = t.app_jargon_scenarios_desc;
     } else if (activeTab === 'culture') {
+      const handover = (x, label) => `
+            <g transform="translate(${x}, 0)">
+              <g transform="translate(0, 236) scale(1.25)">${person(-38, 0) + person(38, 0, -1) + clipboard(-9, -42) + line('M-66 1H66', SLATE, 1.4)}</g>
+              <text x="0" y="262" text-anchor="middle" fill="#9a3412" font-size="14" font-weight="800">${label}</text>
+            </g>`;
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('晶圓廠 24 小時四班二輪作息時鐘圖', 'Fab 24 Hours Shift Roster Clock')}">
-          <g transform="translate(400, 210)">
-            <!-- 24 小時時鐘外環 (直徑 320) -->
-            <circle cx="0" cy="0" r="140" fill="#09131b" stroke="#334155" stroke-width="16"/>
-
-            <!-- 上半圓：日班 Day Shift (07:30 - 19:30) -->
-            <path d="M -135,0 A 135,135 0 0,1 135,0" fill="none" stroke="#f59e0b" stroke-width="12"/>
-            <text x="0" y="-76" text-anchor="middle" fill="#f59e0b" font-size="14" font-weight="800">${tx("日班 (Day Shift) 07:30 ~ 19:30", "Day Shift 07:30 ~ 19:30")}</text>
-            <text x="0" y="-57" text-anchor="middle" fill="#cbd5e1" font-size="13">${svgTextLines(tx("晨會 · 帶線 ·\n異常批處置 · 製程實驗 (Split)", "Morning meeting · Expedite ·\nExcursions · Splits"), 0, -57, 16)}</text>
-
-            <!-- 下半圓：夜班 Night Shift (19:30 - 07:30) -->
-            <path d="M 135,0 A 135,135 0 0,1 -135,0" fill="none" stroke="#38bdf8" stroke-width="12"/>
-            <text x="0" y="70" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="800">${tx("夜班 (Night Shift) 19:30 ~ 07:30", "Night Shift 19:30 ~ 07:30")}</text>
-            <text x="0" y="88" text-anchor="middle" fill="#cbd5e1" font-size="13">${svgTextLines(tx("全力跑貨 · 機台 PM 定期保養 ·\n突發除錯", "Production · Tool PM ·\nTroubleshooting"), 0, 88, 17)}</text>
-
-            <!-- 交接班交接點 (07:30 & 19:30) -->
-            <circle cx="-135" cy="0" r="10" fill="#ef4444"/>
-            <text x="-155" y="5" text-anchor="end" fill="#ef4444" font-size="13" font-weight="800">${tx("07:30 早交接", "07:30 Handover")}</text>
-
-            <circle cx="135" cy="0" r="10" fill="#ef4444"/>
-            <text x="155" y="5" text-anchor="start" fill="#ef4444" font-size="13" font-weight="800">${tx("19:30 晚交接", "19:30 Handover")}</text>
-
-            <circle cx="0" cy="0" r="32" fill="#38bdf8"/>
-            <text x="0" y="4" text-anchor="middle" fill="#09131b" font-size="13" font-weight="800">${tx("365天", "365 days")}</text>
+        <svg viewBox="0 0 800 416" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('晶圓廠 24 小時四班二輪作息時鐘圖', 'Fab 24 Hours Shift Roster Clock')}">
+          <text x="400" y="26" text-anchor="middle" fill="#9a3412" font-size="15" font-weight="800">${tx("日班 (Day Shift) 07:30 ~ 19:30", "Day Shift 07:30 ~ 19:30")}</text>
+          <!-- 24 小時鐘面：左 07:30、右 19:30，上半圈日班、下半圈夜班 -->
+          <g transform="translate(400, 208)">
+            <path d="M-148 0A148 148 0 0 1 148 0H118A118 118 0 0 0 -118 0Z" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+            <path d="M148 0A148 148 0 0 1 -148 0H-118A118 118 0 0 0 118 0Z" fill="#a7c4dd" stroke="#1e3a5f" stroke-width="1.5"/>
+            <!-- 每小時一格；整點離 07:30 半格 -->
+            ${Array.from({ length: 24 }, (_, i) => `<path d="M0 -118V-${i % 6 === 4 ? 110 : 113}" transform="rotate(${i * 15 + 7.5})" stroke="#64748b" stroke-width="1.4"/>`).join('')}
+            <!-- 太陽與月亮 -->
+            ${dot(['#f59e0b', '#9a3412'], 0, -133, 7, 1.4)}${line(Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `M${(9.5 * Math.cos(a)).toFixed(1)} ${(-133 + 9.5 * Math.sin(a)).toFixed(1)}L${(12.5 * Math.cos(a)).toFixed(1)} ${(-133 + 12.5 * Math.sin(a)).toFixed(1)}`; }).join(''), '#9a3412', 1.6)}
+            <path d="M4 123A10.5 10.5 0 1 0 9 138A8.5 8.5 0 0 1 4 123Z" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+            <text x="0" y="-62" text-anchor="middle" fill="#334155" font-size="13">${svgTextLines(tx("晨會 · 帶線 ·\n異常批處置 · 製程實驗 (Split)", "Morning meeting · Expedite ·\nExcursions · Splits"), 0, -62, 18)}</text>
+            <text x="0" y="58" text-anchor="middle" fill="#334155" font-size="13">${svgTextLines(tx("全力跑貨 · 機台 PM 定期保養 ·\n突發除錯", "Production · Tool PM ·\nTroubleshooting"), 0, 58, 18)}</text>
+            <!-- 兩個交接點落在日夜交界 -->
+            <circle cx="-133" cy="0" r="11" fill="#c2410c" stroke="#ffffff" stroke-width="2.5"/>
+            <circle cx="133" cy="0" r="11" fill="#c2410c" stroke="#ffffff" stroke-width="2.5"/>
+            <circle cx="0" cy="0" r="31" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+            <text x="0" y="5" text-anchor="middle" fill="#115e59" font-size="14" font-weight="800">${lang === 'en' ? svgTextLines('365\ndays', 0, -3, 16) : '365天'}</text>
           </g>
+          ${handover(150, tx("07:30 早交接", "07:30 Handover"))}
+          ${handover(650, tx("19:30 晚交接", "19:30 Handover"))}
+          <text x="400" y="394" text-anchor="middle" fill="#075985" font-size="15" font-weight="800">${tx("夜班 (Night Shift) 19:30 ~ 07:30", "Night Shift 19:30 ~ 07:30")}</text>
         </svg>
       `;
 
@@ -154,31 +185,26 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
       viewportHtml = `
         <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體晶圓廠現場黑話解碼器', 'Interactive Fab Jargon Decoder')}">
           <!-- 上方黑話切換按鈕 -->
-          <g transform="translate(60, 20)">
+          <g transform="translate(55, 16)">
             ${Object.keys(jargons).map((k, i) => `
               <g class="jargon-btn" data-jargon="${k}" role="button" tabindex="0" aria-pressed="${selectedJargon === k}" aria-label="${esc(jargons[k].name)}" style="cursor: pointer;" transform="translate(${i * 175}, 0)">
-                <rect x="0" y="0" width="165" height="30" rx="4" fill="${selectedJargon === k ? '#38bdf8' : '#1e293b'}" stroke="${selectedJargon === k ? '#ffffff' : '#334155'}" stroke-width="1.5"/>
-                <text x="82" y="19" text-anchor="middle" fill="${selectedJargon === k ? '#09131b' : '#cbd5e1'}" font-size="13" font-weight="750">${lang === 'en' ? jargons[k].name : jargons[k].name.split(' ')[0]}</text>
+                <rect x="0" y="0" width="165" height="32" rx="4" fill="${selectedJargon === k ? '#0f766e' : '#ffffff'}" stroke="${selectedJargon === k ? '#115e59' : '#94a3b8'}" stroke-width="1.5"/>
+                <text x="82" y="21" text-anchor="middle" fill="${selectedJargon === k ? '#ffffff' : '#334155'}" font-size="13" font-weight="750">${lang === 'en' ? jargons[k].name : jargons[k].name.split(' ')[0]}</text>
               </g>
             `).join('')}
           </g>
 
-          <!-- 中央：解碼卡片 -->
-          <g transform="translate(80, 75)">
-            <rect x="0" y="0" width="640" height="290" rx="8" fill="#09131b" stroke="#334155" stroke-width="1.5"/>
+          <text x="80" y="82" fill="#0f172a" font-size="18" font-weight="800">${tx("現場口頭語", "Fab expression")}: ${cur.name}</text>
+          <!-- 實景：這句話發生時現場的樣子 -->
+          <g transform="translate(80, 98)">${JARGON_ART[selectedJargon]()}</g>
 
-            <text x="40" y="45" fill="#f59e0b" font-size="18" font-weight="800">${tx("現場口頭語", "Fab expression")}: ${cur.name}</text>
-
-            <rect x="40" y="70" width="560" height="75" rx="4" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
-            <text x="60" y="95" fill="#10b981" font-size="13" font-weight="750">${tx("工程實質真義：", "Engineering Meaning:")}</text>
-            <text x="60" y="119" fill="#cbd5e1" font-size="13">${svgTextLines(wrap(cur.real, 83), 60, 119, 15)}</text>
-
-            <rect x="40" y="165" width="560" height="75" rx="4" fill="#0f172a" stroke="#ef4444" stroke-width="1"/>
-            <text x="60" y="190" fill="#ef4444" font-size="13" font-weight="750">${tx("背後物理與品質風險：", "Physical and Quality Risks:")}</text>
-            <text x="60" y="214" fill="#cbd5e1" font-size="13">${svgTextLines(wrap(cur.risk, 83), 60, 214, 15)}</text>
-
-            <text x="320" y="270" text-anchor="middle" fill="#64748b" font-size="13">${tx("晶圓廠黑話不是無聊的密碼，而是千錘百鍊、防止百萬美元損失的工業安全防線", "Fab terminology communicates safeguards against costly failures")}</text>
-          </g>
+          <rect x="80" y="246" width="3" height="54" fill="#0f766e"/>
+          <text x="94" y="258" fill="#0f766e" font-size="13.5" font-weight="750">${tx("工程實質真義：", "Engineering Meaning:")}</text>
+          <text x="94" y="279" fill="#334155" font-size="13.5">${svgTextLines(wrap(cur.real, 96), 94, 279, 17)}</text>
+          <rect x="80" y="314" width="3" height="54" fill="#c2410c"/>
+          <text x="94" y="326" fill="#9a3412" font-size="13.5" font-weight="750">${tx("背後物理與品質風險：", "Physical and Quality Risks:")}</text>
+          <text x="94" y="347" fill="#334155" font-size="13.5">${svgTextLines(wrap(cur.risk, 96), 94, 347, 17)}</text>
+          <text x="400" y="402" text-anchor="middle" fill="#475569" font-size="13">${tx("晶圓廠黑話不是無聊的密碼，而是千錘百鍊、防止百萬美元損失的工業安全防線", "Fab terminology communicates safeguards against costly failures")}</text>
         </svg>
       `;
 

@@ -1916,8 +1916,8 @@ export const REAL_PHOTOS_DATA = {
       "noteEn": "Existing local photo retained at reduced size; markers and captions added by this site."
     },
     "diagramReference": {
-      "noteZh": "術語知識拓撲與領域雷達示意・非按比例。六大領域分布僅統計本站術語收錄比重，與右圖橢圓偏光儀的實機光學測量無關。",
-      "noteEn": "Terminology topology and domain radar · not to scale. Domain counts reflect this site's glossary coverage rather than optical measurements from the ellipsometer photo.",
+      "noteZh": "術語知識拓撲與領域分佈示意・非按比例。六大領域分布僅統計本站術語收錄比重，與右圖橢圓偏光儀的實機光學測量無關。",
+      "noteEn": "Terminology topology and domain distribution · not to scale. Domain counts reflect this site's glossary coverage rather than optical measurements from the ellipsometer photo.",
       "links": [
         {
           "label": "IEEE IRDS editions",

@@ -1,5 +1,189 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
-import { esc, svgTextLines, TEXTS } from './shared.js';
+import { svgTextLines, TEXTS } from './shared.js';
+import { box, dot, go, heat, line, rng, shape, SLATE, TEAL, WARM } from '../pictorials/scenes.js';
+
+// 4.5.0：三張圖改畫實物；材料色直接用 scenes.js 的 MAT，不經深色轉換
+const GOLD = ['#f2c14e', '#92600a'], RESIN = ['#fde68a', '#b45309'], CURED = ['#f3cd63', '#92600a'];
+const n1 = v => +v.toFixed(1);
+const label = (x, y, text, fill = '#0f172a', weight = 700, anchor = 'middle') => `<text x="${n1(x)}" y="${n1(y)}" text-anchor="${anchor}" fill="${fill}" font-size="13" font-weight="${weight}">${svgTextLines(text, n1(x), n1(y), 17)}</text>`;
+// 流動的虛線：沿路徑方向前進，減少動態時停住
+const flow = (d, color, sw) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-dasharray="6 6" class="anim-data-flow"/>`;
+// 金線：深色外框疊亮色芯
+const gold = (d, w) => line(d, GOLD[1], w + 1.6) + line(d, GOLD[0], w);
+// 陶瓷劈刀剖面：中間的細孔穿著金線；(x, y) 是針口中心，s 是大小
+const capillary = (x, y, s, top) => shape(['#eef2f6', '#475569'], `M${n1(x - 5 * s)} ${n1(y)}L${n1(x - 13 * s)} ${n1(y - 42 * s)}V${top}H${n1(x + 13 * s)}V${n1(y - 42 * s)}L${n1(x + 5 * s)} ${n1(y)}Z`, 1.4)
+  + line(`M${n1(x - 2.6 * s)} ${n1(y - 2)}V${top}M${n1(x + 2.6 * s)} ${n1(y - 2)}V${top}`, '#94a3b8', 1) + line(`M${n1(x)} ${n1(y)}V${top}`, GOLD[0], n1(2.6 * s));
+const stitch = (x, y) => shape(GOLD, `M${x - 12} ${y}L${x + 4} ${y - 5}L${x + 12} ${y}Z`, 1.2);
+
+function wirebondDrawing(en) {
+  // 四格是同一條線的打線順序：打火成球、壓在焊墊上、拉起走弧、壓上引腳後扯斷
+  const frame = (i, art, text) => `
+          <g transform="translate(${15 + i * 196}, 304)">
+            <rect width="182" height="158" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+            ${box('cu', 6, 122, 84, 9)}${box(['#d6d3d1', '#78716c'], 12, 117, 68, 5, 0, 0.8)}${box('si', 14, 91, 64, 26)}${box('al', 34, 87, 28, 4, 0, 0.9)}${box('cu', 112, 122, 64, 9)}
+            ${art}
+            ${label(91, 149, text, '#334155')}
+          </g>`;
+  const ball = (x, y) => shape(GOLD, `M${x - 9} ${y}Q${x - 11} ${y - 6} ${x - 4} ${y - 7}H${x + 4}Q${x + 11} ${y - 6} ${x + 9} ${y}Z`, 1.2);
+  const steps = [
+    frame(0, capillary(48, 48, 0.85, 8) + line('M48 48V60', GOLD[0], 2.4) + dot(GOLD, 48, 65, 6.5) + shape('dark', 'M118 60L88 66L118 72Z') + box('dark', 118, 56, 30, 20, 2) + line('M86 66L77 61L70 69L58 65', '#6d28d9', 2), en ? 'Free-air ball (FAB)' : '空氣打火球（FAB）'),
+    frame(1, ball(48, 87) + capillary(48, 80, 0.85, 8) + go(30, 70, 14, 70, '#6d28d9', 1.8) + go(66, 70, 82, 70, '#6d28d9', 1.8) + go(78, 16, 78, 50, SLATE, 2.2), en ? 'Ball bond' : '第一焊點（Ball Bond）'),
+    frame(2, gold('M48 80V56C48 32 80 28 108 50', 2.4) + ball(48, 87) + capillary(108, 50, 0.85, 8) + line('M130 40C146 50 150 70 150 92', TEAL, 1.6, '5 3.5') + go(150, 94, 150, 112, TEAL, 1.6), en ? 'Looping' : '走弧（Looping）'),
+    frame(3, gold('M48 80V50C48 26 74 28 92 50L138 117', 2.4) + ball(48, 87) + stitch(144, 122) + capillary(144, 96, 0.85, 8) + line('M144 96V103', GOLD[0], 2.4) + go(170, 92, 170, 56, TEAL, 1.6), en ? 'Wedge bond' : '第二焊點（Wedge Bond）')
+  ];
+  const cx = 668, cy = 100, r = 84;
+  return `
+        <svg viewBox="0 0 800 474" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${en ? 'Thermosonic Wire Bonding Flow and Tool Capillary' : '熱超音波打線鍵合與陶瓷劈刀作業流程'}">
+          <!-- 導線架：中間是晶粒座，兩側是引腳；晶粒用黏晶膠固定在晶粒座上 -->
+          ${box('cu', 60, 238, 140, 16)}${box('cu', 236, 238, 328, 16)}${box('cu', 600, 238, 140, 16)}
+          ${box(['#d6d3d1', '#78716c'], 256, 230, 288, 8, 0, 1)}${box('si', 264, 164, 272, 66)}
+          ${box('al', 292, 157, 40, 7, 0, 1)}${box('al', 468, 157, 40, 7, 0, 1)}
+          ${label(400, 203, en ? 'Semiconductor die' : '半導體晶粒')}
+          ${label(130, 274, en ? 'Lead 1' : '引腳 1', '#9a3412')}${label(670, 274, en ? 'Lead 2' : '引腳 2', '#9a3412')}
+          ${label(400, 274, en ? 'Package leadframe / substrate' : '封裝導線架／基板', '#334155')}
+
+          <!-- 左側：已完成的線，一端是球、另一端壓扁在引腳上 -->
+          ${gold('M312 146V112C312 74 268 72 234 108L138 230', 4.6)}
+          ${shape(GOLD, 'M296 157Q292 147 304 145H320Q332 147 328 157Z')}${shape(GOLD, 'M108 238L132 228L146 238Z')}
+          ${label(214, 104, en ? 'Gold-wire looping' : '金線走弧', '#92400e', 700, 'end')}
+
+          <!-- 右側：劈刀帶著超音波左右微振，把球壓在焊墊上 -->
+          ${shape(GOLD, 'M471 157Q467 147 479 145H497Q509 147 505 157Z')}
+          <g transform="scale(0.08)"><g class="anim-saw-wire"><g transform="scale(12.5)">${capillary(488, 146, 1.7, 10)}</g></g></g>
+          ${label(452, 26, en ? 'Ceramic capillary' : '陶瓷劈刀', '#0f172a', 700, 'end')}
+          ${label(452, 44, en ? 'Ultrasonic vibration (120 kHz)\n+ 200°C thermocompression' : '超音波震盪 (120 kHz) + 200°C 熱壓', '#6d28d9', 600, 'end')}
+
+          <!-- 球被壓扁的放大剖面 -->
+          <circle cx="488" cy="150" r="24" fill="none" stroke="#475569" stroke-width="1.4"/>
+          ${line(`M500 129L${cx - 58} ${cy - 61}M504 168L${cx - 58} ${cy + 61}`, '#475569', 1, '4 3')}
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff"/>
+          ${shape('si', `M${cx - 71} ${cy + 45}H${cx + 71}A${r} ${r} 0 0 1 ${cx - 71} ${cy + 45}Z`, 0)}
+          ${box('al', cx - 58, cy + 33, 116, 13)}
+          ${shape(GOLD, `M${cx - 40} ${cy + 33}C${cx - 54} ${cy + 24} ${cx - 50} ${cy + 8} ${cx - 34} ${cy + 6}L${cx - 9} ${cy - 16}V${cy - 78}H${cx + 9}V${cy - 16}L${cx + 34} ${cy + 6}C${cx + 50} ${cy + 8} ${cx + 54} ${cy + 24} ${cx + 40} ${cy + 33}Z`)}
+          ${[-1, 1].map(s => shape(['#eef2f6', '#475569'], `M${cx + s * 9} ${cy - 76}V${cy - 17}L${cx + s * 34} ${cy + 5}H${cx + s * 42}L${cx + s * 60} ${cy - 58}L${cx + s * 34} ${cy - 76}Z`)).join('')}
+          ${go(cx - 32, cy - 40, cx - 52, cy - 40, '#6d28d9', 2)}${go(cx + 32, cy - 40, cx + 52, cy - 40, '#6d28d9', 2)}${line(`M${cx - 32} ${cy - 40}H${cx - 18}M${cx + 32} ${cy - 40}H${cx + 18}`, '#6d28d9', 2)}
+          ${heat(cx - 22, cy + 72, 44, 18)}
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#475569" stroke-width="1.6"/>
+
+          <!-- 打線順序 -->
+          ${steps.join('')}
+          ${[0, 1, 2].map(i => `<path d="M${199 + i * 196} 372l10 7l-10 7z" fill="#0f766e"/>`).join('')}
+        </svg>
+      `;
+}
+
+// 一顆焊球接點：上端跟著晶粒、下端跟著基板走 off；焊點照受力大小由灰轉橘
+const joint = (x, top, h, off, w, heatShare, crack = 0) => {
+  const bulge = w * 0.55, mix = (a, b) => Math.round(a + (b - a) * Math.min(1, heatShare)), low = top + h;
+  return box('cu', x - w - 2, top - 4, 2 * w + 4, 4, 0, 0.9) + box('cu', x + off - w - 2, low, 2 * w + 4, 4, 0, 0.9)
+    + shape([`rgb(${mix(229, 251)}, ${mix(231, 146)}, ${mix(235, 60)})`, heatShare > 0.35 ? '#9a3412' : '#6b7280'], `M${n1(x - w)} ${n1(top)}C${n1(x - w - bulge)} ${n1(top + h * 0.35)} ${n1(x + off - w - bulge)} ${n1(low - h * 0.35)} ${n1(x + off - w)} ${n1(low)}H${n1(x + off + w)}C${n1(x + off + w + bulge)} ${n1(low - h * 0.35)} ${n1(x + w + bulge)} ${n1(top + h * 0.35)} ${n1(x + w)} ${n1(top)}Z`)
+    + (crack ? (s => line(`M${n1(x - s * (w + 2))} ${n1(top + 4)}l${n1(s * crack * w * 0.5)} 3l${n1(s * crack * w * 0.6)} -2.5l${n1(s * crack * w * 0.7)} 3`, '#7f1d1d', 2))(Math.sign(off) || 1) : '');
+};
+// 對數座標的 N_f = C·(Δγ)^-1.95：點的位置直接用印出的應變與壽命
+const fatiguePlot = (x, y, w, h, points) => {
+  const gx = g => x + ((Math.log10(g) + 1.9) / 2.05) * w, gy = n => y + h - ((Math.log10(n) - 1.8) / 3.8) * h;
+  const law = g => 115 * g ** -1.95;
+  return go(x, y + h, x, y - 5, SLATE, 1.4) + go(x, y + h, x + w + 5, y + h, SLATE, 1.4) + line(`M${n1(gx(0.0165))} ${n1(gy(law(0.0165)))}L${n1(gx(1.25))} ${n1(gy(law(1.25)))}`, '#475569', 2)
+    + label(x - 8, y + 6, 'log N_f', '#334155', 700, 'end') + label(x + w + 8, y + h + 4, 'log Δγ', '#334155', 700, 'start')
+    + points.map(([g, n, color]) => line(`M${x} ${n1(gy(n))}H${n1(gx(g))}V${y + h}`, color, 1.3, '4 3') + `<circle cx="${n1(gx(g))}" cy="${n1(gy(n))}" r="6.5" fill="${color}" stroke="#ffffff" stroke-width="2"/>`).join('')
+    + (points[1] ? (() => { const [a, b] = points, ax = gx(a[0]), ay = gy(a[1]), bx = gx(b[0]), by = gy(b[1]); return go(ax - (ax - bx) * 0.12 + 9, ay - (ay - by) * 0.12 - 9, bx + (ax - bx) * 0.16 + 9, by + (ay - by) * 0.16 - 9, TEAL, 2.4); })() : '');
+};
+
+function flipchipDrawing({ en, dnpRadiusMm, bumpHeightUm, deltaUMicrons, shearStrain, shearStrainPct, nfBare }) {
+  // 接點高度與腳端位移同一比例（0.75 單位 = 1 µm），所以傾斜角就是印出的剪切應變
+  const px = 0.75, top = 108, h = bumpHeightUm * px, low = top + h, off = deltaUMicrons * px;
+  const xs = Array.from({ length: 11 }, (_, i) => 160 + i * 48), share = x => (x - 400) / 240;
+  const corner = en ? `Peak corner\nshear: ${shearStrainPct}%` : `角落最大剪切:\n${shearStrainPct}%`;
+  return `
+        <svg viewBox="0 0 800 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${en ? 'Flip-Chip C4 Bumps and Thermo-Mechanical Shear Stress' : '覆晶 C4 凸塊與熱機械剪切應變分佈'}">
+          <!-- 接點變矮時整組往下置中，下方不留空 -->
+          <g transform="translate(0, ${n1((82.5 - h) / 2)})">
+          <!-- 中性點到最遠角落的距離 -->
+          ${line('M400 20V44M640 20V44', '#475569', 1.2)}${go(436, 30, 402, 30, SLATE, 1.4)}${go(604, 30, 638, 30, SLATE, 1.4)}
+          ${label(520, 34, `${en ? 'DNP radius L =' : 'DNP 半徑 L ='} ${dnpRadiusMm.toFixed(1)} mm`, '#334155')}
+          <path d="M400 44l-7 -10h14z" fill="#0f766e"/>
+
+          <!-- 晶粒 -->
+          ${box('si', 110, 44, 580, 64)}
+          ${label(400, 68, en ? 'Flip-chip die (CTE α_si = 2.6 ppm/K)' : '覆晶晶粒（CTE α_si = 2.6 ppm/K）', '#0f172a', 750)}
+          ${label(400, 90, `${en ? 'Neutral point at center · Peak mismatch displacement at the farthest corner (Δu =' : '中性點在中心 · 熱失配最大剪切位移發生於最遠角落 (Δu ='} ${deltaUMicrons.toFixed(2)} µm)`, '#0f172a', 500)}
+
+          <!-- 有機基板：受熱伸長得比晶粒多，兩端箭頭長度為 15.0 比 2.6 -->
+          ${box('board', 84, low, 632, 60)}
+          ${label(400, low + 32, en ? 'High-density organic substrate (BT/ABF: CTE α_sub = 15.0 ppm/K)' : '高密度有機封裝基板（BT/ABF：CTE α_sub = 15.0 ppm/K）', '#0f172a', 750)}
+          ${label(400, low + 51, en ? 'CTE mismatch Δα = 12.4 ppm/K · Greater thermal expansion than silicon' : '熱膨脹差 Δα = 12.4 ppm/K · 高溫膨脹量遠大於矽晶片', '#7c2d12', 600)}
+          ${go(716, low + 40, 782, low + 40, WARM, 2.6)}${go(84, low + 40, 18, low + 40, WARM, 2.6)}
+          ${go(690, 58, 701.4, 58, WARM, 2.2)}${go(110, 58, 98.6, 58, WARM, 2.2)}
+
+          <!-- C4 凸塊：上端黏晶粒、下端黏基板，越靠外側傾斜越大 -->
+          ${xs.map(x => joint(x, top, h, off * share(x), 11, Math.abs(share(x)) * Math.min(1, shearStrain * 2.4), Math.abs(share(x)) === 1 ? Math.min(1, 0.25 + shearStrain) : 0)).join('')}
+          ${xs.filter(x => Math.abs(off * share(x)) > 5).map(x => line(`M${x} ${n1(low + 7)}V${n1(low + 15)}`, WARM, 1.2) + go(x, low + 11, x + off * share(x), low + 11, WARM, 1.4)).join('')}
+          ${[160, 640].map(x => line(`M${x} ${top}V${n1(low)}`, '#0f172a', 1.2, '3 3') + line(`M${x} ${top}L${n1(x + off * share(x))} ${n1(low)}`, '#0f172a', 1.4)).join('')}
+          ${label(400, top + h / 2 + 5, 'C4', '#0f172a', 800)}
+          ${label(130 - off / 2, top + h / 2 + 5, 'Δγ', '#9a3412', 800, 'end')}${label(670 + off / 2, top + h / 2 + 5, 'Δγ', '#9a3412', 800, 'start')}
+          ${label(56, 82, corner, '#9a3412', 750)}${label(744, 82, corner, '#9a3412', 750)}
+          </g>
+
+          <!-- Coffin-Manson 熱疲勞定律 -->
+          <rect x="16" y="262" width="768" height="156" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.4"/>
+          ${label(222, 330, `${en ? 'Coffin-Manson thermal-fatigue law:' : 'Coffin-Manson 熱疲勞定律:'} N_f = C · (Δγ)^(-1.95)`, '#9a3412', 750)}
+          ${label(222, 354, `${en ? 'Model life without underfill:' : '無底部填膠的模型壽命：'} ~${nfBare}${en ? ' cycles' : ' 次循環'}`, '#334155', 600)}
+          ${fatiguePlot(476, 278, 240, 122, [[shearStrain, nfBare, WARM]])}
+        </svg>
+      `;
+}
+
+function underfillDrawing({ en, dnpRadiusMm, bumpHeightUm, deltaUMicrons, shearStrain, shearStrainPct, filledPct, ratio, nfBare, nfUnderfill }) {
+  const gap = bumpHeightUm * 0.5, low = 62 + gap;
+  // 毛細前緣：上下兩面先潤濕，中間落後，所以向空氣側凹進去
+  const front = 294, liquid = `M66 ${n1(low)}Q96 ${n1(low - 12)} 116 40V62H${front + 8}Q${front - 8} ${n1(62 + gap / 2)} ${front + 8} ${n1(low)}Z`;
+  const cured = `M456 ${n1(low)}Q478 ${n1(low - 10)} 486 38V62H752V38Q760 ${n1(low - 10)} 782 ${n1(low)}Z`;
+  const rows = (x, count) => Array.from({ length: count }, (_, i) => joint(x + i * 44, 62, gap, 0, 8, 0)).join('');
+  const next = rng(20), filler = Array.from({ length: 64 }, () => [488 + next() * 262, 65 + next() * (gap - 7)]).map(([x, y]) => `<circle cx="${n1(x)}" cy="${n1(y + 1)}" r="1.6" fill="#ffffff" stroke="#92600a" stroke-width="0.7"/>`).join('');
+  // 下排：同一個角落接點放大，沒填膠與填膠的傾斜都照應變數字畫（1 單位 = 1 µm）
+  const px = 1, h = bumpHeightUm * px, top = 251, foot = top + h, off = deltaUMicrons * px;
+  const corner = (x, share, fill) => box('board', x - 74, foot, 176, 18) + (fill ? shape(CURED, `M${x - 74} ${top}H${x + 42}V${top - 14}Q${x + 52} ${n1(foot - 12)} ${x + 90} ${n1(foot)}H${x - 74}Z`) : '')
+    + box('si', x - 74, top - 18, 116, 18) + joint(x, top, h, off * share, 20, shearStrain * share * 2.4, fill ? 0 : Math.min(1, 0.25 + shearStrain))
+    + line(`M${x} ${top}V${n1(foot)}`, '#0f172a', 1.2, '3 3') + line(`M${x} ${top}L${n1(x + off * share)} ${n1(foot)}`, '#0f172a', 1.4);
+  return `
+        <svg viewBox="0 0 800 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${en ? 'Capillary Underfill Epoxy Flow Kinetics and Stress Redistribution' : '底部填膠毛細流動動力學與應力分散模型'}">
+          <g transform="translate(0, ${n1((55 - gap) / 2)})">
+          <!-- 點膠：樹脂從晶粒邊緣被毛細力吸進縫隙 -->
+          ${box('board', 14, low, 416, 34)}
+          ${shape(RESIN, liquid)}${flow(`M104 ${n1(low - 5)}H${front - 6}`, '#b45309', 1.6)}
+          ${rows(140, 7)}
+          ${box('si', 116, 16, 308, 46)}
+          ${label(270, 44, `${en ? 'Silicon die (DNP radius L =' : '矽晶片 (Silicon Die: DNP 半徑 L ='} ${dnpRadiusMm.toFixed(1)} mm)`, '#0f172a', 750)}
+          ${box('steel', 82, 6, 16, 26, 1)}${shape('steel', 'M84 32H96L92 48H88Z')}${line(`M90 49V${n1(low - 12)}`, RESIN[1], 4.4)}${line(`M90 49V${n1(low - 12)}`, RESIN[0], 2.8)}
+          ${label(44, en ? 20 : 26, en ? 'Dispense\nnozzle' : '點膠噴嘴', '#92400e', 750)}
+          ${label(222, low + 22, en ? 'Organic substrate (BT/ABF: CTE = 15.0 ppm/K)' : '有機基板 (BT/ABF: CTE = 15.0 ppm/K)', '#0f172a', 750)}
+
+          <!-- 固化：縫隙填滿，四周形成斜坡 -->
+          ${go(431, 73, 451, 73, TEAL, 2.4)}
+          ${box('board', 452, low, 334, 34)}
+          ${shape(CURED, cured)}${filler}${rows(509, 6)}
+          ${box('si', 486, 16, 266, 46)}
+          ${label(619, low + 52, en ? '100% cured epoxy fill\nStress redistribution through the structure' : '環氧樹脂 100% 固化充填 · 應力分散至整體結構', '#92400e', 750)}
+          </g>
+
+          <!-- 角落接點：填膠前後 -->
+          <path d="M14 203H786" stroke="#cbd5e1" stroke-width="1"/>
+          <g transform="translate(0, ${n1((110 - h) / 2)})">
+          ${corner(100, 1, false)}${corner(318, ratio, true)}
+          ${go(214, 290, 236, 290, TEAL, 2.4)}
+          ${label(318, 225, en ? 'Cured underfill locks the structure' : '底部填膠硬化鎖死結構', '#0f766e', 750)}
+          ${label(120, foot + 37, en ? `Bump shear strain drops\nfrom ${shearStrainPct}%` : `焊球剪切應變由 ${shearStrainPct}%`, '#9a3412', 750)}
+          ${label(332, foot + 37, `${en ? 'to' : '降至'} ${filledPct}%`, '#0f766e', 750)}
+          </g>
+
+          <!-- 應變變小，壽命沿同一條定律往上移 -->
+          <rect x="452" y="213" width="334" height="207" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/>
+          ${label(619, 232, en ? `Relieves mismatch shear\nModel fatigue life: ${nfBare} to ${nfUnderfill.toLocaleString()} cycles` : `減輕熱失配剪切\n模型熱疲勞壽命從 ${nfBare} 次到 ${nfUnderfill.toLocaleString()} 次循環`, '#0f766e', 750)}
+          ${label(619, 270, en ? 'Cross-linking (150°C cure)\n16.5× model bump-fatigue life' : '高分子交聯硬化 (150°C 固化)\n模型焊錫凸塊疲勞壽命為 16.5 倍', '#334155', 600)}
+          ${fatiguePlot(520, 306, 196, 100, [[shearStrain, nfBare, WARM], [shearStrain * ratio, nfUnderfill, TEAL]])}
+        </svg>
+      `;
+}
 
 export function renderPackagingFlowObject(container, lang = 'zh') {
   const t = TEXTS[lang] || TEXTS.zh;
@@ -69,48 +253,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
     }
 
     if (activeTab === 'wirebond') {
-      viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Thermosonic Wire Bonding Flow and Tool Capillary' : '熱超音波打線鍵合與陶瓷劈刀作業流程'}">
-          <!-- 底部基板與導線架 (Substrate & Leadframe) -->
-          <g transform="translate(100, 260)">
-            <rect x="0" y="40" width="600" height="50" rx="3" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
-            <text x="300" y="70" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Package leadframe / substrate" : "封裝導線架／基板"}</text>
-
-            <!-- 兩側外引腳 (Outer Leads) -->
-            <rect x="20" y="10" width="80" height="30" fill="#f59e0b" rx="2"/>
-            <text x="60" y="30" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="750">${lang === 'en' ? "Lead 1" : "引腳 1"}</text>
-
-            <rect x="500" y="10" width="80" height="30" fill="#f59e0b" rx="2"/>
-            <text x="540" y="30" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="750">${lang === 'en' ? "Lead 2" : "引腳 2"}</text>
-          </g>
-
-          <!-- 中間晶粒 (Die Attached on Substrate with Epoxy) -->
-          <g transform="translate(260, 200)">
-            <rect x="0" y="0" width="280" height="60" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-            <text x="140" y="35" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">${lang === 'en' ? "Semiconductor die" : "半導體晶粒"}</text>
-            <!-- 表面周圍鋁/銅焊墊 (Bond Pads) -->
-            <rect x="20" y="0" width="25" height="10" fill="#cbd5e1" rx="1"/>
-            <rect x="235" y="0" width="25" height="10" fill="#cbd5e1" rx="1"/>
-          </g>
-
-          <!-- 陶瓷劈刀 (Capillary) 正在打第一焊點與金線走弧 (Wire Looping) -->
-          <path d="M 292,200 Q 230,110 160,270" fill="none" stroke="#fbbf24" stroke-width="3"/>
-          <path d="M 292,200 Q 230,110 160,270" fill="none" stroke="#fef08a" stroke-width="2" stroke-dasharray="6 6" class="anim-data-flow"/>
-          <ellipse cx="292" cy="202" rx="7" ry="4" fill="#f59e0b"/>
-          <rect x="150" y="268" width="12" height="4" fill="#f59e0b"/>
-          <text x="190" y="140" fill="#fbbf24" font-size="13" font-weight="700">${lang === 'en' ? "Gold-wire looping" : "金線走弧"}</text>
-
-          <!-- 右側正在作業的陶瓷劈刀 (Capillary Tool) -->
-          <g transform="translate(500, 40)">
-            <polygon points="0,0 30,0 20,120 10,120" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
-            <text x="50" y="50" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Ceramic capillary" : "陶瓷劈刀"}</text>
-            <text x="50" y="68" fill="#94a3b8" font-size="13">${lang === 'en' ? svgTextLines("Ultrasonic vibration (120 kHz)\n+ 200°C thermocompression", 50, 68, 12) : "超音波震盪 (120 kHz) + 200°C 熱壓"}</text>
-            <line x1="15" y1="0" x2="15" y2="155" stroke="#fbbf24" stroke-width="2.5"/>
-            <circle cx="15" cy="155" r="7" fill="#f59e0b"/>
-            <text x="35" y="155" fill="#f59e0b" font-size="13" font-weight="700">${lang === 'en' ? "Free-air ball (FAB)" : "空氣打火球（FAB）"}</text>
-          </g>
-        </svg>
-      `;
+      viewportHtml = wirebondDrawing(lang === 'en');
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
@@ -126,7 +269,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? "Bond shear failure force" : "焊點剪切破壞力"}</div>
           <div class="eng-obj-metric-value">${lang === 'en' ? "&gt; 15 gf (gram-force)" : "&gt; 15 gf（克拉力）"}</div>
-          <div class="eng-obj-metric-note">${lang === 'en' ? "Metal eutectic atomic bonding provides vibration durability" : "金屬共晶原子鍵合確保抗震耐久"}</div>
+          <div class="eng-obj-metric-note">${lang === 'en' ? "Interdiffusion forms an intermetallic (IMC) bond that provides vibration durability" : "金屬互相擴散生成介金屬化合物（IMC），確保抗震耐久"}</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? 'Leadframe & 3D Wire-Bond Clauses' : '導線架與打線 3D 堆疊條例'}</div>
@@ -137,79 +280,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
 
       footerNote = t.ch20_wirebond_desc;
     } else if (activeTab === 'flipchip') {
-      const shearOffsetPx = Math.min(22, Math.round(shearStrain * 28));
-
-      viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Flip-Chip C4 Bumps and Thermo-Mechanical Shear Stress' : '覆晶 C4 凸塊與熱機械剪切應變分佈'}">
-          <!-- 上方晶片主體 (Flip-Chip Die) -->
-          <g transform="translate(120, 50)">
-            <rect x="0" y="0" width="560" height="75" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
-            <text x="280" y="36" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="750">
-              ${lang === 'en' ? "Flip-chip die (CTE α_si = 2.6 ppm/K · DNP radius L =" : "覆晶晶粒（CTE α_si = 2.6 ppm/K · DNP 半徑 L ="} ${dnpRadiusMm.toFixed(1)} mm)
-            </text>
-            <text x="280" y="58" text-anchor="middle" fill="#38bdf8" font-size="13">
-              ${lang === 'en' ? "Neutral point at center · Peak mismatch displacement at the farthest corner (Δu =" : "中性點在中心 · 熱失配最大剪切位移發生於最遠角落 (Δu ="} ${deltaUMicrons.toFixed(2)} µm)
-            </text>
-          </g>
-
-          <!-- 中段：C4 焊錫凸塊陣列與角落焊球剪切變形剖面 -->
-          <g transform="translate(120, 125)">
-            <!-- 內側常態焊球 (中心應變小) -->
-            ${Array.from({ length: 7 }, (_, i) => {
-              const xPos = i * 48 + 140;
-              return `
-                <g transform="translate(${xPos}, 0)">
-                  <ellipse cx="0" cy="35" rx="13" ry="12" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
-                  <text x="0" y="38" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">C4</text>
-                </g>
-              `;
-            }).join('')}
-
-            <!-- 最外側角落焊球 (承受最大剪切變形 Δγ) -->
-            <g transform="translate(40, 0)">
-              <!-- 變形前虛線輪廓 -->
-              <ellipse cx="0" cy="35" rx="14" ry="13" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="2 2"/>
-              <!-- 熱剪切偏斜實體 (Sheared Solder Joint) -->
-              <path d="M -12,10 L ${12 - shearOffsetPx},10 Q ${16 - shearOffsetPx},35 ${8},60 L -12,60 Z" fill="#ef4444" opacity="0.85" stroke="#f87171" stroke-width="1.8"/>
-              <text x="-4" y="38" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">Δγ</text>
-              <text x="0" y="80" text-anchor="middle" fill="#f87171" font-size="13" font-weight="750">
-                ${lang === 'en' ? "Peak corner shear:" : "角落最大剪切:"} ${shearStrainPct}%
-              </text>
-            </g>
-
-            <g transform="translate(520, 0)">
-              <ellipse cx="0" cy="35" rx="14" ry="13" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="2 2"/>
-              <path d="M -12,10 L ${12 + shearOffsetPx},10 Q ${16 + shearOffsetPx},35 ${8},60 L -12,60 Z" fill="#ef4444" opacity="0.85" stroke="#f87171" stroke-width="1.8"/>
-              <text x="4" y="38" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">Δγ</text>
-              <text x="0" y="80" text-anchor="middle" fill="#f87171" font-size="13" font-weight="750">
-                ${lang === 'en' ? "Peak corner shear:" : "角落最大剪切:"} ${shearStrainPct}%
-              </text>
-            </g>
-          </g>
-
-          <!-- 下方有機封裝基板 (Organic Substrate) -->
-          <g transform="translate(100, 220)">
-            <rect x="0" y="10" width="600" height="70" rx="4" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/>
-            <text x="300" y="45" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="750">
-              ${lang === 'en' ? "High-density organic substrate (BT/ABF: CTE α_sub = 15.0 ppm/K)" : "高密度有機封裝基板（BT/ABF：CTE α_sub = 15.0 ppm/K）"}
-            </text>
-            <text x="300" y="65" text-anchor="middle" fill="#f59e0b" font-size="13">
-              ${lang === 'en' ? "CTE mismatch Δα = 12.4 ppm/K · Greater thermal expansion than silicon" : "熱膨脹差 Δα = 12.4 ppm/K · 高溫膨脹量遠大於矽晶片"}
-            </text>
-          </g>
-
-          <!-- 物理定律標籤浮水印 -->
-          <g transform="translate(180, 315)">
-            <rect x="0" y="0" width="440" height="45" rx="4" fill="#0f172a" opacity="0.85" stroke="#ef4444" stroke-width="1"/>
-            <text x="220" y="20" text-anchor="middle" fill="#f87171" font-size="13" font-weight="750">
-              ${lang === 'en' ? "Coffin-Manson thermal-fatigue law:" : "Coffin-Manson 熱疲勞定律:"} N_f = C · (Δγ)^(-1.95)
-            </text>
-            <text x="220" y="36" text-anchor="middle" fill="#cbd5e1" font-size="13">
-              ${lang === 'en' ? "Model life without underfill:" : "無底部填膠的模型壽命："} ~${nfBare}${lang === 'en' ? " cycles" : " 次循環"}
-            </text>
-          </g>
-        </svg>
-      `;
+      viewportHtml = flipchipDrawing({ en: lang === 'en', dnpRadiusMm, bumpHeightUm, deltaUMicrons, shearStrain, shearStrainPct, nfBare });
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
@@ -235,58 +306,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
 
       footerNote = t.ch20_flipchip_desc;
     } else if (activeTab === 'underfill') {
-      viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Capillary Underfill Epoxy Flow Kinetics and Stress Redistribution' : '底部填膠毛細流動動力學與應力分散模型'}">
-          <!-- 晶片與基板間隙 (Die to Substrate Gap) -->
-          <g transform="translate(100, 50)">
-            <!-- 覆晶晶片 (Top Die) -->
-            <rect x="60" y="0" width="480" height="70" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="300" y="35" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="750">
-              ${lang === 'en' ? "Silicon die (DNP radius L =" : "矽晶片 (Silicon Die: DNP 半徑 L ="} ${dnpRadiusMm.toFixed(1)} mm)
-            </text>
-            <text x="300" y="54" text-anchor="middle" fill="#34d399" font-size="13">
-              ${lang === 'en' ? "Cured underfill locks the structure · Bump shear strain drops from " : "底部填膠硬化鎖死結構 · 焊球剪切應變由 "}${shearStrainPct}${lang === 'en' ? "% to " : "% 降至 "}${(shearStrain * UF_STRAIN_RATIO * 100).toFixed(1)}%
-            </text>
-
-            <!-- C4 焊錫球陣列 -->
-            ${Array.from({ length: 9 }, (_, i) => `
-              <circle cx="${i * 48 + 110}" cy="100" r="12" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
-            `).join('')}
-
-            <!-- 毛細作用充填完畢之綠色環氧樹脂膠體 (Fully Wetted Underfill Matrix) -->
-            <rect x="60" y="70" width="480" height="60" fill="#10b981" opacity="0.45"/>
-            <path d="M 65,77 L 535,77" stroke="#6ee7b7" stroke-width="1.8" stroke-dasharray="8 6" class="anim-data-flow"/>
-            <text x="300" y="125" text-anchor="middle" fill="#34d399" font-size="13" font-weight="800">
-              ${lang === 'en' ? "100% cured epoxy fill · Stress redistribution through the structure" : "環氧樹脂 100% 固化充填 · 應力分散至整體結構"}
-            </text>
-
-            <!-- 點膠針嘴 (Dispense Needle at edge) -->
-            <g transform="translate(40, 20)">
-              <rect x="0" y="0" width="12" height="60" fill="#94a3b8"/>
-              <path d="M 0,60 L 12,60 L 6,75 Z" fill="#94a3b8"/>
-              <circle cx="6" cy="82" r="5" fill="#10b981"/>
-              <text x="-10" y="40" text-anchor="end" fill="#34d399" font-size="13" font-weight="750">${lang === 'en' ? "Dispense nozzle ⇦" : "點膠噴嘴 ⇦"}</text>
-            </g>
-
-            <!-- 下方有機封裝基板 (Organic Substrate) -->
-            <rect x="0" y="130" width="600" height="70" rx="3" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/>
-            <text x="300" y="170" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="750">
-              ${lang === 'en' ? "Organic substrate (BT/ABF: CTE = 15.0 ppm/K)" : "有機基板 (BT/ABF: CTE = 15.0 ppm/K)"}
-            </text>
-          </g>
-
-          <!-- 應力分析說明與 Coffin-Manson 壽命對比 -->
-          <g transform="translate(140, 290)">
-            <rect x="0" y="0" width="520" height="65" rx="4" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
-            <text x="260" y="24" text-anchor="middle" fill="#34d399" font-size="13" font-weight="750">
-              ${lang === 'en' ? "Relieves mismatch shear · Model fatigue life: " : "減輕熱失配剪切 · 模型熱疲勞壽命從 "}${nfBare}${lang === 'en' ? " to " : " 次到 "}${nfUnderfill.toLocaleString()}${lang === 'en' ? " cycles" : " 次循環"}
-            </text>
-            <text x="260" y="46" text-anchor="middle" fill="#cbd5e1" font-size="13">
-              ${lang === 'en' ? "Cross-linking (150°C cure) · 16.5× model bump-fatigue life" : "高分子交聯硬化 (150°C 固化) · 模型焊錫凸塊疲勞壽命為 16.5 倍"}
-            </text>
-          </g>
-        </svg>
-      `;
+      viewportHtml = underfillDrawing({ en: lang === 'en', dnpRadiusMm, bumpHeightUm, deltaUMicrons, shearStrain, shearStrainPct, filledPct: (shearStrain * UF_STRAIN_RATIO * 100).toFixed(1), ratio: UF_STRAIN_RATIO, nfBare, nfUnderfill });
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">

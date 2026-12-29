@@ -101,33 +101,46 @@ export const SECTION_DIAGRAMS = [
     "chapterId": "ch05",
     "headingZh": "PVD：把原子「撞」下來",
     "headingEn": "PVD: knocking atoms loose",
-    "type": "flow",
+    "type": "pictorial",
+    "draw": "pvdChamber",
     "captionZh": "濺鍍時原子從靶材飛到晶圓、堆積成膜的過程",
     "captionEn": "How sputtering knocks atoms off a target to build a film on the wafer",
-    "steps": [
+    "labels": [
       {
+        "key": "ion",
         "zh": "帶電氬離子",
         "en": "Charged argon ions",
-        "noteZh": "在真空腔體中撞擊靶材",
-        "noteEn": "Strike the target in a vacuum chamber",
-        "icon": "pmos"
+        "from": "figure"
       },
       {
+        "key": "ionNote",
+        "zh": "在真空腔體中撞擊靶材",
+        "en": "Strike the target in a vacuum chamber",
+        "from": "figure"
+      },
+      {
+        "key": "knock",
         "zh": "靶材原子被撞出",
         "en": "Atoms knocked off the target",
-        "icon": "sputter"
+        "from": "figure"
       },
       {
+        "key": "fly",
         "zh": "飛到晶圓上",
         "en": "Atoms fly onto the wafer",
-        "icon": "deposit"
+        "from": "figure"
       },
       {
+        "key": "build",
         "zh": "堆積成薄膜",
         "en": "Build up a film",
-        "noteZh": "主要是鋁、鈦等金屬",
-        "noteEn": "Mainly metals such as aluminum, titanium",
-        "icon": "layers"
+        "from": "figure"
+      },
+      {
+        "key": "buildNote",
+        "zh": "主要是鋁、鈦等金屬",
+        "en": "Mainly metals such as aluminum, titanium",
+        "from": "figure"
       }
     ]
   },
@@ -140,6 +153,7 @@ export const SECTION_DIAGRAMS = [
     "captionEn": "The ALD cycle: two gases in turn, about one atomic layer each cycle",
     "steps": [
       {
+        "art": "aldFirstGas",
         "zh": "通入第一種氣體",
         "en": "First gas flows in",
         "noteZh": "鋪滿一層後自動停止",
@@ -147,11 +161,13 @@ export const SECTION_DIAGRAMS = [
         "icon": "gas"
       },
       {
+        "art": "aldPurgeFirst",
         "zh": "抽乾淨",
         "en": "Purge the chamber",
         "icon": "exhaust"
       },
       {
+        "art": "aldSecondGas",
         "zh": "通入第二種氣體",
         "en": "Second gas flows in",
         "noteZh": "與表面那層反應",
@@ -159,6 +175,7 @@ export const SECTION_DIAGRAMS = [
         "icon": "gas"
       },
       {
+        "art": "aldPurgeSecond",
         "zh": "再抽乾淨",
         "en": "Purge again",
         "noteZh": "清掉多餘氣體與副產物",

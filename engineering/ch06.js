@@ -1,5 +1,30 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
 import { esc, svgTextLines, TEXTS } from './shared.js';
+import { INK, SLATE, TEAL, WARM, BLUE, VIOLET, box, shape, dot, line, go, rng } from '../pictorials/scenes.js';
+
+const RISK = '#9a3412', GREY = '#334155';
+// 標籤：s 內的換行各成一行
+const label = (x, y, s, color = INK, anchor = 'start', bold = false, gap = 17) => `<text text-anchor="${anchor}" fill="${color}" font-size="13"${bold ? ' font-weight="700"' : ''}>${svgTextLines(s, x, y, gap)}</text>`;
+// 引線：細線，末端的小圓點落在所指的東西上
+const leader = (x1, y1, x2, y2) => line(`M${x1} ${y1}L${x2} ${y2}`, SLATE, 1) + dot([SLATE, ''], x2, y2, 2.4);
+const breakParen = s => s.replace(/ ?([(（])/, '\n$1');
+
+// 粒子：離子（紫，正號）、電子（藍，負號）、自由基（青，不帶電）
+const ion = (x, y) => dot([VIOLET, ''], x, y, 5.6) + line(`M${x - 2.8} ${y}h5.6M${x} ${y - 2.8}v5.6`, '#ffffff', 1.4);
+const electron = (x, y) => dot([BLUE, ''], x, y, 3.8) + line(`M${x - 1.9} ${y}h3.8`, '#ffffff', 1.2);
+const radical = (x, y) => dot(['#ccfbf1', TEAL], x, y, 4.6, 1.5);
+// 揮發產物 SiF₄：一個矽接四個氟
+const product = (x, y) => [[-4.8, -4.8], [4.8, -4.8], [-4.8, 4.8], [4.8, 4.8]].map(([a, b]) => dot(['#ccfbf1', TEAL], x + a, y + b, 3.2, 1.1)).join('') + dot('si', x, y, 4.4, 1.2);
+
+// 電漿裡的粒子位置：固定種子、彼此不重疊；功率升高只會多出粒子，原來的不動
+const PLASMA_SPOTS = (() => {
+  const r = rng(20), spots = [];
+  for (let i = 0; i < 9000 && spots.length < 150; i++) {
+    const x = Math.round(244 + r() * 312), y = Math.round(150 + r() * 212);
+    if (spots.every(([a, b]) => Math.hypot(a - x, b - y) > 15)) spots.push([x, y]);
+  }
+  return spots;
+})();
 
 export function renderPlasmaEtchObject(container, lang = 'zh') {
   const t = TEXTS[lang] || TEXTS.zh;
@@ -15,11 +40,10 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
     let footerNote = '';
 
     if (activeTab === 'chamber') {
-      const plasmaBrightness = 0.35 + (rfSourcePower / 1500) * 0.6;
       const biasVoltage = rfBiasPower === 0 ? 0 : Math.round(50 + 26 * Math.sqrt(rfBiasPower));
       const ionFlux = ((rfSourcePower / 1000) * 1.5).toFixed(2);
-      const sheathThickness = Math.round(16 + Math.sqrt(biasVoltage) * 0.55);
-      const ionArrowLength = Math.round(14 + (biasVoltage / 700) * 22);
+      // 鞘層厚度依 Child-Langmuir 的 Vdc^(3/4) 變化；偏壓為零時仍有一層很薄的鞘層
+      const sheathThickness = Math.round(12 + 0.4 * biasVoltage ** 0.75);
 
       controlsHtml = `
         <div class="eng-obj-slider-cluster">
@@ -40,60 +64,78 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
         </div>
       `;
 
+      const waferTop = 384, sheathTop = waferTop - sheathThickness;
+      const drive = rfSourcePower / 1500;
+      const ionCount = Math.round(ionFlux * 15); // 離子與電子一樣多，數量跟著離子密度
+      const spots = kind => PLASMA_SPOTS.filter(([, y], i) => i % 3 === kind && y < sheathTop - 9);
+      const hits = 4 + Math.round(ionFlux * 3); // 落到晶圓上的離子
+      const [showerName, showerGas] = breakParen(t.ch06_showerhead).split('\n');
+      const [glowName, glowParts] = breakParen(t.ch06_plasma_glow).split('\n');
+
       viewportHtml = `
-        <svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'ICP Plasma Chamber Live Engine' : 'ICP 電漿腔體即時動態模擬'}">
-          <!-- 腔體外壁 (Chamber Wall) -->
-          <rect x="180" y="20" width="440" height="420" rx="8" fill="#09131b" stroke="#334155" stroke-width="2"/>
-
-          <!-- 頂部氣體噴淋板 (Showerhead) -->
-          <rect x="240" y="30" width="320" height="20" rx="3" fill="#334155" stroke="#64748b"/>
-          <!-- 噴淋小孔與氣體通入 -->
-          <g fill="#38bdf8">
-            <circle cx="280" cy="40" r="2.5"/><circle cx="320" cy="40" r="2.5"/><circle cx="360" cy="40" r="2.5"/>
-            <circle cx="400" cy="40" r="2.5"/><circle cx="440" cy="40" r="2.5"/><circle cx="480" cy="40" r="2.5"/><circle cx="520" cy="40" r="2.5"/>
-          </g>
-          <text x="400" y="13" text-anchor="middle" fill="#94a3b8" font-size="13" data-ink="halo">${t.ch06_showerhead}</text>
-
-          <!-- ICP 高頻感應線圈 (13.56 MHz Coil) -->
-          <g stroke="#f59e0b" stroke-width="3" fill="none">
-            <circle cx="220" cy="110" r="14" opacity="${0.4 + (rfSourcePower / 1500) * 0.6}"/>
-            <circle cx="220" cy="150" r="14" opacity="${0.4 + (rfSourcePower / 1500) * 0.6}"/>
-            <circle cx="580" cy="110" r="14" opacity="${0.4 + (rfSourcePower / 1500) * 0.6}"/>
-            <circle cx="580" cy="150" r="14" opacity="${0.4 + (rfSourcePower / 1500) * 0.6}"/>
-          </g>
-          <text x="160" y="135" text-anchor="end" fill="#f59e0b" font-size="13" font-weight="700">${lang === 'en' ? 'ICP RF Source Coil' : 'ICP 高頻感應線圈'}</text>
-          <text x="160" y="150" text-anchor="end" fill="#94a3b8" font-size="13">13.56 MHz (${rfSourcePower} W)</text>
+        <svg viewBox="0 18 800 525" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'ICP Plasma Chamber Live Engine' : 'ICP 電漿腔體即時動態模擬'}">
+          <!-- 腔體外壁；右下是抽氣口 -->
+          ${shape('al', 'M196 84H212V477H388V493H196ZM604 84H588V477H574V493H604ZM412 477H538V493H412Z')}
+          ${go(556, 468, 556, 522, SLATE, 2)}
 
           <!-- 高密度電漿輝光區 (Plasma Glow Discharge) -->
-          <ellipse cx="400" cy="170" rx="${140 + (rfSourcePower / 1500) * 45}" ry="${70 + (rfSourcePower / 1500) * 25}" fill="rgba(113, 236, 227, ${plasmaBrightness})" filter="drop-shadow(0 0 18px rgba(56, 189, 248, 0.75))" class="anim-plasma"/>
-          <text x="400" y="165" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">${t.ch06_plasma_glow}</text>
-          <text x="400" y="185" text-anchor="middle" fill="#e0f2fe" font-size="13">${lang === 'en' ? "Ion density:" : "離子密度:"} ${ionFlux} × 10¹¹ cm⁻³ | ${lang === 'en' ? "Radicals:" : "自由基:"} F*, Cl*</text>
+          <path class="anim-plasma" d="M258 136H542Q574 136 574 168V${sheathTop - 24}Q574 ${sheathTop} 550 ${sheathTop}H250Q226 ${sheathTop} 226 ${sheathTop - 24}V168Q226 136 258 136Z" fill="#c4b5fd" fill-opacity="${(0.12 + drive * 0.42).toFixed(2)}"/>
 
-          <!-- 電漿鞘層 (Plasma Sheath - 暗區電壓降) -->
-          <rect x="240" y="${295 - sheathThickness}" width="320" height="${sheathThickness}" fill="rgba(15, 23, 42, 0.75)" stroke="#0284c7" stroke-dasharray="4 3"/>
-          <text x="630" y="230" fill="#38bdf8" font-size="13">${svgTextLines(t.ch06_sheath.replace(/ ?([(（])/, '\n$1').replace('space ', 'space\n') + '\n(-Vdc: ' + biasVoltage + ' V)', 630, 230)}</text>
+          ${box('glass', 196, 64, 408, 20, 2, 1.6)}
 
-          <!-- 離子加速垂直箭頭 -->
-          <g stroke="#71ece3" stroke-width="${1.5 + (rfBiasPower / 600) * 2.0}" opacity="0.9">
-            <line x1="320" y1="${295 - sheathThickness}" x2="320" y2="${295 - sheathThickness + ionArrowLength}"/>
-            <line x1="360" y1="${295 - sheathThickness}" x2="360" y2="${295 - sheathThickness + ionArrowLength}"/>
-            <line x1="400" y1="${295 - sheathThickness}" x2="400" y2="${295 - sheathThickness + ionArrowLength}"/>
-            <line x1="440" y1="${295 - sheathThickness}" x2="440" y2="${295 - sheathThickness + ionArrowLength}"/>
-            <line x1="480" y1="${295 - sheathThickness}" x2="480" y2="${295 - sheathThickness + ionArrowLength}"/>
+          <!-- 氣體噴淋板 (Showerhead)：介電窗下方的進氣夾層與小孔 -->
+          ${box(['#cfeefa', ''], 212, 84, 376, 14)}
+          ${box('glass', 212, 98, 376, 12)}
+          ${Array.from({ length: 13 }, (_, i) => 232 + i * 28).map(x => box(['#cfeefa', ''], x - 3, 97, 6, 14) + go(x, 112, x, 130, BLUE, 1.3)).join('')}
+          ${box('al', 587, 84, 44, 14)}
+          ${go(652, 91, 606, 91, BLUE, 1.8)}
+          ${label(660, 80, showerName, INK, 'start', true)}
+          ${label(660, 97, lang === 'en' ? showerGas.replace('HBr', '\nHBr') : showerGas.replace('Cl₂、', 'Cl₂、\n'), GREY)}
+
+          <!-- ICP 高頻感應線圈 (13.56 MHz Coil)：左右兩側的電流方向相反 -->
+          ${line('M172 40H254', SLATE, 1.6)}
+          ${dot(['#ffffff', SLATE], 158, 40, 15, 1.6)}${line('M148 40c3.4 -10 6.6 -10 10 0s6.6 10 10 0', VIOLET, 1.8)}
+          ${[44, 78, 112, 146].flatMap(d => [400 - d, 400 + d]).map(x => dot('cu', x, 46, 11, 1.8) + (x < 400 ? line(`M${x - 4} 42l8 8m0 -8l-8 8`, WARM, 1.6) : dot([WARM, ''], x, 46, 3))).join('')}
+          ${label(136, 37, lang === 'en' ? 'ICP RF Source Coil' : 'ICP 高頻感應線圈', RISK, 'end', true)}
+          ${label(136, 54, `13.56 MHz (${rfSourcePower} W)`, GREY, 'end')}
+
+          <!-- 線圈的磁場穿過介電窗，把能量送進電漿；功率越高線越深 -->
+          <g opacity="${(0.35 + drive * 0.6).toFixed(2)}">
+            ${[305, 495].map(x => line(`M${x - 34} 52V84C${x - 34} 178 ${x + 34} 178 ${x + 34} 84V52M${x - 74} 58V84C${x - 74} 246 ${x + 74} 246 ${x + 74} 84V58`, VIOLET, 1.5, '5 4')).join('')}
           </g>
 
-          <!-- 300mm 晶圓載台與靜電吸盤 (ESC) -->
-          <rect x="250" y="295" width="300" height="8" rx="2" fill="#38bdf8"/>
-          <text x="160" y="302" text-anchor="end" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? "300mm wafer" : "300mm 晶圓"}</text>
-          
-          <rect x="230" y="305" width="340" height="45" rx="3" fill="#1e293b" stroke="#0284c7" stroke-width="1.5"/>
-          <text x="400" y="325" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${t.ch06_esc}</text>
-          <text x="400" y="342" text-anchor="middle" fill="#94a3b8" font-size="13">${lang === 'en' ? "Backside He cooling (10 Torr, 25°C)" : "He 背面氦氣冷卻 (10 Torr, 25°C)"}</text>
+          <!-- 電漿裡的離子、電子與自由基 -->
+          ${spots(0).slice(0, ionCount).map(p => ion(...p)).join('')}
+          ${spots(1).slice(0, ionCount).map(p => electron(...p)).join('')}
+          ${spots(2).slice(0, Math.round(12 + ionFlux * 9)).map(p => radical(...p)).join('')}
+          ${label(14, 180, glowName.replace('Plasma Glow', '\nPlasma Glow') + '\n' + glowParts, INK, 'start', true)}
+          ${leader(134, 176, 232, 176)}
+          ${ion(20, 234)}
+          ${label(32, 239, `${lang === 'en' ? 'Ion density:' : '離子密度:'}\n${ionFlux} × 10¹¹ cm⁻³`, VIOLET)}
+          ${radical(20, 280)}
+          ${label(32, 285, `${lang === 'en' ? 'Radicals:' : '自由基:'} F*, Cl*`, '#115e59')}
+
+          <!-- 電漿鞘層 (Plasma Sheath - 暗區電壓降)：偏壓越高，鞘層越厚、離子加速越久 -->
+          <rect x="240" y="${sheathTop}" width="320" height="${sheathThickness}" fill="#e2e8f0"/>
+          ${line(`M240 ${sheathTop}H560`, SLATE, 1.2, '5 4')}
+          ${Array.from({ length: hits }, (_, i) => 262 + (276 * (i + 0.5)) / hits).map(x => go(x, sheathTop, x, waferTop - 1, VIOLET, 1.3 + (rfBiasPower / 600) * 1.6)).join('')}
+          ${label(626, 322, t.ch06_sheath.replace(/ ?([(（])/, '\n$1').replace('space ', 'space\n') + `\n(-Vdc: ${biasVoltage} V)`, INK)}
+          ${leader(620, 336, 551, waferTop - sheathThickness / 2)}
+
+          <!-- 300mm 晶圓、背面氦氣溝槽與靜電吸盤 (ESC) -->
+          ${box('si', 252, waferTop, 296, 9, 1, 1.4)}
+          ${label(148, 393, lang === 'en' ? '300mm wafer' : '300mm 晶圓', INK, 'end', true)}
+          ${leader(154, 389, 256, 389)}
+          ${box('water', 252, 393, 296, 6, 0, 0.8)}
+          ${shape('al', `M245 464V399${Array.from({ length: 11 }, (_, i) => `H${258 + i * 27}V393h14V399`).join('')}H555V464Z`)}
+          ${box('w', 268, 404, 124, 4, 0, 0.8)}${box('w', 408, 404, 124, 4, 0, 0.8)}
+          ${label(400, 427, lang === 'en' ? t.ch06_esc.replace(' + ', '\n+ ') : t.ch06_esc, INK, 'middle', true, 15)}
+          ${label(400, lang === 'en' ? 457 : 448, lang === 'en' ? 'Backside He cooling (10 Torr, 25°C)' : 'He 背面氦氣冷卻 (10 Torr, 25°C)', GREY, 'middle')}
 
           <!-- 下方 RF 偏壓產生器 (RF Bias Generator) -->
-          <rect x="330" y="365" width="140" height="30" rx="3" fill="#0f172a" stroke="#0284c7"/>
-          <text x="400" y="384" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? `RF Bias (${rfBiasPower} W)` : `射頻偏壓（${rfBiasPower} W）`}</text>
-          <path d="M 400,350 L 400,365" stroke="#0284c7" stroke-width="2"/>
+          ${box('al', 393, 464, 14, 37)}
+          ${dot(['#ffffff', SLATE], 400, 517, 17, 1.6)}${line('M389 517c3.7 -11 7.3 -11 11 0s7.3 11 11 0', VIOLET, 1.8)}
+          ${label(426, 522, lang === 'en' ? `RF Bias (${rfBiasPower} W)` : `射頻偏壓（${rfBiasPower} W）`, INK, 'start', true)}
         </svg>
       `;
 
@@ -144,63 +186,61 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
         </div>
       `;
 
-      // 溝槽截面動態座標
-      const leftMaskEdge = 170;
-      const rightMaskEdge = 310;
-      const trenchBottomY = 270;
-      const trenchTopY = 40;
-      const undercutOffset = undercutNm * 0.6;
-      const botOffset = Math.round((90 - parseFloat(profileAngle)) * 1.5);
-
-      const pathData = `
-        M 30,${trenchTopY}
-        L ${leftMaskEdge},${trenchTopY}
-        C ${leftMaskEdge - undercutOffset},${trenchTopY + 30} ${leftMaskEdge + botOffset},${trenchBottomY - 40} ${leftMaskEdge + botOffset},${trenchBottomY}
-        L ${rightMaskEdge - botOffset},${trenchBottomY}
-        C ${rightMaskEdge - botOffset},${trenchBottomY - 40} ${rightMaskEdge + undercutOffset},${trenchTopY + 30} ${rightMaskEdge},${trenchTopY}
-        L 450,${trenchTopY}
-        L 450,330
-        L 30,330
-        Z
-      `;
+      // 溝槽截面：依側壁傾角與側蝕量計算，圖上的角度就是印出的角度
+      const top = 118, floor = 448, mouthL = 320, mouthR = 480;
+      const cut = undercutNm; // 1 nm 畫 1 單位，從光阻正下方往外吃
+      const lean = (floor - top) * Math.tan((90 - parseFloat(profileAngle)) * Math.PI / 180);
+      const bend = Math.min(18, cut);
+      const wallX = y => cut - lean * (y - top) / (floor - top); // 側壁相對光阻邊緣往外的距離
+      const wall = (edge, out) => `${edge + out * cut} ${top}L${edge + out * wallX(floor)} ${floor}`;
+      const protectedWall = anisotropy > 0.65;
+      const film = (edge, out) => shape(['#bbf7d0', '#15803d'], `M${wall(edge, out)}h${-out * 7}L${edge + out * (cut - 7)} ${top}Z`, 1.3);
+      // 離子：氣壓越高、碰撞越多，方向越散；箭頭停在底部或先碰到的側壁
+      const spread = Math.max(0, chamberPressure - 15) / 65 * 0.18;
+      const ionWidth = 1.5 + (biasVoltage / 700) * 1.9;
+      const ions = [-48, -16, 16, 48].map((dx, k) => {
+        const slope = [-1, 0.6, -0.5, 0.9][k] * spread;
+        let x = 400 + dx, y = 42;
+        while (y < floor - 2 && (y < top || Math.abs(x + slope - 400) < 80 + wallX(y) - (protectedWall ? 8 : 1))) { x += slope; y += 1; }
+        return go(400 + dx, 42, x, y, VIOLET, ionWidth);
+      }).join('');
+      const deg = parseFloat(profileAngle) * Math.PI / 180, cornerX = mouthR + wallX(floor);
+      const arcR = 40, upright = parseFloat(profileAngle) >= 88;
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Anisotropic Etch Profile Live Engine' : '非等向性蝕刻輪廓即時動態模擬'}">
-          <g transform="translate(160, 35)">
-            <!-- 矽基底與動態輪廓溝槽 -->
-            <path d="${pathData}" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+        <svg viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Anisotropic Etch Profile Live Engine' : '非等向性蝕刻輪廓即時動態模擬'}">
+          <!-- 矽基底與動態輪廓溝槽 -->
+          ${shape('si', `M60 ${top}H${mouthL - cut}L${wall(mouthL, -1)}H${cornerX}L${mouthR + cut} ${top}H740V506H60Z`, 1.6)}
 
-            <!-- 光阻遮罩 (Photoresist Mask) -->
-            <rect x="30" y="0" width="${leftMaskEdge - 30}" height="40" fill="#fde68a" stroke="#b45309" opacity="0.95"/>
-            <rect x="${rightMaskEdge}" y="0" width="${450 - rightMaskEdge}" height="40" fill="#fde68a" stroke="#b45309" opacity="0.95"/>
-            <text x="100" y="25" text-anchor="middle" fill="#09131b" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Photoresist\nmask (PR)", 100, 17, 15) : "光阻遮罩 (PR)"}</text>
-            <text x="380" y="25" text-anchor="middle" fill="#09131b" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Photoresist\nmask (PR)", 380, 17, 15) : "光阻遮罩 (PR)"}</text>
+          <!-- 側壁鈍化聚合物膜 (Passivation Film, 如 CFx) -->
+          ${protectedWall ? `
+            ${film(mouthL, -1)}${film(mouthR, 1)}
+            ${label(210, 236, lang === 'en' ? 'CFx sidewall\npassivation' : '側壁 CFx 鈍化膜', '#115e59', 'middle', true)}
+            ${leader(264, 232, mouthL - wallX(232) + 3.5, 232)}
+          ` : `
+            ${label(174, 172, lang === 'en' ? 'Weak\npassivation:\nundercut' : '鈍化不足 (底切)', RISK, 'middle', true)}
+            ${go(232, 168, mouthL - wallX(160) - 5, 160, WARM, 1.6)}
+          `}
 
-            <!-- 側壁鈍化聚合物膜 (Passivation Film, 如 CFx) -->
-            ${anisotropy > 0.65 ? `
-              <path d="M ${leftMaskEdge},${trenchTopY} C ${leftMaskEdge - undercutOffset},${trenchTopY + 30} ${leftMaskEdge + botOffset},${trenchBottomY - 40} ${leftMaskEdge + botOffset},${trenchBottomY}" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
-              <path d="M ${rightMaskEdge},${trenchTopY} C ${rightMaskEdge + undercutOffset},${trenchTopY + 30} ${rightMaskEdge - botOffset},${trenchBottomY - 40} ${rightMaskEdge - botOffset},${trenchBottomY}" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
-              <text x="${leftMaskEdge - 74}" y="150" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("CFx sidewall\npassivation", leftMaskEdge - 74, 150, 16) : "側壁 CFx 鈍化膜"}</text>
-            ` : `
-              <text x="${leftMaskEdge - 34}" y="144" text-anchor="end" fill="#ef4444" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Weak\npassivation:\nundercut", leftMaskEdge - 34, 144, 14) : "鈍化不足 (底切)"}</text>
-            `}
+          <!-- 光阻遮罩 (Photoresist Mask) -->
+          ${box('res', 60, 70, mouthL - 60, 48)}${box('res', mouthR, 70, 740 - mouthR, 48)}
+          ${[190, 610].map(x => label(x, lang === 'en' ? 91 : 99, lang === 'en' ? 'Photoresist\nmask (PR)' : '光阻遮罩 (PR)', INK, 'middle', true)).join('')}
 
-            <!-- 垂直高能離子轟擊 (打擊底部) -->
-            <g stroke="#38bdf8" stroke-width="${1.5 + (biasVoltage / 700) * 2}" opacity="0.9">
-              <line x1="210" y1="10" x2="210" y2="255" stroke-dasharray="5 3"/>
-              <line x1="240" y1="10" x2="240" y2="255" stroke-dasharray="5 3"/>
-              <line x1="270" y1="10" x2="270" y2="255" stroke-dasharray="5 3"/>
-            </g>
-            <text x="${rightMaskEdge + 32}" y="96" text-anchor="start" fill="#38bdf8" font-size="13" font-weight="700">${lang === 'en' ? svgTextLines("Vertical ion\nimpact\n(Ar⁺, CF₃⁺)", rightMaskEdge + 32, 96, 14) : svgTextLines("垂直離子轟擊\n(Ar⁺, CF₃⁺)", rightMaskEdge + 32, 96, 16)}</text>
+          <!-- 垂直高能離子轟擊 (打擊底部) -->
+          ${label(400, 24, lang === 'en' ? 'Vertical ion impact (Ar⁺, CF₃⁺)' : '垂直離子轟擊 (Ar⁺, CF₃⁺)', VIOLET, 'middle', true)}
+          ${ions}
 
-            <!-- 底部化學揮發反應 (SiF4) -->
-            <text x="240" y="${trenchBottomY + 22}" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Product desorption (SiF₄ ↑)" : "反應脫附 (SiF₄ ↑)"}</text>
-            
-            <!-- 垂直度與角度標註 -->
-            <text x="${rightMaskEdge + 12}" y="${trenchBottomY - 12}" fill="${anisotropy > 0.85 ? '#10b981' : '#f59e0b'}" font-size="13" font-weight="750">
-              ${profileAngle}°
-            </text>
-          </g>
+          <!-- 自由基飄進溝槽，落在底部反應；揮發產物從溝槽離開 -->
+          ${[[288, 50], [316, 38], [338, 60], [368, 104], [367, 176], [369, 262], [366, 350], [368, 442], [400, 442]].map(p => radical(...p)).join('')}
+          ${label(272, 54, lang === 'en' ? 'Radicals' : '自由基', '#115e59', 'end', true)}
+          ${[[432, 418], [433, 318], [431, 214], [434, 112], [462, 56], [500, 46]].map(p => product(...p)).join('')}
+          ${[[432, 400, 432, 340], [433, 300, 433, 236], [432, 196, 432, 134]].map(p => go(...p, TEAL, 1.5)).join('')}
+          ${label(518, 50, lang === 'en' ? 'Product desorption (SiF₄ ↑)' : '反應脫附 (SiF₄ ↑)', '#115e59', 'start', true)}
+
+          <!-- 垂直度與角度標註：底面延長線與側壁的夾角 -->
+          ${line(`M${cornerX} ${floor}h66`, SLATE, 1.2, '4 3')}
+          ${line(`M${cornerX + arcR} ${floor}A${arcR} ${arcR} 0 0 0 ${(cornerX + arcR * Math.cos(deg)).toFixed(1)} ${(floor - arcR * Math.sin(deg)).toFixed(1)}`, upright ? TEAL : WARM, 1.8)}
+          ${label(cornerX + 46, floor - 18, `${profileAngle}°`, upright ? '#115e59' : RISK, 'start', true)}
         </svg>
       `;
 
@@ -225,39 +265,50 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
       footerNote = lang === 'en' ? 'Anisotropic etching combines ion bombardment to break the bottom lattice, radical reactions to form volatile products, and sidewall passivation to prevent lateral undercut. Together, these mechanisms produce straight nanoscale trenches with aspect ratios above 20:1.' : '非等向性蝕刻的核心在於「物理離子轟擊打碎底部晶格 + 化學自由基結合揮發 + 側壁鈍化膜保護免於橫向掏空」，三位一體實現深寬比超過 20:1 的筆直奈米溝槽。';
     } else {
       // 異常與微負載效應 (Anomalies & RIE Lag)
+      // 四格同尺寸：同一條溝槽，差別只在側壁、光阻邊緣與挖得多深
+      const top = 112, floor = 352, base = 392;
+      const films = (l, r, y1, y2) => box(['#bbf7d0', '#15803d'], l, y1, 6, y2 - y1, 0, 1.2) + box(['#bbf7d0', '#15803d'], r - 6, y1, 6, y2 - y1, 0, 1.2);
+      const masks = (x0, l, r, x1) => box('res', x0, top - 30, l - x0, 30) + box('res', r, top - 30, x1 - r, 30);
+      const heads = [t.ch06_profile_ideal.replace(' Anisotropic ', '\nAnisotropic '), t.ch06_profile_undercut, t.ch06_profile_bowing.replace('(Ion scattering from', '(Ion scattering\nfrom'), t.ch06_profile_lag].map(s => s.replace(/ ?([(（])/, '\n$1'));
+
       viewportHtml = `
-        <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Etch Anomalies' : '蝕刻異常缺陷示意'}">
-          <!-- 1. 正常垂直 (Ideal) -->
-          <g transform="translate(60, 70)">
-            <text text-anchor="middle" fill="#10b981" font-size="13" font-weight="700">${svgTextLines(t.ch06_profile_ideal.replace(' Anisotropic ', '\nAnisotropic ').replace(/ ?([(（])/, '\n$1'), 70, -35)}</text>
-            <path d="M 10,40 L 45,40 L 45,220 L 95,220 L 95,40 L 130,40 L 130,240 L 10,240 Z" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
-            <rect x="10" y="25" width="35" height="15" fill="#fde68a" stroke="#b45309"/>
-            <rect x="95" y="25" width="35" height="15" fill="#fde68a" stroke="#b45309"/>
+        <svg viewBox="0 0 800 436" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'Etch Anomalies' : '蝕刻異常缺陷示意'}">
+          <!-- 1. 正常垂直 (Ideal)：兩側都有鈍化膜，離子直直打到底 -->
+          <g transform="translate(14, 0)">
+            ${label(85, 24, heads[0], '#115e59', 'middle', true)}
+            ${shape('si', `M0 ${top}H52V${floor}H118V${top}H170V${base}H0Z`, 1.6)}
+            ${films(52, 118, top, floor)}${masks(0, 52, 118, 170)}
+            ${[72, 85, 98].map(x => go(x, 84, x, floor - 2, VIOLET, 1.8)).join('')}
           </g>
 
-          <!-- 2. 底切掏空 (Undercut) -->
-          <g transform="translate(240, 70)">
-            <text text-anchor="middle" fill="#ef4444" font-size="13" font-weight="700">${svgTextLines(t.ch06_profile_undercut.replace(/ ?([(（])/, '\n$1'), 70, -35)}</text>
-            <path d="M 10,40 L 45,40 Q 20,110 45,220 L 95,220 Q 120,110 95,40 L 130,40 L 130,240 L 10,240 Z" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
-            <rect x="10" y="25" width="35" height="15" fill="#fde68a" stroke="#b45309"/>
-            <rect x="95" y="25" width="35" height="15" fill="#fde68a" stroke="#b45309"/>
+          <!-- 2. 底切掏空 (Undercut)：緊貼光阻下方沒有鈍化膜，自由基從那裡往旁邊吃 -->
+          <g transform="translate(204, 0)">
+            ${label(85, 24, heads[1], RISK, 'middle', true)}
+            ${shape('si', `M0 ${top}H22C24 ${top + 52} 50 ${top + 66} 52 ${top + 118}V${floor}H118V${top + 118}C120 ${top + 66} 146 ${top + 52} 148 ${top}H170V${base}H0Z`, 1.6)}
+            ${films(52, 118, top + 118, floor)}${masks(0, 52, 118, 170)}
+            ${go(70, top + 34, 34, top + 26, WARM, 2)}${go(100, top + 34, 136, top + 26, WARM, 2)}
+            ${[[72, 96], [97, 100], [78, top + 35], [92, top + 35], [44, top + 12], [126, top + 12], [48, top + 45], [122, top + 45]].map(p => radical(...p)).join('')}
           </g>
 
-          <!-- 3. 側壁鼓出 (Bowing) -->
-          <g transform="translate(420, 70)">
-            <text text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="700">${svgTextLines(t.ch06_profile_bowing.replace(/ ?([(（])/, '\n$1'), 70, -35)}</text>
-            <path d="M 10,40 L 45,40 Q 30,100 45,220 L 95,220 Q 110,100 95,40 L 130,40 L 130,240 L 10,240 Z" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
-            <rect x="10" y="25" width="35" height="15" fill="#fde68a" stroke="#b45309"/>
-            <rect x="95" y="25" width="35" height="15" fill="#fde68a" stroke="#b45309"/>
+          <!-- 3. 側壁鼓出 (Bowing)：光阻邊緣磨斜，離子彈向對面側壁的中段 -->
+          <g transform="translate(394, 0)">
+            ${label(85, 24, heads[2], RISK, 'middle', true)}
+            ${shape('si', `M0 ${top}H52C52 ${top + 42} 30 ${top + 60} 30 ${top + 108}S52 ${top + 176} 52 ${floor}H118C118 ${top + 210} 140 ${top + 160} 140 ${top + 108}S118 ${top + 42} 118 ${top}H170V${base}H0Z`, 1.6)}
+            ${shape('res', `M0 ${top - 30}H36L52 ${top}H0ZM170 ${top - 30}H134L118 ${top}H170Z`)}
+            ${line(`M44 68V${top - 15}M126 68V${top - 15}`, VIOLET, 2)}
+            ${go(44, top - 15, 138, top + 100, VIOLET, 2)}${go(126, top - 15, 32, top + 100, VIOLET, 2)}
           </g>
 
-          <!-- 4. RIE 延遲 (RIE Lag) -->
-          <g transform="translate(600, 70)">
-            <text text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${svgTextLines(t.ch06_profile_lag.replace(' / ', '\n/ ').replace(/ ?([(（])/, '\n$1'), 70, -35)}</text>
-            <!-- 寬槽 (深) -->
-            <path d="M 10,40 L 30,40 L 30,220 L 70,220 L 70,40 L 85,40 L 85,150 L 105,150 L 105,40 L 130,40 L 130,240 L 10,240 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="10" y="258" text-anchor="start" fill="#38bdf8" font-size="13">${lang === 'en' ? "Wide trench: deep" : "寬槽深"}</text>
-            <text x="10" y="273" text-anchor="start" fill="#ef4444" font-size="13">${lang === 'en' ? "Narrow trench: shallow" : "窄孔淺"}</text>
+          <!-- 4. RIE 延遲 (RIE Lag)：同一段時間，自由基進不了窄孔，窄孔挖得淺 -->
+          <g transform="translate(584, 0)">
+            ${label(101, 24, heads[3], RISK, 'middle', true)}
+            ${shape('si', `M0 ${top}H24V${floor}H98V${top}H138V${top + 138}H158V${top}H202V${base}H0Z`, 1.6)}
+            ${box('res', 0, top - 30, 24, 30)}${box('res', 98, top - 30, 40, 30)}${box('res', 158, top - 30, 44, 30)}
+            ${[[40, 96], [74, 104], [52, 138], [82, 160], [38, 182], [66, 206], [46, 240], [80, 262], [36, 292], [62, 318], [40, 345], [82, 345], [148, 104], [138, 74], [160, 72], [148, 58]].map(p => radical(...p)).join('')}
+            ${line(`M98 ${floor}H190`, SLATE, 1.2, '4 3')}
+            ${go(148, top + 142, 148, floor - 2, WARM, 1.6)}
+            ${label(54, 412, lang === 'en' ? 'Wide trench:\ndeep' : '寬槽深', '#115e59', 'middle', true)}
+            ${label(lang === 'en' ? 156 : 148, 412, lang === 'en' ? 'Narrow trench:\nshallow' : '窄孔淺', RISK, 'middle', true)}
           </g>
         </svg>
       `;

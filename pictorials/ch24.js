@@ -1,4 +1,4 @@
-// ch24 的段落實物示意圖繪製函式（自 pictorials.js 依章拆出，函式內容未改）；共用配色與工具在 pictorials/shared.js。
+// ch24 的段落實物示意圖與小場景繪製函式；共用配色與工具在 pictorials/shared.js，小場景工具在 pictorials/scenes.js。
 // 章節頁經 section-diagrams.js 的 loadSectionDiagrams 只載入本章這一檔。
 import {
   INK,
@@ -20,47 +20,196 @@ import {
   METAL_GATE,
   card,
   tick,
-  HOT,
   bell,
-  memGrid,
   chipBox
 } from './shared.js';
+import { box, shape, dot, line, go, bad, good, ring, axes, plot, heat, SLATE, WARM } from './scenes.js';
 
+// ── 小場景（4.5.0）：軟硬體協同。共用的小零件：記憶單元、時脈、感測燈、溫度計 ──
+const at24 = (x, y, s, svg) => `<g transform="translate(${x} ${y}) scale(${s})">${svg}</g>`;
+// 記憶單元畫成小杯子，水位是電荷；f 是剩下的比例
+const cup24 = (x, y, w, h, f, c = ['#99f6e4', TEAL], low = false) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#ffffff"/>` + (f > 0 ? `<rect x="${x}" y="${(y + h * (1 - f)).toFixed(1)}" width="${w}" height="${(h * f).toFixed(1)}" rx="${f > 0.85 ? 2 : 0}" fill="${c[0]}"/>` : '') + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="none" stroke="${low ? WARM : c[1]}" stroke-width="1.3"/>`;
+// 時脈：ps 是每個半週期的寬度
+const clock24 = (x, y, h, ps, c = SLATE, sw = 2.4) => { let up = false, xx = x, d = `M${x} ${y + h}`; ps.forEach(p => { up = !up; d += `V${up ? y : y + h}H${(xx += p)}`; }); return line(d, c, sw); };
+const thermo24 = (x, y, h, f, c) => box(['#ffffff', SLATE], x - 3.5, y, 7, h - 5, 3.5) + dot([c, SLATE], x, y + h - 6, 6) + line(`M${x} ${y + h - 8}V${y + 4 + (1 - f) * (h - 18)}`, c, 3.4);
+const dip24 = (x, y, w) => `M${x} ${y}H${x + w * 0.3}C${x + w * 0.36} ${y} ${x + w * 0.37} ${y + 24} ${x + w * 0.43} ${y + 24}C${x + w * 0.5} ${y + 24} ${x + w * 0.5} ${y - 3} ${x + w * 0.6} ${y - 3}C${x + w * 0.67} ${y - 3} ${x + w * 0.67} ${y + 1} ${x + w * 0.76} ${y + 1}H${x + w}`;
 
-// ch24 ECC：兩種粒子打翻同一個位元（軟錯誤）；體質較弱的單元只畫成陣列中較淡的一格、不加箭頭，和軟錯誤分開標
-// （技術審查修正）。中段是資料加檢查位元，右段是兩種結果，下方是晶片內部與系統層級的 ECC 兩件事
+// 供電網路：電阻與電感串在電源和晶片之間；電流一跳，電壓先往下掉一段（電感項），穩定後仍比原本低一點（電阻項）
+const pdnDroop = () => dot(['#ffffff', SLATE], 14, 22, 7, 2) + line('M11 22h6M14 19v6', SLATE, 1.8) + line('M21 22H30l3 -6 5 12 5 -12 5 12 5 -12 3 6h7', SLATE, 2) + line('M63 22c0 -9 9 -9 9 0c0 -9 9 -9 9 0c0 -9 9 -9 9 0h22', SLATE, 2) + line('M101 22v7M95 29h12M95 33h12M101 33v7M96 40h10', SLATE, 2)
+  + box('die', 114, 10, 26, 24, 2) + [15, 22, 29].map(y => line(`M110 ${y}h4M140 ${y}h4`, SLATE, 1.6)).join('') + line('M62 46V84', '#94a3b8', 1.4, '3 3') + line('M10 60H62V48H140', '#64748b', 2.2) + line('M10 66H140', '#94a3b8', 1.2, '4 3') + line('M10 66H62C68 66 69 84 76 84C83 84 84 68 92 68C99 68 99 72 107 72H140', WARM, 2.8);
+// 左：功耗隨頻率快速上升；右：發熱（彎的）與散熱（直的）兩條線相交，超過第二個交點就壓不住
+const powerHeat = () => axes(10, 12, 50, 66) + plot(12, 16, 46, 60, t => 0.06 + 0.9 * t ** 3, WARM, 2.8) + axes(82, 12, 56, 66) + line('M84 74L136 22', BLUE, 2.6) + line('M84 62C104 58 118 50 126 32C129 26 131 20 132 14', WARM, 2.8) + dot(['#ffffff', TEAL], 99, 58.5, 4, 2.4) + ring(127, 31, 7);
+// 資料加檢查位元；一次錯幾個位元的機率往右遞減，超過可更正的上限就是錯誤尾
+const errorTail = () => Array.from({ length: 13 }, (_, i) => box(i < 8 ? 'die' : 'res', 10 + i * 10, 8, 8, 9, 1)).join('') + axes(12, 26, 124, 54) + [0.62, 0.96, 0.78, 0.5, 0.29, 0.16, 0.08].map((v, i) => box(i < 4 ? 'hbm' : 'hot', 17 + i * 16, 79 - v * 48, 11, v * 48, 1)).join('') + line('M79.5 24V80', TEAL, 2.2, '4 3') + go(84, 34, 112, 34, WARM, 2);
+
+// 電壓瞬間掉到下限以下，資料比時脈邊緣晚到
+const droopMiss = () => line(dip24(8, 14, 134), WARM, 2.8) + line('M8 30H142', '#64748b', 1.6, '5 3') + clock24(8, 48, 12, [30, 30, 30, 30, 14]) + line('M68 44V84', SLATE, 1.8, '3 3') + line('M8 82H82l6 -12H136', BLUE, 2.8) + line('M8 70H82l6 12H136', BLUE, 2.8) + bad(112, 76, 7);
+// 偵測到壓降就把這一個時脈週期拉長，資料趕得上
+const stretchPeriod = () => line(dip24(8, 14, 134), WARM, 2.8) + line('M8 30H142', '#64748b', 1.6, '5 3') + clock24(8, 48, 12, [30, 60, 24, 20]) + go(68, 54, 42, 54, TEAL, 1.8) + go(68, 54, 94, 54, TEAL, 1.8) + line('M98 44V84', SLATE, 1.8, '3 3') + line('M8 82H78l6 -12H136', BLUE, 2.8) + line('M8 70H78l6 12H136', BLUE, 2.8) + good(112, 76, 7);
+const alu24 = (x, y, s = 1, m = 'steel') => at24(x, y, s, shape(m, 'M0 0H22L27 9L32 0H54L44 28H10Z', 1.6) + line('M22 15h10M27 10v10', SLATE, 2.4));
+const bits24 = (x, y, on, wrong = -1) => on.map((v, i) => box(i === wrong ? 'hot' : v ? ['#0f766e', '#0f766e'] : ['#ffffff', TEAL], x + i * 9, y, 7, 9, 1)).join('');
+// 加法器算錯了，旁邊的警示燈卻沒亮
+const wrongSum = () => bits24(14, 8, [1, 0, 1, 1]) + bits24(62, 8, [0, 1, 1, 0]) + line('M32 18v9M80 18v9', SLATE, 2) + alu24(29, 28, 1) + go(56, 58, 56, 68, SLATE, 2) + bits24(34, 70, [1, 1, 0, 0, 1], 2) + ring(55.5, 74.5, 10)
+  + line('M112 60v-18a10 10 0 0 1 20 0v18Z', '#94a3b8', 2.4) + shape(['#e2e8f0', '#94a3b8'], 'M112 60V44a10 10 0 0 1 20 0v16Z') + box('steel', 107, 60, 30, 6, 1);
+// 旁路用餘數再驗一次，兩邊不一致就舉旗
+const residueCheck = () => alu24(8, 10, 0.95) + alu24(78, 12, 0.62, ['#ccfbf1', TEAL]) + line('M34 4v6M52 4v6M88 6v6M102 6v6', SLATE, 2) + go(34, 38, 34, 50, SLATE, 2) + bits24(12, 52, [1, 1, 0, 0, 1], 2) + line('M34 62v12H54', SLATE, 2) + line('M95 31v26H82', TEAL, 2) + go(54, 74, 60, 74, SLATE, 2) + shape(['#ffffff', TEAL], 'M74 58l15 15 -15 15 -15 -15Z', 2) + line('M68 70h12M68 76h12M77 66l-6 14', WARM, 2)
+  + go(90, 73, 108, 73, WARM, 2.2) + line('M116 84V40', SLATE, 2.4) + shape([WARM, WARM], 'M117 40h24l-7 8 7 8h-24Z');
+const bell24 = (c, w, h, base) => `M${c - w} ${base}C${c - w / 2} ${base} ${c - w / 3} ${base - h} ${c} ${base - h}S${c + w / 2} ${base} ${c + w} ${base}`;
+// 同一頁一直讀，相鄰頁的電荷分布往右漂過讀取電壓
+const readDisturb = () => [0, 1, 2].map(r => box(r === 1 ? 'res' : 'steel', 30, 8 + r * 11, 82, 8, 1) + [0, 1, 2, 3, 4, 5].map(c => box(r === 1 ? ['#ffffff', '#b45309'] : ['#fdba74', WARM], 35 + c * 13, 9.5 + r * 11, 8, 5, 1, 1)).join('')).join('') + [0, 1, 2].map(i => go(8 + i * 7, 23, 14 + i * 7, 23, '#b45309', 1.8)).join('') + go(120, 20, 120, 11, WARM, 1.8) + go(120, 26, 120, 35, WARM, 1.8)
+  + line('M8 82H142', SLATE, 1.8) + line(bell24(40, 26, 32, 82), '#94a3b8', 2, '4 3') + `<path d="${bell24(56, 30, 30, 82)}" fill="#fdba74" fill-opacity=".55" stroke="${WARM}" stroke-width="2.4"/>` + `<path d="${bell24(112, 24, 32, 82)}" fill="#bae6fd" stroke="${BLUE}" stroke-width="2"/>` + line('M74 44V86', TEAL, 2.4, '4 3') + go(38, 46, 54, 46, WARM, 2);
+// 還讀得出來時就在背景整塊搬走，新區塊裡電荷重新寫滿
+const blockCopy = () => [[8, true], [92, false]].map(([x, old]) => box('steel', x, 10, 50, 70, 3) + [0, 1, 2, 3].flatMap(r => [0, 1, 2].map(c => cup24(x + 5 + c * 14.5, 15 + r * 16, 11, 13, old ? [0.45, 0.6, 0.35, 0.55][(r * 2 + c) % 4] : 0.92, ['#99f6e4', TEAL], old))).join('')).join('') + [27, 45, 63].map(y => go(63, y, 87, y, TEAL, 2.4)).join('');
+
+// ch24 ECC：兩種粒子打翻同一個位元（軟錯誤）；體質較弱的單元只畫成陣列中較淡的一格、不加箭頭，和軟錯誤分開標（技術審查修正）。
+// 中段是八格資料加五格檢查位元：依本章 2^r ≥ k＋r＋1，八格資料要更正一個錯需要四格，再加一格整體同位才能偵測兩個錯；
+// 右段兩種結果都保留檢查位元，上面那列把錯的位元改回來，下面兩個錯只能偵測。下方是晶片內部與系統層級的 ECC 兩件事
 function eccSoftErrors(spec, en, kit) {
-  const { L, t, para, arrow } = tools(spec, en, kit);
-  const y0 = 12, cell = (x, y, kind) => `<rect x="${x}" y="${y}" width="16" height="12" rx="2" fill="${kind === 'flip' ? '#ffffff' : kind === 'weak' ? '#ccfbf1' : TEAL_L}" stroke="${kind === 'flip' ? RED : kind === 'weak' ? MUTED : TEAL}" stroke-width="${kind === 'flip' ? 1.8 : 0.8}"${kind === 'weak' ? ' stroke-dasharray="2 2"' : ''}/>`;
+  const { L, t, para, breakAt, arrow } = tools(spec, en, kit);
+  const y0 = 12, cell = (x, y, kind) => `<rect x="${x}" y="${y}" width="16" height="12" rx="2" fill="${kind === 'flip' ? '#fdba74' : kind === 'weak' ? '#ccfbf1' : TEAL_L}" stroke="${kind === 'flip' ? RED : kind === 'weak' ? MUTED : TEAL}" stroke-width="${kind === 'flip' ? 2 : 1}"${kind === 'weak' ? ' stroke-dasharray="2 2"' : ''}/>`;
   let svg = `<rect x="26" y="${y0 + 58}" width="196" height="104" rx="6" fill="${LIGHT}" stroke="${INK_2}" stroke-width="1.4"/>`;
   for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) svg += cell(42 + c * 21, y0 + 70 + r * 18, r === 1 && c === 5 ? 'flip' : r === 3 && c === 1 ? 'weak' : '');
   const fx = 42 + 5 * 21 + 8, fy = y0 + 70 + 18 + 6;
   // 宇宙射線的粒子從上方射入；封裝材料的放射性物質從封裝內部發出
-  svg += arrow(fx + 34, y0 + 24, fx + 3, fy - 5, RED, 1.6) + `<circle cx="${fx - 46}" cy="${y0 + 150}" r="5" fill="${AMBER_L}" stroke="${AMBER}"/>` + [0, 120, 240].map(a => `<path d="M${fx - 46} ${y0 + 150} l${(7 * Math.cos((a - 90) * Math.PI / 180)).toFixed(1)} ${(7 * Math.sin((a - 90) * Math.PI / 180)).toFixed(1)}" stroke="${AMBER}" stroke-width="2.4"/>`).join('')
-    + arrow(fx - 40, y0 + 145, fx - 4, fy + 5, AMBER, 1.6);
-  svg += para(fx + 40, y0 + 22, L('cosmic'), 110, 10.5, RED, 'start', 600).svg + para(26, y0 + 184, L('radio'), 196, 10.5, AMBER, 'start', 600).svg;
-  svg += para(26, y0 + 22, L('flip'), 160, 11, RED, 'start', 700).svg + t(fx - 22, y0 + 50, L('soft'), 11, RED, 'end', 800) + `<path d="M${fx - 20} ${y0 + 47} L${fx - 2} ${fy - 6}" stroke="${RED}" stroke-dasharray="2 2"/>`;
-  const yw = y0 + 184 + para(0, 0, L('radio'), 196, 10.5).height + 4;
-  const weak = para(40, yw + 4, L('weak'), 180, 10, MUTED, 'start');
-  svg += cell(22, yw - 6, 'weak') + weak.svg;
-  // 中段：資料後面接檢查位元
-  const mx = 250, my = y0 + 92;
-  svg += Array.from({ length: 8 }, (_, i) => cell(mx + i * 14 - 1, my, '').replace('width="16"', 'width="12"')).join('') + Array.from({ length: 3 }, (_, i) => `<rect x="${mx + 112 + i * 14}" y="${my}" width="12" height="12" rx="2" fill="${AMBER_L}" stroke="${AMBER}"/>`).join('');
-  svg += t(mx + 52, my - 8, L('data'), 10.5, TEAL, 'middle', 700) + t(mx + 132, my - 8, L('check'), 10.5, AMBER, 'middle', 700) + arrow(mx + 160, my + 6, mx + 182, my - 14) + arrow(mx + 160, my + 6, mx + 182, my + 30);
-  // 右段：少量錯誤可以更正；錯誤太多只能偵測
-  const rx = 440, row = (y, bad) => Array.from({ length: 8 }, (_, i) => `<rect x="${rx + i * 11}" y="${y}" width="9" height="9" rx="1.5" fill="${bad.includes(i) ? '#fee2e2' : TEAL_L}" stroke="${bad.includes(i) ? RED : TEAL}" stroke-width=".8"/>`).join('');
-  svg += row(y0 + 64, [3]) + tick(rx + 102, y0 + 70, 0.9) + para(rx, y0 + 92, L('correct'), 184, 10.5, GREEN, 'start', 600).svg;
-  svg += row(y0 + 124, [3, 4]) + `<path d="M${rx + 98} ${y0 + 134} l7 -12 l7 12 z" fill="#fef3c7" stroke="${AMBER}" stroke-width="1.3" stroke-linejoin="round"/><path d="M${rx + 105} ${y0 + 126} v4 M${rx + 105} ${y0 + 132} v.4" stroke="${AMBER}" stroke-width="1.6" stroke-linecap="round"/>`
-    + para(rx, y0 + 152, L('tooMany'), 184, 10.5, AMBER, 'start', 600).svg;
-  // 下方：晶片內部的 ECC 與系統層級的 ECC 是兩件事
-  const yb = Math.max(yw + 4 + weak.height, y0 + 152 + para(0, 0, L('tooMany'), 184, 10.5).height) + 22;
-  svg += `<path d="M16 ${yb - 12} H624" stroke="${LINE}"/>`;
-  svg += `<rect x="40" y="${yb}" width="150" height="54" rx="4" fill="${LIGHT}" stroke="${INK_2}"/><rect x="50" y="${yb + 36}" width="42" height="12" rx="2" fill="${AMBER_L}" stroke="${AMBER}"/><rect x="420" y="${yb}" width="150" height="54" rx="4" fill="${LIGHT}" stroke="${INK_2}"/><rect x="430" y="${yb + 36}" width="42" height="12" rx="2" fill="${AMBER_L}" stroke="${AMBER}"/>`
-    + `<path d="M295 ${yb + 18} h20 M295 ${yb + 26} h20 M312 ${yb + 12} l-14 20" stroke="${INK_2}" stroke-width="2" stroke-linecap="round"/>`;
-  const d1 = para(48, yb + 14, L('onDie'), 140, 10, INK, 'start', 600), d2 = para(428, yb + 14, L('sysEcc'), 140, 10, INK, 'start', 600);
-  svg += d1.svg + d2.svg + t(305, yb + 48, L('differ'), 10.5, INK_2, 'middle', 600);
-  return { svg, height: yb + 62 };
+  svg += arrow(fx + 34, y0 + 28, fx + 3, fy - 7, RED, 2) + `<circle cx="${fx - 46}" cy="${y0 + 151}" r="6" fill="${AMBER_L}" stroke="${AMBER}"/>` + [0, 120, 240].map(a => `<path d="M${fx - 46} ${y0 + 151} l${(8 * Math.cos((a - 90) * Math.PI / 180)).toFixed(1)} ${(8 * Math.sin((a - 90) * Math.PI / 180)).toFixed(1)}" stroke="${AMBER}" stroke-width="2.6"/>`).join('')
+    + arrow(fx - 39, y0 + 145, fx - 5, fy + 7, AMBER, 2);
+  svg += para(fx + 40, y0 + 22, L('cosmic'), 110, 11, RED, 'start', 600).svg + para(26, y0 + 180, L('radio'), 196, 11, AMBER, 'start', 600).svg;
+  svg += para(26, y0 + 22, L('flip'), 160, 11, RED, 'start', 700).svg + t(fx - 24, y0 + 50, L('soft'), 11.5, RED, 'end', 800) + `<path d="M${fx - 20} ${y0 + 47} L${fx - 5} ${fy - 8}" stroke="${RED}" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+  const yw = y0 + 180 + para(0, 0, L('radio'), 196, 11).height + 5;
+  const weak = para(47, yw + 4, L('weak'), 176, 11, INK_2, 'start');
+  svg += cell(26, yw - 6, 'weak') + weak.svg;
+  // 資料與檢查位元：bad 是出錯的格，fixed 是剛改回來的格
+  const P = 11.6, word = (x, y, bad = [], fixed = []) => Array.from({ length: 13 }, (_, i) => { const b = bad.includes(i), f = fixed.includes(i), k = i > 7; return `<rect x="${(x + i * P + (k ? 4 : 0)).toFixed(1)}" y="${y}" width="9.6" height="12" rx="1.5" fill="${b ? '#fdba74' : f ? '#5eead4' : k ? AMBER_L : TEAL_L}" stroke="${b ? RED : k ? AMBER : TEAL}" stroke-width="${b || f ? 2 : 1}"/>`; }).join('');
+  const mx = 238, rx = 446, y1 = y0 + 62, y2 = y0 + 136, my = (y1 + y2) / 2 + 8, WW = 13 * P + 2;
+  svg += word(mx, my) + `<path d="M${mx} ${my - 5} v-4 h${(8 * P - 2).toFixed(1)} v4 M${(mx + 8 * P + 4).toFixed(1)} ${my - 5} v-4 h${(5 * P - 2).toFixed(1)} v4" fill="none" stroke="${MUTED}" stroke-width="1.2"/>`
+    + t(mx + 4 * P, my - 14, L('data'), 11.5, TEAL, 'middle', 700) + t(mx + 10.5 * P + 4, my - 14, L('check'), 11.5, AMBER, 'middle', 700) + arrow(mx + WW + 6, my + 3, rx - 10, y1 + 18, TEAL, 1.8) + arrow(mx + WW + 6, my + 9, rx - 10, y2 + 8, AMBER, 1.8);
+  // 上：一格錯，靠檢查位元找到並改回來
+  const e = rx + 3 * P + 4.8;
+  svg += word(rx, y1 - 6, [3]) + arrow(e, y1 + 8, e, y1 + 19, GREEN, 2) + word(rx, y1 + 21, [], [3]) + tick(rx + WW + 14, y1 + 27, 1.1) + para(rx, y1 + 50, L('correct'), 178, 11, '#115e59', 'start', 600).svg;
+  // 下：兩格錯，知道有錯但改不回來
+  svg += word(rx, y2 + 4, [3, 6]) + `<path d="M${rx + WW + 6} ${y2 + 17} l8 -14 l8 14 z" fill="#fef3c7" stroke="${AMBER}" stroke-width="1.4" stroke-linejoin="round"/><path d="M${rx + WW + 14} ${y2 + 8} v4 M${rx + WW + 14} ${y2 + 14.5} v.4" stroke="${AMBER}" stroke-width="1.8" stroke-linecap="round"/>`
+    + para(rx, y2 + 34, L('tooMany'), 178, 11, AMBER, 'start', 600).svg;
+  // 下方：晶片內部的 ECC（晶粒裡的一小塊）與系統層級的 ECC（模組上多出來的檢查顆粒）是兩件事
+  const yb = Math.max(yw + 4 + weak.height, y2 + 34 + para(0, 0, L('tooMany'), 178, 11).height) + 22, hb = 62;
+  svg += `<path d="M16 ${yb - 14} H624" stroke="${LINE}"/>`;
+  svg += box('dark', 26, yb, 82, hb, 4) + [8, 21, 34, 47].map(d => `<path d="M26 ${yb + d + 3} h-7 M108 ${yb + d + 3} h7" stroke="${MUTED}" stroke-width="3"/>`).join('') + box('hbm', 35, yb + 8, 64, hb - 16, 1.5) + Array.from({ length: 8 }, (_, i) => box('die', 39 + (i % 4) * 11, yb + 12 + (i >> 2) * 19, 9, 16, 1)).join('') + box('res', 85, yb + 12, 11, 35, 1);
+  svg += box('board', 382, yb + 10, 152, 40, 2) + Array.from({ length: 9 }, (_, i) => box(i === 8 ? 'res' : 'dark', 387 + i * 16.2, yb + 16, 13, 21, 1)).join('') + `<path d="${Array.from({ length: 22 }, (_, i) => `M${388 + i * 6.6} ${yb + 44} v6`).join('')}" stroke="${AMBER}" stroke-width="2.6"/>`;
+  const side = (x, k, w) => { const at = y => breakAt(x, y, L(k), '晶片', w, 11, INK, 'start', 700); return at(yb + hb / 2 - at(0).height / 2 + 10).svg; };
+  svg += side(126, 'onDie', 108) + side(544, 'sysEcc', 80) + `<path d="M298 ${yb + 18} h22 M298 ${yb + 27} h22 M317 ${yb + 11} l-15 23" stroke="${INK_2}" stroke-width="2.4" stroke-linecap="round"/>` + para(309, yb + 50, L('differ'), 130, 11, INK_2, 'middle', 600).svg;
+  return { svg, height: yb + hb + 14 };
 }
+
+// ch24 Row Hammer：A 字元線一直收到存取脈衝，上下相鄰列的電荷水位往下掉；從 A 分出兩條：B 相鄰列的資料翻轉（安全問題）、
+// C DRAM 和記憶體控制器偵測後刷新相鄰列，把水位補滿。技術審查修正：刷新救不回已翻轉的位元，所以 C 裡沒有翻轉格；不寫 0、1，不標次數
+function rowHammer(spec, en, kit) {
+  const { L, t, para, breakAt, arrow, mark, icon } = tools(spec, en, kit);
+  const y0 = 12, ax = 16, aw = 262, CW = 18, CH = 19, AMB = ['#fde68a', AMBER];
+  // 五列單元：中間是一直被存取的列；near 是相鄰列剩下的水位（各格不同），flip 是已翻轉的格
+  const grid = (x, y, near, flip = () => false, CH = 19) => Array.from({ length: 5 }, (_, r) => {
+    const ch = CH - 4, mid = +(y + r * CH + ch / 2).toFixed(1), hot = r === 2, side = r === 1 || r === 3;
+    return `<path d="M${x - 8} ${mid} H${x + 8 * CW}" stroke="${hot ? AMBER : '#94a3b8'}" stroke-width="${hot ? 2.4 : 1.2}"/>` + Array.from({ length: 8 }, (_, c) => (flip(r, c) ? cup24(x + c * CW, y + r * CH, 14, ch, 0.12, ['#fdba74', RED], true) : cup24(x + c * CW, y + r * CH, 14, ch, hot ? 0.92 : side ? near((r * 5 + c * 3) % 7) : 0.92, hot ? AMB : [TEAL_L, TEAL], side && near(0) < 0.9))).join('');
+  }).join('');
+  const drained = k => [0.62, 0.45, 0.56, 0.38, 0.5, 0.66, 0.42][k];
+  let svg = '';
+  // B：水位掉得太低，讀出來就變成另一個值
+  const bx = 306, bw = 318, tx = bx + 188, tw = bw - 194;
+  const fp = para(0, 0, L('flip'), tw, 11.5, RED, 'start', 700), sp = para(0, 0, L('security'), tw - 28, 11, INK, 'start', 700), atp = breakAt(0, 0, L('attack'), '修改', tw, 11, INK_2, 'start', 400);
+  const bh = Math.max(20 + 5 * CH, 24 + fp.height + Math.max(30, sp.height + 14) + atp.height + 4);
+  svg += card(bx, y0, bw, bh, '#ffffff', RED) + mark(bx + 16, y0 + 18, 'B') + grid(bx + 36, y0 + (bh - 5 * CH + 4) / 2, drained, (r, c) => r === 1 && c === 5) + ring(bx + 36 + 5 * CW + 7, +(y0 + (bh - 5 * CH + 4) / 2 + CH + 7.5).toFixed(1), 13);
+  let ty = y0 + 22; svg += para(tx, ty, L('flip'), tw, 11.5, RED, 'start', 700).svg; ty += fp.height + 2;
+  svg += icon('lock', tx - 3, ty - 6, 22, RED) + `<path d="M${tx + 5} ${ty + 4} l4 4 l-3 3 l5 5" fill="none" stroke="#ffffff" stroke-width="2.2"/><path d="M${tx + 5} ${ty + 4} l4 4 l-3 3 l5 5" fill="none" stroke="${RED}" stroke-width="1.2"/>` + para(tx + 26, ty + 9, L('security'), tw - 28, 11, INK, 'start', 700).svg;
+  ty += Math.max(30, sp.height + 14);
+  svg += breakAt(tx, ty, L('attack'), '修改', tw, 11, INK_2, 'start', 400).svg;
+  // C：偵測到就把相鄰兩列多刷新一次，水位補滿
+  const cy0 = y0 + bh + 12, wp = para(0, 0, L('who'), tw, 11, INK, 'start', 700), dfp = para(0, 0, L('defend'), tw, 11, TEAL, 'start', 700);
+  const chh = Math.max(20 + 5 * CH, 52 + wp.height + dfp.height + 8), cg = cy0 + (chh - 5 * CH + 4) / 2;
+  svg += card(bx, cy0, bw, chh, '#ffffff', TEAL) + mark(bx + 16, cy0 + 18, 'C') + grid(bx + 36, cg, () => 0.92) + [1, 3].map(r => icon('cycle', bx + 8, +(cg + r * CH - 1).toFixed(1), 17, TEAL)).join('')
+    + [1, 3].flatMap(r => [0, 2, 4, 6].map(c => arrow(bx + 43 + c * CW, cg + r * CH + 13, bx + 43 + c * CW, cg + r * CH + 4, '#115e59', 1.6))).join('');
+  const block = (chh - (30 + wp.height + dfp.height)) / 2;
+  svg += chipBox(tx, cy0 + block + 2, 30, 17, BLUE) + `<path d="M${tx + 32} ${cy0 + block + 10} h8" stroke="${INK_2}" stroke-width="1.8"/>` + chipBox(tx + 42, cy0 + block + 2, 30, 17, INK_2) + para(tx, cy0 + block + 38, L('who'), tw, 11, INK, 'start', 700).svg + para(tx, cy0 + block + 40 + wp.height, L('defend'), tw, 11, TEAL, 'start', 700).svg;
+  // A：脈衝一個接一個進入中間那條字元線，上下相鄰列往被存取的列漏電。單元畫得比右邊高，讓水位看得清楚；左格與右邊兩格等高
+  const hp = para(0, 0, L('hammer'), aw - 24, 11.5, AMBER, 'start', 700), dp = para(0, 0, L('disturb'), aw - 24, 11, INK_2, 'start'), ah = cy0 + chh - y0, HA = Math.min(32, (ah - 64 - hp.height - dp.height) / 5), gx = ax + 102, gy = y0 + 42, hy = gy + 2.5 * HA - 2;
+  svg += card(ax, y0, aw, ah, '#ffffff', AMBER) + mark(ax + 16, y0 + 18, 'A') + t(ax + 32, y0 + 22, L('name'), 13, INK, 'start', 800)
+    + `<g transform="translate(${ax + 136} ${y0 + 5}) rotate(28)"><rect x="0" y="0" width="17" height="9" rx="2" fill="${MUTED}" stroke="${INK_2}"/><path d="M8.5 9 V25" stroke="${INK_2}" stroke-width="2.6" stroke-linecap="round"/></g>`
+    + grid(gx, gy, drained, undefined, HA) + `<path d="M${ax + 10} ${hy + 8} ${[0, 1, 2, 3, 4].map(() => 'h5 v-17 h6 v17').join(' ')} h4" fill="none" stroke="${AMBER}" stroke-width="2.2" stroke-linejoin="round"/>` + arrow(gx - 23, hy, gx - 6, hy, AMBER, 2.4);
+  svg += [1, 3, 5, 7].map(c => { const x = gx + c * CW - 2; return arrow(x, gy + 2 * HA - 12, x, gy + 2 * HA + 3, RED, 1.8) + arrow(x, gy + 3 * HA + 8, x, gy + 3 * HA - 7, RED, 1.8); }).join('');
+  svg += para(ax + 12, gy + 5 * HA + 15, L('hammer'), aw - 24, 11.5, AMBER, 'start', 700).svg + para(ax + 12, gy + 5 * HA + 17 + hp.height, L('disturb'), aw - 24, 11, INK_2, 'start').svg;
+  // A 分出 B、C
+  const am = y0 + ah / 2, to = (y, c) => `<path d="M${ax + aw} ${am} C${ax + aw + 18} ${am}, ${bx - 20} ${y}, ${bx - 7} ${y}" fill="none" stroke="${c}" stroke-width="1.8"/>` + arrow(bx - 9, y, bx - 1, y, c, 1.8);
+  svg += to(y0 + bh / 2, RED) + to(cy0 + chh / 2, TEAL);
+  return { svg, height: Math.max(y0 + ah, cy0 + chh) + 12 };
+}
+
+// ch24 每一顆晶片都不一樣：鐘形分佈轉成直的，從快、中、慢各挑一顆，每一顆橫著走完四步：
+// 測試機把它的特性燒進熔絲（斷開的位置各不相同）→ 韌體開機讀出來 → 調到不同的電壓和頻率。取代原本四個方框的流程圖，字都保留
+function chipTuning(spec, en, kit) {
+  const { L, t, para, arrow } = tools(spec, en, kit);
+  const cols = [[16, 146, 's0', 'n0'], [178, 146, 's1', 'n1'], [336, 134, 's2', null], [472, 152, 's3', 'n3']];
+  const heads = cols.map(([, w, a, b]) => [para(0, 0, L(a), w - 26, 12.5, INK, 'start', 700), b ? para(0, 0, L(b), w - 4, 11) : null]);
+  const hh = Math.max(...heads.map(([a]) => a.height)), nh = Math.max(...heads.map(([, b]) => (b ? b.height : 0)));
+  let svg = cols.map(([x, w, a, b], i) => `<circle cx="${x + 9}" cy="23" r="9" fill="${TEAL}"/>` + t(x + 9, 27, 'ABCD'[i], 11, '#ffffff', 'middle', 700) + para(x + 24, 27, L(a), w - 26, 12.5, INK, 'start', 700).svg + (b ? para(x + 2, 27 + hh, L(b), w - 4, 11, INK_2, 'start').svg : '')).join('');
+  const top = 27 + hh + nh + 6, RH = 76, C = [['#bae6fd', BLUE], [TEAL_L, TEAL], ['#fde68a', AMBER]];
+  // 每列一顆晶片
+  svg += [0, 1, 2].map(r => `<rect x="66" y="${top + r * RH + 3}" width="558" height="${RH - 8}" rx="8" fill="${LIGHT}" stroke="${LINE}"/>`).join('');
+  // 直的鐘形：往上速度較快，往右顆數較多
+  const ay0 = top + 2, ay1 = top + 3 * RH - 4, mid = (ay0 + ay1) / 2, bw = 42, bellX = y => 22 + bw * Math.exp(-(((y - mid) / 58) ** 2));
+  const pts = Array.from({ length: 45 }, (_, i) => { const y = ay0 + 8 + ((ay1 - ay0 - 16) * i) / 44; return `${bellX(y).toFixed(1)} ${y.toFixed(1)}`; });
+  svg += `<path d="M22 ${ay0 + 8} L${pts.join('L')} L22 ${ay1 - 8} Z" fill="#e2e8f0" stroke="${INK_2}" stroke-width="1.6"/>` + arrow(22, ay1, 22, ay0 - 4, INK_2, 1.6) + t(28, ay0 + 5, L('speed'), 11, INK_2, 'start', 600);
+  const fuse = (x, y, blown) => blown.map((b, i) => `<path d="M${x + i * 14} ${y} v7 ${b ? 'm0 12 v7' : 'v19'}" stroke="${INK_2}" stroke-width="2" fill="none"/>` + (b ? `<path d="M${x + i * 14} ${y + 7} l-3 3 M${x + i * 14} ${y + 19} l3 -3" stroke="${RED}" stroke-width="2" stroke-linecap="round"/>` : `<rect x="${x + i * 14 - 3}" y="${y + 8}" width="6" height="10" rx="2" fill="#f4b183" stroke="${RED}"/>`)).join('') + `<path d="M${x - 5} ${y} h${blown.length * 14 - 4} M${x - 5} ${y + 26} h${blown.length * 14 - 4}" stroke="${INK_2}" stroke-width="2.4"/>`;
+  const slider = (x, y, f, c) => `<path d="M${x} ${y} h64" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/><path d="M${x} ${y} h${(64 * f).toFixed(1)}" stroke="${c[1]}" stroke-width="4" stroke-linecap="round"/><circle cx="${(x + 64 * f).toFixed(1)}" cy="${y}" r="7" fill="#ffffff" stroke="${c[1]}" stroke-width="2.4"/>`;
+  const codes = [[1, 0, 1, 1, 0, 0], [0, 1, 1, 0, 1, 0], [0, 0, 0, 1, 0, 1]], set = [[0.22, 0.85], [0.5, 0.55], [0.85, 0.25]];
+  [0, 1, 2].forEach(r => {
+    const c = C[r], y = top + r * RH + RH / 2 - 1, py = mid + (r - 1) * RH * 0.98;
+    // 分佈上挑出的一顆，連到這一列的晶片
+    svg += `<path d="M${bellX(py).toFixed(1)} ${py.toFixed(1)} L100 ${y}" stroke="${c[1]}" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="${bellX(py).toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="${c[0]}" stroke="${c[1]}" stroke-width="2"/>`
+      + [-14, -5, 4, 13].map(d => `<path d="M100 ${y + d} h-5 M142 ${y + d} h5 M${121 + d} ${y - 20} v-5 M${121 + d} ${y + 20} v5" stroke="${MUTED}" stroke-width="2.4"/>`).join('') + box(c, 100, y - 20, 42, 40, 3, 1.8) + box(['#ffffff', c[1]], 111, y - 9, 20, 18, 1.5, 1.6);
+    // 測試機的探針把值燒進熔絲
+    svg += arrow(154, y, 172, y, TEAL, 2) + box(['#ffffff', SLATE], 186, y - 27, 122, 54, 4, 1.4) + fuse(200, y - 4, codes[r]) + `<path d="M${200 + codes[r].lastIndexOf(1) * 14} ${y - 8} l-4 -8 h8 Z" fill="${INK_2}"/><rect x="194" y="${y - 23}" width="82" height="7" rx="2" fill="${MUTED}"/>` + `<path d="M284 ${y - 13} h16 M284 ${y - 4} h16 M284 ${y + 5} h16 M284 ${y + 14} h16" stroke="#94a3b8" stroke-width="2"/>`;
+    // 韌體讀回同一組值
+    svg += arrow(314, y, 340, y, TEAL, 2) + chipBox(352, y - 21, 88, 42, INK_2) + box(['#ffffff', '#ffffff'], 360, y - 14, 72, 28, 2) + codes[r].map((b, i) => box(b ? [c[1], c[1]] : ['#ffffff', c[1]], 365 + i * 10.5, y - 9, 8, 9, 1)).join('') + `<path d="M365 ${y + 8} h40" stroke="${MUTED}" stroke-width="2"/>`;
+    // 每顆晶片的設定都不同
+    svg += arrow(446, y, 466, y, TEAL, 2) + t(478, y - 9, L('volt'), 11, INK_2, 'start', 600) + t(478, y + 18, L('freq'), 11, INK_2, 'start', 600) + slider(544, y - 13, set[r][0], c) + slider(544, y + 14, set[r][1], c);
+  });
+  return { svg, height: top + 3 * RH + 10 };
+}
+
+// ch24 六個協同設計主題：每格上圖下文，依記憶體、電壓時序、堆疊熱三組排列。取代原本三欄長短不一的條列，標題與說明都保留
+function coDesignTiles(spec, en, kit) {
+  const { L, t, para, arrow } = tools(spec, en, kit);
+  const cw = 196, gx = 10, x0 = i => 16 + i * (cw + gx);
+  const pics = [
+    // 同一個記憶單元，溫度高的那邊漏得快，刷新也排得更密
+    () => thermo24(12, 10, 38, 0.3, BLUE) + thermo24(12, 48, 38, 0.95, WARM) + cup24(28, 12, 18, 24, 0.8) + cup24(28, 52, 18, 24, 0.35, ['#99f6e4', TEAL], true) + go(37, 38, 37, 44, BLUE, 1.6) + go(33, 78, 33, 86, WARM, 2) + go(42, 78, 42, 86, WARM, 2)
+      + [[14, 44, 2, BLUE], [54, 22, 4, WARM]].map(([y, p, n, c]) => line(`M58 ${y}v24H144`, SLATE, 1.6) + Array.from({ length: n }, (_, i) => line(`M${60 + i * p} ${y + 2}L${60 + i * p + p - 2} ${y + 17}`, c, 2.2) + (i < n - 1 ? line(`M${60 + i * p + p - 2} ${y + 17}L${60 + (i + 1) * p} ${y + 2}`, TEAL, 2.6) : '')).join('')).join(''),
+    // 粒子打翻一個位元；巡檢逐列掃過，遇到就改回來
+    () => [0, 1, 2, 3].flatMap(r => Array.from({ length: 8 }, (_, c) => box(r === 2 && c === 5 ? 'hot' : 'die', 14 + c * 13, 18 + r * 16, 10, 12, 1.5))).join('') + go(128, 6, 92, 45, WARM, 2.4) + ring(84, 56, 11) + line('M10 32.500H120V48H10Z', TEAL, 2) + go(132, 34, 132, 72, TEAL, 2.6),
+    // 耗損平均：把寫入分散到比較新的區塊，各區塊的磨損拉齊
+    () => { const h = [48, 14, 40, 20, 30], m = 30; return h.map((v, i) => box('steel', 10 + i * 27, 26, 20, 54, 1.5) + box(v > m ? 'hot' : 'die', 10 + i * 27, 80 - v, 20, v, 1)).join('') + line('M6 50H144', TEAL, 2, '5 3') + line('M20 22C24 6 42 6 46 14', TEAL, 2.2) + go(45, 13, 47, 22, TEAL, 2.2) + line('M74 22C78 6 96 6 100 14', TEAL, 2.2) + go(99, 13, 101, 22, TEAL, 2.2); },
+    // 慢的晶片給高一點的電壓、快的給低一點，並用監測器盯著路徑
+    () => [[10, 0.3, 'hbm'], [84, 0.8, 'res']].map(([x, f, m], i) => [6, 16, 26].map(d => line(`M${x - 3} ${14 + d}h4M${x + 32} ${14 + d}h4`, '#64748b', 2)).join('') + box(m, x, 12, 34, 34, 2, 1.6) + [0, 1, 2, 3].map(k => line(`M${x + 6 + k * 7} 17v5${(k + i) % 2 ? 'm0 6v5' : 'v11'}`, SLATE, 2)).join('') + line(`M${x + 6} 40h22`, '#64748b', 1.6) + line(`M${x + 50} 76V14`, '#94a3b8', 3.4) + line(`M${x + 50} 76V${(76 - 62 * f).toFixed(1)}`, i ? '#b45309' : BLUE, 3.4) + dot(['#ffffff', i ? '#b45309' : BLUE], x + 50, 76 - 62 * f, 5.5, 2.2) + line(`M${x} 66h8l4 -8 6 16 5 -12 3 4h8`, TEAL, 2)).join(''),
+    // 核心分批喚醒：電流一階一階上去，電壓只小幅下降；真的掉下去時把時脈拉長
+    () => Array.from({ length: 4 }, (_, i) => box(i < 3 ? 'die' : 'steel', 8 + (i % 2) * 17, 12 + (i >> 1) * 17, 14, 14, 1.5)).join('') + line('M50 42V32H72V24H94V16H142', '#64748b', 2.6) + line('M8 54H50C54 54 54 60 58 60S64 55 72 55 76 61 80 61 86 55 94 55 98 61 102 61 108 55 116 55H142', WARM, 2.6) + clock24(8, 70, 12, [18, 18, 18, 34, 34, 12], TEAL, 2.6),
+    // 堆疊裡疊在熱源上的那顆最熱，工作移到旁邊沒被蓋住的小晶片
+    () => box('board', 6, 74, 138, 9, 1) + box('steel', 12, 62, 126, 10, 1) + box('hot', 18, 44, 48, 16, 1) + box('hot', 18, 28, 48, 14, 1) + box('hbm', 18, 16, 48, 10, 1) + heat(26, 13, 32, 8) + box('die', 88, 44, 44, 16, 1) + [24, 36, 48].map(x => box(['#ffffff', WARM], x, 48, 8, 8, 1)).join('') + box(['#ffffff', TEAL], 106, 48, 8, 8, 1) + line('M58 36C74 14 104 16 109 32', TEAL, 2.4) + go(108.5, 31, 110, 43, TEAL, 2.4)
+  ];
+  const groups = [[0, ['g0'], [0, 1, 2]], [1, ['g1'], [3, 4]], [1, ['g2'], [5]]];
+  const words = i => [para(0, 0, L('t' + i), cw - 16, 12, INK, 'middle', 700), para(0, 0, L('n' + i), cw - 16, 11)];
+  const rowH = [[0, 1, 2], [3, 4, 5]].map(ids => [Math.max(...ids.map(i => words(i)[0].height)), Math.max(...ids.map(i => words(i)[1].height))]);
+  const PH = 106, HD = 24, ys = [12, 0];
+  ys[1] = ys[0] + HD + PH + 26 + rowH[0][0] + rowH[0][1] + 12;
+  let svg = '';
+  groups.forEach(([r, [g], ids]) => {
+    const y = ys[r], c0 = ids[0] % 3, w = ids.length * cw + (ids.length - 1) * gx, h = HD + PH + 26 + rowH[r][0] + rowH[r][1];
+    svg += card(x0(c0), y, w, h, '#ffffff', LINE) + `<path d="M${x0(c0)} ${y + HD} V${y + 8} a8 8 0 0 1 8 -8 h${w - 16} a8 8 0 0 1 8 8 V${y + HD} Z" fill="#ccfbf1" stroke="${TEAL}"/>` + t(x0(c0) + w / 2, y + 16.5, L(g), en ? 12 : 12.5, '#115e59', 'middle', 800);
+    ids.forEach((i, k) => {
+      const x = x0(c0 + k), s = 1.12, ax = x + (cw - 150 * s) / 2;
+      svg += at24(+ax.toFixed(1), y + HD + 5, s, pics[i]()) + para(x + cw / 2, y + HD + PH + 18, L('t' + i), cw - 16, 12, INK, 'middle', 700).svg + para(x + cw / 2, y + HD + PH + 20 + words(i)[0].height, L('n' + i), cw - 16, 11, INK_2).svg
+        + (k ? `<path d="M${x - gx / 2} ${y + HD + 10} V${y + h - 10}" stroke="${LINE}"/>` : '');
+    });
+  });
+  return { svg, height: ys[1] + HD + PH + 26 + rowH[1][0] + rowH[1][1] + 12 };
+}
+
 
 // ch24 Errata 與晶片改版：字母改版與數字改版各改到哪幾層。光罩畫成同樣大小，只差張數（技術審查修正）；
 // 剖面裡電晶體是基板上的薄層，上面疊多層金屬。取代原本兩欄的方框圖，八項說明都改用正文原句保留
@@ -180,46 +329,6 @@ function dramRefresh(spec, en, kit) {
   return { svg, height: y0 + H + 12 };
 }
 
-// ch24 Row Hammer：A 反覆存取中間那一列，上下相鄰列的電荷開始流失；從 A 分出兩條：B 相鄰列的資料翻轉（安全問題）、
-// C DRAM 和記憶體控制器偵測後刷新相鄰列。技術審查修正：刷新救不回已翻轉的位元，所以 C 裡沒有翻轉格；不寫 0、1，不標次數
-function rowHammer(spec, en, kit) {
-  const { L, t, para, breakAt, arrow, mark, icon } = tools(spec, en, kit);
-  const y0 = 12, ax = 16, aw = 252;
-  const kindsA = (r, c) => r === 2 ? 'aggr' : r === 1 || r === 3 ? 'weak' : '';
-  let svg = '';
-  // A
-  const hp = para(0, 0, L('hammer'), aw - 24, 10.5, AMBER, 'start', 700), dp = para(0, 0, L('disturb'), aw - 24, 10, INK_2, 'start');
-  const gy = y0 + 40, ah = 40 + 70 + 18 + hp.height + dp.height + 8;
-  svg += card(ax, y0, aw, ah, '#ffffff', AMBER) + mark(ax + 16, y0 + 18, 'A') + t(ax + 32, y0 + 22, L('name'), 12, INK, 'start', 800) + memGrid(ax + 16, gy, kindsA);
-  // 槌子從右邊敲被存取的那一列，旁邊是重複的存取標記
-  const ry = gy + 2 * 14 + 5.5, ge = ax + 16 + 8 * 18 - 3, hx0 = ge + 12, hcx = hx0 + 14;
-  svg += [-5, 0, 5].map(d => `<path d="M${ge + 3} ${ry + d} h6" stroke="${AMBER}" stroke-width="1.6"/>`).join('')
-    + `<path d="M${hcx} ${ry - 7} L${hcx + 12} ${ry - 50}" stroke="${INK_2}" stroke-width="4" stroke-linecap="round"/><rect x="${hx0}" y="${ry - 8}" width="28" height="16" rx="3" fill="${MUTED}" stroke="${INK_2}"/>`
-    + `<path d="M${hcx + 22} ${ry - 50} q16 12 12 34 M${hcx + 32} ${ry - 58} q22 18 16 46" fill="none" stroke="${MUTED}" stroke-dasharray="3 3"/>`;
-  svg += para(ax + 12, gy + 92, L('hammer'), aw - 24, 10.5, AMBER, 'start', 700).svg + para(ax + 12, gy + 96 + hp.height, L('disturb'), aw - 24, 10, INK_2, 'start').svg;
-  // B 與 C
-  const bx = 300, bw = 324;
-  const fp = para(0, 0, L('flip'), 132, 10.5, RED, 'start', 700), sp = para(0, 0, L('security'), 104, 10.5, INK, 'start', 700), atp = breakAt(0, 0, L('attack'), '修改', 132, 10, INK_2, 'start', 400);
-  const bh = Math.max(112, 30 + fp.height + Math.max(36, 15 + sp.height + 4) + atp.height + 6);
-  svg += card(bx, y0, bw, bh, '#ffffff', RED) + mark(bx + 16, y0 + 18, 'B');
-  const kindsB = (r, c) => (r === 1 && c === 5 ? 'flip' : kindsA(r, c));
-  svg += memGrid(bx + 30, y0 + 30, kindsB) + para(bx + 184, y0 + 22, L('flip'), 132, 10.5, RED, 'start', 700).svg;
-  const lkx = bx + 184, lky = y0 + 30 + fp.height, ay = lky + Math.max(36, 15 + sp.height + 4);
-  svg += icon('lock', lkx, lky, 22, RED) + `<path d="M${lkx + 8} ${lky + 10} l4 4 l-3 3 l5 5" fill="none" stroke="#ffffff" stroke-width="2.2"/><path d="M${lkx + 8} ${lky + 10} l4 4 l-3 3 l5 5" fill="none" stroke="${RED}" stroke-width="1.2"/>`
-    + para(lkx + 28, lky + 15, L('security'), 104, 10.5, INK, 'start', 700).svg + breakAt(lkx, ay, L('attack'), '修改', 132, 10, INK_2, 'start', 400).svg;
-  const cy0 = y0 + bh + 10, wp = para(0, 0, L('who'), 132, 10.5, INK, 'start', 700), dfp = para(0, 0, L('defend'), 132, 10.5, TEAL, 'start', 700);
-  const chh = Math.max(112, 40 + wp.height + dfp.height + 20);
-  svg += card(bx, cy0, bw, chh, '#ffffff', TEAL) + mark(bx + 16, cy0 + 18, 'C') + memGrid(bx + 30, cy0 + 30, (r, c) => (r === 2 ? 'aggr' : ''));
-  svg += icon('cycle', bx + 10, cy0 + 30 + 14 - 2, 14, TEAL) + icon('cycle', bx + 10, cy0 + 30 + 42 - 2, 14, TEAL);
-  const ix = bx + 196;
-  svg += chipBox(ix, cy0 + 16, 26, 16, BLUE) + chipBox(ix + 34, cy0 + 16, 26, 16, INK_2) + para(ix, cy0 + 50, L('who'), 120, 10.5, INK, 'start', 700).svg + para(ix, cy0 + 54 + wp.height, L('defend'), 120, 10.5, TEAL, 'start', 700).svg;
-  // A 分出 B、C
-  const am = y0 + ah / 2;
-  svg += `<path d="M${ax + aw} ${am} C${ax + aw + 16} ${am}, ${bx - 18} ${y0 + bh / 2}, ${bx - 6} ${y0 + bh / 2}" fill="none" stroke="${RED}" stroke-width="1.4"/>` + arrow(bx - 8, y0 + bh / 2, bx - 2, y0 + bh / 2, RED, 1.4)
-    + `<path d="M${ax + aw} ${am} C${ax + aw + 16} ${am}, ${bx - 18} ${cy0 + chh / 2}, ${bx - 6} ${cy0 + chh / 2}" fill="none" stroke="${TEAL}" stroke-width="1.4"/>` + arrow(bx - 8, cy0 + chh / 2, bx - 2, cy0 + chh / 2, TEAL, 1.4);
-  return { svg, height: Math.max(y0 + ah, cy0 + chh) + 12 };
-}
-
 // ch24 NAND：四列電荷狀態分布（SLC、MLC、TLC、QLC 分別是 2、4、8、16 個鐘形，圖內不寫峰數），四列共用同寬的電壓範圍（虛線），
 // 越往下峰越窄、峰間空隙越窄；右邊是可抹寫次數（逐列變短的長條）與 ECC（資料格後接越來越多的檢查位元，沿用 ECC 圖配色）。都只是示意
 function nandStates(spec, en, kit) {
@@ -253,5 +362,7 @@ function nandStates(spec, en, kit) {
   return { svg, height: yb + 12 + gp.height + 6 };
 }
 
-export const PICTORIALS = { eccSoftErrors, steppingLayers, dramRefresh, rowHammer, nandStates };
-export { eccSoftErrors, steppingLayers, dramRefresh, rowHammer, nandStates };
+export const PICTORIALS = {
+  pdnDroop, powerHeat, errorTail, droopMiss, stretchPeriod, wrongSum, residueCheck, readDisturb, blockCopy,
+  eccSoftErrors, steppingLayers, dramRefresh, rowHammer, nandStates, chipTuning, coDesignTiles
+};

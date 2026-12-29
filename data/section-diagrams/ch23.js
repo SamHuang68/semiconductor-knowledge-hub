@@ -21,37 +21,50 @@ export const SECTION_DIAGRAMS = [
         "en": "Lot should not be at this step",
         "leafZh": "不能進站",
         "leafEn": "Cannot track in",
-        "icon": "situation"
+        "icon": "situation",
+        "art": "wrongStation",
+        "leafArt": "trackInBlocked"
       },
       {
         "zh": "機台沒有通過驗證",
         "en": "Tool not qualified",
         "leafZh": "不能做這個產品",
         "leafEn": "Cannot run this product",
-        "icon": "badge"
+        "icon": "badge",
+        "art": "toolUnqualified",
+        "leafArt": "productRefused"
       },
       {
         "zh": "Recipe 版本不對",
         "en": "Wrong recipe version",
         "leafZh": "不能開始",
         "leafEn": "Processing cannot start",
-        "icon": "definition"
+        "icon": "definition",
+        "art": "recipeMismatch",
+        "leafArt": "startLocked"
       },
       {
         "zh": "Q-Time 超過",
         "en": "Q-time expired",
-        "leafZh": "或晶圓被 Hold，不能繼續",
-        "leafEn": "Or lot on hold: cannot continue",
-        "icon": "clock"
+        "leafZh": "不能繼續",
+        "leafEn": "Cannot continue",
+        "icon": "clock",
+        "art": "qtimeSpent",
+        "leafArt": "lotHeld",
+        "noteZh": "或晶圓被 Hold",
+        "noteEn": "Or lot on hold"
       },
       {
         "zh": "接觸過銅的晶圓盒",
         "en": "Carrier that touched copper",
         "leafZh": "不能放上前段機台",
         "leafEn": "Cannot go on a front-end tool",
-        "icon": "foup"
+        "icon": "foup",
+        "art": "copperCarrier",
+        "leafArt": "frontEndRefuse"
       }
-    ]
+    ],
+    "tone": "risk"
   },
   {
     "chapterId": "ch23",
@@ -187,28 +200,36 @@ export const SECTION_DIAGRAMS = [
         "en": "Predictive maintenance",
         "leafZh": "預測零件何時更換",
         "leafEn": "Predict when parts need replacing",
-        "icon": "maintenance"
+        "icon": "maintenance",
+        "art": "pumpVibration",
+        "leafArt": "swapBeforeLimit"
       },
       {
         "zh": "虛擬量測",
         "en": "Virtual metrology",
         "leafZh": "推估量測結果",
         "leafEn": "Estimate measurement results",
-        "icon": "virtual-metrology"
+        "icon": "virtual-metrology",
+        "art": "chamberTraces",
+        "leafArt": "predictedMap"
       },
       {
         "zh": "人工智慧分析",
         "en": "AI analysis",
         "leafZh": "辨識晶圓圖型態",
         "leafEn": "Recognize wafer map patterns",
-        "icon": "ai"
+        "icon": "ai",
+        "art": "mapsToModel",
+        "leafArt": "patternsSorted"
       },
       {
         "zh": "自動化派工",
         "en": "Automated dispatching",
         "leafZh": "決定最佳生產順序",
         "leafEn": "Decide the best production order",
-        "icon": "dispatch"
+        "icon": "dispatch",
+        "art": "queueAsIs",
+        "leafArt": "queueResorted"
       }
     ]
   },
@@ -230,61 +251,99 @@ export const SECTION_DIAGRAMS = [
         "zh": "Q-Time 連鎖逾時",
         "en": "Cascade Q-Time expiration",
         "leafZh": "禁止上游清洗站進站",
-        "leafEn": "Block track-in at the clean step"
+        "leafEn": "Block track-in at the clean step",
+        "art": "qtimePileup",
+        "leafArt": "upstreamGate"
       },
       {
         "zh": "天車交握逾時卡死",
         "en": "OHT handshake timeout",
         "leafZh": "繞行至鄰近空中儲位",
-        "leafEn": "Detour to an adjacent OHB shelf"
+        "leafEn": "Detour to an adjacent OHB shelf",
+        "art": "vehicleJam",
+        "leafArt": "bufferDetour"
       },
       {
         "zh": "帳實不符",
         "en": "Book-to-physical mismatch",
         "leafZh": "EAP 鎖死機械手臂",
-        "leafEn": "EAP hard-locks the robot"
+        "leafEn": "EAP hard-locks the robot",
+        "art": "slantedSlot",
+        "leafArt": "robotLocked"
       }
-    ]
+    ],
+    "tone": "risk"
   },
   {
     "chapterId": "ch23",
     "headingZh": "智慧製造 CIM 與相關 SEMI 通訊標準",
     "headingEn": "Smart Fab CIM & Related SEMI Standards",
     "foldTables": true,
-    "type": "branch",
+    "type": "pictorial",
     "foldSection": true,
     "captionZh": "CIM 各系統與 SEMI 標準各自負責的工作",
     "captionEn": "Each CIM system and SEMI standard, and what it is responsible for.",
-    "root": {
-      "zh": "CIM 系統",
-      "en": "CIM systems",
-      "noteZh": "協調機台、在製品與搬運",
-      "noteEn": "Coordinates tools, WIP and transport"
-    },
-    "branches": [
+    "draw": "cimStack",
+    "labels": [
       {
+        "key": "root",
+        "zh": "CIM 系統",
+        "en": "CIM systems",
+        "from": "figure"
+      },
+      {
+        "key": "rootN",
+        "zh": "協調機台、在製品與搬運",
+        "en": "Coordinates tools, WIP and transport",
+        "from": "figure"
+      },
+      {
+        "key": "mes",
         "zh": "製造執行系統（MES）",
         "en": "Manufacturing execution (MES)",
-        "leafZh": "途程、進出站與晶圓履歷",
-        "leafEn": "Routes, track-in/out, wafer genealogy"
+        "from": "figure"
       },
       {
+        "key": "mesD",
+        "zh": "途程、進出站與晶圓履歷",
+        "en": "Routes, track-in/out, wafer genealogy",
+        "from": "figure"
+      },
+      {
+        "key": "eap",
         "zh": "EAP 與配方管理",
         "en": "EAP and recipe management",
-        "leafZh": "連接機台與 MES，校驗配方",
-        "leafEn": "Bridges tools and MES; verifies recipes"
+        "from": "figure"
       },
       {
+        "key": "eapD",
+        "zh": "連接機台與 MES，校驗配方",
+        "en": "Bridges tools and MES; verifies recipes",
+        "from": "figure"
+      },
+      {
+        "key": "semi",
         "zh": "SEMI 機台通訊標準",
         "en": "SEMI tool communication standards",
-        "leafZh": "SECS／GEM 訊息與狀態機",
-        "leafEn": "SECS/GEM messages and state machines"
+        "from": "figure"
       },
       {
+        "key": "semiD",
+        "zh": "SECS／GEM 訊息與狀態機",
+        "en": "SECS/GEM messages and state machines",
+        "from": "figure"
+      },
+      {
+        "key": "rtd",
         "zh": "即時派工與良率管理",
         "en": "Dispatching and yield management",
-        "leafZh": "派工指揮搬運、良率數據關聯分析",
-        "leafEn": "Dispatches transport; correlates yield data"
+        "from": "figure"
+      },
+      {
+        "key": "rtdD",
+        "zh": "派工指揮搬運、良率數據關聯分析",
+        "en": "Dispatches transport; correlates yield data",
+        "from": "figure"
       }
     ]
   },
@@ -301,6 +360,7 @@ export const SECTION_DIAGRAMS = [
       {
         "titleZh": "利特爾法則與週期倍數",
         "titleEn": "Little's Law and X-Factor",
+        "titleArt": "wipPipe",
         "items": [
           {
             "keyZh": "核心關係",
@@ -325,6 +385,7 @@ export const SECTION_DIAGRAMS = [
       {
         "titleZh": "多機台排隊與利用率",
         "titleEn": "Multi-server queue and utilization",
+        "titleArt": "queueCurve",
         "items": [
           {
             "keyZh": "核心關係",
@@ -349,6 +410,7 @@ export const SECTION_DIAGRAMS = [
       {
         "titleZh": "OEE 教學分解",
         "titleEn": "OEE teaching decomposition",
+        "titleArt": "oeeCuts",
         "items": [
           {
             "keyZh": "核心關係",
