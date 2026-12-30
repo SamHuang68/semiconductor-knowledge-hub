@@ -39,54 +39,50 @@ const speck = (x, y, r = 3) => dot('dark', x, y, r, 0.8);
 const rinse = (cx, top, half) => shape('steel', `M${cx - 9} 5h18l-5 10h-8z`, 1) + `<path d="M${cx - 4} 15h8l12 ${top - 26}c6 5 ${half - 20} 5 ${half - 16} 6v5H${cx - half}v-5c4 -1 ${half - 22} -1 ${half - 16} -6z" fill="#a5dff0" opacity=".75"/>`;
 
 
-// ch09 污染有哪幾種：晶圓表面上的四種污染，各配常見來源；下方是鈉離子在閘極氧化層內往矽介面方向移動，造成 Vt 漂移（技術審查修正）
+// ch09 污染有哪幾種：四片晶圓表面各放一種污染，各配常見來源（分開畫，手機才能兩兩並排）；
+// 下方是鈉離子在閘極氧化層內往矽介面方向移動，造成 Vt 漂移（技術審查修正）
 function contaminants(spec, en, kit) {
   const { L, t, para, arrow, lead } = tools(spec, en, kit);
   const zones = [['particle', 'particleSrc'], ['metal', 'metalSrc'], ['organic', 'organicSrc'], ['oxide', 'oxideSrc']];
-  const w = 152;
-  let svg = `<rect x="16" y="78" width="608" height="34" fill="${SI}" stroke="${INK_2}"/>`;
+  const w = 143, gap = 12, c = w / 2;
   const art = [
-    x => `<circle cx="${x + 76}" cy="66" r="12" fill="#94a3b8" stroke="${INK_2}"/><circle cx="${x + 106}" cy="73" r="5" fill="#94a3b8" stroke="${INK_2}"/>`,
-    x => [[56, 76], [72, 80], [90, 75], [104, 82], [120, 77]].map(([dx, y]) => `<circle cx="${x + dx}" cy="${y}" r="3.6" fill="#fdba74" stroke="${WARM}"/>`).join(''),
-    x => `<path d="M${x + 40} 78 C${x + 44} 66, ${x + 66} 64, ${x + 78} 70 S${x + 108} 64, ${x + 114} 78 Z" fill="#fde68a" stroke="#b45309"/>`,
-    x => `<rect x="${x + 4}" y="73" width="${w - 8}" height="5" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>`
+    x => dot(['#94a3b8', INK_2], x + c - 8, 68, 12, 1) + dot(['#94a3b8', INK_2], x + c + 24, 75, 5, 1),
+    x => [[-36, 78], [-18, 82], [0, 77], [16, 83], [34, 79]].map(([dx, y]) => cuDot(x + c + dx, y, 3.6)).join(''),
+    x => shape(['#fde68a', '#b45309'], `M${x + c - 37} 80C${x + c - 33} 68 ${x + c - 11} 66 ${x + c + 1} 72S${x + c + 31} 66 ${x + c + 37} 80Z`, 1),
+    x => box([OXIDE, OXIDE_LINE], x, 74, w, 6, 0, 1)
   ];
-  let bottom = 0;
+  let svg = '', bottom = 0;
   zones.forEach(([name, src], i) => {
-    const x = 16 + i * w;
-    if (i) svg += `<path d="M${x} 24 V128" stroke="${LINE}" stroke-dasharray="3 3"/>`;
-    svg += art[i](x) + t(x + w / 2, 36, L(name), 12, INK, 'middle', 700);
-    const s = para(x + w / 2, 132, L(src), w - 16, 10.5, INK_2);
-    svg += s.svg; bottom = Math.max(bottom, 132 + s.height);
+    const x = 16 + i * (w + gap), s = para(x + c, 132, L(src), w, 11, INK_2);
+    svg += box([SI, INK_2], x, 80, w, 32, 0, 1) + art[i](x) + t(x + c, 36, L(name), 12.5, INK, 'middle', 700) + s.svg;
+    bottom = Math.max(bottom, 132 + s.height);
   });
-  // 下方：鈉離子
-  const y = bottom + 30;
-  svg += `<path d="M16 ${y - 14} H624" stroke="${LINE}"/>` + t(320, y + 6, L('trouble'), 12, INK, 'middle', 700);
-  const gy = y + 24;
-  svg += `<rect x="150" y="${gy}" width="200" height="18" fill="${POLY}" stroke="${POLY_LINE}"/><rect x="110" y="${gy + 18}" width="280" height="30" fill="${OXIDE}" stroke="${OXIDE_LINE}"/><rect x="110" y="${gy + 48}" width="280" height="28" fill="${SI}" stroke="${INK_2}"/>`;
-  [[170, 26], [236, 36], [300, 24], [340, 34]].forEach(([x, dy]) => {
-    svg += `<circle cx="${x}" cy="${gy + dy}" r="5.5" fill="${AMBER_L}" stroke="${AMBER}"/><path d="M${x - 2.6} ${gy + dy} h5.2 M${x} ${gy + dy - 2.6} v5.2" stroke="${AMBER}" stroke-width="1.2"/>`
-      // 往下（往矽介面）的箭頭較長、往上的較短（審查意見：要看出往矽介面方向移動）
-      + arrow(x + 11, gy + dy, x + 11, gy + dy - 6, RED, 1.1) + arrow(x + 11, gy + dy, x + 11, gy + dy + 11, RED, 1.3);
+  // 下方：鈉離子。左邊是閘極、閘極氧化層與矽的剖面，右邊是它造成的曲線平移
+  const y = bottom + 28, gy = y + 22;
+  svg += `<path class="wide-only" d="M16 ${y - 16} H624" stroke="${LINE}"/>` + t(320, y + 4, L('trouble'), 12.5, INK, 'middle', 700);
+  svg += box([POLY, POLY_LINE], 142, gy, 160, 24, 0, 1) + box([OXIDE, OXIDE_LINE], 106, gy + 24, 232, 36, 0, 1) + box([SI, INK_2], 106, gy + 60, 232, 34, 0, 1);
+  const ion = (x, cy) => dot([AMBER_L, AMBER], x, cy, 5.5, 1) + line(`M${x - 2.6} ${cy}h5.2M${x} ${cy - 2.6}v5.2`, AMBER, 1.2);
+  [[156, 34], [206, 44], [256, 33], [300, 42]].forEach(([x, dy]) => {
+    // 往下（往矽介面）的箭頭較長、往上的較短（審查意見：要看出往矽介面方向移動）
+    svg += ion(x, gy + dy) + arrow(x + 11, gy + dy, x + 11, gy + dy - 6, RED, 1.1) + arrow(x + 11, gy + dy, x + 11, gy + dy + 13, RED, 1.3);
   });
-  svg += lead(400, gy + 10, 347, gy + 30);
-  svg += lead(150, gy + 9, 96, gy + 9) + t(92, gy + 13, L('gate'), 11, '#9d174d', 'end', 600)
-    + lead(110, gy + 33, 96, gy + 33) + t(92, gy + 37, L('gateOxide'), 11, BLUE, 'end', 600)
-    + lead(110, gy + 62, 96, gy + 62) + t(92, gy + 66, L('si'), 10.5, INK_2, 'end', 600);
-  const sodium = para(404, gy + 14, L('sodium'), 210, 11, AMBER, 'start', 700);
-  const moves = para(404, gy + 14 + sodium.height, L('moves'), 210, 10.5, INK_2, 'start');
+  svg += lead(142, gy + 12, 92, gy + 12) + t(88, gy + 16, L('gate'), 11.5, '#9d174d', 'end', 600)
+    + lead(106, gy + 42, 92, gy + 42) + t(88, gy + 46, L('gateOxide'), 11.5, BLUE, 'end', 600)
+    + lead(106, gy + 77, 92, gy + 77) + t(88, gy + 81, L('si'), 11.5, INK_2, 'end', 600);
+  const sodium = para(386, gy + 10, L('sodium'), 236, 11.5, AMBER, 'start', 700);
+  const moves = para(386, gy + 10 + sodium.height, L('moves'), 236, 11, INK_2, 'start');
   // 結果：電流對閘極電壓的曲線整條平移；虛線是原本的曲線，帶正電的鈉離子靠近矽介面時往左移（以 NMOS 為例）
-  const ay = gy + 14 + sodium.height + moves.height - 2, curve = dx => `M${430 + dx} ${ay + 50}C${444 + dx} ${ay + 49} ${450 + dx} ${ay + 40} ${456 + dx} ${ay + 26}S${466 + dx} ${ay + 8} ${478 + dx} ${ay + 6}`;
-  svg += sodium.svg + moves.svg + axes(414, ay + 2, 122, 52) + line(curve(26), '#64748b', 1.6, '4 3') + line(curve(0), WARM, 2.4) + go(479, ay + 28, 460, ay + 28, WARM, 1.8)
-    + t(546, ay + 32, L('drift'), 12, RED, 'start', 700);
-  return { svg, height: Math.ceil(Math.max(gy + 82, ay + 60) + 4) };
+  const ay = gy + 6 + sodium.height + moves.height, curve = dx => `M${392 + dx} ${ay + 50}C${406 + dx} ${ay + 49} ${412 + dx} ${ay + 40} ${418 + dx} ${ay + 26}S${428 + dx} ${ay + 8} ${440 + dx} ${ay + 6}`;
+  svg += ion(374, gy + 6) + sodium.svg + moves.svg + axes(376, ay + 2, 122, 52) + line(curve(26), '#64748b', 1.6, '4 3') + line(curve(0), WARM, 2.4) + go(441, ay + 28, 422, ay + 28, WARM, 1.8)
+    + t(508, ay + 32, L('drift'), 12.5, RED, 'start', 700);
+  return { svg, height: Math.ceil(Math.max(gy + 98, ay + 60) + 2) };
 }
 
 // ch09 交叉污染：檢查畫在機台的 Load Port 上，晶圓盒放上去時系統比對等級，相符打綠勾、不符打紅叉；
 // 兩區之間不畫實體門（技術審查修正）。下排四格是微量銅的去向：從晶圓盒掉到前段機台的承載台 → 之後每一片晶圓的背面都沾到 →
 // 在矽中往上擴散到電晶體 → 接面漏電。銅一律畫成橘點
 function crossContamination(spec, en, kit) {
-  const { L, t, para, arrow, icon } = tools(spec, en, kit);
+  const { L, t, para, breakAt, arrow, icon } = tools(spec, en, kit);
   const head = para(320, 20, `${L('classes')}${en ? ', ' : '，'}${L('colorTag')}`, 560, 11.5, INK, 'middle', 700);
   let svg = head.svg;
   const top = 20 + head.height + 4;
@@ -101,11 +97,13 @@ function crossContamination(spec, en, kit) {
   svg += para(64, top + 92, L('block'), 88, 11, RED, 'middle', 700).svg + t(218, top + 138, L('tool'), 11, INK_2) + t(448, top + 134, L('carrier'), 11, INK_2) + t(532, top + 138, L('tool'), 11, INK_2);
   let y = top + 150 + 24;
   svg += icon('network', 40, y - 14, 20, BLUE);
-  const check = para(68, y, L('check'), 540, 11, INK, 'start', 600);
+  // 規則分兩欄，每欄不超過 300：手機上才切得開
+  const check = para(68, y, L('check'), 262, 11.5, INK, 'start', 600);
   // 補回原句的主語：銅製程使用的機台、晶圓盒，甚至鑷子和手套（審查意見）
-  const sep = para(68, y + check.height, en ? `${L('tweezers')} ${L('copperUse')} are ${L('separate')}` : `${L('copperUse')}${L('tweezers')}，${L('separate')}`, 540, 10.5, INK_2, 'start');
+  const sepText = en ? `${L('tweezers')} ${L('copperUse')} are ${L('separate')}` : `${L('copperUse')}${L('tweezers')}，${L('separate')}`;
+  const sep = breakAt(352, y, sepText, '甚', 272, 11, INK_2, 'start');
   svg += check.svg + sep.svg;
-  y += check.height + sep.height + 6;
+  y += Math.max(check.height, sep.height) + 6;
   const pedestal = (cx, py, half) => box('steel', cx - 6, py + 6, 12, 14) + box('steel', cx - half, py, half * 2, 7, 2);
   const rim = (cx, cy, rx) => [-0.72, -0.38, 0, 0.38, 0.72].map(a => cuDot(cx + rx * a, cy + 6.5 + rx * 0.32 * Math.sqrt(1 - a * a), 2.5)).join('');
   const arts = [
@@ -175,35 +173,38 @@ function cleanEverywhere(spec, en, kit) {
 }
 
 // ch09 Q-Time：取代分支方框，根、根的說明與三種狀態照搬。時間條由綠到黃到紅，直立的上限線是 Q-Time；
-// 括號把綠段與黃段一起標成「在規定時間內」；上方三個表面小剖面：剛洗完 → 長出極薄原生氧化層、吸附少量污染物 → 更厚、更多。
+// 時間條在綠段中間斷開（兩端畫成撕口，表示還接著），手機才能分成「洗完到下一步」與「快到期到超過」兩列。
+// 上方三個表面小剖面：剛洗完 → 長出極薄原生氧化層、吸附少量污染物 → 更厚、更多。
 // 技術審查修正：快到期仍在規定時間內；不標時間數值；氧化層和緩增厚
 function qtimeBar(spec, en, kit) {
   const { L, t, para, arrow, lead } = tools(spec, en, kit);
-  const r1 = para(320, 24, L('root'), 400, 12.5, INK, 'middle', 800), r2 = para(320, 24 + r1.height, L('rootN'), 400, 10.5, INK_2);
+  const r1 = para(320, 24, L('root'), 330, 13, INK, 'middle', 800), r2 = para(320, 24 + r1.height, L('rootN'), 330, 11, INK_2);
   let svg = r1.svg + r2.svg;
-  const sy = 24 + r1.height + r2.height + 16, bx = 40, bw = 560, gEnd = 300, yEnd = 420, by = sy + 82;
-  // 三個表面小剖面
-  const surf = (cx, ox, dots) => `<rect x="${cx - 46}" y="${sy + 30}" width="92" height="22" fill="${SI}" stroke="${INK_2}"/>` + (ox ? `<rect x="${cx - 46}" y="${sy + 30 - ox}" width="92" height="${ox}" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".8"/>` : '')
-    + dots.map(d => `<circle cx="${cx - 40 + d * 8}" cy="${sy + 30 - ox - 3}" r="2.4" fill="${INK_2}"/>`).join('');
-  svg += surf(140, 0, []) + surf(360, 2.5, [3, 8]) + surf(530, 4.5, [1, 4, 6, 9, 11]);
-  svg += para(140, sy + 8, L('fresh'), 190, 9.5, TEAL, 'middle', 700).svg
-    + lead(486, sy + 28, 478, sy + 40) + t(476, sy + 44, L('oxide'), 9.5, AMBER, 'end', 700)
-    + lead(538, sy + 21, 534, sy + 14) + t(530, sy + 10, L('contam'), 9.5, INK_2, 'middle', 700);
-  // 時間條
-  svg += `<rect x="${bx}" y="${by}" width="${gEnd - bx}" height="18" fill="#bbf7d0" stroke="${GREEN}"/><rect x="${gEnd}" y="${by}" width="${yEnd - gEnd}" height="18" fill="${AMBER_L}" stroke="${AMBER}"/><rect x="${yEnd}" y="${by}" width="${bx + bw - yEnd}" height="18" fill="#fecaca" stroke="${RED}"/>`
-    + `<path d="M${yEnd} ${by - 14} V${by + 26}" stroke="${INK}" stroke-width="2"/>` + t(yEnd, by - 18, L('qt'), 11, INK, 'middle', 800)
-    + arrow(bx + bw, by + 9, bx + bw + 14, by + 9, INK_2, 1.2) + `<path d="M${bx} ${by - 2} V${by + 28}" stroke="${INK}" stroke-width="1.6"/>` + t(bx - 2, by + 40, L('start'), 9.5, INK, 'start', 700)
-    + `<path d="M${bx} ${by - 6} V${by - 10} H${yEnd - 4} V${by - 6}" fill="none" stroke="${GREEN}" stroke-width="1.4"/>` + t((bx + yEnd) / 2, by - 14, L('b1'), 10.5, GREEN, 'middle', 800);
+  const sy = 24 + r1.height + r2.height + 16, by = sy + 92, x0 = 26, cut = 262, back = 292, gEnd = 318, qx = 452, end = 604;
+  // 三個表面小剖面：污染物都站在表面上
+  const surf = (cx, ox, dots) => box([SI, INK_2], cx - 55, sy + 34, 110, 26, 0, 1) + (ox ? box([OXIDE, OXIDE_LINE], cx - 55, sy + 34 - ox, 110, ox, 0, 1) : '') + dots.map(d => dot('dark', cx + d, sy + 34 - ox - 3, 3, 0.8)).join('');
+  svg += surf(144, 0, []) + surf(372, 3, [-34, 26]) + surf(530, 6, [-44, -24, 0, 21, 45]);
+  svg += para(144, sy + 8, L('fresh'), 220, 11, TEAL, 'middle', 700).svg
+    + t(372, sy + 8, L('oxide'), 11, AMBER, 'middle', 700) + lead(372, sy + 13, 372, sy + 32)
+    + t(530, sy + 8, L('contam'), 11, INK_2, 'middle', 700) + lead(530, sy + 13, 530, sy + 21);
+  // 時間條：綠段斷成兩截，上面的括號同樣斷開、各自標「在規定時間內」（快到期仍在時限內），寬版用虛線接起來
+  const G = '#bbf7d0', bracket = d => line(d, GREEN, 1.4);
+  svg += shape([G, GREEN], `M${x0} ${by}H${cut}l5 6l-6 6l5 6H${x0}Z`, 1) + shape([G, GREEN], `M${back} ${by}H${gEnd}V${by + 18}H${back + 4}l-5 -6l6 -6Z`, 1)
+    + box([AMBER_L, AMBER], gEnd, by, qx - gEnd, 18, 0, 1) + box(['#fecaca', RED], qx, by, end - qx, 18, 0, 1) + arrow(end, by + 9, end + 16, by + 9, INK_2, 1.4)
+    + `<path class="wide-only" d="M${cut + 6} ${by - 9}H${back - 4}" fill="none" stroke="${GREEN}" stroke-width="1.4" stroke-dasharray="3 3"/>`
+    + bracket(`M${x0} ${by - 4}V${by - 9}H${cut + 2}`) + bracket(`M${back} ${by - 9}H${qx - 5}V${by - 4}`) + [144, 360].map(x => t(x, by - 15, L('b1'), 11.5, GREEN, 'middle', 800)).join('')
+    + line(`M${qx} ${by - 14}V${by + 26}`, INK, 2.2) + t(qx, by - 19, L('qt'), 11.5, INK, 'middle', 800)
+    + line(`M${x0} ${by - 2}V${by + 28}`, INK, 1.8) + t(x0 - 2, by + 41, L('start'), 11, INK, 'start', 700);
   // 三種處理
-  const ly = by + 30;
-  svg += arrow(170, by + 18, 170, ly + 22, GREEN, 1.4) + para(170, ly + 36, L('l1'), 200, 10.5, INK, 'middle', 700).svg
-    + t(360, ly + 6, L('b2'), 10.5, AMBER, 'middle', 800) + arrow(360, ly + 10, 360, ly + 22, AMBER, 1.3) + para(360, ly + 36, L('l2'), 110, 10.5, INK, 'middle', 700).svg
-    + t(510, ly + 6, L('b3'), 10.5, RED, 'middle', 800) + arrow(510, ly + 10, 510, ly + 22, RED, 1.3);
-  const hd = para(510, ly + 36, L('held'), 170, 10.5, INK, 'middle', 700), dc = para(510, ly + 36 + hd.height, L('decide'), 170, 10, INK_2), yy = ly + 36 + hd.height + dc.height + 4;
-  svg += hd.svg + dc.svg + arrow(500, yy - 6, 462, yy + 6, RED, 1.2) + arrow(520, yy - 6, 558, yy + 6, RED, 1.2);
-  const rc = para(452, yy + 20, L('reclean'), 100, 10, INK, 'middle', 700), ot = para(566, yy + 20, L('other'), 110, 10, INK, 'middle', 700);
+  const ly = by + 32, my = (gEnd + qx) / 2, ry = 530;
+  svg += arrow(144, by + 19, 144, ly + 24, GREEN, 1.6) + para(144, ly + 39, L('l1'), 220, 11.5, INK, 'middle', 700).svg
+    + t(my, ly + 4, L('b2'), 11.5, AMBER, 'middle', 800) + arrow(my, ly + 10, my, ly + 24, AMBER, 1.6) + para(my, ly + 39, L('l2'), 124, 11.5, INK, 'middle', 700).svg
+    + t(ry, ly + 4, L('b3'), 11.5, RED, 'middle', 800) + arrow(ry, ly + 10, ry, ly + 24, RED, 1.6);
+  const hd = para(ry, ly + 39, L('held'), 150, 11.5, INK, 'middle', 700), dc = para(ry, ly + 39 + hd.height, L('decide'), 150, 11, INK_2), yy = ly + 39 + hd.height + dc.height + 2;
+  svg += hd.svg + dc.svg + arrow(ry - 12, yy - 6, ry - 46, yy + 8, RED, 1.6) + arrow(ry + 12, yy - 6, ry + 46, yy + 8, RED, 1.6);
+  const rc = para(ry - 56, yy + 23, L('reclean'), 90, 11, INK, 'middle', 700), ot = para(ry + 54, yy + 23, L('other'), 90, 11, INK, 'middle', 700);
   svg += rc.svg + ot.svg;
-  return { svg, height: Math.ceil(yy + 20 + Math.max(rc.height, ot.height) + 2) };
+  return { svg, height: Math.ceil(yy + 23 + Math.max(rc.height, ot.height) + 2) };
 }
 
 // ch09 常見異常：五張卡片，每張是一個清洗異常的小圖、名稱與結果；版式沿用其他章的異常卡
@@ -218,11 +219,11 @@ function cleanDefects(spec, en, kit) {
     // 水痕：俯視圓環，邊緣深、內部淡
     (x, y) => `<circle cx="${x + w / 2}" cy="${y + 40}" r="24" fill="#f1f5f9" stroke="#94a3b8" stroke-width="5"/><circle cx="${x + w / 2}" cy="${y + 40}" r="24" fill="none" stroke="${INK_2}" stroke-width=".8"/>`,
     // 金屬污染：表面嵌著比微粒小的金屬原子
-    (x, y) => surf(x, y) + [22, 36, 50, 66, 80, 94].map((d, k) => `<circle cx="${x + d}" cy="${y + 48 + (k % 2) * 2}" r="2" fill="${BLUE}"/>`).join(''),
+    (x, y) => surf(x, y) + [22, 36, 50, 66, 80, 94].map((d, k) => cuDot(x + d, y + 47 + (k % 2) * 2, 2.6)).join(''),
     // 薄膜被吃掉太多：薄膜頂面低於目標虛線
     (x, y) => surf(x, y) + `<rect x="${x + 10}" y="${y + 40}" width="${w - 20}" height="8" fill="${TEAL_L}" stroke="${TEAL}"/><path d="M${x + 6} ${y + 30} H${x + w - 6}" stroke="${INK_2}" stroke-dasharray="3 2"/>`,
     // 圖形倒塌：兩根細高結構頂端互相靠攏
-    (x, y) => surf(x, y) + `<path d="M${x + 38} ${y + 48} L${x + 50} ${y + 14} L${x + w / 2} ${y + 14} L${x + 46} ${y + 48} Z M${x + w - 38} ${y + 48} L${x + w - 50} ${y + 14} L${x + w / 2} ${y + 14} L${x + w - 46} ${y + 48} Z" fill="${TEAL_L}" stroke="${TEAL}"/>`
+    (x, y) => surf(x, y) + `<path d="M${x + 38} ${y + 48} L${x + 50} ${y + 14} L${x + w / 2} ${y + 14} L${x + 46} ${y + 48} Z M${x + w - 38} ${y + 48} L${x + w - 50} ${y + 14} L${x + w / 2} ${y + 14} L${x + w - 46} ${y + 48} Z" fill="${SI}" stroke="${INK_2}" stroke-linejoin="round"/>`
   ];
   const cards = [['more', 'moreR'], ['water', 'waterR'], ['metal', 'metalR'], ['film', 'filmR'], ['collapse', 'collapseR']];
   const texts = cards.map(([a, b]) => [para(0, 0, L(a), w - 14, 11, INK, 'middle', 700), para(0, 0, L(b), w - 14, 10)]);
@@ -314,14 +315,14 @@ function dryCollapse(spec, en, kit) {
     if (!i) {
       // 水：液面低於頂端，彎月面下凹；結構上半段彎向彼此，頂端貼住
       svg += `<path d="M${p1 + 10} ${base} V${base - 34} Q${cx} ${base - 18} ${p2 - 10} ${base - 34} V${base} Z" fill="${BLUE_L}" stroke="${BLUE}"/>`
-        + `<path d="M${p1} ${base} C${p1} ${base - 50}, ${cx - 18} ${base - 70}, ${cx - 15} ${base - H} H${cx} C${cx - 4} ${base - 70}, ${p1 + pwid} ${base - 50}, ${p1 + pwid} ${base} Z" fill="${TEAL_L}" stroke="${TEAL}"/>`
-        + `<path d="M${p2} ${base} C${p2} ${base - 50}, ${cx + 18} ${base - 70}, ${cx + 15} ${base - H} H${cx} C${cx + 4} ${base - 70}, ${p2 - pwid} ${base - 50}, ${p2 - pwid} ${base} Z" fill="${TEAL_L}" stroke="${TEAL}"/>`
+        + `<path d="M${p1} ${base} C${p1} ${base - 50}, ${cx - 18} ${base - 70}, ${cx - 15} ${base - H} H${cx} C${cx - 4} ${base - 70}, ${p1 + pwid} ${base - 50}, ${p1 + pwid} ${base} Z" fill="${SI}" stroke="${INK_2}"/>`
+        + `<path d="M${p2} ${base} C${p2} ${base - 50}, ${cx + 18} ${base - 70}, ${cx + 15} ${base - H} H${cx} C${cx + 4} ${base - 70}, ${p2 - pwid} ${base - 50}, ${p2 - pwid} ${base} Z" fill="${SI}" stroke="${INK_2}"/>`
         + arrow(p1 + 16, base - 28, p1 + 30, base - 28, RED, 1.5) + arrow(p2 - 16, base - 28, p2 - 30, base - 28, RED, 1.5)
         + lead(cx + 8, base - 25, cx + 46, base - 46) + t(cx + 48, base - 48, L('men'), 10, BLUE, 'start', 700);
     } else {
       // 超臨界：整個區域均勻淡色，沒有液面線；結構直立
       svg += `<rect x="${x + 40}" y="${base - H - 16}" width="${pw - 80}" height="${H + 16}" fill="${PLASMA}" fill-opacity=".8"/>`
-        + [p1, p2 - pwid].map(px => `<rect x="${px}" y="${base - H}" width="${pwid}" height="${H}" fill="${TEAL_L}" stroke="${TEAL}"/>`).join('');
+        + [p1, p2 - pwid].map(px => `<rect x="${px}" y="${base - H}" width="${pwid}" height="${H}" fill="${SI}" stroke="${INK_2}"/>`).join('');
     }
     svg += para(cx, top + ch - rh - 4, L(i ? 'l2' : 'l1'), pw - 24, 11, i ? TEAL : RED, 'middle', 700).svg;
   });

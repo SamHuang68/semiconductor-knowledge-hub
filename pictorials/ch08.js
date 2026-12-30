@@ -42,7 +42,7 @@ function whyPlanarize(spec, en, kit) {
   const feats = [70, 150, 230];
   // 由上往下畫：每層都從自己的表面一路填到基板，下一層再蓋上去；整片薄膜只會順著起伏，不會放大高低差（審查意見）
   [[top + 24, 15, AMBER_XL, AMBER], [top + 40, 15, BLUE_XL, BLUE], [top + 56, 15, TEAL_XL, TEAL]].forEach(([base, h, fill, stroke]) => {
-    svg += `<path d="${curve(hills(30, 290, base, h, feats, 26))} L290 ${top + 96} L30 ${top + 96} Z" fill="${fill}" stroke="${stroke}"/>`;
+    svg += `<path d="${curve(hills(30, 290, base, h, feats, 26))} H290 V${top + 82} H30 Z" fill="${fill}" stroke="${stroke}"/>`;
   });
   svg += feats.map(c => `<rect x="${c - 18}" y="${top + 70}" width="36" height="12" fill="${COPPER}" stroke="${RED}"/>`).join('') + `<rect x="30" y="${top + 82}" width="260" height="20" fill="${SI}" stroke="${INK_2}"/>`;
   const hilly = para(160, top + 122, L('hills'), 290, 11, INK_2);
@@ -67,7 +67,7 @@ function whyPlanarize(spec, en, kit) {
   const fy = 56 + fa.height + 16;
   // 清楚成像的範圍很淺：高處在範圍內、低處在範圍外
   svg += `<rect x="${rx + 20}" y="${fy + 6}" width="254" height="14" fill="${TEAL_XL}"/><path d="M${rx + 20} ${fy + 6} h254 M${rx + 20} ${fy + 20} h254" stroke="${TEAL}" stroke-dasharray="4 3"/>`
-    + `<path d="${curve(hills(rx + 20, rx + 274, fy + 46, 34, [rx + 90, rx + 210], 30))} L${rx + 274} ${fy + 64} L${rx + 20} ${fy + 64} Z" fill="${BLUE_XL}" stroke="${BLUE}"/>`
+    + `<path d="${curve(hills(rx + 20, rx + 274, fy + 46, 34, [rx + 90, rx + 210], 30))} H${rx + 274} V${fy + 64} H${rx + 20} Z" fill="${BLUE_XL}" stroke="${BLUE}"/>`
     // 虛線帶就是能清楚成像的焦距範圍，標在兩座山丘之間（審查意見：原本沒有標示）
     + t(rx + 150, fy + 17, L('focusRange'), 10, TEAL, 'middle', 600);
   const fn = para(rx + 147, fy + 82, L('focusNote'), 260, 10.5, INK_2);

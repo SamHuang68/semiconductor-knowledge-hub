@@ -857,6 +857,22 @@ for (const lang of ['zh', 'en']) check(`手機的章節圖改成直排：每個�
   return failures.concat(page.errors, desk.errors);
 });
 
+// 4.7.0：4.6.0 切段時把 .wide-only 的連線留在最底層，橫放的手機與矮螢幕看橫排時，連線被卡片蓋住
+check('橫放的手機看橫排圖，跨卡片的連線畫在卡片上面（4.7.0）', async () => {
+  const page = await open({ viewport: PHONE, touch: true });
+  await go(page, 'ch00');
+  await page.setViewportSize({ width: 844, height: 390 }); // 先直放再轉橫：Firefox 的 screen 是整台電腦的螢幕，直接開橫的不會切段
+  const failures = await page.locator('.chapter-figure.has-phone').evaluateAll(figures => {
+    const figure = figures.find(f => f.querySelector('.figure-caption').textContent.includes('Lot 沿著 Route')), out = [];
+    if (!figure) return ['找不到圖 0.6，或它沒有切段'];
+    const [link] = figure.querySelectorAll('svg .wide-only'), card = figure.querySelector('svg rect');
+    if (!link || !(card.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING)) out.push('連線畫在卡片底下');
+    if (link && getComputedStyle(link).display === 'none') out.push('橫排時連線不見了');
+    return out;
+  });
+  return failures.concat(page.errors);
+});
+
 check('手機的章節圖按「看整張」看得到整張，轉橫後變大，關閉後回到原處（3.9.0）', async () => {
   const page = await open({ viewport: PHONE_WITH_BARS, touch: true });
   // 點座標：Playwright 的 tap 忙的時候會自己把按鈕捲到畫面邊上，量到的就不是網站的位置
@@ -956,7 +972,7 @@ check('側欄、下一章、製程圖譜與 [ ] 鍵都換到對的那一章，�
   await page.locator('#sidebarRailToggle').click();
   const steps = [
     ['側欄', 'ch07', () => page.locator('.chapter-nav-link[data-ch-id="ch07"]').click()],
-    ['下一章', 'ch05', () => page.locator('.page-nav-card[data-nav-target="ch05"]').last().click()],
+    ['下一章', 'ch05', async () => { const card = page.locator('.page-nav-card[data-nav-target="ch05"]').last(); await card.scrollIntoViewIfNeeded(); await settled(page); await card.click(); }], // 剛跳到頁尾時上方還在載入，按下到放開之間卡片會被推走
     ['製程圖譜', 'ch06', async () => { await page.keyboard.press('m'); await page.locator('.atlas-card[data-jump-ch="ch06"]').first().click(); }],
     ['] 鍵', 'ch05', () => page.keyboard.press(']')],
     ['[ 鍵', 'ch03', () => page.keyboard.press('[')],

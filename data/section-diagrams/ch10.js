@@ -5,7 +5,7 @@ export const SECTION_DIAGRAMS = [
     "chapterId": "ch10",
     "headingZh": "接觸窗與導通孔",
     "headingEn": "Contacts and vias",
-    "phone": "none",
+    "phone": "61 14 345 208;442 10 164 206",
     "captionZh": "接觸窗與導通孔在導線結構中的位置",
     "captionEn": "Where contacts and vias sit between the transistor and the metal layers.",
     "type": "pictorial",
@@ -241,8 +241,8 @@ export const SECTION_DIAGRAMS = [
     ],
     "type": "pictorial",
     "draw": "thinWires",
-    "phone": "277 3 86 22;14 32 300 243;326 32 300 234;253 295 134 20;15 368 118 70 + 148 362 173 42;v 367 333 190 58;269 431 50 18;v 367 408 235 57",
-    "phoneEn": "248 3 144 22;14 32 300 256;326 32 300 234;200 309 240 20;15 383 118 71 + 148 377 173 42;v 367 348 210 57;228 446 91 18;v 367 423 252 73",
+    "phone": "277 3 86 22;14 32 300 243;326 32 300 234;253 295 134 20;73 332 138 72;v 218 328 343 180.5",
+    "phoneEn": "248 3 144 22;14 32 300 256;326 32 300 234;200 309 240 20;73 347 138 72;v 218 343 343 195.5",
     "captionZh": "導線變細的兩大問題，與銅 CMP 後的 Q-Time",
     "captionEn": "Two problems that grow as wires get thinner, and the Q-time after copper CMP"
   },
@@ -370,7 +370,7 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "alToCu",
     "phone": "54 48 18 24 + 127 5 151 108;v 296 10 319 103;22 126 138 62;166 138 224 40;24 236 80 40 + 127 215 151 93;v 296 200 319 108",
-    "phoneEn": "none",
+    "phoneEn": "14 4 190 158;v 245 24 341 124;104 178 134 78;248 181 246 74;14 266 300 20;53.5 296 150.5 101;v 245 288 341 109",
     "captionZh": "鋁先鋪再蝕刻；銅先挖溝、填銅再磨平（細節見下一段）",
     "captionEn": "Al: deposit, then etch. Cu: trench, fill, polish (details in the next section)",
     "labels": [
@@ -502,7 +502,7 @@ export const SECTION_DIAGRAMS = [
     "sourcedNumbers": true,
     "sourceZh": "數值出自本段表格；局部層的三種材料依製程擇用；層號、節距與材料依節點及廠商而異，未按比例。",
     "sourceEn": "Values come from the table in this section. Local-tier materials are chosen per process. Layer numbers, pitches and materials vary by node and vendor. Not to scale.",
-    "phone": "none",
+    "phone": "23 4 278 141;322 4 260 112;23 159 278 96;322 168 260 72;23 269 278 108;322 272 260 86",
     "captionZh": "後段金屬層級：局部、中階、全域到封裝介面",
     "captionEn": "BEOL metal tiers: local, intermediate, global and the package interface",
     "labels": [

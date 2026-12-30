@@ -1,56 +1,56 @@
 // ch00 的段落實物示意圖繪製函式（自 pictorials.js 依章拆出，函式內容未改）；共用配色與工具在 pictorials/shared.js。
 // 章節頁經 section-diagrams.js 的 loadSectionDiagrams 只載入本章這一檔。
 import { box, shape, dot, oval, line, go, bad, good, ring, foup, balls, axes, plot, WARM, SLATE, TEAL as SCENE_TEAL, BLUE as SCENE_BLUE, VIOLET as SCENE_VIOLET } from './scenes.js';
-import { INK, INK_2, MUTED, LINE, TEAL, TEAL_L, TEAL_XL, BLUE, BLUE_L, BLUE_XL, AMBER, PINK, PINK_L, RED, SI, LIGHT, tools, factory, waferTop, METAL_GATE, COPPER, DIE_C, card, fullDies, GREEN, midY, headline } from './shared.js';
+import { INK, INK_2, MUTED, LINE, TEAL, TEAL_L, TEAL_XL, BLUE, BLUE_XL, AMBER, PINK, PINK_L, RED, SI, LIGHT, tools, factory, waferTop, card, fullDies, GREEN, headline, TEAL_D } from './shared.js';
 
 
 // ch00 誰負責什麼：設計、製造、封測三段。IDM 的括號實線跨設計與製造、虛線延伸到封測（本章 IDM 條目：自有產品設計、製造、封裝測試與銷售；
-// 封測段也有獨立的 OSAT，所以用虛線）；IDM 自己的設計有一條桃紅色路徑直接進自家廠房。供應商只供應製造段，四種供應物各自畫出（4.5.0）
+// 封測段也有獨立的 OSAT，所以用虛線）；供應商只供應製造段，四種供應物各自畫出（4.5.0）。
+// 4.7.0：分成藍、桃紅兩條路線，每條連線都從一家公司的框邊出發、到下一家的框邊為止，不再穿過別家；手機一段一段往下讀
 function industryMap(spec, en, kit) {
   const { L, t, para, arrow } = tools(spec, en, kit);
   let svg = '';
   const idmName = para(320, 20, L('idm'), 400, 12.5, PINK, 'middle', 700);
   const idmDesc = para(320, 20 + idmName.height + 2, L('idmDoes'), 400, 11, INK_2);
-  const yb = 20 + idmName.height + idmDesc.height + 4;
-  svg += idmName.svg + idmDesc.svg + `<path d="M18 ${yb + 9} V${yb} H416" fill="none" stroke="${PINK}" stroke-width="1.8"/><path d="M420 ${yb} H622 V${yb + 9}" fill="none" stroke="${PINK}" stroke-width="1.8" stroke-dasharray="6 4"/>`;
-  const yz = yb + 18, ty = yz + 136;
-  const zones = [[16, 'zoneDesign'], [224, 'zoneMake'], [432, 'zoneTest']];
-  // 各段名稱與說明，先算高度再畫底框
-  const pair = (x, name, desc, w, dw = w) => { const p = para(x, ty, L(name), w, 11.5, INK, 'middle', 700); return [p, para(x, ty + p.height + 2, L(desc), dw, 11)]; };
-  const texts = [pair(128, 'fabless', 'fablessDoes', 154), pair(272, 'foundry', 'foundryDoes', 94), pair(370, 'idmShort', 'idmMakes', 96, 86), pair(528, 'osat', 'osatDoes', 176)];
-  const zoneBottom = ty + Math.max(...texts.map(([a, b]) => a.height + b.height + 2)) + 2;
-  zones.forEach(([x, key]) => { svg += `<rect x="${x}" y="${yz}" width="192" height="${zoneBottom - yz}" rx="8" fill="${LIGHT}" stroke="${LINE}"/>` + t(x + 96, yz + 20, L(key), 12.5, TEAL, 'middle', 700); });
-  const screen = (x, y, w, h, fill, stroke) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/><path d="M${x + w / 2} ${y + h} v7 M${x + w / 2 - 10} ${y + h + 8} h20" stroke="${stroke}" stroke-width="1.6"/>`
+  const yb = 20 + idmName.height + idmDesc.height + 4, yz = yb + 18;
+  svg += idmName.svg + idmDesc.svg + `<path d="M18 ${yb + 9} V${yb} H356" fill="none" stroke="${PINK}" stroke-width="1.8"/><g class="wide-only"><path d="M361 ${yb} H622 V${yb + 9}" fill="none" stroke="${PINK}" stroke-width="1.8" stroke-dasharray="6 4"/></g>`;
+  // 一家公司一個框：上面是實物，下面是名稱與它做的事；上排是委外的路線，下排是 IDM 自己的路線
+  const words = (x, y, name, desc, w, color = INK) => { const p = para(x, y, L(name), w, 12, color, 'middle', 700), q = desc ? para(x, y + p.height + 1, L(desc), w, 11) : { svg: '', height: 0 }; return { svg: p.svg + q.svg, height: p.height + q.height }; };
+  const zones = [[16, 163, 'zoneDesign'], [193, 163, 'zoneMake'], [392, 232, 'zoneTest']], cw = 151, yA = yz + 30, art = 62;
+  const hA = art + 10 + Math.max(words(0, 0, 'fabless', 'fablessDoes', cw - 12).height, words(0, 0, 'foundry', 'foundryDoes', cw - 12).height), yB = yA + hA + 10, own = art + 10 + words(0, 0, 'idmShort', 'idmMakes', cw - 12).height, hB = own, yC = yB + (hB - own) / 2;
+  // 供應商的框在兩個製造相關區塊下面，封測區塊與左邊整塊等高
+  const end = yB + hB + 8, ys = end + 32, bandH = 78, foot = ys + bandH;
+  zones.forEach(([x, w, key]) => { svg += `<rect x="${x}" y="${yz}" width="${w}" height="${(key === 'zoneTest' ? foot : end) - yz}" rx="8" fill="${LIGHT}" stroke="${LINE}"/>` + t(x + w / 2, yz + 21, L(key), 13, TEAL, 'middle', 700); });
+  const firm = (x, y, h, fill, stroke, w = cw) => `<rect x="${x + 6}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="${stroke}"/>`;
+  svg += firm(16, yA, hA, '#f3faff', '#9cc9e6') + firm(193, yA, hA, '#f3faff', '#9cc9e6') + firm(16, yB, hB, '#fff5fa', '#e6a9c8') + firm(193, yB, hB, '#fff5fa', '#e6a9c8') + firm(392, yA, foot - 8 - yA, '#f2fdfa', '#9adfd0', 220);
+  const screen = (x, y, w, h, fill, stroke) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/><path d="M${x + w / 2} ${y + h} v6 M${x + w / 2 - 11} ${y + h + 7} h22" stroke="${stroke}" stroke-width="1.6"/>`
     + `<path d="M${x + w * 0.14} ${y + h * 0.3} h${w * 0.28} v${h * 0.34} h${w * 0.24} M${x + w * 0.5} ${y + h * 0.2} h${w * 0.36} M${x + w * 0.18} ${y + h * 0.82} h${w * 0.62} M${x + w * 0.8} ${y + h * 0.4} v${h * 0.42}" fill="none" stroke="${stroke}" stroke-width="1.3"/>`;
-  // 設計段：左邊小螢幕是 IDM 自己的設計部門，右邊是沒有工廠的 IC 設計公司（打叉的小廠房）
-  const sy = yz + 48;
-  svg += screen(26, sy + 8, 34, 24, PINK_L, PINK) + t(43, sy + 58, L('idmShort'), 11, PINK, 'middle', 700)
-    + screen(82, sy - 6, 66, 44, BLUE_XL, BLUE) + factory(160, sy + 8, 32, 26, '#ffffff', MUTED) + `<path d="M158 ${sy + 6} l36 30 M194 ${sy + 6} l-36 30" stroke="${RED}" stroke-width="1.8"/>`;
-  // 製造段：兩座廠房各自把電路做在晶圓上；IC 設計公司的設計交給代工廠，IDM 的設計進自家廠房
-  const fy = yz + 48;
-  svg += factory(242, fy, 60, 48, BLUE_XL, BLUE) + waferTop(300, fy + 46, 12, TEAL_L, TEAL) + factory(342, fy, 60, 48, PINK_L, PINK) + waferTop(400, fy + 46, 12, TEAL_L, TEAL)
-    + `<path d="M115 ${sy + 52} V${sy + 62} H212 V${fy + 34} H226" fill="none" stroke="${BLUE}" stroke-width="1.6"/>` + arrow(222, fy + 34, 239, fy + 34, BLUE, 1.6)
-    + `<path d="M43 ${sy + 5} V${yz + 32} H372" fill="none" stroke="${PINK}" stroke-width="1.6"/>` + arrow(372, yz + 32, 372, fy + 2, PINK, 1.6);
-  // 兩座廠房的晶圓都送往封測：從晶圓下方匯合後指向封測段
-  svg += `<path d="M300 ${fy + 60} V${fy + 68} H424 V${fy + 26} M400 ${fy + 60} V${fy + 68}" fill="none" stroke="${TEAL}" stroke-width="1.6"/>` + arrow(424, fy + 26, 448, fy + 26, TEAL, 1.6);
-  // 封測：晶圓 → 切開的晶粒 → 封裝後的晶片
-  const oy = fy + 26;
-  svg += waferTop(474, oy, 23, SI, INK_2) + fullDies(474, oy, 21, 6).map(c => `<rect x="${(c.x + 0.7).toFixed(1)}" y="${(c.y + 0.7).toFixed(1)}" width="${(c.s - 1.4).toFixed(1)}" height="${(c.s - 1.4).toFixed(1)}" fill="${TEAL_L}" stroke="${TEAL}" stroke-width=".6"/>`).join('')
-    + arrow(500, oy, 513, oy, TEAL, 1.4) + [[518, -14], [532, -14], [518, 0], [532, 0]].map(([x, d]) => `<rect x="${x}" y="${oy + d + 1}" width="11" height="11" fill="${TEAL_L}" stroke="${TEAL}"/>`).join('') + arrow(547, oy, 560, oy, TEAL, 1.4)
-    + `<rect x="566" y="${oy - 14}" width="42" height="28" rx="3" fill="#334155"/>${[573, 582, 592, 601].map(x => `<path d="M${x} ${oy + 14} v7 M${x} ${oy - 14} v-7" stroke="${INK_2}" stroke-width="1.8"/>`).join('')}`;
-  svg += texts.map(([a, b]) => a.svg + b.svg).join('');
-  // 設備與材料供應商：四種供應物各自畫在名稱上方，箭頭只指向製造段的兩座廠房
-  const ys = zoneBottom + 28, supplier = para(30, 0, L('suppliers'), 150, 12, INK, 'start', 700), bandH = 74, iy = ys + 10;
+  const fab = (x, y, fill, stroke) => factory(x, y, 72, 54, fill, stroke) + waferTop(x + 72, y + 47, 13, SI, INK_2) + fullDies(x + 72, y + 47, 12, 4).map(c => `<rect x="${(c.x + 0.5).toFixed(1)}" y="${(c.y + 0.5).toFixed(1)}" width="${(c.s - 1).toFixed(1)}" height="${(c.s - 1).toFixed(1)}" fill="${TEAL_L}" stroke="${TEAL}" stroke-width=".6"/>`).join('');
+  // 設計：IC 設計公司沒有工廠（打叉的小廠房）；IDM 自己也做設計。製造：兩座廠房各自把電路做在晶圓上
+  svg += screen(31, yA + 7, 74, 46, BLUE_XL, BLUE) + factory(118, yA + 20, 44, 34, '#ffffff', MUTED) + `<path d="M116 ${yA + 18} l48 38 M164 ${yA + 18} l-48 38" stroke="${RED}" stroke-width="2"/>` + words(97.5, yA + art + 14, 'fabless', 'fablessDoes', cw - 12).svg
+    + fab(232, yA + 2, BLUE_XL, BLUE) + words(274.5, yA + art + 14, 'foundry', 'foundryDoes', cw - 12).svg
+    + screen(60.5, yC + 7, 74, 46, PINK_L, PINK) + words(97.5, yC + art + 14, 'idmShort', '', cw - 12, PINK).svg
+    + fab(232, yC + 2, PINK_L, PINK) + words(274.5, yC + art + 14, 'idmShort', 'idmMakes', cw - 12, PINK).svg;
+  // 封測：兩條路線的晶圓都送到這裡，晶圓 → 切開的晶粒 → 封裝後的晶片
+  const cx = 508, R = 60, osat = words(cx, 0, 'osat', 'osatDoes', 208), room = foot - 8 - yA, wy = yA + (room - osat.height - 134 - 2 * R) / 2 + R;
+  svg += waferTop(cx, wy, R, SI, INK_2) + fullDies(cx, wy, R - 3, 8).map(c => `<rect x="${(c.x + 1).toFixed(1)}" y="${(c.y + 1).toFixed(1)}" width="${(c.s - 2).toFixed(1)}" height="${(c.s - 2).toFixed(1)}" fill="${TEAL_L}" stroke="${TEAL}" stroke-width=".8"/>`).join('')
+    + arrow(cx, wy + R + 5, cx, wy + R + 21, TEAL, 2) + [0, 1, 2, 3].map(i => box('die', cx - 59 + i * 32, wy + R + 26, 22, 22, 0, 1.3)).join('') + arrow(cx, wy + R + 53, cx, wy + R + 69, TEAL, 2)
+    + `<path d="${[-32, -11, 11, 32].map(d => `M${cx + d} ${wy + R + 73} v52`).join(' ')}" stroke="${INK_2}" stroke-width="2.4"/><rect x="${cx - 43}" y="${wy + R + 81}" width="86" height="36" rx="3" fill="#334155"/>`
+    + words(cx, wy + R + 146, 'osat', 'osatDoes', 208).svg;
+  // 設計 → 製造的箭頭畫在兩格之間；製造 → 封測的箭頭整支落在左右兩塊的空隙，手機切開後跟著封測那一段
+  svg += [[yA, BLUE], [yC, PINK]].map(([y, c]) => arrow(174, y + art / 2, 197, y + art / 2, c, 2) + arrow(361, y + art / 2, 390, y + art / 2, c, 2)).join('');
+  // 設備與材料供應商：四種供應物各自畫在名稱上方，箭頭只指向製造段
+  const iy = ys + 10;
   const goods = [
     x => box('steel', x - 20, iy + 4, 40, 34, 3) + box(['#ffffff', SLATE], x - 14, iy + 10, 28, 12, 2) + box('si', x - 9, iy + 17, 18, 3) + line(`M${x + 14} ${iy + 4}v-5`, SLATE, 1.6) + dot([GREEN, GREEN], x + 14, iy - 2, 2.6, 0),
     x => [-13, 7].map(d => shape('water', `M${x + d - 8} ${iy + 14}q0 -6 5 -7v-6h6v6q5 1 5 7v24h-16Z`) + box(['#ffffff', '#0e7490'], x + d - 5, iy + 20, 10, 8)).join(''),
     x => [-12, 0, 12].map(d => shape('al', `M${x + d - 5} ${iy + 12}q0 -6 5 -6q5 0 5 6v26h-10Z`) + box('dark', x + d - 2, iy, 4, 6)).join(''),
     x => [0, 1, 2, 3].map(i => oval('si', x + (i % 2 ? 3 : -3), iy + 34 - i * 9, 22, 6)).join('')
   ];
-  svg += `<rect x="16" y="${ys}" width="608" height="${bandH}" rx="8" fill="#ffffff" stroke="#94a3b8"/>` + para(30, midY(ys + bandH / 2, supplier.height, 12), L('suppliers'), 150, 12, INK, 'start', 700).svg
-    + goods.map((draw, i) => draw(242 + i * 108) + t(242 + i * 108, ys + bandH - 10, L(['tool', 'chem', 'gas', 'waferIn'][i]), 11, INK_2, 'middle', 600)).join('')
-    + arrow(272, ys - 2, 272, zoneBottom + 4, INK_2, 1.6) + arrow(372, ys - 2, 372, zoneBottom + 4, INK_2, 1.6);
-  return { svg, height: Math.ceil(ys + bandH + 10) };
+  svg += `<rect x="16" y="${ys}" width="340" height="${bandH}" rx="8" fill="#ffffff" stroke="#94a3b8"/>` + t(18, ys - 10, L('suppliers'), 12.5, INK, 'start', 700)
+    + goods.map((draw, i) => draw(58 + i * 85) + t(58 + i * 85, ys + bandH - 9, L(['tool', 'chem', 'gas', 'waferIn'][i]), 11.5, INK_2, 'middle', 600)).join('')
+    + arrow(250, ys - 2, 250, end + 3, INK_2, 1.8) + arrow(299, ys - 2, 299, end + 3, INK_2, 1.8);
+  return { svg, height: Math.ceil(foot + 10) };
 }
 
 // ch00 一片晶圓的旅程（4.5.0 改畫）：左邊是和指甲一樣大的晶片，放大就是密密麻麻的電晶體；右邊是晶圓沿著很長的路線經過一站又一站，
@@ -99,50 +99,60 @@ function scaleTiles(spec, en, kit) {
 
 // ch00 前段與後段：上排是最常見的分法，前段＝晶圓製造、後段＝封裝與測試；下排把前段的晶圓放大成剖面，
 // 說明晶圓廠內部的另一種用法（FEOL 做電晶體、BEOL 做金屬導線）。技術審查修正：後段只畫到「可以焊到電路板上的晶片」，
-// 焊上電路板不算後段的一步；接觸窗畫成細柱但不標、不畫 MOL；不寫章號。取代原本的兩欄方框圖，八項資訊都保留
+// 焊上電路板不算後段的一步；接觸窗畫成細柱但不標、不畫 MOL；不寫章號。取代原本的兩欄方框圖，八項資訊都保留。
+// 4.7.0：後段四步放大到填滿框；廠內剖面和 BEOL／FEOL 括號收進同一個面板，手機上三塊由上往下讀
 function frontBack(spec, en, kit) {
   const { L, t, para, breakAt, arrow, icon } = tools(spec, en, kit);
   const y0 = 12, y1 = y0 + 18;
-  const fn = para(114, y1 + 50, L('feNote'), 176, 10.5, INK, 'start', 600);
-  const mt = para(114, y1 + 56 + fn.height, L('most'), 176, 10.5, TEAL, 'start', 700);
-  const mo = para(134, y1 + 64 + fn.height + mt.height, L('months'), 156, 10.5, TEAL, 'start', 600);
+  const fn = para(120, y1 + 50, L('feNote'), 172, 11, INK, 'start', 600);
+  const mt = para(120, y1 + 56 + fn.height, L('most'), 172, 11, TEAL, 'start', 700);
+  const mo = para(140, y1 + 64 + fn.height + mt.height, L('months'), 152, 11, TEAL, 'start', 600);
   // 卡片高度跟著左欄文字走，英文換行變多時不會讓最後一行壓到框線
-  const ph = Math.max(132, 64 + fn.height + mt.height + mo.height + 14);
+  const ph = Math.max(138, 64 + fn.height + mt.height + mo.height + 12);
   const head = (x, y, k, sub, c) => headline(kit, x, y, L(k), L(sub), c);
-  let svg = t(16, y0 + 8, L('common'), 10.5, MUTED, 'start', 700);
+  let svg = t(16, y0 + 8, L('common'), 11, INK_2, 'start', 700);
   // 左：前段，一片晶圓與花費的時間
-  const wx = 66, wy = y1 + 82;
+  const wx = 67, wy = y1 + 34 + (ph - 34) / 2, wr = 42;
   svg += card(16, y1, 284, ph, '#ffffff', BLUE) + head(30, y1 + 22, 'fe', 'feSub', BLUE)
-    + waferTop(wx, wy, 34, '#f8fafc') + fullDies(wx, wy, 30, 6).map(c => `<rect x="${c.x + 0.8}" y="${c.y + 0.8}" width="${c.s - 1.6}" height="${c.s - 1.6}" fill="${BLUE_L}" stroke="${BLUE}" stroke-width=".5"/>`).join('');
-  svg += fn.svg + mt.svg + icon('clock', 114, y1 + 52 + fn.height + mt.height, 16, TEAL) + mo.svg;
+    + waferTop(wx, wy, wr, SI) + fullDies(wx, wy, wr - 3, 7).map(c => `<rect x="${(c.x + 0.8).toFixed(1)}" y="${(c.y + 0.8).toFixed(1)}" width="${(c.s - 1.6).toFixed(1)}" height="${(c.s - 1.6).toFixed(1)}" fill="${TEAL_L}" stroke="${TEAL}" stroke-width=".6"/>`).join('');
+  svg += fn.svg + mt.svg + icon('clock', 120, y1 + 52 + fn.height + mt.height, 16, TEAL) + mo.svg;
   // 右：後段，測試 → 切割 → 封裝 → 可以焊到電路板上的晶片
-  const rx = 316, sy = y1 + 46;
+  const rx = 316, sy = y1 + 40;
   svg += card(rx, y1, 308, ph, '#ffffff', AMBER) + head(rx + 14, y1 + 22, 'be', 'beSub', AMBER);
+  // 每一步以 (0, 0) 為中心上緣，寬約 58、高約 46
   const steps = [
-    x => `<rect x="${x + 4}" y="${sy}" width="40" height="6" rx="1" fill="${INK_2}"/>` + [14, 24, 34].map(d => `<path d="M${x + d} ${sy + 6} l-3 16" stroke="${INK}" stroke-width="1.2"/>`).join('') + `<ellipse cx="${x + 24}" cy="${sy + 26}" rx="22" ry="5" fill="#f8fafc" stroke="${INK_2}"/>`,
-    x => `<ellipse cx="${x + 24}" cy="${sy + 26}" rx="22" ry="5" fill="#f8fafc" stroke="${INK_2}"/><path d="M${x + 24} ${sy + 22} v9" stroke="${RED}" stroke-width="1.6"/><circle cx="${x + 24}" cy="${sy + 11}" r="11" fill="#cbd5e1" stroke="${INK_2}"/><circle cx="${x + 24}" cy="${sy + 11}" r="3" fill="#ffffff" stroke="${INK_2}"/>`,
-    x => `<rect x="${x + 4}" y="${sy + 22}" width="40" height="6" fill="${SI}" stroke="${INK_2}"/><rect x="${x + 14}" y="${sy + 16}" width="20" height="6" fill="${DIE_C}" stroke="${INK_2}"/><path d="M${x + 8} ${sy + 22} V${sy + 10} H${x + 40} V${sy + 22}" fill="none" stroke="${INK_2}"/>`,
-    x => `<rect x="${x + 6}" y="${sy + 6}" width="36" height="24" rx="2" fill="#475569"/>` + [12, 20, 28, 36].map(d => `<path d="M${x + d} ${sy + 30} v4 M${x + d} ${sy + 6} v-4" stroke="${INK_2}" stroke-width="1.4"/>`).join('')
+    box('dark', -24, 0, 48, 8, 1) + [-14, -5, 4, 13].map(d => line(`M${d} 8l${-d * 0.4} 25`, INK, 1.4)).join('') + oval('si', 0, 37, 28, 8) + [-9, -3, 3, 9].map(d => box('die', d - 2.4, 34, 4.8, 5, 0, 0.6)).join(''),
+    oval('si', 0, 37, 28, 8) + line('M0 30v14', WARM, 2) + dot('steel', 0, 15, 15.5, 1.4) + dot(['#ffffff', SLATE], 0, 15, 4),
+    box('board', -28, 33, 56, 7) + box('die', -14, 24, 28, 9) + line('M-14 25C-20 14 -24 22 -24 32M14 25C20 14 24 22 24 32', '#c2410c', 1.4) + line('M-27 33V9H27V33', SLATE, 1.3, '4 3') + balls(-28, 43, 56, 7, 2.8),
+    box('mold', -26, 8, 52, 28, 2) + [-18, -6, 6, 18].map(d => line(`M${d} 36v6M${d} 8v-6`, SLATE, 2.2)).join('') + dot(['#cbd5e1', '#cbd5e1'], -19, 14, 1.8, 0)
   ];
-  ['test', 'cut', 'pack'].forEach((k, i) => { const x = rx + 14 + i * 64; svg += steps[i](x) + t(x + 24, sy + 52, L(k), 10.5, INK, 'middle', 600) + arrow(x + 50, sy + 18, x + 62, sy + 18, AMBER, 1.3); });
-  svg += steps[3](rx + 220) + breakAt(rx + 246, sy + 52, L('chip'), '電路板', 104, 11, INK, 'middle', 600).svg;
+  const xs = (en ? [34, 101, 168, 253] : [37, 108, 179, 259]).map(x => rx + x), ly = sy + 66;
+  svg += steps.map((art, i) => `<g transform="translate(${xs[i]} ${sy})">${art}</g>`).join('') + [0, 1, 2].map(i => arrow(xs[i] + 30, sy + 21, xs[i + 1] - 30, sy + 21, AMBER, 1.6)).join('')
+    + ['test', 'cut', 'pack'].map((k, i) => t(xs[i], ly, L(k), 12, INK, 'middle', 600)).join('') + breakAt(xs[3], ly, L('chip'), '電路板', 104, 11.5, INK, 'middle', 600).svg;
   // 放大框：從前段的晶圓拉出剖面，說明晶圓廠內部的 FEOL／BEOL
-  const y2 = y1 + ph + 26, zh2 = 124;
-  svg += `<path d="M${wx - 24} ${wy + 24} L16 ${y2} M${wx + 24} ${wy + 24} L132 ${y2}" stroke="${MUTED}" stroke-dasharray="3 3"/>`
-    + `<rect x="16" y="${y2}" width="608" height="${zh2}" rx="8" fill="${TEAL_XL}" stroke="${TEAL}" stroke-dasharray="5 3"/>` + t(28, y2 + 18, L('inside'), 11, TEAL, 'start', 700);
-  const cs = 40, ce = 380, sb = y2 + 112;
-  svg += `<rect x="${cs}" y="${sb - 18}" width="${ce - cs}" height="18" fill="${SI}" stroke="${INK_2}"/>`;
-  const gates = [70, 130, 190, 250, 310];
-  svg += gates.map(g => `<rect x="${g - 14}" y="${sb - 18}" width="8" height="5" fill="${TEAL_L}"/><rect x="${g + 6}" y="${sb - 18}" width="8" height="5" fill="${TEAL_L}"/><rect x="${g - 6}" y="${sb - 30}" width="12" height="12" fill="${METAL_GATE}"/>`).join('');
-  svg += gates.map(g => `<path d="M${g - 10} ${sb - 18} V${sb - 42} M${g} ${sb - 30} V${sb - 42} M${g + 10} ${sb - 18} V${sb - 42}" stroke="${INK_2}" stroke-width="1.2"/>`).join('');
-  const metal = (y, h, segs) => segs.map(([a, b]) => `<rect x="${a}" y="${y}" width="${b - a}" height="${h}" fill="${COPPER}" stroke="${RED}" stroke-width=".6"/>`).join('');
-  // 第一層金屬：每顆電晶體的源極、閘極、汲極各接一小段，彼此分開；第二、三層才把不同電晶體的節點連起來（F1 審查修正：原本三根接觸連在同一段，等於短路）
-  svg += metal(sb - 46, 4, gates.flatMap(g => [[g - 13, g - 7], [g - 3, g + 3], [g + 7, g + 13]])) + metal(sb - 60, 6, [[74, 136], [194, 256], [294, 372]]) + metal(sb - 80, 9, [[52, 210], [222, 376]]);
-  svg += [[78, sb - 54, 8], [128, sb - 54, 8], [198, sb - 54, 8], [248, sb - 54, 8], [298, sb - 54, 8], [102, sb - 71, 11], [224, sb - 71, 11], [338, sb - 71, 11]].map(([x, y, h]) => `<rect x="${x}" y="${y}" width="4" height="${h}" fill="${AMBER}"/>`).join('');
-  const bk = (y1b, y2b) => `<path d="M392 ${y1b} h8 V${y2b} h-8" fill="none" stroke="${TEAL}" stroke-width="1.4"/>`;
-  svg += bk(sb - 80, sb - 46) + bk(sb - 31, sb) + t(410, sb - 66, L('beol'), 11, INK, 'start', 700) + t(410, sb - 52, L('beolD'), 10, INK_2, 'start') + t(410, sb - 17, L('feol'), 11, INK, 'start', 700) + t(410, sb - 3, L('feolD'), 10, INK_2, 'start');
-  svg += t(320, y2 + zh2 + 20, L('ctx'), 10.5, INK_2, 'middle', 600);
-  return { svg, height: y2 + zh2 + 30 };
+  const y2 = y1 + ph + 26, more = en ? 24 : 0, zh2 = 164 + more, pw = 344;
+  svg += `<path class="wide-only" d="M${wx - 30} ${wy + 30} L18 ${y2} M${wx + 30} ${wy + 30} L${pw + 12} ${y2}" stroke="${MUTED}" stroke-dasharray="3 3"/>`
+    + `<rect x="16" y="${y2}" width="${pw}" height="${zh2}" rx="8" fill="${TEAL_XL}" stroke="${TEAL}" stroke-dasharray="5 3"/>` + t(28, y2 + 19, L('inside'), 12, TEAL_D, 'start', 700);
+  // 剖面：三顆電晶體。第一層金屬每顆的源極、閘極、汲極各接一小段、彼此分開，第二、三層才把不同電晶體連起來（F1 審查修正）
+  const cs = 26, ce = 226, sb = y2 + zh2 - 12, si = sb - 24 - more / 2, m1 = si - 40 - more / 4, m2 = m1 - 22, m3 = m2 - 26 - more / 4, gates = [60, 126, 192];
+  svg += box('si', cs, si, ce - cs, sb - si) + box('ox', cs, m3 - 4, ce - cs, si - m3 + 4, 0, 0.8);
+  svg += gates.map(g => box('dopN', g - 24, si, 16, 9) + box('dopN', g + 8, si, 16, 9) + box('gate', g - 8, si - 15, 16, 15)
+    + box('w', g - 18, m1 + 8, 4, si - m1 - 8, 0, 0.8) + box('w', g + 14, m1 + 8, 4, si - m1 - 8, 0, 0.8) + box('w', g - 2, m1 + 8, 4, si - 15 - m1 - 8, 0, 0.8) + [-22, -6, 10].map(d => box('cu', g + d, m1, 12, 8)).join('')).join('');
+  svg += [[72, 110], [138, 176]].map(([a, b]) => box('cu', a - 2, m2, b - a + 6, 9)).join('') + [74, 106, 140, 172].map(x => box('cu', x - 0.5, m2 + 9, 5, m1 - m2 - 9, 0, 0.8)).join('')
+    + box('cu', 34, m3, 74, 12) + box('cu', 118, m3, 100, 12) + [[90, m3 + 12, m2 - m3 - 12], [156, m3 + 12, m2 - m3 - 12]].map(([x, y, h]) => box('cu', x, y, 6, h, 0, 0.8)).join('');
+  const bk = (a, b, k, d) => {
+    const p = para(246, 0, L(k), 110, 12, INK, 'start', 700), q = para(246, 0, L(d), 110, 11, INK_2, 'start'), top = (a + b) / 2 - (p.height + q.height) / 2 + 10;
+    return line(`M230 ${a}h7V${b}h-7`, TEAL, 1.8) + para(246, top, L(k), 110, 12, INK, 'start', 700).svg + para(246, top + p.height, L(d), 110, 11, INK_2, 'start').svg;
+  };
+  svg += bk(m3 - 4, m1 + 9, 'beol', 'beolD') + bk(m1 + 13, sb, 'feol', 'feolD');
+  // 聽到「前段、後段」時，心裡要先分清是哪一種：一片晶圓和一塊剖面
+  const nx = 500, ny = y2 + 4, thought = (x, c, art) => dot(['#ffffff', c], x, ny + 46, 34, 1.6) + art;
+  svg += thought(nx - 48, BLUE, waferTop(nx - 48, ny + 46, 21, SI) + fullDies(nx - 48, ny + 46, 19, 5).map(c => box('die', c.x + 0.7, c.y + 0.7, c.s - 1.4, c.s - 1.4, 0, 0.6)).join(''))
+    + thought(nx + 48, TEAL, box('si', nx + 24, ny + 56, 48, 10) + [36, 60].map(d => box('gate', nx + d - 4, ny + 48, 8, 8, 0, 1) + box('w', nx + d - 1.5, ny + 40, 3, 8, 0, 0.6)).join('') + box('cu', nx + 28, ny + 33, 40, 7))
+    + [[nx - 22, ny + 86, 4], [nx - 12, ny + 95, 3], [nx + 22, ny + 86, 4], [nx + 12, ny + 95, 3]].map(([x, y, r]) => dot(['#ffffff', SLATE], x, y, r)).join('')
+    + dot(['#f6e3d3', '#9a7257'], nx, ny + 112, 12) + shape(['#ffffff', SLATE], `M${nx - 24} ${ny + 144}q0 -17 24 -17q24 0 24 17Z`)
+    + t(nx, ny + 160, L('ctx'), 12, INK_2, 'middle', 600);
+  return { svg, height: y2 + zh2 + 12 };
 }
 
 // ch00 工廠裡的三個基本單位：Lot 是一盒晶圓、Route 是一條路線、Recipe 是某一站機台用的參數；比喻小圖各放在自己那一格下方。
@@ -162,7 +172,7 @@ function threeUnits(spec, en, kit) {
   svg += `<rect x="${x + 22}" y="${dy + 8}" width="66" height="80" rx="6" fill="${TEAL_XL}" stroke="${INK_2}" stroke-width="2"/><path d="M${x + 42} ${dy + 8} v-6 h26 v6" fill="none" stroke="${INK_2}" stroke-width="1.6"/>`
     + Array.from({ length: 7 }, (_, k) => `<path d="M${x + 28} ${dy + 18 + k * 10} h-2 M${x + 84} ${dy + 18 + k * 10} h2" stroke="${INK_2}"/><path d="M${x + 31} ${dy + 18 + k * 10} h48" stroke="${TEAL}" stroke-width="2"/>`).join('');
   svg += t(x + 100, dy + 34, L('carrier'), 10.5, INK, 'start', 600) + `<path d="M${x + 98} ${dy + 30} L${x + 88} ${dy + 34}" stroke="${MUTED}" stroke-dasharray="2 2"/>` + para(x + 100, dy + 56, L('max'), cw - 104, 11, TEAL, 'start', 800).svg;
-  svg += arrow(xs[0] + cw + 2, dy + 22, xs[1] + 12, dy + 22, TEAL, 1.4);
+  svg += `<g class="wide-only">${arrow(xs[0] + cw + 2, dy + 22, xs[1] + 12, dy + 22, TEAL, 1.4)}</g>`;
   // Route：一條路線上的步驟方塊，晶圓盒沿著箭頭前進；最後一格放大到右邊的 Recipe
   x = xs[1];
   const box = (bx, by, hi) => `<rect x="${bx}" y="${by}" width="24" height="16" rx="3" fill="${hi ? TEAL_L : '#ffffff'}" stroke="${hi ? TEAL : INK_2}" stroke-width="${hi ? 1.6 : 1}"/>`;
@@ -171,10 +181,10 @@ function threeUnits(spec, en, kit) {
     + `<path d="M${r1[3] + 12} ${dy + 32} V${dy + 60}" stroke="${INK_2}" stroke-width="1.1"/>` + arrow(r1[3] + 12, dy + 52, r1[3] + 12, dy + 62, INK_2, 1.1)
     + box(r1[3], dy + 64, true) + arrow(r1[3] - 2, dy + 72, r1[2] + 28, dy + 72, INK_2, 1.1) + box(r1[2], dy + 64, false) + arrow(r1[2] - 2, dy + 72, r1[1] + 28, dy + 72, INK_2, 1.1) + box(r1[1], dy + 64, false)
     + `<rect x="${r1[3] - 18}" y="${dy + 36}" width="22" height="24" rx="3" fill="${TEAL_XL}" stroke="${INK_2}" stroke-width="1.4"/>` + [43, 49, 55].map(y => `<path d="M${r1[3] - 14} ${dy + y - 2} h14" stroke="${TEAL}" stroke-width="1.6"/>`).join('');
-  svg += `<path d="M${r1[3] + 24} ${dy + 64} L${xs[2] + 14} ${dy + 10} M${r1[3] + 24} ${dy + 80} L${xs[2] + 14} ${dy + 90}" stroke="${TEAL}" stroke-dasharray="3 3"/>`;
-  // Recipe：機台的參數畫面，三個參數只留空格
+  svg += `<path class="wide-only" d="M${r1[3] + 24} ${dy + 64} L${xs[2] + 14} ${dy + 10} M${r1[3] + 24} ${dy + 80} L${xs[2] + 14} ${dy + 90}" stroke="${TEAL}" stroke-dasharray="3 3"/>`;
+  // Recipe：機台的參數畫面，三個參數只留空格；框線與路線上亮起的那一站同色
   x = xs[2];
-  svg += `<rect x="${x + 14}" y="${dy + 4}" width="${cw - 28}" height="90" rx="6" fill="#ffffff" stroke="${INK_2}" stroke-width="1.4"/><rect x="${x + 14}" y="${dy + 4}" width="${cw - 28}" height="12" rx="6" fill="${INK_2}"/>`
+  svg += `<rect x="${x + 14}" y="${dy + 4}" width="${cw - 28}" height="90" rx="6" fill="#ffffff" stroke="${TEAL}" stroke-width="2.2"/><rect x="${x + 14}" y="${dy + 4}" width="${cw - 28}" height="12" rx="6" fill="${TEAL}"/>`
     + ['temp', 'time', 'gas'].map((k, j) => t(x + 24, dy + 38 + j * 22, L(k), 10.5, INK, 'start', 600) + `<rect x="${x + cw - 78}" y="${dy + 27 + j * 22}" width="56" height="15" rx="2" fill="${TEAL_XL}" stroke="${TEAL}"/>`).join('');
   // 比喻小圖：一盒雞蛋、食譜的步驟清單、烤箱的溫度與時間設定
   const glyphs = [
@@ -249,15 +259,14 @@ const purgePlasma = () => foup(8, 22, 1.25) + go(33, 88, 33, 74, SCENE_BLUE, 2) 
   + box('si', 84, 64, 58, 18) + box('ox', 84, 55, 13, 9) + box('ox', 129, 55, 13, 9) + box('cu', 97, 50, 32, 14) + shape('al', 'M99 50V44a14 11 0 0 1 28 0V50Z') + [90, 136].map(x => go(x, 12, x, 48, SCENE_VIOLET, 1.8)).join('') + oval(['#ede9fe', SCENE_VIOLET], 113, 14, 26, 7);
 
 // ch00 價值鏈與 Foundry 2.0（4.5.0 由三欄文字改畫）：一顆 AI 模組從左到右被做出來，六種角色各站一段；
-// 供應鏈和封測同一區，所以外框是 L 形，供應商在最底下托住整條鏈
+// 供應商在最底下托住整條鏈。4.7.0：三段各自一框、供應商分成說明與一排實物，手機可以一段一段往下讀
 function foundryChain(spec, en, kit) {
   const { L, para, breakAt, arrow } = tools(spec, en, kit);
   const cols = [[75, 'eda', 'edaN'], [192, 'fabless', 'fablessN'], [316, 'foundry', 'foundryN'], [434, 'idm', 'idmN'], [562, 'osat', 'osatN']];
   const yt = 12, ys = yt + 34, ty = ys + 108, texts = cols.map(([x, a, b]) => { const p = breakAt(x, ty, L(a), a === 'osat' ? 'OSAT' : [], 110, 12, INK, 'middle', 700); return [p, breakAt(x, ty + p.height + 2, L(b), { foundry: '在廠', idm: 'HBM' }[a] || [], 108, 11)]; });
-  const bottom = ty + Math.max(...texts.map(([a, b]) => a.height + b.height)) + 2, fy = bottom + 16, fh = 86, end = fy + fh;
-  const zone = d => `<path d="${d}" fill="${LIGHT}" stroke="#cbd5e1" stroke-width="1.2" stroke-linejoin="round"/>`;
-  let svg = zone(`M24 ${yt}H242a8 8 0 0 1 8 8V${bottom - 8}a8 8 0 0 1 -8 8H24a8 8 0 0 1 -8 -8V${yt + 8}a8 8 0 0 1 8 -8Z`) + zone(`M266 ${yt}H484a8 8 0 0 1 8 8V${bottom - 8}a8 8 0 0 1 -8 8H266a8 8 0 0 1 -8 -8V${yt + 8}a8 8 0 0 1 8 -8Z`)
-    + zone(`M508 ${yt}H616a8 8 0 0 1 8 8V${end - 8}a8 8 0 0 1 -8 8H24a8 8 0 0 1 -8 -8V${fy + 8}a8 8 0 0 1 8 -8H492a8 8 0 0 0 8 -8V${yt + 8}a8 8 0 0 1 8 -8Z`);
+  const bottom = ty + Math.max(...texts.map(([a, b]) => a.height + b.height)) + 2, fy = bottom + 20, fh = 86, end = fy + fh;
+  const zone = (x, w) => `<rect x="${x}" y="${yt}" width="${w}" height="${bottom - yt}" rx="8" fill="${LIGHT}" stroke="#cbd5e1" stroke-width="1.2"/>`;
+  let svg = zone(16, 234) + zone(258, 234) + zone(500, 124);
   svg += [[133, 'zDesign'], [375, 'zMake'], [562, 'zTest']].map(([x, k]) => { const p = para(x, yt + 19, L(k), k === 'zTest' ? 118 : 226, 12.5, TEAL, 'middle', 800); return p.svg; }).join('');
   const at = (x, body) => `<g transform="translate(${x - 54} ${ys + 8})">${body}</g>`;
   // EDA：螢幕上的版圖，由相連的節點（AI）把區塊排進去
@@ -277,19 +286,20 @@ function foundryChain(spec, en, kit) {
     + box('si', 18, 3, 72, 12) + box('ox', 18, 15, 72, 12) + line('M26 15v7H44v5M54 15v12M82 15v7H64v5', WARM, 2.2) + [44, 54, 64].map(x => dot('al', x, 31, 4)).join(''));
   svg += texts.map(([a, b]) => a.svg + b.svg).join('');
   const ay = ys + 50;
-  svg += arrow(129, ay, 138, ay, TEAL, 1.8) + arrow(247, ay, 262, ay, TEAL, 1.8) + arrow(489, ay, 504, ay, TEAL, 1.8);
+  svg += arrow(129, ay, 138, ay, TEAL, 1.8) + `<g class="wide-only">${arrow(246, ay, 260, ay, TEAL, 1.8) + arrow(488, ay, 502, ay, TEAL, 1.8)}</g>`;
   // 供應商：設備、材料與特氣排成地基
-  const name = para(30, 0, L('supply'), 176, 12, INK, 'start', 700), note = para(30, 0, L('supplyN'), 176, 11, INK_2, 'start'), hh = name.height + note.height, y1 = fy + fh / 2 - hh / 2 + 11;
-  svg += para(30, y1, L('supply'), 176, 12, INK, 'start', 700).svg + para(30, y1 + name.height + 1, L('supplyN'), 176, 11, INK_2, 'start').svg;
+  const name = para(0, 0, L('supply'), 200, 13, INK, 'start', 700), note = para(0, 0, L('supplyN'), 200, 11, INK_2, 'start'), hh = name.height + note.height, y1 = fy + fh / 2 - hh / 2 + 11;
+  svg += para(62, y1, L('supply'), 200, 13, INK, 'start', 700).svg + para(62, y1 + name.height + 1, L('supplyN'), 200, 11, INK_2, 'start').svg;
+  // 一排實物畫在 226–590 的範圍，縮進 340 寬的框
   const g = fy + fh - 10;
-  svg += line(`M218 ${g}H612`, SLATE, 2.2)
+  svg += `<rect x="284" y="${fy}" width="340" height="${fh}" rx="8" fill="#ffffff" stroke="#94a3b8"/><g transform="translate(106.5 ${(g * 0.17).toFixed(1)}) scale(.83)">` + line(`M222 ${g}H614`, SLATE, 2.2)
     // 曝光機、蝕刻機、特氣鋼瓶、藥液桶、矽晶圓
     + box('steel', 226, g - 58, 86, 58, 3) + box(['#ffffff', SLATE], 233, g - 51, 30, 44, 2) + shape('low', `M243 ${g - 47}h10l-3 14h-4Z`) + shape(['#ddd6fe', SCENE_VIOLET], `M246 ${g - 33}h4l5 16h-14Z`, 0.8) + box('si', 238, g - 16, 20, 4) + box(['#ffffff', SLATE], 270, g - 51, 34, 16, 2) + line(`M275 ${g - 46}h18M275 ${g - 41}h12`, TEAL, 1.8) + box('dark', 270, g - 28, 34, 6, 1)
     + box('steel', 326, g - 46, 56, 46, 3) + box(['#ede9fe', SCENE_VIOLET], 333, g - 39, 42, 18, 2) + box('si', 340, g - 25, 28, 3) + dot([GREEN, GREEN], 376, g - 51, 3, 0) + line(`M376 ${g - 46}v-3`, SLATE, 1.6)
     + [402, 418, 434].map((x, i) => shape([['#e5e7eb', '#6b7280'], ['#cfeefa', '#0e7490'], ['#e5e7eb', '#6b7280']][i], `M${x - 6} ${g}V${g - 38}q0 -7 6 -7q6 0 6 7V${g}Z`) + box('dark', x - 2.5, g - 52, 5, 7)).join('') + line(`M402 ${g - 52}v-6h32v6M418 ${g - 58}v6`, SLATE, 1.6)
     + [464, 494].map(x => box('water', x - 12, g - 34, 24, 34, 3) + box('steel', x - 5, g - 40, 10, 6, 1) + line(`M${x - 12} ${g - 24}h24M${x - 12} ${g - 8}h24`, '#0e7490', 1.2)).join('')
-    + [0, 1, 2, 3, 4].map(i => oval('si', 556 + (i % 2) * 5, g - 7 - i * 8.6, 34, 7)).join('');
-  svg += arrow(316, fy - 1, 316, bottom + 1, INK_2, 1.8) + arrow(434, fy - 1, 434, bottom + 1, INK_2, 1.8);
+    + [0, 1, 2, 3, 4].map(i => oval('si', 570 + (i % 2) * 5, g - 7 - i * 8.6, 34, 7)).join('') + '</g>';
+  svg += arrow(316, fy - 3, 316, bottom + 3, INK_2, 1.8) + `<g class="wide-only">${arrow(434, fy - 2, 434, bottom + 2, INK_2, 1.8) + arrow(562, fy - 2, 562, bottom + 2, INK_2, 1.8)}</g>`;
   return { svg, height: end + 10 };
 }
 

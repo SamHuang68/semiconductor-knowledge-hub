@@ -85,13 +85,12 @@
   .signal-axis span:nth-child(1) { top: 25%; }
   .signal-axis span:nth-child(2) { top: 50%; }
   .signal-axis span:nth-child(3) { top: 75%; }
-  .signal-limit, .signal-center, .signal-trace, .signal-point, .signal-cross { vector-effect: non-scaling-stroke; }
   .signal-limit { fill: none; stroke: var(--ds-paper-border); stroke-width: 1.5px; stroke-dasharray: 6 5; }
   .signal-center { fill: none; stroke: var(--ds-paper-border); stroke-width: 1px; }
-  .signal-trace { fill: none; stroke: var(--ds-paper-trace); stroke-width: 2.5px; }
-  .signal-point { fill: var(--ds-paper-trace); stroke: var(--ds-paper-trace); stroke-width: 2px; }
+  .signal-trace { fill: none; stroke-linecap: round; stroke: var(--ds-paper-trace); stroke-width: 2.5px; }
+  .signal-point { fill: var(--ds-paper-trace); stroke: var(--ds-paper-trace); stroke-width: 1px; }
   .signal-point.is-outside { fill: var(--ds-paper-outside); stroke: var(--ds-paper-outside); stroke-width: 5px; }
-  .signal-cross { fill: none; stroke: var(--ds-paper-cross); stroke-width: 1.5px; }
+  .signal-cross { transform-box: view-box; fill: none; stroke: var(--ds-paper-cross); stroke-width: 1.5px; }
   .signal-order { display: flex; justify-content: space-between; gap: 0.25rem; margin: -0.625rem 0 0 6.75rem; color: var(--ds-paper-muted); font-size: 0.75rem; }
   .signal-key { font-size: 0.8125rem; color: var(--ds-paper-slate); margin: 1rem 0 0; line-height: 1.65; }
 
@@ -162,9 +161,13 @@
     .signal-heading { flex-direction: column; gap: 0.625rem; }
     .signal-plot { padding: 0.875rem 0.5rem; }
     .signal-chart,
-    .signal-preview .signal-chart { grid-template-columns: 5.25rem minmax(0, 1fr); gap: 0.375rem; }
+    .signal-preview .signal-chart { grid-template-columns: 3.75rem minmax(0, 1fr); gap: 0; }
+    /* Limit names sit above their lines, so the chart keeps the width; each name's box stays centred on its line */
+    .signal-axis span { right: auto; left: 0; max-width: none; white-space: nowrap; }
+    .signal-axis span:nth-child(odd) { padding-bottom: 1.6em; }
+    .signal-axis span:nth-child(odd)::after { content: ''; position: absolute; left: 0; top: 50%; width: 3.75rem; border-top: 1.5px dashed var(--ds-paper-border); }
     .signal-order,
-    .signal-preview .signal-order { display: grid; grid-template-columns: 1fr 1fr; margin-left: 5.625rem; font-size: 0.75rem; }
+    .signal-preview .signal-order { display: grid; grid-template-columns: 1fr 1fr; margin-left: 3.75rem; font-size: 0.75rem; }
     .signal-order span:nth-child(2) { grid-column: 1 / -1; grid-row: 2; text-align: center; }
     .signal-order span:last-child { grid-column: 2; grid-row: 1; text-align: right; }
     .signal-actions button { flex: 1 1 35%; }

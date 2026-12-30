@@ -16,9 +16,9 @@ function boxes(svg) {
     if (!b.width && !b.height) continue;
     const at = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
     const xs = at.map(p => p[0]), ys = at.map(p => p[1]);
-    const box = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys), text: el.tagName === 'text' };
+    const box = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys), text: el.tagName === 'text', el };
     const w = box.x1 - box.x0, h = box.y1 - box.y0, d = el.getAttribute('d') || '';
-    box.head = !box.text && w <= 9 && h <= 9 && /z/i.test(d); // 箭頭尖端
+    box.head = !box.text && w <= 9.1 && h <= 9.1 && /z/i.test(d); // 箭頭尖端（9 單位，留量測誤差）
     box.link = box.head || (!box.text && el.getAttribute('fill') === 'none' && !/z/i.test(d || 'z'));
     out.push(box);
   }
@@ -102,9 +102,13 @@ function build(figure) {
   if (!svg || figure.querySelector(':scope > .figure-phone')) return;
   const layout = plan(svg);
   if (!layout) return;
+  // 連接線在每一段都只露出不到 4 單位（例如切掉後剩下的箭頭尖端），直排就不畫
+  const pieces = layout.rows.flatMap(row => row.cells);
+  const sliver = (b, p) => ['x', 'y'].some(k => Math.min(b[k + 1], p[k + 1] + 1.5) - Math.max(b[k + 0], p[k + 0] - 1.5) < Math.min(4, b[k + 1] - b[k + 0]));
+  boxes(svg).filter(b => b.link && pieces.every(p => sliver(b, p))).forEach(b => b.el.classList.add('wide-only'));
   const id = `figure-body-${count += 1}`, body = document.createElementNS(NS, 'g');
   body.id = id;
-  body.append(...[...svg.childNodes].filter(node => !node.classList?.contains('wide-only'))); // 只在橫排才有意義的線不帶進直排
+  body.append(...svg.childNodes); // 只在橫排才有意義的線（.wide-only）留在原來的層次，直排時由 design-system.css 收起
   svg.append(body);
   const right = (x, y) => `<path d="M${x} ${y}h9" stroke="${LINE}" stroke-width="1.8" fill="none"/><path d="M${x + 15} ${y}l-7 -4.5v9z" fill="${LINE}"/>`;
   let y = 2, out = '', first = 0, last = 0;

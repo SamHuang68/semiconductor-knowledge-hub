@@ -9,8 +9,6 @@ export const SECTION_DIAGRAMS = [
     "draw": "fanOutSteps",
     "captionZh": "扇出型封裝不用傳統基板的製作順序",
     "captionEn": "How fan-out packaging is built without a traditional substrate, step by step.",
-    "phone": "15 10 165 20;16 44 142 160 > 172 44 141 160;v 327 44 141 160 > 482 44 141 160;15 211 233 19",
-    "phoneEn": "none",
     "labels": [
       {
         "key": "noSub",
@@ -83,7 +81,6 @@ export const SECTION_DIAGRAMS = [
     "sourceEn": "Pitches come from the two tables in this section, on a log scale. Hollow dashed bars are via pitches (TGV and inter-tier vias), not die-to-die contacts. Arrow ends mark open-ended ranges. The small drawings show each structure; 3F (dashed frame) is at transistor level, on a different scale. Chapter 20 breaks down flip-chip bump pitches.",
     "captionZh": "接點間距的對數尺，以及四種鍵合方向與粒度",
     "captionEn": "Contact pitch on a log scale, and four bonding orientations and granularities",
-    "phone": "none",
     "labels": [
       {
         "key": "denser",
@@ -464,8 +461,6 @@ export const SECTION_DIAGRAMS = [
     "foldTables": true,
     "captionZh": "四種 2.5D 中介層結構：變化在中介層或基板",
     "captionEn": "Four 2.5D interposer structures: the interposer or the substrate changes",
-    "phone": "146 12 320 58;16 79.2 296 163.2;328 79.2 296 163.2;16 254.4 296 163.2;328 254.4 296 163.2",
-    "phoneEn": "none",
     "labels": [
       {
         "key": "sideBySide",
@@ -708,8 +703,6 @@ export const SECTION_DIAGRAMS = [
     "draw": "warpFlip",
     "captionZh": "先進封裝三大核心異常與對應的防呆對策",
     "captionEn": "Three critical advanced-packaging failures and their countermeasures.",
-    "phone": "15 10 143 22;29 43 95 21;21 72 190 167;v 226 45 187.5 194;v 429 72 189 167;16 256.6 299 167;325 256.6 299 167",
-    "phoneEn": "15 10 229 22;29 43 190 21;21 72 190 181;v 226 45 187.5 208;v 429 72 189 181;16 271 299 167;325 271 299 167",
     "labels": [
       {
         "key": "root",
@@ -806,8 +799,6 @@ export const SECTION_DIAGRAMS = [
     "sourceEn": "26 mm × 33 mm comes from this section, and the dashed box uses that aspect ratio. Defects and the sizes of the die and chiplets are schematic.",
     "captionZh": "大晶粒受曝光範圍與良率所限，拆成小晶片再整合",
     "captionEn": "Exposure field and yield limit large dies, so they are split into chiplets",
-    "phone": "30 12 146 204;v 271 12 346 216",
-    "phoneEn": "38 12 129 247;v 271 12 346 250",
     "labels": [
       {
         "key": "reticle",

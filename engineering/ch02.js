@@ -104,9 +104,9 @@ function mosfet(tx, { vgs, vds, vth, vov, isCutoff, isSat, idStr, modeName, curr
   const pinch = isSat ? Math.min(70, 8 + (vds - vov) * 70) : 0, end = G1 - pinch;
   const depth = u => { const d = isSat ? 0 : vov - vds; return 3 + 22 * Math.sqrt(Math.max(0, vov * vov - (vov * vov - d * d) * u)); };
   let out = box('si', 24, S, 752, 172, 0, 1.6);
-  // 空乏區包住源、汲極與通道下方，逆偏較大的汲極側較深
-  const dd = 22 + vds * 16, dc = isCutoff ? 12 + vgs * 34 : 26;
-  out += `<path d="M46 ${S}V178Q46 198 66 198H270Q292 198 296 ${S + 24 + dc}Q400 ${S + 26 + dc} ${506 - dd * 0.3} ${S + 32 + dc}Q${508 - dd * 0.3} ${182 + dd} 536 ${182 + dd}H734Q756 ${182 + dd} 756 178V${S}Z" fill="#e6ecf2" stroke="#64748b" stroke-width="1.1" stroke-dasharray="4 3"/>`;
+  // 空乏區包住源、汲極與通道下方；V_DS = 0 時兩側一樣深、閘極下是平的，V_DS 加上去才往汲極側變深
+  const dd = 22 + vds * 16, dx = 504 - vds * 9, dc = isCutoff ? 12 + vgs * 34 : 26;
+  out += `<path d="M46 ${S}V178Q46 204 66 204H270Q292 204 296 ${S + 26 + dc}Q400 ${S + 26 + dc + vds} ${dx} ${S + 26 + dc + vds * 6}Q${dx + 4} ${182 + dd} 530 ${182 + dd}H734Q754 ${182 + dd} 754 178V${S}Z" fill="#e6ecf2" stroke="#64748b" stroke-width="1.1" stroke-dasharray="4 3"/>`;
   // 源極與汲極、金屬接點
   out += [[60, 268], [532, 740]].map(([a, b]) => shape('dopN', `M${a} ${S}H${b === 268 ? 286 : b}V170Q${b === 268 ? 286 : b} 182 ${(b === 268 ? 286 : b) - 12} 182H${(a === 532 ? 514 : a) + 12}Q${a === 532 ? 514 : a} 182 ${a === 532 ? 514 : a} 170V${S}Z`, 1.6)).join('')
     + [[90, 1], [682, 0]].map(([x]) => box('w', x, 64, 28, S - 64, 0, 1.4) + box('cu', x - 14, 50, 56, 14, 1, 1.4)).join('');
@@ -128,7 +128,7 @@ function mosfet(tx, { vgs, vds, vth, vov, isCutoff, isSat, idStr, modeName, curr
   if (isCutoff) out += T(390, 218, tx('低於強反轉門檻 Vth=0.35V', 'Below strong inversion: Vth=0.35V'), '#991b1b', 'middle', 700);
   out += T(400, 78, `${tx('金屬閘極', 'Metal gate')} · V_GS = ${vgs.toFixed(2)} V`, INK, 'middle', 700)
     + line(`M${G1 - 6} ${S - 5.5}L556 34H562`, SLATE, 1.1) + dot([SLATE, '#ffffff'], G1 - 6, S - 5.5, 2.8, 1) + T(566, 38, tx('High-k 氧化鉿（1.5 nm 示意）', 'HfO₂ high-k (1.5 nm example)'), '#6d28d9', 'start', 700)
-    + T(172, 152, tx('N⁺ 源極：0 V', 'N⁺ source: 0 V'), INK, 'middle', 700) + T(630, 152, `${tx('N⁺ 汲極', 'N⁺ drain')}: ${vds.toFixed(2)} V`, INK, 'middle', 700) + T(630, 200, tx('空乏區', 'Depletion region'), INK2, 'middle')
+    + T(172, 152, tx('N⁺ 源極：0 V', 'N⁺ source: 0 V'), INK, 'middle', 700) + T(630, 152, `${tx('N⁺ 汲極', 'N⁺ drain')}: ${vds.toFixed(2)} V`, INK, 'middle', 700) + T(630, 197, tx('空乏區', 'Depletion region'), INK2, 'middle')
     + T(400, 240, isCutoff ? tx('⇦ 次臨界區：仍有小漏電 ⇨', '⇦ Subthreshold: small leakage remains ⇨') : isSat ? tx('⇦ 汲極端夾斷：飽和區 ⇨', '⇦ Drain-end pinch-off: saturation ⇨') : tx('⇦ 反轉通道：線性區 ⇨', '⇦ Inversion channel: linear regime ⇨'), isCutoff ? '#991b1b' : isSat ? '#7c2d12' : '#134e4a', 'middle', 700)
     + T(400, 264, tx('P 型矽基板', 'P-type silicon substrate'), INK2, 'middle', 600);
   // I_D–V_DS：灰線是其他閘壓，粗線是目前閘壓；上方色帶標出目前閘壓的線性區與飽和區

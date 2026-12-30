@@ -61,6 +61,7 @@ export function renderCMPObject(container, lang = 'zh') {
       // 比例：研磨墊 760 mm 畫成半徑 190，晶圓 300 mm 就是半徑 75；研磨頭中心離研磨墊中心 0.2 m（V 的教學假設）就是 100
       const padR = 190, waferR = 75, [headX, headY] = at(100, -28);
       const turn = `animation-duration: ${(12 * 90 / speed).toFixed(1)}s`; // 同向等速，轉速越高轉得越快
+      const sweep = speed * 0.29, sweepW = (2.4 + (speed - 40) / 80).toFixed(1); // 大盤箭頭的弧長與轉速成正比，最長也不碰到修整盤
       const press = (pressure - 1) / 5;
       const film = (r, from, to) => `${at(r, from)}A${r} ${r} 0 0 1 ${at(r, to)}`;
 
@@ -97,7 +98,7 @@ export function renderCMPObject(container, lang = 'zh') {
               </g>
               ${spin(49, 190, 330, BLUE, 2.6)}
             </g>
-            ${spin(178, 52, 104, TEAL, 3)}
+            ${spin(178, 78 - sweep, 78 + sweep, TEAL, sweepW)}
 
             <!-- 3. 研磨液滴注臂 (Slurry Delivery Arm) -->
             <g transform="translate(-128, -118)">

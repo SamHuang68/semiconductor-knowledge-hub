@@ -131,10 +131,10 @@ export function renderWetCleanObject(container, lang = 'zh') {
           ${box('ox', 550, 241, 220, 9)}
           ${label(660, 95, lang === 'en' ? 'Soluble chloride complexes' : '可溶性氯錯離子', '#9a3412', `${MID} ${BOLD}`)}
           ${label(660, 112, lang === 'en' ? 'Stays dissolved; no redeposition' : '永遠溶入清洗液，不再沉積', '#334155', MID)}
-          ${[[145, 6, 'Fe³⁺', '+ 6Cl⁻ → [FeCl₆]³⁻'], [196, 4, 'Cu²⁺', '+ 4Cl⁻ → [CuCl₄]²⁻']].map(([y, n, ion, eq]) => Array.from({ length: n }, (_, i) => {
+          ${[[146.5, 6, 'Fe³⁺', '+ 6Cl⁻ → [FeCl₆]³⁻'], [197, 4, 'Cu²⁺', '+ 4Cl⁻ → [CuCl₄]²⁻']].map(([y, n, ion, eq]) => Array.from({ length: n }, (_, i) => {
             const a = (Math.PI * 2 * (i + 0.5)) / n;
-            return dot('nit', +(582 + 19 * Math.cos(a)).toFixed(1), +(y + 19 * Math.sin(a)).toFixed(1), 5);
-          }).join('') + dot('hot', 582, y, 14.5, 1.4) + label(582, y + 4.5, ion, '#0f172a', `${MID} ${BOLD}`) + label(612, y + 4.5, eq, '#9a3412', BOLD)).join('')}
+            return dot('nit', +(580 + 23 * Math.cos(a)).toFixed(1), +(y + 23 * Math.sin(a)).toFixed(1), 5);
+          }).join('') + dot('hot', 580, y, 18, 1.4) + label(580, y + 4.5, ion, '#0f172a', `${MID} ${BOLD}`) + label(612, y + 4.5, eq, '#9a3412', BOLD)).join('')}
           ${[582, 640, 698, 748].map((x, i) => dot('hot', x, 236, 5) + go(x, 228, x, i ? 211 : 222, WARM, 1.6)).join('')}
           ${[[626, 226], [653, 224], [684, 227], [712, 223], [735, 226], [762, 224]].map(([x, y]) => dot('nit', x, y, 4)).join('')}
           ${label(660, lang === 'en' ? 274 : 282, lang === 'en' ? 'Si substrate:\nclean passivating oxide' : 'Si 基底 (生成潔淨鈍化氧化膜)', '#334155', MID)}

@@ -1,5 +1,5 @@
 import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup, disposeEngineeringObject } from '../engineering-object-controls.js';
-import { svgTextLines, TEXTS } from './shared.js';
+import { TEXTS } from './shared.js';
 import { box, shape, dot, line, go, good, bad, foup } from '../pictorials/scenes.js';
 
 // === 圖面 ===
@@ -40,14 +40,14 @@ function drawOcap(l, label, { simState, buttons }) {
     <!-- 產線 -->
     ${line(`M24 ${FY}H552`, GREY, 3)}
     ${[34, 78].map(x => lot(x, LY)).join('')}
-    ${held ? '' : go(122, FY - 14, 152, FY - 14, TEAL, 2.4) + go(330, 226, 350, 226, TEAL, 2.4)}
-    <!-- 機台：停機後觀察窗變暗、警示燈轉紅、入口柵欄放下 -->
+    ${alarm ? '' : go(122, FY - 14, 152, FY - 14, TEAL, 2.4) + go(330, 226, 350, 226, TEAL, 2.4)}
+    <!-- 機台：警報一響就不再送批、柵欄放到一半、機台裡那批列為可疑；停機後觀察窗變暗、警示燈轉紅、柵欄全放下 -->
     ${line('M296 134V118', GREY, 2.4)}${dot([lampColor, '#ffffff'], 296, 113, 7, 1.5)}
     ${alarm ? line('M283 104l-6 -5M283 113h-8M309 104l6 -5M309 113h8', lampColor, 2) : ''}
     ${shape('steel', `M216 134H312V${FY}H216Z`)}${box([held ? '#46566c' : '#ddd6fe', '#475569'], 230, 148, 68, 44, 3)}
     ${held ? lock(264, 168) : `<ellipse cx="264" cy="166" rx="24" ry="9" fill="#a78bfa"/>` + box('si', 240, 180, 48, 5, 1)}
-    ${box([held ? '#cbd5e1' : '#ffffff', '#475569'], 226, 216, 76, 38, 2)}${lot(250, 221, held)}
-    ${held ? box(['#ffffff', BAD], 164, 226, 44, 9, 2, 1.8) + line('M170 234l7 -7M182 234l7 -7M194 234l7 -7', BAD, 2.4) + line(`M208 220V${FY}`, '#7c2d12', 4) : line(`M208 220V${FY}M207 222L180 190`, GREY, 3)}
+    ${box([held ? '#cbd5e1' : '#ffffff', '#475569'], 226, 216, 76, 38, 2)}${lot(250, 221, alarm)}
+    ${held ? box(['#ffffff', BAD], 164, 226, 44, 9, 2, 1.8) + line('M170 234l7 -7M182 234l7 -7M194 234l7 -7', BAD, 2.4) + line(`M208 220V${FY}`, '#7c2d12', 4) : line(`M208 220V${FY}`, alarm ? '#7c2d12' : GREY, alarm ? 4 : 3) + (alarm ? line('M207 222L169 207', BAD, 5) : line('M207 222L180 190', GREY, 3))}
 
     <!-- 已經通過機台的批次；勾的那一片是上一次確認正常的控片 -->
     ${done ? '' : [338, 374, 410, 446].map(x => lot(x, LY, held, held)).join('')}
@@ -73,44 +73,53 @@ function drawOcap(l, label, { simState, buttons }) {
   </svg>`;
 }
 
-// 重工：每一列左右各一對剖面。左欄底下的材料還在，去掉上面那層就能回到原狀；右欄的材料本身已經改變
+// 重工：每一列是一排跨滿欄寬的剖面，下面是文字。左欄底下的材料還在，去掉上面那層就能回到原狀；右欄的材料本身已經改變，少掉的部分用虛線標出
 function drawRework(l, label) {
-  // 小剖面 72 × 62，左上為原點；矽在最下面
-  const base = box('si', 0, 44, 72, 18);
-  const copper = (dish = 0) => shape('ox', 'M0 22H72V44H0Z') + [8, 42].map(x => shape('cu', `M${x} 22Q${x + 11} ${22 + dish * 2} ${x + 22} 22V40H${x}Z`)).join('');
-  const marks = [8, 32, 56].map(x => box('w', x, 36, 8, 8, 0, 1)).join('');
-  const resist = dx => [4, 28, 52].map(x => box('res', x + dx, 8, 16, 16)).join('');
-  const film = box('ox', 0, 24, 72, 20) + marks;
-  const pit = (d, dash) => dash ? line(d, GREY, 1.4, '3 3') : '';
-  const pairs = {
-    adi: [base + film + resist(7) + line('M12 4V34M36 4V34M60 4V34', BAD, 1.2, '3 2'), base + film + resist(0) + line('M12 4V34M36 4V34M60 4V34', TEAL, 1.2, '3 2')],
-    under: [base + copper() + shape('cu', 'M0 14H72V22H0Z') + box(['#fdba74', BAD], 0, 14, 72, 8), base + copper()],
-    dust: [base + film + [[10, 21], [25, 20], [44, 21.500], [60, 20]].map(([x, y], i) => dot([BAD, '#7c2d12'], x, y, i % 2 ? 3.5 : 2.6, 1)).join(''), base + film],
-    aei: [shape('si', 'M0 18H24C24 24 14 26 13 36C13 48 20 53 30 53H42C52 53 59 48 59 36C58 26 48 24 48 18H72V62H0Z') + box('nit', 0, 8, 24, 10) + box('nit', 48, 8, 24, 10) + pit('M24 18V42H48V18', 1), shape('si', 'M0 18H24V42H48V18H72V62H0Z') + box('nit', 0, 8, 24, 10) + box('nit', 48, 8, 24, 10)],
-    implant: [box('si', 0, 18, 72, 44) + shape(['#fdba74', BAD], 'M20 18H52C54 40 48 56 36 56S18 40 20 18Z') + pit('M22 18V26Q22 31 27 31H45Q50 31 50 26V18', 1) + [26, 36, 46].map(x => go(x, 2, x, 15, '#6d28d9', 1.4)).join(''), box('si', 0, 18, 72, 44) + shape('dopN', 'M22 18V26Q22 31 27 31H45Q50 31 50 26V18Z')],
-    over: [base + shape('ox', 'M0 22H72V44H0Z') + [4, 38].map(x => shape('cu', `M${x} 22C${x + 6} 35 ${x + 24} 35 ${x + 30} 22V40H${x}Z`)).join('') + shape(['#ffffff', ''], 'M4 21.400H34C28 35 10 35 4 21.400ZM38 21.400H68C62 35 44 35 38 21.400Z', 0) + line('M4 22C10 35 28 35 34 22M38 22C44 35 62 35 68 22', BAD, 1.8) + pit('M4 22H34M38 22H68', 1), base + shape('ox', 'M0 22H72V44H0Z') + [4, 38].map(x => box('cu', x, 22, 30, 18)).join('')]
+  // 剖面高 56，左上為原點；兩格的寬 152，三格的寬 98
+  const W = 152, N = 98, LOST = ['#ffe3cc', ''];
+  const at = (x, s, o = 1) => `<g transform="translate(${x} 0)"${o < 1 ? ` opacity="${o}"` : ''}>${s}</g>`;
+  // 光阻：三條圖形要對準底下的鎢插塞，虛線是插塞的中心
+  const film = w => box('si', 0, 42, w, 14) + box('ox', 0, 24, w, 18) + Array.from({ length: w === N ? 3 : 5 }, (_, i) => box('w', 14 + i * 30, 33, 10, 9, 0, 1)).join('');
+  const resist = dx => [19, 49, 79].map(c => box('res', c - 9 + dx, 8, 18, 16)).join(''), aim = c => line('M19 3V32M49 3V32M79 3V32', c, 1.2, '3 2');
+  const ghost = [19, 49, 79].map(c => `<rect x="${c - 2}" y="8" width="18" height="16" fill="none" stroke="${GREY}" stroke-width="1.2" stroke-dasharray="3 2"/>`).join('');
+  // 銅線：三條溝槽，頂面齊平
+  const cuX = [10, 58, 106], slab = box('si', 0, 44, W, 12) + box('ox', 0, 18, W, 26), wires = cuX.map(x => box('cu', x, 18, 36, 18)).join('');
+  const dish = cuX.map(x => shape('cu', `M${x} 18C${x + 7} 33 ${x + 29} 33 ${x + 36} 18V36H${x}Z`) + shape(LOST, `M${x} 18C${x + 7} 33 ${x + 29} 33 ${x + 36} 18Z`, 0) + line(`M${x} 18C${x + 7} 33 ${x + 29} 33 ${x + 36} 18`, BAD, 1.8) + line(`M${x} 18H${x + 36}`, BAD, 1.3, '3 2')).join('');
+  const mask = box('nit', 0, 4, 58, 10) + box('nit', 94, 4, 58, 10), wells = [[20, 62], [90, 132]];
+  const states = {
+    adi: [film(N) + resist(7) + aim(BAD), film(N) + ghost, film(N) + resist(0) + aim(TEAL)],
+    under: [slab + wires + box('cu', 0, 8, W, 10) + line(`M0 8H${W}`, BAD, 2.4), slab + wires],
+    dust: [film(W) + [[14, 20, 4], [38, 21, 2.6], [66, 19, 5], [92, 21, 3], [118, 20, 4], [140, 21, 2.6]].map(([x, y, r]) => dot([BAD, '#7c2d12'], x, y, r, 1)).join(''), film(W)],
+    // 底切：虛線內是本來該留下的矽
+    aei: [box('si', 0, 14, W, 42) + shape(LOST, 'M58 14C44 15 34 22 34 32C34 46 48 52 66 52H86C104 52 118 46 118 32C118 22 108 15 94 14Z', 0) + shape(['#ffffff', ''], 'M58 14V40H94V14Z', 0) + line('M58 14V40H94V14', BAD, 1.3, '3 2') + line('M58 14C44 15 34 22 34 32C34 46 48 52 66 52H86C104 52 118 46 118 32C118 22 108 15 94 14', BAD, 1.8) + mask, shape('si', `M0 14H58V40H94V14H${W}V56H0Z`) + mask],
+    // 摻雜：虛線是原本該停的深度
+    implant: [box('si', 0, 16, W, 40) + wells.map(([a, b]) => shape(['#fdba74', BAD], `M${a} 16V42Q${a} 52 ${a + 10} 52H${b - 10}Q${b} 52 ${b} 42V16Z`) + line(`M${a} 28Q${a + 2} 32 ${a + 8} 32H${b - 8}Q${b - 2} 32 ${b} 28`, '#7c2d12', 1.4, '3 2') + [a + 8, (a + b) / 2, b - 8].map(x => go(x, 1, x, 14, '#6d28d9', 1.6)).join('')).join(''), box('si', 0, 16, W, 40) + wells.map(([a, b]) => shape('dopN', `M${a} 16V26Q${a} 32 ${a + 8} 32H${b - 8}Q${b} 32 ${b} 26V16Z`)).join('')],
+    over: [slab + dish, slab + wires]
   };
   // 左欄：可以走回去的箭頭；右欄：同一支箭頭打叉，原狀只剩淡影
-  const row = (y, key, ok) => `<g transform="translate(14 ${y})">${pairs[key][0]}<path d="M80 36H94" fill="none" stroke="${ok ? TEAL : '#94a3b8'}" stroke-width="2.6"/><path d="M103 36l-11 -6v12z" fill="${ok ? TEAL : '#94a3b8'}"/>${ok ? '' : line('M83 27L99 45M99 27L83 45', BAD, 2.6)}<g transform="translate(108 0)"${ok ? '' : ' opacity=".4"'}>${pairs[key][1]}</g></g>`;
-  const text = (y, color, rows) => { let at = y; return rows.map(([s, kind]) => { const lines = s.split('\n'), out = tx(kind ? 208 : 200, at, svgTextLines(s, kind ? 208 : 200, at, 16), kind === 2 ? { fill: color, weight: 700 } : kind ? {} : { fill: color, weight: 750 }); at += lines.length * 16 + 3; return out; }).join(''); };
-  const Y = [52, 208, 330];
+  const row = (y, key, ok) => {
+    const s = states[key], c = ok ? TEAL : '#94a3b8';
+    return `<g transform="translate(14 ${y})">${s.length === 3 ? at(0, s[0]) + go(103, 34, 122, 34, c, 2.4) + at(127, s[1]) + go(230, 34, 249, 34, c, 2.4) + at(254, s[2]) : at(0, s[0]) + go(160, 32, 192, 32, c, 2.8) + (ok ? '' : line('M166 22L184 42M184 22L166 42', BAD, 2.8)) + at(200, s[1], ok ? 1 : 0.4)}</g>`;
+  };
+  const text = (y, color, rows) => rows.map(([s, kind], i) => tx(kind ? 22 : 14, y + i * 17, s, kind === 2 ? { fill: color, weight: 700 } : kind ? {} : { fill: color, weight: 750 })).join('');
+  const Y = [51, 189, 310];
   const column = (x, ok, head, items) => `<g transform="translate(${x} 0)">
       <rect x="0" y="18" width="380" height="400" rx="6" fill="#ffffff" stroke="${ok ? TEAL : BAD}" stroke-width="1.6"/>
       <path d="M0 44V24a6 6 0 0 1 6 -6H374a6 6 0 0 1 6 6V44Z" fill="${ok ? '#ccf1ea' : '#ffe3cc'}" stroke="${ok ? TEAL : BAD}" stroke-width="1.6"/>
       ${tx(190, 36, head, { fill: ok ? '#115e59' : WARM, weight: 800, anchor: 'middle' })}
-      ${line('M14 200H366M14 322H366', '#cbd5e1', 1)}
-      ${items.map(([key, rows], i) => row(Y[i] + (i ? 14 : 34), key, ok) + text(Y[i] + 14, ok ? TEAL : WARM, rows)).join('')}
+      ${line('M14 182H366M14 303H366', '#cbd5e1', 1)}
+      ${items.map(([key, rows], i) => row(Y[i], key, ok) + text(Y[i] + 73, ok ? TEAL : WARM, rows)).join('')}
     </g>`;
   return svgOpen('ch18Rework', 436, label) + `
     ${column(16, true, l('✓ 綠燈區：符合條件才可重工', '✓ Green: Conditional Rework'), [
-      ['adi', [[l('1. 光阻顯影後\n(Post-Develop / ADI)', '1. Post-Develop Resist / ADI')], [l('• 曝光劑量偏差 /\n   CD 偏寬偏窄', '• Exposure Dose Error /\n   CD Too Wide or Narrow'), 1], [l('• 步進掃描對準失誤\n   (Overlay Shift)', '• Stepper / Scanner\n   Overlay Error'), 1], [l('⇒ 氧電漿去膠 + SPM：\n   須確認材料相容性', '⇒ Plasma Strip + SPM:\n   Check Compatibility'), 2]]],
-      ['under', [[l('2. CMP 研磨不足\n(Under-Polish)', '2. CMP Under-Polish')], [l('• 氧化層殘留過厚 /\n   金屬未完全清除', '• Excess Oxide / Incomplete\n   Metal Removal'), 1], [l('⇒ 補磨情境 10-15 秒；\n   須經製程驗證', '⇒ Buff: 10-15 s Scenario;\n   Qualify First'), 2]]],
-      ['dust', [[l('3. 清洗顆粒超標\n(Post-Clean Particles)', '3. Excess Post-Clean\nParticles')], [l('⇒ RCA 兆聲波再洗：\n   須用合格配方', '⇒ RCA Megasonic Reclean:\n   Qualified Recipe'), 2]]]
+      ['adi', [[l('1. 光阻顯影後 (Post-Develop / ADI)', '1. Post-Develop Resist / ADI')], [l('• 曝光劑量偏差 / CD 偏寬偏窄', '• Exposure Dose Error / CD Too Wide or Narrow'), 1], [l('• 步進掃描對準失誤 (Overlay Shift)', '• Stepper / Scanner Overlay Error'), 1], [l('⇒ 氧電漿去膠 + SPM：須確認材料相容性', '⇒ Plasma Strip + SPM: Check Compatibility'), 2]]],
+      ['under', [[l('2. CMP 研磨不足 (Under-Polish)', '2. CMP Under-Polish')], [l('• 氧化層殘留過厚 / 金屬未完全清除', '• Excess Oxide / Incomplete Metal Removal'), 1], [l('⇒ 補磨情境 10-15 秒；須經製程驗證', '⇒ Buff: 10-15 s Scenario; Qualify First'), 2]]],
+      ['dust', [[l('3. 清洗顆粒超標 (Post-Clean Particles)', '3. Excess Post-Clean Particles')], [l('⇒ RCA 兆聲波再洗：須用合格配方', '⇒ RCA Megasonic Reclean: Qualified Recipe'), 2]]]
     ])}
     ${column(404, false, l('✕ 紅燈區：不可逆損傷風險', '✕ Red: Risk of Irreversible Damage'), [
-      ['aei', [[l('1. 電漿蝕刻後\n(Post-Etch / AEI)', '1. Post-Plasma-Etch / AEI')], [l('• 側壁底切 (Undercut) /\n   底部穿孔過蝕刻', '• Sidewall Undercut /\n   Bottom Etch-Through'), 1], [l('• 實體矽材/氧化層\n   已被化學氣體挖走', '• Silicon / Oxide Removed\n   by Chemical Gases'), 1], [l('⇒ 移除材料難以回復；\n   依缺陷評估處置', '⇒ Removed Material:\n   Assess Disposition'), 2]]],
-      ['implant', [[l('2. 離子佈植打錯劑量/能量', '2. Implant Dose /\nEnergy Error')], [l('• 摻雜過深可能造成\n   接面失效', '• Excess Dopant Depth\n   May Cause Failure'), 1], [l('⇒ 摻雜已改變；\n   能否恢復須評估', '⇒ Doping Changed;\n   Assess Recoverability'), 2]]],
-      ['over', [[l('3. CMP 過磨碟化\n(Over-Polish Dishing)', '3. CMP Over-Polish /\nDishing')], [l('⇒ 銅線變薄、電阻升高；\n   須評估處置', '⇒ Thin Cu, Higher\n   Resistance: Review'), 2]]]
+      ['aei', [[l('1. 電漿蝕刻後 (Post-Etch / AEI)', '1. Post-Plasma-Etch / AEI')], [l('• 側壁底切 (Undercut) / 底部穿孔過蝕刻', '• Sidewall Undercut / Bottom Etch-Through'), 1], [l('• 實體矽材/氧化層已被化學氣體挖走', '• Silicon / Oxide Removed by Chemical Gases'), 1], [l('⇒ 移除材料難以回復；依缺陷評估處置', '⇒ Removed Material: Assess Disposition'), 2]]],
+      ['implant', [[l('2. 離子佈植打錯劑量/能量', '2. Implant Dose / Energy Error')], [l('• 摻雜過深可能造成接面失效', '• Excess Dopant Depth May Cause Failure'), 1], [l('⇒ 摻雜已改變；能否恢復須評估', '⇒ Doping Changed; Assess Recoverability'), 2]]],
+      ['over', [[l('3. CMP 過磨碟化 (Over-Polish Dishing)', '3. CMP Over-Polish / Dishing')], [l('⇒ 銅線變薄、電阻升高；須評估處置', '⇒ Thin Cu, Higher Resistance: Review'), 2]]]
     ])}
   </svg>`;
 }

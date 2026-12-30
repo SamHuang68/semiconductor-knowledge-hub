@@ -8,7 +8,7 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "fabEyes",
     "phone": "18 14 109 124;v138.5 14 233 212;v373 22 252 230",
-    "phoneEn": "none",
+    "phoneEn": "18 14 109 139;v138.5 14 233 212;v373 22 252 245",
     "captionZh": "每個重要步驟後，量測數據決定晶圓能否往下走",
     "captionEn": "After each important step, tool data decides whether the wafer can move on.",
     "labels": [
@@ -65,6 +65,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Sampling: not every wafer is measured",
     "type": "pictorial",
     "draw": "samplingLevels",
+    "phone": "15 11 158 116 > 241 11 158 116;v467 11 158 116;14 140 300 22;14 170 334 116;388 140 232 116;14 309 334 100;388 309 232 158",
+    "phoneEn": "15 11 158 116 > 241 11 158 116;v467 11 158 116;14 140 300 22;14 170 334 130;388 140 232 116;14 324 334 100;388 324 232 170",
     "captionZh": "只量部分批次、晶圓與位置（數量示意）；比例依風險與成本取捨",
     "captionEn": "Sampling some lots, wafers and sites (counts schematic) trades risk against cost",
     "labels": [
@@ -263,12 +265,13 @@ export const SECTION_DIAGRAMS = [
     "foldSection": true,
     "type": "pictorial",
     "draw": "metrologyLaws",
-    "phone": "none",
+    "phone": "14 10 160 22;14 77 160 62;189 53 198 110 > 405 55 112 106;v 545 71 80 90;14 250 160 80;189 188 140 97 + 189 291 140 97;348 188 278 182;14 432 160 66;194 412 160 110 + 456 412 160 110",
+    "phoneEn": "14 10 160 22;14 61 160 85;189 53 198 110 > 405 55 112 106;v 545 71 80 90;14 233 160 103;189 188 140 97 + 189 291 140 97;348 188 278 198;14 426 160 80;194 412 160 110 + 456 412 160 110",
     "sourcedNumbers": true,
     "captionZh": "量測與無損檢測三大定律與工程意義，加上超音波照出鍵合空洞",
     "captionEn": "Three metrology and NDT laws and their impact, plus how C-SAM finds bond voids",
-    "sourceZh": "反射率 99.99% 出自本段表格；上半的根與三條分支沿用原本的分支圖。聲波箭頭的粗細與氣泡大小只是示意。",
-    "sourceEn": "The 99.99% reflection comes from the table in this section. The root and three branches are kept from the original branch diagram. Arrow widths and the void size are schematic.",
+    "sourceZh": "反射率 99.99% 出自本段表格；三條定律的名稱與結論沿用原本的分支圖。散射光與聲波箭頭的粗細、氣泡大小只是示意。",
+    "sourceEn": "The 99.99% reflection comes from the table in this section. The names and conclusions of the three laws are kept from the original branch diagram. Beam and arrow widths and the void size are schematic.",
     "labels": [
       {
         "key": "root",
@@ -321,6 +324,16 @@ export const SECTION_DIAGRAMS = [
         "key": "bondVoid",
         "zh": "鍵合空洞",
         "en": "Bond void"
+      },
+      {
+        "key": "window",
+        "zh": "製程視窗",
+        "en": "process window"
+      },
+      {
+        "key": "noise",
+        "zh": "機台自身雜訊",
+        "en": "gauge noise"
       },
       {
         "key": "si",
@@ -397,7 +410,7 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "metrologyVsInspection",
     "phone": "46 10 244 237;366 10 211 237;236 258 168 16",
-    "phoneEn": "none",
+    "phoneEn": "46 10 244 237;336 10 272 237;150 256 340 32",
     "captionZh": "量測得到一組數字，檢測得到標出缺陷位置的分佈圖",
     "captionEn": "Metrology gives a set of numbers; inspection gives a map of defect locations",
     "labels": [
@@ -474,7 +487,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Common measurements",
     "type": "pictorial",
     "draw": "fiveMeasurements",
-    "phone": "none",
+    "phone": "14 10 118 214 + 137.5 10 118 214;261 10 118 214 + 384.5 10 118 214;508 10 118 214;14 243 334 160;390 296 232 56",
+    "phoneEn": "14 10 118 272 + 137.5 10 118 272;261 10 118 272 + 384.5 10 118 272;508 10 118 272;14 300 334 160;390 353 232 72",
     "captionZh": "五種常見量測：量什麼、怎麼量、何時量，與切割道上的量測圖形",
     "captionEn": "Five common measurements: what, how, when, and the patterns in scribe lines",
     "labels": [

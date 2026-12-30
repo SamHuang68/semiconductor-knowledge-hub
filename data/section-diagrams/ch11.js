@@ -90,6 +90,7 @@ export const SECTION_DIAGRAMS = [
     "chapterId": "ch11",
     "headingZh": "第三段：BEOL，蓋出導線",
     "headingEn": "Stage 3: BEOL, building the wiring",
+    "phone": "14 12 344 262;v 394.5 12 231 151.5;394.5 172.5 231 125",
     "captionZh": "BEOL 從銅導線到晶圓離開晶圓廠的順序",
     "captionEn": "The BEOL order, from copper wiring until the wafer leaves the fab for test.",
     "type": "pictorial",
@@ -165,7 +166,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Mask count",
     "type": "pictorial",
     "draw": "maskCount",
-    "phone": "none",
+    "phone": "22 10 333.5 180;v 392 10 234 172;v 170 194 112 49;14 252 310 202;340 262 224 143",
+    "phoneEn": "22 10 333.5 196;v 392 10 234 172;v 86 209 282 48;14 267 316 202;340 277 224 143",
     "captionZh": "晶圓重複進入微影區，與用每層光罩天數比較生產效率",
     "captionEn": "Re-entrant flow at lithography, and fab efficiency in days per mask layer",
     "labels": [

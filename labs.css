@@ -1158,13 +1158,33 @@
     background: var(--ds-paper);
   }
 
+  /* 圖自己量寬度：窄於 560px 時兩格圖上下疊、單張圖表換成 300 寬的版本，字維持 12px 以上，不必橫向捲動 */
+  .labs-svg-scroll { container: labs-fig / inline-size; }
+  .labs-fig-title { margin: 14px 16px 6px; font-size: 16px; font-weight: 700; line-height: 1.45; text-align: center; color: var(--ds-paper-ink); }
   .labs-sim-svg {
     display: block;
     width: 100%;
     max-width: 760px;
-    min-width: 560px;
+    min-width: 280px;
     height: auto;
     margin-inline: auto;
+  }
+  .labs-sim-svg.is-narrow { display: none; }
+  .labs-sim-svg.is-section { max-width: 440px; }
+  .labs-fig-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px; margin-inline: auto; }
+  .labs-fig-pair.has-arrow { grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr); align-items: center; }
+  .labs-fig-arrow { display: grid; justify-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ds-silicon-ink); }
+  @container labs-fig (max-width: 559px) {
+    .labs-fig-pair, .labs-fig-pair.has-arrow { grid-template-columns: minmax(0, 1fr); max-width: 400px; }
+    .labs-fig-arrow { display: flex; align-items: center; justify-content: center; padding-block: 6px; }
+    .labs-fig-arrow svg { width: 44px; height: 44px; transform: rotate(90deg); }
+    .labs-sim-svg.is-wide { display: none; }
+    .labs-sim-svg.is-narrow { display: block; max-width: 440px; }
+  }
+
+  /* 最窄的手機：圖框補滿操作台左右內距（22px 加 1px 邊框），280 寬的圖不必橫向捲動 */
+  @media (max-width: 370px) {
+    .labs-svg-scroll { max-width: none; margin-inline: -23px; border-inline: 0; border-radius: 0; }
   }
 
   /* Defect Patterns 16-Tile Grid */
@@ -1690,6 +1710,61 @@
   .labs-topo-node {
     cursor: pointer;
   }
+
+  /* 手機：四段直排，每列兩張卡；前置與後續用兩種邊框分開 */
+  .labs-topo-cards {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .labs-topo-cards h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+  }
+
+  .labs-topo-card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .labs-topo-card {
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    min-height: 56px;
+    padding: 6px 10px;
+    border: 1px solid;
+    border-radius: 6px;
+    color: var(--ds-paper-ink);
+    font: 600 13px/1.3 var(--ds-font-sans);
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .labs-topo-card b {
+    font-size: 12px;
+    color: var(--ds-silicon-ink);
+  }
+
+  .labs-topo-relations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .labs-topo-relations span {
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+
+  .labs-topo-card.is-selected { box-shadow: inset 0 0 0 2px var(--ds-ink); }
+  .labs-topo-cards .is-prereq { outline: 2px dashed var(--ds-silicon-ink); outline-offset: -2px; }
+  .labs-topo-cards .is-successor { outline: 5px double var(--ds-silicon-ink); outline-offset: -4px; }
+  .labs-topo-cards .labs-topo-node:focus-visible { outline: 3px solid var(--ds-accent); outline-offset: 1px; }
 
   .labs-topo-inspector {
     padding: 18px 20px;

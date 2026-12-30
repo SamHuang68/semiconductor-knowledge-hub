@@ -115,8 +115,8 @@ export const SECTION_DIAGRAMS = [
     "sourcedNumbers": true,
     "captionZh": "現場緊急告警與當班的立即處置，並展開外圍環帶的推論",
     "captionEn": "Floor emergency callouts, the shift's immediate action and the edge-ring case",
-    "phone": "16 10 292 32;16 52 292 54;v340 52 284 54;16 113 292 54;v340 113 284 54;16 174 292 54;v340 174 284 54;16 235 292 53;v340 235 284 54;25 312 206 231;v235 329 167 206 + 461 329 146 206",
-    "phoneEn": "16 10 292 32;16 52 292 54;v340 52 284 54;16 113 292 54;v340 113 284 54;16 174 292 54;v340 174 284 54;16 235 292 53;v340 235 284 54;25 312 206 247;v235 329 167 221 + 461 329 146 221",
+    "phone": "16 10 292 32;16 52 292 54;v340 52 284 54;16 113 292 54;v340 113 284 54;16 174 292 54;v340 174 284 54;16 235 292 53;v340 235 284 54;25 312 206 231;v250.5 329 343 206",
+    "phoneEn": "16 10 292 32;16 52 292 54;v340 52 284 54;16 113 292 54;v340 113 284 54;16 174 292 54;v340 174 284 54;16 235 292 53;v340 235 284 54;25 312 206 247;v250.5 329 343 221",
     "sourceZh": "第 3、7、11、15 片、每 4 片與 4 腔體出自本段表格最後一列；晶圓盒的槽數只是示意。",
     "sourceEn": "Slots 3, 7, 11 and 15, the every-4th-wafer period and the 4-chamber tool come from the last table row; the number of slots in the carrier is schematic.",
     "labels": [
@@ -296,8 +296,8 @@ export const SECTION_DIAGRAMS = [
     "draw": "toolJargon",
     "captionZh": "機台行話各在機台的哪個位置",
     "captionEn": "Where tool jargon lives on a tool",
-    "phone": "none",
-    "phoneEn": "24 10 341 286;397.5 10 228 287;27 312 248.5 66;285 312 304 66",
+    "phone": "24 10 343 286;413 10 212.5 287;47 312 343 66;411 312 190 66",
+    "phoneEn": "24 10 341 286;413 10 212.5 287;47 312 343 66;411 312 190 66",
     "labels": [
       {
         "key": "loadPort",
@@ -375,7 +375,7 @@ export const SECTION_DIAGRAMS = [
     "draw": "systemVsPhysical",
     "captionZh": "系統紀錄與實際的晶圓兩條線，以及 Hold 與帳實不符",
     "captionEn": "The system record and the physical wafers, plus hold and mismatched records",
-    "phone": "none",
+    "phone": "14.5 15 246 316;v266 15 222 316;495 15 130 317",
     "labels": [
       {
         "key": "system",

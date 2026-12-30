@@ -368,7 +368,6 @@ export const SECTION_DIAGRAMS = [
     "sourceEn": "Pitch ranges come from the table in this section, on a log scale. Bump sizes only show the order. Below the micro-bump is an interposer or a lower die, not an organic substrate. The three underfill cells only illustrate each method and are not to scale.",
     "captionZh": "打線與覆晶的連接路徑、三種覆晶凸塊與接點間距、三種底部填充",
     "captionEn": "Wire bonding vs. flip chip; three flip-chip bumps and pitch; three underfills",
-    "phone": "none",
     "labels": [
       {
         "key": "wb",
@@ -574,8 +573,6 @@ export const SECTION_DIAGRAMS = [
     "sourceEn": "1:1 comes from the table in this section (a fan-in WLCSP is the same size as the die). Sizes and proportions in all six cells are schematic.",
     "captionZh": "六大封裝家族的側剖面對照",
     "captionEn": "Six package families in side view",
-    "phone": "16 12 196 169.2;222 12 196 169.2;428 12 196 169.2;16 193.2 196 169.2;222 193.2 196 169.2;428 193.2 196 169.2",
-    "phoneEn": "16 12 196 183.5;222 12 196 183.5;428 12 196 183.5;16 207.5 196 183.5;222 207.5 196 183.5;428 207.5 196 183.5",
     "labels": [
       {
         "key": "leaded",
@@ -687,7 +684,6 @@ export const SECTION_DIAGRAMS = [
     "draw": "packageJobs",
     "captionZh": "封裝的四個任務：保護、連接、散熱、支撐",
     "captionEn": "The four jobs of a package: protection, connection, heat dissipation, support",
-    "phone": "none",
     "labels": [
       {
         "key": "house",

@@ -52,8 +52,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Hold: stop it first",
     "type": "pictorial",
     "draw": "holdLines",
-    "phone": "16 14 160 20 + 371 37 134 39;27 37 312 89;371 81 201 40;17 180 175 20 + 373 202 152.5 15;27 205 312 85",
-    "phoneEn": "16 14 56 20 + 371 37 240 39;27 37 312 103;371 81 151 68;16 184 118 20 + 371 205 177 31;27 209 312 99",
+    "phone": "16 14 160 20 + 371 37 134 39;27 37 312 89;371 81 201 40;17 180 175 20;371 202 156 15;27 205 312 85",
+    "phoneEn": "16 14 56 20 + 371 37 240 39;27 37 312 103;371 81 151 68;16 184 118 20;371 205 181 31;27 209 312 99",
     "captionZh": "Hold 先擋下晶圓，預約 Hold 到指定步驟才擋下",
     "captionEn": "A hold stops suspect wafers; a future hold stops them at a specified step.",
     "labels": [
@@ -126,7 +126,6 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Finding the scope",
     "type": "pictorial",
     "draw": "suspectScope",
-    "phone": "none",
     "captionZh": "可疑範圍從最後一次確認正常的時間點開始算",
     "captionEn": "The suspect scope starts from the last time the tool was confirmed normal",
     "labels": [
@@ -511,7 +510,6 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Disposition: release, rework or scrap",
     "type": "pictorial",
     "draw": "dispositions",
-    "phone": "none",
     "captionZh": "四種處置，以及影響較大或不確定時召開的 MRB",
     "captionEn": "Four dispositions, and the MRB that meets when the impact is large or uncertain",
     "labels": [

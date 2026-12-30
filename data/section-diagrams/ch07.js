@@ -7,7 +7,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "The two most important parameters",
     "type": "pictorial",
     "draw": "doseEnergy",
-    "phone": "none",
+    "phone": "234 8 340 50;60 128 164 72 + 8 8 160 50;225 70 343 243;238 322 334 36",
+    "phoneEn": "234 8 340 50;60 128 164 86 + 8 8 160 50;225 70 343 243;238 322 334 52",
     "captionZh": "劑量決定濃度，能量決定深度",
     "captionEn": "Dose sets the concentration; energy sets the depth.",
     "labels": [
@@ -61,8 +62,8 @@ export const SECTION_DIAGRAMS = [
     "captionEn": "Implant damage is repaired by annealing, which also activates the impurities.",
     "type": "pictorial",
     "draw": "annealRepair",
-    "phone": "54 14 130 163;v 300 72 12 21 + 264 113 84 20;v 427 69 112 108;252 202 136 17;16 244 196 152;v 222 244 196 152;v 428 244 196 152",
-    "phoneEn": "54 14 142 127;34 148 190 28;v 300 72 12 21 + 244 113 124 20;v 430 69 108 68;392 148 182 28;172 202 296 17;16 244 196 152;v 222 244 196 152;v 428 244 196 152",
+    "phone": "50 10 226 230;v 306 99 28 28 + 270 144 100 18;v 366 66 224 174;150 255 340 18;30 303 168 102;v 232 303 176 117;v 438 303 176 131",
+    "phoneEn": "50 10 226 230;v 306 99 28 28 + 278 144 84 34;v 366 66 224 174;150 255 340 18;30 303 168 102;v 232 303 176 117;v 438 303 176 131",
     "labels": [
       {
         "key": "ions",
@@ -158,7 +159,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Thermal budget: heat comes with a limit",
     "type": "pictorial",
     "draw": "thermalBudget",
-    "phone": "none",
+    "phone": "150 8 340 20;16 44 158 140 > 241 44 158 140;v 466 44 158 155;12 218 292 176;v 324 286 302 108",
+    "phoneEn": "150 8 340 36;16 60 158 155 > 241 60 158 155;v 466 60 158 185;12 264 292 192;v 324 332 302 109",
     "captionZh": "每次高溫都讓雜質再擴散，最終影響電性",
     "captionEn": "Every high-temperature step adds diffusion, leading to leakage and Vt shift.",
     "labels": [
@@ -236,7 +238,8 @@ export const SECTION_DIAGRAMS = [
     "foldSection": true,
     "type": "pictorial",
     "draw": "annealLaws",
-    "phone": "none",
+    "phone": "14 10 248 139;v 276 10 344 139;v 148 164.9 344 253",
+    "phoneEn": "14 10 248 154;v 276 10 344 154;v 148 179.9 344 253",
     "sourcedNumbers": true,
     "sourceZh": "時間、溫度與深度出自本段表格；時間軸是對數刻度，各層厚度沒有按比例畫，四種退火的圖示只是示意。四種退火的名稱沿用原本的流程圖。",
     "sourceEn": "Times, temperatures and depth come from the table in this section. The time axis is logarithmic; layer thicknesses are not to scale, and the four anneal pictures are schematic. The four anneal names are kept from the original flow diagram.",

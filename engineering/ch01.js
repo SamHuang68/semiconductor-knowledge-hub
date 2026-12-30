@@ -84,7 +84,9 @@ function amhs(tx) {
   out += `<g class="anim-crystal-pull">${line('M112 90V186M132 90V186M168 90V186M188 90V186', SLATE, 2)}${box('dark', 100, 184, 100, 12, 3, 1.2)}${line('M116 196V206H126M184 196V206H174', INK2, 4)}${pod(94, 214, 112, 100)}</g>`;
   out += box('steel', 0, 34, 800, 7, 0, 1.2) + box('steel', 0, 46, 800, 5, 0, 1.2) + box(['#ffffff', ''], 0, 41, 800, 5);
   out += [104, 128, 172, 196].map(x => dot(['#ffffff', SLATE], x, 43.5, 6, 1.8)).join('') + box(['#dbeafe', BLUE], 82, 52, 136, 42, 6, 1.8) + line('M96 66H146M96 74H132', BLUE, 1.8) + dot(['#5eead4', TEAL], 200, 73, 5, 1.2);
-  out += line('M34 60H70M22 72H70M40 84H70', BLUE, 2) + go(44, 270, 44, 316, TEAL, 2.4) + port(88);
+  // 行駛中的是另一台：晶圓盒收在車底才跑，速度線和 300 m/min 跟著它；裝載埠上方這台停著放盒子
+  out += [730, 742, 762, 774].map(x => dot(['#ffffff', SLATE], x, 43.5, 4.5, 1.6)).join('') + box(['#dbeafe', BLUE], 718, 52, 68, 24, 5, 1.6) + pod(730, 88, 44, 34, -1, 6) + line('M684 60H710M674 68H710M688 76H710', BLUE, 2);
+  out += go(44, 270, 44, 316, TEAL, 2.4) + port(88);
   // 裝載埠裡的 N₂ 吹氣嘴
   out += [128, 172].map(x => go(x, 366, x, 346, BLUE, 1.8)).join('') + line('M128 366V376H172V366M150 376V404', BLUE, 1.8);
   out += go(262, 302, 310, 302, TEAL, 2.6);
@@ -101,7 +103,7 @@ function amhs(tx) {
   out += box('steel', R, 176, 140, 228, 3, 2) + box(['#ffffff', SLATE], R - 3, 272, 14, 24, 1, 1.4) + box(['#ffffff', SLATE], 676, 214, 96, 96, 4, 1.6) + shape('steel', 'M694 214H754L746 230H702Z', 1.2) + shape(['#ede9fe', VIOLET], 'M694 240H754L760 268H688Z', 1) + oval('si', 724, 284, 36, 6, 1.4) + box('steel', 714, 290, 20, 20, 0, 1.2) + line('M766 176V162', SLATE, 2) + box(['#5eead4', TEAL], 762, 148, 8, 14, 2, 1.1);
   out += line('M0 404H800', SLATE, 2);
   return out + T(790, 30, tx('OHT 空中高速單軌', 'OHT Ceiling Monorail'), INK2, 'end', 600)
-    + T(230, 78, tx('OHT速度示例：300 m/min', 'OHT Example: 300 m/min'), BLUE, 'start', 700)
+    + T(666, 78, tx('OHT速度示例：300 m/min', 'OHT Example: 300 m/min'), BLUE, 'end', 700)
     + T(216, 228, '300mm FOUP', INK, 'start', 700) + TL(216, 246, tx('充氮 N₂ 氣密盒\n(25片裝)', 'N₂-Purged Pod\n(25 Wafers)'), INK2)
     + T(150, 426, tx('機台裝載埠', 'Equipment Load Port'), INK, 'middle', 700) + T(552, 426, tx('自動開門與受控傳送示意', 'Automated Door &amp; Controlled Transfer'), INK2, 'middle', 600)
     + T(552, 112, tx('迷你環境示例：ISO 1；實際規格須驗證', 'Mini-Environment Example: ISO 1; Verify Specs'), '#115e59', 'middle', 700);

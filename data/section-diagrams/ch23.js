@@ -285,7 +285,6 @@ export const SECTION_DIAGRAMS = [
     "foldSection": true,
     "captionZh": "CIM 各系統與 SEMI 標準各自負責的工作",
     "captionEn": "Each CIM system and SEMI standard, and what it is responsible for.",
-    "phone": "none",
     "draw": "cimStack",
     "labels": [
       {
@@ -445,7 +444,6 @@ export const SECTION_DIAGRAMS = [
     "draw": "fabSystemsHub",
     "captionZh": "七大系統各管什麼：以 MES 為中心，彼此互相配合",
     "captionEn": "Seven fab systems around the MES, each with its own job, working together",
-    "phone": "none",
     "labels": [
       {
         "key": "mes",
@@ -582,8 +580,6 @@ export const SECTION_DIAGRAMS = [
     "draw": "lotArrival",
     "captionZh": "一批晶圓到站的六個步驟與各步負責的系統",
     "captionEn": "Six steps when a lot arrives at a tool, and the systems in charge of each",
-    "phone": "231 11 178 19;17 51 194 185.5;v 223 51 194 185.5;v 429 51 195 185.2;v 17 260 194 188;v 223 260 194 188;v 429 260 195 188",
-    "phoneEn": "174 11 292 19;17 51 194 234;v 223 51 194 234;v 429 51 195 234;v 17 309 194 216.4;v 223 309 194 216.4;v 429 309 195 216.4",
     "labels": [
       {
         "key": "example",

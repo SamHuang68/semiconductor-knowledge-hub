@@ -138,8 +138,14 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
         };
         const ray = (pts) => `<path d="M${pts.map(q => q.join(',')).join(' L')}" fill="none" stroke="${RAY}" stroke-width="2" stroke-linejoin="round"/>`;
         const arrowAt = (A, B) => { const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2; return `<path d="M${A[0]},${A[1]} L${mx.toFixed(1)},${my.toFixed(1)}" fill="none" stroke="${RAY}" stroke-width="2" marker-end="url(#ch04EuvArrow)"/>`; };
-        const PL = [118, 300], IF = [240, 300], I1 = [330, 388], I2 = [430, 252], MK = [446, 92], P1 = [463, 262], P2 = [566, 186], P3 = [548, 330], P4 = [664, 246], WF = [642, 386];
+        const PL = [118, 300], IF = [240, 300], I1 = [330, 388], I2 = [430, 252], MK = [446, 92], P1 = [463, 262], P2 = [488, 172], P3 = [508, 340], P4 = [664, 278], WF = [664, 386];
         const path = [IF, I1, I2, MK, P1, P2, P3, P4, WF];
+        // 末片反射鏡是以 P3 與晶圓焦點為兩焦點的橢圓弧，P3 發散的光反射後全部收到晶圓上一點；光錐以鉛直線為軸，半角就是 asin(NA)，
+        // 所以 NA 越大，鏡面越寬、光錐越開。焦深帶與括號以光阻為中心、上下各 DOF，畫面 1 單位等於 4 nm
+        const gap = [P3[0] - WF[0], P3[1] - WF[1]], D = Math.hypot(...gap), C = Math.hypot(P4[0] - WF[0], P4[1] - WF[1]) + Math.hypot(P4[0] - P3[0], P4[1] - P3[1]);
+        const onMirror = (a, off = 0) => { const ux = Math.sin(a), uy = -Math.cos(a), r = (C * C - D * D) / (2 * (C - ux * gap[0] - uy * gap[1])) + off; return [n1(WF[0] + ux * r), n1(WF[1] + uy * r)]; };
+        const cone = Math.asin(customNA), arc = (a, off) => Array.from({ length: 25 }, (_, i) => onMirror(-a + (2 * a * i) / 24, off).join(' ')).join('L');
+        const dofH = calcDOF / 4, dofY = WF[1] + 3.5;
         viewportHtml = `
           <svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${en ? 'Reflective EUV optical path: tin plasma source, collector, illuminator mirrors, reflective mask at about 6 degrees, projection mirrors, wafer' : 'EUV 反射式光路：錫電漿光源、收集鏡、照明反射鏡、約 6° 斜入射的反射式光罩、投影反射鏡、晶圓'}" data-optics="reflective">
             <defs><marker id="ch04EuvArrow" viewBox="0 0 8 8" markerWidth="5.5" markerHeight="5.5" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="${RAY}"/></marker><marker id="ch04LaserArrow" viewBox="0 0 8 8" markerWidth="5" markerHeight="5" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#b45309"/></marker></defs>
@@ -163,6 +169,9 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
             <circle cx="${IF[0]}" cy="${IF[1]}" r="3.5" fill="#075985"/>
             <text x="${IF[0] + 10}" y="${IF[1] - 10}" text-anchor="start" fill="#0f172a" font-size="13">${en ? 'Intermediate focus' : '中間焦點'}</text>
             <!-- 照明、光罩、投影、晶圓 -->
+            <rect x="572" y="${n1(dofY - dofH)}" width="184" height="${n1(2 * dofH)}" fill="#99f6e4" fill-opacity="0.45"/>
+            ${beam(`M${P3.join(' ')}L${arc(cone, 0)}Z`)}<path d="M${WF.join(' ')}L${arc(cone, 0)}Z" fill="#60a5fa" fill-opacity="0.42"/>
+            ${line(`M${onMirror(-cone).join(' ')}L${WF.join(' ')}L${onMirror(cone).join(' ')}`, RAY, 1.6)}
             ${ray(path)}
             ${arrowAt(IF, I1)}${arrowAt(I1, I2)}${arrowAt(I2, MK)}${arrowAt(MK, P1)}${arrowAt(P1, P2)}${arrowAt(P2, P3)}${arrowAt(P3, P4)}${arrowAt(P4, WF)}
             ${mirror(I1, IF, I2)}${mirror(I2, I1, MK, 30)}
@@ -175,14 +184,18 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
             <text x="516" y="70" fill="#0f172a" font-size="13" font-weight="700">${en ? 'Reflective mask' : '反射式光罩'}</text>
             <text x="516" y="86" fill="#475569" font-size="13">${en ? 'Mo/Si multilayer + absorber' : 'Mo/Si 多層膜＋吸收層'}</text>
             <text x="516" y="101" fill="#475569" font-size="13">${en ? 'oblique incidence, chief ray ≈6°' : '斜入射，主光線約 6°'}</text>
-            ${mirror(P1, MK, P2, 30)}${mirror(P2, P1, P3)}${mirror(P3, P2, P4)}${mirror(P4, P3, WF)}
-            <text x="606" y="158" fill="#0f172a" font-size="13" font-weight="700">${en ? 'Projection mirrors' : '投影反射鏡組'}</text>
-            <text x="678" y="198" fill="#475569" font-size="13">NA = ${customNA.toFixed(2)}</text>
-            <text x="678" y="216" fill="#0f766e" font-size="13" font-weight="700">${scaleLabel}</text>
-            <text x="678" y="234" fill="#475569" font-size="13">${en ? 'demag. (x / y)' : '縮小倍率 (x / y)'}</text>
-            ${box('res', 560, 386, 170, 7)}${box('si', 560, 393, 170, 7)}
-            <rect x="550" y="400" width="190" height="26" rx="4" fill="#e2e8f0" stroke="#64748b"/>
-            <text x="645" y="418" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">${en ? 'Resist / wafer stage' : '光阻／晶圓載台'}</text>
+            ${mirror(P1, MK, P2, 30)}${mirror(P2, P1, P3)}${mirror(P3, P2, P4, 34)}
+            ${line(`M${arc(cone + 0.04, 5)}`, '#94a3b8', 7)}${line(`M${arc(cone + 0.04, 1.2)}`, '#0369a1', 2.4)}
+            <text x="606" y="146" fill="#0f172a" font-size="13" font-weight="700">${en ? 'Projection mirrors' : '投影反射鏡組'}</text>
+            <text x="606" y="168" fill="#475569" font-size="13">NA = ${customNA.toFixed(2)}</text>
+            <text x="606" y="186" fill="#0f766e" font-size="13" font-weight="700">${scaleLabel}</text>
+            <text x="606" y="204" fill="#475569" font-size="13">${en ? 'demag. (x / y)' : '縮小倍率 (x / y)'}</text>
+            ${box('res', 584, 386, 160, 7)}${box('si', 584, 393, 160, 7)}
+            <rect x="574" y="400" width="172" height="26" rx="4" fill="#e2e8f0" stroke="#64748b"/>
+            <!-- 焦深括號 -->
+            ${line(`M749 ${n1(dofY - dofH)}h14m-7 0V${n1(dofY + dofH)}m-7 0h14`, TEAL, 2)}
+            <text x="756" y="${n1(dofY - dofH - 7)}" text-anchor="middle" fill="#115e59" font-size="13" font-weight="700">DOF</text>
+            <text x="660" y="418" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">${en ? 'Resist / wafer stage' : '光阻／晶圓載台'}</text>
             <text x="45" y="${en ? 98 : 92}" fill="#0f172a" font-size="13">R = ${calcR} nm · DOF = ${calcDOF} nm</text>
             <text x="45" y="${en ? 114 : 110}" fill="#475569" font-size="13">${en ? 'No transmissive lens, transmissive mask or immersion water' : '無透射式透鏡、無透射式光罩、無浸潤水層'}</text>
           </svg>`;
