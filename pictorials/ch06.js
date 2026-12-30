@@ -1,6 +1,6 @@
 // ch06 的段落實物示意圖繪製函式（自 pictorials.js 依章拆出）；共用配色與工具在 pictorials/shared.js。
 // 章節頁經 section-diagrams.js 的 loadSectionDiagrams 只載入本章這一檔。
-import { box, shape, dot, line, go, good, bad, ring, disc, WARM, SLATE } from './scenes.js';
+import { box, shape, dot, line, go, good, bad, ring, disc, WARM, SLATE, VIOLET as ION } from './scenes.js';
 import {
   INK,
   INK_2,
@@ -32,7 +32,8 @@ import {
   lawColumns,
   elecGlyph,
   thinArrow,
-  holeShape
+  holeShape,
+  defectSheet
 } from './shared.js';
 
 // 本章的正離子一律畫成紫色，和離子的箭頭同色（4.7.0）
@@ -267,37 +268,31 @@ function harHoles(spec, en, kit) {
 }
 
 // ch06 常見異常：五張卡片，每張是一個蝕刻異常的小剖面、名稱與結果（可能原因留給下方表格）；版式沿用 ch05 的薄膜異常圖
+const FILM = [TEAL_L, TEAL], BLUE_SET = [BLUE_L, BLUE]; // 目標材料、下一層
 function etchDefects(spec, en, kit) {
-  const { L, t, para } = tools(spec, en, kit);
-  const w = 115.2, gap = 8;
-  // 共同的疊層：光阻（y+16）、目標材料（y+24 到 y+52）、下一層（到 y+64）、基板（到 y+74）
-  const base = (x, y) => `<rect x="${x + 8}" y="${y + 24}" width="${w - 16}" height="28" fill="${TEAL_L}" stroke="${TEAL}"/><rect x="${x + 8}" y="${y + 16}" width="${w - 16}" height="8" fill="${RESIST}" stroke="${AMBER}"/>`;
-  const under = (x, y) => `<rect x="${x + 8}" y="${y + 52}" width="${w - 16}" height="12" fill="${BLUE_L}" stroke="${BLUE}"/><rect x="${x + 8}" y="${y + 64}" width="${w - 16}" height="10" fill="${SI}" stroke="${INK_2}"/>`;
-  const trench = (x0, wd, y, bot) => `<rect x="${x0}" y="${y + 15.5}" width="${wd}" height="${bot - y - 15.5}" fill="#ffffff"/><path d="M${x0} ${y + 24} V${bot} H${x0 + wd} V${y + 24}" fill="none" stroke="${TEAL}"/>`;
-  const through = (x0, wd, y) => `<rect x="${x0}" y="${y + 15.5}" width="${wd}" height="${36.5}" fill="#ffffff"/><path d="M${x0} ${y + 24} V${y + 52} M${x0 + wd} ${y + 52} V${y + 24}" fill="none" stroke="${TEAL}"/>`;
-  const art = [
-    // 蝕刻不足：沒挖到底，孔底留著目標材料（紅虛線框）
-    (x, y, c) => base(x, y) + trench(c - 13, 26, y, y + 42) + under(x, y) + `<rect x="${c - 13}" y="${y + 42}" width="26" height="10" fill="none" stroke="${RED}" stroke-dasharray="3 2" stroke-width="1.2"/>`,
-    // 過度蝕刻：挖穿目標材料，又往下一層挖進去（紅線）
-    (x, y, c) => base(x, y) + through(c - 13, 26, y) + under(x, y) + `<rect x="${c - 12.5}" y="${y + 51.4}" width="25" height="7.6" fill="#ffffff"/><path d="M${c - 13} ${y + 52} V${y + 59} H${c + 13} V${y + 52}" fill="none" stroke="${RED}" stroke-width="1.4"/>`,
-    // CD 偏移：光阻被吃得變窄變圓，蝕刻出的線也變窄；虛線是原本的寬度
-    (x, y, c) => under(x, y) + `<rect x="${c - 11}" y="${y + 24}" width="22" height="28" fill="${TEAL_L}" stroke="${TEAL}"/><path d="M${c - 11} ${y + 24} V${y + 20} Q${c - 11} ${y + 16} ${c - 7} ${y + 16} H${c + 7} Q${c + 11} ${y + 16} ${c + 11} ${y + 20} V${y + 24} Z" fill="${RESIST}" stroke="${AMBER}"/>`
-      + `<rect x="${c - 18}" y="${y + 12}" width="36" height="40" fill="none" stroke="${INK_2}" stroke-dasharray="3 2"/>`,
-    // 微粒：掉進開口的微粒擋住蝕刻，底下留著一塊材料
-    (x, y, c) => base(x, y) + through(c - 13, 26, y) + under(x, y) + `<rect x="${c - 6}" y="${y + 40}" width="12" height="12" fill="${TEAL_L}" stroke="${TEAL}"/><circle cx="${c}" cy="${y + 34}" r="6" fill="${RED}"/>`,
-    // 負載效應：圖形密的地方挖得淺，疏的地方挖得深
-    (x, y, c) => base(x, y) + [x + 14, x + 28, x + 42].map(a => trench(a, 8, y, y + 36)).join('') + trench(x + 80, 8, y, y + 48) + under(x, y)
-      + t(x + 32, y + 10, L('dense'), 10.5, INK_2, 'middle', 700) + t(x + 84, y + 10, L('sparse'), 10.5, INK_2, 'middle', 700)
-  ];
-  const cards = [['under', 'underR'], ['over', 'overR'], ['cd', 'cdR'], ['particle', 'particleR'], ['loading', 'loadingR']];
-  const texts = cards.map(([a, b]) => [para(0, 0, L(a), w - 14, 11, INK, 'middle', 700), para(0, 0, L(b), w - 14, 10)]);
-  const head = Math.max(...texts.map(([a]) => a.height)), cardH = 94 + head + Math.max(...texts.map(([, b]) => b.height)) + 6;
-  let svg = '';
-  cards.forEach(([a, b], i) => {
-    const x = 16 + i * (w + gap);
-    svg += card(x, 12, w, cardH, '#ffffff', LINE) + art[i](x, 16, x + w / 2) + para(x + w / 2, 106, L(a), w - 14, 11, INK, 'middle', 700).svg + para(x + w / 2, 106 + head + 2, L(b), w - 14, 10, RED).svg;
-  });
-  return { svg, height: 12 + cardH + 8 };
+  const T = tools(spec, en, kit), { L, t } = T;
+  // 共同的疊層：光阻、目標材料、下一層、基板；開口是 [左緣, 寬, 底]
+  const next = box(BLUE_SET, 10, 58, 130, 13) + box('si', 10, 71, 130, 13);
+  const stackOf = cuts => {
+    const xs = [10, ...cuts.flatMap(([x, w]) => [x, x + w]), 140];
+    let out = next + cuts.filter(c => c[2] < 58).map(([x, w, b]) => box(FILM, x, b, w, 58 - b, 0, 1)).join('');
+    for (let i = 0; i < xs.length; i += 2) out += box(FILM, xs[i], 26, xs[i + 1] - xs[i], 32) + box('res', xs[i], 14, xs[i + 1] - xs[i], 12);
+    return out;
+  };
+  return defectSheet(T, [['under', 'underR'], ['over', 'overR'], ['cd', 'cdR'], ['particle', 'particleR'], ['loading', 'loadingR']], [
+    // 正常：挖穿目標材料，剛好停在下一層
+    stackOf([[56, 38, 58]]) + [66, 75, 84].map(x => go(x, 6, x, 54, ION, 1.8)).join(''),
+    // 蝕刻不足：孔底還留著目標材料
+    stackOf([[56, 38, 47]]) + [66, 75, 84].map(x => go(x, 6, x, 43, ION, 1.8)).join('') + `<rect x="53" y="44" width="44" height="17" rx="3" fill="none" stroke="${WARM}" stroke-width="1.8" stroke-dasharray="4 2.5"/>`,
+    // 過度蝕刻：又往下一層挖進去
+    stackOf([[56, 38, 58]]) + box(['#ffffff', ''], 56, 57, 38, 9) + line('M56 58V66H94V58', WARM, 2.4) + [66, 75, 84].map(x => go(x, 6, x, 63, ION, 1.8)).join(''),
+    // CD 偏移：光阻被吃窄，線也跟著變窄；虛線是原本的寬度
+    next + box(FILM, 63, 26, 24, 32) + shape('res', 'M63 26V20Q63 14 69 14H81Q87 14 87 20V26Z') + line('M50 58V10H100V58', SLATE, 1.4, '4 3') + go(36, 40, 60, 40, WARM, 2) + go(114, 40, 90, 40, WARM, 2),
+    // 微粒：擋住蝕刻，底下留著一柱材料
+    stackOf([[50, 50, 58]]) + box(FILM, 66, 40, 18, 18) + dot([WARM, '#7c2d12'], 75, 31, 10) + [56, 94].map(x => go(x, 6, x, 54, ION, 1.8)).join(''),
+    // 負載效應：密的地方挖得淺，疏的地方挖得深
+    '<g transform="translate(0 4)">' + stackOf([[18, 10, 42], [36, 10, 42], [54, 10, 42], [104, 18, 58]]) + line('M14 42H70', WARM, 1.6, '3 2') + line('M98 58H130', WARM, 1.6, '3 2') + '</g>' + t(41, 13, L('dense'), 11, INK_2, 'middle', 700) + t(113, 13, L('sparse'), 11, INK_2, 'middle', 700)
+  ]);
 }
 
 // ch06 條例總覽：上半四類蝕刻各畫出它挖出來的形狀（4.5.0 換掉圖示卡片），波希法那張往下展開成三步循環與側壁波紋

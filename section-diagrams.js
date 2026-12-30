@@ -269,31 +269,50 @@ function compare(spec, en, draw) {
   return { svg, height };
 }
 
-// 分支：上方是共同主題，下面每一列左邊是一種情形、右邊是它的對策或結果；左右各有一個場景
-// tone 決定顏色：risk 左邊是問題、右邊是對策；effect 右邊是後果；test 左邊是試驗、右邊是它攔下的失效；不寫就是中性
+// 分支：每一種情形是一對卡片，前一張是情形、後一張是它的對策或結果，整張卡片用同一個底色，場景佔滿卡片（4.8.0 放大；原本場景只有 126 寬，中間留白）
+// 二到四種情形排成直欄，上面是情形、下面是對策；五種時排成橫列，左右對照
+// tone 決定顏色：risk 前面是問題、後面是對策；effect 後面是後果；test 前面是試驗、後面是它攔下的失效；不寫就是中性
 const SIDES = { risk: ['bad', 'good'], effect: ['plain', 'bad'], test: ['good', 'bad'], plain: ['plain', 'good'] };
+const panel = (x, y, w, h, tone) => `<rect x="${x}" y="${y}" width="${w}" height="${h.toFixed(1)}" rx="8" fill="${PAPER[tone].fill}" stroke="${PAPER[tone].line}"/>`;
+const sceneAt = (x, y, w, art, draw) => `<g class="scene" transform="translate(${x} ${y}) scale(${+(w / ART_W).toFixed(4)})">${draw(art)}</g>`;
 function branch(spec, en, draw) {
-  const items = spec.branches, [leftTone, rightTone] = SIDES[spec.tone || 'plain'];
-  const aw = items.length > 3 ? 112 : 126, th = artH(aw);
-  const x0 = 34, arrow = 26, cell = (640 - x0 - 12 - arrow) / 2, tw = cell - aw - 14;
-  const leafOf = item => ({ zh: item.leafZh, en: item.leafEn });
+  const items = spec.branches, n = items.length, toneOf = (item, side) => (side && item.leafTone) || SIDES[spec.tone || 'plain'][side]; // leafTone：同一張圖裡結果好壞不同時，個別指定後一張的底色
+  const sides = item => [[item, item.art], [{ zh: item.leafZh, en: item.leafEn }, item.leafArt]];
   const root = spec.root, rootText = caption(root.icon ? 44 : 18, 0, 560, root, en, { size: en ? 13 : 14, anchor: 'start' });
-  let y = 12 + rootText.height + 12, last = 0;
+  const phone = [`14 10 330 ${Math.round(rootText.height + 4)}`];
   let svg = (root.icon ? iconAt(root.icon, 16, 11, 21, LINE) : '') + `<g transform="translate(0 12)">${rootText.svg}</g>`;
-  const spine = y - 6, phone = [`14 10 330 ${Math.round(rootText.height + 4)}`]; // 手機：每一列先左後右
-  items.forEach(item => {
-    const left = caption(x0 + aw + 10, 0, tw, item, en, { anchor: 'start' });
-    const right = caption(0, 0, tw, leafOf(item), en, { anchor: 'start', color: PAPER[rightTone].ink });
-    const h = Math.max(th, left.height, right.height), mid = y + h / 2, x2 = x0 + cell + arrow;
-    svg += `<path d="M20 ${mid} H${x0 - 4}" stroke="#94a3b8" stroke-width="1.6"/><circle cx="20" cy="${mid}" r="3.4" fill="${LINE}"/>`
-      + tile(x0, mid - th / 2, aw, leftTone, item.art, item.icon, draw) + `<g transform="translate(0 ${(mid - left.height / 2).toFixed(1)})">${left.svg}</g>`
-      + link(x0 + cell + 1, mid, x2 - 5, mid)
-      + tile(x2, mid - th / 2, aw, rightTone, item.leafArt, '', draw) + `<g transform="translate(${x2 + aw + 10} ${(mid - right.height / 2).toFixed(1)})">${right.svg}</g>`;
-    phone.push(...[[x0, ''], [x2, 'v']].map(([x, down]) => `${down}${x} ${Math.round(mid - h / 2 - 1)} ${cell - 4} ${Math.round(h + 2)}`));
-    last = mid;
-    y += h + 12;
+  let y = 12 + rootText.height + 10;
+  if (n > 4) {
+    const w = 288, gap = 32, aw = 138, th = artH(aw);
+    items.forEach(item => {
+      const texts = sides(item).map(([node], k) => caption(0, 0, w - aw - 24, node, en, { anchor: 'start', color: PAPER[toneOf(item, k)].ink }));
+      const h = Math.max(th, ...texts.map(text => text.height + 12)), mid = y + h / 2;
+      sides(item).forEach(([, art], k) => {
+        const x = 16 + k * (w + gap);
+        svg += panel(x, y, w, h, toneOf(item, k)) + sceneAt(x, +(mid - th / 2).toFixed(1), aw, art, draw) + `<g transform="translate(${x + aw + 9} ${(mid - texts[k].height / 2).toFixed(1)})">${texts[k].svg}</g>`;
+        phone.push(`${k ? 'v' : ''}${x} ${Math.round(y)} ${w} ${Math.round(h)}`);
+      });
+      svg += link(16 + w + 6, mid, 16 + w + gap - 6, mid);
+      y += h + 10;
+    });
+    return { svg, height: y + 4, phone: phone.join(';') };
+  }
+  // 手機每一種情形排成一列、左右對照：縮放到兩張剛好放得下，字級先放大補回來
+  const w = n > 3 ? 143 : 190, gap = (608 - n * w) / (n - 1), k = n > 3 ? 1.1 : 0.84, th = artH(w), size = n > 3 ? labelSize(en) : 13.2;
+  const textOf = (item, side) => caption(0, 0, w - 14, sides(item)[side][0], en, { size, color: PAPER[toneOf(item, side)].ink });
+  const heights = [0, 1].map(side => th + 12 + Math.max(...items.map(item => textOf(item, side).height)));
+  const tops = [y, y + heights[0] + 26];
+  items.forEach((item, i) => {
+    const x = +(16 + i * (w + gap)).toFixed(1);
+    sides(item).forEach(([, art], side) => {
+      const text = textOf(item, side), room = heights[side] - th - 4;
+      svg += panel(x, +tops[side].toFixed(1), w, heights[side], toneOf(item, side)) + sceneAt(x, +tops[side].toFixed(1), w, art, draw)
+        + `<g transform="translate(${x + w / 2} ${(tops[side] + th + (room - text.height) / 2).toFixed(1)})">${text.svg}</g>`;
+    });
+    svg += link(x + w / 2, tops[0] + heights[0] + 4, x + w / 2, tops[1] - 4);
+    phone.push([0, 1].map(side => `${x} ${tops[side].toFixed(1)} ${w} ${heights[side].toFixed(1)} ${k}`).join(' > '));
   });
-  return { svg: `<path d="M20 ${spine} V${last}" stroke="#94a3b8" stroke-width="1.6"/>` + svg, height: y, phone: phone.join(';') };
+  return { svg, height: tops[1] + heights[1] + 12, phone: phone.join(';') };
 }
 
 // 實物示意（第 2 階段）：繪製函式在 pictorials/<章節>.js，由呼叫端傳入；斷行與圖示工具由 renderSectionDiagram 傳入

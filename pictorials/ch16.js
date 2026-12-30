@@ -1,6 +1,6 @@
 // ch16 的段落實物示意圖繪製函式（自 pictorials.js 依章拆出，函式內容未改）；共用配色與工具在 pictorials/shared.js。
 // 章節頁經 section-diagrams.js 的 loadSectionDiagrams 只載入本章這一檔。
-import { box, shape, dot, oval, line, go, ring, balls, axes, plot, MAT, SLATE, WARM, VIOLET as ION, TEAL as GO } from './scenes.js';
+import { box, shape, dot, oval, line, go, ring, wafer, stack, balls, axes, plot, MAT, SLATE, WARM, VIOLET as ION, TEAL as GO } from './scenes.js';
 import {
   INK,
   INK_2,
@@ -31,7 +31,7 @@ import {
   fullDies,
   glyph,
   textW,
-  treeRow,
+  caseRow,
   thinArrow,
   HOT,
   hatchFill,
@@ -305,12 +305,32 @@ function yieldEfaPfa(spec, en, kit) {
   return { svg, height: y0 + H + 10 };
 }
 
-// ch16 定量物理定律：上半照搬三條定律（樹狀三列），第二列缺陷粒徑與關鍵面積以琥珀色標出並拉虛線到下半。
+// ── 定律與異常圖上半的案例場景（4.8.0，取代純文字方框的樹狀圖）──
+// 良率模型：兩片晶圓落下一樣多的微粒，左片分散、右片集中，集中時壞掉的晶粒較少
+const clusterYield = () => {
+  const spots = [[[-15, -17], [6, -14], [17, -7], [-17, 6], [-5, -4], [4, 7], [-6, 17], [15, 15]], [[13, 7], [18, 8], [12, 13], [17, 13], [20, 17], [14, 18], [19, 4], [15, 11]]];
+  return [38, 112].map((cx, k) => { const s = 64 / 6, hit = new Set(spots[k].map(([x, y]) => `${Math.floor((x + 32) / s)},${Math.floor((y + 32) / s)}`));
+    return wafer(cx, 45, 32, 6, (i, j) => (hit.has(`${i},${j}`) ? 'hot' : 'die')) + spots[k].map(([x, y]) => dot([INK, ''], cx + x, 45 + y, 2)).join(''); }).join('');
+};
+// 缺陷粒徑：同樣兩條導線，小微粒落在中間沒事，大微粒橫跨兩條線造成短路
+const sizeMatters = () => box('ox', 8, 8, 134, 74) + box('cu', 8, 18, 134, 16) + box('cu', 8, 56, 134, 16) + dot('dark', 40, 45, 7) + dot([WARM, '#7c2d12'], 104, 45, 17) + dot(['#fdba74', ''], 98, 39, 4) + ring(104, 45, 25);
+// 鎖相熱成像：漏電點在疊層中間，熱傳到表面會晚一點；表面量到的波比加熱的波延遲
+const phaseDepth = () => stack(8, 80, 66, 12, 4, 'hbm', 3) + dot([WARM, '#7c2d12'], 41, 59, 5) + [11, 18].map(r => line(`M${41 - r} 57a${r} ${r} 0 0 1 ${2 * r} 0`, WARM, 1.6)).join('') + line('M41 20V4M33 12l8 -8 8 8', WARM, 1.8)
+  + box(['#ffffff', SLATE], 84, 8, 60, 74, 2) + plot(88, 16, 52, 22, x => 0.5 + 0.5 * Math.sin(x * 4 * Math.PI), SLATE, 1.8) + plot(88, 52, 52, 22, x => 0.5 + 0.5 * Math.sin(x * 4 * Math.PI - 1.6), WARM, 2) + line('M94.5 14V78', SLATE, 1.1, '3 2') + line('M101.1 48V78', WARM, 1.1, '3 2') + go(88, 45, 94, 45, SLATE, 1.2) + go(108, 45, 101.6, 45, WARM, 1.2);
+// 晶圓圖圖騰：外圈一環、一道刮痕、中心一團，各自指向不同機台
+const mapPatterns = () => [[26, (i, j) => Math.hypot(i - 3, j - 3) > 2.1], [75, (i, j) => i + j === 6 || i + j === 5 && i > 3], [124, (i, j) => Math.hypot(i - 3, j - 3) < 1.6]].map(([cx, hit]) => wafer(cx, 45, 22.5, 7, (i, j) => (hit(i, j) ? 'hot' : 'die'))).join('');
+// 一台機台四個腔體，只有一個有問題；晶圓由中間的手臂輪流送進去
+const oneBadChamber = () => [[75, 15, 'steel'], [75, 75, 'steel'], [36, 45, 'steel'], [114, 45, 'hot']].map(([x, y, m]) => line(`M75 45L${x} ${y}`, '#94a3b8', 12) + box(m, x - 19, y - 13, 38, 26, 4, 1.5) + oval('si', x, y + 2, 13, 4.5)).join('') + dot(['#ffffff', SLATE], 75, 45, 11, 1.5) + line('M70 45H80M75 40V50', SLATE, 1.6) + ring(114, 45, 24);
+// 盲目下刀：離子束切掉一塊封裝，漏電點也一起不見了
+const blindCut = () => box('board', 10, 72, 130, 9, 1) + [0, 1, 2, 3].map(i => box('hbm', 22, 57 - i * 13, 106, 11, 1)).join('') + shape(['#fff4ea', WARM], 'M62 17H104L96 68H70Z', 1.8) + shape(['#ddd6fe', ION], 'M76 0H90L86 40H80Z', 1.2) + `<circle cx="83" cy="52" r="7" fill="none" stroke="${WARM}" stroke-width="1.8" stroke-dasharray="3 2"/>` + line('M79 48l8 8M87 48l-8 8', WARM, 1.8)
+  + [[58, 10], [108, 8], [112, 16], [52, 5]].map(([x, y]) => dot('hbm', x, y, 2.4)).join('');
+
+// ch16 定量物理定律：上半是三條定律的案例卡片，第二列缺陷粒徑與關鍵面積以琥珀色標出並拉虛線到下半。
 // 下半俯視兩條金屬線與同一顆微粒：左格線距寬，微粒只碰到一條線；右格線寬與間距都縮小一半，微粒直徑大於新間距，
 // 同時壓到兩條線而短路。微粒直徑介於新舊間距之間（技術審查修正：不寫「全部」）；下方是表中的兩個對策
 function yieldLaws(spec, en, kit) {
   const { L, t, para, arrow } = tools(spec, en, kit);
-  const tree = treeRow(L, para, arrow, 12, 'root', [['b0', 'l0'], ['b1', 'l1'], ['b2', 'l2']], 1);
+  const tree = caseRow({ L, para }, 'root', [['b0', 'l0', clusterYield()], ['b1', 'l1', sizeMatters()], ['b2', 'l2', phaseDepth()]], [1]);
   const py = tree.bottom + 26, pr = 15;
   let svg = tree.zoom(py) + tree.svg, band = '';
   const particle = (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="${pr}" fill="#475569" stroke="${INK}"/><circle cx="${cx - 5}" cy="${cy - 5}" r="3.5" fill="#94a3b8"/>`;
@@ -336,15 +356,16 @@ function yieldLaws(spec, en, kit) {
   band += spread + t(94, yc + 21, L('spread'), 11, TEAL, 'start', 700) + vias + t(392, yc + 21, L('doubleVia'), 11, TEAL, 'start', 700);
   const bottom = yc + 42;
   svg += card(16, py, 608, bottom - py, '#ffffff', AMBER) + band;
-  return { svg, height: bottom + 12 };
+  const phone = `${tree.phone};40 ${py + 26} 224 124;v ${en ? 270 : 296} ${py + 52} ${en ? 100 : 48} 15 + 296 ${py + 80} 48 15;376 ${py + 40} 224 110;44 ${yc - 4} 208 40;336 ${yc - 2} ${en ? 126 : 184} 34`;
+  return { svg, height: bottom + 12, phone };
 }
 
-// ch16 現場異常徵兆：上半照搬三類異常（樹狀三列），第二列單一腔體被平均掩蓋以琥珀色標出並拉虛線到下半。
+// ch16 現場異常徵兆：上半是三類異常的案例卡片，第二列單一腔體被平均掩蓋以琥珀色標出並拉虛線到下半。
 // 下半：25 片晶圓依序輪流進入 4 個腔體（字母與底色雙重編碼），C 腔 6 片是橘色；中間看整批平均只略降，
 // 右邊依腔體分組只有 C 明顯偏低。整批的下降約為 C 組的四分之一（6／25）；百分比只有中文，不標（技術審查修正）
 function chamberMask(spec, en, kit) {
-  const { L, t, para, arrow } = tools(spec, en, kit);
-  const tree = treeRow(L, para, arrow, 12, 'root', [['b0', 'l0'], ['b1', 'l1'], ['b2', 'l2']], 1);
+  const { L, t, para } = tools(spec, en, kit);
+  const tree = caseRow({ L, para }, 'root', [['b0', 'l0', mapPatterns()], ['b1', 'l1', oneBadChamber()], ['b2', 'l2', blindCut()]], [1], { bad: true });
   const py = tree.bottom + 26;
   let svg = tree.zoom(py) + tree.svg, band = '';
   const FILL = { a: '#e2e8f0', b: BLUE_XL, c: BAD, d: PLASMA }, STROKE = { a: INK_2, b: BLUE, c: BAD_S, d: VIOLET };
@@ -367,7 +388,7 @@ function chamberMask(spec, en, kit) {
   });
   const bottom = yl + 34;
   svg += card(16, py, 608, bottom - py, '#ffffff', AMBER) + band;
-  return { svg, height: bottom + 12 };
+  return { svg, height: bottom + 12, phone: `${tree.phone};35 ${py + 11} ${en ? 161 : 142} 193;265 ${py + 12} 341 184` };
 }
 
 export const PICTORIALS = { yieldMoney, yieldStages, commonality, faSteps, yieldEfaPfa, yieldLaws, chamberMask };

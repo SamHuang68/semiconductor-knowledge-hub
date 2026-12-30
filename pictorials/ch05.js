@@ -21,7 +21,8 @@ import {
   VIOLET,
   GREEN,
   card,
-  lawColumns
+  lawColumns,
+  defectSheet
 } from './shared.js';
 
 
@@ -142,85 +143,69 @@ function thermalOxidation(spec, en, kit) {
 // 氣體從上電極（噴淋頭）進入，兩電極間有電漿光暈，晶圓剖面內有金屬線（技術審查修正；兩邊都不標溫度數字）
 function cvdTypes(spec, en, kit) {
   const { L, t, para, arrow } = tools(spec, en, kit);
-  // 上方共同元素：氣體進、固態薄膜、廢氣抽走
-  const common = [['gasesIn', TEAL], ['solidFilm', BLUE], ['exhaust', MUTED]];
-  let svg = '', ch = 0;
-  common.forEach(([key, color], i) => {
-    const x = 16 + i * 208;
-    const p = para(x + 22, 26, L(key), 178, 11, INK, 'start', 600);
-    ch = Math.max(ch, p.height);
-    svg += (i === 1 ? `<rect x="${x}" y="17" width="14" height="10" fill="${TEAL_L}" stroke="${TEAL}"/>` : arrow(x, 22, x + 16, 22, color, 2)) + p.svg;
-  });
-  const top = 26 + ch + 14;
-  // 左：LPCVD 熱壁管
-  const ty = top + 20;
-  svg += `<rect x="44" y="${ty}" width="232" height="84" rx="8" fill="${AMBER_XL}" stroke="${AMBER}" stroke-width="1.3"/>`
-    + Array.from({ length: 10 }, (_, i) => `<path d="M${56 + i * 22} ${ty + 6} q6 -6 12 0 M${56 + i * 22} ${ty + 78} q6 6 12 0" fill="none" stroke="${AMBER}" stroke-width="1.3"/>`).join('')
-    + `<rect x="36" y="${ty + 14}" width="248" height="56" rx="26" fill="#ffffff" stroke="${MUTED}" stroke-width="1.4"/>`
-    + Array.from({ length: 14 }, (_, i) => `<path d="M${88 + i * 11} ${ty + 22} V${ty + 62}" stroke="${INK_2}" stroke-width="2"/>`).join('')
-    + `<path d="M82 ${ty + 64} H240" stroke="${MUTED}" stroke-width="2"/>`
-    + arrow(14, ty + 42, 34, ty + 42, TEAL, 2) + arrow(286, ty + 42, 308, ty + 42, MUTED, 2);
-  let ly = ty + 106;
-  const lp = [['lpcvdName', 12.5, INK, 700], ['lpEnergy', 11, AMBER, 600], ['lpGood', 11, INK_2, 400], ['lpHot', 11, INK_2, 400]].map(([key, size, fill, weight]) => {
-    const text = key === 'lpcvdName' ? (en ? `${L('lpcvd')} (${L('lpName')})` : `${L('lpcvd')}（${L('lpName')}）`) : L(key);
-    const p = para(160, ly, text, 280, size, fill, 'middle', weight); ly += p.height; return p.svg;
-  }).join('');
-  svg += lp;
-  // 右：PECVD 平行板單片腔
-  const px = 340;
-  svg += `<rect x="${px + 20}" y="${ty}" width="232" height="96" rx="8" fill="${LIGHT}" stroke="${INK_2}" stroke-width="1.3"/>`
-    + `<rect x="${px + 60}" y="${ty + 12}" width="152" height="10" fill="#cbd5e1" stroke="${INK_2}"/>` + Array.from({ length: 9 }, (_, i) => `<circle cx="${px + 72 + i * 16}" cy="${ty + 24}" r="1.4" fill="${INK_2}"/>`).join('')
-    + `<path d="M${px + 136} ${ty - 18} V${ty + 12}" stroke="${TEAL}" stroke-width="2"/>` + arrow(px + 136, ty - 10, px + 136, ty + 10, TEAL, 2)
-    + `<ellipse cx="${px + 136}" cy="${ty + 46}" rx="74" ry="16" fill="${PLASMA}" stroke="${VIOLET}" stroke-opacity=".5"/>`
-    + `<rect x="${px + 92}" y="${ty + 66}" width="88" height="5" fill="#e2e8f0" stroke="${INK_2}"/><rect x="${px + 60}" y="${ty + 71}" width="152" height="10" fill="#cbd5e1" stroke="${INK_2}"/>`
-    + arrow(px + 252, ty + 84, px + 276, ty + 84, MUTED, 2) + t(px + 136, ty + 50, L('plasma'), 10.5, VIOLET, 'middle', 600);
-  // 晶圓剖面小圖：已經有金屬線，薄膜蓋在上面
-  const zx = px + 28, zy = ty + 108;
-  svg += `<rect x="${zx}" y="${zy + 30}" width="96" height="14" fill="${SI}" stroke="${INK_2}"/>` + [zx + 12, zx + 52].map(x => `<rect x="${x}" y="${zy + 18}" width="28" height="12" fill="${COPPER}" stroke="${RED}"/>`).join('')
-    // 薄膜等厚貼住金屬線與基板（審查意見：原本和金屬之間留了白縫，像空洞）
-    + `<path d="M${zx} ${zy + 30} V${zy + 26} H${zx + 8} V${zy + 14} H${zx + 44} V${zy + 26} H${zx + 48} V${zy + 14} H${zx + 84} V${zy + 26} H${zx + 96} V${zy + 30} H${zx + 80} V${zy + 18} H${zx + 52} V${zy + 30} H${zx + 40} V${zy + 18} H${zx + 12} V${zy + 30} Z" fill="${TEAL_L}" stroke="${TEAL}"/>`
-    + `<path d="M${px + 96} ${ty + 71} L${zx + 48} ${zy + 8}" stroke="${MUTED}" stroke-dasharray="2 2"/>`;
-  const fit = para(zx + 108, zy + 18, L('fitMetal'), 140, 10.5, INK, 'start', 600);
-  const cant = para(zx + 108, zy + 18 + fit.height, L('metalCant'), 140, 10.5, RED, 'start');
-  svg += fit.svg + cant.svg;
-  let ry = Math.max(zy + 52, zy + 18 + fit.height + cant.height) + 14;
-  const pe = [['pecvdName', 12.5, INK, 700], ['peEnergy', 11, VIOLET, 600], ['peLow', 11, INK_2, 400]].map(([key, size, fill, weight]) => {
-    const text = key === 'pecvdName' ? (en ? `${L('pecvd')} (${L('peName')})` : `${L('pecvd')}（${L('peName')}）`) : L(key);
-    const p = para(px + 136, ry, text, 280, size, fill, 'middle', weight); ry += p.height; return p.svg;
-  }).join('');
-  svg += pe;
-  return { svg, height: Math.ceil(Math.max(ly, ry) + 6) };
+  const W = 296, X = [16, 328], y0 = 12, ty = y0 + 56;
+  const name = (a, b) => (en ? `${L(a)} (${L(b)})` : `${L(a)}（${L(b)}）`);
+  const flow = (d, x, y, color) => line(d, color, 6) + `<path d="M${x + 11} ${y}l-13 -8v16z" fill="${color}"/>`;
+  const GAS = '#0f766e', OUT = '#64748b';
+  // 左：LPCVD 熱壁管，一批晶圓立在管裡，上下兩排加熱器；氣體從左邊進、廢氣從右邊抽走
+  const lx = X[0], ly = ty + 14;
+  let left = t(lx + 14, y0 + 24, name('lpcvd', 'lpName'), 13.5, INK, 'start', 700) + t(lx + 14, y0 + 43, L('lpEnergy'), 12, AMBER, 'start', 700);
+  left += `<rect x="${lx + 44}" y="${ty}" width="208" height="96" rx="10" fill="#ffedd5" stroke="${WARM}" stroke-width="1.4"/>` + Array.from({ length: 11 }, (_, i) => [ty + 9, ty + 87].map(y => disk(['#fb923c', WARM], lx + 58 + i * 18, y, 4.6)).join('')).join('')
+    + `<rect x="${lx + 34}" y="${ty + 19}" width="228" height="58" rx="22" fill="#ffffff" stroke="${SLATE}" stroke-width="1.6"/>` + line(`M${lx + 66} ${ty + 70}H${lx + 230}`, SLATE, 3)
+    + Array.from({ length: 13 }, (_, i) => `<rect x="${lx + 71 + i * 12.4}" y="${ty + 27}" width="4.6" height="42" rx="1.5" fill="${SI}" stroke="${INK_2}" stroke-width=".9"/><path d="M${lx + 77 + i * 12.4} ${ty + 28}v40" stroke="${TEAL}" stroke-width="1.6"/>`).join('')
+    + flow(`M${lx + 8} ${ty + 48}H${lx + 40}`, lx + 42, ty + 48, GAS) + flow(`M${lx + 252} ${ty + 48}H${lx + 276}`, lx + 278, ty + 48, OUT);
+  const gin = para(lx + 12, ty + 116, L('gasesIn'), 128, 11.5, TEAL_D, 'start', 700), out = para(lx + W - 12, ty + 116, L('exhaust'), 118, 11.5, INK_2, 'end', 700);
+  left += gin.svg + out.svg;
+  // 右：PECVD 平行板單片腔，氣體從上方噴灑頭進來，電漿在兩片電極之間
+  const px = X[1], cx = px + 148;
+  let right = t(px + 14, y0 + 24, name('pecvd', 'peName'), 13.5, INK, 'start', 700) + t(px + 14, y0 + 43, L('peEnergy'), 12, ION, 'start', 700);
+  const pt = ty + 14, ph = 118;
+  right += `<rect x="${px + 32}" y="${pt}" width="232" height="${ph}" rx="8" fill="${LIGHT}" stroke="${SLATE}" stroke-width="1.6"/>` + shape('steel', `M${px + 66} ${pt + 14}h164v14h-164z`, 1.4) + Array.from({ length: 10 }, (_, i) => line(`M${px + 78 + i * 15.6} ${pt + 30}v5`, GAS, 1.8)).join('')
+    + `<ellipse cx="${cx}" cy="${pt + 59}" rx="88" ry="22" fill="${PLASMA}" stroke="${ION}" stroke-opacity=".5"/>` + [[-66, -4], [-48, 9], [-52, -11], [50, -10], [64, 5], [46, 11]].map(([a, b]) => disk(['#ffffff', ION], cx + a, pt + 59 + b, 3.4)).join('') + t(cx, pt + 63, L('plasma'), 13, ION, 'middle', 700)
+    + box('si', cx - 60, pt + 86, 120, 7, 1) + box([TEAL_L, TEAL], cx - 60, pt + 82, 120, 4, 0, 1) + shape('steel', `M${px + 66} ${pt + 93}h164v12h-164z`, 1.4) + line(`M${cx} ${pt + 105}v${ph - 105}`, SLATE, 7)
+    + line(`M${cx} ${pt - 12}V${pt + 2}`, GAS, 6) + `<path d="M${cx} ${pt + 13}l-8 -13h16z" fill="${GAS}"/>` + flow(`M${px + 250} ${pt + 104}H${px + 276}`, px + 278, pt + 104, OUT);
+  // 下半：放大看晶圓表面。左片是整批都長得一樣厚的薄膜；右片已經有金屬線，薄膜在低溫下蓋上去
+  const zy = Math.max(ty + 116 + Math.max(gin.height, out.height) + 8, pt + ph + 18), zw = 118, zh = 74;
+  const zoomBox = x => `<rect x="${x}" y="${zy}" width="${zw}" height="${zh}" rx="6" fill="#ffffff" stroke="${LINE}" stroke-width="1.2"/>`;
+  left += zoomBox(lx + 12) + box('si', lx + 20, zy + 44, 102, 22) + box([TEAL_L, TEAL], lx + 20, zy + 32, 102, 12) + [[34, 12], [58, 20], [82, 10], [104, 18]].map(([a, b]) => disk([TEAL_L, TEAL], lx + a, zy + b, 3.4) + disk(['#bae6fd', BLUE], lx + a + 5, zy + b - 3, 2.4)).join('');
+  right += zoomBox(px + 12) + box('si', px + 20, zy + 48, 102, 18) + `<path d="M${px + 20} ${zy + 48}V${zy + 40}H${px + 24}V${zy + 22}H${px + 68}V${zy + 40}H${px + 74}V${zy + 22}H${px + 118}V${zy + 40}H${px + 122}V${zy + 48}Z" fill="${TEAL_L}" stroke="${TEAL}" stroke-width="1.2"/>` + [32, 82].map(a => box('cu', px + a, zy + 30, 28, 18)).join('');
+  const list = (x, rows) => { let y = zy + 11, svg = ''; rows.forEach(([key, fill, weight]) => { const p = para(x, y, L(key), 150, 12, fill, 'start', weight); svg += p.svg; y += p.height + 4; }); return { svg, bottom: y - 11 }; };
+  const a = list(lx + zw + 22, [['solidFilm', TEAL_D, 700], ['lpGood', INK_2, 400], ['lpHot', RED, 700]]), b = list(px + zw + 22, [['peLow', TEAL_D, 700], ['fitMetal', INK_2, 400], ['metalCant', RED, 700]]);
+  const h = Math.max(zy + zh, a.bottom, b.bottom) + 10 - y0;
+  return { svg: X.map(x => card(x, y0, W, h, '#ffffff', LINE)).join('') + left + a.svg + right + b.svg, height: Math.ceil(y0 + h + 12), phone: X.map(x => `${x - 0.8} ${y0 - 0.8} ${W + 1.6} ${(h + 1.6).toFixed(1)}`).join(';') };
 }
 
 // ch05 磊晶：左邊原子排列的剖面，新膜的原子落在底下晶圓同一組格線上；右邊是交替堆疊的矽與矽鍺層
 function epitaxy(spec, en, kit) {
-  const { L, t, para, lead } = tools(spec, en, kit);
-  let svg = para(180, 22, L('specialCvd'), 330, 12, INK, 'middle', 700).svg;
-  const x0 = 40, y0 = 52, s = 22, cols = 11;
-  svg += `<rect x="${x0 - 14}" y="${y0 - 14}" width="${(cols - 1) * s + 28}" height="${6 * s + 28}" rx="6" fill="#ffffff" stroke="${LINE}"/>`;
-  for (let i = 0; i < cols; i++) svg += `<path d="M${x0 + i * s} ${y0 - 10} V${y0 + 6 * s + 10}" stroke="${TEAL}" stroke-opacity=".35" stroke-dasharray="2 3"/>`;
-  for (let j = 0; j < 7; j++) for (let i = 0; i < cols; i++) {
-    const film = j < 3;
-    svg += `<circle cx="${x0 + i * s}" cy="${y0 + j * s}" r="6" fill="${film ? TEAL_L : '#e2e8f0'}" stroke="${film ? TEAL : INK_2}"/>`;
+  const { L, t, para } = tools(spec, en, kit);
+  let svg = para(16, 24, L('specialCvd'), 390, 14, INK, 'start', 700).svg;
+  const s = 23, cols = 11, x0 = 32, y0 = 86, film = 3, rows = 7, bottom = y0 + (rows - 1) * s + 14;
+  const at = (i, j) => [x0 + i * s, y0 + j * s];
+  // 底色分開新膜與底下晶圓；直的虛線是同一組格線，一路從晶圓延伸到新膜
+  svg += `<rect x="16" y="${y0 - 48}" width="${(cols - 1) * s + 32}" height="${bottom - y0 + 48}" rx="8" fill="#ffffff" stroke="${LINE}"/>` + `<path d="M17 ${y0 + 2.5 * s}H${(cols - 1) * s + 47}V${y0 - 14}H17Z" fill="#ecfbf7"/><path d="M17 ${y0 + 2.5 * s}H${(cols - 1) * s + 47}V${bottom - 8}a7 7 0 0 1 -7 7H24a7 7 0 0 1 -7 -7Z" fill="#eef2f6"/>`;
+  // 最上面一層還沒長滿：右邊留四個空位，原子正往格點落下
+  const has = (i, j) => j > 0 || i < 7;
+  let bonds = '', atoms = '';
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) if (has(i, j)) {
+    const [x, y] = at(i, j), c = j < film ? TEAL : INK_2;
+    if (i + 1 < cols && has(i + 1, j)) bonds += `M${x} ${y}h${s}`;
+    if (j + 1 < rows) bonds += `M${x} ${y}v${s}`;
+    atoms += disk([j < film ? TEAL_L : SI, c], x, y, 7, 1.4);
   }
-  svg += `<path d="M${x0 - 14} ${y0 + 2.5 * s} h${(cols - 1) * s + 28}" stroke="${INK}" stroke-dasharray="5 3"/>`;
-  const right = x0 + (cols - 1) * s + 22;
-  svg += lead(right - 8, y0 + s, right + 4, y0 + s) + para(right + 8, y0 + s + 4, L('newFilm'), 100, 11, TEAL, 'start', 700).svg
-    + lead(right - 8, y0 + 4.5 * s, right + 4, y0 + 4.5 * s) + para(right + 8, y0 + 4.5 * s + 4, L('wafer'), 100, 11, INK_2, 'start', 700).svg;
-  const cont = para(180, y0 + 6 * s + 40, L('continues'), 330, 11, INK);
-  const single = para(180, y0 + 6 * s + 40 + cont.height, L('singleCrystal'), 330, 11, TEAL, 'middle', 600);
+  svg += line(bonds, '#94a3b8', 2) + atoms + [7, 8, 9, 10].map(i => `<circle cx="${x0 + i * s}" cy="${y0}" r="6.5" fill="none" stroke="${TEAL}" stroke-width="1.2" stroke-dasharray="3 2.4"/>`).join('')
+    + [[7, 26], [9, 34]].map(([i, d]) => disk([TEAL_L, TEAL], x0 + i * s, y0 - d, 7, 1.4) + go(x0 + i * s, y0 - d + 9, x0 + i * s, y0 - 7, TEAL, 1.8)).join('') + disk([TEAL_L, TEAL], x0 + 2.4 * s, y0 - 32, 7, 1.4) + go(x0 + 2.8 * s, y0 - 30, x0 + 6 * s, y0 - 24, TEAL, 1.8)
+    + line(`M17 ${y0 + 2.5 * s}H${(cols - 1) * s + 47}`, INK, 1.8, '6 3');
+  const lx = x0 + (cols - 1) * s + 24;
+  svg += line(`M${lx - 2} ${y0 - 10}h6V${y0 + 2 * s + 10}h-6`, TEAL, 1.6) + para(lx + 11, y0 + s + 4, L('newFilm'), 92, 13, TEAL_D, 'start', 700).svg + line(`M${lx - 2} ${y0 + 3 * s - 10}h6V${y0 + 6 * s + 10}h-6`, INK_2, 1.6) + para(lx + 11, y0 + 4.5 * s + 4, L('wafer'), 92, 13, INK_2, 'start', 700).svg;
+  const cont = para(16, bottom + 22, L('continues'), 380, 13, INK, 'start', 700), single = para(16, bottom + 22 + cont.height, L('singleCrystal'), 380, 13, TEAL_D, 'start', 700);
   svg += cont.svg + single.svg;
-  const leftBottom = y0 + 6 * s + 40 + cont.height + single.height;
-  // 右：先進電晶體裡交替堆疊的矽與矽鍺
-  const rx = 470;
-  svg += para(rx + 60, 22, L('advanced'), 200, 12, INK, 'middle', 700).svg;
-  svg += `<rect x="${rx}" y="168" width="120" height="30" fill="#e2e8f0" stroke="${INK_2}"/>`
-    // 由下往上先長矽鍺，再與矽交替；矽不會直接疊在矽基板上（審查意見）
-    + Array.from({ length: 6 }, (_, i) => `<rect x="${rx}" y="${66 + i * 17}" width="120" height="17" fill="${i % 2 ? MAT.epi[0] : '#e2e8f0'}" stroke="${i % 2 ? MAT.epi[1] : INK_2}"/>`).join('');
-  const stack = para(rx + 60, 222, L('stack'), 200, 11, INK);
-  svg += stack.svg + `<rect x="${rx - 30}" y="${236 + stack.height - 18}" width="12" height="12" fill="#e2e8f0" stroke="${INK_2}"/>` + t(rx - 12, 236 + stack.height - 8, L('si'), 10.5, INK_2, 'start')
-    + `<rect x="${rx + 36}" y="${236 + stack.height - 18}" width="12" height="12" fill="${MAT.epi[0]}" stroke="${MAT.epi[1]}"/>` + t(rx + 54, 236 + stack.height - 8, L('sige'), 10.5, INK_2, 'start');
-  return { svg, height: Math.ceil(Math.max(leftBottom, 236 + stack.height) + 8) };
+  // 右：先進電晶體裡交替堆疊的矽與矽鍺；由下往上先長矽鍺，再與矽交替（審查意見：矽不會直接疊在矽基板上）
+  const rx = 440, rw = 184, lh = 23, sy = 40;
+  svg += t(rx + rw / 2, 24, L('advanced'), 14, INK, 'middle', 700) + Array.from({ length: 6 }, (_, i) => box(i % 2 ? 'epi' : 'si', rx, sy + i * lh, rw, lh, 0, 1.3) + (i < 2 ? t(rx + rw / 2, sy + i * lh + 16, L(i ? 'sige' : 'si'), 12.5, INK, 'middle', 700) : '')).join('') + shape('si', `M${rx} ${sy + 6 * lh}h${rw}v36q-23 -8 -46 0t-46 0t-46 0t-46 0Z`, 1.3);
+  const stack = para(rx + rw / 2, bottom + 22, L('stack'), rw, 13, INK);
+  svg += stack.svg;
+  const end = bottom + 10 + Math.max(cont.height + single.height, stack.height);
+  return { svg, height: Math.ceil(end + 12), phone: `14 8 398 ${(end - 4).toFixed(1)} .87;${rx - 3} 8 ${rw + 6} ${(end - 4).toFixed(1)}` };
 }
 
 // ch05 薄膜要看哪些指標：上半一張剖面標出五個指標；下半是填窄溝的兩種長法
@@ -273,32 +258,22 @@ function filmMetrics(spec, en, kit) {
 // ch05 常見異常：五張卡片，每張是一個異常的小剖面、名稱與結果（可能原因留給下方表格）；版式沿用 ch04 的微影異常圖，
 // 微粒與空洞的畫法沿用同章的薄膜指標圖
 function filmDefects(spec, en, kit) {
-  const { L, para } = tools(spec, en, kit);
-  const w = 115.2, gap = 8;
-  const sub = (x, y) => `<rect x="${x + 10}" y="${y + 50}" width="${w - 20}" height="16" fill="${SI}" stroke="${INK_2}"/>`;
-  const art = [
-    // 膜厚偏厚或偏薄：虛線是目標厚度，左半偏厚、右半偏薄
-    (x, y) => [[x + 8, 30], [x + 62, 42]].map(([bx, top]) => `<rect x="${bx}" y="${y + 50}" width="${45}" height="16" fill="${SI}" stroke="${INK_2}"/><rect x="${bx}" y="${y + top}" width="45" height="${50 - top}" fill="${TEAL_L}" stroke="${TEAL}"/><path d="M${bx - 3} ${y + 37} h51" stroke="${INK_2}" stroke-dasharray="3 2"/>`).join(''),
-    // 均勻度差：同一片晶圓上，中間厚、邊緣薄
-    (x, y) => sub(x, y) + `<path d="M${x + 10} ${y + 50} V${y + 44} Q ${x + w / 2} ${y + 20} ${x + w - 10} ${y + 44} V${y + 50} Z" fill="${TEAL_L}" stroke="${TEAL}"/><path d="M${x + 6} ${y + 37} H${x + w - 6}" stroke="${INK_2}" stroke-dasharray="3 2"/>`,
-    // 微粒：薄膜裡夾著一顆微粒，表面跟著鼓起
-    (x, y) => sub(x, y) + `<path d="M${x + 10} ${y + 50} V${y + 38} H${x + w / 2 - 14} Q ${x + w / 2} ${y + 22} ${x + w / 2 + 14} ${y + 38} H${x + w - 10} V${y + 50} Z" fill="${TEAL_L}" stroke="${TEAL}"/><circle cx="${x + w / 2}" cy="${y + 40}" r="5" fill="${RED}"/>`,
-    // 薄膜剝落或龜裂：膜上有裂縫，右端翹起剝落
-    (x, y) => sub(x, y) + `<path d="M${x + 10} ${y + 50} V${y + 40} H${x + 74} L${x + 76} ${y + 50} Z" fill="${TEAL_L}" stroke="${TEAL}"/><path d="M${x + 80} ${y + 50} L${x + 80} ${y + 42} Q ${x + 92} ${y + 34} ${x + 104} ${y + 22} L${x + 106} ${y + 28} Q ${x + 94} ${y + 40} ${x + 86} ${y + 50} Z" fill="${TEAL_L}" stroke="${TEAL}"/>`
-      + [34, 56].map(d => `<path d="M${x + d} ${y + 40} l2 4 -2 3 2 3" fill="none" stroke="${RED}" stroke-width="1.2"/>`).join(''),
-    // 空洞：填溝時開口先被封住，裡面留下空洞
-    (x, y) => `<path d="M${x + 10} ${y + 66} V${y + 34} H${x + 44} V${y + 64} H${x + w - 44} V${y + 34} H${x + w - 10} V${y + 66} Z" fill="${SI}" stroke="${INK_2}"/><path d="M${x + 10} ${y + 34} V${y + 26} H${x + w - 10} V${y + 34} H${x + w - 44} V${y + 64} H${x + 44} V${y + 34} Z" fill="${TEAL_L}" stroke="${TEAL}"/>`
-      + `<path d="M${x + w / 2} ${y + 36} C${x + w / 2 - 6} ${y + 46}, ${x + w / 2 - 6} ${y + 56}, ${x + w / 2} ${y + 58} C${x + w / 2 + 6} ${y + 56}, ${x + w / 2 + 6} ${y + 46}, ${x + w / 2} ${y + 36} Z" fill="#ffffff" stroke="${RED}"/>`
-  ];
-  const cards = [['thick', 'thickResult'], ['uniform', 'uniformResult'], ['particles', 'particlesResult'], ['peel', 'peelResult'], ['voids', 'voidsResult']];
-  const texts = cards.map(([a, b]) => [para(0, 0, L(a), w - 14, 11, INK, 'middle', 700), para(0, 0, L(b), w - 14, 10)]);
-  const head = Math.max(...texts.map(([a]) => a.height)), cardH = 88 + head + Math.max(...texts.map(([, b]) => b.height)) + 6;
-  let svg = '';
-  cards.forEach(([a, b], i) => {
-    const x = 16 + i * (w + gap);
-    svg += card(x, 12, w, cardH, '#ffffff', LINE) + art[i](x, 16) + para(x + w / 2, 100, L(a), w - 14, 11, INK, 'middle', 700).svg + para(x + w / 2, 100 + head + 2, L(b), w - 14, 10, RED).svg;
-  });
-  return { svg, height: 12 + cardH + 8 };
+  const film = MAT.die, base = (x = 12, w = 126) => box('si', x, 60, w, 20), target = line('M5 38H145', SLATE, 1.3, '4 3');
+  const v = (x, a, b) => go(x, a, x, b, WARM, 1.8);
+  return defectSheet(tools(spec, en, kit), [['thick', 'thickResult'], ['uniform', 'uniformResult'], ['particles', 'particlesResult'], ['peel', 'peelResult'], ['voids', 'voidsResult']], [
+    // 正常：膜頂剛好在目標虛線上
+    base() + box(film, 12, 38, 126, 22) + target,
+    // 膜厚偏厚或偏薄：左片高過虛線、右片低於虛線
+    base(12, 58) + base(80, 58) + box(film, 12, 24, 58, 36) + box(film, 80, 50, 58, 10) + target + v(41, 37, 25) + v(109, 39, 49),
+    // 均勻度差：同一片晶圓中間厚、邊緣薄
+    base() + shape(film, 'M12 60V51Q75 5 138 51V60Z') + target + v(75, 37, 29) + v(20, 39, 47) + v(130, 39, 47),
+    // 微粒：夾在膜裡，表面跟著鼓起
+    base() + shape(film, 'M12 60V38H48C60 38 60 18 75 18S90 38 102 38H138V60Z') + target + disk([WARM, '#7c2d12'], 75, 49, 10) + `<circle cx="75" cy="44" r="25" fill="none" stroke="${WARM}" stroke-width="1.6" stroke-dasharray="4 2.5"/>`,
+    // 薄膜剝落或龜裂：中間裂開，右端翹離基板
+    base() + shape(film, 'M12 60V38H86V60Z') + shape(film, 'M90 60C108 58 122 42 130 16L143 24C134 42 122 60 104 60Z') + [36, 60].map(x => line(`M${x} 38l5 7 -5 7 4 8`, WARM, 2)).join('') + v(116, 62, 50),
+    // 空洞：開口先封住，溝裡留下空洞
+    shape('si', 'M12 82V34H50V74H100V34H138V82Z') + shape(film, 'M12 34V22H138V34H100V74H50V34Z') + shape(['#ffffff', WARM], 'M75 32C64 46 66 62 75 67C84 62 86 46 75 32Z', 2)
+  ]);
 }
 
 // 五種長膜的小剖面（150 × 90，供下面的條例總覽縮放擺放）

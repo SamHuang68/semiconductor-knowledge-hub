@@ -746,8 +746,6 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "CVD: growing films from gases",
     "type": "pictorial",
     "draw": "cvdTypes",
-    "phone": "14 13 125 20 + 222 13 104 20;430 13 92 20;13 72 296 156;358 54 260 229",
-    "phoneEn": "14 13 125 33 + 222 13 170 33;430 13 162 33;13 86 296 158;358 68 260 270",
     "captionZh": "LPCVD 與 PECVD：反應能量從哪裡來",
     "captionEn": "LPCVD and PECVD: where the reaction energy comes from",
     "labels": [
@@ -834,8 +832,6 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Epitaxy: growing a crystal that continues the lattice",
     "type": "pictorial",
     "draw": "epitaxy",
-    "phone": "26 10 332 232;438 10 160 237",
-    "phoneEn": "26 10 336 233;438 10 184 253",
     "captionZh": "磊晶：新膜延續底下晶圓的原子排列",
     "captionEn": "Epitaxy: the new film continues the atomic arrangement of the wafer below",
     "labels": [

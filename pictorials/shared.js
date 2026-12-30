@@ -179,33 +179,6 @@ const headline = (kit, x, y, title, sub, c) => `<text x="${x}" y="${y}" text-anc
 // 文字置中：para 的 y 是第一行基線，依總高度往上推，讓多行文字在 cy 附近垂直置中
 const midY = (cy, height, size) => cy - height / 2 + size;
 
-// 樹狀圖列：照搬被取代的分支方框圖（根、三個分支與各自的結論）。hi 是第二列要展開的分支，
-// 用同一個琥珀色把分支和第二列的面板連起來，面板標題也沿用同一個分支名稱
-function treeRow(L, para, arrow, y0, rootKey, rows, hi) {
-  const rx = 16, rw = 132, bx = 176, bw = 200, lx = 404, lw = 220, gap = 8;
-  const bh = rows.map(([b, l]) => Math.max(para(0, 0, L(b), bw - 20, 11, INK, 'middle', 700).height, para(0, 0, L(l), lw - 20, 11).height) + 16);
-  let y = y0, svg = '', hb = 0;
-  const mids = [];
-  rows.forEach(([b, l], i) => {
-    const h = bh[i], on = i === hi, cy = y + h / 2;
-    if (on) hb = y + h;
-    const bp = para(0, 0, L(b), bw - 20, 11, INK, 'middle', 700), lp = para(0, 0, L(l), lw - 20, 11);
-    svg += card(bx, y, bw, h, on ? AMBER_XL : '#ffffff', on ? AMBER : LINE, 6) + card(lx, y, lw, h, LIGHT, LINE, 6)
-      + para(bx + bw / 2, midY(cy, bp.height, 11), L(b), bw - 20, 11, on ? AMBER : INK, 'middle', 700).svg
-      + para(lx + lw / 2, midY(cy, lp.height, 11), L(l), lw - 20, 11, INK_2).svg
-      + arrow(bx + bw + 2, cy, lx - 2, cy, TEAL, 1.3);
-    mids.push(cy);
-    y += h + gap;
-  });
-  const bottom = y - gap, ry = (y0 + bottom) / 2;
-  const rp = para(0, 0, L(rootKey), rw - 20, 11.5, INK, 'middle', 700), rh = Math.max(40, rp.height + 18);
-  svg += card(rx, ry - rh / 2, rw, rh, TEAL_XL, TEAL, 6) + para(rx + rw / 2, midY(ry, rp.height, 11.5), L(rootKey), rw - 20, 11.5, INK, 'middle', 700).svg;
-  svg += mids.map(m => `<path d="M${rx + rw} ${ry} C ${rx + rw + 18} ${ry}, ${bx - 22} ${m}, ${bx - 8} ${m}" fill="none" stroke="${TEAL}" stroke-width="1.3"/>` + arrow(bx - 9, m, bx - 2, m, TEAL, 1.3)).join('');
-  // 從展開的分支往下拉兩條虛線到第二列面板的上緣；虛線先畫，被下方的卡片蓋住的部分不顯示（F2 審查修正）
-  const zoom = py => `<path d="M${bx + 10} ${hb} L24 ${py} M${bx + bw - 10} ${hb} L616 ${py}" fill="none" stroke="${AMBER}" stroke-dasharray="4 3"/>`;
-  return { svg, bottom, zoom };
-}
-
 // ── 第 3 階段 G1（2.26.0，ch04–ch05）──
 // 三欄定律圖共用：上方是根節點，往下接三欄；每欄上方是分支名、中間由 body 畫、下方是結論（照搬被取代的分支方框）
 function lawColumns(L, para, y0, rootKey, cols, bodyH, body) {
@@ -327,28 +300,6 @@ const phoneIcon = (x, y, color) => `<path d="M${x + 4.5} ${y + 3} c-2.2 0 -3.2 2
 // 條件卡：三條滑桿，各組的旋鈕位置不同（畫完後審查修正：三格原本用同一個圖示，只靠顏色區分）
 const condCard = (x, y, color, pos) => pos.map((f, i) => `<path d="M${x + 12 + i * 8} ${y - 7} V${y + 7}" stroke="${color}" stroke-width="1.2"/><circle cx="${x + 12 + i * 8}" cy="${(y + 7 - 14 * f).toFixed(1)}" r="2.6" fill="#ffffff" stroke="${color}" stroke-width="1.4"/>`).join('');
 
-// 多列強調的樹狀圖：照搬被取代的分支方框圖；his 裡的分支用琥珀色，並在分支卡左側加圈字母，與下方面板的同一個字母對應
-function treeRows(L, para, arrow, mark, y0, rootKey, rows, his) {
-  const rx = 16, rw = 132, bx = 176, bw = 200, lx = 404, lw = 220, gap = 8;
-  let y = y0, svg = '';
-  const mids = [];
-  rows.forEach(([b, l], i) => {
-    const bp = para(0, 0, L(b), bw - 44, 11, INK, 'middle', 700), lp = para(0, 0, L(l), lw - 20, 11);
-    const h = Math.max(bp.height, lp.height) + 16, k = his.indexOf(i), on = k >= 0, cy = y + h / 2;
-    svg += card(bx, y, bw, h, on ? AMBER_XL : '#ffffff', on ? AMBER : LINE, 6) + card(lx, y, lw, h, LIGHT, LINE, 6)
-      + para(bx + bw / 2 + 10, midY(cy, bp.height, 11), L(b), bw - 44, 11, on ? AMBER : INK, 'middle', 700).svg
-      + para(lx + lw / 2, midY(cy, lp.height, 11), L(l), lw - 20, 11, INK_2).svg
-      + arrow(bx + bw + 2, cy, lx - 2, cy, TEAL, 1.3) + (on ? mark(bx + 15, cy, 'AB'[k]) : '');
-    mids.push(cy);
-    y += h + gap;
-  });
-  const bottom = y - gap, ry = (y0 + bottom) / 2;
-  const rp = para(0, 0, L(rootKey), rw - 20, 11.5, INK, 'middle', 700), rh = Math.max(40, rp.height + 18);
-  svg += card(rx, ry - rh / 2, rw, rh, TEAL_XL, TEAL, 6) + para(rx + rw / 2, midY(ry, rp.height, 11.5), L(rootKey), rw - 20, 11.5, INK, 'middle', 700).svg;
-  svg += mids.map(m => `<path d="M${rx + rw} ${ry} C ${rx + rw + 18} ${ry}, ${bx - 22} ${m}, ${bx - 8} ${m}" fill="none" stroke="${TEAL}" stroke-width="1.3"/>` + arrow(bx - 9, m, bx - 2, m, TEAL, 1.3)).join('');
-  return { svg, bottom };
-}
-
 // ── J2 批（2.33.0，第 3 階段 ch19–ch21）──
 // 動筆前技術審查（審查者 B）的修正指示經主控逐條查證後畫；舊方框圖的文字以 from:'figure' 原樣保留
 const MOLD = '#94a3b8', BOARD = '#dcfce7';
@@ -385,6 +336,57 @@ const chipBox = (x, y, w, h, fill = INK_2) => `<rect x="${x}" y="${y}" width="${
   + Array.from({ length: Math.max(2, Math.floor(w / 8)) }, (_, k) => { const px = x + 4 + k * ((w - 8) / Math.max(1, Math.floor(w / 8) - 1)); return `<path d="M${px.toFixed(1)} ${y - 3} v3 M${px.toFixed(1)} ${y + h} v3" stroke="${MUTED}" stroke-width="1.4"/>`; }).join('');
 // 通用機台：機殼、觀察窗與前方的晶圓盒埠（不代表特定機種）
 const toolBox = (x, y, w = 40, h = 30, c = INK_2, fill = LIGHT) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${fill}" stroke="${c}" stroke-width="1.3"/><rect x="${x + 6}" y="${y + 6}" width="${w - 12}" height="${h * 0.38}" rx="2" fill="${BLUE_XL}" stroke="${c}" stroke-width=".8"/><path d="M${x + 6} ${y + h - 6} h${w - 12}" stroke="${c}" stroke-width="2"/>`;
+
+// ── 4.8.0：常見異常對照與展開式案例列 ──
+const PAPER_OK = ['#ecfbf7', '#a5dccf'], PAPER_BAD = ['#fff4ea', '#f0c9a4'], PAPER_PLAIN = ['#f1f5f9', '#cbd5e1'];
+const paperCard = (x, y, w, h, [fill, stroke], sw = 1) => `<rect x="${x}" y="${y.toFixed(1)}" width="${w}" height="${h.toFixed(1)}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const scene = (x, y, w, art) => `<g transform="translate(${x} ${y.toFixed(1)}) scale(${(w / 150).toFixed(4)})">${art}</g>`;
+// 五種常見異常：第一格是正常的樣子（只打勾），後五格用同一個結構只改壞掉的地方。cards 是 [名稱, 結果]，arts 第一張是正常
+function defectSheet({ L, para }, cards, arts) {
+  const w = 190, gap = 19, th = 114, y0 = 12;
+  const texts = cards.map(([a, b]) => [para(0, 0, L(a), w - 16, 13.2, INK, 'middle', 700), para(0, 0, L(b), w - 16, 13.2)]);
+  const tall = row => Math.max(...texts.slice(row ? 2 : 0, row ? 5 : 2).map(([a, b]) => a.height + b.height));
+  const hs = [0, 1].map(row => th + tall(row) + 14), ys = [y0, y0 + hs[0] + 14];
+  let svg = '';
+  const phone = [];
+  arts.forEach((art, i) => {
+    const row = i < 3 ? 0 : 1, x = 16 + (i % 3) * (w + gap), y = ys[row];
+    svg += paperCard(x, y, w, hs[row], i ? PAPER_BAD : PAPER_OK) + scene(x, y, w, art);
+    if (i) {
+      const [a, b] = texts[i - 1], ty = y + th + 15;
+      svg += para(x + w / 2, ty, L(cards[i - 1][0]), w - 16, 13.2, INK, 'middle', 700).svg + para(x + w / 2, ty + a.height, L(cards[i - 1][1]), w - 16, 13.2, RED).svg;
+    } else svg += tick(x + w / 2, y + th + (hs[0] - th) / 2 - 3, 2.4);
+    phone.push(`${x} ${y.toFixed(1)} ${w} ${hs[row].toFixed(1)} .84`);
+  });
+  return { svg, height: Math.ceil(ys[1] + hs[1] + 12), phone: [0, 2, 4].map(i => `${phone[i]} + ${phone[i + 1]}`).join(';') };
+}
+// 展開式案例列：每個分支一張卡片，上面是場景與名稱、下面是結論；his 裡的分支用琥珀色框，由虛線展開成下方的面板
+// rows 是 [名稱, 結論, 場景]；bad 為真時場景底色表示異常
+function caseRow({ L, para, lines, mark }, rootKey, rows, his, { bad = false, note = '', letters = false } = {}) {
+  const n = rows.length, w = n > 3 ? 143 : 190, gap = (608 - n * w) / (n - 1), k = n > 3 ? 1.1 : 0.84, th = w * 0.6, size = n > 3 ? 12 : 13.2;
+  // 標籤裡的零寬空格是指定的斷行處
+  const label = (x, ty, text, fill, weight) => (text.includes('\u200b') ? lines(x, ty, text.split('\u200b'), size, fill, 'middle', weight) : para(x, ty, text, w - 14, size, fill, 'middle', weight));
+  const head = para(18, 26, L(rootKey), 560, 14, INK, 'start', 700), sub = note ? para(18, 26 + head.height, L(note), 560, 11, INK_2, 'start') : { svg: '', height: 0 };
+  const y = 18 + head.height + sub.height + 4;
+  const texts = rows.map(([b, l]) => [label(0, 0, L(b), INK, 700), label(0, 0, L(l), INK, 700)]);
+  const h1 = Math.max(...texts.map(([a]) => a.height)) + 12, h2 = Math.max(...texts.map(([, b]) => b.height)) + 24, h = th + h1 + h2;
+  const xs = rows.map((_, i) => +(16 + i * (w + gap)).toFixed(1));
+  let svg = head.svg + sub.svg;
+  rows.forEach(([b, l, art], i) => {
+    const x = xs[i], cx = x + w / 2, on = his.includes(i), ly = y + th + h1, [a, c] = texts[i];
+    svg += paperCard(x, y, w, h, on ? [AMBER_XL, AMBER] : bad ? PAPER_BAD : PAPER_PLAIN, on ? 1.8 : 1) + scene(x, y, w, art)
+      + label(cx, midY(y + th + h1 / 2, a.height, size), L(b), on ? AMBER : INK, 700).svg
+      + `<path d="M${x + 1} ${ly.toFixed(1)}H${x + w - 1}V${(y + h - 8).toFixed(1)}a7 7 0 0 1 -7 7H${x + 8}a7 7 0 0 1 -7 -7Z" fill="${PAPER_OK[0]}"/><path d="M${cx} ${(ly + 7).toFixed(1)}l-7 -8h14z" fill="${TEAL}"/>`
+      + label(cx, midY(ly + h2 / 2 + 4, c.height, size), L(l), TEAL_D, 700).svg
+      + (letters && on ? mark(x + 14, y + 14, 'AB'[his.indexOf(i)]) : '');
+  });
+  const bottom = y + h, cell = i => `${xs[i]} ${y.toFixed(1)} ${w} ${h.toFixed(1)}`;
+  const zoom = py => his.length > 1 ? '' : `<path d="M${xs[his[0]] + 8} ${bottom} L24 ${py} M${xs[his[0]] + w - 8} ${bottom} L616 ${py}" fill="none" stroke="${AMBER}" stroke-dasharray="4 3"/>`;
+  // 手機：沒有展開的先兩張一列，要展開的放最後，下面接它的面板
+  const pair = list => list.map(i => `${cell(i)} ${k}`).join(' + '), rest = rows.map((_, i) => i).filter(i => !his.includes(i));
+  const order = [`14 10 330 ${Math.round(head.height + sub.height + 4)}`, ...(n > 3 ? [pair(rest.slice(0, 2)), pair([...rest.slice(2), ...his])] : [pair(rest), pair(his)])];
+  return { svg, bottom, zoom, phone: order.join(';') };
+}
 
 export {
   INK,
@@ -450,7 +452,6 @@ export {
   textW,
   headline,
   midY,
-  treeRow,
   lawColumns,
   ionGlyph,
   elecGlyph,
@@ -482,7 +483,8 @@ export {
   lotAt,
   phoneIcon,
   condCard,
-  treeRows,
+  defectSheet,
+  caseRow,
   MOLD,
   BOARD,
   barcode,
