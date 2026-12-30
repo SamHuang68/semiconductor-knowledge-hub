@@ -30,26 +30,34 @@ function drawCdsem(l, label, { landingEnergy, sidewallAngle, seMultiplier, botto
   // 二次電子：從兩側斜面逃出，條數隨產額增加
   const n = Math.min(6, Math.max(2, Math.round(Math.log(seMultiplier) * 1.6)));
   const electrons = side => Array.from({ length: n }, (_, i) => {
-    const y = TOP + 6 + i * 14, x = side < 0 ? tL - (y - TOP) / Math.tan(sidewallAngle * Math.PI / 180) : tR + (y - TOP) / Math.tan(sidewallAngle * Math.PI / 180);
+    const y = TOP + 3 + i * 8, x = side < 0 ? tL - (y - TOP) / Math.tan(sidewallAngle * Math.PI / 180) : tR + (y - TOP) / Math.tan(sidewallAngle * Math.PI / 180);
     // 左邊的電子被偵測器吸過去，右邊的往外散開
     const ex = side < 0 ? 252 : CX + 96 + (i % 2) * 12, ey = side < 0 ? 158 + i * 10 : y - 2;
     return line(`M${x.toFixed(1)} ${y}Q${((x + ex) / 2).toFixed(1)} ${Math.min(y, ey) - (side < 0 ? 26 : 16)} ${ex} ${ey}`, '#b45309', 1.3, '4 3') + dot(['#fbbf24', '#92400e'], ex, ey, 3.4, 1);
   }).join('');
+  // 掃描：電子束從偏轉極板中心（400, 66）折向落點，斜段用錯切、直段與波形的位置線用平移，三段同一個節奏，所以隨時相連。
+  // 停住時（減少動態）落在左上邊緣，波形的位置線正好在左峰上
+  const mark = r => `translateX(${r}px)`, bend = r => { const c = r / 32; return `matrix(1, 0, ${c.toFixed(4)}, 1, ${(-c * 66).toFixed(3)}, 0)`; };
+  const scanCss = `.ch15-scan { transform: ${mark(-half)}; } .ch15-bend { transform: ${bend(-half)}; } .ch15-se-r { opacity: .3; }
+      @media (prefers-reduced-motion: no-preference) { .ch15-scan { animation: ch15Scan 6s ease-in-out infinite; } .ch15-bend { animation: ch15Bend 6s ease-in-out infinite; } .ch15-se-l { animation: ch15SeL 6s linear infinite; } .ch15-se-r { animation: ch15SeR 6s linear infinite; } }
+      @keyframes ch15Scan { 0%, 100% { transform: ${mark(-50)}; } 50% { transform: ${mark(50)}; } } @keyframes ch15Bend { 0%, 100% { transform: ${bend(-50)}; } 50% { transform: ${bend(50)}; } }
+      @keyframes ch15SeL { 0%, 10%, 26%, 74%, 90%, 100% { opacity: .3; } 18%, 82% { opacity: 1; } } @keyframes ch15SeR { 0%, 24%, 40%, 60%, 76%, 100% { opacity: .3; } 32%, 68% { opacity: 1; } }`;
+  const crest = (BASE - 17 - peak).toFixed(1);
   const coil = (x, y, w, h) => box(['#f4b183', '#c2410c'], x, y, w, h, 2) + line(`M${x + 4} ${y + 4}l${w - 8} ${h - 8}m0 ${8 - h}l${8 - w} ${h - 8}`, '#c2410c', 1);
   return svgOpen('ch15Cdsem', 465, label) + `
-    <style>@media (prefers-reduced-motion: no-preference) { .ch15-scan { animation: ch15Scan 6s ease-in-out infinite; } } @keyframes ch15Scan { 0%, 100% { transform: translateX(-60px); opacity: .85; } 50% { transform: translateX(60px); opacity: .85; } }</style>
+    <style>${scanCss}</style>
     <!-- 鏡筒剖面：電子源、聚光鏡、偏轉極板、物鏡 -->
     ${shape(['#f1f5f9', EDGE], 'M340 14H460V72L492 88V108H308V88L340 72Z')}
     ${shape(['#ffffff', '#94a3b8'], `M352 20H448V75L478 91V108H322V91L352 75Z`, 1)}
     ${shape('w', 'M394 17H406V25L400 32L394 25Z')}
     ${coil(354, 35, 24, 16)}${coil(422, 35, 24, 16)}
     ${box(['#c4b5fd', '#6d28d9'], 376, 58, 7, 18, 1)}${box(['#c4b5fd', '#6d28d9'], 417, 58, 7, 18, 1)}
-    ${coil(326, 90, 34, 14)}${coil(440, 90, 34, 14)}
-    <!-- 電子束：偏轉後掃過線條，左緣、中央、右緣三個位置 -->
+    ${coil(324, 91, 22, 13)}${coil(454, 91, 22, 13)}
+    <!-- 電子束：先直射到偏轉極板，再折向目前的落點；左右兩條淡虛線是掃到兩個上緣時的路徑 -->
     <path d="M400 32L395 45L400 66L405 45Z" fill="#bae6fd" stroke="${LIGHT}" stroke-width="1"/>
-    ${line(`M400 66L${tL} 98V${TOP}M400 66L${tR} 98V${TOP}`, LIGHT, beamW, '5 3')}
-    <line x1="400" y1="66" x2="400" y2="${TOP}" stroke="${LIGHT}" stroke-width="${beamW}" class="anim-beam"/>
-    ${dim(CX - 60, CX + 60, 119, LIGHT)}
+    <g opacity=".45">${line(`M400 66L${tL} 98V${TOP}M400 66L${tR} 98V${TOP}`, LIGHT, 1.2, '3 3')}</g>
+    <line class="ch15-bend" x1="400" y1="66" x2="400" y2="98" stroke="${LIGHT}" stroke-width="${beamW}"/>
+    ${dim(CX - 50, CX + 50, 119, LIGHT)}
 
     ${tx(300, 30, l('場發射電子槍 (FEG)', 'Field-emission gun (FEG)'), { fill: BLUE, weight: 750, anchor: 'end' })}
     ${line('M306 26H390', '#94a3b8', 1)}
@@ -57,16 +65,16 @@ function drawCdsem(l, label, { landingEnergy, sidewallAngle, seMultiplier, botto
     ${line('M426 67H500', '#94a3b8', 1)}
     ${tx(506, 71, l('X-Y 偏轉掃描', 'X-Y deflection scan'), { fill: INK })}
 
-    <!-- 掃描中的電子束：畫在線條與基板後面，只打到表面、不穿過去；波形上另有同步移動的位置線 -->
-    <line class="ch15-scan" x1="400" y1="108" x2="400" y2="${BOT}" stroke="${LIGHT}" stroke-width="1.8" opacity="0"/>
+    <!-- 折彎後垂直落下的一段：畫在線條與基板後面，只打到表面、不穿過去；波形上有同步移動的位置線 -->
+    <line class="ch15-scan" x1="400" y1="97.4" x2="400" y2="${BOT}" stroke="${LIGHT}" stroke-width="${beamW}"/>
     <!-- 矽基底與光阻線條 -->
     ${box('si', 40, BOT, 720, 28)}
     ${tx(58, BOT + 19, l(`矽晶圓基板 · θ = ${sidewallAngle.toFixed(1)}°`, `Silicon substrate · θ = ${sidewallAngle.toFixed(1)}°`), { fill: INK })}
     ${shape('res', `M${xL.toFixed(1)} ${BOT}L${tL} ${TOP}H${tR}L${xR.toFixed(1)} ${BOT}Z`, 1.6)}
     <!-- 側壁角：由矽面量到側壁 -->
     <path d="M${(xL + 24).toFixed(1)} ${BOT}A24 24 0 0 0 ${(xL + 24 * Math.cos(sidewallAngle * Math.PI / 180)).toFixed(1)} ${(BOT - 24 * Math.sin(sidewallAngle * Math.PI / 180)).toFixed(1)}" fill="none" stroke="${WARM}" stroke-width="1.6"/>
-    ${tx((xL + 27).toFixed(1), BOT - 12, 'θ', { fill: WARM, weight: 700 })}
-    ${electrons(-1)}${electrons(1)}
+    ${tx(Math.max(xL + 27, tL + 5).toFixed(1), BOT - 12, 'θ', { fill: WARM, weight: 700 })}
+    <g class="ch15-se-l">${electrons(-1)}</g><g class="ch15-se-r">${electrons(1)}</g>
 
     <!-- 側邊偵測器收集二次電子，訊號線接到下方波形 -->
     ${shape('steel', 'M196 174L238 154V224L196 204Z')}${box(['#bae6fd', BLUE], 236, 154, 7, 70, 2)}
@@ -84,10 +92,12 @@ function drawCdsem(l, label, { landingEnergy, sidewallAngle, seMultiplier, botto
     ${box(['#f8fafc', '#cbd5e1'], 40, 328, 720, 121, 4)}
     ${tx(58, 350, svgTextLines(l('SE 波形示意 ·\n非實測擬合', 'Schematic SE profile ·\nNot a measured fit'), 58, 350, 17), { fill: BLUE, weight: 700 })}
     ${line(wave, TEAL, 2.4)}
+    <!-- 兩個上緣往下對到波形的兩個峰，兩個底角往下對到線寬 -->
+    ${line(`M${tL} ${TOP + 3}V${crest}M${tR} ${TOP + 3}V${crest}`, TEAL, 1.2, '2 4')}
     ${line(`M${xL.toFixed(1)} ${BOT + 2}V430M${xR.toFixed(1)} ${BOT + 2}V430`, WARM, 1.4, '3 3')}
     ${dim(xL, xR, 427, WARM)}
     ${tx(400, 443, l(`← 梯形幾何 底部關鍵尺寸（Bottom CD: ${bottomCD.toFixed(2)} nm） →`, `← Geometric Bottom CD (${bottomCD.toFixed(2)} nm) →`), { fill: WARM, weight: 750, anchor: 'middle' })}
-    <line class="ch15-scan" x1="400" y1="332" x2="400" y2="422" stroke="${LIGHT}" stroke-width="1.8" opacity="0"/>
+    <line class="ch15-scan" x1="400" y1="332" x2="400" y2="422" stroke="${LIGHT}" stroke-width="1.8"/>
   </svg>`;
 }
 
@@ -163,6 +173,8 @@ function drawEllipsometry(l, label) {
   const psi = Math.atan2(Ap, As);
   // 斜放的儀器：本體、起偏／檢偏片
   const tool = (x, deg, m) => `<g transform="translate(${x} ${yOf(x).toFixed(1)}) rotate(${deg})">${m}</g>`;
+  // 以法線為零度：負的在入射側、正的在反射側
+  const polar = (deg, r) => `${(HX + r * Math.sin(deg * Math.PI / 180)).toFixed(1)} ${(HY - r * Math.cos(deg * Math.PI / 180)).toFixed(1)}`;
   return svgOpen('ch15Ellipsometry', 580, label) + `
     <!-- 線偏振：p 與 s 同相，合成一條直線 -->
     ${tx(28, 40, l('線偏振光', 'Linearly polarized light'), { fill: BLUE, weight: 700 })}
@@ -187,10 +199,11 @@ function drawEllipsometry(l, label) {
     ${tx(54, HY + H1 + 15, l('介面氧化層 (IL SiO₂ ~0.8 nm)', 'Interfacial oxide (IL SiO₂ ~0.8 nm)'), { fill: INK })}
     ${tx(54, HY + H1 + H2 + 32, l('矽晶圓基板', 'Silicon substrate'), { fill: INK })}
 
-    <!-- 法線與兩個 70° -->
+    <!-- 法線與入射角：弧線只從法線量到入射光（4.7.0）；右邊的細虛弧是相等的反射角 -->
     ${line(`M${HX} ${HY}V196`, EDGE, 1.4, '6 4')}
-    <path d="M${HX - 62 * Math.sin(70 * Math.PI / 180)} ${HY - 62 * Math.cos(70 * Math.PI / 180)}A62 62 0 0 1 ${HX + 62 * Math.sin(70 * Math.PI / 180)} ${HY - 62 * Math.cos(70 * Math.PI / 180)}" fill="none" stroke="${WARM}" stroke-width="1.5"/>
-    ${tx(HX - 10, HY - 72, 'θ = 70°', { fill: WARM, weight: 700, anchor: 'end' })}
+    ${line(`M${HX} ${HY - 92}A92 92 0 0 0 ${polar(-66, 92)}`, WARM, 1.6)}<path d="M${polar(-70, 92)}L${polar(-64.5, 96.5)}L${polar(-64.5, 87.5)}Z" fill="${WARM}"/>
+    ${line(`M${polar(6, 66)}A66 66 0 0 1 ${polar(68, 66)}`, WARM, 1, '4 3')}
+    ${tx(HX - 11, HY - 43, 'θ = 70°', { fill: WARM, weight: 700, anchor: 'end' })}
 
     <!-- 入射光、表面反射光，以及穿進膜層、從介面折返的光 -->
     ${line(`M92 ${yOf(92).toFixed(1)}L${HX} ${HY}`, LIGHT, 3.4)}

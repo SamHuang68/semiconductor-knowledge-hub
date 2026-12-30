@@ -9,7 +9,6 @@ export const SECTION_DIAGRAMS = [
     "draw": "dramRefresh",
     "captionZh": "DRAM 電容漏電，需定期刷新、通常每幾十毫秒一輪",
     "captionEn": "DRAM capacitors leak; data is typically refreshed every few tens of milliseconds",
-    "phone": "none",
     "labels": [
       {
         "key": "s0",
@@ -98,7 +97,6 @@ export const SECTION_DIAGRAMS = [
     "draw": "nandStates",
     "captionZh": "每單元位元數越多，耐用度越低、ECC 需求越高",
     "captionEn": "Why storing more bits per cell lowers endurance and needs stronger ECC",
-    "phone": "none",
     "labels": [
       {
         "key": "s0",
@@ -484,88 +482,182 @@ export const SECTION_DIAGRAMS = [
     "headingZh": "定量模型、假設與使用條件",
     "headingEn": "Quantitative Models, Assumptions & Conditions",
     "foldTables": true,
-    "type": "compare",
     "foldSection": true,
+    "type": "pictorial",
+    "draw": "layerModels",
     "captionZh": "壓降、功耗熱與 ECC 三種模型的關係、假設與意義",
     "captionEn": "Droop, power/thermal and ECC models: core relation, assumptions, implication.",
-    "columns": [
+    "labels": [
       {
-        "titleZh": "電源分配網路壓降模型",
-        "titleEn": "PDN voltage droop model",
-        "titleArt": "pdnDroop",
-        "items": [
-          {
-            "keyZh": "核心關係",
-            "keyEn": "Core relation",
-            "zh": "壓降為電阻項加電感項",
-            "en": "Droop = resistive + inductive terms"
-          },
-          {
-            "keyZh": "限制",
-            "keyEn": "Limit",
-            "zh": "不能只由電流斜率決定壓降",
-            "en": "Current slew alone doesn't set droop"
-          },
-          {
-            "keyZh": "工程意義",
-            "keyEn": "Implication",
-            "zh": "評估供電佈局、去耦與漸進啟動",
-            "en": "Power routing, decoupling, staged ramp-up"
-          }
-        ]
+        "key": "a",
+        "zh": "電源分配網路壓降模型",
+        "en": "PDN voltage droop model",
+        "from": "figure"
       },
       {
-        "titleZh": "動態電壓頻率功耗與熱失控",
-        "titleEn": "DVFS power and thermal runaway",
-        "titleArt": "powerHeat",
-        "items": [
-          {
-            "keyZh": "核心關係",
-            "keyEn": "Core relation",
-            "zh": "動態功耗與電壓\u200b平方乘頻率成正比",
-            "en": "Dynamic power ∝ voltage squared × frequency"
-          },
-          {
-            "keyZh": "假設",
-            "keyEn": "Assumes",
-            "zh": "立方近似須電壓正比於頻率",
-            "en": "Cubic law needs voltage proportional to f"
-          },
-          {
-            "keyZh": "工程意義",
-            "keyEn": "Implication",
-            "zh": "依感測器與迴路延遲設計降頻",
-            "en": "Design DVFS around sensors, loop latency"
-          }
-        ]
+        "key": "a0",
+        "zh": "壓降為電阻項加電感項",
+        "en": "Droop = resistive + inductive terms",
+        "from": "figure"
       },
       {
-        "titleZh": "ECC 界限與錯誤尾",
-        "titleEn": "ECC bound and error tail",
-        "titleArt": "errorTail",
-        "items": [
-          {
-            "keyZh": "核心關係",
-            "keyEn": "Core relation",
-            "zh": "Hamming 界限\u200b給出最少檢查位元",
-            "en": "Hamming bound gives minimum check bits"
-          },
-          {
-            "keyZh": "假設",
-            "keyEn": "Assumes",
-            "zh": "位元錯誤獨立同分佈",
-            "en": "Independent, identically distributed errors"
-          },
-          {
-            "keyZh": "工程意義",
-            "keyEn": "Implication",
-            "zh": "依錯誤型態評估 ECC 與巡檢",
-            "en": "Match ECC and scrubbing to the fault model"
-          }
-        ]
+        "key": "a1",
+        "zh": "不能只由電流斜率決定壓降",
+        "en": "Current slew alone doesn't set droop",
+        "from": "figure"
+      },
+      {
+        "key": "a2",
+        "zh": "評估供電佈局、去耦與漸進啟動",
+        "en": "Power routing, decoupling, staged ramp-up",
+        "from": "figure"
+      },
+      {
+        "key": "b",
+        "zh": "動態電壓頻率功耗與熱失控",
+        "en": "DVFS power and thermal runaway",
+        "from": "figure"
+      },
+      {
+        "key": "b0",
+        "zh": "動態功耗與電壓平方乘頻率成正比",
+        "en": "Dynamic power ∝ voltage squared × frequency",
+        "from": "figure"
+      },
+      {
+        "key": "b1",
+        "zh": "立方近似須電壓正比於頻率",
+        "en": "Cubic law needs voltage proportional to f",
+        "from": "figure"
+      },
+      {
+        "key": "b2",
+        "zh": "依感測器與迴路延遲設計降頻",
+        "en": "Design DVFS around sensors, loop latency",
+        "from": "figure"
+      },
+      {
+        "key": "c",
+        "zh": "ECC 界限與錯誤尾",
+        "en": "ECC bound and error tail",
+        "from": "figure"
+      },
+      {
+        "key": "c0",
+        "zh": "Hamming 界限給出最少檢查位元",
+        "en": "Hamming bound gives minimum check bits",
+        "from": "figure"
+      },
+      {
+        "key": "c1",
+        "zh": "位元錯誤獨立同分佈",
+        "en": "Independent, identically distributed errors",
+        "from": "figure"
+      },
+      {
+        "key": "c2",
+        "zh": "依錯誤型態評估 ECC 與巡檢",
+        "en": "Match ECC and scrubbing to the fault model",
+        "from": "figure"
+      },
+      {
+        "key": "relation",
+        "zh": "核心關係",
+        "en": "Core relation",
+        "from": "figure"
+      },
+      {
+        "key": "limit",
+        "zh": "限制",
+        "en": "Limit",
+        "from": "figure"
+      },
+      {
+        "key": "assumes",
+        "zh": "假設",
+        "en": "Assumes",
+        "from": "figure"
+      },
+      {
+        "key": "implication",
+        "zh": "工程意義",
+        "en": "Implication",
+        "from": "figure"
+      },
+      {
+        "key": "res",
+        "zh": "電阻",
+        "en": "Resistance"
+      },
+      {
+        "key": "ind",
+        "zh": "電感",
+        "en": "Inductance"
+      },
+      {
+        "key": "decap",
+        "zh": "去耦",
+        "en": "Decoupling"
+      },
+      {
+        "key": "current",
+        "zh": "電流",
+        "en": "Current"
+      },
+      {
+        "key": "droop",
+        "zh": "壓降",
+        "en": "Droop"
+      },
+      {
+        "key": "power",
+        "zh": "功率",
+        "en": "Power"
+      },
+      {
+        "key": "freq",
+        "zh": "頻率",
+        "en": "Frequency"
+      },
+      {
+        "key": "heat",
+        "zh": "散熱",
+        "en": "Cooling"
+      },
+      {
+        "key": "temp",
+        "zh": "溫度",
+        "en": "Temperature"
+      },
+      {
+        "key": "data",
+        "zh": "資料",
+        "en": "Data bits"
+      },
+      {
+        "key": "check",
+        "zh": "檢查位元",
+        "en": "Check bits"
+      },
+      {
+        "key": "t",
+        "zh": "t",
+        "en": "t"
+      },
+      {
+        "key": "tail",
+        "zh": "錯誤尾",
+        "en": "Error tail",
+        "from": "figure"
+      },
+      {
+        "key": "errs",
+        "zh": "位元錯誤",
+        "en": "Bit errors"
       }
     ]
   },
+
   {
     "chapterId": "ch24",
     "headingZh": "ECC：錯誤一定會發生",
@@ -647,7 +739,7 @@ export const SECTION_DIAGRAMS = [
     "draw": "rowHammer",
     "captionZh": "反覆存取一列會干擾相鄰列，要靠偵測與刷新防範",
     "captionEn": "Hammering one row disturbs its neighbors; detection and refresh defend them",
-    "phone": "16.5 12 260.5 242;v307 12 317 115;307 139 317 115",
+    "phone": "16.5 12 260.5 262;v307 12 317 125;307 149 317 125",
     "phoneEn": "16.5 12 260.5 301;v307 12 317 158;307 181.5 317 132",
     "labels": [
       {

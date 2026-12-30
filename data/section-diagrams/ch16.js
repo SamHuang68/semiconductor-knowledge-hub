@@ -77,7 +77,6 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "yieldStages",
     "sourcedNumbers": true,
-    "phone": "none",
     "captionZh": "良率分階段計算，整體良率是各階段相乘",
     "captionEn": "Yield is tracked in stages, and overall yield is the product of the stages.",
     "sourceZh": "98%、90%、99% 與 87% 出自本段正文；正文沒有指定各百分比屬於哪一階段，所以算式橫跨三格。晶圓與晶片的數量只是示意。",
@@ -141,8 +140,6 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Commonality analysis",
     "type": "pictorial",
     "draw": "commonality",
-    "phone": "15 12 127 48;303 73 122 36 + 525 199 17 36;107 168 68 17;183.8 125.5 337 104;96 280 79 17;183.8 237.5 337 104;390 349.6 129 52.4",
-    "phoneEn": "15 12 241 48;268 73 192 36 + 525 199 17 36;82 168 93 17;183.8 125.5 337 104;64 280 111 17;183.8 237.5 337 104;352 349.6 205 52.4",
     "captionZh": "共通性分析靠晶圓履歷找出壞晶圓的共同點",
     "captionEn": "Commonality analysis uses wafer histories to find what bad wafers share.",
     "labels": [

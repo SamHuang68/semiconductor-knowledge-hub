@@ -7,6 +7,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "What etching does",
     "type": "pictorial",
     "draw": "etchTransfer",
+    "phone": "7 8 186 180;v 219 8 186 194;v 431 8 20 20 + 446 88 172 86;200 214 240 22",
+    "phoneEn": "7 8 186 194;v 219 8 186 194;v 431 8 20 20 + 446 88 172 100;200 214 240 22",
     "captionZh": "蝕刻時光阻蓋住與未蓋住區域的不同結果",
     "captionEn": "What happens to covered and uncovered areas when the pattern is etched",
     "labels": [
@@ -60,7 +62,8 @@ export const SECTION_DIAGRAMS = [
     "captionEn": "How the tool detects the endpoint from plasma light, then over etches",
     "type": "pictorial",
     "draw": "endpointTrace",
-    "phone": "none",
+    "phone": "16 11 158 173 > 182 11 158 211;v 347 11 160 211 + 514 44 110 76;148 234 344 128;14 248 124 92 + 502 248 124 92",
+    "phoneEn": "16 11 158 173 > 182 11 158 211;v 347 11 160 225 + 514 44 110 122;148 249 344 128;14 263 124 104 + 502 263 124 104",
     "labels": [
       {
         "key": "etchA",
@@ -158,8 +161,8 @@ export const SECTION_DIAGRAMS = [
     "headingZh": "蝕刻之後",
     "headingEn": "After etching",
     "type": "flow",
-    "phone": "22 8 183 148;v 228 8 181 134;v 432 8 181 148",
-    "phoneEn": "22 8 183 163;v 228 8 181 134;v 432 8 181 148",
+    "phone": "22 8 183 148;v 230 8 180 134;v 434 8 179 148",
+    "phoneEn": "22 8 183 163;v 230 8 180 134;v 434 8 179 148",
     "captionZh": "蝕刻完成後的去光阻、清洗與 AEI 檢查順序",
     "captionEn": "What happens after etching: strip, clean, then inspect (AEI)",
     "steps": [
@@ -192,7 +195,8 @@ export const SECTION_DIAGRAMS = [
     "captionEn": "What can go wrong as a high-aspect-ratio hole gets deeper",
     "type": "pictorial",
     "draw": "harHoles",
-    "phone": "none",
+    "phone": "220 10 200 20;16 38 164 292 + 238 38 164 292;458 70 168 260",
+    "phoneEn": "220 10 200 20;16 38 164 306 + 238 38 164 306;458 70 168 260",
     "labels": [
       {
         "key": "deeper",
@@ -359,8 +363,8 @@ export const SECTION_DIAGRAMS = [
     "foldSection": true,
     "type": "pictorial",
     "draw": "boschClauses",
-    "phone": "200 12 240 29.5;16 64 147 154 + 170 64 146 154;324 64 147 154 + 478 64 147 154;28 255 268.5 124;v 322 268 120 112;88 396 299 22;490 287 116 172",
-    "phoneEn": "200 12 240 29.5;16 64 147 169 + 170 64 146 169;324 64 147 169 + 478 64 147 169;28 269 268.5 126;v 322 283 120 113;88 411 299 21;488 303 120 185",
+    "phone": "200 12 240 30.9;16 62.5 146 157 + 170 62.5 146 157;324 62.5 146 157 + 478 62.5 146 157;30 254 344 165;414 286 184 174",
+    "phoneEn": "200 12 240 30.9;16 62.5 146 172 + 170 62.5 146 172;324 62.5 146 172 + 478 62.5 146 172;30 269 344 179;414 301 184 196",
     "sourcedNumbers": true,
     "sourceZh": "每步秒數與波紋上限出自本段表格；波紋大小與孔的比例只是示意，沒有按深寬比畫。四類條例沿用原本的分支圖。",
     "sourceEn": "Step time and the scallop limit come from the table in this section. Scallop size and hole proportions are schematic and not drawn to the aspect ratio. The four categories are kept from the original branch diagram.",
@@ -471,8 +475,8 @@ export const SECTION_DIAGRAMS = [
     "foldSection": true,
     "type": "pictorial",
     "draw": "etchLaws",
-    "phone": "170 12 300 29.5;16 63 300 235;324 63 300 235;264 317 112 17;40 343 156 116 + 242 343 156 116;172 477 63 17;444 334 158 139;170 502 300 26",
-    "phoneEn": "170 12 300 29.5;16 63 300 235;324 63 300 235;246 317 148 18;48 343 140 128 + 226 343 181 128;188 492 62 18;444 334 158 138;170 518 300 24",
+    "phone": "170 12 300 29.5;16 63 300 235;324 63 300 235;264 317 112 17;19 341 344 156;444 334 158 139;170 502 300 26",
+    "phoneEn": "170 12 300 29.5;16 63 300 235;324 63 300 235;246 317 148 18;19 341 344 170;444 334 158 139;170 518 300 24",
     "sourcedNumbers": true,
     "sourceZh": "每循環剝離的厚度出自本段表格；原子大小與排列只是示意，虛線是原本的表面。三條定律與對策沿用原本的分支圖。",
     "sourceEn": "The thickness removed per cycle comes from the table in this section. Atom size and arrangement are schematic; the dashed line is the original surface. The three laws and responses are kept from the original branch diagram.",
@@ -559,8 +563,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Plasma: the etching tool",
     "type": "pictorial",
     "draw": "plasma",
-    "phone": "24 10 298 309;366 37 258 215",
-    "phoneEn": "24 10 334 309;366 37 258 230",
+    "phone": "16 8 344 315;364 35 262 298",
+    "phoneEn": "16 8 344 315;364 35 262 298",
     "captionZh": "氣體變成電漿：離子、電子與活潑原子團各司其職",
     "captionEn": "Gas turned into plasma: ions, electrons and reactive fragments each have a job",
     "labels": [
@@ -632,7 +636,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "What to measure in etching",
     "type": "pictorial",
     "draw": "etchMetrics",
-    "phone": "none",
+    "phone": "14 24 344 232;378 10 248 252",
+    "phoneEn": "14 24 344 246;378 10 248 266",
     "captionZh": "一個蝕刻溝槽上的五個指標",
     "captionEn": "Five etch metrics on one etched trench",
     "labels": [

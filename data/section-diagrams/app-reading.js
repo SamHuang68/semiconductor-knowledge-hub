@@ -329,7 +329,6 @@ export const SECTION_DIAGRAMS = [
     "sourceEn": "Standard names and chapter numbers come from the table in this section; chapter numbers are from its Related chapters column.",
     "captionZh": "八個產業標準各對應哪幾章",
     "captionEn": "Which chapters each of the eight industry standards relates to",
-    "phone": "none",
     "labels": [
       {
         "key": "related",

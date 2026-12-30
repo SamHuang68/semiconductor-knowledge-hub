@@ -7,7 +7,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Thermal oxidation: letting silicon grow its own oxide",
     "type": "pictorial",
     "draw": "thermalOxidation",
-    "phoneEn": "none",
+    "phone": "16 4 216 282;268 12 160 249 + 456 12 160 249;300 266 284 22",
+    "phoneEn": "16 4 216 298;268 12 160 263 + 456 12 160 263;300 282 284 38",
     "captionZh": "乾式與濕式熱氧化對照；虛線是原本的矽表面",
     "captionEn": "Dry vs. wet thermal oxidation; the dashed line is the original silicon surface",
     "labels": [
@@ -104,7 +105,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "PVD: knocking atoms loose",
     "type": "pictorial",
     "draw": "pvdChamber",
-    "phone": "none",
+    "phone": "178 10 320 284;10 98 160 50 + 500 68 124 24;500 156 124 24 + 10 210 160 46",
+    "phoneEn": "178 10 320 284;10 98 160 66 + 500 68 124 40;500 156 124 40 + 10 210 160 50",
     "captionZh": "濺鍍時原子從靶材飛到晶圓、堆積成膜的過程",
     "captionEn": "How sputtering knocks atoms off a target to build a film on the wafer",
     "labels": [
@@ -666,7 +668,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Why thin films are needed",
     "type": "pictorial",
     "draw": "filmStack",
-    "phone": "none",
+    "phone": "14 14 332 250;366 10 260 158;366 172 258 108",
+    "phoneEn": "14 14 332 250;366 10 260 158;366 172 258 124",
     "captionZh": "晶片由一層層薄膜疊成，各層從幾個原子到幾微米厚（非特定製程）",
     "captionEn": "A generic film stack: layers from a few atoms to a few micrometers thick",
     "labels": [

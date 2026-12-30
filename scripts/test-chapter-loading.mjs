@@ -32,7 +32,8 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // 3.9.0：外框的圖說多一個「看整張」按鈕。先確認每張剛好一個、名稱帶圖說，拿掉它再算，圖與圖說須與 3.6.0 完全相同，所以此值不變。
 // 4.5.0：全部段落示意圖改為實物畫面重畫。中英文字逐張與 4.4.0 比對，字句與數值的差異列在 revision-history.md；另由六位沒參與繪圖的審查者逐張看過，有意更新此值。
 // 4.6.0：加上手機直排的切法標記（data-phone、wide-only）。拿掉標記再算，圖與圖說須與 4.5.0 完全相同，所以此值不變。
-const FROZEN_DIAGRAM_SHA256 = '77ac8c9922b2e0781ecf524fc00c3c814a082a6408ebcb261b957910ec959ba3';
+// 4.7.0：第二輪重畫。中英文字逐張與 4.6.0 比對，字句差異列在 revision-history.md；桌機與手機畫面逐張看過，有意更新此值。
+const FROZEN_DIAGRAM_SHA256 = '8483072cb40e7eedf754592d46f7d0e6eb4375d39825684b5d6b841dd856419a';
 const diagramHash = createHash('sha256');
 let renderCount = 0;
 let specCount = 0;

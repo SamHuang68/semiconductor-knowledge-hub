@@ -131,38 +131,31 @@ function yieldStages(spec, en, kit) {
     svg += card(x, y0, cw, H) + mark(x + 16, y0 + 18, 'ABC'[i]) + para(x + 32, y0 + 22, L(k), cw - 40, 11.5, INK, 'start', 700).svg + art[i](x) + L(dk).split(/(?<=，)/).map((s, n) => para(x + cw / 2, yd + 4 + n * para(0, 0, s, cw - 16, 10.5).height, s, cw - 16, 10.5).svg).join(''); // 中文在逗號後換行，不拆開「多少」
     if (i < 2) svg += arrow(x + cw + 2, ya + 40, x + cw + gap - 2, ya + 40);
   });
-  // 算式帶：上面四條橫條依 100%、×98%、×90%、×99% 逐次變短（按比例），斜線是這一次失去的部分；
-  // 正文沒有說哪個百分比屬於哪一階段，橫條只照算式的順序，不標階段名稱（4.5.0）
-  const yf = y0 + H + 14;
-  const prod = para(320, yf + 22, L('product'), 560, 11.5, INK, 'middle', 700);
-  const yb = yf + 22 + prod.height - 4, bx = 60, full = 520, keep = [1, 0.98, 0.98 * 0.9, 0.98 * 0.9 * 0.99];
+  // 算式帶橫跨三格：左邊四條橫條依 100%、×98%、×90%、×99% 逐次變短（按比例），斜線是這一次失去的部分；右邊是算式，結果與最後一條同高。
+  // 正文沒有說哪個百分比屬於哪一階段，所以三格都接到同一塊，橫條只照算式的順序，不標階段名稱（4.5.0）。手機上拆成標題、橫條、算式三段（4.7.0）
+  const yf = y0 + H + 24, prod = para(320, yf + 22, L('product'), 330, 12, INK, 'middle', 700);
+  const yb = yf + 24 + prod.height - 4, bx = 44, full = 320, keep = [1, 0.98, 0.98 * 0.9, 0.98 * 0.9 * 0.99];
   const bars = keep.map((f, i) => {
-    const y = yb + i * 14, w = full * f, last = i === 3;
-    return (i ? hatchFill(+(bx + w).toFixed(1), y, +(full * (keep[i - 1] - f)).toFixed(1), 10, '#ffffff', BAD_S) : '') + `<rect x="${bx}" y="${y}" width="${w.toFixed(1)}" height="10" fill="${last ? TEAL : TEAL_L}" stroke="${TEAL}"/>`
-      + (i ? `<path d="M${(bx + w).toFixed(1)} ${y} v-4" stroke="${TEAL}"/>` : '');
+    const y = yb + i * 19, w = full * f, last = i === 3;
+    return (i ? hatchFill(+(bx + w).toFixed(1), y, +(full * (keep[i - 1] - f)).toFixed(1), 14, '#ffffff', BAD_S) : '') + `<rect x="${bx}" y="${y}" width="${w.toFixed(1)}" height="14" fill="${last ? TEAL : TEAL_L}" stroke="${TEAL}"/>`
+      + (i ? `<path d="M${(bx + w).toFixed(1)} ${y} v-5" stroke="${TEAL}"/>` : '');
   }).join('');
-  const ye = yb + 4 * 14 + 22;
-  const eqw = textW(L('eq'), 16) * 1.12, rw = textW(L('result'), 16) * 1.05, gapw = 64, x0 = 320 - (eqw + gapw + rw) / 2;
-  svg += card(16, yf, 608, ye - yf + 14, '#ffffff', LINE) + prod.svg + bars
-    + t(x0 + eqw, ye, L('eq'), 16, INK, 'end', 800) + arrow(x0 + eqw + 16, ye - 5, x0 + eqw + gapw - 16, ye - 5, TEAL, 1.8) + t(x0 + eqw + gapw, ye, L('result'), 16, TEAL, 'start', 800);
-  return { svg, height: ye + 14 + 10 };
+  const bh = 3 * 19 + 14, yd2 = yb + bh, ex = 492;
+  const down = cols.map((_, i) => { const x = 16 + i * (cw + gap) + cw / 2; return `<path d="M${x} ${y0 + H + 3}V${yf - 8}" stroke="${TEAL}" stroke-width="1.5"/><path d="M${x} ${yf - 2}l-4 -7h8z" fill="${TEAL}"/>`; }).join('');
+  svg += `<g class="wide-only">${down}${card(16, yf, 608, bh + yb - yf + 16, '#ffffff', LINE)}</g>` + prod.svg + bars
+    + t(ex, yb + 17, L('eq'), 18, INK, 'middle', 800) + arrow(ex, yb + 26, ex, yb + 46, TEAL, 1.8) + t(ex, yd2 - 1, L('result'), 18, TEAL, 'middle', 800);
+  const phone = [...cols.map((_, i) => `${i ? 'v' : ''}${16 + i * (cw + gap)} ${y0} ${cw} ${H.toFixed(1)}`), `152 ${yf + 9} 336 ${(prod.height + 2).toFixed(1)}`, `${bx - 1} ${(yb - 1).toFixed(1)} ${full + 2} ${bh + 2}`, `${ex - 110} ${(yb - 1).toFixed(1)} 220 ${bh + 6}`].join(';');
+  return { svg, height: yd2 + 16 + 10, phone };
 }
 
 // ch16 共通性分析：取代四格方框。晶圓 × 站點矩陣，每格的形狀與顏色代表這片晶圓在這一站用了哪一台（雙重編碼，不命名、不編號）；
 // 只有一欄裡良率差的晶圓全部用同一台、良率正常的都沒用到，粗框標出；其他欄兩組都混雜（技術審查修正）
 function commonality(spec, en, kit) {
-  const { L, t, para, arrow, lead, icon } = tools(spec, en, kit);
-  const lots = para(16, 28, L('lots'), 608, 12.5, INK, 'start', 800);
-  let svg = lots.svg;
-  const yh = 28 + lots.height + 4;
-  svg += icon('books', 16, yh - 4, 16, MUTED) + t(38, yh + 8, L('history'), 10.5, INK_2, 'start');
-  const c0 = 214, cw = 60, ncol = 5, key = 3, rh = 24;
-  const cmid = c0 + ncol * cw / 2;
-  const cmp = para(cmid, yh + 38, L('compare'), 320, 11.5, INK, 'middle', 700), what = para(cmid, yh + 40 + cmp.height, L('what'), 320, 10.5, INK_2);
-  svg += cmp.svg + what.svg;
-  const yr = yh + 52 + cmp.height + what.height;
-  // 欄位：站點；最右邊的「…」代表還有數百站
-  svg += t(c0 + ncol * cw + 20, yr + 4 * rh + 8, '…', 16, MUTED, 'middle', 700);
+  const { L, t, para, arrow, icon } = tools(spec, en, kit);
+  // 左欄：良率差的那幾批 → 調出履歷 → 逐站比對；右邊是比對表，整塊在手機一段的寬度內（4.7.0）
+  const lw = 196, lx = 16;
+  const lots = para(lx + 34, 0, L('lots'), lw - 34, 12.5, INK, 'start', 800), hist = para(lx + 34, 0, L('history'), lw - 34, 11.5, INK, 'start'), cmp = para(lx + 34, 0, L('compare'), lw - 34, 12, INK, 'start', 700), what = para(lx + 34, 0, L('what'), lw - 34, 11, INK_2, 'start');
+  const bx = 250, c0 = bx + 28, cw = 54, ncol = 5, key = 3, rh = 24, gh = 4 * rh + 8;
   // 每一列的機台：0 方形藍、1 三角形紫、2 圓形粉紅
   const BADR = [[0, 2, 1, 1, 2], [1, 0, 0, 1, 2], [2, 1, 2, 1, 0], [0, 0, 1, 1, 1]];
   const GOODR = [[1, 0, 2, 0, 2], [0, 2, 1, 2, 1], [2, 1, 0, 0, 0], [1, 2, 2, 2, 1]];
@@ -170,27 +163,38 @@ function commonality(spec, en, kit) {
     : k === 1 ? `<path d="M${cx} ${cy - 7} L${cx + 7} ${cy + 6} H${cx - 7} Z" fill="${PLASMA}" stroke="${VIOLET}" stroke-width="1.3"/>`
       : `<circle cx="${cx}" cy="${cy}" r="6.5" fill="${PINK_L}" stroke="${PINK}" stroke-width="1.3"/>`;
   const group = (rows, y, bad) => {
-    let o = `<rect x="${c0 - 6}" y="${y - 4}" width="${ncol * cw + 12}" height="${rows.length * rh + 8}" rx="6" fill="${bad ? '#fff7ed' : TEAL_XL}" stroke="${bad ? BAD_S : TEAL}" stroke-opacity=".35"/>`;
+    let o = t(c0 - 6, y - 8, L(bad ? 'bad' : 'good'), 12, bad ? RED : TEAL, 'start', 700)
+      + `<rect x="${c0 - 6}" y="${y}" width="${ncol * cw + 12}" height="${gh}" rx="6" fill="${bad ? '#fff4ea' : TEAL_XL}" stroke="${bad ? BAD_S : TEAL}" stroke-opacity=".35"/>`;
     rows.forEach((row, r) => {
-      const cy = y + r * rh + rh / 2;
-      o += `<circle cx="${c0 - 22}" cy="${cy}" r="7" fill="${bad ? BAD : TEAL_L}" stroke="${bad ? BAD_S : TEAL}"/>` + row.map((k, c) => glyph(c0 + c * cw + cw / 2, cy, k)).join('');
+      const cy = y + 4 + r * rh + rh / 2;
+      o += `<circle cx="${bx + 10}" cy="${cy}" r="7.5" fill="${bad ? BAD : TEAL_L}" stroke="${bad ? BAD_S : TEAL}"/>`;
+      // 其他站調淡，只剩要比的那一站是實色
+      row.forEach((k, c) => { const g = glyph(c0 + c * cw + cw / 2, cy, k); o += c === key ? g : `<g opacity=".45">${g}</g>`; });
     });
-    const lab = para(c0 - 40, y + rows.length * rh / 2 + 4, L(bad ? 'bad' : 'good'), 150, 11, bad ? BAD_S : TEAL, 'end', 700);
-    return o + lab.svg;
+    // 欄位是站點；最右邊的三個點代表還有數百站
+    return o + [14, 21, 28].map(d => `<circle cx="${c0 + ncol * cw + d}" cy="${y + gh / 2}" r="1.8" fill="${MUTED}"/>`).join('');
   };
-  const yg = yr + 4 * rh + 16;
-  svg += group(BADR, yr, true) + group(GOODR, yg, false);
-  // 關鍵欄：壞晶圓全是三角形，粗框；引線沿欄與欄之間往下，不壓到圖形
-  const kx = c0 + key * cw;
-  svg += `<rect x="${kx + 6}" y="${yr - 2}" width="${cw - 12}" height="${4 * rh + 4}" rx="4" fill="none" stroke="${RED}" stroke-width="2.4"/>`;
-  const yb = yg + 4 * rh + 24;
-  const gx = kx + cw;
-  svg += `<path d="M${kx + cw - 6} ${yr + 2 * rh} H${gx} V${yb - 14}" fill="none" stroke="${RED}" stroke-dasharray="3 2"/>`;
-  const only = para(gx, yb, L('only'), 300, 11.5, RED, 'middle', 800);
-  svg += only.svg;
-  const yn = yb + only.height + 22;
-  svg += arrow(gx, yb + only.height - 6, gx, yn - 14, TEAL, 1.4) + para(gx, yn, L('narrow'), 300, 12, TEAL, 'middle', 800).svg;
-  return { svg, height: yn + 12 };
+  const y1 = 32, y2 = y1 + gh + 34, kx = c0 + key * cw, kc = kx + cw / 2, yb = y2 + gh + 34;
+  let svg = group(BADR, y1, true) + group(GOODR, y2, false);
+  // 同一站在兩區各框一次：壞晶圓全是三角形（實線），好晶圓一個三角形也沒有（虛線）；兩框相接，結論寫在這一欄正下方
+  svg += `<path d="M${kc} ${y1 + gh - 1} V${y2 + 1}" stroke="${RED}" stroke-width="2"/><path d="M${kc} ${y2 + gh - 1} V${yb - 16}" stroke="${RED}" stroke-width="2"/>`
+    + `<rect x="${kx + 6}" y="${y1 + 1}" width="${cw - 12}" height="${gh - 2}" rx="5" fill="none" stroke="${RED}" stroke-width="2.6"/><rect x="${kx + 6}" y="${y2 + 1}" width="${cw - 12}" height="${gh - 2}" rx="5" fill="none" stroke="${TEAL}" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+  const only = para(kc, yb, L('only'), 240, 12.5, RED, 'middle', 800), yn = yb + only.height + 22;
+  svg += only.svg + arrow(kc, yb + only.height - 8, kc, yn - 14, TEAL, 1.6) + para(kc, yn, L('narrow'), 260, 12.5, TEAL, 'middle', 800).svg;
+  // 左欄三步，上下分散在比對表的高度內
+  const steps = [[(x, y) => icon('foup', x, y, 24, BAD_S), 'lots', lots, 12.5, INK, 800], [(x, y) => icon('books', x, y, 24, BLUE), 'history', hist, 11.5, INK, 400], [(x, y) => icon('search', x, y, 24, TEAL), 'compare', cmp, 12, INK, 700]];
+  const gap = 30, total = lots.height + hist.height + cmp.height + what.height + 2 * gap;
+  let y = y1 + (y2 + gh - y1 - total) / 2;
+  const top = y;
+  steps.forEach(([pic, k, p, size, fill, weight], i) => {
+    svg += pic(lx, y + p.height / 2 - 12) + para(lx + 34, y + 12, L(k), lw - 34, size, fill, 'start', weight).svg;
+    y += p.height;
+    if (i < 2) { svg += arrow(lx + 12, y + 7, lx + 12, y + gap - 5, TEAL, 1.6); y += gap; }
+  });
+  svg += para(lx + 34, y + 12, L('what'), lw - 34, 11, INK_2, 'start').svg;
+  y += what.height;
+  svg += `<g class="wide-only">${arrow(lx + lw + 8, y - what.height - cmp.height / 2, bx - 8, y - what.height - cmp.height / 2, TEAL, 1.6)}</g>`;
+  return { svg, height: yn + 14, phone: `15 ${(top - 4).toFixed(1)} ${lw + 6} ${(y - top + 8).toFixed(1)};v${bx} ${y1 - 22} 342 ${yn - y1 + 28}` };
 }
 
 // ch16 故障分析：統計分析先指出可疑位置，再依序定位、剝層、切割、觀察（技術審查：FA 括號只涵蓋後四步）。

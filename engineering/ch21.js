@@ -118,6 +118,13 @@ function densityDrawing({ en, bumpPitch, techName, kind }) {
   const contacts = hybrid ? `<path d="${range(20 + step, 516 - step / 2, step).map(x => `M${x.toFixed(2)} ${mid - 6}v12`).join('')}" fill="none" stroke="#c2410c" stroke-width="${(step * 0.55).toFixed(2)}"/>${line(`M16 ${mid}H520`, '#1e3a5f', 1)}`
     : `<path d="${range(first, 520 - r, step).map(bump).join('')}" fill="${color[0]}" stroke="${color[1]}" stroke-width="${n1(Math.min(1.4, r * 0.25))}"/>`;
   const box0 = 544, side = 240, cx = box0 + side / 2;
+  // 接點細到看不出一顆一顆時，剖面與俯視各放一個放大鏡，接點和間距的比例照舊（0.56）：
+  // 混合鍵合是銅對銅、周圍的氧化層也貼在一起；其餘是一顆顆凸塊
+  const zoom = step < 8, zp = 26, zw = zp * 0.56, zr = zw / 2, zg = hybrid ? 0 : zr * 0.8, lens = (id, x, y, r, art, from) => `<circle cx="${from[0]}" cy="${from[1]}" r="5" fill="none" stroke="${SLATE}" stroke-width="1.6"/>${line(from[2], SLATE, 1.4)}<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><g clip-path="url(#${id})">${art}</g><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${SLATE}" stroke-width="3"/>`;
+  const lx = 456, tx = box0 + 158, ty = 222, grid = range(-3, 3, 1);
+  const sectionLens = () => lens('ch21LensSide', lx, mid, 48, box('si', lx - 50, mid - 50, 100, 50 - zg) + box('low', lx - 50, mid + zg, 100, 50 - zg) + (hybrid ? box('ox', lx - 50, mid - 16, 100, 32) + grid.map(i => box('cu', lx + i * zp - zr, mid - 15, zw, 15) + box('cu', lx + i * zp - zr, mid, zw, 15)).join('') + line(`M${lx - 50} ${mid}H${lx + 50}`, '#1e3a5f', 1.4)
+    : box('air', lx - 50, mid - zg, 100, 2 * zg, 0, 0) + grid.map(i => shape(color, `M${lx + i * zp - zr * 0.6} ${mid - zg}A${zr} ${zr} 0 0 0 ${lx + i * zp - zr * 0.6} ${mid + zg}H${lx + i * zp + zr * 0.6}A${zr} ${zr} 0 0 0 ${lx + i * zp + zr * 0.6} ${mid - zg}Z`)).join('')), [392, mid, `M397 ${mid}H${lx - 49}`]);
+  const topLens = () => lens('ch21LensTop', tx, ty, 70, box(hybrid ? 'ox' : ['#f8fafc', ''], tx - 72, ty - 72, 144, 144) + grid.flatMap(i => grid.map(j => (hybrid ? box('cu', tx + i * zp - zr, ty + j * zp - zr, zw, zw) : dot(color, tx + i * zp, ty + j * zp, zr)))).join(''), [box0 + 50, 104, `M${box0 + 54} 108L${tx - 51} ${ty - 51}`]);
   return `
         <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${en ? 'Packaging Interconnect Live Physics Engine' : '封裝互連密度物理即時模擬'}">
           <!-- 目前間距屬於哪一類 -->
@@ -132,9 +139,10 @@ function densityDrawing({ en, bumpPitch, techName, kind }) {
     : line(`M${x0} ${n1(down)}V${n1(down + 20)}M${n1(x0 + step)} ${n1(down)}V${n1(down + 20)}M${x0} ${n1(down + 14)}H${n1(x0 + step)}`, '#0f172a', 1.3) + label(x0 + step + 8, down + 20, en ? `Pitch: ${bumpPitch}µm` : `凸塊節距（Pitch）：${bumpPitch}µm`, '#0f172a', 700, 'start')}
 
           <!-- 俯視：同樣大小的一塊面積裡有多少接點 -->
-          <defs><pattern id="ch21PitchGrid" width="${step.toFixed(3)}" height="${step.toFixed(3)}" patternUnits="userSpaceOnUse" x="${box0}" y="64"><circle cx="${(step / 2).toFixed(3)}" cy="${(step / 2).toFixed(3)}" r="${r.toFixed(3)}" fill="${hybrid ? '#c2410c' : color[0]}"${hybrid ? '' : ` stroke="${color[1]}" stroke-width="${Math.min(1.4, r * 0.25).toFixed(2)}"`}/></pattern></defs>
-          ${box(['#f8fafc', '#475569'], box0, 64, side, side, 0, 1.4)}
+          <defs><pattern id="ch21PitchGrid" width="${step.toFixed(3)}" height="${step.toFixed(3)}" patternUnits="userSpaceOnUse" x="${box0}" y="64">${hybrid ? `<rect x="${(step * 0.22).toFixed(3)}" y="${(step * 0.22).toFixed(3)}" width="${(step * 0.56).toFixed(3)}" height="${(step * 0.56).toFixed(3)}" fill="#c2410c"/>` : `<circle cx="${(step / 2).toFixed(3)}" cy="${(step / 2).toFixed(3)}" r="${r.toFixed(3)}" fill="${color[0]}" stroke="${color[1]}" stroke-width="${Math.min(1.4, r * 0.25).toFixed(2)}"/>`}</pattern></defs>
+          ${box([hybrid ? '#dbeafe' : '#f8fafc', '#475569'], box0, 64, side, side, 0, 1.4)}
           <rect x="${box0}" y="64" width="${side}" height="${side}" fill="url(#ch21PitchGrid)"/>
+          ${zoom ? sectionLens() + topLens() : ''}
           ${line(`M${box0} 310V322M${box0 + side} 310V322`, SLATE, 1.2)}${go(cx - 42, 316, box0 + 1, 316, SLATE, 1.4)}${go(cx + 42, 316, box0 + side - 1, 316, SLATE, 1.4)}
           ${label(cx, 320.5, '150 µm', BODY)}
 
@@ -148,7 +156,7 @@ function densityDrawing({ en, bumpPitch, techName, kind }) {
 }
 
 function generationDrawing(en, density, kind) {
-  // 長條改用對數刻度：每一格直線是 10 倍；目前密度的虛線與長條同軸
+  // 長條改用對數刻度：每一格直線是 10 倍；目前密度的虛線與長條同軸，只畫在兩列之間，不穿過文字
   const x = d => 226 + (Math.log10(d) + 0.4) * 85;
   const rows = [
     [en ? 'Wire bonding / BGA' : '打線 / BGA', en ? 'Pitch 1000 µm · density 1 / mm²' : '間距 1000 µm · 密度 1 / mm²', 1, 'bga', BODY, dot('al', 178, 14, 11)],
@@ -160,7 +168,7 @@ function generationDrawing(en, density, kind) {
         <svg viewBox="0 0 800 268" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${en ? 'Packaging Interconnect Density Comparison' : '封裝互連密度跨世代對照圖'}">
           ${label(400, 24, en ? 'Interconnect examples (approximate density; bars not to linear scale)' : '四世代互連參考比較（概略密度；柱長為示意，非線性比例）', BODY, 600)}
           ${range(0, 6, 1).map(k => line(`M${n1(x(10 ** k))} 42V236`, '#cbd5e1', 1)).join('')}${line('M226 42V236', SLATE, 1.6)}
-          ${line(`M${n1(x(density))} 40V238`, '#0f172a', 1.6, '5 3')}<path d="M${n1(x(density))} 44l-6 -10h12zM${n1(x(density))} 234l-6 10h12z" fill="${SLATE}"/>${label(Math.min(770, x(density)), 260, en ? 'Current' : '當前', '#0f172a', 750)}
+          ${[[40, 48], [76, 96], [124, 144], [172, 192], [220, 238]].map(([a, b]) => line(`M${n1(x(density))} ${a}V${b}`, '#0f172a', 1.8, '5 3')).join('')}<path d="M${n1(x(density))} 44l-6 -10h12zM${n1(x(density))} 234l-6 10h12z" fill="${SLATE}"/>${label(Math.min(770, x(density)), 260, en ? 'Current' : '當前', '#0f172a', 750)}
           ${rows.map(([name, note, d, k, ink, icon], i) => `
           <g transform="translate(0, ${48 + i * 48})">
             ${box(CLASS_COLOR[k], 226, 0, x(d) - 226, 28, 0, 1.4)}<g transform="translate(20, 0)">${icon}</g>

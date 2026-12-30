@@ -86,7 +86,8 @@ function nodeShrink(spec, en, kit) {
 function cppScale(spec, en, kit) {
   const { L, t, para, lines } = tools(spec, en, kit);
   const halo = (x, y, text, size, fill, anchor, weight) => t(x, y, text, size, fill, anchor, weight).replace('<text ', '<text stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke" ');
-  const y0 = 12, xl = 168, X = v => xl + v * 7, sep = en ? ': ' : '：';
+  // 4.7.0：左欄是節距尺（名稱、說明、注記都在標題下，手機一眼看得到），右欄是軌道高度，兩欄都不寬於手機一段
+  const y0 = 12, xl = 76, X = v => xl + v * 3.9, sep = en ? ': ' : '：', rx = 376, rw = 248;
   // 節距記號：兩端短豎線加一條連線，不用箭頭（小圖裡箭頭會疊在一起）
   const pitch = (x1, y1, x2, y2, c) => x1 === x2
     ? `<path d="M${x1 - 3} ${y1} h6 M${x1 - 3} ${y2} h6 M${x1} ${y1} V${y2}" stroke="${c}" stroke-width="1.2"/>`
@@ -105,19 +106,19 @@ function cppScale(spec, en, kit) {
   ];
   const zones = [];
   groups.forEach(([n, ab, it, nt, f, s, mini, rows, stall]) => {
-    svg += minis[mini](16, y) + t(72, y + 12, `${L(n)}${en ? ' (' : '（'}${L(ab)}${en ? ')' : '）'}`, 11.5, s, 'start', 800) + t(624, y + 12, L(nt), 10, s, 'end', 600) + t(72, y + 27, L(it), 10, INK_2, 'start');
-    let ry = y + 50;
+    svg += minis[mini](16, y) + t(72, y + 12, `${L(n)}${en ? ' (' : '（'}${L(ab)}${en ? ')' : '）'}`, 11.5, s, 'start', 800) + t(72, y + 27, L(it), 11, INK_2, 'start') + t(72, y + 42, L(nt), 11, s, 'start', 600);
+    let ry = y + 64;
     const top = ry - 10;
     rows.forEach(([g, a, b, v, proj]) => {
-      svg += t(xl - 10, ry + 4, proj ? `${L(g)}${en ? ', ' : '（'}${L('proj')}${en ? '' : '）'}` : L(g), 10.5, INK, 'end', 700)
+      svg += t(xl - 10, ry + (proj ? 0 : 4), proj && en ? `${L(g)},` : L(g), 11, INK, 'end', 700) + (proj ? t(xl - (en ? 10 : 5), ry + 14, en ? L('proj') : `（${L('proj')}）`, 11, INK, 'end', 700) : '')
         + `<rect x="${X(a)}" y="${ry - 5}" width="${X(b) - X(a)}" height="10" rx="2" fill="${proj ? '#ffffff' : f}" stroke="${s}" stroke-width="${proj ? 1.4 : 1}"${proj ? ' stroke-dasharray="3 2"' : ''}/>`
-        + halo(X(b) + 6, ry + 3.5, L(v), 9.5, INK_2, 'start', 600);
-      ry += 20;
+        + halo(X(b) + 6, ry + 4, L(v), 11, INK_2, 'start', 600);
+      ry += proj ? 26 : 20;
     });
     // 3nm 與 2nm 的 CPP 相同：左側括號加正文的說明
-    if (stall) svg += `<path d="M${X(45) - 5} ${y + 65} h-4 V${y + 95} h4" fill="none" stroke="${s}" stroke-width="1.2"/>` + halo(X(45) - 14, y + 84, L('stall'), 10, s, 'end', 700);
+    if (stall) svg += `<path d="M${X(45) - 5} ${y + 79} h-4 V${y + 109} h4" fill="none" stroke="${s}" stroke-width="1.2"/>` + para(X(45) - 14, y + 91, L('stall'), 128, 11, s, 'end', 700).svg.replaceAll('<text ', '<text stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke" ');
     zones.push([top, ry - 10]);
-    y = ry + 6;
+    y = ry + 4;
   });
   // 刻度格線只畫在色條所在的兩區；軸每 10 nm 一格，只標正文出現過的數字
   const ay = y + 2, ticks = [0, 10, 20, 30, 40, 50, 60];
@@ -127,22 +128,29 @@ function cppScale(spec, en, kit) {
     + [[0, 'a0'], [20, 'a20'], [40, 'a40']].map(([v, k]) => t(X(v), ay + 15, L(k), 9.5, MUTED, 'middle', 600)).join('') + t(X(60) + 8, ay + 4, L('nm'), 9.5, MUTED, 'start', 600);
   // 3nm 的位置：虛線穿過兩區色條直到軸上，下方寫這是商業命名
   svg += zones.map(([a, b]) => `<path d="M${X(3)} ${a} V${b}" stroke="${AMBER}" stroke-width="1.4" stroke-dasharray="4 3"/>`).join('') + `<path d="M${X(3)} ${zones[1][1]} V${ay}" stroke="${AMBER}" stroke-width="1.4" stroke-dasharray="4 3"/>`
-    + `<path d="M${X(3)} ${ay + 1} l-4 7 h8 z" fill="${AMBER}"/>` + t(X(3) + 8, ay + 30, `${L('g3')}${sep}${L('myth')}`, 10, AMBER, 'start', 700);
+    + `<path d="M${X(3)} ${ay + 1} l-4 7 h8 z" fill="${AMBER}"/>` + t(en ? xl + 6 : X(3) + 8, ay + 30, `${L('g3')}${sep}${L('myth')}`, 10, AMBER, 'start', 700);
   // 軌道高度：單元高度等於軌道數乘金屬節距；軌道數依 2.36.0 正文校勘 I11-1 分兩行（由 9T、7.5T/6T 縮減至 6T、5T）
-  // 4.5.0：五個單元用同樣的軌道間距畫，軌道數越少越矮；標籤一字不改，只拆開放到對應的單元下
-  const yt = ay + 48, tp = 6.6, floor = yt + 32 + 9 * tp, cellW = 46;
-  svg += t(16, yt + 12, L('track'), 12, INK, 'start', 800) + t(16 + textW(L('track'), 12) + 14, yt + 12, L('trackItem'), 11, INK_2, 'start') + t(624, yt + 12, L('trackNote'), 11, TEAL, 'end', 600);
+  // 4.7.0：單元高度真的用「軌道數 × 表列 M1P 的中間值」畫，五個單元同一把尺（1 nm = 0.27 單位）：7nm 用 38 nm、3nm 用 26.5 nm。
+  // 同樣 6T，3nm 只有 7nm 的七成高（虛線框是 7nm 的 6T）。2nm 的節距表中沒有，取 3nm 與 1.4nm 之間的 24 nm；28nm 也沒有，只畫頭尾、中間用折斷記號
+  const S = 0.27, P7 = 38 * S, P3 = 26.5 * S, P2 = 24 * S, W7 = 48, W3 = 41; // 寬度也依表列 CPP（55.5、47.5 nm）的比例
   const cut = (text, marks) => marks.map(m => text.indexOf(m)).reduce((out, at, i, all) => [...out, text.slice(at, all[i + 1])], [text.slice(0, text.indexOf(marks[0]))]);
   const [t0, t9, t7] = cut(L('trackT'), ['9T', '7.5T']), [u0, u6, u5] = en ? cut(L('trackT2'), ['~6T', '5T']) : cut(L('trackT2'), ['6T', '5T']);
-  const xs = [142, 236, 298, 424, 540], cap = (x, text, w) => { const p = para(x, floor + 20, text.trim(), w, 11, INK, 'middle', 600); return p; };
-  const caps = [cap(xs[0], t9, 126), cap((xs[1] + xs[2]) / 2, t7, 110), cap(xs[3], u6, 90), cap(xs[4], u5, 160)];
+  const f1 = y0 + 165, tall = (x, h, floor) => pitch(x, floor - h, x, floor, INK_2), cap = (x, floor, text, w) => para(x, floor + 20, text.trim(), w, 11, INK, 'middle', 600);
+  svg += t(rx, y0 + 12, L('track'), 12, INK, 'start', 800) + t(rx, y0 + 28, L('trackItem'), 11, INK_2, 'start') + t(rx, y0 + 44, L('trackNote'), 11, TEAL, 'start', 600);
+  const x9 = rx + 46, x75 = rx + 140, x6 = rx + 210, h9 = 90;
+  svg += stdCell(x9 - 29, f1, 58, 6, h9 / 6) + `<path d="M${x9 - 36} ${f1 - h9 / 2 + 7}l12 -9 12 9 12 -9 12 9 12 -9 12 9v-9l-12 -9 -12 9 -12 -9 -12 9 -12 -9 -12 9z" fill="#ffffff"/>` + line(`M${x9 - 36} ${f1 - h9 / 2 + 7}l12 -9 12 9 12 -9 12 9 12 -9 12 9m0 -9l-12 -9 -12 9 -12 -9 -12 9 -12 -9 -12 9`, '#334155', 1.2)
+    + stdCell(x75 - W7 / 2, f1, W7, 7.5, P7) + tall(x75 + W7 / 2 + 8, 7.5 * P7, f1) + stdCell(x6 - W7 / 2, f1, W7, 6, P7) + tall(x6 + W7 / 2 + 8, 6 * P7, f1);
+  const caps1 = [cap(x9, f1, t9, 90), cap((x75 + x6) / 2, f1, t7, 140)], f2 = f1 + 24 + Math.max(...caps1.map(c => c.height)) + 6 * P7;
+  const x3 = rx + 94, x2 = rx + 191;
   // 背面供電：5T 那一格的電源軌移到單元背後
-  svg += [0.25, 0.75].map(f => box(['#c2410c', '#7c2d12'], xs[4] - cellW / 2 - 16, floor - 5 * tp * f - 4.5, cellW + 32, 9, 1, 0.9)).join('');
-  [9, 7.5, 6, 6, 5].forEach((n, i) => { svg += stdCell(xs[i] - cellW / 2, floor, cellW, n, tp, 3, i < 4) + pitch(xs[i] + cellW / 2 + (i === 4 ? 23 : 8), floor - n * tp, xs[i] + cellW / 2 + (i === 4 ? 23 : 8), floor, INK_2); });
-  svg += line(`M112 ${floor - 9 * tp}H570`, '#94a3b8', 1, '3 3') + go(338, floor - 20, 390, floor - 20, TEAL, 2)
-    + para(16, floor - 24, t0.trim(), 96, 11, INK, 'start', 600).svg + caps[0].svg + caps[1].svg + para(364, floor - 30, u0.trim(), 70, 11, INK, 'middle', 600).svg + caps[2].svg + caps[3].svg;
+  svg += `<rect x="${x3 - W7 / 2}" y="${(f2 - 6 * P7).toFixed(1)}" width="${W7}" height="${(6 * P7).toFixed(1)}" fill="none" stroke="${MUTED}" stroke-dasharray="3 3"/>` + stdCell(x3 - W3 / 2, f2, W3, 6, P3) + tall(x3 + W3 / 2 + 11, 6 * P3, f2)
+    + [0.25, 0.75].map(f => box(['#c2410c', '#7c2d12'], x2 - W3 / 2 - 14, f2 - 5 * P2 * f - 4, W3 + 28, 8, 1, 0.9)).join('') + stdCell(x2 - W3 / 2, f2, W3, 5, P2, 3, false) + tall(x2 + W3 / 2 + 21, 5 * P2, f2)
+    + go(rx + 4, f2 - 18, rx + 52, f2 - 18, TEAL, 2);
+  const caps2 = [cap(x3, f2, u6, 90), cap(x2, f2, u5, 112)];
+  // 兩句話各依正文的順序輸出，讀出來是完整的句子
+  svg += t(rx, y0 + 62, t0.trim(), 11, INK, 'start', 600) + caps1.map(c => c.svg).join('') + para(rx, f2 - 32, u0.trim(), 60, 11, INK, 'start', 600).svg + caps2.map(c => c.svg).join('');
   // 下段：DTCO 與 STCO 兩張卡。小標題由兩張卡的標籤組成（2.36.0 軌道數多一行標籤後，原本的 dtcoStco 標籤併入，畫面文字不變）
-  const yd = floor + 20 + Math.max(...caps.map(c => c.height));
+  const yd = Math.max(ay + 44, f2 + 20 + Math.max(...caps2.map(c => c.height)));
   svg += `<path d="M16 ${yd} H624" stroke="${LINE}"/>` + t(16, yd + 20, `${L('dtco')}${en ? '/' : '／'}${L('stco')}`, 12, INK, 'start', 800);
   const cy = yd + 30, cw = 300;
   const cardArt = [
@@ -171,36 +179,37 @@ function cppScale(spec, en, kit) {
   return { svg, height: cy + ch + 8 };
 }
 
-// ch14「3 奈米」裡沒有 3 奈米：上方是新聞的說法與常見誤解；下方是沿通道方向的剖面：矽基板、三支閘極與側壁、中間的源汲極與接觸窗。
+// ch14「3 奈米」裡沒有 3 奈米：左欄由上而下是新聞的說法與常見誤解、事實與結論；右邊是沿通道方向的剖面：矽基板、兩支完整的閘極與側壁、中間的源汲極與接觸窗。
 // 相鄰閘極的中心距與 3 奈米短段按同一比例畫（每奈米 5 px），兩者從同一條中心線起算，上下對照。第二支閘極的中心在四十到五十奈米之間，
-// 用兩條淡刻度表示，只標正文的「四、五十奈米」；閘極、側壁與接觸窗的寬度正文沒寫，只是示意（技術審查修正；4.5.0 補畫剖面）
+// 用兩條淡刻度表示，只標正文的「四、五十奈米」；閘極、側壁與接觸窗的寬度正文沒寫，只是示意（技術審查修正；4.5.0 補畫剖面）。
+// 4.7.0：由三支閘極減為兩支、剖面收在 344 寬以內，手機一眼看得到 3 奈米與閘極間距的對照
 function noThreeNm(spec, en, kit) {
-  const { L, t, para, breakAt, dim } = tools(spec, en, kit);
-  const s = 5, xc = [95, 95 + 45 * s, 95 + 90 * s];
-  const tag = en ? `"${L('process')}"` : `「${L('process')}」`, tagW = textW(tag, 12) + 26;
-  const myth = para(16 + tagW + 14, 30, L('assume'), 608 - tagW - 14, 11.5, INK_2, 'start');
-  let svg = `<rect x="16" y="12" width="${tagW}" height="26" rx="13" fill="${LIGHT}" stroke="${INK_2}"/>` + t(16 + tagW / 2, 30, tag, 12, INK, 'middle', 700) + myth.svg;
-  const yh = 12 + Math.max(26, myth.height + 6) + 28;
-  svg += t(16, yh, en ? `${L('inFact')}: ${L('gen')}` : `${L('inFact')}：${L('gen')}`, 13, INK, 'start', 800);
-  const mid = (xc[0] + xc[1]) / 2, yd = yh + 52, y3 = yd + 12;
-  svg += t(mid, yh + 26, L('gates'), 11, INK_2) + t(mid, yh + 43, L('pitch'), 14, TEAL, 'middle', 800);
-  const none = breakAt(xc[0] + 26, y3 + 27, L('none'), '任何一個', en ? 195 : 190, 11.5, RED, 'start', 700);
-  const g0 = y3 + 27 + none.height + 6, si = g0 + 96;
-  // 剖面：矽、源汲極、閘極（含側壁）、接觸窗、層間絕緣
-  svg += box('ox', 20, g0, 600, 96) + box('si', 20, si, 600, 34);
+  const { L, t, para, breakAt, arrow, dim } = tools(spec, en, kit);
+  const s = 5, x0 = 284, x1 = x0 + 341, xc = [x0 + 58, x0 + 58 + 45 * s], mid = (xc[0] + xc[1]) / 2;
+  // 剖面與尺寸
+  const yd = 48, y3 = yd + 12;
+  const none = breakAt(xc[0] + 26, y3 + 27, L('none'), '任何一個', 192, 11.5, RED, 'start', 700);
+  const g0 = y3 + 27 + none.height + 6, si = g0 + 96, bottom = si + 34;
+  let svg = t(mid, 20, L('gates'), 11, INK_2) + t(mid, 38, L('pitch'), 14, TEAL, 'middle', 800);
+  svg += box('ox', x0, g0, x1 - x0, 96) + box('si', x0, si, x1 - x0, 34);
   const sd = (l, r) => shape('dopN', `M${l} ${si}H${r}V${si + 14}q0 8 -8 8H${l + 8}q-8 0 -8 -8Z`);
-  svg += shape('dopN', `M20 ${si}H${xc[0] - 60}V${si + 14}q0 8 -8 8H20Z`) + sd(xc[0] + 60, xc[1] - 60) + sd(xc[1] + 60, xc[2] - 60) + shape('dopN', `M${xc[2] + 60} ${si}H620V${si + 22}H${xc[2] + 68}q-8 0 -8 -8Z`)
-    + [mid, mid + 45 * s].map(c => box('w', c - 26, g0, 52, 96)).join('')
-    + xc.map(c => box('nit', c - 58, g0 + 12, 18, 84) + box('nit', c + 40, g0 + 12, 18, 84) + box('hk', c - 40, g0 + 90, 80, 6) + box('gate', c - 40, g0 + 12, 80, 78)).join('');
-  svg += xc.slice(0, 2).map(c => `<path d="M${c} ${yd - 6} V${g0 + 40}" stroke="${INK_2}" stroke-width="1.2" stroke-dasharray="4 3"/>`).join('');
+  svg += shape('dopN', `M${x0} ${si}H${xc[0] - 48}V${si + 14}q0 8 -8 8H${x0}Z`) + sd(xc[0] + 48, xc[1] - 48) + shape('dopN', `M${xc[1] + 48} ${si}H${x1}V${si + 22}H${xc[1] + 56}q-8 0 -8 -8Z`)
+    + box('w', mid - 26, g0, 52, 96)
+    + xc.map(c => box('nit', c - 46, g0 + 12, 12, 84) + box('nit', c + 34, g0 + 12, 12, 84) + box('hk', c - 34, g0 + 90, 68, 6) + box('gate', c - 34, g0 + 12, 68, 78)).join('');
+  svg += xc.map(c => `<path d="M${c} ${yd - 6} V${g0 + 40}" stroke="${INK_2}" stroke-width="1.2" stroke-dasharray="4 3"/>`).join('');
   // 四十到五十奈米的範圍：第二支閘極中心兩側的淡刻度
   svg += `<path d="M${xc[1] - 5 * s} ${yd - 5} v10 M${xc[1] + 5 * s} ${yd - 5} v10 M${xc[1]} ${yd} H${xc[1] + 5 * s}" stroke="#5eb5a8" stroke-width="1.4"/>`
     + dim(xc[0], yd, xc[1], yd, TEAL).replace(/stroke-width="1\.1"/g, 'stroke-width="2"');
   // 同一比例的 3 奈米：緊貼在尺寸線下方，從同一條中心線起算
   svg += `<rect x="${xc[0]}" y="${y3}" width="${3 * s}" height="12" fill="${WARM}"/>` + t(xc[0] + 26, y3 + 11, L('three'), 13, RED, 'start', 800) + none.svg;
-  const yc = si + 50;
-  const end = para(320, yc + 8, en ? `${L('name')}, ${L('notSize')}` : `${L('name')}，${L('notSize')}`, 600, 13, INK, 'middle', 800);
-  return { svg: svg + end.svg, height: Math.ceil(yc + 8 + end.height) };
+  // 左欄：新聞的說法 → 事實
+  const tag = en ? `"${L('process')}"` : `「${L('process')}」`, tagW = textW(tag, 12) + 26, w = 232;
+  const myth = para(16, 78, L('assume'), w, 11.5, INK_2, 'start'), yf = 78 + myth.height + 46;
+  const fact = para(16, yf, en ? `${L('inFact')}: ${L('gen')}` : `${L('inFact')}：${L('gen')}`, w, 13, INK, 'start', 800);
+  const end = para(16, yf + fact.height + 6, en ? `${L('name')}, ${L('notSize')}` : `${L('name')}，${L('notSize')}`, w, 13, INK, 'start', 800);
+  svg += `<rect x="16" y="30" width="${tagW}" height="26" rx="13" fill="${LIGHT}" stroke="${INK_2}"/>` + t(16 + tagW / 2, 48, tag, 12, INK, 'middle', 700) + myth.svg
+    + `<g class="wide-only">${arrow(24, 78 + myth.height, 24, yf - 20, TEAL, 1.8)}</g>` + fact.svg + end.svg;
+  return { svg, height: Math.ceil(Math.max(bottom, yf + fact.height + end.height) + 12) };
 }
 
 // ch14 微縮不只靠製程：A 兩個標準元件閘極與軌道間距都相同，只差軌道數，右邊的虛線框是左邊的高度（DTCO）。
@@ -367,11 +376,15 @@ const scatterWire = () => wireCut(true, 'cu') + line('M62 45L72 37L84 53L95 37L1
 // 釕、鉬不需要阻障層，整個溝槽都是金屬；電子平均自由程短，少受側壁影響
 const barrierlessWire = () => wireCut(false, RU) + [32, 45, 58].map((y, i) => dot(['#e0f2fe', '#075985'], 66 + i * 5, y, 3.6) + go(71 + i * 5, y, 126 + i * 5, y, '#075985', 1.8)).join('');
 // 光罩誤差放大：上面是光罩（右邊那條寬了一點點），中間是光強度與顯影門檻，下面是晶圓上的線
-const printing = (depth, widths) => [[30, 14], [75, 14], [120, 17]].map(([c, w]) => box('dark', c - w / 2, 6, w, 7)).join('') + box('glass', 4, 3, 142, 3, 0, 0.8) + box([WARM, ''], 126.5, 6, 3, 7) + box([WARM, ''], 110.5, 6, 1.5, 7)
+const glassMask = () => [[30, 14], [75, 14], [120, 17]].map(([c, w]) => box('dark', c - w / 2, 6, w, 7)).join('') + box('glass', 4, 3, 142, 3, 0, 0.8) + box([WARM, ''], 126.5, 6, 3, 7) + box([WARM, ''], 110.5, 6, 1.5, 7);
+// EUV 光罩是反射式：多層膜把光反射回來，吸收層圖形在朝下的那一面；一道光打上去、再往下回到晶圓（4.7.0）
+const euvMask = () => box('si', 4, 1, 142, 3, 0, 0.6) + [4, 6, 8].map((y, i) => box([i % 2 ? '#ffffff' : '#a5b4fc', '#6366f1'], 4, y, 142, 2, 0, 0.4)).join('') + [[30, 14], [75, 14], [120, 17]].map(([c, w]) => box('dark', c - w / 2, 10, w, 5)).join('') + box([WARM, ''], 126.5, 10, 3, 5) + box([WARM, ''], 110.5, 10, 1.5, 5)
+  + line('M43 28L52.5 11', '#6d28d9', 2) + go(52.5, 11, 62, 28, '#6d28d9', 2);
+const printing = (depth, widths, mask = glassMask) => mask()
   + line('M4 38H146', '#64748b', 1.2, '4 3') + line(Array.from({ length: 72 }, (_, i) => { const x = 4 + i * 2; const dip = [30, 75, 120].reduce((m, c, k) => Math.max(m, Math.exp(-(((x - c) / (k === 2 ? depth[2] : depth[1])) ** depth[3]))), 0); return `${i ? 'L' : 'M'}${x} ${(24 + depth[0] * dip + depth[4]).toFixed(1)}`; }).join(''), '#075985', 2.2)
   + box('si', 4, 76, 142, 10) + [30, 75, 120].map((c, i) => box('res', c - widths[i] / 2, 62, widths[i], 14)).join('');
 const maskErrorBig = () => printing([16, 11, 22, 2, 5], [16, 16, 34]) + line('M111 58v-3h18v3', '#64748b', 1, '2 2') + go(110, 69, 104, 69, WARM, 1.8) + go(130, 69, 136, 69, WARM, 1.8);
-const highNaPrint = () => printing([30, 8.4, 9.4, 6, 0], [16, 16, 18]);
+const highNaPrint = () => printing([22, 8.4, 9.4, 6, 7], [16, 16, 18], euvMask);
 
 export const PICTORIALS = { railJam, backRails, scatterWire, barrierlessWire, maskErrorBig, highNaPrint, namesVsDensity, nodeChoice, nodeLaws, nodeShrink, cppScale, noThreeNm, dtcoPdk };
 export { nodeShrink, cppScale, noThreeNm, dtcoPdk };

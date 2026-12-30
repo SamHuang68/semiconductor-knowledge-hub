@@ -7,7 +7,6 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Specification limits and control limits",
     "type": "pictorial",
     "draw": "limitsRoad",
-    "phone": "none",
     "captionZh": "OOC 代表製程可能異常，OOS 代表產品已不合格",
     "captionEn": "OOC signals an abnormal process; OOS means the product is already out of spec.",
     "labels": [
@@ -183,7 +182,6 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Automatic control: R2R and FDC",
     "type": "pictorial",
     "draw": "r2rFdc",
-    "phone": "none",
     "captionZh": "R2R 批間調整、FDC 即時監控；自動補償可能藏住問題",
     "captionEn": "R2R adjusts between runs and FDC watches each run; compensation can hide drift",
     "labels": [
@@ -343,8 +341,6 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "r2rPoison",
     "sourcedNumbers": true,
-    "phone": "16.8 46.3 130.4 38.4;176.8 12.8 198.4 28.7;v 404.8 12.8 218.4 28.7;176.8 89.4 198.4 28.7;v 404.8 89.4 218.4 28.7;176.8 51.1 198.4 28.7;v 404.8 51.1 218.4 28.7;21.5 157 100 113 > 142 157 98.6 90.5;v 250 158 90 16;341 157 259 77;286.5 291.7 325 113.8",
-    "phoneEn": "16.8 42.3 130.4 46.3;176.8 12.8 198.4 28.7;v 404.8 12.8 218.4 28.7;176.8 89.4 198.4 28.7;v 404.8 89.4 218.4 28.7;176.8 51.1 198.4 28.7;v 404.8 51.1 218.4 28.7;21.5 157 103.7 128 > 142 157 98.6 90.5;v 256 158 81 31;337 157 263 92;286.5 291.7 325 128",
     "captionZh": "常見控制失效與各自的永久對策；量測假值如何污染 R2R",
     "captionEn": "The classic control failures and the countermeasure for each; R2R poisoning",
     "sourceZh": "+15 nm 與 GOF 門檻 0.98 出自本段表格；4σ 只在數學式裡，不畫進圖。",
@@ -772,7 +768,6 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Every run is a little different",
     "type": "pictorial",
     "draw": "driftWhy",
-    "phone": "none",
     "captionZh": "零件磨損、化學品老化、溫度變化讓製程偏移；越早發現越好",
     "captionEn": "Wear, aging and temperature make a process drift; catch it early",
     "labels": [

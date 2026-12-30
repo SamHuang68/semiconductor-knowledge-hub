@@ -41,7 +41,7 @@ function section(step, y, b, wd, gh, en) {
     + (step >= 2
       ? label(CX[0], y + wd - 14, en ? 'N-well (PMOS region)' : 'N-Well（PMOS 區域）', '#12395f', `${MID} ${BOLD}`) + label(CX[1], y + wd - 14, en ? 'P-well (NMOS region)' : 'P-Well（NMOS 區域）', '#831843', `${MID} ${BOLD}`)
       : label(CX[0], y + 38, en ? 'Active region 1 (PMOS)' : '活性區 1（PMOS）', '#334155', MID) + label(CX[1], y + 38, en ? 'Active region 2 (NMOS)' : '活性區 2（NMOS）', '#334155', MID))
-    + (step >= 3 ? CX.map(c => label(c, y - gh / 2 + 5, en ? 'Gate' : '閘極', '#0f172a', `${MID} ${BOLD}`)).join('') : '')
+    + (step >= 3 ? CX.map(c => kind === 'metal' ? label(c, y - gh / 2 + 5, en ? 'Gate' : '閘極', '#0f172a', `${MID} ${BOLD}`) : label(c, y - gh / 2 + (en ? -3 : 5), en ? 'Dummy\ngate' : '假閘極', '#0f172a', `${MID} ${BOLD}`)).join('') : '')
     + (step >= 4 ? [['SiGe S', CX[0] - 82, '#0f172a'], ['SiGe D', CX[0] + 82, '#0f172a'], ['Si:C S', CX[1] - 82, '#0f172a'], ['Si:C D', CX[1] + 82, '#0f172a']].map(([w, x, c]) => label(x, y + 18, w, c, `${MID} ${BOLD}`)).join('') : '');
 }
 
@@ -86,8 +86,9 @@ function stepGate(en) {
     return frame(X3[i], W3) + box(NWELL, X3[i] + 10, y, 204, 40, 0, 1) + (i ? shape(SIGE, `M${X3[i] + 10} ${y - 7}H${c - 53}V${y + 14}L${c - 60} ${y + 25}H${X3[i] + 10}Z`, 1) + shape(SIGE, `M${X3[i] + 214} ${y - 7}H${c + 53}V${y + 14}L${c + 60} ${y + 25}H${X3[i] + 214}Z`, 1) : '') + gate(c, y, 84, g, kind, 11);
   };
   const cap = en ? ['Polysilicon dummy gate', 'Dummy gate removed after\nhot source/drain steps', 'Replaced with\nthe real metal gate'] : ['多晶矽假閘極', '高溫源汲極步驟後\n挖掉假閘極', '換成真正的\n金屬閘極'];
+  // 第一格的假閘極就是下方剖面裡的那一塊，用虛線連起來
   const c0 = X3[0] + 92, c2 = X3[2] + 92;
-  return one(0, 'dummy') + one(1, 'slot') + one(2, 'metal') + next3(148)
+  return line(`M${CX[0]} 268V310`, '#be185d', 1.4, '4 3') + one(0, 'dummy') + one(1, 'slot') + one(2, 'metal') + next3(148)
     + line(`M${c0 + 50} 142H${c0 + 60}`, SLATE, 1.2) + label(c0 + 64, 138, en ? 'Si₃N₄\nspacer' : 'Si₃N₄\n側牆', '#166534', '', 15)
     + go(X3[1] + 92, 166, X3[1] + 92, 92, SLATE, 2)
     + line(`M${c2 + 39} 116L${c2 + 58} 96M${c2 + 33} 134L${c2 + 58} 124M${c2 + 20} 152H${c2 + 58}`, SLATE, 1.2)

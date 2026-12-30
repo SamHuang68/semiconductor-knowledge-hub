@@ -100,7 +100,7 @@ function lotJourney(spec, en, kit) {
 // 附錄 行話：機台。左邊是機台俯視圖，行話標在它所指的位置；右邊是停機保養到復機的順序，復機後燈塔回到綠燈；
 // 下方綁機：晶圓盒以鎖鏈連到數台曝光機中指定的一台。Load Port 畫在機台外面的前緣（正文：機台前方放晶圓盒的平台）
 function toolJargon(spec, en, kit) {
-  const { L, t, para, breakAt } = tools(spec, en, kit);
+  const { L, t, para } = tools(spec, en, kit);
   const tx = 24, ty = 72, tw = 250, th = 162;
   let svg = `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="6" fill="${LIGHT}" stroke="${INK_2}" stroke-width="1.6"/>`;
   // A、B 兩個腔體；手臂正把一片晶圓送進 B
@@ -120,8 +120,8 @@ function toolJargon(spec, en, kit) {
   // 燈塔與控制面板掛在機台側面
   const lx = tx + tw + 8;
   svg += line(`M${tx + tw} ${ty + 58}h17v-10`, SLATE, 2.4) + [['#f87171', RED], ['#fde047', AMBER], ['#4ade80', GREEN]].map(([f, c], i) => box([f, c], lx, ty - 6 + i * 18, 18, 18, 2)).join('');
-  const dw = breakAt(0, 0, L('down'), '（', 88, 12, RED, 'start', 700);
-  svg += breakAt(lx + 25, ty + 7 - (dw.height - 15.6), L('down'), '（', 88, 12, RED, 'start', 700).svg + t(lx + 25, ty + 25, L('idle'), 12, AMBER, 'start', 700);
+  const [down, alias] = L('down').split('（'); // 中文第二行的左括號往外凸，兩行的 Down 對齊，手機切段也放得下
+  svg += t(lx + 25, ty + (alias ? -8 : 7), down, 12, RED, 'start', 700) + (alias ? t(lx + 19, ty + 7, `（${alias}`, 11, RED, 'start', 700) : '') + t(lx + 25, ty + 25, L('idle'), 12, AMBER, 'start', 700);
   svg += box('dark', lx - 4, ty + 88, 40, 50, 3) + box(['#ffffff', null], lx, ty + 92, 32, 42, 1) + [0, 1, 2].map(i => line(`M${lx + 5} ${ty + 101 + i * 12}h22`, '#94a3b8', 2) + dot([PINK, null], lx + [12, 22, 9][i], ty + 101 + i * 12, 3.4)).join('') + t(lx + 42, ty + 117, L('recipe'), 12, PINK, 'start', 700);
   // 右側：保養到復機四步，每步看得到腔體的狀態
   const px = 414, pw = 210, sh = 62, sg = 12, sy = i => 12 + i * (sh + sg);
@@ -139,45 +139,48 @@ function toolJargon(spec, en, kit) {
   });
   // 復機後燈塔回到綠燈
   const gy = ty + 39;
-  svg += line(`M${px} ${sy(3) + sh / 2}H${px - 16}V${gy}H${lx + 32}`, GREEN, 1.6, '5 3') + go(lx + 34, gy, lx + 21, gy, GREEN, 1.6);
-  // 下方：綁機
+  svg += `<g class="wide-only">${line(`M${px} ${sy(3) + sh / 2}H${px - 16}V${gy}H${lx + 32}`, GREEN, 1.6, '5 3')}${go(lx + 34, gy, lx + 21, gy, GREEN, 1.6)}</g>`;
+  // 下方：綁機。晶圓盒、鎖鏈與三台曝光機合起來不超過 344 寬，手機同一段，說明緊接在下一段
   const dy = 318;
-  svg += `<path d="M16 ${dy - 12}H624" stroke="${LINE}"/>` + foup(28, dy + 6, 1.15) + Array.from({ length: 9 }, (_, i) => (i === 4 ? '' : `<ellipse cx="${88 + i * 14}" cy="${dy + 30}" rx="8.6" ry="4.6" fill="none" stroke="${SLATE}" stroke-width="2.2"/>`)).join('');
-  svg += line(`M137 ${dy + 26}v-7a7 7 0 0 1 14 0v7`, SLATE, 2.6) + box([AMBER_L, AMBER], 132, dy + 25, 24, 18, 3, 1.4) + dot([AMBER, null], 144, dy + 32, 2.4) + line(`M144 ${dy + 33}v5`, AMBER, 1.8);
-  svg += [0, 1, 2].map(i => miniScanner(212 + i * 74, dy + 2, i === 0)).join('');
-  svg += t(444, dy + 22, L('dedication'), 12.5, INK, 'start', 700) + para(444, dy + 39, L('dedDef'), 180, 11, INK_2, 'start').svg;
+  svg += `<path d="M16 ${dy - 12}H624" stroke="${LINE}"/>` + foup(48, dy + 6, 1.15) + Array.from({ length: 7 }, (_, i) => (i === 3 ? '' : `<ellipse cx="${108 + i * 13}" cy="${dy + 30}" rx="8.6" ry="4.6" fill="none" stroke="${SLATE}" stroke-width="2.2"/>`)).join('');
+  svg += line(`M140 ${dy + 26}v-7a7 7 0 0 1 14 0v7`, SLATE, 2.6) + box([AMBER_L, AMBER], 135, dy + 25, 24, 18, 3, 1.4) + dot([AMBER, null], 147, dy + 32, 2.4) + line(`M147 ${dy + 33}v5`, AMBER, 1.8);
+  svg += [0, 1, 2].map(i => miniScanner(197 + i * 65, dy + 2, i === 0)).join('');
+  svg += t(414, dy + 22, L('dedication'), 12.5, INK, 'start', 700) + para(414, dy + 39, L('dedDef'), 180, 11, INK_2, 'start').svg;
   return { svg, height: dy + 72 };
 }
 
 // 附錄 行話：系統與流程。上帶是系統的紀錄、下帶是同一時刻實際的晶圓，用直的虛線把兩邊對起來；出站後經過 Q-Time，等到下一站進站。
-// Hold 畫成主流程上方的獨立狀態，可由多處進入，Release 接回下一站的進站；帳實不符畫在右側獨立的插圖框
+// Hold 畫成主流程上方的獨立狀態，可由多處進入，Release 接回下一站的進站；帳實不符畫在右側獨立的插圖框。
+// 機台與出站之間留一道空隙，手機從這裡切成上下兩列，每列都是系統在上、實際在下；Hold 在左列、Release 在右列，
+// 進入 Hold 的紅線與回到進站的綠線各自留在同一列裡（右列的紅線接到小鎖頭，也是 Hold），只有跨過空隙的那一小段限橫排顯示（4.7.0）
 function systemVsPhysical(spec, en, kit) {
   const { L, t, para, icon } = tools(spec, en, kit);
-  const hy = 34, sy = 112, pt = 202, ph = 128, le = 486, X = { dispatch: 62, trackIn: 158, run: 226, trackOut: 296, next: 434 };
+  const hy = 34, sy = 112, pt = 202, ph = 128, le = 486, X = { dispatch: 57, trackIn: 146, run: 213, trackOut: 308, next: 434 }, port = 291; // port 是出站時晶圓盒的位置
   const node = (x, k, w) => `<rect x="${x - w / 2}" y="${sy - 17}" width="${w}" height="34" rx="17" fill="#ffffff" stroke="${BLUE}" stroke-width="1.5"/>` + para(x, sy + 4 - (para(0, 0, L(k), w - 8, 11).height - 14.3) / 2, L(k), w - 8, 11, INK, 'middle', 700).svg;
   let svg = `<rect x="16" y="${sy - 40}" width="${le - 16}" height="66" rx="8" fill="${BLUE_XL}" stroke="${BLUE}" stroke-opacity=".5"/><rect x="16" y="${pt}" width="${le - 16}" height="${ph}" rx="8" fill="${TEAL_XL}" stroke="${TEAL}" stroke-opacity=".5"/>`;
-  svg += t(72, sy - 26, L('system'), 12, BLUE, 'start', 800) + t(26, pt + ph - 9, L('physical'), 12, '#115e59', 'start', 800);
+  svg += t(67, sy - 26, L('system'), 12, BLUE, 'start', 800) + t(26, pt + ph - 9, L('physical'), 12, '#115e59', 'start', 800);
   // 兩帶之間的對應線
-  svg += [[X.dispatch, 54], [X.trackIn, 42], [X.trackOut, 42], [X.next, 42]].map(([x, d]) => line(`M${x} ${sy + 18}V${pt + d}`, MUTED, 1.3, '3 3')).join('');
-  svg += node(X.dispatch, 'dispatch', 76) + go(101, sy, 118, sy, BLUE) + node(X.trackIn, 'trackIn', 78) + go(198, sy, 255, sy, BLUE) + node(X.trackOut, 'trackOut', 80) + line(`M337 ${sy}H354`, BLUE, 1.8) + hourglass(356, sy - 15, 0.94, 0.35) + go(376, sy, 393, sy, BLUE) + node(X.next, 'trackIn', 80);
+  svg += [[X.dispatch, 54], [X.trackIn, 42], [port, 42], [X.next, 42]].map(([x, d]) => line(`M${x} ${sy + 18}V${pt + d}`, MUTED, 1.3, '3 3')).join('');
+  svg += node(X.dispatch, 'dispatch', 76) + go(96, sy, 107, sy, BLUE) + node(X.trackIn, 'trackIn', 78) + `<g class="wide-only">${go(186, sy, 267, sy, BLUE)}</g>` + node(X.trackOut, 'trackOut', 80) + line(`M349 ${sy}H360`, BLUE, 1.8) + hourglass(361, sy - 15, 0.94, 0.35) + go(381, sy, 393, sy, BLUE) + node(X.next, 'trackIn', 80);
   // Q-Time：出站到下一站進站之間的寬度
   const qy = sy + 38;
-  svg += go(365, qy, X.trackOut + 3, qy, AMBER, 1.5) + go(365, qy, X.next - 3, qy, AMBER, 1.5);
-  svg += t(365, qy + 15, L('qtime'), 12, AMBER, 'middle', 700) + para(365, qy + 29, L('qtimeDef'), 130, 11, AMBER, 'middle').svg;
+  svg += go(363, qy, port + 3, qy, AMBER, 1.5) + go(363, qy, X.next - 3, qy, AMBER, 1.5);
+  svg += t(363, qy + 15, L('qtime'), 12, AMBER, 'middle', 700) + para(363, qy + 29, L('qtimeDef'), 130, 11, AMBER, 'middle').svg;
   // 實際狀況：排隊的晶圓盒 → 盒子放上機台 → 晶圓在腔內 → 回到盒子 → 天車送往下一台
   const fy = pt + 92;
-  svg += line(`M24 ${fy}H478`, SLATE, 1.6) + foup(28, fy - 32, 0.8) + foup(64, fy - 32, 0.8);
-  svg += box('steel', 180, fy - 64, 94, 64, 3) + cavity(196, fy - 42, 62, 38, { tint: '#ede9fe' }) + para(X.run, fy - 49, L('run'), 92, 11.5, INK, 'middle', 700).svg;
-  svg += [136, 276].map(x => box('steel', x, fy - 14, 42, 14, 1) + foup(x + 4, fy - 46, 0.85)).join('') + go(168, fy - 22, 194, fy - 22, TEAL, 1.6) + go(260, fy - 22, 284, fy - 22, TEAL, 1.6);
+  svg += line(`M24 ${fy}H478`, SLATE, 1.6) + foup(24, fy - 32, 0.8) + foup(60, fy - 32, 0.8);
+  svg += box('steel', 168, fy - 64, 90, 64, 3) + cavity(182, fy - 42, 62, 38, { tint: '#ede9fe' }) + para(X.run, fy - 49, L('run'), 92, 11.5, INK, 'middle', 700).svg;
+  svg += [125, 270].map(x => box('steel', x, fy - 14, 42, 14, 1) + foup(x + 4, fy - 46, 0.85)).join('') + go(157, fy - 22, 181, fy - 22, TEAL, 1.6) + `<g class="wide-only">${line(`M245 ${fy - 22}H267`, TEAL, 1.6)}</g>` + go(266, fy - 22, 280, fy - 22, TEAL, 1.6);
   svg += line(`M316 ${pt + 14}H424`, SLATE, 3) + box('dark', 356, pt + 15, 18, 7, 1) + line(`M360 ${pt + 22}v5M370 ${pt + 22}v5`, SLATE, 1.6) + foup(349, pt + 25, 0.8) + go(386, pt + 42, 406, pt + 42, TEAL, 1.8);
   svg += box('steel', 412, fy - 14, 42, 14, 1) + foup(416, fy - 46, 0.85) + shape('steel', `M478 ${fy - 64}H460q-3 0 -3 3V${fy}H478`);
   // Hold：從流程各處都可能進入；Release 接回下一站的進站
-  const hx = 226, top = sy - 48;
-  svg += [X.dispatch, X.trackIn, X.trackOut, 365].map((x, i) => line(`M${x} ${sy - (i === 3 ? 17 : 18)}V${top + 3}`, RED, 1.3, '3 3')).join('') + line(`M${X.dispatch} ${top + 3}H365`, RED, 1.3, '3 3') + go(hx, top + 3, hx, hy + 17, RED, 1.5);
-  svg += `<rect x="${hx - 48}" y="${hy - 17}" width="96" height="33" rx="6" fill="#fff1f2" stroke="${RED}" stroke-width="1.4"/>` + icon('lock', hx - 38, hy - 10, 20, RED) + t(hx - 12, hy + 4.5, L('hold'), 12.5, RED, 'start', 800)
-    + go(hx + 50, hy, hx + 82, hy, SLATE, 1.5) + `<rect x="${hx + 84}" y="${hy - 17}" width="104" height="33" rx="6" fill="#f0fdf4" stroke="${GREEN}" stroke-width="1.4"/>` + icon('check', hx + 94, hy - 10, 20, GREEN) + t(hx + 120, hy + 4.5, L('release'), 12.5, GREEN, 'start', 800);
+  const hx = 213, top = sy - 48;
+  svg += [X.dispatch, X.trackIn, X.trackOut, 370].map((x, i) => line(`M${x} ${sy - (i === 3 ? 17 : 18)}V${top + 3}`, RED, 1.3, '3 3')).join('') + line(`M${X.dispatch} ${top + 3}H${hx}M370 ${top + 3}H286`, RED, 1.3, '3 3') + dot(['#fff1f2', RED], 276, top + 3, 9, 1.3) + icon('lock', 270, top - 3, 12, RED) + go(hx, top + 3, hx, hy + 17, RED, 1.5)
+    + `<g class="wide-only">${line(`M268 ${top + 3}H${hx}`, RED, 1.3, '3 3') + line(`M${hx + 48} ${hy}h8`, SLATE, 1.5)}</g>`;
+  svg += `<rect x="${hx - 46}" y="${hy - 17}" width="92" height="33" rx="6" fill="#fff1f2" stroke="${RED}" stroke-width="1.4"/>` + icon('lock', hx - 37, hy - 10, 20, RED) + t(hx - 11, hy + 4.5, L('hold'), 12.5, RED, 'start', 800)
+    + go(hx + 55, hy, hx + 72, hy, SLATE, 1.5) + `<rect x="${hx + 74}" y="${hy - 17}" width="100" height="33" rx="6" fill="#f0fdf4" stroke="${GREEN}" stroke-width="1.4"/>` + icon('check', hx + 82, hy - 10, 20, GREEN) + t(hx + 107, hy + 4.5, L('release'), 12.5, GREEN, 'start', 800);
   const hd = para(0, 0, L('holdDef'), 150, 11);
-  svg += para(hx - 58, hy + 4 - (hd.height - 14.3) / 2, L('holdDef'), 150, 11, INK_2, 'end').svg + line(`M${hx + 189} ${hy}H${X.next}V${sy - 28}`, GREEN, 1.5, '4 3') + go(X.next, sy - 29, X.next, sy - 18, GREEN, 1.6);
+  svg += para(hx - 54, hy + 4 - (hd.height - 14.3) / 2, L('holdDef'), 150, 11, INK_2, 'end').svg + line(`M${hx + 175} ${hy}H${X.next}V${sy - 28}`, GREEN, 1.5, '4 3') + go(X.next, sy - 29, X.next, sy - 18, GREEN, 1.6);
   // 帳實不符：系統顯示已出站，晶圓卻還在機台裡，門口的盒子是空的
   const mx = 560, mt = para(0, 0, L('mismatch'), 116, 12, RED, 'middle', 800), ex = para(mx, pt + 88, L('mismatchEx'), 116, 11, RED, 'middle', 600), mb = pt + ph;
   svg += `<rect x="496" y="16" width="128" height="${mb - 16}" rx="8" fill="#ffffff" stroke="${RED}" stroke-opacity=".6" stroke-width="1.4"/>` + para(mx, 40 - (mt.height - 15.6) / 2, L('mismatch'), 116, 12, RED, 'middle', 800).svg;
@@ -352,24 +355,25 @@ function edgeRingCase(spec, en, kit) {
   const py = ry + 4 * (rh + 7) + 8;
   let band = mark(34, py + 20, 'A') + para(50, py + 24, L('b3'), 260, 12, AMBER, 'start', 800).svg;
   // 晶圓盒：16 槽（槽數只是示意），由下往上數第 3、7、11、15 片紅（2.36.0 正文校勘 K11-1 補上第 15 片）
-  const top = py + 78, cx = 100, slotsN = 16, gap = 8.4, red = [13, 9, 5, 1], yEnd = top + slotsN * gap;
-  band += t(cx, top - 26, L('slots'), 12, RED, 'middle', 700) + `<path d="M${cx - 44} ${yEnd + 1}V${top - 14}h88V${yEnd + 1}Z" fill="${LIGHT}" stroke="${INK_2}" stroke-width="2"/>`;
-  for (let k = 0; k < slotsN; k++) band += box(red.includes(k) ? DEFECT : 'si', cx - 36, top + k * gap - 2.4, 72, 4.8, 1.6, 1);
-  band += line(`M${cx - 50} ${top + 13 * gap}h-6V${top + gap}h6`, RED, 1.6) + line(`M${cx - 50} ${top + 9 * gap}h-6M${cx - 50} ${top + 5 * gap}h-6`, RED, 1.6);
+  const top = py + 78, cx = 118, slotsN = 16, gap = 8.4, red = [13, 9, 5, 1], yEnd = top + slotsN * gap;
+  band += t(cx, top - 26, L('slots'), 12, RED, 'middle', 700) + `<path d="M${cx - 60} ${yEnd + 1}V${top - 14}h120V${yEnd + 1}Z" fill="${LIGHT}" stroke="${INK_2}" stroke-width="2"/>`;
+  for (let k = 0; k < slotsN; k++) band += box(red.includes(k) ? DEFECT : 'si', cx - 52, top + k * gap - 2.4, 104, 4.8, 1.6, 1);
+  band += line(`M${cx - 66} ${top + 13 * gap}h-6V${top + gap}h6`, RED, 1.6) + line(`M${cx - 66} ${top + 9 * gap}h-6M${cx - 66} ${top + 5 * gap}h-6`, RED, 1.6);
   const ev = para(cx, yEnd + 22, L('every'), 150, 12, RED, 'middle', 700);
   band += ev.svg;
   // 4 腔體製程機台：中央傳送腔，四周四個腔體，下方那一個的聚焦環腐蝕了
-  const tx = 318, tcy = top + 44, d = 52;
+  const tx = 334, tcy = top + 44, d = 52;
   const chs = [[tx, tcy - d], [tx + d + 6, tcy], [tx, tcy + d], [tx - d - 6, tcy]], [rcx, rcy] = chs[2];
-  band += red.map(k => { const y = top + k * gap; return `<path d="M${cx + 38} ${y}C${cx + 120} ${y} ${rcx - 90} ${rcy} ${rcx - 27} ${rcy}" fill="none" stroke="${RED}" stroke-width="1.3"/>`; }).join('');
+  // 從槽位到壞腔體的長線只在橫排畫，手機由直排的箭頭表示；壞腔體到晶圓圖的紅箭頭兩邊都要有，所以機台與晶圓圖合起來不超過 344 寬、手機同一段
+  band += '<g class="wide-only">' + red.map(k => { const y = top + k * gap; return `<path d="M${cx + 54} ${y}C${cx + 82} ${y} ${rcx - 103} ${rcy} ${rcx - 27} ${rcy}" fill="none" stroke="${RED}" stroke-width="1.3"/>`; }).join('') + '</g>' + go(rcx + 30, rcy, 456, tcy + 34, RED, 2);
   band += chs.map(([x, y], i) => box(i === 2 ? ['#fee2e2', RED] : 'steel', x - 25, y - 20, 50, 40, 5, i === 2 ? 2.2 : 1.2) + dot(['#ffffff', i === 2 ? RED : '#94a3b8'], x, y, 15, i === 2 ? 1 : 3.4) + (i === 2 ? `<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="${RED}" stroke-width="3.6" stroke-dasharray="9 3 4 4 12 2 3 5"/>` : '') + dot(i === 2 ? DEFECT : 'si', x, y, 10.5, 1)).join('');
   band += shape(['#ffffff', SLATE], `M${tx - 13} ${tcy - 30}h26l18 18v24l-18 18h-26l-18 -18v-24z`, 1.4) + line(`M${tx} ${tcy}l9 9l-9 14`, SLATE, 5) + dot('steel', tx, tcy, 6, 1.4);
   band += t(tx, tcy - d - 30, L('tool'), 12, INK, 'middle', 700);
   const rg = para(rcx, rcy + 38, L('rogue'), 170, 12, RED, 'middle', 700), rn = para(rcx, rcy + 38 + rg.height, L('ring'), 170, 11, INK_2);
   band += rg.svg + rn.svg;
   // 晶圓圖：外圈的晶粒都是死粒（Edge Ring）
-  const wx = 540, wy = tcy + 12, wr = 66;
-  band += scWafer(wx, wy, wr, 13, (i, j) => (Math.hypot(i - 6, j - 6) > 3.9 ? DEFECT : 'die')) + t(wx, wy + wr + 22, L('edge'), 13, RED, 'middle', 800) + go(rcx + 30, rcy, wx - wr - 4, wy + 22, RED, 2);
+  const wx = 526, wy = tcy + 12, wr = 66;
+  band += scWafer(wx, wy, wr, 13, (i, j) => (Math.hypot(i - 6, j - 6) > 3.9 ? DEFECT : 'die')) + t(wx, wy + wr + 22, L('edge'), 13, RED, 'middle', 800);
   const bottom = Math.max(yEnd + 22 + ev.height, rcy + 38 + rg.height + rn.height, wy + wr + 26) + 6;
   svg += line(`M40 ${ry + 3 * (rh + 7) + rh}V${py}M284 ${ry + 3 * (rh + 7) + rh}V${py}`, AMBER, 1.3, '4 3') + card(16, py, 608, bottom - py, '#ffffff', AMBER) + band;
   return { svg, height: bottom + 10 };

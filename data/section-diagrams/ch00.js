@@ -7,7 +7,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Who does what: how the industry divides the work",
     "type": "pictorial",
     "draw": "industryMap",
-    "phone": "none",
+    "phone": "200 6 240 38;15 55 342 394.2;361 72 264 377.2",
+    "phoneEn": "180 6 280 38;15 55 342 438.4;361 72 264 421.4",
     "captionZh": "晶片分工地圖：設計、製造、封裝測試各由誰負責。",
     "captionEn": "Who does which part: design, manufacturing, assembly and test.",
     "labels": [
@@ -109,7 +110,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Front end and back end",
     "type": "pictorial",
     "draw": "frontBack",
-    "phone": "none",
+    "phone": "15 8 286 161;v 316 30 308 139;16 194 344 164;410 200 180 164",
+    "phoneEn": "15 8 286 184;v 316 30 308 162;16 217 344 190;372 224 256 164",
     "captionZh": "前段與後段的常見分法，以及廠內 FEOL／BEOL 用法",
     "captionEn": "Front end versus back end: the usual split and the in-fab FEOL/BEOL meaning",
     "labels": [
@@ -307,7 +309,8 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "foundryChain",
     "foldSection": true,
-    "phone": "none",
+    "phone": "16 12 234 204;v 258 12 234 204;v 500 12 124 204;308 218.3 16 14.5;60 260 160 38;284 235.8 340 86",
+    "phoneEn": "16 12 234 235;v 258 12 234 235;v 500 12 124 235;308 249.5 16 14.5;60 276 160 68;284 267 340 86",
     "captionZh": "Foundry 2.0 生態系六類分工與各自的演進。",
     "captionEn": "The six Foundry 2.0 ecosystem roles and how each is evolving.",
     "labels": [

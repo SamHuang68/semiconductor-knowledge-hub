@@ -96,7 +96,9 @@
   }
 
   .figure-open { display: none; }
-  .chapter-figure > .figure-phone { display: none; }
+  /* 變數會經 <use> 傳進直排版：同一條線橫排照原層次畫，直排不畫。選擇器只能寫一層，<use> 的複本裡對不到外層 */
+  .wide-only { display: var(--wide-only, inline); }
+  .chapter-figure > .figure-phone { --wide-only: none; display: none; }
   @media screen and (max-width: 760px) {
     .figure-open {
       float: right;

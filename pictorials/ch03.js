@@ -1,6 +1,6 @@
 // ch03 的段落實物示意圖繪製函式（自 pictorials.js 依章拆出，函式內容未改）；共用配色與工具在 pictorials/shared.js。
 // 章節頁經 section-diagrams.js 的 loadSectionDiagrams 只載入本章這一檔。
-import { box, shape, dot, oval, line, go, good, ring, wafer, disc, stack, balls, WARM, SLATE, TEAL as GO } from './scenes.js';
+import { box, shape, dot, oval, line, go, good, ring, wafer, disc, stack, balls, WARM, SLATE, VIOLET, TEAL as GO } from './scenes.js';
 import {
   INK,
   INK_2,
@@ -18,6 +18,7 @@ import {
   latticeIn,
   card,
   textW,
+  midY,
   lawColumns
 } from './shared.js';
 
@@ -62,7 +63,8 @@ function sandToPoly(spec, en, kit) {
       const pw = textW(L('mgPurity'), 11) + 18, py = top + art + 14 + headH + texts[0][1];
       svg += `<rect x="${mid - pw / 2}" y="${py}" width="${pw}" height="19" rx="9.5" fill="${TEAL}"/>` + t(mid, py + 13.5, L('mgPurity'), 11, '#ffffff', 'middle', 700);
     }
-    if (i < 3) svg += arrow(x + w + 2, top + 58, x + w + gap - 2, top + 58, TEAL, 1.8);
+    // 手機在 B、C 之間換列，那支箭頭只留在橫排
+    if (i < 3) { const a = arrow(x + w + 2, top + 58, x + w + gap - 2, top + 58, TEAL, 1.8); svg += i === 1 ? `<g class="wide-only">${a}</g>` : a; }
   });
   // 下排：右邊是電子級多晶矽（接在高溫分解之後），左邊是長晶後的單晶矽；左圖右文，兩格同高
   const y0 = top + rowH + 30, pw = 294, lw = 150, tw = pw - lw - 36;
@@ -96,14 +98,15 @@ function sandToPoly(spec, en, kit) {
     [[[0, 0.56], [0.32, 0.48], [0.42, 1], [0, 1]], -0.45], [[[0.32, 0.48], [0.62, 0.54], [0.72, 1], [0.42, 1]], 1.05], [[[0.62, 0.54], [1, 0.4], [1, 1], [0.72, 1]], 0.25]
   ], poly, [L('purity'), en ? `(${L('nines')})` : `（${L('nines')}）`]);
   svg += panel(16, 'F', 'growth', 'growthNote', [[[[0, 0], [1, 0], [1, 1], [0, 1]], 0]], single, []);
-  svg += arrow(328, y0 + hh + 16 + lh / 2, 312, y0 + hh + 16 + lh / 2, TEAL, 1.8);
+  svg += `<g class="wide-only">${arrow(328, y0 + hh + 16 + lh / 2, 312, y0 + hh + 16 + lh / 2, TEAL, 1.8)}</g>`;
   return { svg, height: Math.ceil(y0 + ph + 10) };
 }
 
 // ch03 從晶棒到晶圓：六格小圖，標籤沿用原本流程方框；折成兩列，第二列由右往左
+// 4.7.0：每格 155 寬、格距拉開，手機三列 A>B、C>D、E>F
 function ingotToWafer(spec, en, kit) {
   const { L, t, para, breakAt, arrow, mark, dim } = tools(spec, en, kit);
-  const w = 186, gap = (608 - 3 * w) / 2;
+  const w = 155, gap = (608 - 3 * w) / 2;
   const art = [
     // 晶棒整形：切掉頭尾（虛線）、側面刻出晶格方向記號
     (x, y) => `<path d="M${x + 30} ${y + 30} l14 -6 v40 l-14 -6 z" fill="#e2e8f0" stroke="${MUTED}" stroke-dasharray="3 2"/><path d="M${x + 156} ${y + 30} l-14 -6 v40 l14 -6 z" fill="#e2e8f0" stroke="${MUTED}" stroke-dasharray="3 2"/>`
@@ -111,14 +114,14 @@ function ingotToWafer(spec, en, kit) {
       + `<path d="M${x + 52} ${y + 27} H${x + 136}" stroke="${BLUE}" stroke-width="2.2"/><path d="M${x + 44} ${y + 14} v60 M${x + 142} ${y + 14} v60" stroke="${RED}" stroke-width="1.2" stroke-dasharray="4 3"/>`,
     // 切片：多條平行線鋸同時穿過晶棒
     (x, y) => `<rect x="${x + 26}" y="${y + 26}" width="96" height="38" fill="${SI}" stroke="${INK_2}"/><ellipse cx="${x + 26}" cy="${y + 45}" rx="6" ry="19" fill="#cbd5e1" stroke="${INK_2}"/>`
-      + Array.from({ length: 8 }, (_, i) => `<path d="M${x + 36 + i * 11} ${y + 14} V${y + 76}" stroke="${INK_2}" stroke-width="1"/>`).join('')
+      + Array.from({ length: 8 }, (_, i) => `<path d="M${x + 44 + i * 10} ${y + 14} V${y + 76}" stroke="${INK_2}" stroke-width="1"/>`).join('')
       + [0, 1, 2].map(i => `<ellipse cx="${x + 138 + i * 12}" cy="${y + 45}" rx="4" ry="19" fill="#e2e8f0" stroke="${INK_2}"/>`).join(''),
     // 研磨與倒角：表面磨平，直角邊緣磨成圓弧
     (x, y) => `<path d="M${x + 24} ${y + 32} H${x + 146} a12 12 0 0 1 0 24 H${x + 24} l4 -6 -4 -6 4 -6 -4 -6 z" fill="${SI}" stroke="${INK_2}"/><path d="M${x + 146} ${y + 32} h12 v24 h-12" fill="none" stroke="${RED}" stroke-dasharray="3 2"/>`
       + [60, 100].map(dx => `<path d="M${x + dx} ${y + 14} v12 M${x + dx - 4} ${y + 22} l4 4 4 -4 M${x + dx} ${y + 74} v-12 M${x + dx - 4} ${y + 66} l4 -4 4 4" fill="none" stroke="${TEAL}" stroke-width="1.3"/>`).join(''),
     // 蝕刻：左半是留下的表面損傷層（鋸齒），右半已被化學液去除
     (x, y) => `<path d="M${x + 24} ${y + 64} V${y + 40} ${Array.from({ length: 8 }, (_, i) => `L${x + 30 + i * 8} ${y + (i % 2 ? 40 : 33)}`).join(' ')} L${x + 92} ${y + 40} H${x + 162} V${y + 64} z" fill="${SI}" stroke="${INK_2}"/>`
-      + [40, 60, 80].map(dx => `<path d="M${x + dx} ${y + 12} c-4 6 -4 9 0 9 s4 -3 0 -9" fill="${BLUE_L}" stroke="${BLUE}"/>`).join('')
+      + [52, 70, 88].map(dx => `<path d="M${x + dx} ${y + 12} c-4 6 -4 9 0 9 s4 -3 0 -9" fill="${BLUE_L}" stroke="${BLUE}"/>`).join('')
       + `<path d="M${x + 92} ${y + 40} H${x + 162}" stroke="${TEAL}" stroke-width="2"/>`,
     // 拋光：表面像鏡子一樣平滑、反光
     (x, y) => `<ellipse cx="${x + 93}" cy="${y + 46}" rx="66" ry="22" fill="#e2e8f0" stroke="${INK_2}"/><path d="M${x + 60} ${y + 52} l18 -14 M${x + 74} ${y + 56} l22 -18 M${x + 98} ${y + 54} l12 -10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>`,
@@ -127,17 +130,17 @@ function ingotToWafer(spec, en, kit) {
       + `<circle cx="${x + 138}" cy="${y + 22}" r="11" fill="${TEAL}"/><path d="M${x + 133} ${y + 22} l4 4 7 -8" fill="none" stroke="#ffffff" stroke-width="2"/>`
   ];
   const keys = [['shape', 'shapeNote'], ['slice', 'sliceNote'], ['lap', 'lapNote'], ['etch', 'etchNote'], ['polish', 'polishNote'], ['clean', 'cleanNote']];
-  const textH = keys.map(([a, b]) => para(0, 0, L(a), w - 16, 12, INK, 'middle', 700).height + para(0, 0, L(b), w - 16, 10.5).height);
-  const rowH = [0, 1].map(r => 90 + Math.max(...textH.slice(r * 3, r * 3 + 3)) + 12);
+  const textH = keys.map(([a, b]) => para(0, 0, L(a), w - 16, 12, INK, 'middle', 700).height + para(0, 0, L(b), w - 10, 11).height);
+  const rowH = [0, 1].map(r => 96 + Math.max(...textH.slice(r * 3, r * 3 + 3)) + 12);
   let svg = '';
   keys.forEach(([a, b], i) => {
     const row = Math.floor(i / 3), col = row === 0 ? i : 2 - (i % 3);
     const x = 16 + col * (w + gap), y = 20 + (row ? rowH[0] + 30 : 0);
-    svg += `<rect x="${x}" y="${y}" width="${w}" height="${rowH[row]}" rx="8" fill="#ffffff" stroke="${LINE}"/>` + art[i](x, y);
-    const head = para(x + w / 2, y + 100, L(a), w - 16, 12, INK, 'middle', 700);
-    svg += head.svg + para(x + w / 2, y + 100 + head.height, L(b), w - 16, 10.5).svg + mark(x + 2, y + 2, 'ABCDEF'[i]);
-    if (i === 2) svg += arrow(x + w / 2, y + rowH[0] + 2, x + w / 2, y + rowH[0] + 28);
-    else if (i < 5) svg += row === 0 ? arrow(x + w + 2, y + 46, x + w + gap - 2, y + 46) : arrow(x - 2, y + 46, x - gap + 2, y + 46);
+    svg += `<rect x="${x}" y="${y}" width="${w}" height="${rowH[row]}" rx="8" fill="#ffffff" stroke="${LINE}"/>` + art[i](x - 15.5, y + 4);
+    const head = para(x + w / 2, y + 106, L(a), w - 16, 12, INK, 'middle', 700);
+    svg += head.svg + para(x + w / 2, y + 106 + head.height, L(b), w - 10, 11).svg + mark(x + 13, y + 13, 'ABCDEF'[i]);
+    if (i === 2) svg += arrow(x + w / 2, y + rowH[0] + 4, x + w / 2, y + rowH[0] + 26, TEAL, 2);
+    else if (i < 5) svg += row === 0 ? arrow(x + w + 16, y + 50, x + w + gap - 16, y + 50, TEAL, 2) : arrow(x - 16, y + 50, x - gap + 16, y + 50, TEAL, 2);
   });
   // 2.25.0（第 3 階段 F 批）：第三列畫出成品晶圓上的 Notch、Wafer ID 與邊緣剖面。
   // 技術審查修正：Notch 與 F 格的晶圓同在下方；厚度只寫正文的「大約是 775 微米」，剖面不按比例
@@ -196,64 +199,68 @@ function waferSizes(spec, en, kit) {
 
 // ch03 特殊晶圓：上方是整片晶圓，框線往下放大晶圓最上面的一小塊；磊晶層延續同一組原子排列，SOI 的絕緣層是沒有晶格的氧化層
 // （4.5.0：層名直接寫在層裡，不再拉引線；標題對齊自己的剖面；各層厚薄未按比例，底部鋸齒表示往下還有）
+// 4.7.0：每個剖面 162 寬，手機上前兩種並排；下半分成兩張卡，左邊說為什麼要放滿，右邊的回收迴圈整圈放在 344 寬以內
 function specialWafers(spec, en, kit) {
   const { L, t, para, breakAt, arrow } = tools(spec, en, kit);
   let svg = '';
-  const cols = [16, 223, 430], cw = 194, sx = 8, sw = cw - 16, zy = 62, base = 126;
+  const cols = [16, 239, 462], sw = 162, zy = 66, base = 132;
   // 原子：步距固定，跨層時落在同一組直行上，才看得出晶格有沒有延續
-  const rows = (x, y0, n, color, nx = 6) => Array.from({ length: n * nx }, (_, k) => dot([color, color], x + 12 + (k % nx) * 12, y0 + Math.floor(k / nx) * 12, 2.5, 0)).join('');
+  const rows = (x, y0, n, color, nx = 5) => Array.from({ length: n * nx }, (_, k) => dot([color, color], x + 9 + (k % nx) * 12, y0 + Math.floor(k / nx) * 12, 2.7, 0)).join('');
   const layer = (m, x, y, h) => box(m, x, y, sw, h);
   // 層名寫在原子右邊的空白處；上下置中
-  const name = (x, y, h, key) => { const p = para(0, 0, L(key), 96, 11), n = Math.round(p.height / 14.3); return para(x + 80, y + h / 2 - ((n - 1) * 14.3) / 2 + 4, L(key), 96, 11, INK, 'start', 600).svg; };
+  const name = (x, y, h, key) => { const p = para(0, 0, L(key), 90, 11), n = Math.round(p.height / 14.3); return para(x + 68, y + h / 2 - ((n - 1) * 14.3) / 2 + 4, L(key), 90, 11, INK, 'start', 600).svg; };
   const slab = (x, y) => shape('si', `M${x} ${y}h${sw}V${zy + base}${Array.from({ length: 8 }, (_, k) => `l${-sw / 16} ${k % 2 ? 5 : -5}l${-sw / 16} ${k % 2 ? -5 : 5}`).join('')}z`);
   const body = [
-    x => slab(x, zy) + rows(x, zy + 12, 9, INK_2, 14),
-    x => slab(x, zy + 48) + rows(x, zy + 60, 5, INK_2, 14) + layer('epi', x, zy, 48) + rows(x, zy + 12, 3, '#1e3a5f') + name(x, zy, 48, 'epiLayer'),
-    x => slab(x, zy + 66) + rows(x, zy + 78, 4, INK_2) + name(x, zy + 66, 54, 'siBase') + layer('ox', x, zy + 34, 32)
-      + [[10, 8], [21, 18], [31, 7], [40, 21], [50, 10], [60, 20], [70, 9], [14, 24], [67, 26], [46, 27]].map(([a, b]) => dot(['#3b82f6', '#3b82f6'], x + a, zy + 34 + b, 2.2, 0)).join('') + name(x, zy + 34, 32, 'insulator')
+    x => slab(x, zy) + rows(x, zy + 11, 9, INK_2, 13),
+    x => slab(x, zy + 53) + rows(x, zy + 59, 5, INK_2, 13) + layer('epi', x, zy, 53) + rows(x, zy + 11, 4, '#1e3a5f') + name(x, zy, 53, 'epiLayer'),
+    x => slab(x, zy + 68) + rows(x, zy + 79, 4, INK_2) + name(x, zy + 68, 54, 'siBase') + layer('ox', x, zy + 34, 34)
+      + [[8, 8], [19, 19], [29, 7], [38, 22], [48, 10], [58, 20], [12, 27], [49, 28], [27, 28]].map(([a, b]) => dot(['#3b82f6', '#3b82f6'], x + a, zy + 34 + b, 2.4, 0)).join('') + name(x, zy + 34, 34, 'insulator')
       + layer('si', x, zy, 34) + rows(x, zy + 11, 2, INK_2) + name(x, zy, 34, 'thinSi')
   ];
-  cols.forEach((c, i) => {
-    const x = c + sx, m = c + cw / 2;
-    // 整片晶圓與放大框
-    svg += disc(m, 24, 66, 'si', 4) + `<path d="M${m - 7} 40L${x} ${zy}M${m + 7} 40L${x + sw} ${zy}" stroke="${MUTED}" stroke-dasharray="3 2.5"/>` + box(['#ffffff', TEAL], m - 7, 32, 14, 9, 1, 1.6) + body[i](x);
-  });
   const texts = [['polished', []], ['epi', ['epiNote']], ['soi', ['soiNote', 'soiLeak', 'soiUse']]];
   let bottom = 0;
-  texts.forEach(([title, notes], i) => {
-    const m = cols[i] + cw / 2;
-    let y = zy + base + 26;
-    const head = para(m, y, L(title), cw, 12.5, INK, 'middle', 700);
-    svg += head.svg; y += head.height + 2;
-    for (const key of notes) { const p = para(m, y, L(key), cw, 11, INK_2); svg += p.svg; y += p.height + 1; }
+  cols.forEach((x, i) => {
+    const m = x + sw / 2;
+    // 整片晶圓與放大框
+    svg += disc(m, 26, 72, 'si', 5) + `<path d="M${m - 8} 43L${x} ${zy}M${m + 8} 43L${x + sw} ${zy}" stroke="${MUTED}" stroke-dasharray="3 2.5"/>` + box(['#ffffff', TEAL], m - 8, 34, 16, 10, 1, 1.8) + body[i](x);
+    const [title, notes] = texts[i], head = para(m, zy + base + 26, L(title), sw, 12.5, INK, 'middle', 700);
+    let y = zy + base + 28 + head.height;
+    svg += head.svg;
+    for (const key of notes) { const p = para(m, y, L(key), sw, 11, INK_2); svg += p.svg; y += p.height + 1; }
     bottom = Math.max(bottom, y);
   });
-  // 2.25.0（第 3 階段 F 批）：下方加「工廠裡很多晶圓不是產品」。批次式機台的晶舟裡，產品晶圓連成一組，空位用擋片補滿；
-  // 控片拿去量測台檢查機台狀態。用過的控片和擋片從晶舟送去研磨，成為再生晶圓，再回到晶舟
+  // 晶舟：一組晶圓插在架子上，13 片由上到下是兩片擋片、一片控片、七片產品、三片擋片
+  const slot = j => (j < 2 || j > 9 ? '#94a3b8' : j === 2 ? BLUE : TEAL);
+  const boat = (x, y, w) => box(['#475569', ''], x - 6, y - 12, w + 12, 5) + box(['#475569', ''], x - 6, y + 12 * 9 + 8, w + 12, 5) + line(`M${x - 3} ${y - 7}V${y + 116}M${x + w + 3} ${y - 7}V${y + 116}`, INK_2, 2)
+    + Array.from({ length: 13 }, (_, j) => line(`M${x} ${y + j * 9}H${x + w}`, slot(j), 4)).join('');
+  // 左卡：批次式機台要放滿，溫度和氣流才會均勻：爐管裡每一片旁邊的加熱與氣流都一樣
+  const B = Math.ceil(bottom + 12), fx = 142, fy = B + 74;
+  svg += t(28, B + 21, L('notProduct'), 12, INK, 'start', 800) + shape(['#ffffff', SLATE], `M${fx - 48} ${fy + 126}V${fy - 14}a48 20 0 0 1 96 0V${fy + 126}Z`, 1.5) + boat(fx - 27, fy, 54)
+    + [-64, 64].map(d => box('steel', fx + d - 8, fy - 22, 16, 148, 2) + Array.from({ length: 7 }, (_, i) => dot('hot', fx + d, fy - 12 + i * 21, 4.4)).join('')).join('') + [-39, 39].map(d => [0, 1, 2].map(i => go(fx + d, fy + 110 - i * 40, fx + d, fy + 82 - i * 40, BLUE, 1.8)).join('')).join('');
+  const f1 = breakAt(fx, fy + 150, en ? L('full1') : `${L('full1')}，`, [], 226, 11, INK, 'middle', 600), f2 = para(fx, fy + 150 + f1.height, L('full2'), 226, 11, INK, 'middle', 600);
+  svg += f1.svg + f2.svg;
+  // 右卡：控片從晶舟拿去檢查機台；用過的控片和擋片送去研磨，成為再生晶圓，沿左緣繞回晶舟的擋片位置
   // （F2 審查修正：原本只有控片走到研磨，迴圈也沒有回到控片與擋片）
-  const B = Math.ceil(bottom + 14), bx0 = 204, bx1 = 252, sy = j => B + 48 + j * 8;
-  svg += card(16, B, 608, 200, LIGHT, LINE) + t(28, B + 20, L('notProduct'), 12, INK, 'start', 800)
-    + `<rect x="${bx0 - 6}" y="${B + 40}" width="${bx1 - bx0 + 12}" height="5" fill="${INK_2}"/><rect x="${bx0 - 6}" y="${sy(12) + 6}" width="${bx1 - bx0 + 12}" height="5" fill="${INK_2}"/>`
-    + `<path d="M${bx0 - 3} ${B + 45} V${sy(12) + 6} M${bx1 + 3} ${B + 45} V${sy(12) + 6}" stroke="${INK_2}" stroke-width="2"/>`
-    + Array.from({ length: 13 }, (_, j) => `<path d="M${bx0} ${sy(j)} H${bx1}" stroke="${j < 2 || j > 9 ? '#94a3b8' : j === 2 ? BLUE : TEAL}" stroke-width="3" stroke-linecap="round"/>`).join('');
-  const bracket = (j0, j1, key, color) => { const m = (sy(j0) + sy(j1)) / 2; return `<path d="M${bx0 - 10} ${sy(j0) - 2} h-4 V${sy(j1) + 2} h4" fill="none" stroke="${color}" stroke-width="1.3"/>` + t(bx0 - 20, m + 4, L(key), 10.5, color, 'end', 700); };
-  svg += bracket(0, 1, 'dummy', MUTED) + bracket(3, 9, 'product', TEAL) + bracket(10, 12, 'dummy', MUTED);
-  const f1 = breakAt(262, B + 92, en ? L('full1') : `${L('full1')}，`, '放滿', 124, 10.5, INK_2, 'start', 400);
-  svg += f1.svg + para(262, B + 92 + f1.height, L('full2'), 124, 10.5, INK_2, 'start').svg;
-  // 控片：從晶舟拿去量測台
-  svg += arrow(bx1 + 6, sy(2), 414, sy(2), BLUE, 1.4) + t(262, sy(2) - 6, L('monitor'), 10.5, BLUE, 'start', 700)
-    + `<rect x="420" y="${B + 44}" width="70" height="42" rx="4" fill="#ffffff" stroke="${INK_2}"/><rect x="436" y="${B + 50}" width="12" height="10" fill="${INK_2}"/><path d="M442 ${B + 60} V${B + 72}" stroke="${BLUE}" stroke-dasharray="2 2"/>`
-    + `<path d="M428 ${B + 74} H458" stroke="${BLUE}" stroke-width="3" stroke-linecap="round"/><circle cx="474" cy="${B + 62}" r="9" fill="#ffffff" stroke="${TEAL}" stroke-width="1.4"/><path d="M474 ${B + 62} l5 -5" stroke="${TEAL}" stroke-width="1.6" stroke-linecap="round"/>`;
-  const ck = para(455, B + 102, L('check'), 130, 10.5, INK, 'middle', 700);
-  svg += ck.svg + para(455, B + 102 + ck.height, L('measure'), 130, 10, INK_2).svg;
-  // 用過的控片和擋片：從晶舟底部沿下緣送到右側研磨；再生晶圓沿上緣回到晶舟頂部
-  svg += `<circle cx="580" cy="${B + 70}" r="20" fill="#e2e8f0" stroke="${INK_2}"/><circle cx="586" cy="${B + 64}" r="8" fill="#ffffff" stroke="${INK_2}"/><path d="M566 ${B + 82} a16 16 0 0 0 22 4" fill="none" stroke="${TEAL}" stroke-width="1.4"/><path d="M588 ${B + 86} l-6 -1 3 5 z" fill="${TEAL}"/>`
-    + breakAt(578, B + 108, L('reclaim'), '回收', 70, 10, INK_2, 'middle', 400).svg
-    + `<path d="M228 ${sy(12) + 11} V${B + 176} H616 V${B + 70} H608" fill="none" stroke="${MUTED}" stroke-width="1.3"/>` + arrow(610, B + 70, 602, B + 70, MUTED, 1.3)
-    + t(420, B + 192, L('used'), 10.5, INK_2, 'middle', 600)
-    + `<path d="M580 ${B + 49} V${B + 30} H228 V${B + 34}" fill="none" stroke="${TEAL}" stroke-width="1.3"/>` + arrow(228, B + 31, 228, B + 39, TEAL, 1.3)
-    + t(404, B + 25, L('reclaimed'), 10.5, TEAL, 'middle', 800);
-  return { svg, height: B + 208 };
+  const RX = 281, bx = 408, bw = 48, by = B + 62, sy = j => by + j * 9, tx0 = 558, gx = 534;
+  svg += boat(bx, by, bw);
+  const bracket = (j0, j1, key, color) => { const p = breakAt(0, 0, L(key), '（', 92, 11), m = midY((sy(j0) + sy(j1)) / 2, p.height, 11); return line(`M${bx - 10} ${sy(j0) - 2}h-4V${sy(j1) + 2}h4`, color, 1.4) + breakAt(bx - 19, m, L(key), '（', 92, 11, color, 'end', 700).svg; };
+  svg += bracket(0, 1, 'dummy', INK_2) + bracket(3, 9, 'product', TEAL) + bracket(10, 12, 'dummy', INK_2);
+  // 量測台：鏡頭往下照著控片，旁邊是讀數
+  svg += t(468, sy(2) - 27, L('monitor'), 11, BLUE, 'start', 700) + go(bx + bw + 8, sy(2), tx0 - 44, sy(2), BLUE, 2) + box(['#ffffff', INK_2], tx0 - 40, sy(2) - 20, 80, 52, 4, 1.4) + box('dark', tx0 - 22, sy(2) - 14, 14, 12) + line(`M${tx0 - 15} ${sy(2) - 1}V${sy(2) + 16}`, VIOLET, 1.8, '2 2.5') + line(`M${tx0 - 31} ${sy(2) + 20}H${tx0 + 1}`, BLUE, 4)
+    + dot(['#ffffff', TEAL], tx0 + 21, sy(2) + 3, 11, 1.6) + line(`M${tx0 + 21} ${sy(2) + 3}l6 -6`, TEAL, 1.8);
+  const cy = sy(2) + 48, ck = para(tx0, cy, L('check'), 128, 11, INK, 'middle', 700), ms = para(tx0, cy + ck.height, L('measure'), 128, 11), gy = Math.max(by + 170, cy + ck.height + ms.height + 32);
+  // 研磨：晶圓壓在轉動的磨盤上
+  const rc = breakAt(0, 0, L('reclaim'), '回收', 92, 11), loopY = gy + 42;
+  svg += ck.svg + ms.svg + go(gx, cy + ck.height + ms.height - 6, gx, gy - 26, SLATE, 1.8) + dot('steel', gx, gy, 22, 1.5) + dot('si', gx + 7, gy - 6, 9, 1.4) + line(`M${gx - 15} ${gy + 6}a16 16 0 0 0 24 8`, TEAL, 1.8) + `<path d="M${gx + 14} ${gy + 9}l-7 .5 4.5 6z" fill="${TEAL}"/>`
+    + breakAt(gx + 28, midY(gy, rc.height, 11), L('reclaim'), '回收', 62, 11, INK_2, 'start', 400).svg;
+  svg += line(`M${bx + bw / 2} ${by + 124}V${gy}H${gx - 34}`, SLATE, 1.8) + go(gx - 38, gy, gx - 25, gy, SLATE, 1.8);
+  const us = para(0, 0, L('used'), 112, 11);
+  svg += para(bx + bw / 2 - 8, midY(gy - 4, us.height, 11), L('used'), 112, 11, INK_2, 'end', 600).svg;
+  const lx = RX + 9, ty = B + 24;
+  svg += line(`M${gx} ${gy + 24}V${loopY + 8}H${lx}V${ty}H${bx + bw / 2}V${by - 26}`, TEAL, 1.8) + go(bx + bw / 2, by - 28, bx + bw / 2, by - 14, TEAL, 1.8) + t(lx + 8, loopY + 2, L('reclaimed'), 11, TEAL, 'start', 800);
+  const end = Math.max(loopY + 18, fy + 150 + f1.height + f2.height);
+  const cards = card(16, B, 252, end - B, LIGHT, LINE) + card(RX, B, 342, end - B, LIGHT, LINE);
+  return { svg: cards + svg, height: Math.ceil(end + 8) };
 }
 
 // ch03 定量物理定律：三欄各畫一個機制。左：拉速與溫梯的比值高，晶棒裡聚集空位（空洞）；比值低，聚集自間隙（差排環）。

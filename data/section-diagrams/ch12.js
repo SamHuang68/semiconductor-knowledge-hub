@@ -7,7 +7,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "The limits of the planar transistor",
     "type": "pictorial",
     "draw": "planarLeak",
-    "phone": "none",
+    "phone": "4 6 344 232;395 28 232 126;395 170 232 40;148 248 344 72",
+    "phoneEn": "4 6 344 232;395 28 232 142;395 184 232 68;148 275 344 72",
     "captionZh": "平面電晶體縮小後的兩條漏電路徑（以 NMOS 示意）",
     "captionEn": "Two leakage paths in a shrinking planar transistor (NMOS shown)",
     "labels": [
@@ -205,10 +206,10 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "GAA: the gate wraps all the way around",
     "type": "pictorial",
     "draw": "gaaFlow",
-    "phone": "9 5 198 132.8;210 5 204.5 132.8;418 5 206 132.8;9 152 198 177;210 152 204.5 177;418 152 206 177;16 340 31 16 + 168 340 42 16 + 319 340 54 16 + 471 340 76 16",
-    "phoneEn": "9 5 198 147.8;210 5 204.5 147.8;418 5 206 147.8;9 167 198 206;210 167 204.5 206;418 167 206 206;16 384 54 17 + 168 384 116 17;319 384 86 17 + 471 384 84 17",
-    "captionZh": "GAA 六步：A、C、D 沿通道，B、E、F 垂直通道剖面",
-    "captionEn": "GAA in six steps: A, C, D cut along the channel; B, E, F cut across it",
+    "phone": "10 5 158 163 > 238 5 158 163;v466 5 158 163 > 10 181.3 158 212;v238 181.3 158 212 > 466 181.3 158 212;14 400 300 20;318 400 300 20",
+    "phoneEn": "10 5 158 191 > 238 5 158 191;v466 5 158 191 > 10 209.9 158 269;v238 209.9 158 269 > 466 209.9 158 269;14 486 300 20;318 486 300 20",
+    "captionZh": "GAA 六步：A、C、D、E 沿通道，B、F 垂直通道剖面",
+    "captionEn": "GAA in six steps: A, C, D, E cut along the channel; B, F cut across it",
     "labels": [
       {
         "key": "epi",
@@ -293,8 +294,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Backside power delivery: moving the power lines to the back",
     "type": "pictorial",
     "draw": "backsidePower",
-    "phone": "6 6 290 135;54 143 160 17;318 6 286 122;376 143 201 17;16.9 192.3 138.2 136.3 > 172.9 192.3 138.2 136.3;v328.9 192.3 138.2 136.3 > 484.9 192.3 138.2 136.3",
-    "phoneEn": "none",
+    "phone": "14 8 298 185;326 8 300 185;16.9 216.3 138.2 136.3 > 172.9 216.3 138.2 136.3;v328.9 216.3 138.2 136.3 > 484.9 216.3 138.2 136.3",
+    "phoneEn": "14 8 298 185;326 8 300 200;16.9 230.6 138.2 164.9 > 172.9 230.6 138.2 164.9;v328.9 230.6 138.2 164.9 > 484.9 230.6 138.2 164.9",
     "captionZh": "正面與背面供電對照，以及背面供電四步（翻面後方向相反）",
     "captionEn": "Front vs. backside power, and the four steps (flipped steps face the other way)",
     "labels": [

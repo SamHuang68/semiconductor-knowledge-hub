@@ -5,7 +5,6 @@ import {
   INK_2,
   LINE,
   TEAL,
-  LIGHT,
   tools,
   GLYPHS,
   glyph,
@@ -15,21 +14,27 @@ import {
 import { box, shape, dot, oval, line, go, wafer, foup, balls, SLATE, WARM, BLUE, VIOLET } from './scenes.js';
 
 
-// 附錄 延伸閱讀：產業標準。八個標準各掛在哪幾章（點陣對照：橫向是相關章節，資料出自本段表格）。同一列有兩章時只畫兩顆實心點，不畫連線
+// 附錄 延伸閱讀：產業標準。八個標準分兩欄，每列右端是相關章節的編號牌（資料出自本段表格），編號就在標準旁邊，不必跨欄對照。
+// 每欄寬 296，手機直接上下排成一張清單（4.7.0，取代原本大半空白的點陣）
 function standardsMap(spec, en, kit) {
-  const { L, t, para, icon } = tools(spec, en, kit);
-  const y0 = 12, cols = [['ch1', 1], ['ch18', 18], ['ch20', 20], ['ch22', 22], ['ch23', 23]], cx0 = 420, cs = 46;
-  const rows = [['s1', 'c1', [1], 'particle'], ['s2', 'c2', [1, 23], 'tower'], ['s3', 'c3', [23], 'network'], ['s4', 'c4', [20], 'drop'], ['s5', 'c5', [20], 'box'], ['s6', 'c6', [18], 'tag'], ['s7', 'c7', [22], 'shield-check'], ['s8', 'c8', [22], 'car']];
-  let svg = t(cx0 + 2 * cs, y0 + 14, L('related'), 11, INK, 'middle', 700) + cols.map(([k], i) => t(cx0 + i * cs, y0 + 34, L(k), 11, TEAL, 'middle', 800)).join('');
-  let y = y0 + 46;
-  rows.forEach(([s, c, chs, ic], i) => {
-    const p = para(52, y + 32, L(c), 330, 10, INK_2, 'start'), rh = Math.max(40, 24 + p.height + 4);
-    if (i % 2 === 0) svg += `<rect x="16" y="${y}" width="608" height="${rh}" fill="${LIGHT}"/>`;
-    svg += (GLYPHS[ic] ? glyph : icon)(ic, 22, y + 8, 22, TEAL) + t(52, y + 18, L(s), 11, INK, 'start', 700) + p.svg;
-    svg += cols.map(([, n], j) => `<circle cx="${cx0 + j * cs}" cy="${y + rh / 2}" r="${chs.includes(n) ? 7 : 2}" fill="${chs.includes(n) ? TEAL : LINE}"/>`).join('');
-    y += rh;
+  const { L, t, breakAt, icon } = tools(spec, en, kit);
+  const y0 = 12, w = 296, bw = 28;
+  const rows = [['s1', 'c1', ['ch1'], 'particle'], ['s2', 'c2', ['ch1', 'ch23'], 'tower'], ['s3', 'c3', ['ch23'], 'network'], ['s4', 'c4', ['ch20'], 'drop'], ['s5', 'c5', ['ch20'], 'box'], ['s6', 'c6', ['ch18'], 'tag'], ['s7', 'c7', ['ch22'], 'shield-check'], ['s8', 'c8', ['ch22'], 'car']];
+  const text = (i, x = 0, y = 0) => breakAt(x, y, L(rows[i][1]), '可用率', w - 62 - rows[i][2].length * (bw + 5), 11, INK_2, 'start');
+  // 左右兩欄同一列等高
+  const rh = [0, 1, 2, 3].map(k => Math.max(text(k).height, text(k + 4).height) + 34);
+  let svg = '', y = y0 + 22;
+  svg += [16, 328].map(x => t(x + w - 6, y0 + 12, L('related'), 11.5, TEAL, 'end', 700)).join('');
+  [0, 1, 2, 3].forEach(k => {
+    [k, k + 4].forEach((i, side) => {
+      const [s, , chs, ic] = rows[i], x = side ? 328 : 16, h = rh[k], p = text(i), ty = y + (h - p.height - 17) / 2 + 12;
+      svg += card(x, y, w, h, '#ffffff', LINE, 7) + `<rect x="${x + 7}" y="${y + h / 2 - 17}" width="34" height="34" rx="7" fill="#ccfbf1"/>` + (GLYPHS[ic] ? glyph : icon)(ic, x + 12, y + h / 2 - 12, 24, TEAL)
+        + t(x + 50, +ty.toFixed(1), L(s), 12, INK, 'start', 700) + text(i, x + 50, +(ty + 16).toFixed(1)).svg;
+      svg += chs.map((n, j) => { const bx = x + w - 8 - (chs.length - j) * (bw + 5) + 5; return `<rect x="${bx}" y="${y + h / 2 - 13}" width="${bw}" height="26" rx="6" fill="${TEAL}"/>` + t(bx + bw / 2, y + h / 2 + 4.6, L(n), 13, '#ffffff', 'middle', 800); }).join('');
+    });
+    y += rh[k] + 7;
   });
-  return { svg, height: y + 10 };
+  return { svg, height: y + 5, phone: [16, 328].map(x => `${x - 1} ${y0} ${w + 2} ${y - y0 - 6}`).join(';') };
 }
 
 // 國際標準與會議：六張小圖，每張 176 × 88，不放文字

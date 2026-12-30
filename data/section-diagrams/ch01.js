@@ -7,7 +7,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Who works in a fab",
     "type": "pictorial",
     "draw": "fabRoles",
-    "phone": "none",
+    "phone": "16.7 9 342.6 378;360.7 9 264.4 378",
     "captionZh": "八種常見職務各自負責生產線上的哪一塊。",
     "captionEn": "What each of the eight common roles looks after along the line.",
     "labels": [
@@ -64,8 +64,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Tools: the stars of the fab",
     "type": "pictorial",
     "draw": "toolTypes",
-    "phone": "23 14 236 192;381 13 200 193;15 232 142 25;165 232 321 22.5;v 15 292.5 140 103;v 172 274.5 296 137;v 485 292.5 140 103;84 434 135 23;222.5 426 312 61",
-    "phoneEn": "23 14 236 192;367 13 238 193;15 232 161 25;186 232 265 22.5;v 15 292.5 140 147;v 172 274.5 296 151;v 485 292.5 140 133;84 462 135 24;222.5 452 108 62;344 460 238 47",
+    "phone": "118 14 168 218 + 362 14 156 218;15 247 142 24 + 409.5 247 80 24;165 247 237 23.6;v 14.8 305.2 140.5 107;v 171.3 287 296.8 140;v 484.5 304.8 140.5 107;14.5 423.5 333 86.5",
+    "phoneEn": "118 14 168 233 + 362 14 156 233;15 262 162 24 + 393.4 262 80 24;185.2 262 200.4 23.6;v 14.8 320.2 140.5 149;v 171.3 302 296.8 154;v 484.5 319.8 140.5 135;14.5 481 333 96",
     "captionZh": "單片式與批次式機台，以及保養後要先 Qual 才能生產",
     "captionEn": "Single-wafer and batch tools, and why a tool needs a qual after maintenance",
     "labels": [
@@ -313,7 +313,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "The lifeblood of the fab: facilities",
     "type": "pictorial",
     "draw": "facilities",
-    "phone": "none",
+    "phone": "14.5 10 343.5 430;360 48 265.4 368.4",
+    "phoneEn": "14.5 10 343.5 471;360 48 265.4 409.4",
     "captionZh": "廠務供應機台的資源，以及要處理的廢氣廢液",
     "captionEn": "What the facilities team supplies to a tool, and the waste it handles",
     "labels": [
@@ -410,7 +411,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "How a fab measures its performance",
     "type": "pictorial",
     "draw": "cycleTime",
-    "phone": "none",
+    "phone": "14 10 330 40;14.5 58.8 199 289;220.5 58.8 199 289;426.5 58.8 199 289",
+    "phoneEn": "14 10 330 54;14.5 73 199 318;220.5 73 199 318;426.5 73 199 318",
     "captionZh": "拉長生產週期的三件事：排隊、插隊與沒湊滿就開機",
     "captionEn": "Three things that stretch cycle time: queues, hot lots and early batch runs",
     "labels": [

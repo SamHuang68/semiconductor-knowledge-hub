@@ -64,11 +64,18 @@ function watVsCp(spec, en, kit) {
   return { svg, height: yb + 26 };
 }
 
+// 晶圓圖轉錯方向（交給封裝、常見異常兩圖共用）：實體晶圓缺口朝下，晶粒畫真實的好壞；
+// 晶圓圖是疊在上面的一張透明片，缺口轉到左側，只帶著「判為不良」的叉號。於是壞的沒被標、好的被打叉
+const MAP_BADS = new Set(['4,1', '3,2', '4,2', '5,2', '1,4']);
+const realWafer = (cx, cy, r, dies, bad) => waferTop(cx, cy, r, '#f1f5f9') + dies.map(d => box(bad.has(`${d.i},${d.j}`) ? 'hot' : 'die', cx + d.x + 0.9, cy + d.y + 0.9, d.s - 1.8, d.s - 1.8, 0, 0.8)).join('');
+const turnedSheet = (cx, cy, r, dies, marks) => `<path d="M${cx - r} ${cy - 5}l7 5 -7 5A${r} ${r} 0 1 0 ${cx - r} ${cy - 5}Z" fill="${BLUE}" fill-opacity=".07" stroke="${BLUE}" stroke-width="1.5" stroke-dasharray="5 3"/><path d="M${cx - r - 1} ${cy - 5.5}l8 5.5 -8 5.5z" fill="${BLUE}"/>`
+  + dies.filter(d => marks.has(`${d.i},${d.j}`)).map(d => xmark(cx + d.x + d.s / 2, cy + d.y + d.s / 2, d.s * 0.27, INK)).join('');
+
 // ch19 晶圓圖交給封裝：A 電子晶圓圖與實體晶圓（晶粒全部同一種灰，看不出好壞）各有條碼與方向記號，一起送到封裝廠；
 // 封裝廠裡先核對編號、再對方向，對齊後吸嘴只停在合格的位置上方。下方警示：晶圓圖轉了 90°，好壞排列刻意不對稱（技術審查修正）
 function mapToPack(spec, en, kit) {
   const { L, t, para, breakAt, arrow, icon } = tools(spec, en, kit);
-  const n = 7, BADS = new Set(['2,1', '1,2', '2,2', '3,2', '5,4']);
+  const n = 7, BADS = MAP_BADS;
   let svg = t(16, 28, L('after'), 13, INK, 'start', 800);
   const tr = para(16, 46, L('travel'), 200, 10.5, INK_2, 'start');
   svg += tr.svg;
@@ -98,26 +105,35 @@ function mapToPack(spec, en, kit) {
   b += c2.svg + c3.svg;
   // 對齊後挑晶粒：晶圓圖半透明疊在實體晶圓上，吸嘴只停在合格的位置
   const ox = 538, oy = top1 + 92, orr = 40;
-  const good = dieAt(ox, oy, orr, n, '4,4');
+  const good = dieAt(ox, oy, orr, n, '2,4');
   b += mapWafer(ox, oy, orr, n, BADS, 'gray') + mapWafer(ox, oy, orr, n, BADS, 'overlay') + nozzle(good.x + good.s / 2, good.y - 1, TEAL)
     + arrow(hx + 222, oy, ox - orr - 8, oy, MUTED, 1.4);
   const pk = para(ox, oy + orr + 20, L('pick'), 160, 10.5, INK, 'middle', 600), kg = breakAt(ox, oy + orr + 22 + pk.height, L('kgd'), '已知', 160, 10.5, TEAL, 'middle', 800);
   b += pk.svg + kg.svg;
   const bottom1 = Math.max(yy + 4 + c3.height, oy + orr + 22 + pk.height + kg.height, cy + 62 + m1.height + m2.height) + 8;
   svg += `<rect x="${hx}" y="${top1}" width="${624 - hx}" height="${bottom1 - top1}" rx="10" fill="none" stroke="${MUTED}" stroke-dasharray="6 4"/>` + icon('package', 600, top1 + 8, 18, MUTED) + b;
-  // 下：如果對應錯了（晶圓圖轉了 90°）
-  const wy0 = bottom1 + 16, wcy = wy0 + 92;
+  // 下：如果對應錯了。晶圓圖順時針轉了 90°（缺口由下轉到左），疊在沒有轉的實體晶圓上；
+  // 右側兩列是結果：沒被打叉的壞晶粒（橘）被吸起來封裝，被打叉的好晶粒（青）掉進廢料桶
+  const wy0 = bottom1 + 16, wcy = wy0 + 98, wr = 52, wx = 230, dies = fullDies(0, 0, wr, n), RB = rot90(BADS, n);
+  const cell = key => dies.find(d => `${d.i},${d.j}` === key), wrongPick = cell('5,2'), thrown = cell('5,4');
   let w = t(30, wy0 + 24, L('wrong'), 12.5, RED, 'start', 800) + t(30 + textW(L('wrong'), 12.5) + 14, wy0 + 24, L('onlyData'), 10.5, INK_2, 'start', 600);
-  w += mapWafer(96, wcy, 40, n, BADS, 'map') + t(96, wcy + 58, L('mapT'), 10.5, BLUE, 'middle', 700);
-  const RB = rot90(BADS, n), wx = 266;
-  w += mapWafer(wx, wcy, 40, n, BADS, 'gray') + mapWafer(wx, wcy, 40, n, RB, 'overlay');
-  w += `<path d="M${152} ${wcy} h40" stroke="${MUTED}" stroke-dasharray="3 3"/><path d="M${170} ${wcy - 10} a10 10 0 1 1 -6 18" fill="none" stroke="${RED}" stroke-width="1.4"/><path d="M${161} ${wcy + 14} l4 6 l3 -7 z" fill="${RED}"/>`;
-  const wrongPick = dieAt(wx, wcy, 40, n, '2,2'), thrown = dieAt(wx, wcy, 40, n, '4,2');
-  w += nozzle(wrongPick.x + wrongPick.s / 2, wrongPick.y - 1, RED) + `<rect x="${thrown.x - 1}" y="${thrown.y - 1}" width="${thrown.s + 2}" height="${thrown.s + 2}" fill="none" stroke="${RED}" stroke-width="1.6"/>`;
-  const bd = para(380, wcy - 22, L('bad'), 236, 10.5, RED, 'start', 700), gd = para(380, wcy + 22, L('good'), 236, 10.5, RED, 'start', 700);
-  w += `<path d="M${wrongPick.x + wrongPick.s / 2 + 6} ${wrongPick.y - 18} L376 ${wcy - 26}" stroke="${RED}" stroke-dasharray="2 2"/><path d="M${thrown.x + thrown.s + 2} ${thrown.y + thrown.s / 2} L376 ${wcy + 18}" stroke="${RED}" stroke-dasharray="2 2"/>` + bd.svg + gd.svg;
-  const wb = wcy + 70;
-  svg += card(16, wy0, 608, wb - wy0, '#fff1f2', RED) + w;
+  w += mapWafer(84, wcy, 40, n, BADS, 'map') + fullDies(84, wcy, 40, n).filter(d => BADS.has(`${d.i},${d.j}`)).map(d => xmark(d.x + d.s / 2, d.y + d.s / 2, 2.9, INK)).join('') + t(84, wcy + 64, L('mapT'), 10.5, BLUE, 'middle', 700);
+  // 轉了四分之一圈：從下方的缺口轉到左側
+  w += `<path d="M80 ${wcy + 47}A47 47 0 0 1 ${37.4} ${wcy + 8}" fill="none" stroke="${RED}" stroke-width="2"/><path d="M36.6 ${wcy + 1}l-3.6 9h8.6z" fill="${RED}"/>` + go(134, wcy, 158, wcy, RED, 2);
+  w += realWafer(wx, wcy, wr, dies, BADS) + turnedSheet(wx, wcy, wr + 7, dies, RB);
+  const out = (d, y) => { const x = wx + d.x, y0 = wcy + d.y; return `<rect x="${(x - 0.6).toFixed(1)}" y="${(y0 - 0.6).toFixed(1)}" width="${(d.s + 1.2).toFixed(1)}" height="${(d.s + 1.2).toFixed(1)}" fill="none" stroke="${RED}" stroke-width="2.2"/>`; };
+  w += out(wrongPick) + out(thrown);
+  const y1 = wcy - 24, y2 = wcy + 36, ax = 326;
+  // 上列：吸嘴吸著壞晶粒，放進封裝
+  let ends = nozzle(ax, y1 - 7, INK_2) + box('hot', ax - 7, y1 - 6, 14, 14, 0, 1.2) + go(ax + 16, y1 + 1, ax + 38, y1 + 1, RED, 1.8)
+    + [0, 1, 2, 3].map(k => line(`M${ax + 52 + k * 9} ${y1 + 13}v6`, INK_2, 2)).join('') + box('mold', ax + 44, y1 - 10, 43, 23, 2) + box('hot', ax + 58.5, y1 - 5.5, 14, 14, 0, 1.2);
+  // 下列：好晶粒被打叉，掉進廢料桶
+  ends += box('die', ax - 7, y2 - 6, 14, 14, 0, 1.2) + xmark(ax, y2 + 1, 4, INK) + go(ax + 16, y2 + 1, ax + 38, y2 + 1, RED, 1.8)
+    + box('die', ax + 58.5, y2 - 13, 14, 14, 0, 1.2) + xmark(ax + 65.5, y2 - 6, 4, INK) + shape('steel', `M${ax + 46} ${y2 - 4}H${ax + 85}L${ax + 80} ${y2 + 20}H${ax + 51}Z`) + line(`M${ax + 42} ${y2 - 4}H${ax + 89}M${ax + 59} ${y2 + 2}l1.4 13M${ax + 72} ${y2 + 2}l-1.4 13`, SLATE, 2);
+  const tx = ax + 100, bd = para(0, 0, L('bad'), 186, 11.5, RED, 'start', 700), gd = para(0, 0, L('good'), 186, 11.5, RED, 'start', 700);
+  ends += para(tx, y1 + 13 - bd.height / 2, L('bad'), 186, 11.5, RED, 'start', 700).svg + para(tx, y2 + 13 - gd.height / 2, L('good'), 186, 11.5, RED, 'start', 700).svg;
+  const wb = wcy + 78, tie = (d, y) => `<path class="wide-only" d="M${(wx + d.x + d.s + 1).toFixed(1)} ${(wcy + d.y + d.s / 2).toFixed(1)} L${ax - 12} ${y}" stroke="${RED}" stroke-width="1.4" stroke-dasharray="3 2.5"/>`;
+  svg += card(16, wy0, 608, wb - wy0, '#fff4ea', RED) + w + tie(wrongPick, y1 + 1) + tie(thrown, y2 + 1) + ends;
   return { svg, height: wb + 10 };
 }
 
@@ -137,11 +153,13 @@ function probeProblems(spec, en, kit) {
       + `<path d="M${cx - 40} ${ay + 4} L${cx - 12} ${ay + 44}" stroke="${MUTED}" stroke-width="1.6" stroke-dasharray="3 2" stroke-linecap="round"/>`,
     cx => [[cx - 50, 34], [cx + 10, 20]].map(([x, hgt], i) => `<rect x="${x}" y="${ay + 2}" width="40" height="28" rx="3" fill="${LIGHT}" stroke="${INK_2}"/><rect x="${x + 6}" y="${ay + 7}" width="18" height="10" rx="1.5" fill="#ffffff" stroke="${INK_2}" stroke-width=".7"/>`
       + `<rect x="${x + 10}" y="${ay + 72 - hgt}" width="20" height="${hgt}" fill="${i ? AMBER_L : TEAL_L}" stroke="${i ? AMBER : TEAL}"/>`).join('') + `<path d="M${cx - 54} ${ay + 72} H${cx + 54}" stroke="${INK_2}"/>`,
-    cx => { const mx = cx - 10, my = ay + 38, rr = 30, nn = 7, B = new Set(['2,1', '1,2', '2,2', '3,2', '5,4']);
-      const pickD = dieAt(mx, my, rr, nn, '2,2');
-      return mapWafer(mx, my, rr, nn, B, 'gray') + mapWafer(mx, my, rr, nn, rot90(B, nn), 'overlay') + nozzle(pickD.x + pickD.s / 2, pickD.y - 1, RED)
-        + `<path d="M${mx + rr + 4} ${my - 6} a9 9 0 1 1 -4 14" fill="none" stroke="${RED}" stroke-width="1.3"/><path d="M${mx + rr - 3} ${my + 6} l4 6 l3 -6 z" fill="${RED}"/>`
-        + barcode(cx + 26, ay + 4, 18, 8, BLUE) + barcode(cx + 26, ay + 16, 18, 8, INK_2, true) + xmark(cx + 52, ay + 14, 3.5, RED); }
+    // 晶圓圖錯置：同「交給封裝」的畫法，晶粒放大成四格一列。透明片的缺口在左，壞的（橘）沒被打叉，被吸走
+    cx => { const mx = cx - 27, my = ay + 38, rr = 30, s = 12.6, grid = [];
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i % 3 || j % 3)) grid.push({ i, j, s, x: (i - 2) * s, y: (j - 2) * s });
+      const real = new Set(['2,0', '2,1', '3,1']), px = mx + s, py = my - s, qx = cx + 40, qy = ay + 54;
+      return realWafer(mx, my, rr, grid, real) + turnedSheet(mx, my, rr + 5, grid, rot90(real, 4)) + box(['#ffffff', RED], px + 0.9, py + 0.9, s - 1.8, s - 1.8, 0, 1.2)
+        + go(px + s + 1, py + 8, qx - 10, qy + 5, RED, 1.6) + nozzle(qx, qy, INK_2) + box('hot', qx - 6.5, qy + 1, 13, 13, 0, 1.2)
+        + barcode(cx + 26, ay + 1, 18, 8, BLUE) + barcode(cx + 26, ay + 13, 18, 8, INK_2, true) + xmark(cx + 53, ay + 11, 3.5, RED); }
   ];
   const parts = [0, 1, 2, 3].map(i => {
     const nm = para(0, 0, L(`n${i}`), cw - 16, 11, INK, 'middle', 700), cs = para(0, 0, L(`c${i}`), cw - 16, 10, INK_2), rs = para(0, 0, L(`r${i}`), cw - 16, 10.5, RED, 'middle', 700);
@@ -217,10 +235,11 @@ function watKeys(spec, en, kit) {
   const wx = 60, wy = 58, wr = 46, zt = 124, lt = 154, lb = 266, zb = 288, lc = 200;
   const keys = para(134, 34, L('keys'), 470, 14, INK, 'start', 800);
   let svg = waferTop(wx, wy, wr, '#f1f5f9') + fullDies(wx, wy, wr, 6).map(d => `<rect x="${(d.x + 1.3).toFixed(1)}" y="${(d.y + 1.3).toFixed(1)}" width="${(d.s - 2.6).toFixed(1)}" height="${(d.s - 2.6).toFixed(1)}" fill="#e2e8f0" stroke="${MUTED}" stroke-width=".6"/>`).join('');
-  svg += `<path d="M${wx - 12} ${wy + 6} L16 ${zt} M${wx + 12} ${wy + 6} L624 ${zt}" stroke="${AMBER}" stroke-dasharray="4 3"/><rect x="${wx - 12}" y="${wy - 6}" width="24" height="12" fill="none" stroke="${AMBER}" stroke-width="1.6"/>`
+  svg += `<path class="wide-only" d="M${wx - 12} ${wy + 6} L16 ${zt} M${wx + 12} ${wy + 6} L624 ${zt}" fill="none" stroke="${AMBER}" stroke-dasharray="4 3"/><rect x="${wx - 12}" y="${wy - 6}" width="24" height="12" fill="none" stroke="${AMBER}" stroke-width="1.6"/>`
     + keys.svg + para(134, 38 + keys.height, L('notProduct'), 470, 11.5, INK_2, 'start').svg;
   svg += box(['#e2e8f0', MUTED], 16, zt, 608, lt - zt) + box(['#e2e8f0', MUTED], 16, lb, 608, zb - lb) + box(['#ffffff', LINE], 16, lt, 608, lb - lt);
-  svg += t(616, zt + 19, L('dies'), 11.5, INK_2, 'end', 700) + t(616, zb - 7, L('dies'), 11.5, INK_2, 'end', 700) + para(618, lc, L('scribe'), 44, 11, INK_2, 'end', 700).svg;
+  // 上排的「晶粒」標在左半段：手機切成左右兩段後，兩段都有名稱
+  svg += t(236, zt + 19, L('dies'), 11.5, INK_2, 'middle', 700) + t(616, zb - 7, L('dies'), 11.5, INK_2, 'end', 700) + para(618, lc, L('scribe'), 44, 11, INK_2, 'end', 700).svg;
   const pad = (x, y) => box('al', x - 9, y - 9, 18, 18, 0, 1) + line(`M${x - 3} ${y + 1}h6`, MUTED, 2);
   // 金屬連線：粗灰線描邊
   const wire = d => line(d, '#6b7280', 5.6) + line(d, '#e5e7eb', 3.6);
@@ -249,7 +268,7 @@ function watKeys(spec, en, kit) {
   const pH = ['pTr', 'pRC'].map(k => para(0, 0, L(k), 176, 11, BLUE, 'start', 700).height);
   const q1 = para(246, y1 + 20, L('reflect'), 196, 11.5, TEAL, 'start', 800), iy = y1 + 18 + q1.height;
   const q2 = para(246, iy + 44, en ? `${L('shift1')} ${L('shift2')}` : `${L('shift1')}${L('shift2')}`, 200, 11, INK_2, 'start');
-  const g1 = breakAt(478, y1 + 58, L('gate'), '通常', 140, 11, RED, 'start', 700);
+  const gateRow = y => breakAt(478, y, L('gate'), '通常', 140, 11, RED, 'start', 700), g1 = gateRow(0);
   const h = Math.max(28 + pH[0] + pH[1], iy + 44 + q2.height - y1, 58 + g1.height) + 2, py = y1 + (h - pH[0] - pH[1] - 10) / 2 + 11;
   const p1 = para(36, py, L('pTr'), 176, 11, BLUE, 'start', 700), p2 = para(36, py + 10 + pH[0], L('pRC'), 176, 11, AMBER, 'start', 700);
   svg += card(cols[0][0], y1, cols[0][1], h) + box([BLUE_L, BLUE], 24, py - 8.5, 8, 8) + box([AMBER_L, AMBER], 24, py + 1.5 + pH[0], 8, 8) + p1.svg + p2.svg;
@@ -259,20 +278,22 @@ function watKeys(spec, en, kit) {
   svg += [0, 1, 2].map(k => box('si', ic[k], ib - 6, 46, 7)).join('') + box('poly', ic[0] + 17, ib - 22, 10, 16) + line(`M${ic[0] + 12} ${ib - 6}V${ib - 24}H${ic[0] + 33}V${ib - 6}`, INK_2, 1, '2 2')
     + box('ox', ic[1], ib - 15, 46, 9) + line(`M${ic[1]} ${ib - 22}H${ic[1] + 46}`, INK_2, 1, '2 2')
     + box('si', ic[2], ib - 22, 46, 23) + [[4, 5], [12, 5], [20, 5], [8, 11], [16, 11], [4, 17], [12, 17], [28, 6], [38, 11], [30, 17]].map(([a, b]) => dot([VIOLET, ''], ic[2] + 2 + a, ib - 22 + b, 1.7)).join('');
-  svg += arrow(455, y1 + h / 2, 466, y1 + h / 2, MUTED, 1.4) + card(cols[2][0], y1, cols[2][1], h, '#fff4ea', RED) + waferTop(494, y1 + 26, 16, '#f1f5f9') + fullDies(494, y1 + 26, 16, 5).map(d => box(['#e2e8f0', MUTED], d.x + 0.6, d.y + 0.6, d.s - 1.2, d.s - 1.2, 0, 0.5)).join('')
-    + go(516, y1 + 26, 540, y1 + 26, RED, 1.8) + bad(554, y1 + 26, 10) + g1.svg;
+  const gy = y1 + (h - 46 - g1.height) / 2 + 16; // 第三格的圖與文字一起上下置中
+  svg += arrow(455, y1 + h / 2, 466, y1 + h / 2, MUTED, 1.4) + card(cols[2][0], y1, cols[2][1], h, '#fff4ea', RED) + waferTop(494, gy, 16, '#f1f5f9') + fullDies(494, gy, 16, 5).map(d => box(['#e2e8f0', MUTED], d.x + 0.6, d.y + 0.6, d.s - 1.2, d.s - 1.2, 0, 0.5)).join('')
+    + go(516, gy, 540, gy, RED, 1.8) + bad(554, gy, 10) + gateRow(gy + 32).svg;
   return { svg, height: y1 + h + 10 };
 }
 
 // ch19 晶圓測試、探針卡與 3D KGD 條例總覽：五張側剖面，探針疏密只做定性示意；
 // 每格只放一個節距與一個針數（取自正文表格）；懸臂式的節距用正文原句標明是細節距產品的值；
 // 內建自我測試畫成晶粒內的一塊電路區塊；不放 Cobra 等商用名稱。
-// 4.5.0：改成上三下二，針尖與焊墊放大；懸臂式改成從環氧樹脂環水平伸出、近乎平躺的長針（正文「水平傾斜鎢合金／鈹銅探針」），焊墊上留下拉長的針跡
+// 4.5.0：針尖與焊墊放大；懸臂式改成從環氧樹脂環水平伸出、近乎平躺的長針（正文「水平傾斜鎢合金／鈹銅探針」），焊墊上留下拉長的針跡
+// 4.7.0：每格改成左圖右字，兩欄三列；各格圖同一比例，微機電探針的間距直接比得出比垂直式密。第五種的說明另放一格，手機一格一列
 function probeCards(spec, en, kit) {
-  const { L, t, para, lines, breakAt } = tools(spec, en, kit);
+  const { L, t, para, breakAt } = tools(spec, en, kit);
   const cols = [
     ['watCard', [['kelvin', INK, 600], ['pcm', TEAL, 600], ['pinsW', INK_2, 400]]],
-    ['cantilever', [['scrub', INK, 600], ['wbPad', TEAL, 600], ['pitchC', INK, 700, '細節距'], ['pinsC', INK_2, 400]]],
+    ['cantilever', [['scrub', INK, 600, '（'], ['wbPad', TEAL, 600, '（'], ['pitchC', INK, 700, ['細節距', '適用節距']], ['pinsC', INK_2, 400]]],
     ['vertName', [['buckled', INK, 600], ['flipBump', TEAL, 600], ['pitchV', INK, 700], ['pinsV', INK_2, 400]]],
     ['memsName', [['memsNeedle', INK, 600], ['ubump', TEAL, 600], ['pitchM', INK, 700], ['pinsM', INK_2, 400]]],
     ['preBond', [['bondPad', INK, 600], ['noProbe', RED, 700], ['sacrificial', AMBER, 600], ['bist', TEAL, 600]]]
@@ -282,7 +303,7 @@ function probeCards(spec, en, kit) {
   const board = (x, w) => box('dark', x, 4, w, 11, 2);
   const probe = (d, sw = 2) => line(d, INK, sw);
   const chip = (x, w, y) => box('si', x, y, w, 118 - y) + box('die', x, y - 7, w, 7);
-  // 各格的畫布寬 180（上列）或 283（下列），高 122
+  // 前四格的畫布寬 180，第五格寬 283，高 122
   const art = [
     // 兩邊是晶粒，中間凹下的是切割道；每個測試鍵焊墊各接一對針（粗的通電流、細的量電壓）
     () => box('si', 0, 92, 180, 26) + box('die', 0, 80, 52, 12) + box('die', 128, 80, 52, 12) + box('ox', 52, 86, 76, 6) + box('cu', 58, 82, 26, 6) + box('cu', 96, 82, 26, 6) + line('M84 88.5h12', '#be185d', 3) + board(16, 148)
@@ -291,7 +312,7 @@ function probeCards(spec, en, kit) {
     () => chip(46, 88, 96) + box('al', 50, 82, 30, 7) + box('al', 100, 82, 30, 7) + [[1, 0], [-1, 180]].map(([d, o]) => shape(['#ffffff', '#6b7280'], `M${o + d * 55} 81.6l${d * 2} 4h${d * 16}l${d * 2} -4Z`, 1) + shape('al', `M${o + d * 75} 82l${d * 0.8} -4 ${d * 3} 1 ${d * 1} 3Z`, 1)).join('')
       + board(0, 62) + board(118, 62) + probe('M9 15V46L74 62L71 84', 2.4) + probe('M171 15V46L106 62L109 84', 2.4) + box('res', 3, 15, 32, 38, 2) + box('res', 145, 15, 32, 38, 2),
     () => chip(12, 156, 106) + board(6, 168) + [30, 60, 90, 120, 150].map(x => dot('al', x, 92, 7.4) + probe(`M${x} 15V28C${x + 11} 42 ${x + 11} 56 ${x} 68V84.6`, 2.2)).join('') + box('steel', 6, 24, 168, 5) + box('steel', 6, 66, 168, 5),
-    () => chip(24, 235, 106) + board(14, 255) + box('steel', 14, 44, 255, 5) + Array.from({ length: 22 }, (_, i) => { const x = 36 + i * 10; return box('cu', x - 2.4, 93, 4.8, 6, 0, 0.7) + dot('al', x, 91.4, 2.7, 0.7) + probe(`M${x - 3} 15V46L${x} 88.6`, 1.3); }).join(''),
+    () => chip(8, 164, 106) + board(4, 172) + box('steel', 4, 44, 172, 5) + Array.from({ length: 15 }, (_, i) => { const x = 20 + i * 10; return box('cu', x - 2.4, 93, 4.8, 6, 0, 0.7) + dot('al', x, 91.4, 2.7, 0.7) + probe(`M${x - 3} 15V46L${x} 88.6`, 1.3); }).join(''),
     // 銅墊與介電質齊平，不准下針；只有旁邊的犧牲測試墊可以扎；晶粒內有自我測試電路
     () => box('si', 20, 88, 243, 30) + box('ox', 20, 76, 243, 12) + Array.from({ length: 11 }, (_, i) => box('cu', 32 + i * 14, 76, 8, 9, 0, 0.8)).join('') + box('res', 206, 70, 42, 8) + box('die', 34, 94, 96, 18, 3) + line('M42 100h20v6h14v-6h18v6h26', TEAL, 1.6)
       + board(14, 255) + probe('M227 15V64', 1.2) + needleAt(227, 71, 40, 8) + needleAt(104, 58, 28, 8) + probe('M104 15V32', 1.2) + `<circle cx="104" cy="42" r="15" fill="none" stroke="${RED}" stroke-width="2.4"/><path d="M93.4 52.6L114.6 31.4" stroke="${RED}" stroke-width="2.4"/>`
@@ -304,34 +325,30 @@ function probeCards(spec, en, kit) {
     (x, y) => box('die', x - 1, y - 8, 10, 7, 1)
   ];
   let svg = '', y = 12;
-  [[0, 1, 2], [3, 4]].forEach(group => {
-    const cw = (608 - 10 * (group.length - 1)) / group.length, aw = group.length === 3 ? 180 : 283;
-    const parts = group.map(i => {
-      const [nm, rows] = cols[i];
-      return { i, head: para(cw / 2, 0, name(nm), cw - 14, 12, INK, 'middle', 700), rows };
-    });
-    const hh = Math.max(...parts.map(p => p.head.height)), ty = 14 + hh + 122 + 22;
-    const bodies = parts.map(({ i, rows }) => {
-      let out = '', yy = 0;
-      if (i === 4) {
-        const w = cw / 2 - 28, ps = rows.map(([k, c, wt]) => para(0, 0, text(k), w, 11, c, 'start', wt).height), r1 = Math.max(ps[0], ps[1]) + 5;
-        rows.forEach(([k, c, wt], n) => { const px = 14 + (n % 2) * (cw / 2 - 4), py = n > 1 ? r1 : 0; out += glyphs[n](px, py) + para(px + 16, py, text(k), w, 11, c, 'start', wt).svg; });
-        return { out, h: r1 + Math.max(ps[2], ps[3]) };
-      }
-      rows.forEach(([k, c, wt, cut]) => {
-        const p = cut ? breakAt(cw / 2, yy, text(k), cut, cw - 14, 11, c, 'middle', wt) : para(cw / 2, yy, text(k), cw - 14, 11, c, 'middle', wt);
-        out += p.svg; yy += p.height + 3;
-      });
-      return { out, h: yy };
-    });
-    const ch = ty + Math.max(...bodies.map(b => b.h)) + 2;
-    parts.forEach(({ i, head }, n) => {
-      const x = 16 + n * (cw + 10);
-      svg += card(x, y, cw, ch) + `<g transform="translate(${x} ${y + 20})">${head.svg}</g><g transform="translate(${x + (cw - aw) / 2} ${y + 12 + hh})">${art[i]()}</g><g transform="translate(${x} ${y + ty})">${bodies[n].out}</g>`;
-    });
-    y += ch + 10;
+  const phone = []; // 手機照閱讀順序一格一列
+  const cw = 299, k = 0.83, aw = 180 * k, tw = cw - aw - 24;
+  const cells = [0, 1, 2, 3].map(i => {
+    const rows = cols[i][1];
+    let out = '', yy = 0;
+    rows.forEach(([key, c, wt, cut]) => { const p = cut ? breakAt(0, yy, text(key), cut, tw, 11, c, 'start', wt) : para(0, yy, text(key), tw, 11, c, 'start', wt); out += p.svg; yy += p.height + 5; });
+    return { out, h: yy - 5 };
   });
-  return { svg, height: y + 2 };
+  [[0, 1], [2, 3]].forEach(group => {
+    const ch = 28 + Math.max(122 * k, ...group.map(i => cells[i].h)) + 4;
+    group.forEach((i, n) => {
+      const x = 16 + n * (cw + 10), { out, h } = cells[i];
+      svg += card(x, y, cw, ch) + t(x + 12, y + 20, name(cols[i][0]), 12.5, INK, 'start', 800) + `<g transform="translate(${x + 8} ${y + 26}) scale(${k})">${art[i]()}</g><g transform="translate(${(x + aw + 14).toFixed(1)} ${(y + 28 + (122 * k - h) / 2 + 8).toFixed(1)})">${out}</g>`;
+    });
+    group.forEach((_, n) => { phone.push([15 + n * (cw + 10), y - 1, cw + 2, Math.ceil(ch) + 2].join(' ')); });
+    y += Math.ceil(ch) + 10;
+  });
+  // 第五種：左格是圖，右格是圖上四個構件的說明
+  const items = cols[4][1], hs = items.map(([key, c, wt]) => para(0, 0, text(key), cw - 44, 11.5, c, 'start', wt).height), ch = 28 + 122 * 0.98 + 2;
+  let at = y + (ch - hs.reduce((a, b) => a + b, 0) - 3 * 12) / 2 + 11;
+  svg += card(16, y, cw, ch) + t(28, y + 20, name(cols[4][0]), 12.5, INK, 'start', 800) + `<g transform="translate(26.8 ${y + 26}) scale(.98)">${art[4]()}</g>` + card(16 + cw + 10, y, cw, ch, LIGHT);
+  items.forEach(([key, c, wt], n) => { svg += glyphs[n](341, at) + para(360, at, text(key), cw - 44, 11.5, c, 'start', wt).svg; at += hs[n] + 12; });
+  phone.push(`15 ${y - 1} ${cw + 2} ${Math.ceil(ch) + 2}`, `${15 + cw + 10} ${y - 1} ${cw + 2} ${Math.ceil(ch) + 2}`);
+  return { svg, height: y + ch + 12, phone: phone.join(';') };
 }
 
 // ch19 定量物理定律：上排三格各畫一條定律，中間那格（探針接觸）往下展開成三種下壓超程的剖面。
@@ -363,33 +380,34 @@ function overdriveLaw(spec, en, kit) {
     svg += card(x, y0, cw, ch, '#ffffff', i === 1 ? AMBER : LINE) + `<g transform="translate(${x} ${y0 + 20})">${heads[i].svg}</g><g transform="translate(${x} ${y0 + 8 + hh})">${art[i]()}</g><g transform="translate(${x} ${y0 + 8 + hh + aH + 18})">${leaves[i].svg}</g>`;
   });
   // 下：同一根針、同一疊層，三種下壓超程。晶圓台上升 od，整個疊層一起往上；細虛線是第一次接觸時的焊墊表面
-  const w = 190, x0 = 24, top = py + 38, R = top + 124;
+  // 晶圓台上升的箭頭畫在疊層左邊，三格都只留針尖與疊層，手機上下排時才比得出差別
+  const w = 190, x0 = 24, top = py + 38, R = top + 120;
   let band = arrow(34, py + 30, 34, py + 12, AMBER, 1.8) + t(46, py + 26, L('od'), 12.5, AMBER, 'start', 800);
   const cells = [['odLow', 6, 1, 1], ['scrub', 16, 8, 7], ['odHigh', 28, 14, 11]];
   const lowW = textW(L('lowk'), 11);
-  const cup = para(x0 + 2 * (w + 11) + 40, R + 72, L('cup'), w - 48, 11, RED, 'start', 700);
-  const cellH = Math.max(R + 72 + cup.height, R + 92) - top;
+  const cup = para(x0 + 2 * (w + 11) + 28, R + 56, L('cup'), w - 36, 11, RED, 'start', 700);
+  const cellH = Math.max(R + 52 + cup.height, R + 70) - top;
   cells.forEach(([k, od, pen, scrub], i) => {
     const x = x0 + i * (w + 11), cx = x + w / 2, S = R - od, by = top + 38, bx = x + 20, tx = x + 96, ex = tx + scrub, ey = S + pen;
     const color = i === 1 ? GREEN : RED;
     band += card(x, top, w, cellH) + para(cx + (i === 1 ? 8 : 0), top + 20, L(k), w - 24, 12, color, 'middle', 700).svg + (i === 1 ? tick(cx + 8 - textW(L(k), 12) / 2 - 10, top + 16, 0.9) : '');
     band += `<path d="M${bx} ${by} L${tx} ${R}" stroke="${MUTED}" stroke-width="1.8" stroke-dasharray="3 2"/><path d="M${x + 4} ${R} H${x + w - 4}" stroke="${MUTED}" stroke-dasharray="2 2"/>`;
-    band += box('si', x + 10, S + 54, w - 20, 14) + box('low', x + 10, S + 24, w - 20, 30) + box('al', x + 10, S + 4, w - 20, 20) + box('hot', x + 10, S, w - 20, 4, 0, 0.8);
-    // 孔隙避開第一格的文字
-    band += Array.from({ length: 26 }, (_, n) => [x + 18 + (n % 13) * 12.6 + (n > 12 ? 5 : 0), S + 32 + (n > 12 ? 13 : 0)]).filter(([px]) => px < x + w - 14 && (i || px < x + w - 24 - lowW)).map(([px, y]) => dot(['#ffffff', '#5b7aa8'], px, y, 2.2, 0.8)).join('');
+    band += box('si', x + 24, S + 54, w - 34, 14) + box('low', x + 24, S + 24, w - 34, 30) + box('al', x + 24, S + 4, w - 34, 20) + box('hot', x + 24, S, w - 34, 4, 0, 0.8);
+    // 第一格上排讓給文字，下排孔隙照畫，標「多孔」的這一層才看得到孔
+    band += Array.from({ length: 26 }, (_, n) => [x + 32 + (n % 13) * 12.6 + (n > 12 ? 5 : 0), S + 32 + (n > 12 ? 13 : 0)]).filter(([px, y]) => px < x + w - 14 && (i || y > S + 40 || px < x + w - 24 - lowW)).map(([px, y]) => dot(['#ffffff', '#5b7aa8'], px, y, 2.2, 0.8)).join('');
     if (pen > 3) band += shape(['#ffffff', INK_2], `M${tx - 3} ${S - 0.6}L${tx + 1} ${ey}H${ex + 2}L${ex + 5} ${S - 0.6}`, 0.8) + shape('al', `M${ex + 5} ${S}l2 -4.5 5 1 4 3.5Z`, 0.8);
     band += line(`M${bx} ${by}Q${bx + (tx - bx) * 0.62} ${(by + (R - by) * 0.68).toFixed(1)} ${ex} ${ey}`, INK, 3.4) + box('steel', x + 10, by - 10, 22, 12, 2);
-    band += arrow(x + 24, R + 88, x + 24, S + 72, AMBER, 1.8);
+    band += arrow(x + 13, R + 62, x + 13, S + 40, AMBER, 1.8);
     if (i === 0) {
       // 針尖沒碰到鋁：放大看，氧化層完整隔在中間
-      const lx = x + 146, ly = top + 68;
-      band += line(`M${ex + 4} ${ey - 5}L${lx - 20} ${ly + 15}`, RED, 1.2) + dot(['#ffffff', RED], lx, ly, 25, 1.6) + shape('al', `M${lx - 22.6} ${ly + 11}H${lx + 22.6}A25 25 0 0 1 ${lx - 22.6} ${ly + 11}Z`, 0.8) + shape('hot', `M${lx - 24.4} ${ly + 4}H${lx + 24.4}L${lx + 22.6} ${ly + 11}H${lx - 22.6}Z`, 0.8)
-        + shape('dark', `M${lx - 17} ${ly - 17}L${lx - 9} ${ly - 22}L${lx + 5} ${ly}Q${lx + 3} ${ly + 5} ${lx - 2} ${ly + 2}Z`, 0.8) + para(lx, top + 38, L('falseFail'), 86, 11, RED, 'middle', 700).svg;
+      const lx = x + 146, ly = top + 64;
+      band += line(`M${ex + 2} ${ey - 5}L${lx - 23} ${ly + 10}`, RED, 1.2) + dot(['#ffffff', RED], lx, ly, 25, 1.6) + shape('al', `M${lx - 22.6} ${ly + 11}H${lx + 22.6}A25 25 0 0 1 ${lx - 22.6} ${ly + 11}Z`, 0.8) + shape('hot', `M${lx - 24.4} ${ly + 4}H${lx + 24.4}L${lx + 22.6} ${ly + 11}H${lx - 22.6}Z`, 0.8)
+        + shape('dark', `M${lx - 17} ${ly - 17}L${lx - 9} ${ly - 22}L${lx + 5} ${ly}Q${lx + 3} ${ly + 5} ${lx - 2} ${ly + 2}Z`, 0.8) + para(lx, top + 35, L('falseFail'), 86, 11, RED, 'middle', 700).svg;
     }
     if (i === 2) band += line(`M${ex} ${S + 24}l-8 8 2 8 -10 9M${ex} ${S + 24}l1 12 -4 7 3 9M${ex + 1} ${S + 24}l10 8 -1 7 9 9M${ex + 1} ${S + 24}l18 4 7 8M${ex} ${S + 24}l-18 4 -8 6`, '#c2410c', 2);
   });
   const S0 = R - 6, fx = x0 + w - 14;
-  band += t(fx, S0 - 5, L('oxide'), 11, BAD_S, 'end', 700) + t(fx, S0 + 18, L('pad'), 11, INK, 'end', 700) + t(fx, S0 + 43, L('lowk'), 11, BLUE, 'end', 700) + cup.svg;
+  band += t(fx, S0 - 5, L('oxide'), 11, BAD_S, 'end', 700) + t(fx, S0 + 18, L('pad'), 11, INK, 'end', 700) + t(fx, S0 + 36, L('lowk'), 11, BLUE, 'end', 700) + cup.svg;
   const bottom = top + cellH + 10;
   svg += card(16, py, 608, bottom - py, '#ffffff', AMBER) + band;
   return { svg, height: bottom + 12 };

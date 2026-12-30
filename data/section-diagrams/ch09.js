@@ -5,7 +5,8 @@ export const SECTION_DIAGRAMS = [
     "chapterId": "ch09",
     "headingZh": "Q-Time：清洗的效果會過期",
     "headingEn": "Q-time: a clean surface has an expiration date",
-    "phone": "none",
+    "phone": "200 12 240 36;12 66 260 176;282 66 344 228",
+    "phoneEn": "200 12 240 36;12 66 260 176;282 66 344 244",
     "captionZh": "系統依 Q-Time 狀態決定晶圓的處理方式",
     "captionEn": "How the fab system handles a lot according to its Q-time status.",
     "type": "pictorial",
@@ -106,7 +107,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Cross-contamination: some things must never mix",
     "type": "pictorial",
     "draw": "crossContamination",
-    "phone": "none",
+    "phone": "200 8 240 18;14 37 300 154;326 37 300 154;38 198 294 22;348 200 276 34;15 245 136 122 > 173 245 136 122;v 331 245 136 122 > 489 245 136 122",
+    "phoneEn": "148 8 344 18;14 37 300 154;326 37 300 154;38 198 294 36;348 200 276 50;15 260 136 150 > 173 260 136 150;v 331 260 136 150 > 489 260 136 150",
     "captionZh": "污染等級：晶圓盒與機台要對上，否則微量銅會擴大成良率損失",
     "captionEn": "Contamination classes: carriers must match tools, or a trace of copper spreads",
     "labels": [
@@ -211,6 +213,7 @@ export const SECTION_DIAGRAMS = [
     "captionEn": "Why supercritical carbon dioxide drying prevents pattern collapse.",
     "type": "pictorial",
     "draw": "dryCollapse",
+    "phone": "180 8 280 40;14 66 300 220;326 66 300 220",
     "labels": [
       {
         "key": "root",
@@ -460,7 +463,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Kinds of contamination",
     "type": "pictorial",
     "draw": "contaminants",
-    "phone": "none",
+    "phone": "12 22 151 118 + 167 22 151 118;322 22 151 118 + 477 22 151 118;180 164 280 20;14 192 328 102;v 364 192 200 102",
+    "phoneEn": "12 22 151 134 + 167 22 151 134;322 22 151 146 + 477 22 151 146;174 192 292 20;14 220 328 102;v 364 220 200 102",
     "captionZh": "晶圓表面上的四種污染與常見來源",
     "captionEn": "Four kinds of contamination on a wafer surface and where they come from",
     "labels": [

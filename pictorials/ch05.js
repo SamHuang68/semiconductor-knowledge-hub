@@ -25,6 +25,9 @@ import {
 } from './shared.js';
 
 
+// 標題框接到三欄的分支線只在橫排才有意義；手機直排時不畫，卡片上緣才不會留下短線頭（4.7.0）
+const wideBranches = svg => svg.replace(/<path (d="M320 [^"]*" fill="none" stroke="#0f766e" stroke-width="1.3")/g, '<path class="wide-only" $1');
+
 // 輔助製程用的膜（硬遮罩、蝕刻停止層）：底色仍是材料色，另外加斜線
 const auxFilm = (x, y, w, h, [fill, stroke], step = 7) => {
   let d = '';
@@ -33,104 +36,106 @@ const auxFilm = (x, y, w, h, [fill, stroke], step = 7) => {
 };
 // ch05 為什麼需要薄膜：主剖面只畫成品中仍存在的層；硬遮罩放在右上小圖（只在製程中使用），三類分組圖例（技術審查修正）
 // 4.5.0：改用材料色（氧化矽淡藍、氮化矽綠、多晶矽粉紅、銅橘、鎢接觸灰藍），輔助製程的膜加斜線；硬遮罩小圖畫出離子被擋下、只切開露出的膜
+// 4.7.0：標籤緊貼剖面，兩者合起來不到 344 單位，手機不用左右滑；硬遮罩小圖放大
 function filmStack(spec, en, kit) {
   const { L, t, para } = tools(spec, en, kit);
-  const X0 = 136, W = 272;
-  let svg = box('si', X0, 222, W, 36) + box('ox', X0, 128, W, 94) + auxFilm(X0, 114, W, 14, MAT.nit) + box('ox', X0, 20, W, 94)
+  const X0 = 122, W = 222;
+  let svg = box('si', X0, 226, W, 36) + box('ox', X0, 130, W, 96) + auxFilm(X0, 114, W, 16, MAT.nit) + box('ox', X0, 16, W, 98)
     // 多晶矽閘極與基板之間有一層很薄的閘極絕緣層（審查意見：原本直接貼在基板上）
-    + box('ox', 222, 216, 72, 6, 0, 1) + box('poly', 228, 184, 60, 32) + box('w', 250, 84, 16, 100)
-    + [[150, 42], [212, 92], [324, 30], [368, 30]].map(([x, w]) => box('cu', x, 40, w, 44)).join('');
+    + box('ox', 200, 220, 72, 6, 0, 1) + box('poly', 206, 186, 60, 34) + box('w', 228, 82, 16, 104)
+    + [[136, 40], [190, 92], [296, 34]].map(([x, w]) => box('cu', x, 36, w, 46)).join('');
   // 左側標籤欄：短引線接到各層，端點落在該層裡
-  const tag = (y, key, toX, toY) => para(16, y, L(key), 100, 12, INK, 'start', 700).svg + line(`M108 ${y - 4}H124L${toX} ${toY}`, MUTED, 1.1) + disk([INK_2, INK_2], toX, toY, 2.2, 0);
-  svg += tag(66, 'metal', 158, 62) + tag(114, 'nitride', 146, 121) + para(16, 129, L('etchStop'), 104, 11, INK_2, 'start').svg + tag(162, 'oxide', 146, 158) + tag(204, 'poly', 236, 200);
+  const tag = (y, key, toX, toY) => para(16, y, L(key), 100, 12, INK, 'start', 700).svg + line(`M${toX > 200 ? 88 : 104} ${toY}H${toX}`, MUTED, 1.1) + disk([INK_2, INK_2], toX, toY, 2.4, 0);
+  svg += tag(63, 'metal', 146, 59) + tag(118, 'nitride', 134, 122) + para(16, 133, L('etchStop'), 100, 11, INK_2, 'start').svg + tag(168, 'oxide', 134, 164) + tag(207, 'poly', 216, 203);
   // 右上：硬遮罩小圖。離子打在遮罩上就停住，只有露出的地方往下切
-  svg += card(424, 16, 200, 136, '#ffffff', LINE) + t(524, 35, L('hardMask'), 12.5, INK, 'middle', 700) + para(524, 51, L('helpPrecise'), 190, 11, INK_2).svg;
-  const top = en ? 78 : 66;
-  svg += box('si', 440, 136, 168, 10) + [[440, 34], [496, 56], [574, 34]].map(([x, w]) => box('ox', x, 112, w, 24) + auxFilm(x, 101, w, 11, ['#ffffff', INK_2], 6)).join('')
-    + [450, 464, 510, 524, 538, 584, 598].map(x => go(x, top, x, 99, ION, 1.5)).join('') + [485, 563].map(x => go(x, top, x, 133, ION, 1.8)).join('');
+  const cx = 368, cw = 256;
+  svg += card(cx, 12, cw, 154, '#ffffff', LINE) + t(cx + cw / 2, 31, L('hardMask'), 12.5, INK, 'middle', 700) + para(cx + cw / 2, 47, L('helpPrecise'), 240, 11, INK_2).svg;
+  const top = 58;
+  svg += box('si', cx + 14, 146, cw - 28, 12) + [[14, 48], [94, 68], [194, 48]].map(([x, w]) => box('ox', cx + x, 114, w, 32) + auxFilm(cx + x, 100, w, 14, ['#ffffff', INK_2], 6)).join('')
+    + [26, 48, 106, 128, 150, 206, 228].map(x => go(cx + x, top, cx + x, 98, ION, 1.6)).join('') + [70, 86, 170, 186].map(x => go(cx + x, top, cx + x, 143, ION, 1.9)).join('');
   // 圖例：絕緣、導電、輔助製程；一類有多種材料時，色塊並排
-  let y = 176;
+  let y = 188;
   [['insulate', 'insulateDoes', ['ox', 'nit']], ['conduct', 'conductDoes', ['cu', 'poly', 'w']], ['support', 'supportDoes', null]].forEach(([name, note, mats]) => {
-    const head = para(462, y, L(name), 160, 12, INK, 'start', 700), body = para(462, y + head.height, L(note), 160, 11, INK_2, 'start');
-    svg += (mats ? mats.map((m, k) => box(m, 426 + (k * 27) / mats.length, y - 11, 27 / mats.length, 14, 0, 1)).join('') : auxFilm(426, y - 11, 27, 14, ['#ffffff', INK_2], 6)) + head.svg + body.svg;
+    const head = para(cx + 44, y, L(name), 210, 12, INK, 'start', 700), body = para(cx + 44, y + head.height, L(note), 212, 11, INK_2, 'start');
+    svg += (mats ? mats.map((m, k) => box(m, cx + 2 + (k * 33) / mats.length, y - 10, 33 / mats.length, 18, 0, 1)).join('') : auxFilm(cx + 2, y - 10, 33, 18, ['#ffffff', INK_2], 6)) + head.svg + body.svg;
     y += head.height + body.height + 7;
   });
-  return { svg, height: Math.ceil(Math.max(264, y) + 4) };
+  return { svg, height: Math.ceil(Math.max(268, y) + 4) };
 }
 
 // ch05 PVD：四個步驟畫在同一個真空腔體裡（4.5.0，取代流程方框，文字沿用原圖）。A 氬離子往上撞靶材；B 靶材原子像撞球一樣被撞出，
 // 靶面留下缺口；C 原子直線飛向晶圓；D 在晶圓上一顆一顆堆成膜。離子用紫色圈加號，金屬原子用鋁灰
+// 4.7.0：圈字母直接放在腔體裡那個離子或原子旁邊，說明前面重複同一個字母，不再拉長引線；手機上腔體是完整的一段
 function pvdChamber(spec, en, kit) {
   const { L, para, mark } = tools(spec, en, kit);
-  const x0 = 192, x1 = 448, step = 10.4, metal = ['#cbd5e1', '#475569'];
-  const atom = (x, y) => disk(metal, x, y, 5, 1.1), ion = (x, y) => disk(['#ede9fe', ION], x, y, 6.6, 1.5) + line(`M${x - 3.3} ${y}h6.6M${x} ${y - 3.3}v6.6`, ION, 1.4);
+  const x0 = 180, x1 = 460, step = 11.4, metal = ['#cbd5e1', '#475569'], ax0 = 223;
+  const atom = (x, y) => disk(metal, x, y, 5.5, 1.1), ion = (x, y) => disk(['#ede9fe', ION], x, y, 7.2, 1.5) + line(`M${x - 3.6} ${y}h7.2M${x} ${y - 3.6}v7.2`, ION, 1.4);
   // 腔體與抽真空的出口
-  let svg = shape('steel', `M${x0} 14H${x1}V236H476V256H${x1}V278H${x0}zM${x0 + 8} 22V270H${x1 - 8}V22z`).replace('stroke-linejoin', 'fill-rule="evenodd" stroke-linejoin') + go(452, 246, 492, 246, SLATE, 2)
-    + box('dark', 224, 22, 192, 12) + oval(['#f5f3ff', '#c4b5fd'], 320, 118, 112, 22, 1);
+  let svg = shape('steel', `M${x0} 12H${x1}V246H484V266H${x1}V292H${x0}zM${x0 + 8} 20V284H${x1 - 8}V20z`).replace('stroke-linejoin', 'fill-rule="evenodd" stroke-linejoin') + go(464, 256, 498, 256, SLATE, 2)
+    + box('dark', 214, 20, 212, 13) + oval(['#f5f3ff', '#c4b5fd'], 320, 124, 126, 24, 1);
   // 靶材：三排原子；撞擊處缺了幾顆
   const hole = (j, i) => (j === 2 && [6, 7, 8].includes(i)) || (j === 1 && i === 7);
-  for (let j = 0; j < 3; j++) for (let i = 0; i < 18; i++) if (!hole(j, i)) svg += atom(231.6 + i * step, 40 + j * step);
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 18; i++) if (!hole(j, i)) svg += atom(ax0 + i * step, 39 + j * step);
   // 直線飛行：從缺口出發，虛線是路徑
-  const from = [308, 66], path = [[258, 0.62], [330, 0.4], [384, 0.74]], fy = 212;
+  const from = [306, 68], path = [[250, 0.62], [330, 0.38], [392, 0.72]], fy = 224;
   svg += path.map(([x]) => line(`M${from[0]} ${from[1]}L${x} ${fy - 6}`, MUTED, 1.2, '4 3')).join('');
-  svg += ion(276, 122) + go(280, 113, 299, 74, ION, 2.4) + ion(236, 116) + ion(372, 126) + ion(402, 112) + [[236, 106], [372, 116], [402, 102]].map(([x, y]) => go(x, y, x, y - 18, ION, 1.8)).join('');
-  svg += atom(323, 78) + path.map(([x, k]) => { const ax = from[0] + (x - from[0]) * k, ay = from[1] + (fy - from[1]) * k; return atom(ax, ay); }).join('') + go(from[0] + 22 * 0.4 + 2, 134, from[0] + 22 * 0.62, 158, SLATE, 1.8) + go(364, 182, 375, 200, SLATE, 1.8) + go(272, 170, 264, 192, SLATE, 1.8);
+  svg += ion(270, 128) + go(274, 118, 296, 76, ION, 2.6) + ion(222, 122) + ion(376, 130) + ion(416, 118) + [[222, 111], [376, 119], [416, 107]].map(([x, y]) => go(x, y, x, y - 20, ION, 1.8)).join('');
+  svg += atom(324, 82) + path.map(([x, k]) => atom(from[0] + (x - from[0]) * k, from[1] + (fy - from[1]) * k)).join('') + go(318, 137, 324, 163, SLATE, 1.8) + go(372, 188, 382, 206, SLATE, 1.8) + go(268, 174, 259, 198, SLATE, 1.8);
   // 晶圓與底座，膜由原子堆成
-  svg += box('steel', 246, 243, 148, 10, 2) + box('steel', 306, 253, 28, 17) + box('si', 226, 233, 188, 10);
-  for (let i = 0; i < 18; i++) svg += atom(231.6 + i * step, 227.4);
-  for (const i of [1, 2, 3, 6, 7, 8, 9, 12, 13, 14, 15]) svg += atom(231.6 + i * step, 217);
-  // 標籤：編號、名稱與說明，引線接到腔體裡對應的位置
-  const label = (letter, right, y, name, note, tx, ty) => {
-    const x = right ? 502 : 138, anchor = right ? 'start' : 'end', a = para(x, y + 4, L(name), 122, 13, INK, anchor, 700), px = right ? 486 : 154;
-    return a.svg + (note ? para(x, y + 4 + a.height, L(note), 122, 11, INK_2, anchor).svg : '') + line(`M${px} ${y}H${right ? 462 : 178}L${tx} ${ty}`, INK_2, 1.1) + mark(px, y, letter);
+  svg += box('steel', 240, 256, 160, 10, 2) + box('steel', 306, 266, 28, 18) + box('si', 216, 245, 208, 11);
+  for (let i = 0; i < 18; i++) svg += atom(ax0 + i * step, 239);
+  for (const i of [1, 2, 3, 6, 7, 8, 9, 12, 13, 14, 15]) svg += atom(ax0 + i * step, 227.6);
+  svg += mark(201, 124, 'A') + mark(346, 84, 'B') + mark(388, 172, 'C') + mark(202, 232, 'D');
+  // 說明：左右各兩段，字母與腔體裡的相同，高度對齊
+  const label = (letter, right, y, name, note) => {
+    const x = right ? 526 : 142, anchor = right ? 'start' : 'end', a = para(x, y + 4, L(name), 108, 13, INK, anchor, 700);
+    return a.svg + (note ? para(x, y + 4 + a.height, L(note), 126, 11, INK_2, anchor).svg : '') + mark(right ? 510 : 158, y, letter);
   };
-  svg += label('A', false, 116, 'ion', 'ionNote', 227, 116) + label('B', true, 78, 'knock', '', 329, 78) + label('C', true, 168, 'fly', '', 372, 174) + label('D', false, 212, 'build', 'buildNote', 237, 214);
-  return { svg, height: 290 };
+  svg += label('A', false, 110, 'ion', 'ionNote') + label('B', true, 80, 'knock', '') + label('C', true, 168, 'fly', '') + label('D', false, 222, 'build', 'buildNote');
+  return { svg, height: 300 };
 }
 
 // ch05 熱氧化：左邊直立爐管（晶圓水平疊放，氧氣或水蒸氣擇一通入）；右邊乾式、濕式剖面，虛線是原本的矽表面，
 // 氧化層虛線上方略厚於下方、新的矽介面低於原表面（技術審查修正；不標數字）
+// 4.7.0：兩張卡片收窄到 160，手機可以並排，兩條虛線在同一個高度；卡片上半補上往下進入氧化層的氧氣（兩顆氧）與水蒸氣（一顆氧帶兩顆氫）
 function thermalOxidation(spec, en, kit) {
   const { L, t, para, arrow } = tools(spec, en, kit);
-  let svg = para(108, 18, L('gasIn'), 184, 11, INK, 'middle', 600).svg;
-  svg += `<rect x="40" y="60" width="136" height="150" rx="10" fill="${AMBER_XL}" stroke="${AMBER}" stroke-width="1.3"/>`
-    + Array.from({ length: 11 }, (_, i) => `<path d="M48 ${72 + i * 12} q-6 6 0 12 M168 ${72 + i * 12} q6 6 0 12" fill="none" stroke="${AMBER}" stroke-width="1.3"/>`).join('')
-    + `<path d="M60 210 V96 a48 30 0 0 1 96 0 V210" fill="#ffffff" stroke="${MUTED}" stroke-width="1.4"/>`
-    + `<path d="M78 92 V204 M138 92 V204" stroke="${MUTED}" stroke-width="1.8"/>`
-    + Array.from({ length: 16 }, (_, i) => `<path d="M76 ${96 + i * 6.6} h64" stroke="${INK_2}" stroke-width="1.8"/>`).join('')
-    + `<path d="M108 40 V64" stroke="${TEAL}" stroke-width="2"/>` + arrow(108, 56, 108, 76, TEAL, 2)
-    + [[96, 84], [122, 86]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${RED}"/><circle cx="${x + 5}" cy="${y}" r="2.6" fill="${RED}"/>`).join('');
-  let y = 230;
-  const name = para(108, y, L('furnace'), 180, 12.5, INK, 'middle', 700); y += name.height;
-  const batch = para(108, y, L('batchTool'), 180, 11, INK_2); y += batch.height;
-  const hundred = para(108, y, L('hundred'), 180, 11, INK_2); y += hundred.height;
+  const cx = 124;
+  let svg = para(cx, 18, L('gasIn'), 210, 11.5, INK, 'middle', 600).svg;
+  svg += `<rect x="38" y="52" width="172" height="176" rx="10" fill="${AMBER_XL}" stroke="${AMBER}" stroke-width="1.3"/>`
+    + Array.from({ length: 13 }, (_, i) => `<path d="M48 ${64 + i * 12} q-6 6 0 12 M200 ${64 + i * 12} q6 6 0 12" fill="none" stroke="${AMBER}" stroke-width="1.5"/>`).join('')
+    + `<path d="M62 228 V92 a62 34 0 0 1 124 0 V228" fill="#ffffff" stroke="${MUTED}" stroke-width="1.4"/><path d="M84 90 V222 M164 90 V222" stroke="${MUTED}" stroke-width="1.8"/>`
+    + Array.from({ length: 18 }, (_, i) => `<path d="M82 ${96 + i * 7} h84" stroke="${INK_2}" stroke-width="2"/>`).join('')
+    + go(cx, 28, cx, 74, TEAL, 2.4);
+  let y = 249;
+  const name = para(cx, y, L('furnace'), 210, 12.5, INK, 'middle', 700); y += name.height;
+  const batch = para(cx, y, L('batchTool'), 210, 11, INK_2); y += batch.height;
+  const hundred = para(cx, y, L('hundred'), 210, 11, INK_2); y += hundred.height;
   svg += name.svg + batch.svg + hundred.svg;
-  const leftBottom = y;
-  // 右：乾式與濕式的剖面
-  const panel = (x, title, gas, total, rate, trait, consumed) => {
-    const top = 130 - Math.round(total * 0.55), bottom = 130 + Math.round(total * 0.45);
-    let out = `<rect x="${x}" y="12" width="196" height="0" rx="8" fill="#ffffff" stroke="${LINE}"/>`;
-    out += t(x + 98, 32, L(title), 13, INK, 'middle', 700) + t(x + 98, 50, L(gas), 11, INK_2);
-    out += `<rect x="${x + 10}" y="${bottom}" width="96" height="${176 - bottom}" fill="${SI}" stroke="${INK_2}"/>`
-      + `<rect x="${x + 10}" y="${top}" width="96" height="${bottom - top}" fill="${MAT.ox[0]}" stroke="${MAT.ox[1]}"/>`
-      + `<path d="M${x + 4} 130 h108" stroke="${INK}" stroke-width="1.2" stroke-dasharray="5 3"/><path d="M${x + 10} ${bottom} h96" stroke="${TEAL}" stroke-width="2.4"/>`
-      + t(x + 58, 168, L('silicon'), 11, INK);
-    out += total > 30 ? t(x + 58, top + 16, L('sio2'), 10.5, TEAL_D, 'middle', 600) : '';
-    if (consumed) out += `<path d="M${x + 110} 130 h5 v${bottom - 130} h-5" fill="none" stroke="${TEAL}" stroke-width="1.4"/>` + para(x + 119, 136, L('consumed'), 74, 11, TEAL, 'start', 600).svg;
-    let ty = 196;
-    const r = para(x + 98, ty, L(rate), 180, 12, INK, 'middle', 700); ty += r.height;
-    const tr = para(x + 98, ty, L(trait), 176, 10.5, INK_2); ty += tr.height;
+  const leftBottom = y, OXY = ['#60a5fa', '#1d4ed8'];
+  const o2 = (x, yy) => disk(OXY, x - 3.6, yy, 4.2, 1) + disk(OXY, x + 3.6, yy, 4.2, 1), h2o = (x, yy) => disk(['#ffffff', OXY[1]], x - 4.6, yy + 3.4, 2.4, 1) + disk(['#ffffff', OXY[1]], x + 4.6, yy + 3.4, 2.4, 1) + disk(OXY, x, yy, 4.4, 1);
+  // 右：乾式與濕式的剖面；s0 是原本的矽表面，兩張卡同高
+  const s0 = 150, pw = 160, sw = en ? 58 : 62;
+  const panel = (x, title, gas, total, rate, trait, wet) => {
+    const top = s0 - Math.round(total * 0.55), bottom = s0 + Math.round(total * 0.45), mid = x + 10 + sw / 2;
+    let out = `<rect x="${x}" y="12" width="${pw}" height="0" rx="8" fill="#ffffff" stroke="${LINE}"/>` + t(x + pw / 2, 32, L(title), 13, INK, 'middle', 700) + t(x + pw / 2, 49, L(gas), 11, INK_2);
+    out += box('si', x + 10, bottom, sw, 208 - bottom) + box('ox', x + 10, top, sw, bottom - top)
+      + (wet ? [[20, 68], [41, 62], [62, 68]] : [[29, 68], [53, 62]]).map(([d, yy]) => (wet ? h2o : o2)(x + d, yy) + go(x + d, yy + 10, x + d, top - 3, OXY[1], 1.6)).join('')
+      + `<path d="M${x + 4} ${s0} h${sw + 12}" stroke="${INK}" stroke-width="1.3" stroke-dasharray="5 3"/><path d="M${x + 10} ${bottom} h${sw}" stroke="${TEAL}" stroke-width="2.6"/>` + t(mid, 202, L('silicon'), 11, INK);
+    if (wet) out += para(mid, en ? top + 14 : top + 19, L('sio2'), 60, 11, TEAL_D, 'middle', 600).svg + `<path d="M${x + sw + 13} ${s0} h5 v${bottom - s0} h-5" fill="none" stroke="${TEAL}" stroke-width="1.5"/>` + para(x + sw + 21, s0 + (en ? 5 : 12), L('consumed'), pw - sw - 22, 11, TEAL, 'start', 600).svg;
+    // 乾式太薄，「二氧化矽」用引線標在右側
+    else out += `<path d="M${x + sw + 10} ${s0 - 6} h8" stroke="${MUTED}"/>` + para(x + sw + 21, s0 - (en ? 9 : 2), L('sio2'), 60, 11, TEAL, 'start', 600).svg;
+    let ty = 229;
+    const r = para(x + pw / 2, ty, L(rate), pw - 12, 12, INK, 'middle', 700); ty += r.height;
+    const tr = para(x + pw / 2, ty, L(trait), pw - 12, 11, INK_2); ty += tr.height;
     return { svg: out + r.svg + tr.svg, bottom: ty };
   };
-  const dry = panel(220, 'dry', 'useO2', 16, 'slow', 'quality', false);
-  const wet = panel(428, 'wet', 'useSteam', 44, 'fast', 'thicker', true);
-  // 乾式太薄，「二氧化矽」用引線標在右側
-  const dryLabel = `<path d="M328 122 h18" stroke="${MUTED}" stroke-dasharray="2 2"/>` + para(350, en ? 119 : 126, L('sio2'), 60, 11, TEAL, 'start', 600).svg;
-  const panelBottom = Math.max(dry.bottom, wet.bottom) + 6;
+  const dry = panel(268, 'dry', 'useO2', 20, 'slow', 'quality', false), wet = panel(456, 'wet', 'useSteam', 64, 'fast', 'thicker', true);
+  const panelBottom = Math.max(dry.bottom, wet.bottom) + 2;
   // 中文補上主詞「氧化層」；英文的介面句本身已有 the oxide
-  const iface = para(422, panelBottom + 18, en ? L('interface') : `${L('oxideLayer')}${L('interface')}`, 400, 11, TEAL, 'middle', 600);
-  svg += (dry.svg + wet.svg).replace(/height="0"/g, `height="${panelBottom - 12}"`) + dryLabel + iface.svg;
-  return { svg, height: Math.ceil(Math.max(leftBottom, panelBottom + 18 + iface.height) + 4) };
+  const iface = para(442, panelBottom + 19, en ? L('interface') : `${L('oxideLayer')}${L('interface')}`, 330, 11.5, TEAL, 'middle', 600);
+  svg += (dry.svg + wet.svg).replace(/height="0"/g, `height="${panelBottom - 12}"`) + iface.svg;
+  return { svg, height: Math.ceil(Math.max(leftBottom, panelBottom + 19 + iface.height) + 2) };
 }
 
 // ch05 CVD：左邊 LPCVD 畫成熱壁管（管內多片晶圓、外圍加熱器、一端進氣一端抽走）；右邊 PECVD 平行板單片腔，
@@ -402,7 +407,7 @@ function filmLaws(spec, en, kit) {
     out += big.svg + para(x + 50, y + 34 + big.height, L('growth'), 80, 10, INK, 'middle', 700).svg;
     return out;
   });
-  return { svg: tree.svg, height: tree.bottom + 8 };
+  return { svg: wideBranches(tree.svg), height: tree.bottom + 8 };
 }
 
 // ch05 現場異常徵兆：取代三大異常分支方框，三欄各畫一個剖面；名稱與對策照搬方框（技術審查：懸垂要畫得比孔中段厚，
@@ -410,11 +415,11 @@ function filmLaws(spec, en, kit) {
 // 4.5.0：每欄上面是異常、下面是同一個溝槽用了對策之後的樣子，中間一個往下的箭頭；介電膜淡藍、ALD 膜紫、銅橘
 function filmFailures(spec, en, kit) {
   const { L, t, para, breakAt, lead } = tools(spec, en, kit);
-  const cols = [['b1', 'l1'], ['b2', 'l2'], ['b3', 'l3']], bodyH = 312, w = 104, tw = 38;
+  const cols = [['b1', 'l1'], ['b2', 'l2'], ['b3', 'l3']], bodyH = 312, tw = 38;
   const thin = (d, c, sw = 2.4) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linejoin="miter"/>`;
   const tree = lawColumns(L, para, 12, 'root', cols, bodyH, (i, x, y, cw) => {
-    const sx = x + 24, l = sx + (w - tw) / 2, m = l + tw / 2, rr = l + tw, ex = sx + w;
-    const trench = (top, td) => shape(i === 2 ? 'low' : 'si', `M${sx} ${top}H${l}V${top + td}H${rr}V${top}H${ex}V${top + td + 14}H${sx}z`);
+    const sx = x + (i === 2 ? 14 : 24), w = i === 2 ? 90 : 104, l = sx + (w - tw) / 2, m = l + tw / 2, rr = l + tw, ex = sx + w;
+    const trench = (top, td) => shape(i === 2 ? 'ox' : 'si', `M${sx} ${top}H${l}V${top + td}H${rr}V${top}H${ex}V${top + td + 14}H${sx}z`);
     // 異常（上）與修好的樣子（下）共用同一個溝槽
     const top = y + 60, td = 104, fix = y + 226, fd = 58;
     let out = trench(top, td) + trench(fix, fd) + go(m, top + td + 24, m, fix - 16, TEAL, 3.4) + good(ex + 26, fix + 26, 10);
@@ -431,15 +436,17 @@ function filmFailures(spec, en, kit) {
         + lead(rr - 4, top + td - 2, ex + 4, top + td - 24) + breakAt(ex + 7, top + td - 34, L('thin'), ['未飽和', '變薄'], 58, 11, RED, 'start', 700).svg;
       return out + shape('hk', `M${sx} ${fix}V${fix - 7}H${l + 7}V${fix + fd - 7}H${rr - 7}V${fix - 7}H${ex}V${fix}H${rr}V${fix + fd}H${l}V${fix}z`);
     }
-    // 晶種層上段連續、下段斷開；沒有晶種的地方長不出銅，孔底留下空洞。修好後襯墊連續、銅從孔底填滿
-    const cut = top + 66;
-    out += shape('cu', `M${sx} ${top}V${top - 8}H${ex}V${top}H${rr}V${cut}Q${m} ${cut + 12} ${l} ${cut}V${top}z`) + shape(['#ffffff', RED], `M${l + 1} ${cut + 1}Q${m} ${cut + 13} ${rr - 1} ${cut + 1}V${top + td - 1}H${l + 1}z`, 1.6)
-      + [[l + 1.2, 10], [l + 1.2, 28], [rr - 1.2, 16], [rr - 1.2, 33]].map(([a, d]) => thin(`M${a} ${cut + d}v6`, MAT.cu[1], 3)).join('')
-      + lead(m + 8, top + td - 14, ex + 4, top + td - 18) + para(ex + 7, top + td - 20, L('bottomVoid'), 58, 11, RED, 'start', 700).svg
-      + lead(rr, cut + 19, ex + 14, y + 39) + para(x + cw / 2, y + 18, L('seedBreak'), cw - 16, 11, INK, 'middle', 700).svg;
+    // 4.7.0：晶種層畫成看得見的銅膜。表面與上段側壁連續，下段側壁變薄、斷成幾小塊，中間露出介電層；
+    // 銅只從有晶種的地方長出來，所以空洞正好在斷開的那一段。修好後襯墊連續、銅從孔底填滿
+    const cut = top + 48, SEED = ['#e0752f', MAT.cu[1]], s = 4.5;
+    out += shape('cu', `M${sx} ${top - s}V${top - 13}H${ex}V${top - s}H${rr - s}V${cut - 4}Q${m} ${cut + 12} ${l + s} ${cut - 4}V${top - s}z`, 0.01) + line(`M${sx} ${top - 13}H${ex}M${l + s} ${cut - 4}Q${m} ${cut + 12} ${rr - s} ${cut - 4}`, MAT.cu[1], 1.4)
+      + shape(SEED, `M${sx} ${top}V${top - s}H${l + s}V${cut}H${l}V${top}z`, 1) + shape(SEED, `M${ex} ${top}V${top - s}H${rr - s}V${cut}H${rr}V${top}z`, 1)
+      + [[l, 9, 9, 3.6], [l, 27, 6, 2.8], [l, 42, 5, 2.4], [rr - 3.6, 7, 7, 3.6], [rr - 2.8, 28, 7, 2.8], [rr - 2.4, 44, 4, 2.4]].map(([a, d, h, sw]) => box(SEED, a, cut + d, sw, h, 0, 0.8)).join('')
+      + lead(m + 6, top + td - 9, ex + 4, top + td - 2) + para(ex + 7, top + td + 2, L('bottomVoid'), 78, 11, RED, 'start', 700).svg
+      + line(`M${rr + 1} ${cut + 20}H${ex + 4}`, INK, 1.1) + breakAt(ex + 7, cut - (en ? 22 : 20), L('seedBreak'), ['（', '在細孔', '斷裂'], 82, 11, INK, 'start', 700).svg;
     return out + shape('cu', `M${sx} ${fix}V${fix - 8}H${ex}V${fix}H${rr}V${fix + fd}H${l}V${fix}z`) + thin(`M${sx} ${fix}H${l + 1.5}V${fix + fd - 1.5}H${rr - 1.5}V${fix}H${ex}`, MAT.w[1], 3) + go(m, fix + fd - 10, m, fix + 8, MAT.cu[1], 2.2);
   });
-  return { svg: tree.svg, height: tree.bottom + 8 };
+  return { svg: wideBranches(tree.svg), height: tree.bottom + 8 };
 }
 
 // ── 小場景（4.5.0）：ALD 的四個階段，同一塊表面放大看 ──

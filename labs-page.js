@@ -597,11 +597,10 @@ const TOPO_STAGE_TITLES = [
   { zh: '系統、封裝與延伸', en: 'Systems & Packaging' }
 ];
 
-function computeNodePositions() {
+function computeNodePositions(nodeH) {
   const pos = {};
   const colX = [36, 316, 596, 876];
   const nodeW = 196;
-  const nodeH = 48;
   TOPO_COLUMNS.forEach((col, cIdx) => {
     const startY = 74;
     const availH = 580;
@@ -614,7 +613,67 @@ function computeNodePositions() {
   return pos;
 }
 
-const NODE_POS = computeNodePositions();
+// 英文章名要折成兩行，卡片高一點
+const NODE_POS_ZH = computeNodePositions(48);
+const NODE_POS_EN = computeNodePositions(56);
+
+// 手機放不下四欄，改成四段直排的卡片
+const TOPO_PHONE = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(max-width: 640px)') : null;
+
+const TOPO_FILL = {
+  unread: 'var(--ds-surface)',
+  in_progress: 'var(--ds-amber-tint)',
+  read: 'var(--ds-surface-tint)',
+  mastered: 'var(--ds-status-ok-bg)'
+};
+
+const TOPO_STROKE = {
+  unread: 'var(--ds-line)',
+  in_progress: 'var(--ds-accent)',
+  read: 'var(--ds-silicon)',
+  mastered: 'var(--ds-status-ok-border)'
+};
+
+// 卡片上一行已經是 APP A，章名不再重複「附錄 A」
+function topoCardTitle(chId, isEn) {
+  const ch = CHAPTER_MAP.get(chId);
+  const title = (isEn ? ch?.shortTitleEn : ch?.shortTitle) || chId;
+  return title.replace(/^(?:附錄|Appendix) [A-Z](?:　|: )/, '');
+}
+
+// 一行放得下就一行；放不下在最後一個放得下的空格折成兩行，不截字
+function topoTitleLines(title, isEn) {
+  const MAX_CHARS = 24; // 13px 半粗英文在 172 寬的卡片裡
+  if (!isEn || title.length <= MAX_CHARS) return [title];
+  const cut = title.lastIndexOf(' ', MAX_CHARS);
+  return cut > 0 ? [title.slice(0, cut), title.slice(cut + 1)] : [title];
+}
+
+function renderTopologyCards(isEn, t, selectedId, selDeps, statusOf) {
+  const relation = chId => {
+    if (chId === selectedId) return 'is-selected';
+    if (selDeps.prerequisites.includes(chId)) return 'is-prereq';
+    return selDeps.successors.includes(chId) ? 'is-successor' : '';
+  };
+  return `
+      <div class="labs-topo-cards">
+        <div class="labs-topo-relations">
+          <span class="is-prereq">${esc(t.topoPrereqs)}</span>
+          <span class="is-successor">${esc(t.topoSuccessors)}</span>
+        </div>
+        ${TOPO_COLUMNS.map((col, idx) => `
+          <section>
+            <h3>${esc(isEn ? TOPO_STAGE_TITLES[idx].en : TOPO_STAGE_TITLES[idx].zh)}</h3>
+            <div class="labs-topo-card-grid">
+              ${col.map(chId => {
+                const status = statusOf(chId);
+                return `<button type="button" class="labs-topo-node labs-topo-card ${relation(chId)}" data-topo-node="${esc(chId)}" aria-label="${esc(chapterShortLabel(chId, isEn))}" style="background:${TOPO_FILL[status]};border-color:${TOPO_STROKE[status]}"><b>${esc(chapterCode(chId))}</b><span>${esc(topoCardTitle(chId, isEn))}</span></button>`;
+              }).join('')}
+            </div>
+          </section>
+        `).join('')}
+      </div>`;
+}
 
 function getNodeStatus(chId, readSet, exploredSet, quizRecords, lastReadId) {
   const isRead = readSet.has(chId);
@@ -637,6 +696,9 @@ function renderTopologyTab(state, t) {
   const lastReadId = getLastRead()?.id || '';
   const selectedId = CHAPTER_DEPENDENCIES[UI_STATE.topoSelectedId] ? UI_STATE.topoSelectedId : 'ch00';
   const selDeps = getChapterLearningPath(selectedId);
+
+  const NODE_POS = isEn ? NODE_POS_EN : NODE_POS_ZH;
+  const statusOf = chId => getNodeStatus(chId, readSet, exploredSet, quizRecords, lastReadId);
 
   const stageHeaders = TOPO_STAGE_TITLES.map((st, idx) => {
     const x = [36, 316, 596, 876][idx] + 98;
@@ -673,34 +735,23 @@ function renderTopologyTab(state, t) {
   // Nodes
   const nodesSvg = Object.keys(NODE_POS).map(chId => {
     const p = NODE_POS[chId];
-    const ch = CHAPTER_MAP.get(chId);
-    const status = getNodeStatus(chId, readSet, exploredSet, quizRecords, lastReadId);
+    const status = statusOf(chId);
     const isSel = chId === selectedId;
-    const rawShort = isEn ? (ch?.shortTitleEn || chId) : (ch?.shortTitle || chId);
-    const shortTxt = rawShort.length > 14 ? `${rawShort.slice(0, 13)}…` : rawShort;
-    const fillMap = {
-      unread: 'var(--ds-surface)',
-      in_progress: 'var(--ds-amber-tint)',
-      read: 'var(--ds-surface-tint)',
-      mastered: 'var(--ds-status-ok-bg)'
-    };
-    const strokeMap = {
-      unread: 'var(--ds-line)',
-      in_progress: 'var(--ds-accent)',
-      read: 'var(--ds-silicon)',
-      mastered: 'var(--ds-status-ok-border)'
-    };
+    const lines = topoTitleLines(topoCardTitle(chId, isEn), isEn);
+    // 兩行章名佔滿卡片，一行的留在卡片中間
+    const codeY = p.y + (lines.length > 1 ? 16 : p.h / 2 - 4);
+    const titleY = codeY + (lines.length > 1 ? 16 : 19);
     return `
       <g class="labs-topo-node ${isSel ? 'is-selected' : ''}" data-topo-node="${esc(chId)}" tabindex="0" role="button" aria-label="${esc(chapterShortLabel(chId, isEn))}">
-        <rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="${fillMap[status]}" stroke="${isSel ? 'var(--ds-ink)' : strokeMap[status]}" stroke-width="${isSel ? '2.5' : '1.5'}"/>
-        <text x="${p.x + 12}" y="${p.y + 20}" font-size="12" font-weight="700" fill="var(--ds-silicon-ink)">${esc(chapterCode(chId))}</text>
-        <text x="${p.x + 12}" y="${p.y + 39}" font-size="13" font-weight="600" fill="var(--ds-paper-ink)">${esc(shortTxt)}</text>
+        <rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="${TOPO_FILL[status]}" stroke="${isSel ? 'var(--ds-ink)' : TOPO_STROKE[status]}" stroke-width="${isSel ? '2.5' : '1.5'}"/>
+        <text x="${p.x + 12}" y="${codeY}" font-size="12" font-weight="700" fill="var(--ds-silicon-ink)">${esc(chapterCode(chId))}</text>
+        ${lines.map((line, i) => `<text x="${p.x + 12}" y="${titleY + i * 15}" font-size="13" font-weight="600" fill="var(--ds-paper-ink)">${esc(line)}</text>`).join('')}
       </g>
     `;
   }).join('');
 
   const selCh = CHAPTER_MAP.get(selectedId);
-  const selStatus = getNodeStatus(selectedId, readSet, exploredSet, quizRecords, lastReadId);
+  const selStatus = statusOf(selectedId);
   const selQuiz = quizRecords[selectedId];
   const statusLabelMap = {
     unread: t.topoLegendUnread,
@@ -724,7 +775,7 @@ function renderTopologyTab(state, t) {
         </div>
       </div>
 
-      <div class="labs-topology-scroll">
+      ${TOPO_PHONE?.matches ? renderTopologyCards(isEn, t, selectedId, selDeps, statusOf) : `<div class="labs-topology-scroll">
         <svg class="labs-topology-svg" viewBox="0 0 1120 680" role="img" aria-label="${esc(t.topoHeading)}">
           <defs>
             <marker id="labsTopoArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -739,7 +790,7 @@ function renderTopologyTab(state, t) {
           ${edges.join('')}
           ${nodesSvg}
         </svg>
-      </div>
+      </div>`}
 
       <aside class="labs-topo-inspector" id="labsTopoInspector" aria-live="polite">
         <div class="labs-topo-insp-head">
@@ -1385,8 +1436,14 @@ export function bindLabsPage(root, opts = {}) {
     });
   };
 
+  // 轉向或縮放跨過手機寬度時，知識拓撲換一種排法
+  const onPhoneChange = () => {
+    if (currentState.tab === 'topology') refreshView();
+  };
+
   if (typeof window !== 'undefined') {
     window.addEventListener(LEARNING_STATE_EVENT, onStateChanged);
+    TOPO_PHONE?.addEventListener('change', onPhoneChange);
   }
 
   const teardown = () => {
@@ -1403,6 +1460,7 @@ export function bindLabsPage(root, opts = {}) {
     }
     if (typeof window !== 'undefined') {
       window.removeEventListener(LEARNING_STATE_EVENT, onStateChanged);
+      TOPO_PHONE?.removeEventListener('change', onPhoneChange);
     }
     if (activeTeardown === teardown) activeTeardown = null;
   };

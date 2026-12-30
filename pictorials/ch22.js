@@ -204,20 +204,28 @@ function agingMechanisms(spec, en, kit) {
 // 技術審查修正：溫度循環畫成梯形（高低溫各停留一段），HAST 同時畫高溫、高濕、加壓，ESD 畫測試設備的放電尖端而不是手指
 function accelTests(spec, en, kit) {
   const { L, t, para, breakAt, arrow, icon } = tools(spec, en, kit);
-  const y0 = 12, bw = 180, xs = [24, 230, 436], tops = [['s0', 'n0'], ['s1', null], ['s2', 'n2']];
-  const tp = tops.map(([s, n]) => [para(0, 0, L(s), bw - 20, 11.5, INK, 'middle', 800), n ? para(0, 0, L(n), bw - 20, 10) : null]);
-  const bh = Math.max(...tp.map(([a, b]) => a.height + (b ? b.height + 6 : 0))) + 20;
-  let svg = '';
-  tops.forEach(([s, n], i) => {
-    const x = xs[i], [a, b] = tp[i], hh = a.height + (b ? b.height + 6 : 0), ty = y0 + (bh - hh) / 2 + 11.5;
-    svg += card(x, y0, bw, bh, i === 0 ? AMBER_XL : '#ffffff', i === 0 ? AMBER : LINE, 6) + para(x + bw / 2, ty, L(s), bw - 20, 11.5, i === 1 ? RED : INK, 'middle', 800).svg;
-    if (n) svg += para(x + bw / 2, ty + a.height + 4, L(n), bw - 20, 10, INK_2).svg;
-    if (i < 2) svg += arrow(x + bw + 2, y0 + bh / 2, xs[i + 1] - 2, y0 + bh / 2, TEAL, 1.6);
-  });
+  const y0 = 12, bw = 230;
+  // 左格：同樣的晶片放進加熱箱，溫度、電壓、濕度都比平常高
+  const hp = para(0, 0, L('s0'), bw - 16, 11.5, INK, 'middle', 800), np0 = para(0, 0, L('n0'), bw - 16, 11);
+  const bh = 150, cx = 16 + bw / 2, ch0 = bh - 34 - hp.height - np0.height, yc = y0 + ch0 - 18;
+  const chips = (x, y, n, gap, m) => Array.from({ length: n }, (_, i) => box(m, x + i * gap, y, 14, 9, 1.5)).join('');
+  let svg = card(16, y0, bw, bh, AMBER_XL, AMBER, 6) + box(['#fff1e6', WARM], 52, y0 + 12, 152, ch0, 5, 2) + box('board', 68, yc, 120, 7, 1)
+    + [0, 1, 2, 3].map(i => box('mold', 74 + i * 28.5, yc - 13, 22, 13, 1.5)).join('') + heat(86, yc + 24, 86, 11)
+    + icon('thermometer', 58, y0 + 16, 20, RED) + drop22(180, y0 + 26, 4.5) + drop22(192, y0 + 34, 3.6) + drop22(168, y0 + 32, 3.2)
+    + line(`M188 ${yc + 3}H222V${y0 + 34}`, SLATE, 2) + shape(['#fdba74', WARM], `M224 ${y0 + 12}l-9 12h6l-3 11 11 -14h-6l4 -9Z`)
+    + para(cx, y0 + ch0 + 30, L('s0'), bw - 16, 11.5, INK, 'middle', 800).svg + para(cx, y0 + ch0 + 31 + hp.height, L('n0'), bw - 16, 11, INK_2).svg;
+  // 右圖：兩組同樣的晶片、同一把時間尺。加速那組很快就壞；每一顆的時間乘上同一個倍率，就是正常使用下的壽命
+  const gx = 284, T0 = gx + 54, yA = y0 + 32, yB = y0 + 114, early = [30, 41, 51, 60], K = 4.5, dead = (x, y) => box(['#ffedd5', WARM], x - 5.5, y - 12, 11, 11, 1.5) + line(`M${x - 2.6} ${y - 9.1}l5.2 5.2m0 -5.2l-5.2 5.2`, WARM, 1.6);
+  const far = early.map(v => T0 + v * K), near = early.map(v => T0 + v), mid = (near[1] + near[2]) / 2, midB = (far[1] + far[2]) / 2;
+  const row = (y, hotBox) => box(hotBox ? ['#fff1e6', WARM] : ['#ffffff', SLATE], gx + 2, y - 26, 46, 34, 4, 1.6) + chips(gx + 9, y - 21, 2, 18, 'mold') + chips(gx + 9, y - 6, 2, 18, 'mold') + go(T0 - 2, y, gx + 340, y, SLATE, 1.6);
+  svg += row(yA, true) + row(yB, false) + near.map(x => dead(x, yA)).join('') + far.map(x => dead(x, yB)).join('')
+    + near.map((x, i) => line(`M${x.toFixed(1)} ${yA + 3}L${far[i].toFixed(1)} ${yB - 15}`, '#7fb8b2', 1.1, '3 3')).join('') + go(mid, yA + 4, midB, yB - 15, TEAL, 2.4)
+    + t(near[3] + 14, yA - 7, L('s1'), 12, RED, 'start', 800) + para(gx + 342, yA + 22, L('s2'), 126, 11.5, TEAL, 'end', 800).svg
+    + line(`M${T0} ${yB + 6}v10M${far[0].toFixed(1)} ${yB + 6}v10M${T0} ${yB + 11}H${far[0].toFixed(1)}`, BLUE, 1.6) + para(T0, yB + 30, L('n2'), 220, 11.5, BLUE, 'start', 800).svg;
   // 前三種是加速老化，用括線接到「加速測試」；靜電放電測試不用來推算壽命，隔著虛線另放一格，不接到上面
   const y1 = y0 + bh + 30, cy0 = y1 + 14, cw = 142, ph = 74, xOf = i => (i < 3 ? 16 + i * 148 : 482);
   svg += t(16, y1, L('common'), 11.5, INK, 'start', 800)
-    + `<path d="M190 ${y0 + bh} V${y1 + 4} M${xOf(0) + cw / 2} ${cy0} V${y1 + 4} H${xOf(2) + cw / 2} V${cy0} M${xOf(1) + cw / 2} ${y1 + 4} V${cy0}" fill="none" stroke="${AMBER}" stroke-width="1.6"/>`;
+    + `<path class="wide-only" d="M190 ${y0 + bh} V${y1 + 4} M${xOf(0) + cw / 2} ${cy0} V${y1 + 4} H${xOf(2) + cw / 2} V${cy0} M${xOf(1) + cw / 2} ${y1 + 4} V${cy0}" fill="none" stroke="${AMBER}" stroke-width="1.6"/>`;
   const pics = [
     // HTOL：加熱箱內的晶片接上電源，旁邊是時鐘（不寫時數）
     (x, y) => `<rect x="${x + 14}" y="${y + 8}" width="84" height="56" rx="6" fill="#fff7ed" stroke="${RED}" stroke-width="1.4"/>` + icon('thermometer', x + 18, y + 12, 16, RED)
@@ -257,7 +265,8 @@ function accelTests(spec, en, kit) {
       + para(x + cw / 2, cy0 + ph + 20 + nh - np[i][0].height, L(a), cw - 16, 11, INK, 'middle', 800).svg + doP(x + cw / 2, cy0 + ph + 24 + nh, b).svg;
   });
   svg += `<path d="M468 ${y1 - 8} V${cy0 + ch}" stroke="${MUTED}" stroke-width="1.4" stroke-dasharray="5 4"/>`;
-  return { svg, height: cy0 + ch + 12 };
+  const f = n => +n.toFixed(1), cell = i => `${i === 3 ? 467.5 : xOf(i)} ${f(cy0 - 0.8)} ${i === 3 ? 157.5 : cw} ${f(ch + 1.6)}`;
+  return { svg, height: cy0 + ch + 12, phone: `15 ${y0 - 1} ${bw + 2} ${f(bh + 2)};v ${gx} ${y0 + 2} 344 ${f(bh + 2)};15 ${f(y1 - 13)} 160 17;${cell(0)} + ${cell(1)};${cell(2)} + ${cell(3)}` };
 }
 
 export const PICTORIALS = {

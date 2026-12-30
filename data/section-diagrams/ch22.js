@@ -112,8 +112,6 @@ export const SECTION_DIAGRAMS = [
     "draw": "accelTests",
     "captionZh": "加速可靠度測試如何推算正常使用壽命",
     "captionEn": "How accelerated reliability tests estimate lifetime under normal use.",
-    "phone": "24 12 180 55;v 230 12 180 55;v 436 12 180 55;15 84 83 14.5;16 112.2 142 158.2 + 164 112.2 142 158.2;312 112.2 142 158.2 + 466.5 112.2 157.5 158.2",
-    "phoneEn": "24 12 180 70;v 230 12 180 70;v 436 12 180 70;15 99.5 131 14;16 127.2 142 187 + 164 127.2 142 187;312 127.2 142 187 + 466.5 127.2 157.5 187",
     "labels": [
       {
         "key": "s0",

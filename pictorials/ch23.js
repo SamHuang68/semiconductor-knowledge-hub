@@ -177,70 +177,66 @@ function fabScale(spec, en, kit) {
   return { svg, height: yb + 80 };
 }
 
-// ch23 工廠裡的主要系統：中間的橫條是 MES 帳本，上下兩側是同一條走道上的實景，六個系統各自畫在它動手的位置，
-// 都接到 MES；虛線是系統之間的直接配合（Recipe 管理供應機台自動化、製程數據交給良率分析），不是全部只聽 MES
+// ch23 工廠裡的主要系統（4.7.0 改畫）：中間是 MES 帳本，上下各三格；每格畫這個系統動手的地方，文字緊接在自己的圖下面，都接到 MES。
+// 虛線是系統之間的直接配合（Recipe 管理供應機台自動化、製程數據交給良率分析），不是全部只聽 MES
 function fabSystemsHub(spec, en, kit) {
-  const { L, t, para, lines, arrow } = tools(spec, en, kit);
-  const xs = [16, 222, 428], cw = 196, ah = 92;
-  // 名稱、比喻與工作；中文的工作每個標籤各自成段，英文接成一句
-  const words = (x, y, [k, ...ds], sep = ', ') => {
-    const p1 = para(x, y, L(k), cw, 12, INK, 'middle', 700), p2 = para(x, y + p1.height, L(k + 'A'), cw, 11, TEAL, 'middle', 700);
+  const { L, para, lines, breakAt, arrow, t } = tools(spec, en, kit);
+  const xs = [16, 222, 428], cw = 196, sw = 180, sh = 98, tw = 148, y0 = 12;
+  // 名稱、比喻與工作；中文的工作每個標籤各自成段，英文接成一句。字寬收在 148 以內，手機上才能和圖並排
+  const words = (x, y, [k, ...ds]) => {
+    const p1 = para(x, y, L(k), tw, 12, INK, 'middle', 700), p2 = para(x, y + p1.height, L(k + 'A'), tw, 11, TEAL, 'middle', 700);
     let yy = y + p1.height + p2.height, o = p1.svg + p2.svg;
-    for (const text of en ? [ds.map(d => L(k + d)).join(sep)] : ds.map(d => L(k + d))) { const p = para(x, yy, text, cw - 4, 11, INK_2); o += p.svg; yy += p.height; }
+    for (const text of en ? [ds.map(d => L(k + d)).join(k === 'amhs' ? ' ' : ', ')] : ds.map(d => L(k + d))) { const p = breakAt(x, yy, text, ['下一批', '啟動', '分析良率'].filter(s => text.includes(s)), tw, 11, INK_2, 'middle', 400); o += p.svg; yy += p.height; }
     return { svg: o, height: yy - y };
   };
   const tops = [['amhs', 'D', 'D2'], ['disp', 'D'], ['eap', 'D', 'D2']], lows = [['yas', 'D'], ['pcs', 'D2'], ['rms', 'D']];
-  const put = (ks, y) => ks.map((k, i) => words(xs[i] + cw / 2, y, k, k[0] === 'amhs' ? ' ' : ', '));
-  const th = Math.max(...put(tops, 0).map(p => p.height));
-  // 上排文字靠下對齊，貼著它說明的實景
-  const ya = 12 + th + 4, ym = ya + ah + 16;
-  let svg = tops.map((k, i) => { const h = words(0, 0, k, k[0] === 'amhs' ? ' ' : ', ').height; return words(xs[i] + cw / 2, 24 + th - h, k, k[0] === 'amhs' ? ' ' : ', ').svg; }).join('');
-  const floor = y => `<path d="M16 ${y} H624" stroke="${MUTED}" stroke-width="2.4"/>`;
-  // 上排實景：天車軌道一路從倉儲走到機台
-  svg += card(16, ya, 608, ah, LIGHT, LINE, 6) + floor(ya + ah - 6) + `<path d="M26 ${ya + 12} H614" stroke="${MUTED}" stroke-width="4"/>`;
-  const by = ya + ah - 7;
-  svg += box('steel', 28, by - 60, 76, 60, 3) + [0, 1].flatMap(r => [0, 1, 2].map(c => box(['#ffffff', SLATE], 33 + c * 23, by - 56 + r * 28, 20, 25, 1) + ((r + c) % 4 === 3 ? '' : foup(35 + c * 23, by - 50 + r * 28, 0.42)))).join('')
-    + oht23(146, ya + 14, 12) + arrow(164, ya + 26, 196, ya + 26, TEAL, 2);
-  // 派工：號誌管著等待的隊伍，決定下一批是誰
-  svg += [0, 1, 2].map(i => foup(236 + i * 33, by - 29, 0.72, i === 2 ? 'die' : 'steel')).join('') + box('dark', 344, by - 60, 17, 40, 4) + box('dark', 350, by - 20, 5, 20) + [['#64748b', 53], ['#64748b', 41], ['#4ade80', 29]].map(([c, d]) => dot([c, c], 352.5, by - d, 4.6, 0)).join('') + arrow(338, by - 38, 306 + 24, by - 38, TEAL, 1.6) + arrow(368, by - 12, 420, by - 12, TEAL, 2.2);
-  // 機台自動化：機台旁的翻譯盒，一頭是機台的線、一頭是 MES 的線
-  svg += foup(434, by - 27, 0.66) + box('steel', 462, by - 62, 82, 62, 4) + box(['#ffffff', SLATE], 470, by - 55, 66, 22, 2) + `<path d="M474 ${by - 40} l9 -6 8 4 10 -8 9 5 10 -3 10 4" fill="none" stroke="${AMBER}" stroke-width="1.8"/>` + box('dark', 470, by - 24, 26, 24, 1) + dot([GREEN, GREEN], 532, by - 14, 4, 0)
-    + box(['#e0f2fe', BLUE], 572, by - 50, 44, 34, 4) + `<path d="M544 ${by - 38} H572 M544 ${by - 28} H572" stroke="${BLUE}" stroke-width="2"/>` + arrow(582, by - 39, 606, by - 39, BLUE, 1.8) + arrow(606, by - 27, 582, by - 27, BLUE, 1.8);
+  // 每格的圖：180 × 98，地面在 y + 90
+  const rail = (x, y) => `<path d="M${x + 4} ${y + 10} H${x + 176}" stroke="${MUTED}" stroke-width="4"/>`;
+  const art = {
+    // 倉儲在左，天車沿軌道把晶圓盒送往右邊的機台
+    amhs: (x, y) => rail(x, y) + box('steel', x + 8, y + 24, 64, 66, 3) + [0, 1].flatMap(r => [0, 1].map(c => box(['#ffffff', SLATE], x + 13 + c * 28, y + 29 + r * 30, 26, 27, 1) + (r + c === 1 && r ? '' : foup(x + 15.5 + c * 28, y + 34 + r * 30, 0.52)))).join('')
+      + box('dark', x + 88, y + 10, 26, 9, 2) + line(`M${x + 94} ${y + 19}v10M${x + 108} ${y + 19}v10`, SLATE, 1.4) + foup(x + 87, y + 28, 0.7) + arrow(x + 86, y + 66, x + 116, y + 66, TEAL, 2.2)
+      + box('steel', x + 146, y + 30, 28, 60, 3) + box(['#ffffff', SLATE], x + 151, y + 37, 18, 16, 1) + box('dark', x + 122, y + 72, 24, 5, 1) + box('steel', x + 125, y + 77, 21, 13),
+    // 號誌管著等待的隊伍，綠燈那一批先走
+    disp: (x, y) => [0, 1, 2].map(i => foup(x + 6 + i * 38, y + 55, 0.9, i === 2 ? 'die' : 'steel')).join('') + box('dark', x + 128, y + 14, 22, 52, 5) + box('dark', x + 136, y + 66, 6, 24) + [['#64748b', 23], ['#64748b', 40], ['#4ade80', 57]].map(([c, d]) => dot([c, c], x + 139, y + d, 6.4, 0)).join('') + arrow(x + 150, y + 78, x + 175, y + 78, TEAL, 2.4),
+    // 機台旁的翻譯盒：一頭是機台的線，兩個方向都有訊息
+    eap: (x, y) => foup(x + 2, y + 62, 0.7) + box('steel', x + 31, y + 14, 84, 76, 4) + box(['#ffffff', SLATE], x + 39, y + 22, 68, 28, 2) + line(`M${x + 44} ${y + 42}l9 -9 9 6 11 -11 9 7 10 -5 9 6`, AMBER, 2) + box('dark', x + 37, y + 60, 30, 30, 1) + dot([GREEN, GREEN], x + 101, y + 74, 4.6, 0)
+      + `<path d="M${x + 115} ${y + 40} H${x + 128} M${x + 115} ${y + 54} H${x + 128}" stroke="${BLUE}" stroke-width="2.2"/>` + box(['#e0f2fe', BLUE], x + 128, y + 26, 48, 42, 4, 1.8) + arrow(x + 135, y + 40, x + 169, y + 40, BLUE, 2) + arrow(x + 169, y + 54, x + 135, y + 54, BLUE, 2),
+    // 壞晶粒聚在一處，再用長條找出最可疑的那一項
+    yas: (x, y) => wafer(x + 46, y + 48, 38, 7, (i, j) => ((i === 4 && j > 1 && j < 5) || (i === 5 && j === 3) ? 'hot' : 'die')) + dot(['none', INK_2], x + 58, y + 49, 20, 3.4) + line(`M${x + 73} ${y + 64}L${x + 92} ${y + 83}`, INK_2, 6) + [30, 50, 40, 68, 22].map((h, i) => box(i === 3 ? 'hot' : ['#cbd5e1', MUTED], x + 104 + i * 15, y + 90 - h, 11, h)).join(''),
+    // 量測站送出數據，管制圖上有一點超出界限
+    pcs: (x, y) => box('steel', x + 4, y + 24, 54, 66, 4) + box(['#ffffff', SLATE], x + 11, y + 31, 40, 20, 2) + line(`M${x + 31} ${y + 51}v15`, BLUE, 2.2, '3 3') + `<ellipse cx="${x + 31}" cy="${y + 73}" rx="19" ry="5" fill="#c7d2dc" stroke="${SLATE}" stroke-width="1.2"/>` + box(['#ffffff', SLATE], x + 66, y + 8, 110, 82, 3) + [24, 76].map(d => line(`M${x + 72} ${y + d}H${x + 170}`, WARM, 1.8, '5 4')).join('') + line(`M${x + 72} ${y + 50}H${x + 170}`, MUTED, 1.2)
+      + (() => { const v = [50, 44, 58, 47, 55, 41, 53, 16, 48].map((d, i) => [x + 77 + i * 11, y + d]); return line(`M${v.map(p => p.join(' ')).join('L')}`, BLUE, 2) + v.map(([a, b], i) => dot(i === 7 ? 'hot' : ['#ffffff', BLUE], a, b, i === 7 ? 4.8 : 3, 1.6)).join(''); })(),
+    // 書架上抽出一本正確版本的 Recipe
+    rms: (x, y) => box('steel', x + 6, y + 8, 106, 82, 2) + [0, 1].map(r => box(['#ffffff', SLATE], x + 11, y + 12 + r * 39, 96, 35) + Array.from({ length: 6 }, (_, i) => { const h = 29 - ((i * 5 + r * 3) % 4) * 3; return box(r === 0 && i === 4 ? 'die' : ['#e2e8f0', SLATE], x + 14 + i * 15, y + 47 + r * 39 - h, 12, h, 1); }).join('')).join('') + sheet23(x + 126, y + 24, 46, 66, [1, 0.7, 0.9, 0.5, 0.8], TEAL) + box([TEAL, TEAL], x + 126, y + 18, 46, 8, 1)
+  };
+  const row = (ks, y, h) => ks.map((k, i) => {
+    const x = xs[i];
+    return card(x, y, cw, h, '#ffffff', LINE, 6).replace('<rect', '<rect class="wide-only"') + card(x + 8, y + 8, sw, sh, LIGHT, LINE, 4) + `<path d="M${x + 10} ${y + 98} H${x + 186}" stroke="${MUTED}" stroke-width="2"/>` + art[k[0]](x + 8, y + 8) + words(x + cw / 2, y + sh + 24, k).svg;
+  }).join('');
+  const th = ks => Math.max(...ks.map(k => words(0, 0, k).height)), h1 = sh + 16 + th(tops) + 6, h2 = sh + 16 + th(lows) + 6;
   // MES 帳本：每批晶圓在哪裡、下一步是什麼
-  const mt = para(0, 0, L('mes'), 330, 13.5, INK, 'middle', 800), md = para(0, 0, en ? `${L('mesD')}, ${L('mesD2')}` : L('mesD'), en ? 330 : 360, 11);
-  const mh = Math.max(74, 14 + mt.height + 16 + md.height + (en ? 0 : 14) + 4), mx = 118, mw = 404;
-  svg += card(mx, ym, mw, mh, TEAL_XL, TEAL) + box(['#ffffff', TEAL], mx + 10, ym + 10, 62, mh - 20, 2) + `<rect x="${mx + 10}" y="${ym + 10}" width="62" height="10" fill="${TEAL}"/>`
-    + Array.from({ length: Math.floor((mh - 34) / 11) }, (_, i) => `<rect x="${mx + 15}" y="${ym + 25 + i * 11}" width="7" height="6" rx="1" fill="${i === 1 ? '#fdba74' : TEAL_L}" stroke="${i === 1 ? RED : TEAL}" stroke-width=".8"/><path d="M${mx + 27} ${ym + 28 + i * 11} h${22 - (i % 2) * 6} M${mx + 56} ${ym + 28 + i * 11} h10" stroke="${MUTED}" stroke-width="1.8"/>`).join('');
-  const mc = mx + 72 + (mw - 72) / 2, y1 = ym + 24;
-  svg += para(mc, y1, L('mes'), 318, 13.5, INK, 'middle', 800).svg + t(mc, y1 + mt.height, L('mesA'), 11.5, TEAL, 'middle', 700)
-    + (en ? para(mc, y1 + mt.height + 16, `${L('mesD')}, ${L('mesD2')}`, 316, 11).svg : lines(mc, y1 + mt.height + 16, [L('mesD'), L('mesD2')], 11).svg);
-  // 下排實景，由左到右：晶圓圖偵查、量測站與管制圖、Recipe 書架
-  const yc = ym + mh + 16, cb = yc + ah - 7;
-  svg += card(16, yc, 608, ah, LIGHT, LINE, 6) + floor(yc + ah - 6);
-  const odd = (i, j) => ((i === 4 && j > 1 && j < 5) || (i === 5 && j === 3) ? 'hot' : 'die');
-  svg += [0, 1, 2].map(k => wafer(48 + k * 13, yc + 40 + k * 3, 27, k === 2 ? 7 : 0, odd)).join('') + `<circle cx="84" cy="${yc + 45}" r="16" fill="none" stroke="${INK_2}" stroke-width="3"/><path d="M95.5 ${yc + 57} L112 ${yc + 76}" stroke="${INK_2}" stroke-width="5" stroke-linecap="round"/>`
-    + [30, 48, 38, 60, 22].map((h, i) => `<rect x="${132 + i * 14}" y="${cb - h}" width="9" height="${h}" fill="${i === 3 ? '#fdba74' : '#cbd5e1'}" stroke="${i === 3 ? RED : MUTED}"/>`).join('');
-  svg += box('steel', 234, cb - 54, 50, 54, 4) + box(['#ffffff', SLATE], 241, cb - 47, 36, 18, 2) + `<path d="M259 ${cb - 29} v10" stroke="${BLUE}" stroke-width="2" stroke-dasharray="3 2"/>` + `<ellipse cx="259" cy="${cb - 14}" rx="17" ry="4.5" fill="#c7d2dc" stroke="${SLATE}"/>`
-    + box(['#ffffff', SLATE], 296, yc + 8, 116, 70, 3) + [20, 66].map(d => `<path d="M302 ${yc + d} H406" stroke="${RED}" stroke-width="1.6" stroke-dasharray="5 3"/>`).join('') + `<path d="M302 ${yc + 43} H406" stroke="${MUTED}" stroke-width="1.2"/>`
-    + (() => { const v = [43, 38, 50, 41, 47, 35, 45, 14, 42]; return `<path d="M${v.map((d, i) => `${306 + i * 12} ${yc + d}`).join('L')}" fill="none" stroke="${BLUE}" stroke-width="1.8"/>` + v.map((d, i) => `<circle cx="${306 + i * 12}" cy="${yc + d}" r="${d < 20 ? 4 : 2.6}" fill="${d < 20 ? '#fdba74' : '#ffffff'}" stroke="${d < 20 ? RED : BLUE}" stroke-width="1.6"/>`).join(''); })();
-  svg += box('steel', 440, yc + 8, 92, 78, 2) + [0, 1].map(r => box(['#ffffff', SLATE], 445, yc + 12 + r * 37, 82, 33) + Array.from({ length: 6 }, (_, i) => { const h = 26 - ((i * 5 + r * 3) % 4) * 3, on = r === 0 && i === 4; return box(on ? [TEAL_L, TEAL] : ['#e2e8f0', SLATE], 448 + i * 12.5, yc + 45 + r * 37 - h, 10, h, 1); }).join('')).join('')
-    + sheet23(552, yc + 26, 40, 52, [1, 0.7, 0.9, 0.5], TEAL) + box([TEAL, TEAL], 552, yc + 20, 40, 7, 1);
-  // 每個系統接到 MES；虛線是彼此之間的配合
-  const drops = [170, 320, 470];
-  svg += drops.map(x => `<path d="M${x} ${ya + ah} V${ym} M${x} ${ym + mh} V${yc}" stroke="${TEAL}" stroke-width="2"/>` + [ya + ah, ym, ym + mh, yc].map(y => `<circle cx="${x}" cy="${y}" r="3.2" fill="${TEAL}"/>`).join('')).join('');
-  svg += `<path d="M572 ${yc + 18} V${ym + mh / 2} V${by - 9}" fill="none" stroke="${MUTED}" stroke-width="1.8" stroke-dasharray="5 4"/>` + arrow(572, by - 8, 572, by - 15, MUTED, 1.8)
-    + `<path d="M232 ${yc + 28} H212" stroke="${MUTED}" stroke-width="1.8" stroke-dasharray="5 4"/>` + arrow(212, yc + 28, 204, yc + 28, MUTED, 1.8);
-  const yl = yc + ah + 18, lh = Math.max(...put(lows, 0).map(p => p.height));
-  svg += put(lows, yl).map(p => p.svg).join('');
-  const yn = yl + lh + 12;
+  const mx = 150, mw = 340, tx = mx + 76 + (mw - 84) / 2, ym = y0 + h1 + 26;
+  const ms = en ? 12 : 13, mt = para(0, 0, L('mes'), 252, ms, INK, 'middle', 800), md = para(0, 0, `${L('mesD')}, ${L('mesD2')}`, 252, 11), mh = Math.max(80, 12 + mt.height + 16 + (en ? md.height : 28) + 6), my = ym + 23;
+  let svg = row(tops, y0, h1) + card(mx, ym, mw, mh, TEAL_XL, TEAL) + box(['#ffffff', TEAL], mx + 10, ym + 10, 62, mh - 20, 2) + `<rect x="${mx + 10}" y="${ym + 10}" width="62" height="10" fill="${TEAL}"/>`
+    + Array.from({ length: Math.floor((mh - 34) / 11) }, (_, i) => `<rect x="${mx + 15}" y="${ym + 25 + i * 11}" width="7" height="6" rx="1" fill="${i === 1 ? '#fdba74' : TEAL_L}" stroke="${i === 1 ? RED : TEAL}" stroke-width=".8"/><path d="M${mx + 27} ${ym + 28 + i * 11} h${22 - (i % 2) * 6} M${mx + 56} ${ym + 28 + i * 11} h10" stroke="${MUTED}" stroke-width="1.8"/>`).join('')
+    + para(tx, my, L('mes'), 252, ms, INK, 'middle', 800).svg + t(tx, my + mt.height, L('mesA'), 11.5, TEAL, 'middle', 700) + (en ? para(tx, my + mt.height + 16, `${L('mesD')}, ${L('mesD2')}`, 252, 11).svg : lines(tx, my + mt.height + 16, [L('mesD'), L('mesD2')], 11).svg);
+  const yc = ym + mh + 26;
+  svg += row(lows, yc, h2);
+  // 每個系統接到 MES；虛線是彼此之間的配合。手機改成直排，這些線不帶過去
+  svg += `<g class="wide-only">${[170, 320, 470].map(x => `<path d="M${x} ${y0 + h1} V${ym} M${x} ${ym + mh} V${yc}" stroke="${TEAL}" stroke-width="2"/>` + [y0 + h1, ym, ym + mh, yc].map(y => `<circle cx="${x}" cy="${y}" r="3.2" fill="${TEAL}"/>`).join('')).join('')}`
+    + `<path d="M556 ${yc} V${y0 + h1 + 8}" stroke="${MUTED}" stroke-width="1.8" stroke-dasharray="5 4"/>` + arrow(556, y0 + h1 + 9, 556, y0 + h1 + 1, MUTED, 1.8) + `<path d="M250 ${yc} V${yc - 13} H198 V${yc - 8}" fill="none" stroke="${MUTED}" stroke-width="1.8" stroke-dasharray="5 4"/>` + arrow(198, yc - 9, 198, yc - 1, MUTED, 1.8) + '</g>';
+  const yn = yc + h2 + 20;
   svg += t(320, yn, L('notAll'), 12, INK_2, 'middle', 700);
-  return { svg, height: yn + 12 };
+  const pieces = (ks, y) => ks.map((k, i) => `${xs[i] + 8} ${y + 8} ${sw} ${sh} + ${xs[i] + 24} ${y + sh + 13} ${tw} ${(words(0, 0, k).height + 2).toFixed(1)}`).join(';');
+  return { svg, height: yn + 12, phone: `${mx} ${ym} ${mw} ${mh.toFixed(1)};${pieces(tops, y0)};${pieces(lows, yc)};200 ${(yn - 13).toFixed(1)} 240 18` };
 }
 
-// ch23 一批晶圓到站：六格依序，每格上方標當時負責的系統（技術審查修正：一格可標兩個系統，角色與本段時序圖一致）
+// ch23 一批晶圓到站：六格依序，每格上方標當時負責的系統（技術審查修正：一格可標兩個系統，角色與本段時序圖一致）。
+// 4.7.0 改成兩欄三列的橫式格子：圖在左、字在右，手機上一格一列，高度約為原來的一半
 function lotArrival(spec, en, kit) {
   const { L, t, para, arrow } = tools(spec, en, kit);
-  const y0 = 12, cw = 196, gx = 10;
+  const y0 = 12, cw = 296, gx = 16, S = 0.8, tw = 132;
   const sys = { amhs: TEAL, eq: INK_2, eap: BLUE, mes: PINK, fdc: AMBER };
   const tag = (x, y, keys) => { let xx = x, o = ''; keys.forEach(k => { const w = [...L(k)].reduce((s, ch) => s + (/[⺀-鿿]/.test(ch) ? 11 : /[A-Z]/.test(ch) ? 8 : /\s/.test(ch) ? 3.4 : 6.2), 0) + 9; o += `<rect x="${xx}" y="${y - 12.5}" width="${w}" height="17" rx="8.5" fill="#ffffff" stroke="${sys[k]}"/>` + t(xx + w / 2, y, L(k), 11, sys[k], 'middle', 700); xx += w + 2; }); return o; };
   const head = para(320, y0 + 14, L('example'), 600, 12.5, INK, 'middle', 700);
@@ -255,7 +251,6 @@ function lotArrival(spec, en, kit) {
     { sys: ['mes', 'amhs'], text: [['next'], ['deliver'], ['stocker']] }
   ];
   const txt = k => k === 'placedRead' ? `${L('placed')}${en ? ', ' : '，'}${L('readId')}` : L(k);
-  const textH = st => st.text.reduce((h, [k, kind]) => h + para(0, 0, txt(k), kind === 'check' ? cw - 34 : cw - 16, 11).height + (kind === 'check' ? 4 : 2), 0);
   // 蝕刻腔體：上電極、電漿、晶圓座；on 時點亮電漿
   const etcher = (x, y, on) => box('steel', x, y, 70, 74, 4) + box(['#ffffff', SLATE], x + 6, y + 6, 58, 62, 2) + (on ? shape(['#ddd6fe', ''], `M${x + 12} ${y + 17}h46l-6 26h-34Z`) + [22, 35, 48].map(d => arrow(x + d, y + 24, x + d, y + 41, VIOLET, 1.8)).join('') : '') + `<path d="M${x + 13} ${y + 15} h44" stroke="${INK_2}" stroke-width="4"/>` + box('si', x + 16, y + 44, 38, 5) + box('gate', x + 20, y + 50, 30, 9, 1) + `<path d="M${x + 35} ${y + 59} v9" stroke="${INK_2}" stroke-width="4"/>`;
   // 每格的圖以 180 × 84 為準
@@ -277,67 +272,75 @@ function lotArrival(spec, en, kit) {
     (x, y) => `<path d="M${x} ${y + 34} H${x + 46} C${x + 68} ${y + 34} ${x + 64} ${y + 8} ${x + 88} ${y + 8} H${x + 180} M${x + 46} ${y + 34} C${x + 68} ${y + 34} ${x + 66} ${y + 50} ${x + 88} ${y + 50} H${x + 112}" fill="none" stroke="${MUTED}" stroke-width="3.6"/>` + box('dark', x + 8, y + 34, 32, 9, 2) + foup(x + 9, y + 42, 0.76) + arrow(x + 86, y + 16, x + 108, y + 16, TEAL, 2) + arrow(x + 86, y + 58, x + 108, y + 58, TEAL, 2)
       + machine(x + 122, y + 16, 52, 24) + box('steel', x + 114, y + 48, 64, 36, 2) + [0, 1, 2].map(c => box(['#ffffff', SLATE], x + 118 + c * 19.5, y + 52, 17, 28, 1) + (c === 1 ? '' : foup(x + 119.5 + c * 19.5, y + 63, 0.36))).join('')
   ];
-  const AH = 88;
-  let y = y0 + 16 + head.height + 6;
-  [steps.slice(0, 3), steps.slice(3)].forEach((row, r) => {
-    const rh = Math.max(...row.map((st, c) => 40 + (r === 0 && c === 1 ? 0 : AH + 12) + textH(st)));
-    row.forEach((st, c) => {
-      const i = r * 3 + c, x = 16 + c * (cw + gx), check = i === 1;
-      // 圖與文字一起在標籤列以下的空間置中，不把空白全留在最下面
-      const slack = Math.max(0, rh - 40 - (check ? 0 : AH + 12) - textH(st)) / 2;
-      svg += card(x, y, cw, rh) + `<circle cx="${x + 13}" cy="${y + 16}" r="9" fill="${TEAL}"/>` + t(x + 13, y + 20, String.fromCharCode(65 + i), 11, '#ffffff', 'middle', 700) + tag(x + 24, y + 20, st.sys) + art[i](x + 8, y + 32 + slack);
-      let yy = y + 32 + slack + (check ? 14 : AH + 16);
+  // 天車放盒那一格與六項核對同一列，列高較高，圖用原尺寸、字放圖下；其餘圖在左、字在右
+  const width = i => (i === 1 ? cw - 40 : i ? tw : cw - 20), gap = i => (i === 1 ? 4 : 2);
+  const textH = i => steps[i].text.reduce((h, [k]) => h + para(0, 0, txt(k), width(i), 11).height + gap(i), 0);
+  const bodyH = i => (i === 1 ? textH(i) : i ? Math.max(84 * S, textH(i)) : 84 + 14 + textH(i));
+  let y = y0 + 16 + head.height - 4, links = '';
+  const phone = [`16 ${y0 + 1} 608 0`];
+  for (const row of [[0, 1], [2, 3], [4, 5]]) {
+    const rh = 42 + Math.max(...row.map(bodyH));
+    row.forEach((i, c) => {
+      const st = steps[i], x = 16 + c * (cw + gx), mid = y + 32 + (rh - 40) / 2, top = mid - bodyH(i) / 2;
+      svg += card(x, y, cw, rh) + `<circle cx="${x + 13}" cy="${y + 16}" r="9" fill="${TEAL}"/>` + t(x + 13, y + 20, String.fromCharCode(65 + i), 11, '#ffffff', 'middle', 700) + tag(x + 24, y + 20, st.sys)
+        + (i === 0 ? art[0](x + (cw - 180) / 2, top) : i === 1 ? '' : at23(x + 8, (mid - 42 * S).toFixed(1), S, art[i](0, 0)));
+      let yy = i === 0 ? top + 84 + 22 : mid - textH(i) / 2 + 11;
       st.text.forEach(([k, kind]) => {
-        const p = kind === 'check' ? para(x + 28, yy, L(k), cw - 34, 11, INK, 'start') : para(x + cw / 2, yy, txt(k), cw - 16, 11, kind === 'bold' ? PINK : INK_2, 'middle', kind === 'bold' ? 700 : 400);
-        svg += (kind === 'check' ? tick(x + 15, yy - 3.5, 0.85) : '') + p.svg; yy += p.height + (kind === 'check' ? 4 : 2);
+        const p = i === 0 ? para(x + cw / 2, yy, txt(k), width(i), 11, INK_2) : para(x + (i === 1 ? 30 : 16 + 180 * S), yy, txt(k), width(i), 11, kind === 'bold' ? PINK : i === 1 ? INK : INK_2, 'start', kind === 'bold' ? 700 : 400);
+        svg += (kind === 'check' ? tick(x + 17, yy - 3.5, 0.85) : '') + p.svg; yy += p.height + gap(i);
       });
-      if (c < 2) svg += arrow(x + cw + 1, y + rh / 2, x + cw + gx - 1, y + rh / 2, TEAL, 2);
+      phone.push(`${i ? 'v ' : ''}${x} ${y.toFixed(1)} ${cw} ${rh.toFixed(1)}`);
     });
-    if (r === 0) { const from = 16 + 2 * (cw + gx) + cw / 2, to = 16 + cw / 2, yb = y + rh; svg += `<path d="M${from} ${yb} V${yb + 9} H${to} V${yb + 14}" fill="none" stroke="${TEAL}" stroke-width="1.8"/>` + arrow(to, yb + 11, to, yb + 21, TEAL, 1.8); }
+    links += arrow(16 + cw + 2, y + rh / 2, 16 + cw + gx - 2, y + rh / 2, TEAL, 2);
+    if (row[0] < 4) { const from = 16 + cw + gx + cw / 2, to = 16 + cw / 2, yb = y + rh; links += `<path d="M${from} ${yb} V${yb + 9} H${to} V${yb + 14}" fill="none" stroke="${TEAL}" stroke-width="1.8"/>` + arrow(to, yb + 11, to, yb + 21, TEAL, 1.8); }
     y += rh + 22;
-  });
-  return { svg, height: y - 10 };
+  }
+  const hw = en ? 292 : 178;
+  phone[0] = `${320 - hw / 2} ${y0 + 2} ${hw} 18`;
+  return { svg: svg + `<g class="wide-only">${links}</g>`, height: y - 10, phone: phone.join(';') };
 }
 
-// ch23 CIM 與 SEMI 標準各在哪一層：上層是 MES 與派工／良率管理的伺服器，中層是 EAP 與配方庫，下層是機台與天車；
-// SEMI 通訊標準就是 EAP 與機台之間那條線。取代原本四列文字的分支圖，名稱與職責都保留
+// ch23 CIM 與 SEMI 標準各在哪一層（4.7.0 改畫）：左欄由上而下是 MES、EAP 與配方庫、機台，SEMI 通訊標準就是 EAP 與機台之間那條線；
+// 右欄是派工與良率管理，以及它指揮的天車。軌道一路通到 Load Port 正上方，天車在那裡把晶圓盒垂直放下。兩欄之間的連線只在橫排時出現
 function cimStack(spec, en, kit) {
   const { L, t, para, breakAt, arrow } = tools(spec, en, kit);
-  const y0 = 12, tx = 16, tw = 168, rx = 470, rw = 154;
-  let svg = t(tx, y0 + 14, L('root'), en ? 13 : 14, INK, 'start', 700) + t(tx, y0 + 31, L('rootN'), 11, INK_2, 'start');
-  const words = (x, y, k, w, c) => { const a = para(x, y, L(k), w, 12.5, c, 'start', 700); return a.svg + breakAt(x, y + a.height + 1, L(k + 'D'), k === 'rtd' ? '良率' : [], w, 11, INK_2, 'start', 400).svg; };
-  // 三層底板
-  const rows = [[y0 + 46, 88], [y0 + 154, 72], [y0 + 302, 96]];
-  svg += rows.map(([y, h]) => card(tx - 4, y, 616, h, LIGHT, LINE, 8)).join('');
-  const [ya, yb, yc] = rows.map(r => r[0]);
+  const y0 = 12, y1 = 56, h1 = 92, y2 = y1 + h1 + 26, h2 = 88, y3 = y2 + h2 + (en ? 94 : 74), h3 = 132, xR = 352, wR = 276;
+  let svg = t(16, y0 + 14, L('root'), en ? 13 : 14, INK, 'start', 700) + t(16, y0 + 31, L('rootN'), 11, INK_2, 'start');
+  const words = (x, y, k, w, c, cut = []) => { const a = para(x, y, L(k), w, 12.5, c, 'start', 700); return a.svg + breakAt(x, y + a.height + 1, L(k + 'D'), cut, w, 11, INK_2, 'start', 400).svg; };
   const server = (x, y, w, h) => box('dark', x, y, w, h, 4) + box(['#ffffff', INK], x + 5, y + 5, w - 10, h - 22, 2) + `<path d="M${x + 7} ${y + h - 9} h${w - 26}" stroke="#94a3b8" stroke-width="2.4"/><circle cx="${x + w - 10}" cy="${y + h - 9}" r="2.6" fill="#4ade80"/>`;
-  // MES：畫面上是一條途程，已走過的站打勾、目前這一站放大
-  const mx = 208;
-  svg += server(mx, ya + 10, 112, 68) + `<path d="M${mx + 16} ${ya + 27} H${mx + 96}" stroke="#94a3b8" stroke-width="2"/>` + [16, 43, 70, 96].map((d, i) => `<circle cx="${mx + d}" cy="${ya + 27}" r="${i === 2 ? 6 : 4.4}" fill="${i < 2 ? TEAL : '#ffffff'}" stroke="${i < 3 ? TEAL : MUTED}" stroke-width="2"/>`).join('') + [38, 46, 54].map((d, i) => `<path d="M${mx + 12} ${ya + d} h${[80, 62, 72][i]}" stroke="#94a3b8" stroke-width="2.2"/>`).join('');
-  // 派工與良率管理：左半是排好的隊伍，右半是晶圓圖對應的分析
-  svg += server(352, ya + 10, 106, 68) + [0, 1, 2].map(i => foup(361 + i * 0, ya + 17 + i * 15, 0.3, i ? 'steel' : 'hot') + `<path d="M378 ${ya + 25 + i * 15} h${18 - i * 4}" stroke="#94a3b8" stroke-width="2.2"/>`).join('') + wafer(428, ya + 38, 19, 6, (i, j) => (i > 2 && j < 3 ? 'hot' : 'die'));
-  svg += words(tx + 6, ya + (en ? 24 : 30), 'mes', tw, TEAL) + words(rx, ya + (en ? 18 : 24), 'rtd', rw - 6, BLUE);
-  // EAP 與配方庫
-  svg += box(['#e0f2fe', BLUE], mx, yb + 13, 112, 46, 5, 1.8) + arrow(mx + 18, yb + 29, mx + 94, yb + 29, BLUE, 2) + arrow(mx + 94, yb + 43, mx + 18, yb + 43, BLUE, 2)
-    + box('steel', 352, yb + 8, 76, 56, 3) + box(['#ffffff', SLATE], 357, yb + 13, 66, 46, 1) + Array.from({ length: 5 }, (_, i) => box(i === 2 ? [TEAL_L, TEAL] : ['#e2e8f0', SLATE], 361 + i * 12, yb + 56 - [34, 38, 36, 30, 38][i], 10, [34, 38, 36, 30, 38][i], 1)).join('') + arrow(350, yb + 36, 323, yb + 36, TEAL, 2.2) + tick(337, yb + 25, 1)
-    + words(tx + 6, yb + (en ? 20 : 28), 'eap', tw, BLUE);
-  // 機台與 Load Port；天車在旁邊的軌道上
-  const ty = yc + 86;
-  svg += `<path d="M${tx + 4} ${ty + 2} H616" stroke="${MUTED}" stroke-width="2.4"/>` + box('steel', 40, yc + 16, 280, 70, 5) + box(['#ffffff', SLATE], 50, yc + 23, 92, 63, 3) + shape(['#ddd6fe', ''], `M60 ${yc + 34}h72l-9 26h-54Z`) + [76, 96, 116].map(x => arrow(x, yc + 40, x, yc + 57, VIOLET, 1.8)).join('') + `<path d="M62 ${yc + 32} H130" stroke="${INK_2}" stroke-width="4"/>` + box('si', 70, yc + 61, 52, 5) + box('gate', 76, yc + 67, 40, 9, 1) + `<path d="M96 ${yc + 76} v10" stroke="${INK_2}" stroke-width="4"/>`
-    + box(['#ffffff', SLATE], 156, yc + 28, 72, 34, 2) + `<path d="M162 ${yc + 51} l10 -9 10 5 12 -11 10 7 14 -5" fill="none" stroke="${AMBER}" stroke-width="2"/>` + box('dark', 320, yc + 60, 38, 5, 1) + box('steel', 322, yc + 65, 32, 21, 1) + foup(323, yc + 32, 0.74);
-  // 機台的狀態機：三個狀態依序切換
-  const wx = 281, wy = yc + 52;
-  svg += [0, 1, 2].map(i => { const at = (k, r) => { const q = -Math.PI / 2 + (k * 2 * Math.PI) / 3; return [wx + r * Math.cos(q), wy + r * Math.sin(q)]; }; const [ax, ay] = at(i + 0.27, 17), [bx, by] = at(i + 0.68, 17), [px, py] = at(i, 17); return arrow(+ax.toFixed(1), +ay.toFixed(1), +bx.toFixed(1), +by.toFixed(1), VIOLET, 1.6) + dot([i ? '#ffffff' : VIOLET, VIOLET], px, py, 5.5, 1.8); }).join('');
-  svg += `<path d="M330 ${yc + 10} H616" stroke="${MUTED}" stroke-width="4"/>` + oht23(446, yc + 12, 10) + oht23(536, yc + 12, 0) + oht23(588, yc + 12, 0) + arrow(428, yc + 40, 364, yc + 48, TEAL, 2.2);
-  // MES 與 EAP 的連線、派工指令直接給天車
-  svg += `<path d="M${mx + 56} ${ya + 78} V${yb + 13}" stroke="${TEAL}" stroke-width="2.4"/>` + [ya + 78, yb + 13].map(y => `<circle cx="${mx + 56}" cy="${y}" r="3.4" fill="${TEAL}"/>`).join('') + `<path d="M320 ${ya + 44} H352" stroke="${TEAL}" stroke-width="2.4"/>` + [320, 352].map(x => `<circle cx="${x}" cy="${ya + 44}" r="3.4" fill="${TEAL}"/>`).join('')
-    + `<path d="M446 ${ya + 78} V${yc}" stroke="${BLUE}" stroke-width="2.2"/>` + arrow(446, yc - 4, 446, yc + 8, BLUE, 2.2);
+  const knot = (x, y, c = TEAL) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${c}"/>`;
+  svg += [[12, y1, 328, h1], [12, y2, 328, h2], [12, y3, 328, h3], [xR, y1, wR, y2 + h2 - y1], [xR, y3, wR, 76]].map(([x, y, w, h]) => card(x, y, w, h, LIGHT, LINE, 8)).join('');
+  // MES：畫面上是一條途程，已走過的站塗滿、目前這一站放大
+  const mx = 214;
+  svg += words(22, y1 + (en ? 24 : 40), 'mes', 184, TEAL) + server(mx, y1 + 10, 116, 72) + `<path d="M${mx + 17} ${y1 + 29} H${mx + 99}" stroke="#94a3b8" stroke-width="2"/>` + [17, 44, 72, 99].map((d, i) => `<circle cx="${mx + d}" cy="${y1 + 29}" r="${i === 2 ? 6.4 : 4.6}" fill="${i < 2 ? TEAL : '#ffffff'}" stroke="${i < 3 ? TEAL : MUTED}" stroke-width="2"/>`).join('') + [41, 49, 57].map((d, i) => `<path d="M${mx + 13} ${y1 + d} h${[84, 64, 74][i]}" stroke="#94a3b8" stroke-width="2.2"/>`).join('');
+  // EAP 居中轉送；配方庫裡核准的那一本先校驗再送出
+  const ex = 166, eb = y2 + 18, books = [38, 42, 40, 33, 42];
+  svg += words(22, y2 + (en ? 20 : 30), 'eap', 136, BLUE, ['校驗']) + box(['#e0f2fe', BLUE], ex, eb, 72, 52, 5, 1.8) + arrow(ex + 10, eb + 18, ex + 62, eb + 18, BLUE, 2.2) + arrow(ex + 62, eb + 34, ex + 10, eb + 34, BLUE, 2.2)
+    + box('steel', 268, y2 + 12, 64, 64, 3) + box(['#ffffff', SLATE], 273, y2 + 17, 54, 54, 1) + books.map((h, i) => box(i === 2 ? [TEAL_L, TEAL] : ['#e2e8f0', SLATE], 275.5 + i * 10, y2 + 68 - h, 8.6, h, 1)).join('') + arrow(266, eb + 30, ex + 75, eb + 30, TEAL, 2.4) + tick(ex + 86, eb + 17, 1.1);
+  svg += `<path d="M226 ${y1 + 82} V${eb}" stroke="${TEAL}" stroke-width="2.4"/>` + knot(226, y1 + 82) + knot(226, eb);
+  // 派工與良率管理：左邊的螢幕排出下一批，右邊的螢幕把晶圓圖和數據對起來
+  const my = y2 + h2 - 120;
+  svg += words(xR + 12, y1 + 24, 'rtd', wR - 24, BLUE, ['良率']) + server(xR + 12, my, 120, 100) + server(xR + 144, my, 120, 100)
+    + [0, 1, 2].map(i => (i ? '' : box([TEAL_L, ''], xR + 21, my + 9, 102, 23, 2)) + foup(xR + 26, my + 10 + i * 23, 0.52, i ? 'steel' : 'die') + `<path d="M${xR + 55} ${my + 21 + i * 23} h${[56, 42, 48][i]}" stroke="${i ? '#94a3b8' : TEAL}" stroke-width="2.8"/>`).join('')
+    + wafer(xR + 184, my + 44, 28, 7, (i, j) => (i > 3 && j < 3 ? 'hot' : 'die')) + [16, 26, 48, 21].map((h, i) => box(i === 2 ? 'hot' : ['#cbd5e1', MUTED], xR + 217 + i * 10, my + 72 - h, 7, h)).join('');
+  // 機台：腔體、感測器畫面與狀態機；旁邊是 Load Port
+  const ty = y3 + 122, tp = y3 + 30;
+  svg += `<path d="M18 ${ty} H334" stroke="${MUTED}" stroke-width="2.4"/>` + box('steel', 22, tp, 264, ty - tp, 5) + box(['#ffffff', SLATE], 32, tp + 8, 96, ty - tp - 8, 3) + shape(['#ddd6fe', ''], `M43 ${tp + 22}h74l-9 33h-56Z`) + [60, 80, 100].map(x => arrow(x, tp + 28, x, tp + 50, VIOLET, 2)).join('') + `<path d="M45 ${tp + 19} H115" stroke="${INK_2}" stroke-width="5"/>` + box('si', 52, tp + 55, 56, 5) + box('gate', 58, tp + 61, 44, 10, 1) + `<path d="M80 ${tp + 71} V${ty}" stroke="${INK_2}" stroke-width="5"/>`
+    + box(['#ffffff', SLATE], 138, tp + 14, 68, 40, 2) + `<path d="M144 ${tp + 42} l10 -11 9 6 12 -14 10 9 14 -6" fill="none" stroke="${AMBER}" stroke-width="2.2"/>` + box('dark', 286, y3 + 104, 50, 5, 1) + box('steel', 290, y3 + 109, 42, ty - y3 - 109, 1);
+  // 狀態機：三個狀態依序切換
+  const wx = 247, wy = tp + 48;
+  svg += [0, 1, 2].map(i => { const at = (k, r) => { const q = -Math.PI / 2 + (k * 2 * Math.PI) / 3; return [wx + r * Math.cos(q), wy + r * Math.sin(q)]; }; const [ax, ay] = at(i + 0.27, 21), [bx, by] = at(i + 0.68, 21), [px, py] = at(i, 21); return arrow(+ax.toFixed(1), +ay.toFixed(1), +bx.toFixed(1), +by.toFixed(1), VIOLET, 1.8) + dot([i ? '#ffffff' : VIOLET, VIOLET], px, py, 6.5, 2); }).join('');
+  // 天車：停在 Load Port 正上方垂直放下；其餘的在軌道上排隊跟進
+  const ry = y3 + 13, vehicle = (x, drop) => at23(x, ry, 1.65, oht23(0, 0, drop));
+  svg += `<path d="M294 ${ry} H336 M${xR + 6} ${ry} H${xR + wR - 6}" stroke="${MUTED}" stroke-width="5"/>` + vehicle(311, 13) + arrow(311, y3 + 78, 311, y3 + 101, TEAL, 2.4) + [424, 504, 584].map(x => vehicle(x, 0) + arrow(x - 24, ry + 27, x - 44, ry + 27, TEAL, 2.2)).join('');
+  // 派工指令直接給天車；軌道與 MES 的連線跨過兩欄
+  svg += `<path d="M${xR + 72} ${my + 100} V${y3 + 2}" stroke="${BLUE}" stroke-width="2.4"/>` + arrow(xR + 72, y3 - 4, xR + 72, y3 + 9, BLUE, 2.4) + knot(xR + 72, my + 100, BLUE)
+    + `<g class="wide-only"><path d="M330 ${y1 + 46} H${xR}" stroke="${TEAL}" stroke-width="2.4"/>${knot(330, y1 + 46)}${knot(xR, y1 + 46)}<path d="M334 ${ry} H${xR + 8}" stroke="${MUTED}" stroke-width="5"/></g>`;
   // SEMI 標準：EAP 與機台之間的線，兩個方向都有訊息
-  const cx1 = mx + 40, cx2 = mx + 72, s1 = yb + 59, s2 = yc + 16, mid = (yb + 72 + yc) / 2;
-  const env = (x, y) => box(['#ffffff', VIOLET], x - 10, y - 7, 20, 14, 1.5, 1.6) + `<path d="M${x - 10} ${y - 7} l10 8 10 -8" fill="none" stroke="${VIOLET}" stroke-width="1.6"/>`;
-  svg += arrow(cx1, s1, cx1, s2, VIOLET, 2.4) + arrow(cx2, s2, cx2, s1, VIOLET, 2.4) + env(cx1, mid - 4) + env(cx2, mid + 6);
-  svg += words(tx + 6, yb + 72 + (en ? 18 : 34), 'semi', tw, VIOLET);
-  return { svg, height: yc + 96 + 12 };
+  const c1 = ex + 18, c2 = ex + 54, mid = (y2 + h2 + y3) / 2;
+  const env = (x, y) => box(['#ffffff', VIOLET], x - 12, y - 8.5, 24, 17, 1.5, 1.8) + `<path d="M${x - 12} ${y - 8.5} l12 10 12 -10" fill="none" stroke="${VIOLET}" stroke-width="1.8"/>`;
+  svg += arrow(c1, eb + 52, c1, tp, VIOLET, 2.6) + arrow(c2, tp, c2, eb + 52, VIOLET, 2.6) + env(c1, mid - 10) + env(c2, mid + 12) + words(22, y2 + h2 + (en ? 21 : 33), 'semi', 144, VIOLET);
+  return { svg, height: y3 + h3 + 12, phone: `11 ${y0} 330 ${y3 + h3 - y0 + 1};${xR - 1} ${y1 - 1} ${wR + 2} ${y3 + 77 - y1}` };
 }
 
 

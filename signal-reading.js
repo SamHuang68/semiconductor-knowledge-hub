@@ -178,10 +178,11 @@ function chart(lang) {
   const dict = t(lang);
   const shown = values();
   const result = observation(lang);
-  const x = index => 12 + index * 52;
-  const y = value => 220 - value * 2;
-  const points = shown.map((value, i) => `${x(i)},${y(value)}`).join(' ');
-  return `<div class="signal-chart"><div class="signal-axis" aria-hidden="true"><span>${dict.ucl}</span><span>${dict.cl}</span><span>${dict.lcl}</span></div><svg viewBox="0 0 596 240" preserveAspectRatio="none" role="img" aria-label="${dict.chartAria(exampleTitle(current(), lang), state.count, result.title)}"><path d="M0 60h596M0 180h596" class="signal-limit"/><path d="M0 120h596" class="signal-center"/><polyline points="${points}" class="signal-trace"/>${shown.map((value, i) => `<circle cx="${x(i)}" cy="${y(value)}" r="${i === shown.length - 1 ? 6 : 4}" class="signal-point ${result.marked.includes(i + 1) ? 'is-outside' : ''}"/>`).join('')}${result.marked.map(point => `<path d="M${x(point - 1) - 5} ${y(shown[point - 1]) - 5}l10 10m0-10-10 10" class="signal-cross"/>`).join('')}</svg></div><div class="signal-order"><span>${dict.ptFirst}</span><span>${dict.ptOrder}</span><span>${dict.ptLast}</span></div>`;
+  // 圖會隨欄寬拉長，座標用百分比，點和叉的大小用像素，任何寬度都不會被壓扁
+  const x = index => `${((12 + index * 52) / 5.96).toFixed(3)}%`;
+  const y = value => `${((220 - value * 2) / 2.4).toFixed(3)}%`;
+  const rule = (at, cls) => `<line x1="0" x2="100%" y1="${at}" y2="${at}" class="${cls}"/>`;
+  return `<div class="signal-chart"><div class="signal-axis" aria-hidden="true"><span>${dict.ucl}</span><span>${dict.cl}</span><span>${dict.lcl}</span></div><svg role="img" aria-label="${dict.chartAria(exampleTitle(current(), lang), state.count, result.title)}">${rule('25%', 'signal-limit')}${rule('75%', 'signal-limit')}${rule('50%', 'signal-center')}${shown.slice(1).map((value, i) => `<line x1="${x(i)}" y1="${y(shown[i])}" x2="${x(i + 1)}" y2="${y(value)}" class="signal-trace"/>`).join('')}${shown.map((value, i) => `<circle cx="${x(i)}" cy="${y(value)}" r="${i === shown.length - 1 ? 6 : 4}" class="signal-point ${result.marked.includes(i + 1) ? 'is-outside' : ''}"/>`).join('')}${result.marked.map(point => `<path d="M-5 -5l10 10m0-10-10 10" class="signal-cross" style="transform:translate(${x(point - 1)}, ${y(shown[point - 1])})"/>`).join('')}</svg></div><div class="signal-order"><span>${dict.ptFirst}</span><span>${dict.ptOrder}</span><span>${dict.ptLast}</span></div>`;
 }
 
 export const signalIsOpen = () => state.open;

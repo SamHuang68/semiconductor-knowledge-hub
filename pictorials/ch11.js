@@ -166,42 +166,46 @@ function beolSteps(spec, en, kit) {
   cs += `<rect x="${X0}" y="234" width="${X1 - X0}" height="18" fill="${SI}" stroke="${INK_2}"/>` + `<rect x="${X0}" y="220" width="${X1 - X0}" height="14" fill="${DIEL_C}" stroke="${INK_2}" stroke-width=".8"/>`
     + k(13, 26, 16).map(c => `<rect x="${c - 1.5}" y="218" width="3" height="16" fill="${W_PLUG}" stroke="${INK_2}" stroke-width=".4"/>`).join('')
     + k(6, 34, 32).map(c => `<rect x="${c - 4}" y="228" width="8" height="6" fill="${METAL_GATE}" stroke="${INK}" stroke-width=".7"/>`).join('');
-  // 焊墊、與頂層導線相連的導通孔、保護層（蓋住焊墊邊緣，只在中央開口）
-  cs += `<rect x="112" y="92" width="16" height="8" fill="${COPPER}" stroke="${RED}" stroke-width=".8"/>`
-    + `<rect x="${X0}" y="68" width="${X1 - X0}" height="24" fill="${PASSIV}" stroke="${VIOLET}"/><rect x="70" y="80" width="100" height="12" fill="${AL}" stroke="${INK_2}"/>`
-    + `<rect x="94" y="67" width="52" height="13" fill="#ffffff"/><path d="M94 67 V80 H146 V67" fill="none" stroke="${VIOLET}"/>`;
-  let svg = `<g transform="translate(0 ${o})">${cs}</g>`;
+  // 焊墊、與頂層導線相連的導通孔、保護層（蓋住焊墊邊緣，只在中央開口）；焊墊夠厚，名稱直接寫在上面，不用拉線穿過各層
+  const padOpen = (x, y, w, padW, padH, passH, openW) => { // y 是絕緣層頂面；放大圖與主剖面用同一個畫法
+    const c = x + w / 2, side = d => `M${c + d * w / 2} ${y - passH}H${c + d * openW / 2}V${y - padH}H${c + d * padW / 2}V${y}H${c + d * w / 2}Z`;
+    return `<rect x="${c - padW / 2}" y="${y - padH}" width="${padW}" height="${padH}" fill="${AL}" stroke="${INK_2}"/><path d="${side(-1)}${side(1)}" fill="${PASSIV}" stroke="${VIOLET}"/>`;
+  };
+  cs += `<rect x="112" y="92" width="16" height="8" fill="${COPPER}" stroke="${RED}" stroke-width=".8"/>` + padOpen(X0, 92, X1 - X0, 104, 16, 28, 72);
+  let svg = `<g transform="translate(0 ${o})">${cs}</g>` + t(126, 88 + o, L('pad'), 11, INK, 'middle', 700);
   // C：放在剖面上方，引線指到開口
-  const ch = para(38, 30, L('s2'), 164, 11, INK, 'start', 700), cn = para(38, 30 + ch.height + 1, L('n2'), 164, 10, INK_2, 'start');
-  svg += mark(24, 26, 'C') + ch.svg + cn.svg + lead(110, 30 + ch.height + cn.height - 4, 120, 70 + o);
-  // 右邊的步驟標籤
-  const LX = 262, NW = 154;
+  const ch = para(38, 28, L('s2'), 164, 11, INK, 'start', 700), cn = para(38, 28 + ch.height + 1, L('n2'), 164, 11, INK_2, 'start');
+  svg += mark(24, 24, 'C') + ch.svg + cn.svg + lead(126, 28 + ch.height + cn.height - 7, 126, 73 + o);
+  // 右邊的步驟標籤：緊靠剖面，手機上整組（剖面加 A、B、C）放得進一欄
+  const LX = 255, NW = 92;
   const item = (letter, key, note, y, from) => {
-    const h = para(LX + 14, y, L(key), NW - 14, 11, INK, 'start', 700);
+    const h = para(LX + 13, y, L(key), NW, 11, INK, 'start', 700);
     let out = mark(LX, y - 4, letter) + h.svg;
-    if (note) out += para(LX + 14, y + h.height + 1, L(note), NW - 14, 10, INK_2, 'start').svg;
+    if (note) out += para(LX + 13, y + h.height + 1, L(note), NW, 11, INK_2, 'start').svg;
     return out + (from ? lead(...from, LX - 11, y - 4) : '');
   };
-  svg += item('B', 's1', null, 104, [228, 76 + o]);
-  svg += lead(170, 88 + o, LX - 4, 136) + t(LX, 140, L('pad'), 11, INK, 'start', 700);
-  svg += item('A', 's0', 'n0', 176, [228, 158 + o]);
-  // D：晶圓離開晶圓廠，箭頭指向測試探針
-  svg += mark(LX, 26, 'D') + t(LX + 14, 30, L('s3'), 11, INK, 'start', 700) + `<path d="M222 ${66 + o} V44 H${LX - 14}" fill="none" stroke="${TEAL}" stroke-width="1.6"/>` + arrow(LX - 14, 44, 438, 44, TEAL, 1.6);
-  // 小圖：兩張都是之後才發生的事；探針小圖接在 D 的箭頭後面，打線小圖另放下方、不接箭頭
-  const ix = 440, iw = 184;
-  const later = (x, y) => `<rect x="${x}" y="${y}" width="${textW(L('later'), 10) + 14}" height="16" rx="8" fill="${AMBER_XL}" stroke="${AMBER}"/>` + t(x + 7, y + 12, L('later'), 10, AMBER, 'start', 700);
-  const padArt = (x, y) => `<rect x="${x}" y="${y}" width="${iw - 40}" height="16" fill="${DIEL_C}" stroke="${INK_2}" stroke-width=".7"/><rect x="${x + 30}" y="${y - 8}" width="${iw - 100}" height="8" fill="${AL}" stroke="${INK_2}"/>`
-    + `<path d="M${x} ${y - 12} H${x + 42} V${y - 4} H${x + 30} V${y}" fill="${PASSIV}" stroke="${VIOLET}"/><path d="M${x + iw - 40} ${y - 12} H${x + iw - 82} V${y - 4} H${x + iw - 70} V${y}" fill="${PASSIV}" stroke="${VIOLET}"/>`;
-  const p1 = 16, p1h = 116;
-  const n3 = para(ix + 12, p1 + 58, L('n3'), iw - 24, 10, INK_2, 'start');
-  svg += card(ix, p1, iw, p1h, '#ffffff', LINE) + later(ix + 10, p1 + 10) + t(ix + 12, p1 + 44, L('probe'), 11.5, INK, 'start', 700) + n3.svg
-    + padArt(ix + 20, p1 + p1h - 22)
-    + `<path d="M${ix + iw - 12} ${p1 + 34} L${ix + 96} ${p1 + p1h - 30}" stroke="${INK_2}" stroke-width="2"/><rect x="${ix + iw - 30}" y="${p1 + 24}" width="22" height="12" fill="#e2e8f0" stroke="${INK_2}"/>`;
-  const p2 = p1 + p1h + 16, p2h = 104;
-  svg += card(ix, p2, iw, p2h, '#ffffff', LINE) + later(ix + 10, p2 + 10) + t(ix + 12, p2 + 44, L('bond'), 11.5, INK, 'start', 700)
-    + padArt(ix + 20, p2 + p2h - 14)
-    + `<ellipse cx="${ix + 92}" cy="${p2 + p2h - 26}" rx="9" ry="5" fill="#fde68a" stroke="${AMBER}"/><path d="M${ix + 92} ${p2 + p2h - 30} C ${ix + 96} ${p2 + 30}, ${ix + 150} ${p2 + 30}, ${ix + 172} ${p2 + 56}" fill="none" stroke="${AMBER}" stroke-width="1.8"/>`;
-  return { svg, height: Math.max(252 + o + 6, p2 + p2h + 8) };
+  svg += item('B', 's1', null, 82 + o, [230, 78 + o]) + item('A', 's0', 'n0', 162 + o, [230, 158 + o]);
+  // D：晶圓離開晶圓廠，長箭頭指向測試探針（手機改用直排的向下箭頭）
+  const ix = 396, iw = 228, p1 = 40, ph = 122;
+  svg += mark(ix + 10, 24, 'D') + t(ix + 24, 28, L('s3'), 11, INK, 'start', 700)
+    + `<g class="wide-only"><path d="M222 ${62 + o} V24 H${ix - 10}" fill="none" stroke="${TEAL}" stroke-width="1.6"/>` + arrow(ix - 14, 24, ix - 3, 24, TEAL, 1.6) + '</g>';
+  // 小圖：兩張都是之後才發生的事，各把開口處放大；探針接在 D 的箭頭後面，打線另放下方、不接箭頭
+  const later = (x, y) => `<rect x="${x}" y="${y}" width="${textW(L('later'), 11) + 14}" height="17" rx="8" fill="${AMBER_XL}" stroke="${AMBER}"/>` + t(x + 7, y + 12.5, L('later'), 11, AMBER, 'start', 700);
+  const zoomed = y => { // 開口處放大：左右切到卡片邊，厚度比例與主剖面相同
+    const base = y + ph - 22;
+    return `<rect x="${ix + .5}" y="${base}" width="${iw - 1}" height="14" fill="${DIEL_C}" stroke="${INK_2}" stroke-width=".8"/>` + padOpen(ix + .5, base, iw - 1, 144, 20, 34, 100);
+  };
+  const cx = ix + iw / 2, top = y => y + ph - 42; // 焊墊頂面
+  svg += card(ix, p1, iw, ph, '#ffffff', LINE) + later(ix + 10, p1 + 10) + t(ix + 12, p1 + 44, L('probe'), 12, INK, 'start', 700) + para(ix + 12, p1 + 59, L('n3'), iw - 24, 11, INK_2, 'start').svg
+    + zoomed(p1)
+    + shape('steel', `M${ix + iw - 22} ${p1 + 26}L${cx + 11} ${top(p1) - 24}L${cx} ${top(p1)}L${cx + 17} ${top(p1) - 20}L${ix + iw - 22} ${p1 + 33}Z`, 1.2) + box('dark', ix + iw - 38, p1 + 18, 38, 20, 2);
+  const p2 = p1 + ph + 12, by = top(p2);
+  svg += card(ix, p2, iw, ph, '#ffffff', LINE) + later(ix + 10, p2 + 10) + t(ix + 12, p2 + 44, L('bond'), 12, INK, 'start', 700)
+    + zoomed(p2)
+    // 金屬線：球壓在焊墊上，線從球頂升起，一路接到卡片邊緣外
+    + `<path d="M${cx} ${by - 10}C${cx} ${p2 + 26} ${cx + 34} ${p2 + 12} ${cx + 62} ${p2 + 20}S${ix + iw - 16} ${p2 + 44} ${ix + iw} ${p2 + 52}" fill="none" stroke="${AMBER}" stroke-width="3.4"/><path d="M${cx} ${by - 10}C${cx} ${p2 + 26} ${cx + 34} ${p2 + 12} ${cx + 62} ${p2 + 20}S${ix + iw - 16} ${p2 + 44} ${ix + iw} ${p2 + 52}" fill="none" stroke="#fde68a" stroke-width="1.4"/>`
+    + `<path d="M${cx - 13} ${by}q-5 -6 3 -9h20q8 3 3 9z" fill="#fde68a" stroke="${AMBER}" stroke-width="1.2"/>`;
+  return { svg, height: p2 + ph + 8 };
 }
 
 // ch11 光罩層數：上半是同一台曝光機（光源、光罩、鏡頭、晶圓載台），剛投片與快完成的兩隊晶圓盒擠在門口；曝光完繞過蝕刻、清洗、量測、沉積再回來排隊，
@@ -237,19 +241,21 @@ function maskCount(spec, en, kit) {
   svg += go(mx + mw + 4, 42, sx[0] - 4, 42, TEAL, 2.2) + go(sx[0] + sw + 4, 42, sx[1] - 4, 42, TEAL, 2.2) + go(sx[1] + sw / 2, sy[0] + sh + 19, sx[1] + sw / 2, sy[1] - 3, TEAL, 2.2) + go(sx[1] - 4, sy[1] + sh / 2, sx[0] + sw + 4, sy[1] + sh / 2, TEAL, 2.2);
   // 回程：從沉積下方繞過曝光機，回到隊伍中間；「重複進入」夾在線上
   const ry = Math.max(sy[1] + sh + 36, 180 + fight.height + 12), bx = sx[0] + sw / 2, reW = textW(L('re'), 12.5) + 30, rcx = 226;
-  svg += [0, 1, 2].map(i => line(`M${bx + 6 - i * 6} ${sy[1] + sh + 20}V${ry + 6 - i * 6}H${5 + i * 5}V${101 - i * 5 + 5}H40`, TEAL, 1.5) + go(36, 106 - i * 5, 48, 106 - i * 5, TEAL, 1.5)).join('')
+  // 長線只在橫排畫（wide-only）；手機直排時由向下箭頭接到「重複進入」，隊伍旁留下三個短箭頭
+  svg += `<g class="wide-only">${[0, 1, 2].map(i => line(`M${bx + 6 - i * 6} ${sy[1] + sh + 20}V${ry + 6 - i * 6}H${5 + i * 5}V${106 - i * 5}H26`, TEAL, 1.5)).join('')}</g>` + [0, 1, 2].map(i => go(26, 106 - i * 5, 48, 106 - i * 5, TEAL, 1.5)).join('')
     + box(['#ffffff', TEAL], rcx - reW / 2, ry - 12, reW, 24, 12, 1.5) + t(rcx, ry + 4.5, L('re'), 12.5, AMBER, 'middle', 800) + t(rcx, ry + 28, L('back'), 12, TEAL, 'middle', 700);
   // 下半：兩個光罩層數不同的產品，一格是一片光罩
   const y0 = ry + 42, cell = 25, reticle = (x, y, w, h, m) => box(m, x, y, w, h, 0, 1) + box('dark', x + w * 0.2, y + h * 0.2, w * 0.6, h * 0.6, 1, 0) + box(['#ffffff', ''], x + w * 0.34, y + h * 0.34, w * 0.12, h * 0.32) + box(['#ffffff', ''], x + w * 0.54, y + h * 0.34, w * 0.12, h * 0.32);
   svg += `<path d="M16 ${y0} H624" stroke="${LINE}"/>` + t(16, y0 + 22, L('two'), 13, INK, 'start', 800);
-  const bars = [[6, ['#e2e8f0', '#475569'], y0 + 40], [10, 'die', y0 + 72]], bh = 24, axY = y0 + 124, zx = 344, zw = 60, zh = 44;
+  const bars = [[6, ['#e2e8f0', '#475569'], y0 + 38], [10, 'die', y0 + 90]], bh = 24, axY = y0 + 136, zx = 344, zw = 60, zh = 44;
   bars.forEach(([n, m, y], i) => {
-    const x2 = 16 + n * cell, zy = y0 + 34 + i * (zh + 6), stroke = i ? TEAL : '#475569';
-    svg += line(`M${x2} ${y}L${zx} ${zy}M${x2} ${y + bh}L${zx} ${zy + zh}`, stroke, 1.1, '3 2.5') + Array.from({ length: n }, (_, j) => reticle(16 + j * cell, y, cell, bh, m)).join('') + `<rect x="${x2 - cell}" y="${y}" width="${cell}" height="${bh}" fill="none" stroke="${INK}" stroke-width="2"/>` + reticle(zx, zy, zw, zh, m)
+    // 放大格與自己那一條同高，兩組虛線不交叉；虛線只在橫排畫
+    const x2 = 16 + n * cell, zy = y + bh / 2 - zh / 2, stroke = i ? TEAL : '#475569';
+    svg += `<g class="wide-only">${line(`M${x2} ${y}L${zx} ${zy}M${x2} ${y + bh}L${zx} ${zy + zh}`, stroke, 1.1, '3 2.5')}</g>` + Array.from({ length: n }, (_, j) => reticle(16 + j * cell, y, cell, bh, m)).join('') + `<rect x="${x2 - cell}" y="${y}" width="${cell}" height="${bh}" fill="none" stroke="${INK}" stroke-width="2"/>` + reticle(zx, zy, zw, zh, m)
       + line(`M${x2} ${y + bh + 2}V${axY}`, '#64748b', 1.1, '2 2') + dot([stroke, ''], x2, axY, 3.6);
   });
   // 共用的天數軸；右邊兩格上下對齊，寬度相同
-  svg += line(`M16 ${axY - 5}v10`, INK_2, 1.6) + go(16, axY, 296, axY, INK_2, 1.6) + kit.iconAt('clock', 300, axY - 8, 17, INK_2) + [0, 1].map(s => go(zx + zw / 2, y0 + 139, zx + (s ? zw : 0), y0 + 139, INK_2, 1.6)).join('') + line(`M${zx} ${y0 + 134}v10M${zx + zw} ${y0 + 134}v10`, INK_2, 1.4);
+  svg += line(`M16 ${axY - 5}v10`, INK_2, 1.6) + go(16, axY, 296, axY, INK_2, 1.6) + kit.iconAt('clock', 300, axY - 8, 17, INK_2) + [0, 1].map(s => go(zx + zw / 2, axY, zx + (s ? zw : 0), axY, INK_2, 1.6)).join('') + line(`M${zx} ${axY - 5}v10M${zx + zw} ${axY - 5}v10`, INK_2, 1.4);
   const col = (x, y, title, items, mk, width) => {
     let out = t(x, y, L(title), 12.5, INK, 'start', 800), yy = y + 19;
     items.forEach((key, j) => {
@@ -261,7 +267,7 @@ function maskCount(spec, en, kit) {
   };
   const left = col(16, axY + 28, 't1', ['i1a', 'i1b'], [null, (x, y) => xmark(x, y, 3.5)], 290);
   const right = col(424, y0 + 48, 't2', ['i2a', 'i2b', 'i2c'], [null, null, (x, y) => tick(x + 1, y, 0.8)], 184);
-  return { svg: svg + left.svg + right.svg, height: Math.ceil(Math.max(left.bottom, right.bottom, y0 + 146) + 2) };
+  return { svg: svg + left.svg + right.svg, height: Math.ceil(Math.max(left.bottom, right.bottom, axY + 8) + 2) };
 }
 
 // ch11 跨層熱預算：取代四步流程，段名照搬。線性 °C 縱軸只在軸頂標「°C」；四根浮動區間條：FEOL 600–1050°C、MOL 400–550°C，
@@ -340,17 +346,16 @@ const backPowerPath = () => box('ox', 6, 6, 96, 32, 0, 1) + [[9, 5], [17, 4], [2
   + box('cu', 58, 44, 13, 20, 0, 1) + box('cu', 10, 62, 88, 22) + `<path d="M58.8 60h11.4v4h-11.4z" fill="#f4b183"/>` + go(16, 74, 54, 74, TEAL, 2.4) + go(64.5, 74, 64.5, 47, TEAL, 2.4)
   + [[12, 30], [28, 29], [44, 28], [60, 27], [76, 26]].map(([y, w]) => box('die', 110, y, w, 9, 1, 1)).join('');
 
-// 三大異常：矽化物在超溫後斷成一顆顆球，源汲極表面不再連續
-const saliFrame = () => box('si', 6, 52, 138, 32) + shape('dopN', 'M10 52H60V60C60 68 54 70 46 70H10Z', 1) + shape('dopN', 'M140 52H90V60C90 68 96 70 104 70H140Z', 1)
-  + box('poly', 62, 24, 26, 28) + [56, 88].map(x => box('nit', x, 26, 6, 26, 0, 1)).join('');
-const silicideBalls = () => saliFrame() + [[16, 4], [29, 5], [43, 3.6], [98, 4.6], [112, 3.6], [126, 5]].map(([x, r]) => oval(NISI, x, 52, r + 1.6, r, 1)).join('') + [[68, 3.4], [80, 4]].map(([x, r]) => oval(NISI, x, 24, r + 1.4, r, 1)).join('')
-  + heat(16, 38, 26, 22) + heat(108, 38, 26, 22) + ring(36, 52, 13);
-// 熱預算金字塔：越後面的階越涼；配方溫度超過該階就被停止號擋下，晶圓盒進不了機台
-const thermalInterlock = () => [[4, 66, 58, '#fb923c'], [11, 48, 44, '#fdba74'], [18, 30, 30, '#ffedd5'], [25, 12, 16, '#e0f2fe']].map(([x, y, w, fill], i) => box([fill, i < 3 ? WARM : '#0e7490'], x, y, w, 17)).join('')
-  + line('M67 83H146', SLATE, 1.6) + `<g transform="translate(67 56) scale(.66)">${box('steel', 0, 5, 40, 34, 4)}${line('M12 0h16M14 0v5M26 0v5', SLATE, 2.4)}${[14, 21, 28].map(v => line(`M7 ${v}h26`, WARM, 2.6)).join('')}</g>`
-  + box(['#ffffff', WARM], 77, 14, 7, 26, 3.5, 1.4) + dot([WARM, ''], 80.5, 43, 5.6) + line('M80.5 41V20', WARM, 3)
-  + box('steel', 121, 36, 25, 47, 3) + box(['#ffffff', SLATE], 125, 44, 17, 14, 1, 1) + line('M139 36v-6', SLATE, 1.6) + dot([TEAL, ''], 139, 27, 3.4)
-  + box('dark', 105, 36, 5, 47, 1) + shape([WARM, '#ffffff'], 'M103 14H112L118.5 20.5V29.5L112 36H103L96.5 29.5V20.5Z', 1) + line('M101.5 25H113.5', '#ffffff', 3.6);
+// 三大異常：替代金屬閘極已經做好，後面的步驟又超溫。兩側源極／汲極的矽化物都斷成一顆顆球；閘極下的高介電層出現氧空位（空心點）
+const silicideBalls = () => box('si', 6, 58, 138, 26) + shape('dopN', 'M8 58H53V65C53 72 48 75 40 75H8Z', 1) + shape('dopN', 'M142 58H97V65C97 72 102 75 110 75H142Z', 1)
+  + box('hk', 54, 48, 42, 10, 0, 1) + box('gate', 54, 18, 42, 30) + [47, 96].map(x => box('nit', x, 18, 7, 40, 0, 1)).join('')
+  + [[16, 4.4], [31, 5.2], [42, 3.6], [108, 3.6], [119, 5.2], [134, 4.4]].map(([x, r]) => oval(NISI, x, 57, r + 1.6, r, 1)).join('')
+  + [[62, 51.5], [71, 55], [80, 51], [89, 54.6]].map(([x, y]) => dot(['#ffffff', SCENE_VIOLET], x, y, 1.9, 1)).join('') + heat(14, 42, 26, 22) + heat(110, 42, 26, 22);
+// 四個階段的溫度上限一階比一階低（虛線）；最後一站的配方超出那一階，前面的批次就被擋在機台外
+const thermalInterlock = () => [[4, 14, '#fb923c'], [40, 23, '#fdba74'], [76, 33, '#ffedd5']].map(([x, y, fill]) => box([fill, WARM], x, y, 34, 52 - y)).join('')
+  + box(['#e0f2fe', '#0e7490'], 112, 41, 34, 11) + box([WARM, '#7c2d12'], 118, 13, 22, 39) + line('M3 9H39V18H75V28H111V36H147', INK, 2, '4 2.6')
+  + line('M4 87H146', SLATE, 1.6) + foup(24, 60, 0.68) + go(55, 75, 72, 75, TEAL, 2.2)
+  + box('dark', 85, 70, 4, 17, 0, 0.8) + dot([WARM, '#7c2d12'], 87, 67, 9, 1) + box(['#ffffff', ''], 81.5, 65, 11, 4) + box('steel', 112, 58, 34, 29, 3) + box(['#ffffff', SLATE], 117, 63, 24, 11, 2) + go(129, 63, 129, 54, WARM, 1.6);
 // 接觸窗夾在兩個閘極之間：柱內有空洞，左側的側壁被吃薄，和閘極短路
 const sacFrame = (thin, fill) => box('si', 6, 68, 138, 16) + box('dopN', 50, 68, 50, 10, 0, 1) + box('ox', 6, 6, 138, 62, 0, 1) + [10, 104].map(x => box('gate', x, 34, 36, 34, 0, 1)).join('')
   + (thin ? shape('nit', 'M46 68V46Q47 34 50 34V68Z', 1) + box('nit', 95, 27, 9, 41, 0, 1) : [46, 95].map(x => box('low', x, 27, 9, 41, 0, 1.2)).join('') + [10, 104].map(x => box('nit', x, 27, 36, 7, 0, 1)).join(''))

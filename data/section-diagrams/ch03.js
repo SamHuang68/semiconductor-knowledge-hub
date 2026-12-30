@@ -195,8 +195,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "From ingot to wafer",
     "type": "pictorial",
     "draw": "ingotToWafer",
-    "phone": "8 11 195 141.5;v 221 11 193 141.5;v 432 11 193.5 303.5;v 221 174 193 140;v 8 174 195 140;24 340 314 121;431 361 171 75",
-    "phoneEn": "8 11 195 156.5;v 221 11 193 156.5;v 432 11 193.5 332;v 221 188 193 155;v 8 188 195 155;22 369 304 122;415 388 190 80",
+    "phone": "15 19 157 154.2 > 241.5 19 157 154.2;v 468 19 157 154.2 > 468 201.2 157 140;v 241.5 201.2 157 140 > 15 201.2 157 140;22 361 316 128;428 386 184 78",
+    "phoneEn": "15 19 157 168.5 > 241.5 19 157 168.5;v 468 19 157 168.5 > 468 215.5 157 154.2;v 241.5 215.5 157 154.2 > 15 215.5 157 154.2;22 389 316 128;414 413 198 78",
     "captionZh": "晶棒加工成晶圓的六個動作，以及缺口、編號與厚度",
     "captionEn": "Six operations from ingot to wafer, plus the notch, wafer ID and thickness",
     "labels": [
@@ -312,7 +312,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Special wafers",
     "type": "pictorial",
     "draw": "specialWafers",
-    "phone": "none",
+    "phone": "15 5 164 243 + 238 5 164 243;461 5 164 274;15 300 254 294;280.5 300 343 294",
+    "phoneEn": "15 5 164 257 + 238 5 164 257;461 5 164 318;15 345 254 307.8;280.5 345 343 307.8",
     "captionZh": "三種晶圓的剖面，以及控片、擋片與再生晶圓",
     "captionEn": "Cross-sections of three wafer types, plus monitor, dummy and reclaimed wafers",
     "labels": [

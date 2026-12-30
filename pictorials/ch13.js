@@ -179,27 +179,28 @@ function memoryLaws(spec, en, kit) {
   // 電荷用不帶正負號的圓點（同圖 13.2）：正文以「有電荷」代表 1，讀 1 時位元線電壓上升；畫成電子就會變成下降
   const e = (x, y) => dot([BLUE, '#ffffff'], x, y, 4.2, 1);
   const plates = (x, w, y) => box('gate', x - w / 2, y, w, 6) + box('hk', x - w / 2, y + 6, w, 8) + box('gate', x - w / 2, y + 14, w, 6) + line(`M${x} ${y + 20}v8M${x - 11} ${y + 28}h22M${x - 7} ${y + 32}h14M${x - 3} ${y + 36}h6`, '#334155', 1.5);
+  // 三張圖都畫在 x 42–386（344 寬），和左欄的定律名稱之間留空，手機才能把名稱與圖上下疊放
   // 一、電荷由小電容經電晶體流到位元線
-  const share = box('cu', 14, 18, 272, 8) + line('M42 26V36M42 48V60M190 26V60', '#334155', 2) + line('M42 36V48', TEAL, 5) + line('M32 42H20', '#334155', 2) + box('gate', 32, 35, 4, 14)
-    + plates(42, 34, 60) + plates(190, 136, 60) + e(42, 53) + [142, 174, 206, 238].map(x => e(x, 53)).join('')
-    + line('M54 34H120', BLUE, 1.6, '4 3') + `<path d="M127 34l-8 -4v8z" fill="${BLUE}"/>`
-    + t(42, 112, L('cell'), 11, INK_2, 'middle', 600) + t(190, 112, L('bitline'), 11, INK_2, 'middle', 600)
-    + shape('die', 'M300 4V40L336 22Z', 1.6) + line('M286 22H300M336 22H350', '#334155', 2) + t(318, 58, L('amp'), 11, INK_2, 'middle', 600)
-    + line('M262 8h10v-4h12', WARM, 2) + line('M356 40h18V6h30', TEAL, 2.4);
+  const share = box('cu', 58, 18, 228, 8) + line('M84 26V36M84 48V60M200 26V60', '#334155', 2) + line('M84 36V48', TEAL, 5) + line('M74 42H62', '#334155', 2) + box('gate', 74, 35, 4, 14)
+    + plates(84, 34, 60) + plates(200, 124, 60) + e(84, 53) + [155, 185, 215, 245].map(x => e(x, 53)).join('')
+    + line('M95 34H142', BLUE, 1.6, '4 3') + `<path d="M149 34l-8 -4v8z" fill="${BLUE}"/>`
+    + t(84, 112, L('cell'), 11, INK_2, 'middle', 600) + t(200, 112, L('bitline'), 11, INK_2, 'middle', 600)
+    + shape('die', 'M297 4V40L331 22Z', 1.6) + line('M286 22H297M331 22H343', '#334155', 2) + t(320, 58, L('amp'), 11, INK_2, 'middle', 600)
+    + line('M258 8h10v-4h12', WARM, 2) + line('M346 40h14V6h24', TEAL, 2.4);
   // 二、多態視窗
-  const wl = 48, wr = 352, base = [52, 96];
+  const wl = 86, wr = 334, base = [52, 96];
   const nand = `<path d="M${wl} 18 V104 M${wr} 18 V104" stroke="${AMBER}" stroke-dasharray="3 2"/>` + [[8, 'tlc', 'n8'], [16, 'qlc', 'n16']].map(([n, tag, num], k) => {
     const pitch = (wr - wl) / n, b = base[k];
-    return t(0, b - 12, L(tag), 12, INK, 'start', 800) + t(0, b + 5, L(num), 14, TEAL, 'start', 800) + (k ? thinArrow(wl - 10, b, wr + 18, b, INK_2, 1.2) : `<path d="M${wl - 10} ${b} H${wr + 12}" stroke="${INK_2}" stroke-width="1.2"/>`)
+    return t(42, b - 12, L(tag), 12, INK, 'start', 800) + t(42, b + 5, L(num), 14, TEAL, 'start', 800) + (k ? thinArrow(wl - 10, b, 384, b, INK_2, 1.2) : `<path d="M${wl - 10} ${b} H${wr + 12}" stroke="${INK_2}" stroke-width="1.2"/>`)
       + Array.from({ length: n }, (_, i) => `<path d="${bell(wl + pitch * (i + 0.5), pitch * 0.4, 28, b)}" fill="${BLUE_L}" stroke="${BLUE}"/>`).join('');
-  }).join('') + t(wr + 22, base[1] + 4, L('vt'), 11, INK_2, 'start', 600) + t(200, 10, L('states'), 11.5, BLUE, 'middle', 600)
-    + `<path d="M${wl} 109 v5 H${wr} v-5" fill="none" stroke="${AMBER}" stroke-width="1.5"/>` + t(200, 129, L('window'), 12, AMBER, 'middle', 700);
+  }).join('') + t(386, base[1] + 17, L('vt'), 11, INK_2, 'end', 600) + t((wl + wr) / 2, 10, L('states'), 11.5, BLUE, 'middle', 600)
+    + `<path d="M${wl} 109 v5 H${wr} v-5" fill="none" stroke="${AMBER}" stroke-width="1.5"/>` + t((wl + wr) / 2, 129, L('window'), 12, AMBER, 'middle', 700);
   // 三、俯視：左邊是疊起來的 DRAM，右邊是處理器，中間是並列的資料線
-  const link = (x, n) => [9, 6, 3, 0].map(d => box('hbm', x + 9 - d, 18 + d, 46, 72, 2)).join('') + box('die', x + 112, 18, 46, 78, 2) + Array.from({ length: n }, (_, i) => line(`M${x + 56} ${57 + (i - (n - 1) / 2) * 4.4}h55`, TEAL, 2)).join('');
-  const bwText = para(236, 136, L('bw'), 200, 12, TEAL, 'start', 800), now = para(236, 137 + bwText.height, L('bwNow'), 200, 11, TEAL, 'start', 700);
-  const hbm = link(0, 8) + t(79, 11, L('hbm3e'), 12, INK, 'middle', 800) + t(79, 116, L('w1'), 12, TEAL, 'middle', 700)
-    + arrow(172, 57, 222, 57, TEAL, 2) + t(197, 48, L('dbl'), 11.5, TEAL, 'middle', 700)
-    + link(236, 16) + t(315, 11, L('hbm4'), 12, INK, 'middle', 800) + t(315, 116, L('w2'), 12, TEAL, 'middle', 700) + bwText.svg + now.svg;
+  const link = (x, n) => [9, 6, 3, 0].map(d => box('hbm', x + 9 - d, 18 + d, 46, 72, 2)).join('') + box('die', x + 102, 18, 42, 78, 2) + Array.from({ length: n }, (_, i) => line(`M${x + 56} ${57 + (i - (n - 1) / 2) * 4.4}h45`, TEAL, 2)).join('');
+  const bwText = para(242, 136, L('bw'), 144, 12, TEAL, 'start', 800), now = para(242, 137 + bwText.height, L('bwNow'), 144, 11, TEAL, 'start', 700);
+  const hbm = link(42, 8) + t(114, 11, L('hbm3e'), 12, INK, 'middle', 800) + t(114, 116, L('w1'), 12, TEAL, 'middle', 700)
+    + arrow(192, 57, 236, 57, TEAL, 2) + t(214, 48, L('dbl'), 11.5, TEAL, 'middle', 700)
+    + link(242, 16) + t(314, 11, L('hbm4'), 12, INK, 'middle', 800) + t(314, 116, L('w2'), 12, TEAL, 'middle', 700) + bwText.svg + now.svg;
   return lawRows(tool, 'root', [['b0', 'l0', 114, share], ['b1', 'l1', 132, nand], ['b2', 'l2', Math.ceil(130 + bwText.height + now.height), hbm]]);
 }
 

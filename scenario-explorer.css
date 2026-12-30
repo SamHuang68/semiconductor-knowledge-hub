@@ -298,7 +298,7 @@
   .material-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font-size: var(--ds-text-note); line-height: 1.6; color: var(--ds-paper-slate); }
   .material-legend span { display: inline-flex; align-items: center; gap: 7px; }
   .material-legend i { width: 14px; height: 14px; border: 1px solid var(--ds-mat-doped-n-line); background: var(--ds-mat-si-fill); }
-  .material-legend span:nth-child(2) i { border-color: var(--ds-wafer); background: var(--ds-mat-wafer-fill); }
+  .material-legend span:nth-child(2) i { border-color: var(--ds-mat-oxide-line); background: var(--ds-mat-oxide-fill); }
   .material-legend span:nth-child(3) i { border-color: var(--ds-status-warn); background: var(--ds-mat-resist-fill); }
   .detail-visual .diagram-launch { align-self: center; margin: 12px 0 0; }
   .detail-copy { min-width: 0; }
@@ -335,7 +335,7 @@
   .comparison-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0; font-size: var(--ds-text-ui); color: var(--ds-slate); }
   .comparison-legend span { display: inline-flex; align-items: center; gap: 7px; }
   .comparison-legend i { width: 14px; height: 14px; border: 1px solid var(--ds-mat-doped-n-line); background: var(--ds-mat-si-fill); }
-  .comparison-legend span:nth-child(2) i { border-color: var(--ds-wafer); background: var(--ds-mat-wafer-fill); }
+  .comparison-legend span:nth-child(2) i { border-color: var(--ds-mat-oxide-line); background: var(--ds-mat-oxide-fill); }
   .comparison-legend span:nth-child(3) i { border-color: var(--ds-status-warn); background: var(--ds-mat-resist-fill); }
   .packaging-comparison { display: grid; gap: 28px; }
   .package-option { display: flex; flex-direction: column; min-width: 0; padding-top: 12px; border-top: 3px solid var(--ds-muted); }
