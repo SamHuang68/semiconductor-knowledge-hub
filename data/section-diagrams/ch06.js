@@ -60,6 +60,7 @@ export const SECTION_DIAGRAMS = [
     "captionEn": "How the tool detects the endpoint from plasma light, then over etches",
     "type": "pictorial",
     "draw": "endpointTrace",
+    "phone": "none",
     "labels": [
       {
         "key": "etchA",
@@ -157,6 +158,8 @@ export const SECTION_DIAGRAMS = [
     "headingZh": "蝕刻之後",
     "headingEn": "After etching",
     "type": "flow",
+    "phone": "22 8 183 148;v 228 8 181 134;v 432 8 181 148",
+    "phoneEn": "22 8 183 163;v 228 8 181 134;v 432 8 181 148",
     "captionZh": "蝕刻完成後的去光阻、清洗與 AEI 檢查順序",
     "captionEn": "What happens after etching: strip, clean, then inspect (AEI)",
     "steps": [
@@ -189,6 +192,7 @@ export const SECTION_DIAGRAMS = [
     "captionEn": "What can go wrong as a high-aspect-ratio hole gets deeper",
     "type": "pictorial",
     "draw": "harHoles",
+    "phone": "none",
     "labels": [
       {
         "key": "deeper",
@@ -355,6 +359,8 @@ export const SECTION_DIAGRAMS = [
     "foldSection": true,
     "type": "pictorial",
     "draw": "boschClauses",
+    "phone": "200 12 240 29.5;16 64 147 154 + 170 64 146 154;324 64 147 154 + 478 64 147 154;28 255 268.5 124;v 322 268 120 112;88 396 299 22;490 287 116 172",
+    "phoneEn": "200 12 240 29.5;16 64 147 169 + 170 64 146 169;324 64 147 169 + 478 64 147 169;28 269 268.5 126;v 322 283 120 113;88 411 299 21;488 303 120 185",
     "sourcedNumbers": true,
     "sourceZh": "每步秒數與波紋上限出自本段表格；波紋大小與孔的比例只是示意，沒有按深寬比畫。四類條例沿用原本的分支圖。",
     "sourceEn": "Step time and the scallop limit come from the table in this section. Scallop size and hole proportions are schematic and not drawn to the aspect ratio. The four categories are kept from the original branch diagram.",
@@ -465,6 +471,8 @@ export const SECTION_DIAGRAMS = [
     "foldSection": true,
     "type": "pictorial",
     "draw": "etchLaws",
+    "phone": "170 12 300 29.5;16 63 300 235;324 63 300 235;264 317 112 17;40 343 156 116 + 242 343 156 116;172 477 63 17;444 334 158 139;170 502 300 26",
+    "phoneEn": "170 12 300 29.5;16 63 300 235;324 63 300 235;246 317 148 18;48 343 140 128 + 226 343 181 128;188 492 62 18;444 334 158 138;170 518 300 24",
     "sourcedNumbers": true,
     "sourceZh": "每循環剝離的厚度出自本段表格；原子大小與排列只是示意，虛線是原本的表面。三條定律與對策沿用原本的分支圖。",
     "sourceEn": "The thickness removed per cycle comes from the table in this section. Atom size and arrangement are schematic; the dashed line is the original surface. The three laws and responses are kept from the original branch diagram.",
@@ -551,6 +559,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Plasma: the etching tool",
     "type": "pictorial",
     "draw": "plasma",
+    "phone": "24 10 298 309;366 37 258 215",
+    "phoneEn": "24 10 334 309;366 37 258 230",
     "captionZh": "氣體變成電漿：離子、電子與活潑原子團各司其職",
     "captionEn": "Gas turned into plasma: ions, electrons and reactive fragments each have a job",
     "labels": [
@@ -622,6 +632,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "What to measure in etching",
     "type": "pictorial",
     "draw": "etchMetrics",
+    "phone": "none",
     "captionZh": "一個蝕刻溝槽上的五個指標",
     "captionEn": "Five etch metrics on one etched trench",
     "labels": [

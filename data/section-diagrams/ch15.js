@@ -7,6 +7,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "The eyes of the fab",
     "type": "pictorial",
     "draw": "fabEyes",
+    "phone": "18 14 109 124;v138.5 14 233 212;v373 22 252 230",
+    "phoneEn": "none",
     "captionZh": "每個重要步驟後，量測數據決定晶圓能否往下走",
     "captionEn": "After each important step, tool data decides whether the wafer can move on.",
     "labels": [
@@ -261,6 +263,7 @@ export const SECTION_DIAGRAMS = [
     "foldSection": true,
     "type": "pictorial",
     "draw": "metrologyLaws",
+    "phone": "none",
     "sourcedNumbers": true,
     "captionZh": "量測與無損檢測三大定律與工程意義，加上超音波照出鍵合空洞",
     "captionEn": "Three metrology and NDT laws and their impact, plus how C-SAM finds bond voids",
@@ -393,6 +396,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Metrology and inspection are not the same",
     "type": "pictorial",
     "draw": "metrologyVsInspection",
+    "phone": "46 10 244 237;366 10 211 237;236 258 168 16",
+    "phoneEn": "none",
     "captionZh": "量測得到一組數字，檢測得到標出缺陷位置的分佈圖",
     "captionEn": "Metrology gives a set of numbers; inspection gives a map of defect locations",
     "labels": [
@@ -469,6 +474,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Common measurements",
     "type": "pictorial",
     "draw": "fiveMeasurements",
+    "phone": "none",
     "captionZh": "五種常見量測：量什麼、怎麼量、何時量，與切割道上的量測圖形",
     "captionEn": "Five common measurements: what, how, when, and the patterns in scribe lines",
     "labels": [
@@ -600,6 +606,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Destructive analysis",
     "type": "pictorial",
     "draw": "crossSectionAnalysis",
+    "phone": "16 12 184 152;v228 12 184 152;v440 12 184 152;20 176 261 26.5;212 205 288 27",
+    "phoneEn": "16 12 184 152;v228 12 184 152;v440 12 184 152;20 176 150 38;v336 179 288 54",
     "captionZh": "切開晶圓，用電子顯微鏡看剖面；這種分析會破壞晶圓",
     "captionEn": "Cut the wafer open and examine the cross-section; the wafer is destroyed",
     "labels": [

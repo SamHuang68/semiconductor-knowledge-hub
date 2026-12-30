@@ -84,6 +84,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Handing the wafer map to packaging",
     "type": "pictorial",
     "draw": "mapToPack",
+    "phone": "15 13 123 36;14.8 63 194.4 129;v 240 19 42 19 + 604 21 10 16;240 49 124 137;v 497 63 82 82;459 151 157 46;28 241 300 18;50 272 154 112;225 272 266 92",
+    "phoneEn": "15 13 121 50;14.8 77.4 194.4 128;v 240 19 110 19 + 604 21 10 16;240 49 164 166;v 497 63 82 82;472 151 132 47;29.5 260 342 18;50 291 154 112;226.5 291 342.5 92",
     "captionZh": "CP 後晶圓圖交到封裝廠挑出好晶粒的流程",
     "captionEn": "How the wafer map travels from CP to packaging, where good dies are picked.",
     "labels": [
@@ -295,6 +297,8 @@ export const SECTION_DIAGRAMS = [
     "foldSection": true,
     "type": "pictorial",
     "draw": "overdriveLaw",
+    "phone": "15 11 137 20;16.8 38.8 194.4 154.3;428.8 38.8 194.4 154.3;222.8 38.8 194.4 154.3;30 228.9 181 20;24.8 256.7 188.4 214.4;225.8 256.7 188.4 214.4;426.8 256.7 188.4 214.4",
+    "phoneEn": "15 11 172 20;16.8 38.8 194.4 184.2;428.8 38.8 194.4 184.2;222.8 38.8 194.4 184.2;30 258.8 112 20;24.8 286.6 188.4 237.3;225.8 286.6 188.4 237.3;426.8 286.6 188.4 237.3",
     "captionZh": "晶圓測試三大定量定律與對應的工程意義，展開探針下壓超程",
     "captionEn": "Three wafer-test laws and what each means for probing and KGD; overdrive shown",
     "labels": [
@@ -393,6 +397,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Testing costs money too",
     "type": "pictorial",
     "draw": "watVsCp",
+    "phone": "86 13 168 197;23 219 196 34;99 276 141 15;386 13 168 197;403 276 133 15;289 317 62 17",
+    "phoneEn": "86 13 168 197;23 219 192 63;76 304 188 16;386 13 168 197;359 304 222 16;255 346 131 17",
     "captionZh": "WAT 全部合格，CP 良率卻可能很差：兩者要一起看",
     "captionEn": "WAT can pass while CP yield is poor, so look at both together",
     "labels": [
@@ -594,6 +600,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "WAT: the report card of the process",
     "type": "pictorial",
     "draw": "watKeys",
+    "phone": "14.8 12.8 90.4 91 + 134 18 199 41;16.8 125 283 162;301 125 322 162;16.8 302.8 202.4 91.7;v 234.8 302.8 218.4 91.7;v 468.8 302.8 154.4 91.7",
+    "phoneEn": "14.8 12.8 90.4 91;133.5 18 316 41;16.8 125 283 162;301 125 322 162;16.8 302.8 202.4 135.2;v 234.8 302.8 218.4 135.2;v 468.8 302.8 154.4 135.2",
     "captionZh": "切割道上的測試鍵（正文舉例）與 WAT 量測的參數",
     "captionEn": "Examples of test keys in the scribe line and the parameters WAT measures",
     "labels": [

@@ -35,7 +35,7 @@ for (const chapter of [ch18, ch23, ch24]) {
 // 3.13.0：時序圖由站內畫，不再載入外部套件。每個系統名稱、每句訊息都要在圖裡，也要在讀屏說明裡；箭頭數、虛線數與原始碼相同
 for (const [html, lang] of [[ch23.contentHtml, 'zh'], [ch23.contentHtmlEn, 'en']]) {
   const source = html.match(/data-mermaid="([^"]*)"/)[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
-  const figure = replaceFigureComments(html, 'ch23').match(/<figure class="chapter-figure" data-figure="sequence">[\s\S]*?<\/figure>/)?.[0];
+  const figure = replaceFigureComments(html, 'ch23').match(/<figure class="chapter-figure" data-figure="sequence"[^>]*>[\s\S]*?<\/figure>/)?.[0];
   assert.ok(figure, `ch23 ${lang} 沒有畫出時序圖`);
   const squash = text => text.replace(/<br\s*\/?>|\s+/g, '');
   const shown = squash(texts(figure).join('')), spoken = squash(figure.match(/<svg\b[^>]*aria-label="([^"]*)"/)[1]);
@@ -78,14 +78,14 @@ const ratio = dies => dies.filter(d => d.hit).length / dies.length;
 assert.ok(ratio(dieHits(40)) > 2 * ratio(dieHits(20)), '良率圖：大晶粒被打中的比例要明顯較高');
 
 // 2.19.0：雙大馬士革由五個方框改畫成七步剖面，步驟沿用正文的七個步驟，中英都要畫齊
-const damascene = html => texts(html.match(/<figure class="chapter-figure" data-figure="damascene">[\s\S]*?<\/figure>/)?.[0] || '').join('');
+const damascene = html => texts(html.match(/<figure class="chapter-figure" data-figure="damascene"[^>]*>[\s\S]*?<\/figure>/)?.[0] || '').join('');
 const zhSteps = damascene(replaceFigureComments(ch10.contentHtml, 'ch10'));
 for (const step of ['鋪絕緣層', '挖出導通孔', '和溝槽', '鋪阻障層', '與晶種層', '電鍍銅', '退火', '銅 CMP', '鋪覆蓋層']) assert.ok(zhSteps.includes(step), `雙大馬士革中文圖缺少步驟：${step}`);
 const enSteps = damascene(replaceFigureComments(ch10.contentHtmlEn, 'ch10'));
 for (const step of ['Deposit', 'Etch vias', 'Barrier and', 'Copper', 'Anneal', 'Copper CMP', 'Cap layer']) assert.ok(enSteps.includes(step), `雙大馬士革英文圖缺少步驟：${step}`);
 
 // 2.20.0：FEOL 由六個方框改畫成七步剖面（補上正文的淺摻雜）；左右配置與第 2 章圖相同：NMOS／P 井在左、PMOS／N 井在右
-const feolFigure = html => html.match(/<figure class="chapter-figure" data-figure="feol">[\s\S]*?<\/figure>/)?.[0] || '';
+const feolFigure = html => html.match(/<figure class="chapter-figure" data-figure="feol"[^>]*>[\s\S]*?<\/figure>/)?.[0] || '';
 const xOf = (html, label) => Number(html.match(new RegExp(`<text x="([\\d.]+)"[^>]*>${label}</text>`))?.[1]);
 for (const [html, steps, wells] of [
   [feolFigure(replaceFigureComments(ch11.contentHtml, 'ch11')), ['隔離', '做出井', '做閘極', '淺摻雜', '側壁間隔物', '源極與汲極', '金屬矽化物'], ['P 井', 'N 井']],

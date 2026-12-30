@@ -5,6 +5,7 @@ export const SECTION_DIAGRAMS = [
     "chapterId": "ch09",
     "headingZh": "Q-Time：清洗的效果會過期",
     "headingEn": "Q-time: a clean surface has an expiration date",
+    "phone": "none",
     "captionZh": "系統依 Q-Time 狀態決定晶圓的處理方式",
     "captionEn": "How the fab system handles a lot according to its Q-time status.",
     "type": "pictorial",
@@ -105,6 +106,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Cross-contamination: some things must never mix",
     "type": "pictorial",
     "draw": "crossContamination",
+    "phone": "none",
     "captionZh": "污染等級：晶圓盒與機台要對上，否則微量銅會擴大成良率損失",
     "captionEn": "Contamination classes: carriers must match tools, or a trace of copper spreads",
     "labels": [
@@ -264,6 +266,8 @@ export const SECTION_DIAGRAMS = [
     "sourcedNumbers": true,
     "sourceZh": "溫度出自本段表格；層厚與分子大小只是示意。四類條例沿用原本的分支圖。",
     "sourceEn": "The temperature comes from the table in this section. Layer thickness and molecule size are schematic. The four clauses are kept from the original branch diagram.",
+    "phone": "16 12 276.8 333;322 12 302 333",
+    "phoneEn": "16 12 276.8 339;322 12 302 339",
     "captionZh": "四類清洗與乾燥條例，展開乾式氣相清潔",
     "captionEn": "Four cleaning and drying clauses, with dry vapor clean expanded",
     "labels": [
@@ -375,6 +379,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Fab Failure Signatures & Root-Cause Diagnostics",
     "foldTables": true,
     "foldSection": true,
+    "phone": "210 8 220 22;14 36 328 131;v 368 55 251 92;14 180 328 130;v 368 198.3 251 92;14 323 328 130;v 368 341.6 251 92",
     "captionZh": "濕式清洗三大致命異常與對應的永久防呆對策",
     "captionEn": "Three critical wet-clean failure mechanisms and the countermeasure for each.",
     "type": "pictorial",
@@ -455,6 +460,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Kinds of contamination",
     "type": "pictorial",
     "draw": "contaminants",
+    "phone": "none",
     "captionZh": "晶圓表面上的四種污染與常見來源",
     "captionEn": "Four kinds of contamination on a wafer surface and where they come from",
     "labels": [
@@ -541,6 +547,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "The invisible enemy",
     "type": "pictorial",
     "draw": "cleanEverywhere",
+    "phone": "198 9 244 20;14.5 42 297 103;v 327 42 298 103;14.5 159 298 142;326.5 159 298 142;v 286 331 69 20",
+    "phoneEn": "160 9 319 20;14.5 42 297 103;v 327 42 298 103;14.5 159 298 142;326.5 159 298 142;v 268 331 104 20",
     "captionZh": "幾乎每做完一個步驟都要清洗一次",
     "captionEn": "The wafer is cleaned after almost every step and before every important one",
     "labels": [

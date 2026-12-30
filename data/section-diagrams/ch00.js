@@ -7,6 +7,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Who does what: how the industry divides the work",
     "type": "pictorial",
     "draw": "industryMap",
+    "phone": "none",
     "captionZh": "晶片分工地圖：設計、製造、封裝測試各由誰負責。",
     "captionEn": "Who does which part: design, manufacturing, assembly and test.",
     "labels": [
@@ -108,6 +109,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Front end and back end",
     "type": "pictorial",
     "draw": "frontBack",
+    "phone": "none",
     "captionZh": "前段與後段的常見分法，以及廠內 FEOL／BEOL 用法",
     "captionEn": "Front end versus back end: the usual split and the in-fab FEOL/BEOL meaning",
     "labels": [
@@ -208,6 +210,8 @@ export const SECTION_DIAGRAMS = [
     "headingZh": "不斷重複的循環",
     "headingEn": "A loop that repeats again and again",
     "type": "cycle",
+    "phone": "loop;245 8 150 102;v 462 93 150 104 > 379 230 150 104;v 111 230 150 104 > 28 93 150 104;285 161 70 24",
+    "phoneEn": "loop;245 8 150 103;v 462 103 150 116 > 379 253 150 103;v 111 253 150 103 > 28 103 150 101;235 175 170 24",
     "captionZh": "前段製程每一層反覆經過的同一組動作。",
     "captionEn": "The same set of actions the front end repeats for each layer.",
     "steps": [
@@ -252,6 +256,8 @@ export const SECTION_DIAGRAMS = [
     "foldTables": true,
     "type": "flow",
     "foldSection": true,
+    "phone": "24 10 181 146;v 228.7 10 180.3 132;v 432.7 10 180.3 132;v 24 187 181 131;v 228.7 187 180.3 146;v 432.7 187 180.3 146",
+    "phoneEn": "24 10 181 144;v 228.7 10 180.3 130;v 432.7 10 180.3 145;v 24 187 181 146;v 228.7 187 180.3 160;v 432.7 187 180.3 159",
     "captionZh": "晶粒面積、良率與成本如何推向小晶片與堆疊前篩選。",
     "captionEn": "How die area, yield and cost lead to chiplets and pre-bond KGD screening.",
     "steps": [
@@ -301,6 +307,7 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "foundryChain",
     "foldSection": true,
+    "phone": "none",
     "captionZh": "Foundry 2.0 生態系六類分工與各自的演進。",
     "captionEn": "The six Foundry 2.0 ecosystem roles and how each is evolving.",
     "labels": [
@@ -446,6 +453,8 @@ export const SECTION_DIAGRAMS = [
     "sourcedNumbers": true,
     "sourceZh": "三組數量都照本段正文的說法寫，沒有換算成阿拉伯數字。",
     "sourceEn": "All three quantities are worded as in this section and are not converted into figures.",
+    "phone": "14 10 286 246;328 10 298 244",
+    "phoneEn": "14 10 286 259;328 10 298 270",
     "captionZh": "一顆晶片與一片晶圓的規模",
     "captionEn": "The scale of one chip and one wafer",
     "labels": [
@@ -500,6 +509,8 @@ export const SECTION_DIAGRAMS = [
     "sourcedNumbers": true,
     "sourceZh": "最多 25 片出自本段表格；晶圓盒內的片數、路線上的步驟數與機台畫面都是示意。",
     "sourceEn": "Up to 25 comes from the table in this section. The wafers in the carrier, the steps on the route and the tool screen are schematic.",
+    "phone": "15.5 11.5 192 203;v 223.5 11.5 193 203;v 431.5 11.5 193 203",
+    "phoneEn": "15.5 11.5 192 232;v 223.5 11.5 193 232;v 431.5 11.5 193 232",
     "captionZh": "Lot 沿著 Route 前進，每一站套用 Recipe",
     "captionEn": "A lot moves along its route, and each step applies a recipe",
     "labels": [

@@ -18,8 +18,8 @@ const SIMPLIFIED = /[这为们发会来时说对过进还从动点现质应产�
 // h2 文字解碼後再比對；規格中的標題存一般文字
 const decode = text => text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const headings = html => [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].map(m => decode(m[1].replace(/<[^>]+>/g, '').replace(/#$/, '').trim()));
-// 規格中該語言的所有文字欄位（zh／en 與 *Zh／*En），標題錨點與圖型除外
-const ANCHOR_KEYS = new Set(['chapterId', 'headingZh', 'headingEn', 'type', 'sourceZh', 'sourceEn']);
+// 規格中該語言的所有文字欄位（zh／en 與 *Zh／*En），標題錨點、圖型與手機切法除外
+const ANCHOR_KEYS = new Set(['chapterId', 'headingZh', 'headingEn', 'type', 'sourceZh', 'sourceEn', 'phone', 'phoneEn']);
 const specTexts = (node, lang, out = []) => {
   for (const [key, value] of Object.entries(node)) {
     if (ANCHOR_KEYS.has(key)) continue;
@@ -155,7 +155,7 @@ for (const [chapterId, chapter] of Object.entries(chapters)) {
     assert.equal((out.match(/class="chapter-figure"/g) || []).length - (html.match(/class="chapter-figure"/g) || []).length, specs.length, `${chapterId} ${lang} 插入圖數須等於規格數`);
     // 收合只加 details 外框、緊湊列表只加 class 與表格角色：拿掉這些之後須與原文相同，表格與文字一字不少
     const uncompact = s => s.replace(/<div class="table-container table-compact">([\s\S]*?<\/table>)<\/div>/g, (m, table) => `<div class="table-container">${table.replace(/ role="(?:table|rowgroup|row|columnheader|cell)"/g, '')}</div>`);
-    const unfold = s => uncompact(s).replace(/<figure class="chapter-figure">[\s\S]*?<\/figure>/g, '')
+    const unfold = s => uncompact(s).replace(/<figure class="chapter-figure"[^>]*>[\s\S]*?<\/figure>/g, '')
       .replace(/<details class="table-fold"><summary>[^<]*<\/summary>([\s\S]*?<\/table><\/div>)<\/details>/g, '$1')
       .replace(/<details class="section-fold"><summary>[^<]*<\/summary>([\s\S]*?)<\/details>/g, '$1');
     assert.equal(unfold(out), unfold(html), `${chapterId} ${lang} 加圖後正文須一字不變`);
@@ -185,7 +185,7 @@ for (const [chapterId, chapter] of Object.entries(chapters)) {
     }
     for (const spec of specs) {
       const heading = headingPattern(lang === 'en' ? spec.headingEn : spec.headingZh);
-      const at = out.search(new RegExp(`<h2\\b[^>]*>(?:(?!</h2>)[\\s\\S])*?${heading}(?:(?!</h2>)[\\s\\S])*?</h2><figure class="chapter-figure">`));
+      const at = out.search(new RegExp(`<h2\\b[^>]*>(?:(?!</h2>)[\\s\\S])*?${heading}(?:(?!</h2>)[\\s\\S])*?</h2><figure class="chapter-figure"[^>]*>`));
       assert.ok(at >= 0, `${chapterId} ${lang}「${heading}」的圖須緊接在標題之後`);
     }
   }

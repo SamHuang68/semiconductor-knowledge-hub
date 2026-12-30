@@ -818,6 +818,45 @@ check('手機拉滑桿時，圖或結果一直在畫面上（3.9.0）', async ()
   return failures.concat(page.errors);
 });
 
+// 4.6.0：手機上章節圖切段改直排。字要完整落在剛好一段裡，不能被切掉、不見或變小；左右容許 1.5 單位，因為字框含筆畫外的留白
+for (const lang of ['zh', 'en']) check(`手機的章節圖改成直排：每個字都完整、只出現一次、夠大，桌機不受影響（${lang}，4.6.0）`, async () => {
+  const page = await open({ lang, viewport: PHONE_WITH_BARS, touch: true });
+  const failures = [];
+  let stacked = 0;
+  for (const id of CHAPTERS) {
+    await go(page, id);
+    const found = await page.evaluate(() => [...document.querySelectorAll('.chapter-figure')].map(figure => {
+      const name = figure.querySelector('.figure-caption').textContent, phone = figure.querySelector('.figure-phone'), svg = figure.querySelector('svg');
+      if (!phone) return { name, bad: figure.dataset.phone && figure.dataset.phone !== 'none' ? ['指定了切法卻沒有切'] : [] };
+      const scale = phone.getBoundingClientRect().width / phone.viewBox.baseVal.width, bad = [];
+      if (figure.scrollWidth > figure.clientWidth + 1) bad.push('還是要左右滑');
+      svg.style.cssText = 'width:640px!important;height:auto!important;position:absolute'; // 原圖縮成 0，量座標時暫時還原
+      const back = svg.getScreenCTM().inverse();
+      const cells = [...phone.querySelectorAll('svg')].map(({ viewBox: { baseVal: v } }) => [v.x, v.y, v.x + v.width, v.y + v.height]);
+      for (const text of svg.querySelectorAll('text')) {
+        const box = text.getBBox();
+        if (!box.width || !text.textContent.trim()) continue;
+        const m = back.multiply(text.getScreenCTM());
+        const xs = [m.a * box.x + m.c * box.y + m.e, m.a * (box.x + box.width) + m.c * (box.y + box.height) + m.e], ys = [m.b * box.x + m.d * box.y + m.f, m.b * (box.x + box.width) + m.d * (box.y + box.height) + m.f];
+        const [l, r, t, b] = [Math.min(...xs), Math.max(...xs), Math.min(...ys) + 2, Math.max(...ys) - 3];
+        const whole = cells.filter(c => l >= c[0] - 1.5 && r <= c[2] + 1.5 && t >= c[1] - 1 && b <= c[3] + 1).length;
+        const px = parseFloat(getComputedStyle(text).fontSize) * Math.hypot(m.a, m.b) * scale;
+        if (whole !== 1) bad.push(`「${text.textContent}」${whole ? '重複出現' : '被切掉或不見'}`);
+        if (px < 11.2) bad.push(`「${text.textContent}」只有 ${px.toFixed(1)}px`);
+      }
+      svg.style.cssText = '';
+      return { name, stacked: true, bad };
+    }));
+    stacked += found.filter(f => f.stacked).length;
+    for (const { name, bad } of found) if (bad.length) failures.push(`${id}「${name}」：${bad.slice(0, 3).join('；')}`);
+  }
+  if (stacked < 160) failures.push(`改成直排的只有 ${stacked} 張`);
+  const desk = await open({ lang });
+  await go(desk, 'ch08');
+  if (await desk.locator('.figure-phone:visible').count()) failures.push('桌機出現手機直排版');
+  return failures.concat(page.errors, desk.errors);
+});
+
 check('手機的章節圖按「看整張」看得到整張，轉橫後變大，關閉後回到原處（3.9.0）', async () => {
   const page = await open({ viewport: PHONE_WITH_BARS, touch: true });
   // 點座標：Playwright 的 tap 忙的時候會自己把按鈕捲到畫面邊上，量到的就不是網站的位置

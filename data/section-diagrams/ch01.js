@@ -7,6 +7,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Who works in a fab",
     "type": "pictorial",
     "draw": "fabRoles",
+    "phone": "none",
     "captionZh": "八種常見職務各自負責生產線上的哪一塊。",
     "captionEn": "What each of the eight common roles looks after along the line.",
     "labels": [
@@ -63,6 +64,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Tools: the stars of the fab",
     "type": "pictorial",
     "draw": "toolTypes",
+    "phone": "23 14 236 192;381 13 200 193;15 232 142 25;165 232 321 22.5;v 15 292.5 140 103;v 172 274.5 296 137;v 485 292.5 140 103;84 434 135 23;222.5 426 312 61",
+    "phoneEn": "23 14 236 192;367 13 238 193;15 232 161 25;186 232 265 22.5;v 15 292.5 140 147;v 172 274.5 296 151;v 485 292.5 140 133;84 462 135 24;222.5 452 108 62;344 460 238 47",
     "captionZh": "單片式與批次式機台，以及保養後要先 Qual 才能生產",
     "captionEn": "Single-wafer and batch tools, and why a tool needs a qual after maintenance",
     "labels": [
@@ -172,6 +175,8 @@ export const SECTION_DIAGRAMS = [
     "sourcedNumbers": true,
     "sourceZh": "數值出自本段正文；立方體裡的點數與機台構造都是示意。",
     "sourceEn": "Values come from this section. Dot counts and the tool layout are schematic.",
+    "phone": "20 8 296 237;331 8 295 274;14 309 126 38;47.5 356 107.5 72 + 192.5 356 218 108;v 464 354 151 79",
+    "phoneEn": "20 8 296 281;331 8 295 301;14 338 180 52;14 399 162 73;192.5 399 218 122;v 464 397 151 79",
     "captionZh": "無塵室要多乾淨、晶圓經過的地方，以及進無塵室前要做什麼",
     "captionEn": "How clean a cleanroom must be, the wafer path, and the steps before entering",
     "labels": [
@@ -308,6 +313,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "The lifeblood of the fab: facilities",
     "type": "pictorial",
     "draw": "facilities",
+    "phone": "none",
     "captionZh": "廠務供應機台的資源，以及要處理的廢氣廢液",
     "captionEn": "What the facilities team supplies to a tool, and the waste it handles",
     "labels": [
@@ -404,6 +410,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "How a fab measures its performance",
     "type": "pictorial",
     "draw": "cycleTime",
+    "phone": "none",
     "captionZh": "拉長生產週期的三件事：排隊、插隊與沒湊滿就開機",
     "captionEn": "Three things that stretch cycle time: queues, hot lots and early batch runs",
     "labels": [
@@ -508,6 +515,8 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "fabSection",
     "foldSection": true,
+    "phone": "15 12 303 427;321 12 304 427",
+    "phoneEn": "15 12 303 446;321 12 304 446",
     "captionZh": "無塵室、自動搬運與四類廠務系統的組成。",
     "captionEn": "What makes up the cleanroom, automated handling and four utility groups.",
     "labels": [

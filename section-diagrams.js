@@ -187,8 +187,8 @@ function cycle(spec, en, draw) {
   if (spec.centerZh) ry = Math.max(ry, n % 2 ? below + 28 : (below + 56 + th / 2) / 2);
   const cy = 14 + th / 2 + ry, centerY = n % 2 ? Math.max(cy, cy - ry + below + 28) : cy + (below - th / 2) / 2;
   const at = a => [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
-  let svg = `<ellipse cx="${cx}" cy="${cy.toFixed(1)}" rx="${rx}" ry="${ry.toFixed(1)}" fill="none" stroke="#7cc7bb" stroke-width="2.4"/>`;
-  const pads = [];
+  let svg = `<ellipse class="wide-only" cx="${cx}" cy="${cy.toFixed(1)}" rx="${rx}" ry="${ry.toFixed(1)}" fill="none" stroke="#7cc7bb" stroke-width="2.4"/>`;
+  const pads = [], cells = [];
   let bottom = 0;
   steps.forEach((step, i) => {
     const [x, y] = at(angle(i)), text = caption(x, y + th / 2 + 6, w + 30, step, en);
@@ -196,6 +196,7 @@ function cycle(spec, en, draw) {
     pads.push([x - w / 2 - 14, y - th / 2 - 14, x + w / 2 + 14, y + th / 2 + text.height + 18]);
     svg += `<rect x="${(x - w / 2 - 5).toFixed(1)}" y="${(y - th / 2 - 5).toFixed(1)}" width="${w + 10}" height="${(th + 14 + text.height).toFixed(1)}" rx="8" fill="#ffffff"/>`;
     svg += tile(+(x - w / 2).toFixed(1), +(y - th / 2).toFixed(1), w, step.tone || 'plain', step.art, step.icon, draw) + text.svg + markAt(+(x - w / 2 + 4).toFixed(1), +(y - th / 2 + 4).toFixed(1), i);
+    cells.push([x - w / 2 - 13, y - th / 2 - 4, w + 26, th + 12 + text.height].map(Math.round).join(' '));
     bottom = Math.max(bottom, y + th / 2 + 6 + text.height);
   });
   // 箭頭放在相鄰兩格之間看得見的弧線中段，不壓到場景與文字
@@ -203,10 +204,13 @@ function cycle(spec, en, draw) {
     const open = Array.from({ length: 99 }, (_, k) => angle(i + (k + 1) / 100)).filter(b => { const [x, y] = at(b); return !pads.some(([l, t, rr, bb]) => x > l && x < rr && y > t && y < bb); });
     const a = open.length ? open[Math.floor(open.length / 2)] : angle(i + 0.5), [x, y] = at(a);
     const turn = Math.atan2(ry * Math.cos(a), -rx * Math.sin(a)) * 180 / Math.PI;
-    svg += `<path d="M6 0 L-5 -6 L-5 6 Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(1)})" fill="${LINE}"/>`;
+    svg += `<path class="wide-only" d="M6 0 L-5 -6 L-5 6 Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(1)})" fill="${LINE}"/>`;
   }
   if (spec.centerZh) svg += textBlock(cx, centerY, wrap(pick({ zh: spec.centerZh, en: spec.centerEn }, en), 200, 14, en, 2), 14, LINE, 700);
-  return { svg, height: Math.ceil(bottom + 14) };
+  // 手機：一列兩格，照順序讀，最後一列接回第一列
+  const rows = Array.from({ length: Math.ceil(n / 2) }, (_, i) => (i ? 'v' : '') + cells.slice(i * 2, i * 2 + 2).join(' > '));
+  const middle = spec.centerZh ? [`${cx - 105} ${Math.round(centerY - 20)} 210 40`] : [];
+  return { svg, height: Math.ceil(bottom + 14), phone: `loop;${[...rows, ...middle].join(';')}` };
 }
 
 // 層疊結構：由上到下畫出層次，右側可加註每層作用
@@ -276,7 +280,7 @@ function branch(spec, en, draw) {
   const root = spec.root, rootText = caption(root.icon ? 44 : 18, 0, 560, root, en, { size: en ? 13 : 14, anchor: 'start' });
   let y = 12 + rootText.height + 12, last = 0;
   let svg = (root.icon ? iconAt(root.icon, 16, 11, 21, LINE) : '') + `<g transform="translate(0 12)">${rootText.svg}</g>`;
-  const spine = y - 6;
+  const spine = y - 6, phone = [`14 10 330 ${Math.round(rootText.height + 4)}`]; // 手機：每一列先左後右
   items.forEach(item => {
     const left = caption(x0 + aw + 10, 0, tw, item, en, { anchor: 'start' });
     const right = caption(0, 0, tw, leafOf(item), en, { anchor: 'start', color: PAPER[rightTone].ink });
@@ -285,10 +289,11 @@ function branch(spec, en, draw) {
       + tile(x0, mid - th / 2, aw, leftTone, item.art, item.icon, draw) + `<g transform="translate(0 ${(mid - left.height / 2).toFixed(1)})">${left.svg}</g>`
       + link(x0 + cell + 1, mid, x2 - 5, mid)
       + tile(x2, mid - th / 2, aw, rightTone, item.leafArt, '', draw) + `<g transform="translate(${x2 + aw + 10} ${(mid - right.height / 2).toFixed(1)})">${right.svg}</g>`;
+    phone.push(...[[x0, ''], [x2, 'v']].map(([x, down]) => `${down}${x} ${Math.round(mid - h / 2 - 1)} ${cell - 4} ${Math.round(h + 2)}`));
     last = mid;
     y += h + 12;
   });
-  return { svg: `<path d="M20 ${spine} V${last}" stroke="#94a3b8" stroke-width="1.6"/>` + svg, height: y };
+  return { svg: `<path d="M20 ${spine} V${last}" stroke="#94a3b8" stroke-width="1.6"/>` + svg, height: y, phone: phone.join(';') };
 }
 
 // 實物示意（第 2 階段）：繪製函式在 pictorials/<章節>.js，由呼叫端傳入；斷行與圖示工具由 renderSectionDiagram 傳入
@@ -299,9 +304,9 @@ const TEMPLATES = { flow, cycle, stack, compare, branch, pictorial };
 export function renderSectionDiagram(spec, lang, pictorials = {}) {
   const en = lang === 'en';
   const draw = name => pictorials[name](spec, en, { wrap, esc, iconAt });
-  const { svg, height } = TEMPLATES[spec.type](spec, en, draw);
+  const { svg, height, phone } = TEMPLATES[spec.type](spec, en, draw);
   const sourced = spec.sourcedNumbers ? { zh: spec.sourceZh, en: spec.sourceEn } : null;
-  return frame(en ? spec.captionEn : spec.captionZh, en, svg, Math.ceil(height), '', sourced);
+  return frame(en ? spec.captionEn : spec.captionZh, en, svg, Math.ceil(height), '', sourced, (en && spec.phoneEn) || spec.phone || phone);
 }
 
 const escapeRegExp = text => String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

@@ -216,6 +216,9 @@ export function openFigure(button) {
   const said = name => figure.querySelector(name).textContent;
   const content = figure.cloneNode(true);
   content.querySelector('figcaption').remove();
+  // 看整張要看原圖，不是手機直排；class 也要拿掉，否則原圖仍縮成 0
+  content.querySelector('.figure-phone')?.remove();
+  content.classList.remove('has-phone');
   openViewer({
     trigger: button,
     content,

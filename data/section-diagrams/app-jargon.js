@@ -9,6 +9,8 @@ export const SECTION_DIAGRAMS = [
     "draw": "lotStates",
     "captionZh": "批次 Hold，與開腔修機後由 EE 交給 PE 驗證再放行",
     "captionEn": "Lot holds; repaired tools pass from EE to PE for qualification before release",
+    "phone": "27 18 216.3 131;v247.5 70 221 62;480 28 136 115;27 174 140 17;27.5 205 280.8 138;v330 205 282 138",
+    "phoneEn": "27 18 216.3 131;v247.5 58 221 74;480 28 136 144;27 200 233 18;27.5 231 280.8 183;v330 231 282 198",
     "labels": [
       {
         "key": "lotSM",
@@ -113,6 +115,8 @@ export const SECTION_DIAGRAMS = [
     "sourcedNumbers": true,
     "captionZh": "現場緊急告警與當班的立即處置，並展開外圍環帶的推論",
     "captionEn": "Floor emergency callouts, the shift's immediate action and the edge-ring case",
+    "phone": "16 10 292 32;16 52 292 54;v340 52 284 54;16 113 292 54;v340 113 284 54;16 174 292 54;v340 174 284 54;16 235 292 53;v340 235 284 54;25 312 206 231;v235 329 167 206 + 461 329 146 206",
+    "phoneEn": "16 10 292 32;16 52 292 54;v340 52 284 54;16 113 292 54;v340 113 284 54;16 174 292 54;v340 174 284 54;16 235 292 53;v340 235 284 54;25 312 206 247;v235 329 167 221 + 461 329 146 221",
     "sourceZh": "第 3、7、11、15 片、每 4 片與 4 腔體出自本段表格最後一列；晶圓盒的槽數只是示意。",
     "sourceEn": "Slots 3, 7, 11 and 15, the every-4th-wafer period and the 4-chamber tool come from the last table row; the number of slots in the carrier is schematic.",
     "labels": [
@@ -214,6 +218,7 @@ export const SECTION_DIAGRAMS = [
     "sourceEn": "Up to 25 comes from the table in this section. The three groups come from an example sentence and are not a rule; carrier and wafer counts are schematic.",
     "captionZh": "一個 Lot 從投片到 Fab Out 會遇到的行話",
     "captionEn": "Jargon a lot meets on its way from wafer start to fab out",
+    "phone": "5.5 14 346.5 208;v355 14 269 208;16 234 336 124;362 234 262 124",
     "labels": [
       {
         "key": "lot",
@@ -291,6 +296,8 @@ export const SECTION_DIAGRAMS = [
     "draw": "toolJargon",
     "captionZh": "機台行話各在機台的哪個位置",
     "captionEn": "Where tool jargon lives on a tool",
+    "phone": "none",
+    "phoneEn": "24 10 341 286;397.5 10 228 287;27 312 248.5 66;285 312 304 66",
     "labels": [
       {
         "key": "loadPort",
@@ -368,6 +375,7 @@ export const SECTION_DIAGRAMS = [
     "draw": "systemVsPhysical",
     "captionZh": "系統紀錄與實際的晶圓兩條線，以及 Hold 與帳實不符",
     "captionEn": "The system record and the physical wafers, plus hold and mismatched records",
+    "phone": "none",
     "labels": [
       {
         "key": "system",
@@ -445,6 +453,8 @@ export const SECTION_DIAGRAMS = [
     "draw": "oocOos",
     "captionZh": "OOC 與 OOS 的落點與去向，以及晶圓圖的圖樣",
     "captionEn": "Where OOC and OOS land and what follows, plus patterns on a wafer map",
+    "phone": "57 28 271 150;v331 22 270 98;331 141 283 58;16 224 290 158;316 224 308 158",
+    "phoneEn": "24.5 28 303.5 150;v331 22 284 98;331 141 283 58;16 224 290 158;316 224 308 158",
     "labels": [
       {
         "key": "cl",
@@ -537,6 +547,8 @@ export const SECTION_DIAGRAMS = [
     "draw": "areasPeople",
     "captionZh": "現場區域與職能的行話（區域位置只是示意）",
     "captionEn": "Fab areas and engineering roles in jargon (the layout is schematic)",
+    "phone": "16 12 196 181;222 12 196 181;428 12 196 181;29 222 67 96 + 122 222 65 96 + 216 222 68 96 + 310 222 74 96;115 321 178 15;408 204.6 216 144.4",
+    "phoneEn": "16 12 196 195;222 12 196 195;428 12 196 195;29 236 67 96 + 122 236 65 96 + 216 236 68 96 + 310 236 74 96;50 335 309 15;408 219 216 158.5",
     "labels": [
       {
         "key": "photo",
