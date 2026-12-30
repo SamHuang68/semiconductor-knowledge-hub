@@ -7,6 +7,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "The two most important parameters",
     "type": "pictorial",
     "draw": "doseEnergy",
+    "phone": "none",
     "captionZh": "劑量決定濃度，能量決定深度",
     "captionEn": "Dose sets the concentration; energy sets the depth.",
     "labels": [
@@ -60,6 +61,8 @@ export const SECTION_DIAGRAMS = [
     "captionEn": "Implant damage is repaired by annealing, which also activates the impurities.",
     "type": "pictorial",
     "draw": "annealRepair",
+    "phone": "54 14 130 163;v 300 72 12 21 + 264 113 84 20;v 427 69 112 108;252 202 136 17;16 244 196 152;v 222 244 196 152;v 428 244 196 152",
+    "phoneEn": "54 14 142 127;34 148 190 28;v 300 72 12 21 + 244 113 124 20;v 430 69 108 68;392 148 182 28;172 202 296 17;16 244 196 152;v 222 244 196 152;v 428 244 196 152",
     "labels": [
       {
         "key": "ions",
@@ -155,6 +158,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Thermal budget: heat comes with a limit",
     "type": "pictorial",
     "draw": "thermalBudget",
+    "phone": "none",
     "captionZh": "每次高溫都讓雜質再擴散，最終影響電性",
     "captionEn": "Every high-temperature step adds diffusion, leading to leakage and Vt shift.",
     "labels": [
@@ -232,6 +236,7 @@ export const SECTION_DIAGRAMS = [
     "foldSection": true,
     "type": "pictorial",
     "draw": "annealLaws",
+    "phone": "none",
     "sourcedNumbers": true,
     "sourceZh": "時間、溫度與深度出自本段表格；時間軸是對數刻度，各層厚度沒有按比例畫，四種退火的圖示只是示意。四種退火的名稱沿用原本的流程圖。",
     "sourceEn": "Times, temperatures and depth come from the table in this section. The time axis is logarithmic; layer thicknesses are not to scale, and the four anneal pictures are schematic. The four anneal names are kept from the original flow diagram.",

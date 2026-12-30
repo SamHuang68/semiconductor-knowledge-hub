@@ -7,6 +7,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Specification limits and control limits",
     "type": "pictorial",
     "draw": "limitsRoad",
+    "phone": "none",
     "captionZh": "OOC 代表製程可能異常，OOS 代表產品已不合格",
     "captionEn": "OOC signals an abnormal process; OOS means the product is already out of spec.",
     "labels": [
@@ -108,6 +109,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Design of experiments and split lots",
     "type": "pictorial",
     "draw": "splitLot",
+    "phone": "15 11 135 19;88 35 47 16;14 75 111 77;v 139 33 314 137;v 488 45 134 133;18 212 292 60;312 237 292 36",
+    "phoneEn": "16 11 79 19;72 35 81 31;14 75 112 77;v 234 33 168 16;139 67 314 117;v 488 45 130 161;18 241 292 74;312 266 292 50",
     "captionZh": "分批實驗把同一批晶圓分組，各組條件不同、其他步驟相同",
     "captionEn": "A split lot divides one lot into groups, each under a different condition.",
     "labels": [
@@ -180,6 +183,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Automatic control: R2R and FDC",
     "type": "pictorial",
     "draw": "r2rFdc",
+    "phone": "none",
     "captionZh": "R2R 批間調整、FDC 即時監控；自動補償可能藏住問題",
     "captionEn": "R2R adjusts between runs and FDC watches each run; compensation can hide drift",
     "labels": [
@@ -339,6 +343,8 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "r2rPoison",
     "sourcedNumbers": true,
+    "phone": "16.8 46.3 130.4 38.4;176.8 12.8 198.4 28.7;v 404.8 12.8 218.4 28.7;176.8 89.4 198.4 28.7;v 404.8 89.4 218.4 28.7;176.8 51.1 198.4 28.7;v 404.8 51.1 218.4 28.7;21.5 157 100 113 > 142 157 98.6 90.5;v 250 158 90 16;341 157 259 77;286.5 291.7 325 113.8",
+    "phoneEn": "16.8 42.3 130.4 46.3;176.8 12.8 198.4 28.7;v 404.8 12.8 218.4 28.7;176.8 89.4 198.4 28.7;v 404.8 89.4 218.4 28.7;176.8 51.1 198.4 28.7;v 404.8 51.1 218.4 28.7;21.5 157 103.7 128 > 142 157 98.6 90.5;v 256 158 81 31;337 157 263 92;286.5 291.7 325 128",
     "captionZh": "常見控制失效與各自的永久對策；量測假值如何污染 R2R",
     "captionEn": "The classic control failures and the countermeasure for each; R2R poisoning",
     "sourceZh": "+15 nm 與 GOF 門檻 0.98 出自本段表格；4σ 只在數學式裡，不畫進圖。",
@@ -467,6 +473,8 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "cpkLadder",
     "sourcedNumbers": true,
+    "phone": "20 20 140 162;181 20 291.3 219;477 20 144.5 219;16.8 261.4 294.4 212.4;328.8 261.4 294.4 212.4",
+    "phoneEn": "20 20 140 177;181 20 291.3 233;477 20 144.5 233;16.8 275.7 294.4 232.4;328.8 275.7 294.4 232.4",
     "captionZh": "SPC 判異、Cpk 階梯與 APC 四大支柱三大條例對照",
     "captionEn": "SPC rules, the Cpk capability ladder and the four APC pillars side by side.",
     "sourceZh": "Cpk 與 ppm 數值出自本段表格；曲線越窄代表 Cpk 越高；圈裡把超出規格線的部分放大，只是示意。",
@@ -696,6 +704,8 @@ export const SECTION_DIAGRAMS = [
     "sourcedNumbers": true,
     "sourceZh": "1.33 出自本段正文；停車格與車寬只是比喻，三格下方的 Cpk 長條只比較高低，不代表數值。",
     "sourceEn": "1.33 comes from this section. The parking space and the car are an analogy; the Cpk bars under the three spaces only compare high and low.",
+    "phone": "16 12 177 44;15.5 68 329 130;363 16 216 57;364.8 93 258.4 86.3",
+    "phoneEn": "16 12 296 44;15.5 68 329 130;363 16 201 100;364.8 137.2 258.4 130.5",
     "captionZh": "用停車理解 Cpk：車越窄、停得越置中，Cpk 越高",
     "captionEn": "Cpk as parking: a narrower, better-centered car means a higher Cpk",
     "labels": [
@@ -762,6 +772,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Every run is a little different",
     "type": "pictorial",
     "draw": "driftWhy",
+    "phone": "none",
     "captionZh": "零件磨損、化學品老化、溫度變化讓製程偏移；越早發現越好",
     "captionEn": "Wear, aging and temperature make a process drift; catch it early",
     "labels": [

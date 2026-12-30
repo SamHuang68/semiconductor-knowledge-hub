@@ -10,6 +10,8 @@ export const SECTION_DIAGRAMS = [
     "draw": "standardsVenues",
     "captionZh": "國際標準聯盟與頂尖技術會議各自涵蓋的範圍。",
     "captionEn": "International standards bodies and premier conferences, and what each covers.",
+    "phone": "278 19 84 18;35 53 170 126;232 53 171 126;432 53 174 126;278 209 84 18;31.5 240 287.5 87;v322 240 287.5 87;39 339 162 126 + 239 339 162 126;439 339 162 126",
+    "phoneEn": "214 19 213 18;34 53 172 141;232 53 171 141;432 53 174 141;216 223 209 18;31.5 254 287.5 87;v322 254 289 87;39 353 162 141 + 239 353 162 141;439 353 162 157",
     "sourcedNumbers": true,
     "sourceZh": "月份與季節取自本段表格的「主導機構與代表標準／領域」欄。",
     "sourceEn": "Months and seasons come from the second column of the table in this section.",
@@ -174,6 +176,8 @@ export const SECTION_DIAGRAMS = [
     "draw": "studyMap",
     "captionZh": "四條職能研讀路線與各自的代表會議、標準。",
     "captionEn": "Four career-track study roadmaps with their key conferences and standards.",
+    "phone": "16 10 196 36;226 20 274 40;17 88 187 53 + 505 88 119 53;226 89 274 37;17 162 187 72 + 505 162 119 72;226 181 274 37;17 254 187 72 + 505 254 119 72;226 273 274 64;17 346 187 71 + 505 346 119 71;226 365 274 37",
+    "phoneEn": "16 10 196 36;226 20 274 40;17 86 187 62 + 505 86 119 62;226 89 274 37;17 162 187 79 + 505 162 119 79;226 181 274 37;17 254 187 72 + 505 254 119 72;226 273 274 64;17 346 187 72 + 505 346 119 72;226 365 274 37",
     "sourcedNumbers": true,
     "sourceZh": "章節編號與先後順序取自本段表格的「站內推薦精讀章節序列」欄。",
     "sourceEn": "Chapter numbers and their order come from the Recommended Chapter Sequence column of the table in this section.",
@@ -325,6 +329,7 @@ export const SECTION_DIAGRAMS = [
     "sourceEn": "Standard names and chapter numbers come from the table in this section; chapter numbers are from its Related chapters column.",
     "captionZh": "八個產業標準各對應哪幾章",
     "captionEn": "Which chapters each of the eight industry standards relates to",
+    "phone": "none",
     "labels": [
       {
         "key": "related",

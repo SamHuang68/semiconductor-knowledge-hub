@@ -96,12 +96,12 @@ function labelAnchors(html, lang) {
 
 // 圖、公開數據圖與說明卡片用互動版 app.js 的同一串函式、同樣順序，建置時就寫進頁面。
 // 靜態頁的正文與表格照舊全部展開，不套用互動版的收合。
-// 「看整張」按鈕與 data-figure 標記只有互動版的程式會用，這裡拿掉
+// 「看整張」按鈕與 data-figure、data-phone 標記只有互動版的程式會用，這裡拿掉
 function chapterBody(chapter, lang, { specs, pictorials }) {
   let html = lang === 'en' ? (chapter.contentHtmlEn || chapter.contentHtml) : chapter.contentHtml;
   const open = specs.map(spec => ({ ...spec, foldSection: false, foldTables: false }));
   html = cardify(insertSectionDiagrams(insertSourcedCharts(replaceFigureComments(html, chapter.id), chapter.id, lang), chapter.id, lang, open, pictorials));
-  html = html.replace(/<button type="button" class="figure-open"[\s\S]*?<\/button>/g, '').replace(/(<figure class="chapter-figure") data-figure="[^"]*"/g, '$1');
+  html = html.replace(/<button type="button" class="figure-open"[\s\S]*?<\/button>/g, '').replace(/<figure class="chapter-figure"[^>]*>/g, '<figure class="chapter-figure">');
   html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<p class="semi-p"><\/p>\n?/g, '');
   html = html.replace(/<h1\b[\s\S]*?<\/h1>\n?/, ''); // 頁面自己的 <h1> 取代正文標題，維持每頁一個 H1
   html = labelAnchors(html, lang);

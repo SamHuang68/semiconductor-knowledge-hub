@@ -7,6 +7,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "The limits of the planar transistor",
     "type": "pictorial",
     "draw": "planarLeak",
+    "phone": "none",
     "captionZh": "平面電晶體縮小後的兩條漏電路徑（以 NMOS 示意）",
     "captionEn": "Two leakage paths in a shrinking planar transistor (NMOS shown)",
     "labels": [
@@ -204,6 +205,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "GAA: the gate wraps all the way around",
     "type": "pictorial",
     "draw": "gaaFlow",
+    "phone": "9 5 198 132.8;210 5 204.5 132.8;418 5 206 132.8;9 152 198 177;210 152 204.5 177;418 152 206 177;16 340 31 16 + 168 340 42 16 + 319 340 54 16 + 471 340 76 16",
+    "phoneEn": "9 5 198 147.8;210 5 204.5 147.8;418 5 206 147.8;9 167 198 206;210 167 204.5 206;418 167 206 206;16 384 54 17 + 168 384 116 17;319 384 86 17 + 471 384 84 17",
     "captionZh": "GAA 六步：A、C、D 沿通道，B、E、F 垂直通道剖面",
     "captionEn": "GAA in six steps: A, C, D cut along the channel; B, E, F cut across it",
     "labels": [
@@ -290,6 +293,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Backside power delivery: moving the power lines to the back",
     "type": "pictorial",
     "draw": "backsidePower",
+    "phone": "6 6 290 135;54 143 160 17;318 6 286 122;376 143 201 17;16.9 192.3 138.2 136.3 > 172.9 192.3 138.2 136.3;v328.9 192.3 138.2 136.3 > 484.9 192.3 138.2 136.3",
+    "phoneEn": "none",
     "captionZh": "正面與背面供電對照，以及背面供電四步（翻面後方向相反）",
     "captionEn": "Front vs. backside power, and the four steps (flipped steps face the other way)",
     "labels": [
@@ -395,6 +400,8 @@ export const SECTION_DIAGRAMS = [
     "captionZh": "三大微縮定律及其對電晶體架構的意義",
     "captionEn": "Three transistor scaling laws and what each means for device design.",
     "draw": "scalingLaws",
+    "phone": "14 10 130 20;14 48 148 139 + 191 48 134 139;346 48 128 139 + 494 48 127 139;14 218 153 72;193 207 187 112;432 207 187 112;14 350 132 72;196 342 182 107;436 342 182 107",
+    "phoneEn": "14 10 160 20;14 48 134 139 + 191 48 134 139;346 48 128 139 + 494 48 127 139;14 209 122 96;193 207 187 112;415 207 208 112;14 343 134 86;196 342 182 107;436 342 182 107",
     "labels": [
       {
         "key": "root",

@@ -77,6 +77,7 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "yieldStages",
     "sourcedNumbers": true,
+    "phone": "none",
     "captionZh": "良率分階段計算，整體良率是各階段相乘",
     "captionEn": "Yield is tracked in stages, and overall yield is the product of the stages.",
     "sourceZh": "98%、90%、99% 與 87% 出自本段正文；正文沒有指定各百分比屬於哪一階段，所以算式橫跨三格。晶圓與晶片的數量只是示意。",
@@ -140,6 +141,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Commonality analysis",
     "type": "pictorial",
     "draw": "commonality",
+    "phone": "15 12 127 48;303 73 122 36 + 525 199 17 36;107 168 68 17;183.8 125.5 337 104;96 280 79 17;183.8 237.5 337 104;390 349.6 129 52.4",
+    "phoneEn": "15 12 241 48;268 73 192 36 + 525 199 17 36;82 168 93 17;183.8 125.5 337 104;64 280 111 17;183.8 237.5 337 104;352 349.6 205 52.4",
     "captionZh": "共通性分析靠晶圓履歷找出壞晶圓的共同點",
     "captionEn": "Commonality analysis uses wafer histories to find what bad wafers share.",
     "labels": [
@@ -192,6 +195,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Failure analysis: finding the culprit",
     "type": "pictorial",
     "draw": "faSteps",
+    "phone": "16.8 66.1 94.4 229.9;v 280 9 186 33;122.8 66.1 204.4 229.9;v 338.8 66.1 284.4 229.9",
+    "phoneEn": "16.8 66.1 94.4 301.4;v 301 9 144 33;122.8 66.1 204.4 301.4;v 338.8 66.1 284.4 301.4",
     "captionZh": "故障分析從電性定位到剖面觀察，找出失效的實際證據",
     "captionEn": "Failure analysis finds physical evidence, from fault isolation to imaging.",
     "labels": [
@@ -291,6 +296,8 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "yieldEfaPfa",
     "foldSection": true,
+    "phone": "16.8 12.8 188.4 381.2;225.8 12.8 188.4 381.2;v 434.8 12.8 188.4 381.2",
+    "phoneEn": "16.8 12.8 188.4 424.7;225.8 12.8 188.4 424.7;v 434.8 12.8 188.4 424.7",
     "captionZh": "良率模型、非破壞電性定位與破壞性物理分析對照",
     "captionEn": "Yield models, non-destructive EFA and destructive PFA side by side.",
     "labels": [
@@ -400,6 +407,8 @@ export const SECTION_DIAGRAMS = [
     "foldSection": true,
     "type": "pictorial",
     "draw": "yieldLaws",
+    "phone": "16.8 46.3 130.4 38.4;176.8 12.8 198.4 28.7;v 404.8 12.8 218.4 28.7;176.8 89.4 198.4 28.7;v 404.8 89.4 218.4 28.7;176.8 51.1 198.4 28.7;v 404.8 51.1 218.4 28.7;44 174 216 116;v 296 196 47 15 + 296 224 47 15;380 190 216 100;47 319 196 38;338 324 179 25",
+    "phoneEn": "16.8 56.6 130.4 46.3;176.8 12.8 198.4 43;v 404.8 12.8 218.4 43;176.8 103.7 198.4 43;v 404.8 103.7 218.4 43;176.8 65.4 198.4 28.7;v 404.8 65.4 218.4 28.7;44 203 216 116;v 270 225 100 15 + 298 253 44 15;380 219 216 100;47 348 131 38;338 352.6 123 25",
     "captionZh": "良率與故障分析三大定律與工程意義，加上線距縮小讓微粒變成短路",
     "captionEn": "Three yield and FA laws and their impact, plus how a tighter pitch makes a short",
     "labels": [
@@ -486,6 +495,8 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "chamberMask",
     "sourcedNumbers": true,
+    "phone": "16.8 46.3 130.4 38.4;176.8 12.8 198.4 28.7;v 404.8 12.8 218.4 28.7;176.8 89.4 198.4 28.7;v 404.8 89.4 218.4 28.7;176.8 51.1 198.4 28.7;v 404.8 51.1 218.4 28.7;35 155 142 193;265 156 341 184",
+    "phoneEn": "16.8 63.8 130.4 46.3;176.8 12.8 198.4 43;v 404.8 12.8 218.4 43;176.8 118 198.4 43;v 404.8 118 218.4 43;176.8 65.4 198.4 43;v 404.8 65.4 218.4 43;35 198 161 193;265 199 341 184",
     "captionZh": "三類良率與故障分析異常與對策，加上整批平均掩蓋單一腔體",
     "captionEn": "Three yield and FA failure modes and fixes, plus how lot averages hide a chamber",
     "sourceZh": "25 片、4 個腔體與 C 腔的 6 片出自本段表格；腔體輪流分派的順序與長條高度只是示意，整批的下降約為 C 腔的四分之一。根與三條分支沿用原本的分支圖。",

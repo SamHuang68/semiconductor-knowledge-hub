@@ -31,6 +31,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // 3.6.0：內容勘誤清單 C3–C5：ch13 HBM4 頻寬標註、ch21 混合鍵合世代標註（逐張比對：424 張中 4 張有差異，即這兩張圖的中英文），有意更新此值。
 // 3.9.0：外框的圖說多一個「看整張」按鈕。先確認每張剛好一個、名稱帶圖說，拿掉它再算，圖與圖說須與 3.6.0 完全相同，所以此值不變。
 // 4.5.0：全部段落示意圖改為實物畫面重畫。中英文字逐張與 4.4.0 比對，字句與數值的差異列在 revision-history.md；另由六位沒參與繪圖的審查者逐張看過，有意更新此值。
+// 4.6.0：加上手機直排的切法標記（data-phone、wide-only）。拿掉標記再算，圖與圖說須與 4.5.0 完全相同，所以此值不變。
 const FROZEN_DIAGRAM_SHA256 = '77ac8c9922b2e0781ecf524fc00c3c814a082a6408ebcb261b957910ec959ba3';
 const diagramHash = createHash('sha256');
 let renderCount = 0;
@@ -49,7 +50,7 @@ for (const { id } of CHAPTER_CATALOG) {
     for (const spec of specs) {
       const parts = renderSectionDiagram(spec, lang, pictorials).split(/<button type="button" class="figure-open" aria-haspopup="dialog" aria-label="(?:看整張：|See whole figure: )[^"]+">.*?<\/button>/);
       assert.equal(parts.length, 2, `${id} ${lang}「${spec.caption || spec.draw}」要剛好有一個看整張按鈕`);
-      diagramHash.update(parts.join(''));
+      diagramHash.update(parts.join('').replace(/ data-phone="[^"]*"| class="wide-only"/g, ''));
       renderCount += 1;
     }
     assert.equal(insertSectionDiagrams(html, id, lang, specs, pictorials), insertSectionDiagrams(html, id, lang, SECTION_DIAGRAMS, PICTORIALS), `${id} ${lang} 按章載入的插圖結果須與彙總相同`);
@@ -85,7 +86,7 @@ for (const entry of ['app.js', 'section-diagrams.js']) {
 const appSource = readFileSync(path.join(ROOT, 'app.js'), 'utf8');
 const loadStart = appSource.indexOf('async function loadChapter(');
 const recordAwait = appSource.indexOf('await loadChapterRecord(chId)', loadStart);
-for (const mod of ['chapter-figures.js', 'glossary-links.js', 'sourced-charts.js', 'section-diagrams.js', 'content-cards.js', 'chapter-openers.js']) {
+for (const mod of ['chapter-figures.js', 'glossary-links.js', 'sourced-charts.js', 'section-diagrams.js', 'content-cards.js', 'chapter-openers.js', 'figure-phone.js']) {
   const at = appSource.indexOf(`import('./${mod}')`, loadStart);
   assert.ok(at > loadStart && at < recordAwait, `${mod} 須在等待章節資料前開始下載`);
 }

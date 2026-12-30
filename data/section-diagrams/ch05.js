@@ -7,6 +7,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Thermal oxidation: letting silicon grow its own oxide",
     "type": "pictorial",
     "draw": "thermalOxidation",
+    "phoneEn": "none",
     "captionZh": "乾式與濕式熱氧化對照；虛線是原本的矽表面",
     "captionEn": "Dry vs. wet thermal oxidation; the dashed line is the original silicon surface",
     "labels": [
@@ -103,6 +104,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "PVD: knocking atoms loose",
     "type": "pictorial",
     "draw": "pvdChamber",
+    "phone": "none",
     "captionZh": "濺鍍時原子從靶材飛到晶圓、堆積成膜的過程",
     "captionEn": "How sputtering knocks atoms off a target to build a film on the wafer",
     "labels": [
@@ -192,6 +194,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "What to measure in a thin film",
     "type": "pictorial",
     "draw": "filmMetrics",
+    "phone": "23 43 308 150;355 12 259 96;355 112 262 79;229 215 182 34;29 257 288 136;343 257 242 136",
+    "phoneEn": "23 43 308 150;355 12 259 96;355 112 262 79;229 215 182 34;29 257 288 136;343 257 242 152",
     "captionZh": "薄膜的五個指標，以及填窄溝時兩種長法的結果",
     "captionEn": "Five film metrics, and two ways a narrow trench can fill",
     "labels": [
@@ -350,6 +354,8 @@ export const SECTION_DIAGRAMS = [
     "foldSection": true,
     "type": "pictorial",
     "draw": "filmClauses",
+    "phone": "28 20 260 97;325 44 277 72;28 145 156 155 + 228 145 146 155;428 168 151 132;28 330 293 191;v 347 352 250 170",
+    "phoneEn": "28 20 238 102;325 44 250 76;28 150 152 183 + 228 150 134 183;428 175 145 159;28 366 293 189;v 347 390 259 166",
     "captionZh": "六大長膜條例分三組，以及電鍍超填的三個階段",
     "captionEn": "The six film-growth clauses in three groups, and three stages of ECD superfill",
     "labels": [
@@ -660,6 +666,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Why thin films are needed",
     "type": "pictorial",
     "draw": "filmStack",
+    "phone": "none",
     "captionZh": "晶片由一層層薄膜疊成，各層從幾個原子到幾微米厚（非特定製程）",
     "captionEn": "A generic film stack: layers from a few atoms to a few micrometers thick",
     "labels": [
@@ -736,6 +743,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "CVD: growing films from gases",
     "type": "pictorial",
     "draw": "cvdTypes",
+    "phone": "14 13 125 20 + 222 13 104 20;430 13 92 20;13 72 296 156;358 54 260 229",
+    "phoneEn": "14 13 125 33 + 222 13 170 33;430 13 162 33;13 86 296 158;358 68 260 270",
     "captionZh": "LPCVD 與 PECVD：反應能量從哪裡來",
     "captionEn": "LPCVD and PECVD: where the reaction energy comes from",
     "labels": [
@@ -822,6 +831,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Epitaxy: growing a crystal that continues the lattice",
     "type": "pictorial",
     "draw": "epitaxy",
+    "phone": "26 10 332 232;438 10 160 237",
+    "phoneEn": "26 10 336 233;438 10 184 253",
     "captionZh": "磊晶：新膜延續底下晶圓的原子排列",
     "captionEn": "Epitaxy: the new film continues the atomic arrangement of the wafer below",
     "labels": [

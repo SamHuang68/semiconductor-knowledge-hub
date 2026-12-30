@@ -6,6 +6,8 @@ export const SECTION_DIAGRAMS = [
     "headingZh": "異常一定會發生",
     "headingEn": "Abnormalities will happen",
     "type": "flow",
+    "phone": "22 8 182.6 135;v 228 8 180.6 135;v 432 8 180.6 135;v 22 172.2 182.6 133.8;v 228 172.2 180.6 133.8;v 432 172.2 180.6 133.8",
+    "phoneEn": "22 8 182.6 133;v 228 8 180.6 133;v 432 8 180.6 133;v 22 171 182.6 131;v 228 171 180.6 131;v 432 171 180.6 131",
     "captionZh": "異常處理的基本順序：從發現異常到防止再發",
     "captionEn": "The basic order for handling an abnormality, step by step.",
     "steps": [
@@ -50,6 +52,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Hold: stop it first",
     "type": "pictorial",
     "draw": "holdLines",
+    "phone": "16 14 160 20 + 371 37 134 39;27 37 312 89;371 81 201 40;17 180 175 20 + 373 202 152.5 15;27 205 312 85",
+    "phoneEn": "16 14 56 20 + 371 37 240 39;27 37 312 103;371 81 151 68;16 184 118 20 + 371 205 177 31;27 209 312 99",
     "captionZh": "Hold 先擋下晶圓，預約 Hold 到指定步驟才擋下",
     "captionEn": "A hold stops suspect wafers; a future hold stops them at a specified step.",
     "labels": [
@@ -122,6 +126,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Finding the scope",
     "type": "pictorial",
     "draw": "suspectScope",
+    "phone": "none",
     "captionZh": "可疑範圍從最後一次確認正常的時間點開始算",
     "captionEn": "The suspect scope starts from the last time the tool was confirmed normal",
     "labels": [
@@ -187,6 +192,8 @@ export const SECTION_DIAGRAMS = [
     "headingZh": "工程變更：改變也是一種風險",
     "headingEn": "Engineering changes: change is a risk too",
     "type": "flow",
+    "phone": "11 8 295.6 122;v 330 8 294.6 122",
+    "phoneEn": "11 8 295.6 150;v 330 8 294.6 150",
     "captionZh": "任何工程變更都要評估、驗證並通過審核才能上線",
     "captionEn": "Every engineering change is assessed, verified and approved before production.",
     "steps": [
@@ -226,6 +233,8 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "eightD",
     "sourcedNumbers": true,
+    "phone": "16.8 65.4 130.4 38.4;37 108 90 28;176.8 12.8 198.4 28.7;v 404.8 12.8 218.4 28.7;176.8 51.1 198.4 28.7;v 404.8 51.1 218.4 28.7;176.8 127.7 198.4 28.7;v 404.8 127.7 218.4 28.7;176.8 89.4 198.4 28.7;v 404.8 89.4 218.4 28.7;27.8 200 284.4 92.4;v 327.8 200 284.4 92.4;v 27.8 324 284.4 92.4;v 327.8 324 284.4 92.4;205 443 265 40",
+    "phoneEn": "16.8 82.9 130.4 46.3;25 134 115 28;176.8 12.8 198.4 28.7;v 404.8 12.8 218.4 28.7;176.8 51.1 198.4 43;v 404.8 51.1 218.4 43;176.8 156.3 198.4 43;v 404.8 156.3 218.4 43;176.8 103.7 198.4 43;v 404.8 103.7 218.4 43;27.8 242.9 284.4 92.4;v 327.8 242.9 284.4 92.4;v 27.8 366.9 284.4 92.4;v 327.8 366.9 284.4 92.4;205 486 335 40",
     "captionZh": "異常與變更管理四大條例各自的核心準則，加上 8D 八步",
     "captionEn": "Four excursion and change clauses and the core rule of each, plus the 8D steps",
     "sourceZh": "D1–D8 與 5W2H 是本段正文的步驟與方法名稱，不是量測值。",
@@ -356,6 +365,8 @@ export const SECTION_DIAGRAMS = [
     "foldSection": true,
     "type": "pictorial",
     "draw": "patScreens",
+    "phone": "16.8 46.3 130.4 38.4;176.8 12.8 198.4 28.7;v 404.8 12.8 218.4 28.7;176.8 51.1 198.4 28.7;v 404.8 51.1 218.4 28.7;176.8 89.4 198.4 28.7;v 404.8 89.4 218.4 28.7;16.8 141.7 298.4 253.6;324.8 141.7 298.4 253.6",
+    "phoneEn": "16.8 63.8 130.4 46.3;176.8 12.8 198.4 43;v 404.8 12.8 218.4 43;176.8 65.4 198.4 43;v 404.8 65.4 218.4 43;176.8 118 198.4 43;v 404.8 118 218.4 43;16.8 184.6 298.4 267.9;324.8 184.6 298.4 267.9",
     "captionZh": "三大統計定律在異常防堵與零缺陷篩選中的作用，展開兩種篩選",
     "captionEn": "Three statistical laws for containment and zero-defect screening; two drawn out",
     "labels": [
@@ -500,6 +511,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Disposition: release, rework or scrap",
     "type": "pictorial",
     "draw": "dispositions",
+    "phone": "none",
     "captionZh": "四種處置，以及影響較大或不確定時召開的 MRB",
     "captionEn": "Four dispositions, and the MRB that meets when the impact is large or uncertain",
     "labels": [

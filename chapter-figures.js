@@ -16,10 +16,11 @@ function arrow(x1, y1, x2, y2, color = '#0f766e', width = 1.5) {
 }
 
 // sourced：圖內有出自正文的數字時（第 2 階段起，Sam 2026-11-03 核可），改用「依正文數值繪製」標章並寫明數值出處
-export function frame(caption, en, body, height = 232, key = '', sourced = null) {
+// phone：手機切段的個別指定（見 figure-phone.js），不給就由程式依圖內空隙判斷
+export function frame(caption, en, body, height = 232, key = '', sourced = null, phone = '') {
   const badge = sourced ? L(en, '依正文數值繪製', 'Drawn from values in the text') : L(en, '示意 · 未按比例', 'Schematic · not to scale');
   const source = sourced ? (en ? sourced.en : sourced.zh) : L(en, '沒有量測值。名稱取自本章，不另編數字。', 'No measured values. Names come from this chapter. No added numbers.');
-  return `<figure class="chapter-figure"${key ? ` data-figure="${key}"` : ''}><svg viewBox="0 0 640 ${height}" role="img" aria-label="${esc(`${caption}. ${badge}. ${source}`)}">${body}</svg><figcaption><button type="button" class="figure-open" aria-haspopup="dialog" aria-label="${esc(L(en, `看整張：${caption}`, `See whole figure: ${caption}`))}">${icon('expand')}<span>${L(en, '看整張', 'See whole figure')}</span></button><span class="illus-badge">${esc(badge)}</span><span class="figure-caption">${esc(caption)}</span><span class="figure-source">${esc(source)}</span></figcaption></figure>`;
+  return `<figure class="chapter-figure"${key ? ` data-figure="${key}"` : ''}${phone ? ` data-phone="${esc(phone)}"` : ''}><svg viewBox="0 0 640 ${height}" role="img" aria-label="${esc(`${caption}. ${badge}. ${source}`)}">${body}</svg><figcaption><button type="button" class="figure-open" aria-haspopup="dialog" aria-label="${esc(L(en, `看整張：${caption}`, `See whole figure: ${caption}`))}">${icon('expand')}<span>${L(en, '看整張', 'See whole figure')}</span></button><span class="illus-badge">${esc(badge)}</span><span class="figure-caption">${esc(caption)}</span><span class="figure-source">${esc(source)}</span></figcaption></figure>`;
 }
 
 // 把畫在 (0,0) 的小場景搬到定位
@@ -1160,11 +1161,44 @@ const MATCHERS = [
   [/晶粒|die and chip/i, waferDieChip, 272, { zh: '晶圓直徑與顆數範圍出自本段正文；格子數只是示意，不代表顆數。', en: 'The wafer diameter and the die-count range come from this section. The grid is schematic and does not show the real count.' }]
 ];
 
+// 手機切段的個別指定（語法見 figure-phone.js）：以繪圖函式名稱為鍵，[中文, 英文]，英文不給就與中文相同；沒列的由程式判斷
+const PHONE = {
+  devices: ['53 3 75 27;13 146 189 97;256 3 93 27;225 50 189 193;477 3 75 27;437 69 189 174;127 260 132 17 + 319 260 130 17', '20 3 141 27;13 146 189 97;232 3 140 27;225 50 189 193;458 3 113 27;437 69 189 174;127 260 155 17;319 260 235 17'],
+  dram: ['none'],
+  nand: ['7 12 306.5 186;v 327 12 307 186;7 201 52 52 + 219 201 52 34 + 443 201 109 34', '7 12 317 186;v 327 12 307 186;7 201 55 34 + 219 201 87 34 + 443 201 135 34;7 236 103 17'],
+  pitch: ['none'],
+  inspect: ['28 8 126.5 174;v 197 8 210 174;v 454 8 124 174 > 17 223 126 135;v 183 202 265 131;v 497 214 118 144', '28 8 126.5 174;v 197 8 210 174;v 454 8 125.5 174 > 17 223 126 135;v 183 202 265 131;v 497 214 118 144'],
+  ocap: ['none'],
+  yieldMap: ['232 8 176 17;274 108 53 37;80 29.5 180 202;380 29.5 180 202', '203 8 234 17;274 108 54 37;80 29.5 180 202;380 29.5 180 202'],
+  spc: ['22 14 316 16;16.8 40.8 194.4 154;222.8 40.8 194.4 154;428.8 40.8 194.4 154;169 209 302 17', 'none'],
+  cp: ['57 12 315 300;465 15 126 150;465 177 126 150', 'none'],
+  life: ['28 36 122 112 > 181 48 129 100;v 322 7 313 147.5;30 174 117 128 > 173.5 174 136 128;v 336 190 125 112 > 485 190 129 112'],
+  waferDieChip: ['none'],
+  fabSection: ['none'],
+  oht: ['none'],
+  mosfet: ['15 6 296 314;329 6 296 314'],
+  cz: ['', '20 10 325 284;346 10 273 270'],
+  photoVsLitho: ['24 10 342 194;v 372 10 246 194;417 207 157 29;170 225 186 37', '24 10 342 194;v 372 10 246 194;417 207 157 29;130 225 281 37'],
+  lithoFlow: ['none'],
+  implanter: ['none'],
+  wirebond: ['none'],
+  flipchip: ['none'],
+  cowos: ['none'],
+  bathtub: ['none'],
+  cmpTool: ['none'],
+  dishing: ['8 12 304 206;326 12 306 206;214 229 212 20'],
+  clean: ['18 10 282 214;410 10 180 220', '13 10 288 214;388 10 224 220'],
+  metalStack: ['none'],
+  damascene: ['16.5 12 295 126;v 328.5 12 295 126;v 94.5 155 295 124.5;v 406.5 155 139 124.5;160 293 180 17;38 311 58 16 + 128 311 69 16 + 238 311 96 16 + 418 311 69 16'],
+  feol: ['16.5 12 295 126;v 328.5 12 295 126;v 94.5 155 295 124.5;v 406.5 155 139 124.5;15 292 60 18 + 93 292 60 18 + 171 292 84 18;285 292 44 18 + 361 292 54 18 + 447 292 74 18;149 316 342 18', 'none']
+};
+
 export function figureForCaption(caption) {
   const en = !/[\u4e00-\u9fff]/.test(caption);
   const draw = MATCHERS.find(([pattern]) => pattern.test(caption));
+  const phone = PHONE[draw?.[1].name];
   const body = draw ? draw[1](en) : flow(caption.split(/→|->|、|，|,/).map(part => part.trim()).filter(Boolean).slice(0, 6));
-  return frame(caption, en, body, draw?.[2], draw ? draw[1].name : 'flow', draw?.[3] || null);
+  return frame(caption, en, body, draw?.[2], draw ? draw[1].name : 'flow', draw?.[3] || null, (en && phone?.[1]) || phone?.[0]);
 }
 
 // 時序圖（3.13.0）：正文的時序圖原始碼（sequenceDiagram，data-mermaid 屬性）在站內直接畫成圖，互動版與靜態頁共用。
@@ -1234,7 +1268,7 @@ export function replaceFigureComments(html, chapterId = '') {
   const supplement = SUPPLEMENTS[chapterId];
   if (count === 0 && supplement) {
     const en = !/[\u4e00-\u9fff]/.test(next.slice(0, 800));
-    const figure = frame(en ? supplement.en : supplement.zh, en, supplement.draw(en), supplement.height, supplement.draw.name);
+    const figure = frame(en ? supplement.en : supplement.zh, en, supplement.draw(en), supplement.height, supplement.draw.name, null, PHONE[supplement.draw.name]?.[0]);
     const h1 = next.indexOf('</h1>');
     const h2 = next.indexOf('</h2>');
     const cut = h1 >= 0 ? h1 + 5 : (h2 >= 0 ? h2 + 5 : -1);

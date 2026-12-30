@@ -5,6 +5,8 @@ export const SECTION_DIAGRAMS = [
     "chapterId": "ch11",
     "headingZh": "第二段：MOL，把電晶體接出來",
     "headingEn": "Stage 2: MOL, connecting the transistors",
+    "phone": "16.5 12 295 171;v 328.5 12 295 171;19 187 86 16",
+    "phoneEn": "16.5 12 295 199;v 328.5 12 295 199;19 214 186 17",
     "captionZh": "MOL 接觸窗的製作順序",
     "captionEn": "The order of steps that build the MOL contacts.",
     "type": "pictorial",
@@ -163,6 +165,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Mask count",
     "type": "pictorial",
     "draw": "maskCount",
+    "phone": "none",
     "captionZh": "晶圓重複進入微影區，與用每層光罩天數比較生產效率",
     "captionEn": "Re-entrant flow at lithography, and fab efficiency in days per mask layer",
     "labels": [
@@ -280,6 +283,7 @@ export const SECTION_DIAGRAMS = [
     "headingZh": "CMOS 跨層整合與背面供電條例總覽",
     "headingEn": "Cross-Tier CMOS & BSPDN Clauses",
     "foldSection": true,
+    "phone": "none",
     "captionZh": "跨層整合中，越往後段熱預算越低",
     "captionEn": "Each later integration tier works under a lower thermal budget.",
     "type": "pictorial",
@@ -465,6 +469,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "A loop that keeps repeating",
     "type": "pictorial",
     "draw": "processLoop",
+    "phone": "136 3 70 20;14 29 312 383;347 33 238 346",
+    "phoneEn": "122 3 97 20;14 29 312 398;347 33 230 390",
     "captionZh": "每層都走一次的循環，以及 FEOL、MOL、BEOL 的位置",
     "captionEn": "The loop every layer goes through, and where FEOL, MOL and BEOL sit",
     "labels": [

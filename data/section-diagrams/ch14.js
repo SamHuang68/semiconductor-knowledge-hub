@@ -7,6 +7,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Where the names came from",
     "type": "pictorial",
     "draw": "nodeShrink",
+    "phone": "none",
     "sourcedNumbers": true,
     "sourceZh": "0.7、0.1 奈米與節點數列出自本段正文；長方形依 0.7 倍等比例縮放，節點依數值放在對數軸上，下方兩條線分開的位置與其餘為示意。",
     "sourceEn": "The 0.7, the 0.1 nm and the node sequence come from this section. The rectangles are scaled by exactly 0.7 and the nodes sit on a log axis by value; where the two lines part and everything else is schematic.",
@@ -183,6 +184,8 @@ export const SECTION_DIAGRAMS = [
     "captionZh": "不同公司的「幾奈米」不能直接比較的原因",
     "captionEn": "Why node names from different companies cannot be compared directly.",
     "draw": "namesVsDensity",
+    "phone": "16 11 170 37;16 58 298 210;326 58 298 210;42 302 108 18;54 328 84 29;51 361 90 18;v215.5 300.8 109 85 + 349.5 300.8 100 85 + 483.5 300.8 104 85",
+    "phoneEn": "16 11 282 37;16 58 298 210;326 58 298 210;42 285 108 36;54 328 84 29;45 361 102 35;v194 300.8 140 85;349.5 300.8 100 85 + 483.5 300.8 104 85",
     "labels": [
       {
         "key": "root",
@@ -350,6 +353,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "True Scaling Metrics & DTCO/STCO Clauses",
     "type": "pictorial",
     "draw": "cppScale",
+    "phone": "none",
     "foldTables": true,
     "foldSection": true,
     "sourcedNumbers": true,
@@ -579,6 +583,8 @@ export const SECTION_DIAGRAMS = [
     "captionZh": "製程微縮三大定律與對節點對標、小晶片拆解的意義",
     "captionEn": "Three scaling laws and what they mean for node benchmarking and chiplets.",
     "draw": "nodeLaws",
+    "phone": "14 10 144 20;14 58 153 120 + 209 58 112 120;v381 58 234 122;14 209 109 119 + 195 209 211 119;v424 209 200 90;14 358 149 94 + 195 358 135 95;v383 352 238 127",
+    "phoneEn": "14 10 191 20;14 58 132 120 + 209 58 112 120;v381 58 234 122;14 209 119 119 + 195 209 211 119;v424 209 200 90;14 358 129 97 + 195 358 135 95;v383 352 238 127",
     "labels": [
       {
         "key": "root",

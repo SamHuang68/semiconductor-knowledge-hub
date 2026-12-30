@@ -106,6 +106,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "NMOS, PMOS and CMOS",
     "type": "pictorial",
     "draw": "cmosWells",
+    "phone": "none",
     "captionZh": "同一片晶圓上的 P 井與 N 井，以及輪流遮蔽、分區佈植。",
     "captionEn": "P-wells and N-wells on one wafer, and how masking lets each region be implanted.",
     "labels": [
@@ -186,6 +187,7 @@ export const SECTION_DIAGRAMS = [
     "chapterId": "ch02",
     "headingZh": "從電晶體到晶片",
     "headingEn": "From transistors to a chip",
+    "phone": "none",
     "captionZh": "從電晶體、邏輯閘、運算電路到以金屬導線連成晶片。",
     "captionEn": "From transistors to logic gates and circuits, then wired into a chip.",
     "type": "pictorial",
@@ -348,6 +350,7 @@ export const SECTION_DIAGRAMS = [
     "sourcedNumbers": true,
     "sourceZh": "次臨界擺幅數值出自本段表格，是典型範圍，不是單一元件的量測值；刻度尺從 55 到 125 mV/dec 線性排列，不印刻度。上方曲線的斜率用同一組數值，範圍取中間值。",
     "sourceEn": "Subthreshold swing values come from the table in this section: typical ranges, not measurements of one device. The scale runs linearly from 55 to 125 mV/dec without printed ticks. The curves above use the same values for their slopes, taking the middle of each range.",
+    "phone": "none",
     "captionZh": "三大元件物理定律，以及次臨界擺幅的數值位置",
     "captionEn": "Three device physics laws, and where the subthreshold swing values fall",
     "labels": [
@@ -466,6 +469,7 @@ export const SECTION_DIAGRAMS = [
     "sourcedNumbers": true,
     "sourceZh": "能隙數值出自本段表格，是室溫的典型值；長條從 0 eV 起按比例。下方能帶圖的兩個能隙同比例，電流曲線與電路為示意。",
     "sourceEn": "Bandgap values come from the table in this section and are typical room-temperature values. Bars start at 0 eV and are to scale. The two gaps in the band sketch share one scale. The current curves and the circuit are schematic.",
+    "phone": "none",
     "captionZh": "五種半導體的能隙，以及三類主題的重點",
     "captionEn": "Bandgaps of five semiconductors, and key points of the three topics",
     "labels": [
@@ -688,6 +692,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Semiconductors: conductors you can control",
     "type": "pictorial",
     "draw": "semiControl",
+    "phone": "none",
     "captionZh": "介於金屬與玻璃之間、可以被控制，以及為什麼用矽",
     "captionEn": "Between metal and glass, and controllable; why silicon is the main material",
     "labels": [

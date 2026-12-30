@@ -96,6 +96,7 @@
   }
 
   .figure-open { display: none; }
+  .chapter-figure > .figure-phone { display: none; }
   @media screen and (max-width: 760px) {
     .figure-open {
       float: right;
@@ -132,6 +133,19 @@
     }
     .chapter-figure > svg {
       min-width: 700px;
+    }
+    /* 直排版用 <use> 取原圖的內容，原圖縮成 0 而不是 display: none，底紋與裁切路徑才畫得出來 */
+    .chapter-figure.has-phone > svg:not(.figure-phone) {
+      position: absolute;
+      width: 0;
+      height: 0;
+      min-width: 0;
+    }
+    .chapter-figure > .figure-phone {
+      display: block;
+      min-width: 0;
+      max-width: 520px;
+      margin: 0 auto;
     }
     .chapter-figure figcaption {
       position: sticky;

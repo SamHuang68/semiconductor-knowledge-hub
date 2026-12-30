@@ -71,6 +71,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "From sand to high-purity polysilicon",
     "type": "pictorial",
     "draw": "sandToPoly",
+    "phone": "8 8 301.5 191;v 322.5 8 303 402;v 8 220 302 190",
+    "phoneEn": "8 8 301.5 236;v 322.5 8 303 470;v 8 265 302 213",
     "captionZh": "石英砂純化成電子級多晶矽，再長成排列整齊的單晶矽。",
     "captionEn": "Purifying quartz sand into polysilicon, then growing ordered single crystal.",
     "labels": [
@@ -193,6 +195,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "From ingot to wafer",
     "type": "pictorial",
     "draw": "ingotToWafer",
+    "phone": "8 11 195 141.5;v 221 11 193 141.5;v 432 11 193.5 303.5;v 221 174 193 140;v 8 174 195 140;24 340 314 121;431 361 171 75",
+    "phoneEn": "8 11 195 156.5;v 221 11 193 156.5;v 432 11 193.5 332;v 221 188 193 155;v 8 188 195 155;22 369 304 122;415 388 190 80",
     "captionZh": "晶棒加工成晶圓的六個動作，以及缺口、編號與厚度",
     "captionEn": "Six operations from ingot to wafer, plus the notch, wafer ID and thickness",
     "labels": [
@@ -308,6 +312,7 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Special wafers",
     "type": "pictorial",
     "draw": "specialWafers",
+    "phone": "none",
     "captionZh": "三種晶圓的剖面，以及控片、擋片與再生晶圓",
     "captionEn": "Cross-sections of three wafer types, plus monitor, dummy and reclaimed wafers",
     "labels": [
@@ -541,6 +546,8 @@ export const SECTION_DIAGRAMS = [
     "sourcedNumbers": true,
     "sourceZh": "偏析係數出自本段表格；顏色越深表示摻質越濃，深淺依本段的 Scheil 式計算，每根以自己的頭端為基準，畫到晶棒約九成處。左右兩欄的機制圖為示意，起伏與厚薄差都誇大。",
     "sourceEn": "Segregation coefficients come from the table in this section. Darker means more dopant. Shading follows the Scheil equation in this section, relative to the head end of each ingot, up to about 90% of the ingot. The mechanisms in the left and right columns are schematic; surface height and thickness variation are exaggerated.",
+    "phone": "179 11 282 31.5;15 66.5 198 342;221 66.5 198 342;427 66.5 198 342",
+    "phoneEn": "179 11 282 31.5;15 66.5 198 372;221 66.5 198 372;427 66.5 198 372",
     "captionZh": "三大長晶與基板定律，以及三種摻質沿晶棒的濃度變化",
     "captionEn": "Three crystal and substrate laws, and how three dopants vary along an ingot",
     "labels": [

@@ -9,6 +9,7 @@ export const SECTION_DIAGRAMS = [
     "draw": "dramRefresh",
     "captionZh": "DRAM 電容漏電，需定期刷新、通常每幾十毫秒一輪",
     "captionEn": "DRAM capacitors leak; data is typically refreshed every few tens of milliseconds",
+    "phone": "none",
     "labels": [
       {
         "key": "s0",
@@ -97,6 +98,7 @@ export const SECTION_DIAGRAMS = [
     "draw": "nandStates",
     "captionZh": "每單元位元數越多，耐用度越低、ECC 需求越高",
     "captionEn": "Why storing more bits per cell lowers endurance and needs stronger ECC",
+    "phone": "none",
     "labels": [
       {
         "key": "s0",
@@ -167,6 +169,8 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "captionZh": "測試時寫入熔絲的資料，讓韌體為每顆晶片設定電壓與頻率",
     "captionEn": "Fuse data written at test lets firmware set each chip's voltage and frequency",
+    "phone": "13 11 298 277;v314 11 312 277",
+    "phoneEn": "13 11 298 308;v314 11 312 308",
     "draw": "chipTuning",
     "labels": [
       {
@@ -379,6 +383,8 @@ export const SECTION_DIAGRAMS = [
     "foldSection": true,
     "captionZh": "六個軟硬體協同設計主題，依記憶體、電壓時序與堆疊熱分組",
     "captionEn": "Six hardware–firmware topics grouped by memory, voltage/timing and stack heat.",
+    "phone": "150 12 340 24;29 45 171 137 + 242 45 156 137;444 45 164 137;47 210 340 24;29 243 171 137 + 242 243 156 137;428 210 196 186",
+    "phoneEn": "150 12 340 24;29 45 171 167 + 242 45 156 167;444 45 164 167;47 240 340 24;29 273 171 167 + 242 273 156 167;428 240 196 216",
     "draw": "coDesignTiles",
     "labels": [
       {
@@ -568,6 +574,8 @@ export const SECTION_DIAGRAMS = [
     "draw": "eccSoftErrors",
     "captionZh": "軟錯誤從哪裡來，ECC 怎麼補救",
     "captionEn": "Where soft errors come from, and how ECC helps",
+    "phone": "24 21 272 15;24 41 202 178;236 92 157 40;v442 64 182 122;18 250 188 66;276 260 66 46;380 260 245 44",
+    "phoneEn": "24 21 72 15 + 193 21 80 30;24 53 202 195;236 92 157 40;v442 64 182 137;18 280 209 66;253 290 113 45;380 289 236 43",
     "labels": [
       {
         "key": "radio",
@@ -639,6 +647,8 @@ export const SECTION_DIAGRAMS = [
     "draw": "rowHammer",
     "captionZh": "反覆存取一列會干擾相鄰列，要靠偵測與刷新防範",
     "captionEn": "Hammering one row disturbs its neighbors; detection and refresh defend them",
+    "phone": "16.5 12 260.5 242;v307 12 317 115;307 139 317 115",
+    "phoneEn": "16.5 12 260.5 301;v307 12 317 158;307 181.5 317 132",
     "labels": [
       {
         "key": "name",

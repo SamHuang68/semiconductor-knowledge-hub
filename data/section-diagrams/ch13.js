@@ -7,6 +7,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "HBM: stacking DRAM",
     "type": "pictorial",
     "draw": "hbmStack",
+    "phone": "16.9 14 138.2 116.6 > 172.9 14 138.2 116.6;v328.9 14 138.2 116.6 > 484.9 14 138.2 116.6;105 136 131 16;391 136 158 16;16 196.9 148 143.2 + 172 196.9 148 143.2;328 196.9 148 143.2 + 485 196.9 139 143.2",
+    "phoneEn": "16.9 14 138.2 130.9 > 172.9 14 138.2 130.9;v328.9 14 138.2 130.9 > 484.9 14 138.2 130.9;55 150 230 17;381 150 179 17;16 211.2 148 172.5 + 172 211.2 148 172.5;328 211.2 148 172.5 + 485 211.2 139 172.5",
     "sourcedNumbers": true,
     "sourceZh": "數值出自本段表格的 HBM4／HBM4E 一列；這一列另含仍有微凸塊的無助焊劑熱壓；標尺底部的青色是基底晶粒；層間高度未按比例。",
     "sourceEn": "Values come from the HBM4/HBM4E row of the table in this section. That row also covers fluxless TCB, which still uses micro-bumps. The teal layer at the bottom of the stack is the base die. Gaps are not to scale.",
@@ -147,6 +149,8 @@ export const SECTION_DIAGRAMS = [
     "foldSection": true,
     "type": "pictorial",
     "draw": "nvmCells",
+    "phone": "14 12 150 19;14 82 147 39;212 50 183 99;v429 50 194 99;14 196 147 38;213 182 122 73 + 383 182 70 73 + 501 182 122 73;14 300 147 38;213 276 122 91 + 383 276 70 91 + 501 276 122 91;14 413 136 38;213 384 183 91;440 384 183 104;14 518 125 38;213 504 122 64 + 383 504 70 64 + 501 504 122 64",
+    "phoneEn": "14 12 242 19;14 75 148 68;212 50 195 99;v429 50 194 114;14 203 155 52;213 196 122 73 + 383 196 70 73 + 501 196 122 73;14 299 131 68;213 290 122 92 + 383 290 70 92 + 501 290 122 92;14 415 144 68;213 398 183 92;440 398 183 105;14 523 135 68;213 524 122 65 + 383 524 70 65 + 501 524 122 65",
     "labels": [
       {
         "key": "root",
@@ -309,6 +313,7 @@ export const SECTION_DIAGRAMS = [
     "foldSection": true,
     "type": "pictorial",
     "draw": "memoryLaws",
+    "phone": "none",
     "sourcedNumbers": true,
     "captionZh": "記憶體三大定量定律與工程意義，加上多態視窗與 HBM 介面",
     "captionEn": "Three memory laws and their impact, plus the Vt window and HBM interface width",
@@ -450,6 +455,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "How memory differs from logic",
     "type": "pictorial",
     "draw": "memoryChip",
+    "phone": "14 9 191 37;24 63 219 182;v289 63 160 183;467 67 118 110",
+    "phoneEn": "14 9 229 37;24 63 219 182;v289 63 160 183;467 67 138 139",
     "captionZh": "記憶體晶片：巨大的陣列加一圈周邊電路",
     "captionEn": "A memory chip: a huge array plus a ring of periphery",
     "labels": [

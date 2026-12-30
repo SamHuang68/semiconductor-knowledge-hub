@@ -44,6 +44,8 @@ export const SECTION_DIAGRAMS = [
     "draw": "finalTest",
     "captionZh": "最終測試：放進測試座、高低溫測試、分級，部分產品再做 SLT",
     "captionEn": "Final test: sockets, hot and cold tests, binning, and SLT for some products",
+    "phone": "19 88 82 60;v 130 20 240 141;v 398 20 226 155",
+    "phoneEn": "19 88 82 60;v 130 20 240 155;v 398 20 226 193",
     "labels": [
       {
         "key": "packaged",
@@ -110,6 +112,8 @@ export const SECTION_DIAGRAMS = [
     "draw": "accelTests",
     "captionZh": "加速可靠度測試如何推算正常使用壽命",
     "captionEn": "How accelerated reliability tests estimate lifetime under normal use.",
+    "phone": "24 12 180 55;v 230 12 180 55;v 436 12 180 55;15 84 83 14.5;16 112.2 142 158.2 + 164 112.2 142 158.2;312 112.2 142 158.2 + 466.5 112.2 157.5 158.2",
+    "phoneEn": "24 12 180 70;v 230 12 180 70;v 436 12 180 70;15 99.5 131 14;16 127.2 142 187 + 164 127.2 142 187;312 127.2 142 187 + 466.5 127.2 157.5 187",
     "labels": [
       {
         "key": "s0",
@@ -196,6 +200,8 @@ export const SECTION_DIAGRAMS = [
     "draw": "agingMechanisms",
     "captionZh": "四種老化機制發生在哪裡",
     "captionEn": "Where the four aging mechanisms happen",
+    "phone": "148 12 343 29.2;16 57 146 162.3 + 170 57 146 162.3;324 57 146 162.3 + 478 57 146 162.3",
+    "phoneEn": "148 12 343 29.2;16 57 146 237.7 + 170 57 146 237.7;324 57 146 237.7 + 478 57 146 237.7",
     "labels": [
       {
         "key": "stress",

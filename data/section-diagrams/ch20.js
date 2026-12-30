@@ -98,6 +98,8 @@ export const SECTION_DIAGRAMS = [
     "draw": "packageDefects",
     "captionZh": "五種封裝異常發生在哪裡，以及各自的結果",
     "captionEn": "Where five packaging problems occur, and what each leads to",
+    "phone": "30 44 328 116;15 185 337 51;380 185 204 51;388 12 236 80;388 100 236 80",
+    "phoneEn": "30 44 328 116;15.5 185 346 65;380 185 206 79;388 12 236 80;388 100 236 80",
     "labels": [
       {
         "key": "chipping",
@@ -250,6 +252,8 @@ export const SECTION_DIAGRAMS = [
     "draw": "packagingFlow",
     "captionZh": "傳統封裝九步：從晶背研磨到檢查",
     "captionEn": "Traditional packaging in nine steps, from backgrinding to inspection",
+    "phone": "30 24 123 132;v 186 28 268 174;v 477 22 133 149;v 30 276 167 106 > 262 276 117 120;v 444 248 167 134;v 25 464 182 111;v 229 454 183 135;v 446 437 164 121",
+    "phoneEn": "30 24 123 147;v 186 28 268 217;v 477 22 133 163;v 34 321 158 118 > 261 321 118 132;v 449 291 156 148;v 25 522 182 139;v 229 511 183 150;v 446 494 164 121",
     "labels": [
       {
         "key": "backgrind",
@@ -364,6 +368,7 @@ export const SECTION_DIAGRAMS = [
     "sourceEn": "Pitch ranges come from the table in this section, on a log scale. Bump sizes only show the order. Below the micro-bump is an interposer or a lower die, not an organic substrate. The three underfill cells only illustrate each method and are not to scale.",
     "captionZh": "打線與覆晶的連接路徑、三種覆晶凸塊與接點間距、三種底部填充",
     "captionEn": "Wire bonding vs. flip chip; three flip-chip bumps and pitch; three underfills",
+    "phone": "none",
     "labels": [
       {
         "key": "wb",
@@ -569,6 +574,8 @@ export const SECTION_DIAGRAMS = [
     "sourceEn": "1:1 comes from the table in this section (a fan-in WLCSP is the same size as the die). Sizes and proportions in all six cells are schematic.",
     "captionZh": "六大封裝家族的側剖面對照",
     "captionEn": "Six package families in side view",
+    "phone": "16 12 196 169.2;222 12 196 169.2;428 12 196 169.2;16 193.2 196 169.2;222 193.2 196 169.2;428 193.2 196 169.2",
+    "phoneEn": "16 12 196 183.5;222 12 196 183.5;428 12 196 183.5;16 207.5 196 183.5;222 207.5 196 183.5;428 207.5 196 183.5",
     "labels": [
       {
         "key": "leaded",
@@ -680,6 +687,7 @@ export const SECTION_DIAGRAMS = [
     "draw": "packageJobs",
     "captionZh": "封裝的四個任務：保護、連接、散熱、支撐",
     "captionEn": "The four jobs of a package: protection, connection, heat dissipation, support",
+    "phone": "none",
     "labels": [
       {
         "key": "house",
