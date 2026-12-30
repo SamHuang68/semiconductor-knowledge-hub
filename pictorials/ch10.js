@@ -32,7 +32,8 @@ import {
   METAL_GATE,
   DOPED_N,
   DOPED_N_LINE,
-  textW
+  textW,
+  defectSheet
 } from './shared.js';
 import { box, shape, dot, line, go, good, bad, ring, axes, plot, balls, SLATE, WARM, VIOLET as SCENE_VIOLET } from './scenes.js';
 
@@ -131,28 +132,24 @@ function thinWires(spec, en, kit) {
 
 // ch10 常見異常：五種金屬化異常的剖面縮圖，卡片只放名稱與結果
 function metalDefects(spec, en, kit) {
-  const { L, para } = tools(spec, en, kit);
-  const w = 116, gap = (608 - 5 * w) / 4;
-  const box = (x, y) => `<rect x="${x + 8}" y="${y + 12}" width="${w - 16}" height="58" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>`;
-  const art = [
-    (x, y) => box(x, y) + `<rect x="${x + 38}" y="${y + 12}" width="40" height="46" fill="${COPPER}" stroke="${RED}"/><ellipse cx="${x + 58}" cy="${y + 38}" rx="5" ry="11" fill="#ffffff" stroke="${RED}"/>`,
-    (x, y) => box(x, y) + [24, 66].map(dx => `<rect x="${x + dx}" y="${y + 12}" width="26" height="34" fill="${COPPER}" stroke="${RED}"/>`).join('') + `<path d="M${x + 44} ${y + 12} q5 -5 11 -3 t10 -1 t8 4 z" fill="${COPPER}" stroke="${RED}"/>`,
-    (x, y) => box(x, y) + `<rect x="${x + 18}" y="${y + 52}" width="${w - 36}" height="14" fill="${COPPER}" stroke="${RED}"/><rect x="${x + 46}" y="${y + 12}" width="24" height="28" fill="${COPPER}" stroke="${RED}"/><rect x="${x + 46}" y="${y + 40}" width="24" height="7" fill="#94a3b8" stroke="${INK_2}"/>`,
-    (x, y) => box(x, y) + `<path d="M${x + 32} ${y + 12} V${y + 56} H${x + 84} V${y + 12}" fill="${COPPER}" stroke="${PINK}" stroke-width="3"/><path d="M${x + 84} ${y + 30} v10" stroke="${COPPER}" stroke-width="4"/>`
-      + [[92, 34], [98, 40], [94, 46], [102, 32]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="1.8" fill="${RED}"/>`).join(''),
-    (x, y) => `<rect x="${x + 8}" y="${y + 12}" width="${w - 16}" height="28" fill="${OXIDE}" stroke="${OXIDE_LINE}"/><rect x="${x + 8}" y="${y + 44}" width="${w - 16}" height="26" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>`
-      + `<path d="M${x + 30} ${y + 12} l6 10 -4 8 5 10 M${x + 70} ${y + 40} l-4 -8 5 -8 -3 -12" fill="none" stroke="${RED}" stroke-width="1.3"/><path d="M${x + 40} ${y + 42} h40" stroke="${RED}" stroke-width="1.2" stroke-dasharray="3 2"/>`
-  ];
-  const cards = [['void', 'voidResult'], ['residue', 'residueResult'], ['openVia', 'openResult'], ['barrier', 'barrierResult'], ['lowk', 'lowkResult']];
-  const textH = Math.max(...cards.map(([a, b]) => para(0, 0, L(a), w - 12, 11.5, INK, 'middle', 700).height + para(0, 0, L(b), w - 12, 10.5).height));
-  let svg = '';
-  cards.forEach(([a, b], i) => {
-    const x = 16 + i * (w + gap);
-    svg += `<rect x="${x}" y="12" width="${w}" height="${92 + textH + 6}" rx="8" fill="#ffffff" stroke="${LINE}"/>` + art[i](x, 16);
-    const head = para(x + w / 2, 104, L(a), w - 12, 11.5, INK, 'middle', 700);
-    svg += head.svg + para(x + w / 2, 104 + head.height, L(b), w - 12, 10.5, RED).svg;
-  });
-  return { svg, height: Math.ceil(12 + 92 + textH + 6 + 8) };
+  const ox = box('ox', 10, 8, 130, 74), under = box('cu', 40, 66, 70, 13);
+  // 正常的導線與導通孔：上寬下窄，內襯阻障層，底部接到下層導線
+  const wire = shape('cu', 'M38 8V38H63V66H87V38H112V8Z') + line('M38 8V38H63V66M87 66V38H112V8', PINK, 3);
+  const pair = [[26, 34], [90, 34]].map(([x, w]) => box('cu', x, 8, w, 38) + line(`M${x} 8V46H${x + w}V8`, PINK, 3)).join('');
+  const circle = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${WARM}" stroke-width="1.8" stroke-dasharray="4 2.5"/>`;
+  return defectSheet(tools(spec, en, kit), [['void', 'voidResult'], ['residue', 'residueResult'], ['openVia', 'openResult'], ['barrier', 'barrierResult'], ['lowk', 'lowkResult']], [
+    ox + under + wire,
+    // 銅填充空洞：導通孔中間沒填滿
+    ox + under + wire + shape(['#ffffff', WARM], 'M75 27C67 36 68 52 75 58C82 52 83 36 75 27Z', 2),
+    // 銅殘留：表面的銅把兩條導線接起來
+    box('ox', 10, 20, 130, 62) + `<g transform="translate(0 12)">${pair}</g>` + shape('cu', 'M58 21C64 12 72 16 78 13S90 14 92 21Z', 1.6) + circle(75, 18, 15),
+    // 導通孔不通：孔底隔著一層殘留，沒接到下層導線
+    ox + under + shape('cu', 'M38 8V38H63V54H87V38H112V8Z') + line('M38 8V38H63V54H87V38H112V8', PINK, 3) + box(['#64748b', INK], 63, 56, 24, 9) + circle(75, 60, 17),
+    // 阻障層失效：內襯有缺口，銅往介電層擴散
+    ox + box('cu', 34, 8, 54, 50) + line('M34 8V58H88V46M88 26V8', PINK, 3) + [[95, 30], [97, 40], [105, 35], [108, 45], [114, 27], [119, 38], [128, 33]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="#f4b183" stroke="${WARM}"/>`).join(''),
+    // 低介電材料損傷：多孔的介電層裂開、與下層剝離
+    box('low', 10, 8, 130, 40) + [[20, 18], [38, 36], [66, 16], [78, 40], [104, 20], [128, 38], [130, 16], [18, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="#ffffff" stroke="#7f9cc4"/>`).join('') + box('ox', 10, 60, 130, 22) + line('M50 8l7 13 -6 12 8 15M96 8l-6 12 7 12 -6 16', WARM, 2.2) + shape(['#ffffff', WARM], 'M26 48Q75 32 124 48Q75 66 26 60Z', 1.8)
+  ]);
 }
 
 // ch10 後段金屬互連條例總覽：由下往上是局部、中階、全域與封裝介面；局部層兩種材料依製程擇用（兩種填色並列），

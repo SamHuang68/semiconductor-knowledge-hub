@@ -26,7 +26,6 @@ import {
   fullDies,
   textW,
   glyph,
-  treeRow,
   BAD,
   BAD_S
 } from './shared.js';

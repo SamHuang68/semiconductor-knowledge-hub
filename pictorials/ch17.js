@@ -26,7 +26,7 @@ import {
   tick,
   xmark,
   textW,
-  treeRow,
+  caseRow,
   BAD,
   BAD_S,
   knob,
@@ -340,11 +340,22 @@ function cpkLadder(spec, en, kit) {
   return { svg, height: yb + h + 10 };
 }
 
-// ch17 現場異常徵兆：上半照搬被取代的分支方框圖，第二列展開「量測假值如何污染 R2R」。A 量測頭對焦在灰塵上，B 讀值跳出 CD 暴增，
+// ── 控制失效的案例場景（4.8.0，取代純文字方框的樹狀圖）──
+// 過度干預：每一點都去轉旋鈕，曲線越擺越大
+const overTurn = () => dial(30, 40, 15, 95, -80) + line('M8 66A34 34 0 0 0 52 66', WARM, 2) + shape([WARM, ''], 'M56 60l-1 9 -8 -4zM4 60l1 9 8 -4z') + box(['#ffffff', SLATE], 66, 10, 78, 70, 2) + line('M70 45H140', TEAL, 1.2) + line('M70 28H140M70 62H140', WARM, 1.3, '4 3')
+  + line('M74 45L83 42 92 49 101 38 110 55 119 30 128 64 137 18', BEAM, 1.8) + [[74, 45], [83, 42], [92, 49], [101, 38], [110, 55], [119, 30]].map(([x, y]) => dot([BEAM, ''], x, y, 2.4)).join('') + [[128, 64], [137, 18]].map(([x, y]) => dot(['#fdba74', WARM], x, y, 3.8, 1.5)).join('');
+// 假值進了回饋：量測頭看到的是線旁的灰塵，讀值一路傳回去轉動機台旋鈕
+const dustLoop = () => box('si', 6, 66, 58, 12) + shape('poly', 'M14 66l2 -22h12l2 22Z') + shape(['#94a3b8', '#334155'], 'M38 66c-4 -6 0 -12 5 -13 4 -3 10 0 10 5 4 3 2 7 -1 8z') + shape('steel', 'M33 8h26l-5 14h-16z') + line('M39 24L46 50L53 24', BEAM, 1.6, '4 2.5') + ring(46, 59, 12)
+  + go(66, 34, 90, 34, WARM, 2.4) + dial(116, 34, 14, 120, 0) + line('M116 54V84H70', WARM, 2.2) + shape([WARM, ''], 'M66 84l9 -4.5v9z');
+// 保養後基準改變：扳手（保養）之後，感測曲線整段墊高，舊的上下限卻沒有跟著動
+const baselineShift = () => box(['#ffffff', SLATE], 6, 8, 138, 74, 2) + box(['#ccfbf1', ''], 8, 46, 134, 24) + line('M8 46H142M8 70H142', TEAL, 1.4, '5 3') + line('M12 58l7 -3 7 5 7 -4 7 4 7 -3 7 3', BEAM, 2) + line('M88 32l7 -3 7 5 7 -4 7 4 7 -3 7 3 7 -3', WARM, 2.2) + line('M71 12V78', SLATE, 1.6, '3 2')
+  + line('M63 47L77 30', INK, 5) + dot(['#ffffff', INK], 79, 27.5, 6, 2.6) + box(['#ffffff', ''], 79, 18, 6, 9) + dot(['#ffffff', INK], 62, 48.5, 3.6, 2) + go(112, 44, 112, 36, WARM, 1.8);
+
+// ch17 現場異常徵兆：上半是三種失效的案例卡片，第二張展開「量測假值如何污染 R2R」。A 量測頭對焦在灰塵上，B 讀值跳出 CD 暴增，
 // 之後分兩路：未設防呆直接採信 → C 極端補償 → D 下一批晶圓被做壞；有三重防呆閘門 → 假值被擋在盾牌前，下一批正常（技術審查修正）
 function r2rPoison(spec, en, kit) {
   const { L, t, para, arrow, mark, icon } = tools(spec, en, kit);
-  const tree = treeRow(L, para, arrow, 12, 'root', [['b0', 'l0'], ['b1', 'l1'], ['b2', 'l2']], 1);
+  const tree = caseRow({ L, para }, 'root', [['b0', 'l0', overTurn()], ['b1', 'l1', dustLoop()], ['b2', 'l2', baselineShift()]], [1], { bad: true });
   const py = tree.bottom + 26;
   let svg = tree.zoom(py) + tree.svg, band = '';
   // A：線是正常的，錯的是讀值。量測頭對焦在線旁的灰塵上，把灰塵也算進線寬：實線是真的寬度，虛線是讀到的寬度
@@ -378,9 +389,8 @@ function r2rPoison(spec, en, kit) {
   band += `<path class="wide-only" d="M${bx + bw} ${by + 24}H${cxL - 8}V${yu}H${cxL + 4}M${bx + bw} ${by + 42}H${cxL - 8}V${cy}H${cxL + 4}" fill="none" stroke="${RED}" stroke-width="1.8" stroke-linejoin="round"/>`;
   const bottom = Math.max(gy + gh, sy + 90) + 14;
   svg += card(16, py, 608, bottom - py, '#ffffff', AMBER) + band;
-  // 手機：樹狀三列照舊，其次是假讀值怎麼來，最後兩條路各成一段
-  const tr = [12.8, 89.4, 51.1].map(y => `176.8 ${y} 198.4 28.7;v 404.8 ${y} 218.4 28.7`).join(';');
-  const phone = `${en ? '16.8 42.3 130.4 46.3' : '16.8 46.3 130.4 38.4'};${tr};20 ${py + 8} 236 ${sy + 82 - py};v${cxL + 4} ${yu - 42} 336 ${en ? 100 : 86};${cxL + 4} ${gy - 1} 336 ${(gh + 2).toFixed(1)}`;
+  // 手機：先是案例卡片，其次是假讀值怎麼來，最後兩條路各成一段
+  const phone = `${tree.phone};20 ${py + 8} 236 ${sy + 82 - py};v${cxL + 4} ${yu - 42} 336 ${en ? 100 : 86};${cxL + 4} ${gy - 1} 336 ${(gh + 2).toFixed(1)}`;
   return { svg, height: bottom + 12, phone };
 }
 

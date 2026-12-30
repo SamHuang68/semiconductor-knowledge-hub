@@ -7,7 +7,6 @@ import {
   MUTED,
   LINE,
   TEAL,
-  TEAL_L,
   TEAL_XL,
   BLUE,
   BLUE_XL,
@@ -29,7 +28,8 @@ import {
   BARRIER,
   OXIDE,
   OXIDE_LINE,
-  excessHatch
+  excessHatch,
+  defectSheet
 } from './shared.js';
 
 
@@ -227,34 +227,22 @@ function cmpStop(spec, en, kit) {
 
 // ch08 常見異常：五張卡片，每張是一個 CMP 異常的小剖面、名稱與結果（可能原因留給下方表格）；版式沿用 ch05、ch06 的異常卡
 function cmpDefects(spec, en, kit) {
-  const { L, para } = tools(spec, en, kit);
-  const w = 115.2, gap = 8;
-  const base = (x, y) => `<rect x="${x + 8}" y="${y + 30}" width="${w - 16}" height="34" fill="${DIEL_C}" stroke="${INK_2}"/>`;
-  const line = (x0, y, wd, top = 30, cls = '') => `<rect x="${x0}" y="${y + top}" width="${wd}" height="${54 - top}" fill="${COPPER}" stroke="${RED}" stroke-width=".9"${cls}/>`;
-  const art = [
-    // 磨過頭或磨不夠：兩個小剖面對同一條目標虛線，左邊高於、右邊低於
-    (x, y) => [[x + 8, 22], [x + 62, 36]].map(([bx, top]) => `<rect x="${bx}" y="${y + 50}" width="45" height="14" fill="${SI}" stroke="${INK_2}"/><rect x="${bx}" y="${y + top}" width="45" height="${50 - top}" fill="${TEAL_L}" stroke="${TEAL}"/>`).join('')
-      + `<path d="M${x + 4} ${y + 29} H${x + w - 4}" stroke="${INK_2}" stroke-dasharray="3 2"/>`,
-    // 碟化與侵蝕：左邊寬銅線中間凹下；右邊密集細線區整片較低；虛線是周圍表面
-    (x, y) => base(x, y) + `<path d="M${x + 14} ${y + 30} Q${x + 30} ${y + 40} ${x + 46} ${y + 30} Z" fill="#ffffff"/><path d="M${x + 14} ${y + 30} Q${x + 30} ${y + 40} ${x + 46} ${y + 30} V${y + 54} H${x + 14} Z" fill="${COPPER}" stroke="${RED}" stroke-width=".9"/>`
-      + `<path d="M${x + 58} ${y + 30} H${x + 62} V${y + 35} H${x + 102} V${y + 30}" fill="#ffffff" stroke="${INK_2}"/>` + [64, 74, 84, 94].map(d => `<rect x="${x + d}" y="${y + 35}" width="5" height="19" fill="${COPPER}" stroke="${RED}" stroke-width=".7"/>`).join('')
-      + `<path d="M${x + 4} ${y + 30} H${x + w - 4}" stroke="${INK}" stroke-dasharray="3 2"/>`,
-    // 刮傷：一道 V 形刻痕切進導線
-    (x, y) => base(x, y) + line(x + 24, y, 22) + line(x + 70, y, 22) + `<path d="M${x + 22} ${y + 29.5} L${x + 37} ${y + 46} L${x + 52} ${y + 29.5} Z" fill="#ffffff" stroke="${RED}" stroke-width="1.3"/>`,
-    // 金屬殘留：兩條導線之間的絕緣層表面留著一層薄金屬，兩端都接到導線
-    (x, y) => base(x, y) + line(x + 18, y, 22) + line(x + 76, y, 22) + `<rect x="${x + 18}" y="${y + 27}" width="80" height="3" fill="${COPPER}" stroke="${RED}" stroke-width="1.2"/>`,
-    // 腐蝕：銅導線頂面不規則的坑洞
-    (x, y) => base(x, y) + line(x + 26, y, 64) + [[36, 4], [50, 3], [62, 5], [78, 3.5]].map(([d, r]) => `<path d="M${x + d - r} ${y + 30} A${r} ${r} 0 0 0 ${x + d + r} ${y + 30} Z" fill="#ffffff" stroke="${RED}" stroke-width="1.1"/>`).join('')
-  ];
-  const cards = [['over', 'overR'], ['dish', 'dishR'], ['scratch', 'scratchR'], ['residue', 'residueR'], ['corr', 'corrR']];
-  const texts = cards.map(([a, b]) => [para(0, 0, L(a), w - 14, 11, INK, 'middle', 700), para(0, 0, L(b), w - 14, 10)]);
-  const head = Math.max(...texts.map(([a]) => a.height)), cardH = 88 + head + Math.max(...texts.map(([, b]) => b.height)) + 6;
-  let svg = '';
-  cards.forEach(([a, b], i) => {
-    const x = 16 + i * (w + gap);
-    svg += card(x, 12, w, cardH, '#ffffff', LINE) + art[i](x, 16) + para(x + w / 2, 100, L(a), w - 14, 11, INK, 'middle', 700).svg + para(x + w / 2, 100 + head + 2, L(b), w - 14, 10, RED).svg;
-  });
-  return { svg, height: 12 + cardH + 8 };
+  // 共同的結構：介電層裡兩條銅導線，表面與虛線齊平
+  const base = box('si', 10, 70, 130, 12) + box('ox', 10, 34, 130, 36), cu = (x, w, y = 34) => box('cu', x, y, w, 62 - y), level = line('M4 34H146', SLATE, 1.3, '4 3');
+  const v = (x, a, b) => go(x, a, x, b, WARM, 1.8);
+  return defectSheet(tools(spec, en, kit), [['over', 'overR'], ['dish', 'dishR'], ['scratch', 'scratchR'], ['residue', 'residueR'], ['corr', 'corrR']], [
+    base + cu(26, 32) + cu(92, 32) + level,
+    // 磨過頭或磨不夠：左片低於虛線、右片高過虛線
+    [[10, 48], [80, 20]].map(([x, top]) => box('si', x, 70, 60, 12) + box('ox', x, top, 60, 70 - top)).join('') + level + v(40, 35, 46) + v(110, 33, 22),
+    // 碟化與侵蝕：寬銅線中間凹下，密集細線區整片變低
+    base + shape(['#ffffff', ''], 'M18 33H64Q41 58 18 34Z') + shape('cu', 'M18 34Q41 56 64 34V62H18Z') + shape(['#ffffff', '#3b82f6'], 'M78 33.5V42H132V33.5') + [82, 93, 104, 115, 126].map(x => box('cu', x - 1, 42, 5.5, 20, 0, 1)).join('') + level + v(41, 24, 42) + v(105, 24, 39),
+    // 刮傷：刻痕切進導線
+    base + cu(26, 32) + cu(92, 32) + level + shape(['#ffffff', WARM], 'M24 33.5L44 56L64 33.5', 2.2) + go(18, 14, 38, 38, WARM, 2.2),
+    // 金屬殘留：薄薄一層銅把相鄰導線接起來
+    base + cu(26, 32) + cu(92, 32) + shape('cu', 'M26 34V29Q40 25 58 28T92 27T124 30V34Z', 1.6) + `<ellipse cx="75" cy="30" rx="25" ry="12" fill="none" stroke="${WARM}" stroke-width="1.8" stroke-dasharray="4 2.5"/>`,
+    // 腐蝕：銅表面被蝕出坑洞
+    base + cu(22, 106) + [[34, 5], [52, 8], [74, 6], [94, 9], [116, 5]].map(([x, r]) => shape(['#ffffff', WARM], `M${x - r} 34A${r} ${r} 0 0 0 ${x + r} 34`, 2)).join('') + level + shape('water', 'M52 8C47 16 45 18 45 22A7 7 0 0 0 59 22C59 18 57 16 52 8ZM94 6C89 14 87 16 87 20A7 7 0 0 0 101 20C101 16 99 14 94 6Z')
+  ]);
 }
 
 // ch08 條例總覽：上半四類 CMP 各畫出磨完之後的剖面（4.5.0），後段銅那張往下展開成三步研磨

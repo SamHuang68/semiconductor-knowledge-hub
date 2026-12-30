@@ -6,7 +6,6 @@ import {
   MUTED,
   LINE,
   TEAL,
-  TEAL_L,
   TEAL_XL,
   BLUE,
   BLUE_L,
@@ -26,7 +25,8 @@ import {
   OXIDE_LINE,
   textW,
   POLY,
-  POLY_LINE
+  POLY_LINE,
+  defectSheet
 } from './shared.js';
 import { box, shape, dot, line, go, bad, good, rng, disc, axes, SLATE, WARM } from './scenes.js';
 
@@ -209,31 +209,22 @@ function qtimeBar(spec, en, kit) {
 
 // ch09 常見異常：五張卡片，每張是一個清洗異常的小圖、名稱與結果；版式沿用其他章的異常卡
 function cleanDefects(spec, en, kit) {
-  const { L, para, arrow } = tools(spec, en, kit);
-  const w = 115.2, gap = 8;
-  const surf = (x, y, a = 10, b = w - 10) => `<rect x="${x + a}" y="${y + 48}" width="${b - a}" height="16" fill="${SI}" stroke="${INK_2}"/>`;
-  const dots = (x, y, list) => list.map(d => `<circle cx="${x + d}" cy="${y + 44.5}" r="3.2" fill="#94a3b8" stroke="${INK}" stroke-width=".7"/>`).join('');
-  const art = [
-    // 清洗後微粒反而增加：左邊少、右邊多
-    (x, y) => surf(x, y, 8, 50) + surf(x, y, 66, w - 8) + dots(x, y, [24, 38]) + dots(x, y, [70, 77, 84, 91, 98, 105]) + arrow(x + 52, y + 30, x + 64, y + 30, TEAL, 1.4),
-    // 水痕：俯視圓環，邊緣深、內部淡
-    (x, y) => `<circle cx="${x + w / 2}" cy="${y + 40}" r="24" fill="#f1f5f9" stroke="#94a3b8" stroke-width="5"/><circle cx="${x + w / 2}" cy="${y + 40}" r="24" fill="none" stroke="${INK_2}" stroke-width=".8"/>`,
-    // 金屬污染：表面嵌著比微粒小的金屬原子
-    (x, y) => surf(x, y) + [22, 36, 50, 66, 80, 94].map((d, k) => cuDot(x + d, y + 47 + (k % 2) * 2, 2.6)).join(''),
-    // 薄膜被吃掉太多：薄膜頂面低於目標虛線
-    (x, y) => surf(x, y) + `<rect x="${x + 10}" y="${y + 40}" width="${w - 20}" height="8" fill="${TEAL_L}" stroke="${TEAL}"/><path d="M${x + 6} ${y + 30} H${x + w - 6}" stroke="${INK_2}" stroke-dasharray="3 2"/>`,
-    // 圖形倒塌：兩根細高結構頂端互相靠攏
-    (x, y) => surf(x, y) + `<path d="M${x + 38} ${y + 48} L${x + 50} ${y + 14} L${x + w / 2} ${y + 14} L${x + 46} ${y + 48} Z M${x + w - 38} ${y + 48} L${x + w - 50} ${y + 14} L${x + w / 2} ${y + 14} L${x + w - 46} ${y + 48} Z" fill="${SI}" stroke="${INK_2}" stroke-linejoin="round"/>`
-  ];
-  const cards = [['more', 'moreR'], ['water', 'waterR'], ['metal', 'metalR'], ['film', 'filmR'], ['collapse', 'collapseR']];
-  const texts = cards.map(([a, b]) => [para(0, 0, L(a), w - 14, 11, INK, 'middle', 700), para(0, 0, L(b), w - 14, 10)]);
-  const head = Math.max(...texts.map(([a]) => a.height)), cardH = 88 + head + Math.max(...texts.map(([, b]) => b.height)) + 6;
-  let svg = '';
-  cards.forEach(([a, b], i) => {
-    const x = 16 + i * (w + gap);
-    svg += card(x, 12, w, cardH, '#ffffff', LINE) + art[i](x, 16) + para(x + w / 2, 100, L(a), w - 14, 11, INK, 'middle', 700).svg + para(x + w / 2, 100 + head + 2, L(b), w - 14, 10, RED).svg;
-  });
-  return { svg, height: 12 + cardH + 8 };
+  // 共同的結構：基板上一層薄膜與兩根細高圖形，虛線是薄膜該有的高度
+  const si = (x = 10, w = 130) => box('si', x, 66, w, 16), film = (h = 14) => box('die', 10, 66 - h, 130, h), dirt = (x, y, r = 4) => dot(['#64748b', INK], x, y, r, 1);
+  const drop = (x, y) => shape('water', `M${x} ${y}c-5 8 -7 10 -7 14a7 7 0 0 0 14 0c0 -4 -2 -6 -7 -14z`);
+  return defectSheet(tools(spec, en, kit), [['more', 'moreR'], ['water', 'waterR'], ['metal', 'metalR'], ['film', 'filmR'], ['collapse', 'collapseR']], [
+    si() + film() + line('M5 52H145', SLATE, 1.3, '4 3') + [50, 88].map(x => box('si', x, 14, 12, 38)).join(''),
+    // 清洗後微粒反而增加：左邊是洗之前，右邊是洗之後
+    si(8, 54) + si(88, 54) + dirt(24, 62) + dirt(45, 62) + go(67, 74, 83, 74, TEAL, 2) + drop(75, 40) + [[94, 62], [103, 62], [112, 62], [121, 62], [130, 62], [137, 62], [99, 55], [117, 55], [127, 55]].map(([x, y]) => dirt(x, y)).join(''),
+    // 水痕：水滴乾掉後留下一圈殘留
+    disc(75, 58, 64, 'si', 7) + `<ellipse cx="75" cy="56" rx="29" ry="10" fill="#dbe4ec" stroke="#64748b" stroke-width="5"/><ellipse cx="75" cy="56" rx="31.5" ry="12.5" fill="none" stroke="${WARM}" stroke-width="1.4" stroke-dasharray="4 2.5"/>` + drop(75, 8),
+    // 金屬污染：金屬原子附著並鑽進表面
+    si() + film() + [18, 34, 50, 66, 84, 101, 117, 132].map((x, i) => dot('cu', x, 48 + (i % 3) * 5, 4.6, 1.3)).join('') + [42, 92].map(x => dot('cu', x, 71, 4.6, 1.3) + go(x, 32, x, 62, WARM, 1.8)).join(''),
+    // 薄膜被吃掉太多：剩下的膜低於虛線
+    si() + film(4) + line('M5 40H145', SLATE, 1.3, '4 3') + [36, 75, 114].map(x => go(x, 41, x, 59, WARM, 2)).join(''),
+    // 圖形倒塌：兩根細高圖形頂端靠在一起
+    si() + film() + shape('si', 'M44 52L66 14H76L58 52Z') + shape('si', 'M106 52L84 14H74L92 52Z') + `<circle cx="75" cy="17" r="14" fill="none" stroke="${WARM}" stroke-width="1.8" stroke-dasharray="4 2.5"/>`
+  ]);
 }
 
 // ch09 清洗與乾燥條例總覽：左欄照搬根、根的說明與四類條例（名稱與結果），每張各畫一個做法，乾式氣相化學清潔那張以暖色標出；

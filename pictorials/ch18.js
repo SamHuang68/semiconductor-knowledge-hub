@@ -1,6 +1,6 @@
 // ch18 的段落實物示意圖繪製函式（自 pictorials.js 依章拆出，函式內容未改）；共用配色與工具在 pictorials/shared.js。
 // 章節頁經 section-diagrams.js 的 loadSectionDiagrams 只載入本章這一檔。
-import { box, shape, dot, oval, line, go, wafer, foup, machine, axes, good as okMark, bad as noMark, SLATE, WARM, VIOLET as ION, TEAL as GO, BLUE as BEAM } from './scenes.js';
+import { box, shape, dot, oval, line, go, ring, wafer, foup, machine, axes, good as okMark, bad as noMark, SLATE, WARM, VIOLET as ION, TEAL as GO, BLUE as BEAM } from './scenes.js';
 import {
   INK,
   INK_2,
@@ -27,7 +27,6 @@ import {
   tick,
   xmark,
   glyph,
-  treeRow,
   HOT,
   BAD,
   BAD_S,
@@ -37,7 +36,7 @@ import {
   lotAt,
   phoneIcon,
   textW,
-  treeRows
+  caseRow
 } from './shared.js';
 
 
@@ -209,15 +208,34 @@ function holdLines(spec, en, kit) {
   return { svg, height: Math.max(y2 + 42 + w2.height, p2.bottom) + 6 };
 }
 
-// ch18 OCAP、MRB／PAT、8D 與 PCN：上半照搬被取代的分支方框圖（含根的註記），第三列展開 8D 八步；兩列各四格用 Z 字箭頭排順序。
+// ── 條例與篩選定律圖上半的案例場景（4.8.0，取代純文字方框的樹狀圖）──
+// 章魚防堵：從出問題的機台往外，每一條去路都先擋下來
+const armsOut = () => [[26, 16], [26, 74], [124, 16], [124, 74], [16, 45], [134, 45]].map(([x, y]) => line(`M75 45C${(75 + x) / 2} 45 ${(75 + x) / 2} ${y} ${x} ${y}`, GO, 2.6)).join('') + [[14, 6], [14, 64], [116, 6], [116, 64], [2, 35], [128, 35]].map(([x, y]) => lotBox(x, y, true) + lockAt(x + 17, y + 11, GO, 0.8)).join('')
+  + machine(56, 28, 38, 36, WARM) + oval('si', 75, 55, 12, 2.6);
+// 物料審查：批放在桌上，與會的人決定走四條路的哪一條
+const reviewTable = () => [47, 66, 85, 104].map(x => person(x, 9, 1, '#ffffff', TEAL)).join('') + oval(['#e2e8f0', SLATE], 75, 35, 50, 12, 1.5) + lotBox(65, 24, true) + [21, 57, 93, 129].map((x, i) => go(75 + (x - 75) * 0.42, 47, x, 63, SLATE, 1.8) + box([['#99f6e4', TEAL], ['#fde68a', '#b45309'], ['#bae6fd', BEAM], ['#fdba74', WARM]][i], x - 14, 66, 28, 15, 2.5, 1.4) + oval('si', x, 73.5, 9, 2.6)).join('');
+// 根因改善：魚骨圖找到真因，接著用互鎖把它鎖住
+const boneToLock = () => line('M8 45H78', TEAL, 2.6) + shape(['#fdba74', WARM], 'M78 31l20 14 -20 14Z', 1.6) + [26, 46, 66].map((x, i) => line(`M${x} 45l-12 -28M${x} 45l-12 28`, i === 1 ? WARM : TEAL, i === 1 ? 3 : 1.7)).join('') + ring(40, 31, 12) + go(102, 45, 114, 45, GO, 2) + line('M123 40v-8a7.5 7.5 0 0 1 15 0v8', '#b45309', 3.2) + box(['#fde68a', '#b45309'], 118, 40, 25, 21, 3, 1.6) + dot([INK, ''], 130.5, 49, 2.6) + line('M130.5 50v5', INK, 2);
+// 變更管理：配方改了，先寄通知給客戶，日曆翻過之後才切換
+const noticeFirst = () => box(['#ffffff', INK_2], 6, 10, 38, 50, 2, 1.4) + [19, 27].map(y => line(`M12 ${y}h26`, '#94a3b8', 1.6)).join('') + line('M12 40h26M12 50h26', SLATE, 2) + dot(['#fdba74', WARM], 30, 40, 4) + dot(['#99f6e4', TEAL], 19, 50, 4) + go(47, 30, 62, 30, BEAM, 2.2)
+  + box(['#ffffff', BEAM], 66, 14, 44, 30, 2, 1.7) + line('M66 16l22 16 22 -16', BEAM, 1.7) + go(113, 30, 124, 30, BEAM, 2.2) + person(135, 17, 1.35, '#ffffff', BEAM)
+  + box(['#ffffff', SLATE], 58, 56, 30, 27, 2, 1.4) + box([WARM, ''], 58, 56, 30, 7, 2) + [68, 74].map(y => line(`M63 ${y}h20`, '#94a3b8', 2, '3 2.6')).join('') + go(91, 71, 104, 71, GO, 2) + shape(['#99f6e4', TEAL], 'M108 60h28v22h-28Z', 1.5) + line('M114 71l5 5 9 -10', GO, 2.4);
+// 機台共性：不同的批各走各的機台，壞的批都經過同一台
+const sharedTool = () => [12, 45, 78].map((y, i) => box(i === 1 ? 'hot' : 'steel', 62, y - 11, 28, 22, 3, 1.5) + oval('si', 76, y + 3, 9, 2.4)).join('') + [[6, 12, 0], [32, 45, 1], [57, 45, 1], [82, 78, 0]].map(([y, to, hot], i) => line(`M26 ${y}C44 ${y} 44 ${to} 60 ${to}M92 ${to}C108 ${to} 108 ${y} 122 ${y}`, i === 1 || i === 2 ? WARM : '#94a3b8', i === 1 || i === 2 ? 2.4 : 1.8) + oval(hot ? ['#fdba74', WARM] : 'si', 15, y, 11, 3.8, 1.4) + oval(hot ? ['#fdba74', WARM] : 'si', 134, y, 11, 3.8, 1.4)).join('') + ring(76, 45, 21);
+// 動態界限：同一片晶圓的分布很窄，界限畫在兩側各六個標準差（和下方面板一致），落在界限外的一顆就算離群
+const tightCage = () => line('M6 76H146', SLATE, 1.6) + [1.5, 5, 15, 32, 51, 60, 51, 32, 15, 5, 1.5].map((h, i) => box(['#99f6e4', TEAL], 29 + i * 4, 76 - h, 4, h, 0, 1)).join('') + line('M8 28V80M94 14V80', WARM, 2, '5 3') + box('hot', 116, 64, 9, 12, 0, 1.4) + ring(120.5, 68, 14) + line('M142 8V80', INK, 2.4);
+// 空間鄰近：一團壞晶粒旁邊還通過測試的那一顆
+const nearCluster = () => { const hot = new Set(['4,2', '5,2', '3,3', '4,3', '5,3', '5,4', '4,1', '6,3']), s = 80 / 8;
+  return wafer(48, 45, 40, 8, (i, j) => (hot.has(`${i},${j}`) ? 'hot' : 'die')) + box(['none', WARM], 8 + 4 * s - 0.5, 5 + 4 * s - 0.5, s + 1, s + 1, 1.5, 2.2) + line('M58.5 45L88 20M58.5 55L88 72', SLATE, 1.2, '3 2')
+    + [0, 1, 2].flatMap(j => [0, 1, 2].map(i => box(j === 0 || (i === 2 && j === 1) ? 'hot' : 'die', 89 + i * 19, 18 + j * 19, 17, 17, 1.5, 1))).join('') + box(['none', WARM], 106.5, 35.5, 20, 20, 2.5, 2.6); };
+
+// ch18 OCAP、MRB／PAT、8D 與 PCN：上半是四項條例的案例卡片（含根的註記），第三張展開 8D 八步；兩列各四格用 Z 字箭頭排順序。
 // 技術審查修正：中英正文的 D5／D6 內容不同，D5 取兩語同義的「永久矯正對策」，D6 只放編號；D7 旁加警示框
 function eightD(spec, en, kit) {
-  const { L, t, para, breakAt, arrow, icon } = tools(spec, en, kit);
-  const tree = treeRow(L, para, arrow, 12, 'root', [['b0', 'l0'], ['b1', 'l1'], ['b2', 'l2'], ['b3', 'l3']], 2);
-  // 根的註記放在根卡片下方
-  const ry = (12 + tree.bottom) / 2, rp = para(0, 0, L('root'), 112, 11.5, INK, 'middle', 700), rh = Math.max(40, rp.height + 18);
+  const { L, t, para, lines, breakAt, arrow } = tools(spec, en, kit);
+  const tree = caseRow({ L, para, lines }, 'root', [['b0', 'l0', armsOut()], ['b1', 'l1', reviewTable()], ['b2', 'l2', boneToLock()], ['b3', 'l3', noticeFirst()]], [2], { note: 'rootNote' });
   const py = tree.bottom + 26;
-  let svg = tree.zoom(py) + tree.svg + breakAt(82, ry + rh / 2 + 16, L('rootNote'), '不擅改', 128, 10, INK_2, 'middle').svg, band = '';
+  let svg = tree.zoom(py) + tree.svg, band = '';
   const cw = 136, gap = 14, x0 = 27, ch = 94;
   // 八步各畫一件會做的事；座標以卡片中線、圖區頂端為準，圖區高 46（4.5.0：補上 D6，D7 畫出機台門與互鎖）
   const art = {
@@ -253,15 +271,16 @@ function eightD(spec, en, kit) {
     + xmark(wx + 16, y2 + ch + 36, 4, RED) + w1.svg + tick(wx + 16, y2 + ch + 42 + w1.height, 0.9) + w2.svg;
   const bottom = wy + wh + 12;
   svg += card(16, py, 608, bottom - py, '#ffffff', AMBER) + band;
-  return { svg, height: bottom + 12 };
+  const pairs = [y1, y2].flatMap(y => [27.2, 327.2].map(x => `v${x} ${y - 0.8} 285.6 ${ch + 1}`)).join(';').slice(1);
+  return { svg, height: bottom + 12, phone: `${tree.phone};${pairs};205 ${wy + 8} ${en ? 335 : 265} ${(wh - 12).toFixed(1)}` };
 }
 
-// ch18 定量物理定律：上半照搬被取代的分支方框圖，第二、三列用圈字母 A、B 對應下方兩格。
+// ch18 定量物理定律：上半是三條定律的案例卡片，第二、三張用圈字母 A、B 對應下方兩格。
 // A 動態 PAT：窄鐘形直方圖、中位數、兩側動態鐵籠、更外側的產品規格上限；一格最矮的孤立長條落在鐵籠與規格上限之間，被剔除。
 // B 空間鄰近：一團叢集缺陷邊緣、仍然通過測試的晶粒被框起來（技術審查修正：不畫成四周全被包圍；不放 ± 6 這類數學式數值）
 function patScreens(spec, en, kit) {
-  const { L, t, para, arrow, mark } = tools(spec, en, kit);
-  const tree = treeRows(L, para, arrow, mark, 12, 'root', [['b0', 'l0'], ['b1', 'l1'], ['b2', 'l2']], [1, 2]);
+  const { L, t, para, mark } = tools(spec, en, kit);
+  const tree = caseRow({ L, para, mark }, 'root', [['b0', 'l0', sharedTool()], ['b1', 'l1', tightCage()], ['b2', 'l2', nearCluster()]], [1, 2], { letters: true });
   const py = tree.bottom + 22;
   let svg = tree.svg;
   // A：動態 PAT 直方圖
@@ -299,7 +318,7 @@ function patScreens(spec, en, kit) {
   b += `<path d="M${xa} ${gy + 5 * chh - 0.5} V${ly0} H${xb} V${gy + 2.5 * chh - 1} H${gx + 8 * cwd - 0.5}" fill="none" stroke="${RED}" stroke-width="1.2" stroke-dasharray="2 2"/>` + wl.svg;
   const bottom = Math.max(my, ly0 + 18 + wl.height) + 10;
   svg += card(16, py, 300, bottom - py, '#ffffff', AMBER) + card(324, py, 300, bottom - py, '#ffffff', AMBER) + a + b;
-  return { svg, height: bottom + 12 };
+  return { svg, height: bottom + 12, phone: [tree.phone, ...[15.2, 323.2].map(x => `${x} ${py - 0.8} 301.6 ${(bottom - py + 1.6).toFixed(1)}`)].join(';') };
 }
 
 // ── 小場景（4.5.0）：異常處理六步、工程變更四步、三類失效與對策 ──

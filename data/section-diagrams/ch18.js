@@ -232,8 +232,6 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "eightD",
     "sourcedNumbers": true,
-    "phone": "16.8 65.4 130.4 38.4;37 108 90 28;176.8 12.8 198.4 28.7;v 404.8 12.8 218.4 28.7;176.8 51.1 198.4 28.7;v 404.8 51.1 218.4 28.7;176.8 127.7 198.4 28.7;v 404.8 127.7 218.4 28.7;176.8 89.4 198.4 28.7;v 404.8 89.4 218.4 28.7;27.8 200 284.4 92.4;v 327.8 200 284.4 92.4;v 27.8 324 284.4 92.4;v 327.8 324 284.4 92.4;205 443 265 40",
-    "phoneEn": "16.8 82.9 130.4 46.3;25 134 115 28;176.8 12.8 198.4 28.7;v 404.8 12.8 218.4 28.7;176.8 51.1 198.4 43;v 404.8 51.1 218.4 43;176.8 156.3 198.4 43;v 404.8 156.3 218.4 43;176.8 103.7 198.4 43;v 404.8 103.7 218.4 43;27.8 242.9 284.4 92.4;v 327.8 242.9 284.4 92.4;v 27.8 366.9 284.4 92.4;v 327.8 366.9 284.4 92.4;205 486 335 40",
     "captionZh": "異常與變更管理四大條例各自的核心準則，加上 8D 八步",
     "captionEn": "Four excursion and change clauses and the core rule of each, plus the 8D steps",
     "sourceZh": "D1–D8 與 5W2H 是本段正文的步驟與方法名稱，不是量測值。",
@@ -283,7 +281,7 @@ export const SECTION_DIAGRAMS = [
       },
       {
         "key": "l2",
-        "zh": "再教育不算對策，須自動互鎖",
+        "zh": "再教育不算對策，\u200b須自動互鎖",
         "en": "Retraining is not a fix; interlocks required",
         "from": "figure"
       },
@@ -295,7 +293,7 @@ export const SECTION_DIAGRAMS = [
       },
       {
         "key": "l3",
-        "zh": "重大變更須提前通知客戶",
+        "zh": "重大變更須\u200b提前通知客戶",
         "en": "Major changes need advance customer notice",
         "from": "figure"
       },
@@ -364,8 +362,6 @@ export const SECTION_DIAGRAMS = [
     "foldSection": true,
     "type": "pictorial",
     "draw": "patScreens",
-    "phone": "16.8 46.3 130.4 38.4;176.8 12.8 198.4 28.7;v 404.8 12.8 218.4 28.7;176.8 51.1 198.4 28.7;v 404.8 51.1 218.4 28.7;176.8 89.4 198.4 28.7;v 404.8 89.4 218.4 28.7;16.8 141.7 298.4 253.6;324.8 141.7 298.4 253.6",
-    "phoneEn": "16.8 63.8 130.4 46.3;176.8 12.8 198.4 43;v 404.8 12.8 218.4 43;176.8 65.4 198.4 43;v 404.8 65.4 218.4 43;176.8 118 198.4 43;v 404.8 118 218.4 43;16.8 184.6 298.4 267.9;324.8 184.6 298.4 267.9",
     "captionZh": "三大統計定律在異常防堵與零缺陷篩選中的作用，展開兩種篩選",
     "captionEn": "Three statistical laws for containment and zero-defect screening; two drawn out",
     "labels": [

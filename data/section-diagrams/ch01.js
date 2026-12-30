@@ -633,6 +633,7 @@ export const SECTION_DIAGRAMS = [
       {
         "art": "isoPowerLaw",
         "leafArt": "bondVoid",
+        "leafTone": "bad",
         "zh": "ISO 微粒濃度冪次定律",
         "en": "ISO particle power law",
         "leafZh": "界面微粒可能造成未鍵合",
