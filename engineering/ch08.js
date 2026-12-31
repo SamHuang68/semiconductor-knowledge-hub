@@ -65,9 +65,9 @@ export function renderCMPObject(container, lang = 'zh') {
       const press = (pressure - 1) / 5;
       const film = (r, from, to) => `${at(r, from)}A${r} ${r} 0 0 1 ${at(r, to)}`;
 
-      viewportHtml = `
-        <svg viewBox="0 0 800 452" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'CMP Tool Kinematics' : 'CMP 化學機械研磨運動學'}">
-          <g transform="translate(308, 232)">
+      // narrow：手機直排用的 400 寬版。大盤一樣大，只把滴注臂截短、右側說明移到大盤上下方
+      const platen = (narrow = false) => `
+          <g transform="translate(${narrow ? '200, 253' : '308, 232'})">
             <!-- 1. 旋轉研磨大盤 (Polishing Pad, 直徑 760mm)：同心溝槽與徑向溝槽隨大盤轉動 -->
             <circle cx="0" cy="0" r="${padR}" fill="${PAD[0]}" stroke="${PAD[1]}" stroke-width="2"/>
             <g class="anim-rotate-pad" style="${turn}">
@@ -102,27 +102,31 @@ export function renderCMPObject(container, lang = 'zh') {
 
             <!-- 3. 研磨液滴注臂 (Slurry Delivery Arm) -->
             <g transform="translate(-128, -118)">
-              ${shape('steel', 'M-150 -36L34 7A9 9 0 0 1 30 25L-150 -20Z', 1.5)}
+              ${shape('steel', `M${narrow ? '-70 -17.3' : '-150 -36'}L34 7A9 9 0 0 1 30 25L${narrow ? '-70 0' : '-150 -20'}Z`, 1.5)}
               ${dot('water', 30, 16, 6, 1.5)}
             </g>
           </g>
-          ${label(10, 24, t.ch08_slurry_arm, INK)}
-          ${leader(56, 32, 56, 84)}
-          ${label(118, 446, t.ch08_pad_label.replace('{rpm}', speed), INK)}
-          ${label(82, 394, lang === 'en' ? 'Deglaze /\nroughen' : '去除釉質 /\n粗糙化', GREY, 'end')}
-          ${leader(88, 384, 178, 338)}
+          ${label(narrow ? 6 : 10, narrow ? 16 : 24, t.ch08_slurry_arm, INK)}
+          ${narrow ? leader(22, 24, 22, 125) : leader(56, 32, 56, 84)}
+          ${label(narrow ? 394 : 118, narrow ? 460 : 446, t.ch08_pad_label.replace('{rpm}', speed), INK, narrow ? 'end' : 'start')}
+          ${label(narrow ? 6 : 82, narrow ? 434 : 394, lang === 'en' ? 'Deglaze /\nroughen' : '去除釉質 /\n粗糙化', GREY, narrow ? 'start' : 'end')}
+          ${narrow ? leader(34, 419, 70, 361) : leader(88, 384, 178, 338)}
 
-          <!-- 右側說明 -->
-          ${label(556, 132, t.ch08_head_label.replace(' (', '\n('), INK, 'start', true)}
-          ${leader(550, 140, 472, 160)}
-          ${label(556, 196, lang === 'en' ? `300mm wafer\n(down-force P: ${pressure.toFixed(1)} psi)` : `300mm 晶圓\n(下向壓 P: ${pressure.toFixed(1)} psi)`, GREY)}
-          ${leader(550, 204, 468, 192)}
+          <!-- 研磨頭與晶圓的說明 -->
+          ${narrow ? label(372, 54, t.ch08_head_label, INK, 'end', true) : label(556, 132, t.ch08_head_label.replace(' (', '\n('), INK, 'start', true)}
+          ${narrow ? leader(300, 60, 290, 126) : leader(550, 140, 472, 160)}
+          ${label(narrow ? 394 : 556, narrow ? 35 : 196, lang === 'en' ? `300mm wafer${narrow ? ' ' : '\n'}(down-force P: ${pressure.toFixed(1)} psi)` : `300mm 晶圓${narrow ? ' ' : '\n'}(下向壓 P: ${pressure.toFixed(1)} psi)`, GREY, narrow ? 'end' : 'start')}
+          ${narrow ? leader(387, 41, 341, 163) : leader(550, 204, 468, 192)}
 
           <!-- 速度與 Preston 標註 -->
-          ${line('M556 262H786', '#cbd5e1', 1.2)}
-          ${label(556, 296, lang === 'en' ? 'Preston equation' : 'Preston 方程', RISK, 'start', true, 17, 14)}
-          ${label(556, 322, 'MRR = Kp · P · V', INK, 'start', true)}
-          ${label(556, 350, `≈ ${mrr} nm/min`, BLUE, 'start', true, 17, 18)}
+          ${line(narrow ? 'M6 471H394' : 'M556 262H786', '#cbd5e1', 1.2)}
+          ${label(narrow ? 6 : 556, narrow ? 493 : 296, lang === 'en' ? 'Preston equation' : 'Preston 方程', RISK, 'start', true, 17, 14)}
+          ${label(narrow ? 133 : 556, narrow ? 493 : 322, 'MRR = Kp · P · V', INK, 'start', true)}
+          ${label(narrow ? 394 : 556, narrow ? 494 : 350, `≈ ${mrr} nm/min`, BLUE, narrow ? 'end' : 'start', true, 17, 18)}`;
+
+      viewportHtml = `
+        <svg viewBox="0 0 800 452" xmlns="http://www.w3.org/2000/svg" data-phone="0 2 400 500" role="img" aria-label="${lang === 'en' ? 'CMP Tool Kinematics' : 'CMP 化學機械研磨運動學'}">
+          <g class="wide-only">${platen()}</g><g class="phone-only" data-piece="0">${platen(true)}</g>
         </svg>
       `;
 
@@ -147,46 +151,56 @@ export function renderCMPObject(container, lang = 'zh') {
       footerNote = t.ch08_preston_note;
     } else if (activeTab === 'micro') {
       // 高點的銅面 y=196、低處 y=262。微峰間距 32：在高點上隔著磨粒頂到表面，經過低處時墊子只下彎一點，碰不到低處
-      const high = 196, low = 262, highs = [188, 508], width = 134;
-      const padY = x => {
-        const from = x < 188 ? 20 : x > 322 && x < 508 ? 322 : null, span = from === 20 ? 168 : 186;
-        return 168 + (from === null || x > 642 ? 0 : 24 * Math.sin(Math.PI * (x - from) / span)) + 15 * (0.5 - 0.5 * Math.cos(2 * Math.PI * (x - 190) / 32)) ** 1.6;
-      };
-      const contour = Array.from({ length: 211 }, (_, i) => 20 + i * 3).map(x => `L${x} ${padY(x).toFixed(1)}`).join('');
+      const high = 196, low = 262, width = 134;
       const crumb = (x, y, turn) => `<g transform="translate(${x}, ${y}) rotate(${turn})">${shape(['#bbf7d0', '#15803d'], 'M-6 2.5l2 -5h7l3 5Z', 1.1)}</g>`;
-
-      viewportHtml = `
-        <svg viewBox="0 0 800 412" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'CMP Chemical Mechanical Mechanism' : 'CMP 化學機械協同作用機制'}">
+      // narrow：手機直排用的 400 寬版，只取一個高點和它兩側的低處
+      const contact = (narrow = false) => {
+        const L = narrow ? 2 : 20, R = narrow ? 398 : 650, highs = narrow ? [133] : [188, 508], lows = narrow ? [61, 339] : [98, 415];
+        const spans = narrow ? [[-53, 133], [267, 453]] : [[20, 188], [322, 508]]; // 墊子跨過低處的範圍
+        const debris = highs[0] + 158; // 高點右側的低處，碎屑往這裡帶走
+        const padY = x => {
+          const over = spans.find(([from, to]) => x > from && x < to);
+          return 168 + (over ? 24 * Math.sin(Math.PI * (x - over[0]) / (over[1] - over[0])) : 0) + 15 * (0.5 - 0.5 * Math.cos(2 * Math.PI * (x - highs[0] - 2) / 32)) ** 1.6;
+        };
+        const contour = Array.from({ length: (R - L) / 3 + 1 }, (_, i) => L + i * 3).map(x => `L${x} ${padY(x).toFixed(1)}`).join('');
+        const film = narrow ? `M2 ${low}H121L123 ${low - 7}H2ZM279 ${low}H398V${low - 7}H277Z` : `M20 ${low}H176L178 ${low - 7}H20ZM334 ${low}H496L494 ${low - 7}H332Z`;
+        const loose = narrow ? [[28, 226], [96, 216], [70, 240], [384, 216]] : [[46, 232], [112, 240], [150, 222], [352, 212], [470, 216]];
+        return `
           <!-- 研磨液填滿研磨墊與晶圓之間 -->
-          ${box(['#cfeefa', ''], 20, 120, 630, low - 120)}
+          ${box(['#cfeefa', ''], L, 120, R - L, low - 120)}
 
           <!-- 銅與底下的介電層：低處正下方是銅導線的溝槽 -->
-          ${shape('cu', `M20 ${low}H176L188 ${high}H322L334 ${low}H496L508 ${high}H650V390H20Z`, 1.8)}
-          ${shape('ox', 'M20 400V338H34V382H162V338H348V382H482V338H650V400Z', 1.4)}
+          ${shape('cu', narrow ? `M2 ${low}H121L133 ${high}H267L279 ${low}H398V390H2Z` : `M20 ${low}H176L188 ${high}H322L334 ${low}H496L508 ${high}H650V390H20Z`, 1.8)}
+          ${shape('ox', narrow ? 'M2 400V382H107V338H293V382H398V400Z' : 'M20 400V338H34V382H162V338H348V382H482V338H650V400Z', 1.4)}
 
           <!-- 表面水合鈍化層：低處完好；高點的膜被刮斷，露出底下的銅 -->
-          ${shape(['#bbf7d0', '#15803d'], `M20 ${low}H176L178 ${low - 7}H20ZM334 ${low}H496L494 ${low - 7}H332Z`, 1.3)}
+          ${shape(['#bbf7d0', '#15803d'], film, 1.3)}
           ${highs.flatMap(x => [[x + 1, 10], [x + 27, 15], [x + 60, 13], [x + 92, 14], [x + 122, 11]]).map(([x, w]) => shape(['#bbf7d0', '#15803d'], `M${x} ${high}l2 -5h${w - 5}l3 5Z`, 1.1)).join('')}
 
           <!-- 旋轉聚氨酯研磨墊 (Pad Asperities 微孔微突起)：正往右滑動 -->
-          ${shape(PAD, `M20 20${contour}V20Z`, 1.8)}
-          ${pores(34, 72, 600, 76, 40, highs.flatMap(x => [x + 34, x + 100]))}
-          ${label(335, 48, lang === 'en' ? "Polyurethane polishing pad asperities press down for abrasion" : "聚氨酯研磨墊粗糙微峰 (Pad Asperities 下壓磨削)", INK, 'middle', true)}
-          ${go(666, 60, 744, 60, TEAL, 3)}
+          ${shape(PAD, `M${L} 20${contour}V20Z`, 1.8)}
+          ${narrow ? pores(14, 78, 372, 70, 24, [167, 233]) : pores(34, 72, 600, 76, 40, highs.flatMap(x => [x + 34, x + 100]))}
+          ${narrow ? label(200, 44, lang === 'en' ? "Polyurethane polishing pad asperities\npress down for abrasion" : "聚氨酯研磨墊粗糙微峰\n(Pad Asperities 下壓磨削)", INK, 'middle', true) : label(335, 48, lang === 'en' ? "Polyurethane polishing pad asperities press down for abrasion" : "聚氨酯研磨墊粗糙微峰 (Pad Asperities 下壓磨削)", INK, 'middle', true)}
+          ${narrow ? go(150, 9, 250, 9, TEAL, 3) : go(666, 60, 744, 60, TEAL, 3)}
 
           <!-- 研磨液奈米磨粒 (CeO2 / SiO2 Abrasive Particles)：夾在微峰與高點之間的才磨得到；只有接觸點受力 -->
           ${highs.flatMap(x => [18, 50, 82, 114].map(d => x + d)).map(x => dot(['#bae6fd', BLUE], x, 189.6, 6, 1.6)).join('')}
-          ${[[46, 232], [112, 240], [150, 222], [352, 212], [470, 216]].map(([x, y]) => dot(['#bae6fd', BLUE], x, y, 6, 1.6)).join('')}
+          ${loose.map(([x, y]) => dot(['#bae6fd', BLUE], x, y, 6, 1.6)).join('')}
           ${highs.flatMap(x => [34, 100].map(d => go(x + d, 88, x + d, 152, SLATE, 2.6))).join('')}
 
           <!-- 刮下的碎屑隨研磨液帶走 -->
-          ${[[346, 238, 20], [378, 230, -24], [404, 236, 12]].map(p => crumb(...p)).join('')}
-          ${go(420, 234, 456, 234, '#0e7490', 2)}
-          ${label(664, 176, lang === 'en' ? "Nano-abrasives\n(SiO₂ / CeO₂)" : "奈米磨粒\n(SiO₂ / CeO₂)", BLUE, 'start', true)}
-          ${leader(660, 180, 622, 189.6)}
+          ${[[debris, 238, 20], [debris + 32, 230, -24], [debris + 58, 236, 12]].map(p => crumb(...p)).join('')}
+          ${narrow ? go(364, 236, 394, 236, '#0e7490', 2) : go(420, 234, 456, 234, '#0e7490', 2)}
+          ${narrow ? dot(['#bae6fd', BLUE], lang === 'en' ? 96 : 108, 420, 6, 1.6) + label(lang === 'en' ? 110 : 122, 425, lang === 'en' ? "Nano-abrasives (SiO₂ / CeO₂)" : "奈米磨粒 (SiO₂ / CeO₂)", BLUE, 'start', true)
+          : label(664, 176, lang === 'en' ? "Nano-abrasives\n(SiO₂ / CeO₂)" : "奈米磨粒\n(SiO₂ / CeO₂)", BLUE, 'start', true) + leader(660, 180, 622, 189.6)}
 
-          ${label(255, lang === 'en' ? 222 : 232, lang === 'en' ? "High spots\nunder pressure:\nmechanical\noxide removal" : "高點受壓：\n機械磨除氧化層", INK, 'middle', true)}
-          ${[98, 415].map(x => label(x, 300, lang === 'en' ? "Low areas: no pressure;\npassivation protection" : "低處不承受壓力：\n鈍化保護", INK, 'middle', true)).join('')}
+          ${label(highs[0] + width / 2, lang === 'en' ? 222 : 232, lang === 'en' ? "High spots\nunder pressure:\nmechanical\noxide removal" : "高點受壓：\n機械磨除氧化層", INK, 'middle', true)}
+          ${lows.map(x => label(x, 300, lang === 'en' ? (narrow ? "Low areas:\nno pressure;\npassivation\nprotection" : "Low areas: no pressure;\npassivation protection") : "低處不承受壓力：\n鈍化保護", INK, 'middle', true)).join('')}`;
+      };
+
+      viewportHtml = `
+        <svg viewBox="0 0 800 412" xmlns="http://www.w3.org/2000/svg" data-phone="0 0 400 434" role="img" aria-label="${lang === 'en' ? 'CMP Chemical Mechanical Mechanism' : 'CMP 化學機械協同作用機制'}">
+          <g class="wide-only">${contact()}</g><g class="phone-only" data-piece="0">${contact(true)}</g>
         </svg>
       `;
 
@@ -217,7 +231,7 @@ export function renderCMPObject(container, lang = 'zh') {
       const dummies = y => [0, 1, 2, 3, 4, 5].map(i => `<rect x="${612 + i * 27}" y="${y}" width="14" height="62" fill="#fbe3d0" stroke="${WARM}" stroke-width="1.3" stroke-dasharray="4 2.5"/>`).join('');
 
       viewportHtml = `
-        <svg viewBox="0 0 800 402" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? 'CMP Defects' : 'CMP 研磨異常缺陷'}">
+        <svg viewBox="0 0 800 402" xmlns="http://www.w3.org/2000/svg" data-phone="8 10 384 392; 408 10 384 392" role="img" aria-label="${lang === 'en' ? 'CMP Defects' : 'CMP 研磨異常缺陷'}">
           <!-- 1. 碟化 (Dishing)：有彈性的研磨墊壓進較軟的寬銅線，中央被磨得最多 -->
           ${label(200, 28, lang === 'en' ? "Wide-line dishing" : "寬導線碟化 (Dishing)", RISK, 'middle', true)}
           ${shape('ox', `M20 ${top}H104V300H296V${top}H380V344H20Z`, 1.6)}

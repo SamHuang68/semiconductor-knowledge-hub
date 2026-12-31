@@ -88,9 +88,12 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
 
       // 四級階梯：每級寬度相同，踏面逐級升高；整塊階梯都可點選
       const stepTop = [294, 252, 210, 168];
+      // 手機直排時兩級一列，後兩級的底邊收到文字下方
+      const riser = (y, base, on, cls) => `<rect${cls ? ` class="${cls}"` : ''} x="0" y="${y}" width="190" height="${base - y}" fill="${on ? '#ccfbf1' : '#f8fafc'}" stroke="${on ? '#0f766e' : '#94a3b8'}" stroke-width="${on ? 2 : 1.2}"/>`;
       viewportHtml = `
-        <svg viewBox="0 0 800 464" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體工程師職涯修煉技能樹', 'Semiconductor Engineer Career Mastery Tree')}">
-          <text x="20" y="34" fill="#0f172a" font-size="15" font-weight="750">${tx("半導體工程師四階階梯式技能修煉樹 (Engineer Mastery Tree)", "Four-Level Semiconductor Engineering Learning Path")}</text>
+        <svg viewBox="0 0 800 464" data-phone="${tx('14 18 386 41', '14 18 386 24')}; 13 156 386 296; 401 72 386 296" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體工程師職涯修煉技能樹', 'Semiconductor Engineer Career Mastery Tree')}">
+          <text x="20" y="34" fill="#0f172a" font-size="15" font-weight="750" class="wide-only">${tx("半導體工程師四階階梯式技能修煉樹 (Engineer Mastery Tree)", "Four-Level Semiconductor Engineering Learning Path")}</text>
+          ${tx(`<text x="207" y="34" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="750" class="phone-only">${svgTextLines('半導體工程師四階階梯式技能修煉樹\n(Engineer Mastery Tree)', 207, 34, 19)}</text>`, `<text x="207" y="34" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="750" class="phone-only">Four-Level Semiconductor Engineering Learning Path</text>`)}
           ${levels.map((item, idx) => {
             const isSelected = selectedLevel === (idx + 1);
             const y = stepTop[idx];
@@ -101,7 +104,7 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
               <g class="level-bar" data-level="${idx + 1}" role="button" tabindex="0" aria-pressed="${isSelected}" aria-label="${esc(item.lvl + ' ' + item.title)}" style="cursor: pointer;" transform="translate(${14 + idx * 194}, 0)">
                 <rect x="0" y="${y - 92}" width="190" height="92" fill="#ffffff" fill-opacity="0"/>
                 <g transform="translate(13, ${y - 84})">${LEVEL_ART[idx]()}</g>
-                <rect x="0" y="${y}" width="190" height="${450 - y}" fill="${isSelected ? '#ccfbf1' : '#f8fafc'}" stroke="${isSelected ? '#0f766e' : '#94a3b8'}" stroke-width="${isSelected ? 2 : 1.2}"/>
+                ${idx < 2 ? riser(y, 450, isSelected) : riser(y, 450, isSelected, 'wide-only') + riser(y, 366, isSelected, 'phone-only')}
                 <rect x="0" y="${y}" width="190" height="7" fill="${isSelected ? '#0f766e' : '#cbd5e1'}"/>
                 <text x="12" y="${y + 31}" fill="${isSelected ? '#115e59' : '#334155'}" font-size="18" font-weight="800">${item.lvl}</text>
                 <text x="178" y="${y + 30}" text-anchor="end" fill="#9a3412" font-size="13" font-weight="700">${item.ch}</text>
@@ -139,23 +142,37 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
         { author: 'Dieter K. Schroder', title: 'Semiconductor Material and Device Characterization', zh: tx("《半導體材料與元件量測特性分析》檢測百科", "Reference on material and device characterization") }
       ];
 
-      viewportHtml = `
-        <svg viewBox="0 0 800 462" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體經典聖經著作總覽', 'Semiconductor Classic Bibles')}">
-          <text x="400" y="30" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="750">${tx("站在巨人的肩膀上：四大半導體全球公認聖經著作 (Classic Bibles)", "Four Classic Semiconductor References")}</text>
-          ${bibles.map((b, idx) => `
-            <g transform="translate(40, ${48 + idx * 102})">
-              ${idx ? '<line x1="0" y1="-7" x2="720" y2="-7" stroke="#e2e8f0" stroke-width="1"/>' : ''}
+      // 四本書排成一欄；窄版（手機直排）書放大一點，書名與說明在書的右邊換行
+      const shelf = narrow => {
+        const mid = narrow ? 200 : 400, pitch = narrow ? 121 : 102, x = narrow ? 112 : 104, right = narrow ? 384 : 718;
+        const heading = tx("站在巨人的肩膀上：四大半導體全球公認聖經著作 (Classic Bibles)", "Four Classic Semiconductor References");
+        return `
+          <text x="${mid}" y="${narrow ? 22 : 30}" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="750">${svgTextLines(narrow ? heading.replace('：', '：\n') : heading, mid, narrow ? 22 : 30, 20)}</text>
+          ${bibles.map((b, idx) => {
+            const title = narrow ? fitLines(b.title, 19).join('\n') : b.title, zhY = narrow ? 24 + title.split('\n').length * 18 + 3 : 47, zh = !narrow ? b.zh : lang === 'en' ? fitLines(b.zh, 21.8).join('\n') : b.zh.length > 25 ? b.zh.replace('》', '》\n') : b.zh;
+            const authorY = narrow ? zhY + zh.split('\n').length * 16 + 4 : 70;
+            return `
+            <g transform="translate(${narrow ? 6 : 40}, ${(narrow ? tx(62, 40) : 48) + idx * pitch})">
+              ${idx ? `<line x1="0" y1="${narrow ? -10 : -7}" x2="${narrow ? 388 : 720}" y2="${narrow ? -10 : -7}" stroke="#e2e8f0" stroke-width="1"/>` : ''}
               <!-- 書：封面、書背與下緣的書頁 -->
-              <path d="M6 80H78V87H6Q0 87 0 82Z" fill="#ffffff" stroke="#46566c" stroke-width="1.2"/>
-              <path d="M8 83.5H78" stroke="#94a3b8" stroke-width="1" fill="none"/>
-              <rect x="0" y="0" width="78" height="81" rx="2" fill="#f1f5f9" stroke="#46566c" stroke-width="1.5"/>
-              <rect x="0" y="0" width="9" height="81" rx="2" fill="#5b6b80"/>
-              <g transform="translate(17, 15)">${BOOK_ART[idx]()}</g>
-              <text x="104" y="24" fill="#0f172a" font-size="15" font-weight="750">${b.title}</text>
-              <text x="104" y="47" fill="#334155" font-size="13">${b.zh}</text>
-              <text x="104" y="70" fill="#115e59" font-size="13" font-weight="700">${b.author}</text>
-              <text x="718" y="24" text-anchor="end" fill="#475569" font-size="14" font-weight="700">#${idx + 1}</text>
-            </g>`).join('')}
+              <g${narrow ? ' transform="scale(1.18)"' : ''}>
+                <path d="M6 80H78V87H6Q0 87 0 82Z" fill="#ffffff" stroke="#46566c" stroke-width="1.2"/>
+                <path d="M8 83.5H78" stroke="#94a3b8" stroke-width="1" fill="none"/>
+                <rect x="0" y="0" width="78" height="81" rx="2" fill="#f1f5f9" stroke="#46566c" stroke-width="1.5"/>
+                <rect x="0" y="0" width="9" height="81" rx="2" fill="#5b6b80"/>
+                <g transform="translate(17, 15)">${BOOK_ART[idx]()}</g>
+              </g>
+              <text x="${x}" y="24" fill="#0f172a" font-size="15" font-weight="750">${svgTextLines(title, x, 24, 18)}</text>
+              <text x="${x}" y="${zhY}" fill="#334155" font-size="13">${svgTextLines(zh, x, zhY, 16)}</text>
+              <text x="${x}" y="${authorY}" fill="#115e59" font-size="13" font-weight="700">${b.author}</text>
+              <text x="${right}" y="${narrow ? authorY : 24}" text-anchor="end" fill="#475569" font-size="14" font-weight="700">#${idx + 1}</text>
+            </g>`;
+          }).join('')}`;
+      };
+
+      viewportHtml = `
+        <svg viewBox="0 0 800 462" data-phone="0 0 400 ${tx(536, 514)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體經典聖經著作總覽', 'Semiconductor Classic Bibles')}">
+          <g class="wide-only">${shelf(false)}</g><g class="phone-only">${shelf(true)}</g>
         </svg>
       `;
 
@@ -191,7 +208,7 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
           tx("• IR Drop 壓降與 PVT 工藝角決定軟體極限", "• IR drop and PVT corners constrain operation"), tx("⇒ 優秀架構師必須穿透抽象層看見矽晶片本體", "⇒ Connect abstractions to physical silicon")]
       ];
       viewportHtml = `
-        <svg viewBox="0 0 800 476" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('第一性原理工程思維藍圖', 'First Principles Mindset Roadmap')}">
+        <svg viewBox="0 0 800 476" data-phone="200 10 400 23; 13 39 382 210; 405 39 382 210; 13 255 382 210; 405 255 382 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('第一性原理工程思維藍圖', 'First Principles Mindset Roadmap')}">
           <text x="400" y="26" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="750">${tx("半導體工程師的核心第一性原理思維藍圖", "First-Principles Thinking for Semiconductor Engineers")}</text>
           ${mindsets.map(([title, a, b, so], i) => `
             <g transform="translate(${14 + (i % 2) * 392}, ${40 + Math.floor(i / 2) * 216})">

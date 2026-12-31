@@ -10,12 +10,13 @@ import {
 // ch13 HBM：上排是製作 HBM 的四步；下排是表格的三種堆疊接合方式。775 µm 與 16 層以上屬於第三種（HBM4／HBM4E），
 // 標尺放在第三格旁，晶粒疊含一顆基底晶粒加 16 層 DRAM；混合鍵合是銅對銅、絕緣層對絕緣層同時貼合，介面無縫（技術審查修正）
 function hbmStack(spec, en, kit) {
-  const { L, t, para, arrow, lead } = tools(spec, en, kit);
-  const DIE = '#cbd5e1';
+  const { L, t, para, arrow } = tools(spec, en, kit);
+  // 還在加工的晶圓是矽灰；切好疊起來的 DRAM 晶粒是 HBM 藍，和本章模型、圖 13.6、13.7 同色
+  const DIE = ['#cbd5e1', INK_2], DRAM = ['#bae6fd', '#075985'];
   let svg = '';
   // 上排：四步
   const w = 140, gap = (608 - 4 * w) / 3, y0 = 14;
-  const die = (x, y, wd, h) => `<rect x="${x}" y="${y}" width="${wd}" height="${h}" fill="${DIE}" stroke="${INK_2}"/>`;
+  const die = (x, y, wd, h, m = DIE) => `<rect x="${x}" y="${y}" width="${wd}" height="${h}" fill="${m[0]}" stroke="${m[1]}"/>`;
   const tsv = (x, y, h) => `<rect x="${x}" y="${y}" width="4" height="${h}" fill="${COPPER}" stroke="${RED}" stroke-width=".6"/>`;
   const steps = [
     // TSV 從正面往下做、還沒穿透；磨薄從背面（下方）磨，磨掉的厚度加上剩下的厚度等於原厚度，TSV 從背面露出（審查意見）
@@ -24,7 +25,7 @@ function hbmStack(spec, en, kit) {
     x => die(x + 16, y0 + 14, 108, 26) + `<rect x="${x + 16}" y="${y0 + 40}" width="108" height="14" fill="none" stroke="${MUTED}" stroke-dasharray="3 2"/>` + [40, 68, 96].map(dx => tsv(x + dx, y0 + 14, 26)).join('')
       + box('gate', x + 44, y0 + 62, 88, 9, 2) + [48, 64, 80, 96, 112].map(dx => box('res', x + dx, y0 + 55, 13, 7, 1)).join('') + line(`M${x + 88} ${y0 + 71}v8`, INK_2, 5) + go(x + 34, y0 + 72, x + 34, y0 + 56, INK_2, 1.8),
     x => die(x + 16, y0 + 24, 108, 26) + [40, 68, 96].map(dx => tsv(x + dx, y0 + 24, 26) + `<circle cx="${x + dx + 2}" cy="${y0 + 55.5}" r="5" fill="#e2e8f0" stroke="${INK_2}"/>`).join(''),
-    x => [0, 1, 2, 3].map(r => die(x + 22, y0 + 10 + r * 19, 96, 11) + [44, 68, 92].map(dx => tsv(x + dx, y0 + 10 + r * 19, 11) + (r < 3 ? `<ellipse cx="${x + dx + 2}" cy="${y0 + 25 + r * 19}" rx="5" ry="4" fill="#e2e8f0" stroke="${INK_2}"/>` : '')).join('')).join('')
+    x => [0, 1, 2, 3].map(r => die(x + 22, y0 + 10 + r * 19, 96, 11, DRAM) + [44, 68, 92].map(dx => tsv(x + dx, y0 + 10 + r * 19, 11) + (r < 3 ? `<ellipse cx="${x + dx + 2}" cy="${y0 + 25 + r * 19}" rx="5" ry="4" fill="#e2e8f0" stroke="${INK_2}"/>` : '')).join('')).join('')
   ];
   const keys = ['tsv', 'thin', 'bumps', 'stack'];
   const th = Math.max(...keys.map(k => para(0, 0, L(k), w - 12, 11, INK, 'middle', 600).height));
@@ -43,35 +44,38 @@ function hbmStack(spec, en, kit) {
   const bw = 148, bx = [16, 172, 328];
   const gapH = 14, dieH = 26;
   const pair = (x, yy, mode) => {
-    let o = die(x + 18, yy, 112, dieH) + [42, 72, 102].map(dx => tsv(x + dx, yy, dieH)).join('');
+    let o = die(x + 18, yy, 112, dieH, DRAM) + [42, 72, 102].map(dx => tsv(x + dx, yy, dieH)).join('');
     const yb = yy + dieH + (mode === 'hybrid' ? 0 : gapH);
     if (mode === 'ncf') o += `<rect x="${x + 18}" y="${yy + dieH}" width="112" height="${gapH}" fill="#ede9fe" stroke="${VIOLET}" stroke-width=".8"/>`;
     if (mode === 'muf') o += `<rect x="${x + 18}" y="${yy + dieH}" width="112" height="${gapH}" fill="#94a3b8"/>` + arrow(x + 6, yy + dieH + gapH / 2, x + 18, yy + dieH + gapH / 2, INK_2, 1.2);
     if (mode !== 'hybrid') o += [42, 72, 102].map(dx => `<ellipse cx="${x + dx + 2}" cy="${yy + dieH + gapH / 2}" rx="5" ry="${gapH / 2}" fill="#e2e8f0" stroke="${INK_2}"/>`).join('');
-    o += die(x + 18, yb, 112, dieH) + [42, 72, 102].map(dx => tsv(x + dx, yb, dieH)).join('');
+    o += die(x + 18, yb, 112, dieH, DRAM) + [42, 72, 102].map(dx => tsv(x + dx, yb, dieH)).join('');
     // 混合鍵合：銅墊對銅墊、絕緣層對絕緣層，同一條介面
     if (mode === 'hybrid') o += `<rect x="${x + 18}" y="${yb - 4}" width="112" height="8" fill="${TEAL_XL}" stroke="${TEAL}" stroke-width=".8"/>` + [42, 72, 102].map(dx => `<rect x="${x + dx - 4}" y="${yb - 4}" width="12" height="8" fill="${COPPER}" stroke="${RED}" stroke-width=".7"/>`).join('') + `<path d="M${x + 18} ${yb} h112" stroke="${INK}" stroke-width=".5" stroke-opacity=".35"/>`;
     return o;
   };
-  const by = y + 24;
+  const by = y + 8;
   const names = [['tcncf', 'tcncfName', 'ncf'], ['mrmuf', 'mrmufName', 'muf'], ['hybrid', 'cuDesc', 'hybrid']];
   const nh = Math.max(...names.map(([a, b]) => para(0, 0, L(a), bw - 28, 11.5, INK, 'middle', 700).height + para(0, 0, L(b), bw - 12, 10.5).height));
-  const boxH = 18 + 2 * dieH + gapH + 22 + nh + 8;
+  // pt：晶粒疊頂面離卡片上緣；上方留給熱壓頭與回焊的熱，晶粒疊與名稱之間留一行給「微凸塊」
+  const pt = 30, ht = pt + 2 * dieH + gapH + 35, boxH = ht + nh + 8;
   names.forEach(([a, b, mode], i) => {
     const x = bx[i];
-    svg += `<rect x="${x}" y="${by}" width="${bw}" height="${boxH}" rx="8" fill="#ffffff" stroke="${LINE}"/>` + pair(x, by + 18, mode);
-    const head = para(x + bw / 2, by + 18 + 2 * dieH + gapH + 22, L(a), bw - 28, 11.5, INK, 'middle', 700);
-    svg += head.svg + para(x + bw / 2, by + 18 + 2 * dieH + gapH + 22 + head.height, L(b), bw - 12, 10.5, INK_2).svg;
+    svg += `<rect x="${x}" y="${by}" width="${bw}" height="${boxH}" rx="8" fill="#ffffff" stroke="${LINE}"/>` + pair(x, by + pt, mode);
+    const head = para(x + bw / 2, by + ht, L(a), bw - 28, 11.5, INK, 'middle', 700);
+    svg += head.svg + para(x + bw / 2, by + ht + head.height, L(b), bw - 12, 10.5, INK_2).svg;
   });
-  // 第一種：熱壓頭往下壓；第二種：一次回焊
-  svg += `<rect x="${bx[0] + 88}" y="${by + 4}" width="48" height="8" rx="2" fill="#64748b"/>` + [100, 124].map(dx => arrow(bx[0] + dx, by + 12, bx[0] + dx, by + 17, RED, 1.2)).join('');
-  svg += [56, 74, 92].map(dx => `<path d="M${bx[1] + dx} ${by + 14} q-3 -3 0 -6 q3 -3 0 -6" fill="none" stroke="${RED}" stroke-width="1.2"/>`).join('');
-  svg += lead(bx[0] + 40, by + 18 + dieH + gapH / 2, bx[0] + 26, by + 14) + t(bx[0] + 6, by + 12, L('microbump'), 9.5, INK_2, 'start');
+  // 第一種：發熱的熱壓頭蓋滿整顆晶粒、平均往下壓；第二種：一次回焊，熱從上方進來
+  svg += box('hot', bx[0] + 14, by + pt - 10, 120, 9.5, 2) + [30, 59, 89, 118].map(dx => go(bx[0] + dx, by + 5, bx[0] + dx, by + pt - 10, WARM, 2)).join('');
+  svg += [44, 74, 104].map(dx => line(`M${bx[1] + dx} ${by + pt - 4}q-4 -4 0 -8t0 -8`, WARM, 1.8)).join('');
+  // 引線從最右邊的凸塊沿著膠層走出去，不穿過晶粒
+  const my = by + pt + dieH + gapH / 2;
+  svg += `<path d="M${bx[0] + 109} ${my}H${bx[0] + 137}V${by + ht - 28}" fill="none" stroke="${INK_2}" stroke-dasharray="2 2"/>` + t(bx[0] + 143, by + ht - 16, L('microbump'), 11, INK_2, 'end');
   // 第三種旁的高度標尺：基底晶粒加 16 層 DRAM，整疊都在封裝高度限制內
   const sx = 488, sTop = by + 34, layers = 16;
   svg += para(558, by + 14, L('gen'), 132, 11, INK, 'middle', 700).svg;
 
-  for (let i = 0; i < layers; i++) svg += `<rect x="${sx}" y="${sTop + i * 6}" width="36" height="5" fill="${DIE}" stroke="${INK_2}" stroke-width=".5"/>`;
+  for (let i = 0; i < layers; i++) svg += `<rect x="${sx}" y="${sTop + i * 6}" width="36" height="5" fill="${DRAM[0]}" stroke="${DRAM[1]}" stroke-width=".5"/>`;
   svg += `<rect x="${sx}" y="${sTop + layers * 6}" width="36" height="9" fill="${TEAL_L}" stroke="${TEAL}"/>`;
   const sBot = sTop + layers * 6 + 9;
   svg += `<path d="M${sx + 41} ${sTop} h5 V${sBot} h-5" fill="none" stroke="${INK}" stroke-width="1.2"/>`;
@@ -160,11 +164,13 @@ function nvmCells(spec, en, kit) {
     [72, [s1, s2].map((c, i) => box('gate', c - 60, 2, 120, 9) + box('hk', c - 60, 11, 120, 44) + box('gate', c - 60, 55, 120, 9)
       + [-42, -14, 14, 42].map(d => (i ? go(c + d, 17, c + d, 50, '#4c1d95', 2.2) : go(c + d, 50, c + d, 17, '#4c1d95', 2.2))).join('')).join('') + lead(s1 + 62, 24, mid - 18, 24) + t(mid, 28, L('hzo'), 12, '#5b21b6', 'middle', 700) + t(mid, 44, L('pol'), 11, INK_2, 'middle', 600) + swap(56)]
   ];
-  let svg = t(16, 26, L('root'), 14, INK, 'start', 700), y = 40;
+  // 名稱：橫排在左欄；手機另排一份滿寬的，一行名稱一行說明，切段時放在圖的上面
+  let svg = `<g class="wide-only">${t(16, 26, L('root'), 14, INK, 'start', 700)}</g><g class="phone-only">${t(0, 1014, L('root'), 14, INK, 'start', 700)}</g>`, y = 40;
   rows.forEach(([h, body], i) => {
     const b = para(0, 0, L(`b${i}`), 176, 12.5, INK, 'start', 700), l = para(0, 0, L(`l${i}`), 176, 11, INK_2, 'start');
     const ty = y + 10 + (h - b.height - l.height - 3) / 2 + 11;
-    svg += `<path d="M16 ${y} H624" stroke="${LINE}"/>` + para(16, ty, L(`b${i}`), 176, 12.5, INK, 'start', 700).svg + para(16, ty + b.height + 3, L(`l${i}`), 176, 11, INK_2, 'start').svg + `<g transform="translate(${px} ${y + 11})">${body}</g>`;
+    svg += `<path d="M16 ${y} H624" stroke="${LINE}"/><g class="wide-only">${para(16, ty, L(`b${i}`), 176, 12.5, INK, 'start', 700).svg + para(16, ty + b.height + 3, L(`l${i}`), 176, 11, INK_2, 'start').svg}</g>`
+      + `<g class="phone-only"><path d="M0 ${1032 + i * 50}H344" stroke="${LINE}"/>${t(0, 1047 + i * 50, L(`b${i}`), 12.5, INK, 'start', 700) + t(0, 1062.5 + i * 50, L(`l${i}`), 11, INK_2, 'start')}</g><g transform="translate(${px} ${y + 11})">${body}</g>`;
     y += h + 22;
   });
   return { svg, height: y };

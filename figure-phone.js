@@ -11,7 +11,7 @@ function boxes(svg) {
   const back = svg.getScreenCTM()?.inverse(), out = [];
   if (!back) return out;
   for (const el of svg.querySelectorAll('path,rect,circle,ellipse,line,polyline,polygon,text')) {
-    if (el.closest('defs,clipPath,mask,pattern,marker')) continue;
+    if (el.closest('defs,clipPath,mask,pattern,marker,.phone-only')) continue;
     const b = el.getBBox(), m = back.multiply(el.getScreenCTM());
     if (!b.width && !b.height) continue;
     const at = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
@@ -37,13 +37,14 @@ function groups(list, lo, hi, gap) {
   return out;
 }
 const wide = list => hull(list).x1 - hull(list).x0;
+const mid = b => (b.x0 + b.x1) / 2;
 // 欄像文字一樣排：放得下就並排，放不下換行；每行的欄數盡量相同
 function wrap(cols) {
   const line = cols.map(hull), lines = Math.ceil((wide(line) + 8) / ROOM), per = Math.max(1, Math.ceil(line.length / lines)), out = [];
   for (const b of line) {
     const last = out.at(-1);
-    if (last && last.n < per && b.x1 - last.x0 <= ROOM) Object.assign(last, hull([last, b]), { n: last.n + 1 });
-    else out.push({ ...b, n: 1 });
+    if (last && last.n < per && b.x1 - last.x0 <= ROOM) Object.assign(last, hull([last, b]), { n: last.n + 1, end: mid(b) });
+    else out.push({ ...b, n: 1, start: mid(b), end: mid(b) });
   }
   return out;
 }
@@ -74,12 +75,13 @@ function cut(list, depth = 0) {
 }
 
 // 個別指定的切法寫在圖的 data-phone："x y 寬 高" 是一段，後面可再加縮放倍率（字級要先放大補回來）；以「;」換列；同一列並排用「+」，並排且有箭頭用「>」；
-// 列首的「v」表示上面有向下的箭頭；整串以「loop;」開頭表示最後一列接回第一列；「none」表示不切。
+// 列首的「v」表示上面有向下的箭頭，「v@x 」指定箭頭落在窄版的哪個橫座標、「v@起-落 」連起點也指定（一段裡有兩個場景時，從後一個出發、指到先發生的那個）；整串以「loop;」開頭表示最後一列接回第一列；「none」表示不切。
 function parse(text) {
   const loop = text.startsWith('loop;');
   const rows = text.slice(loop ? 5 : 0).split(';').map(row => {
-    const cells = row.trim().replace(/^v\s*/, '').split(/[+>]/).map(cell => cell.trim().split(/\s+/).map(Number)).map(([x, y, w, h, k = 1]) => ({ x0: x, y0: y, x1: x + w, y1: y + h, k }));
-    return { cells, down: /^\s*v/.test(row), arrow: row.includes('>') };
+    const cells = row.trim().replace(/^v(@[\d.-]+)?\s*/, '').split(/[+>]/).map(cell => cell.trim().split(/\s+/).map(Number)).map(([x, y, w, h, k = 1]) => ({ x0: x, y0: y, x1: x + w, y1: y + h, k }));
+    const at = row.match(/^\s*v@(?:([\d.]+)-)?([\d.]+)/) || [];
+    return { cells, down: /^\s*v/.test(row), from: Number(at[1]) || 175, to: Number(at[2]) || 175, arrow: row.includes('>') };
   });
   return { rows, loop };
 }
@@ -94,7 +96,9 @@ function plan(svg) {
   const near = (h, p) => h.x1 > p.x0 - 12 && h.x0 < p.x1 + 12 && h.y1 > p.y0 - 12 && h.y0 < p.y1 + 12;
   const inside = (h, p) => h.x0 >= p.x0 && h.x1 <= p.x1 && h.y0 >= p.y0 && h.y1 <= p.y1;
   const between = list.filter(b => b.head && !parts.some(p => inside(b, p)));
-  return { rows: parts.map((p, i) => ({ cells: [p], down: i > 0 && between.some(h => near(h, p)) })) };
+  // 一段裡並排了好幾欄時，箭頭從上一段的最後一欄出發，落在這一段的第一欄
+  const at = (p, x) => x ? 175 + x - mid(p) : 175;
+  return { rows: parts.map((p, i) => ({ cells: [p], down: i > 0 && between.some(h => near(h, p)), from: at(parts[i - 1] || p, parts[i - 1]?.end), to: at(p, p.start) })) };
 }
 
 function build(figure) {
@@ -114,7 +118,8 @@ function build(figure) {
   let y = 2, out = '', first = 0, last = 0;
   layout.rows.forEach((row, i) => {
     if (row.down) {
-      out += `<path d="M175 ${y - 5}v10" stroke="${LINE}" stroke-width="1.8" fill="none"/><path d="M175 ${y + 11}l-4.5 -7h9z" fill="${LINE}"/>`;
+      const { from = 175, to = 175 } = row;
+      out += `<path d="M${from} ${y - 5}${Math.abs(from - to) > 1 ? `v4H${to}v6` : 'v10'}" stroke="${LINE}" stroke-width="1.8" fill="none"/><path d="M${to} ${y + 11}l-4.5 -7h9z" fill="${LINE}"/>`;
       y += 16;
     } else if (i) y += 5;
     const sizes = row.cells.map(p => [(p.x1 - p.x0 + 3) * (p.k || 1), (p.y1 - p.y0 + 3) * (p.k || 1)]), gap = row.arrow ? 23 : 12, tall = Math.max(...sizes.map(s => s[1]));

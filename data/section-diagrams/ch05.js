@@ -153,6 +153,8 @@ export const SECTION_DIAGRAMS = [
     "headingZh": "ALD：一次只鋪一層原子",
     "headingEn": "ALD: one layer of atoms at a time",
     "type": "cycle",
+    "phone": "246 10 148 117 + 0 1000 16 78 + 474 106 148 103;60 1000 16 34 + 215 149 210 34 + 90 1000 16 34;18 106 148 117 + 30 1000 16 78 + 246 202 148 117",
+    "phoneEn": "246 10 148 130 + 0 1000 16 78 + 474 106 148 102;60 1000 16 34 + 215 155 210 34 + 90 1000 16 34;18 106 148 130 + 30 1000 16 78 + 246 202 148 116",
     "captionZh": "ALD 輪流通入兩種氣體、每輪約長一層原子",
     "captionEn": "The ALD cycle: two gases in turn, about one atomic layer each cycle",
     "steps": [
@@ -278,6 +280,7 @@ export const SECTION_DIAGRAMS = [
     "captionEn": "Three core thin-film failures and the countermeasure for each",
     "type": "pictorial",
     "draw": "filmFailures",
+    "phone": "29 999 282 34;0 1043 340 224;0 1275 340 224;0 1507 340 224",
     "labels": [
       {
         "key": "root",

@@ -83,13 +83,17 @@ function flowMap(s, active, isEn = false) {
     const splitRight = isEn ? 'Out-of-Control' : '已觸發';
     const arrow = name => `<div class="branch-arrow ${name}" aria-hidden="true">${icon('arrow-right')}</div>`;
     const noteNormal = isEn ? 'Normal Path<br>Continue Metrology & SPC' : '正常路徑<br>回到量測與持續監控';
-    const returnNote = isEn ? 'Unresolved → Return to Analysis / Resolved & Approved → Continuous Monitoring' : '未符合 → 回到分析　／　符合且核准 → 持續監控';
+    // 寬版的兩條回程線（橘：回到分析，青：持續監控）用同色文字對應
+    const returnNote = isEn
+      ? '<span class="is-retry">Unresolved → Return to Analysis</span> / <span class="is-ok">Resolved & Approved → Continuous Monitoring</span>'
+      : '<span class="is-retry">未符合 → 回到分析</span>　／　<span class="is-ok">符合且核准 → 持續監控</span>';
     return `<div class="branch-map" aria-label="${branchAria}">
       ${item(s.nodes[0], 0, 'branch-start')}${arrow('branch-start-arrow')}
       ${item(s.nodes[1], 1, 'branch-decision')}<div class="branch-split"><span>${splitLeft}${icon('arrow-right')}</span><span>${splitRight}${icon('arrow-right')}</span></div>
       ${item(s.nodes[2], 2, 'branch-normal')}${item(s.nodes[3], 3, 'branch-hold')}
       <p class="branch-note">${noteNormal}</p>${arrow('branch-investigate-arrow')}
       ${item(s.nodes[4], 4, 'branch-cause')}${arrow('branch-release-arrow')}${item(s.nodes[5], 5, 'branch-release')}
+      <i class="branch-loop is-ok" aria-hidden="true"></i><i class="branch-loop is-retry" aria-hidden="true"></i>
       <p class="branch-return">${returnNote}</p></div>`;
   }
   const cycleReturn = isEn

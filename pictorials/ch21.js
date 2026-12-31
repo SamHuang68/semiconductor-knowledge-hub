@@ -85,24 +85,32 @@ function interposerTypes(spec, en, kit) {
   const stitchText = en ? `${L('stitch')}, ${L('larger')}` : `${L('stitch')}，${L('larger')}`;
   const featText = k => k === 'bridge' ? bridgeText : k === 'rdl' ? rdlText : k === 'stitch' ? stitchText : L(k);
   const fh = Math.max(...cells.map(([, fs]) => fs.reduce((h, [k]) => h + (k === 'abfHdi' ? 16 : para(0, 0, featText(k), cw - 20, 10, INK_2).height), 0)));
-  const chh = 12 + th + 88 + fh + 8, bodyH = 17; // 中介層的厚度，放得下字
+  const chh = 12 + th + 100 + fh + 8, bodyH = 29; // 中介層是主角：厚度要放得下晶片之間的細線與往下的通孔
   const chipsOn = (x, y) => `<rect x="${x + 86}" y="${y}" width="124" height="24" fill="${TEAL_L}" stroke="${TEAL}"/>` + [26, 224].map(d => [0, 1, 2].map(k => `<rect x="${x + d}" y="${y + k * 8}" width="46" height="8" fill="${BLUE_L}" stroke="${BLUE}" stroke-width=".7"/>`).join('')).join('')
-    + [[26, 72], [86, 210], [224, 270]].map(([a, b]) => Array.from({ length: Math.floor((b - a - 6) / 10) + 1 }, (_, i) => `<circle cx="${x + a + 4 + i * 10}" cy="${y + 26}" r="1.6" fill="${INK_2}"/>`).join('')).join('');
+    + [[26, 72], [86, 210], [224, 270]].map(([a, b]) => Array.from({ length: Math.floor((b - a - 6) / 10) + 1 }, (_, i) => `<circle cx="${x + a + ((b - a - 6) % 10) / 2 + 3 + i * 10}" cy="${y + 26}" r="1.6" fill="${INK_2}"/>`).join('')).join('');
   const subst = (x, y) => `<rect x="${x + 14}" y="${y}" width="268" height="14" fill="#e2e8f0" stroke="${INK_2}"/>` + Array.from({ length: 12 }, (_, i) => `<circle cx="${x + 26 + i * 22.4}" cy="${y + 18}" r="3.4" fill="#e2e8f0" stroke="${INK_2}"/>`).join('');
   const bumps = (x, y) => Array.from({ length: 10 }, (_, i) => `<circle cx="${x + 34 + i * 25.4}" cy="${y}" r="2.6" fill="#e2e8f0" stroke="${INK_2}" stroke-width=".8"/>`).join('');
+  // 兩顆晶片之間的細線：由裡到外一條套一條，兩端各接到一顆微凸塊；左右對稱（格寬 296）
+  const CU = '#c2410c', wires = (x, y, ds, sw) => ds.map((d, k) => [[69 - k * 10, 93 + k * 10], [203 - k * 10, 227 + k * 10]].map(([a, b]) => line(`M${x + a} ${y + 28}V${y + d}H${x + b}V${y + 28}`, CU, sw)).join('')).join('');
+  const C4 = Array.from({ length: 10 }, (_, i) => 34 + i * 25.4), both = (x, f) => [d => x + d, d => x + 296.6 - d].map(f).join('');
+  const body = (x, y, fill, stroke, extra = '') => `<rect x="${x + 26}" y="${y + 28}" width="244" height="${bodyH}" fill="${fill}" stroke="${stroke}"${extra}/>`;
   const art = [
-    (x, y) => chipsOn(x, y) + `<rect x="${x + 26}" y="${y + 28}" width="244" height="${bodyH}" fill="${SI}" stroke="${INK_2}"/>` + [60, 110, 160, 210, 250].map(d => `<rect x="${x + d}" y="${y + 28}" width="3" height="${bodyH}" fill="${COPPER}"/>`).join('')
-      + `<path d="M${x + 30} ${y + 31} H${x + 266}" stroke="${COPPER}" stroke-width=".8"/><path d="M${x + 148} ${y + 24} V${y + 49}" stroke="${RED}" stroke-width="1.4" stroke-dasharray="3 2"/>` + bumps(x, y + 48) + subst(x, y + 51),
-    (x, y) => chipsOn(x, y) + `<rect x="${x + 26}" y="${y + 28}" width="244" height="${bodyH}" fill="${AMBER_XL}" stroke="${AMBER}"/>` + [32, 36.5, 41].map(d => `<path d="M${x + 30} ${y + d} H${x + 266}" stroke="${AMBER}" stroke-width=".8"/>`).join('') + bumps(x, y + 48) + subst(x, y + 51),
-    (x, y) => chipsOn(x, y) + `<rect x="${x + 26}" y="${y + 28}" width="244" height="${bodyH}" fill="#f1f5f9" stroke="${MUTED}"/><rect x="${x + 56}" y="${y + 29}" width="46" height="11" fill="${SI}" stroke="${INK_2}"/><rect x="${x + 194}" y="${y + 29}" width="46" height="11" fill="${SI}" stroke="${INK_2}"/>` + bumps(x, y + 48) + subst(x, y + 51),
-    (x, y) => chipsOn(x, y) + `<rect x="${x + 26}" y="${y + 28}" width="244" height="${bodyH}" fill="${SI}" fill-opacity=".6" stroke="${INK_2}" stroke-dasharray="3 2"/>` + t(x + 148, y + 40.5, L('interposer'), 8.5, INK, 'middle', 700) + bumps(x, y + 48)
-      + `<rect x="${x + 14}" y="${y + 51}" width="268" height="8" fill="${AMBER_XL}" stroke="${AMBER}"/><path d="M${x + 14} ${y + 55} h268" stroke="${AMBER}" stroke-width=".5"/><rect x="${x + 14}" y="${y + 59}" width="268" height="10" fill="${BLUE_XL}" stroke="${BLUE}"/>`
-      + Array.from({ length: 12 }, (_, i) => `<circle cx="${x + 26 + i * 22.4}" cy="${y + 73}" r="3.4" fill="#e2e8f0" stroke="${INK_2}"/>`).join('')
+    // 整片矽：上面是佈線層，下面的矽由 TSV 貫穿，每一根都落在一顆凸塊上；紅色虛線是兩次曝光的接縫
+    (x, y) => chipsOn(x, y) + body(x, y, SI, INK_2) + box('ox', x + 26, y + 28, 244, 14, 0, 1) + wires(x, y, [31.4, 35, 38.6], 1.4) + C4.map(d => box('cu', x + d - 2.2, y + 42, 4.4, 15, 0, 0.8)).join('')
+      + `<path d="M${x + 148.3} ${y + 28} V${y + 62}" stroke="${RED}" stroke-width="1.6" stroke-dasharray="3 2"/>` + bumps(x, y + 60) + subst(x, y + 63),
+    // 有機重佈線層：線較寬、條數較少，走在一層層高分子裡；其餘接點經錯開的導通孔往下
+    (x, y) => chipsOn(x, y) + body(x, y, AMBER_XL, AMBER) + [35.2, 42.5, 49.8].map(d => `<path d="M${x + 26} ${y + d} H${x + 270}" stroke="${AMBER}" stroke-width=".8"/>`).join('') + wires(x, y, [31.8, 39], 2.4)
+      + both(x, X => line(`M${X(34)} ${y + 57}V${y + 46.2}H${X(39)}V${y + 28}M${X(59.4)} ${y + 57}V${y + 53.4}H${X(110.2)}M${X(84.8)} ${y + 57}V${y + 53.4}M${X(110.2)} ${y + 57}V${y + 46.2}H${X(123)}V${y + 28}M${X(135.6)} ${y + 57}V${y + 46.2}H${X(143)}V${y + 28}`, CU, 2)) + bumps(x, y + 60) + subst(x, y + 63),
+    // 模塑料裡只在相鄰晶片的邊緣下方嵌入矽橋，橋內細線最密；橋以外由銅導通孔（TIV）上下貫穿，再由底部走線分到矽橋下方的凸塊
+    (x, y) => chipsOn(x, y) + body(x, y, '#f1f5f9', MUTED) + both(x, X => box([SI, INK_2], Math.min(X(43), X(119)), y + 28, 76, 17, 0, 1.2) + box('cu', X(34) - 2.2, y + 28, 4.4, 29, 0, 0.8) + box('cu', X(135.6) - 2.2, y + 28, 4.4, 29, 0, 0.8) + line(`M${X(29)} ${y + 28.6}H${X(39)}M${X(133)} ${y + 28.6}H${X(143)}`, CU, 1.8) + line(`M${X(34)} ${y + 53.4}H${X(59.4)}V${y + 57}M${X(135.6)} ${y + 53.4}H${X(84.8)}V${y + 57}M${X(110.2)} ${y + 53.4}V${y + 57}`, CU, 1.8)) + wires(x, y, [32, 36.2, 40.4], 1.6) + bumps(x, y + 60) + subst(x, y + 63),
+    (x, y) => chipsOn(x, y) + body(x, y, SI, INK_2, ' fill-opacity=".6" stroke-dasharray="3 2"') + t(x + 148, y + 46.5, L('interposer'), 11, INK, 'middle', 700) + bumps(x, y + 60)
+      + `<rect x="${x + 14}" y="${y + 63}" width="268" height="8" fill="${AMBER_XL}" stroke="${AMBER}"/><path d="M${x + 14} ${y + 67} h268" stroke="${AMBER}" stroke-width=".5"/><rect x="${x + 14}" y="${y + 71}" width="268" height="10" fill="${BLUE_XL}" stroke="${BLUE}"/>`
+      + Array.from({ length: 12 }, (_, i) => `<circle cx="${x + 26 + i * 22.4}" cy="${y + 85}" r="3.4" fill="#e2e8f0" stroke="${INK_2}"/>`).join('')
   ];
   cells.forEach(([name, feats], i) => {
     const x = 16 + (i % 2) * (cw + gx), y = ly + 14 + Math.floor(i / 2) * (chh + 12), ay = y + 12 + th + 4;
     svg += card(x, y, cw, chh) + para(x + cw / 2, y + 20, L(name), cw - 16, 11, INK, 'middle', 700).svg + art[i](x, ay);
-    let yy = ay + 90;
+    let yy = ay + 102;
     feats.forEach(([k]) => {
       if (k === 'abfHdi') { svg += `<rect x="${x + 60}" y="${yy - 9}" width="12" height="10" fill="${AMBER_XL}" stroke="${AMBER}"/>` + t(x + 76, yy, L('abf'), 10, AMBER, 'start', 700) + `<rect x="${x + 166}" y="${yy - 9}" width="12" height="10" fill="${BLUE_XL}" stroke="${BLUE}"/>` + t(x + 182, yy, L('hdi'), 10, BLUE, 'start', 700); yy += 16; return; }
       const p = para(x + cw / 2, yy, featText(k), cw - 20, 10, k === 'stitch' ? RED : INK_2, 'middle', k === 'stitch' ? 600 : 400); svg += p.svg; yy += p.height;
@@ -139,8 +147,8 @@ function bondingPitch(spec, en, kit) {
     c3e: (x, y) => `<rect x="${x + 3}" y="${y + 22}" width="30" height="10" fill="#ede9fe" stroke="#6d28d9"/><rect x="${x + 9}" y="${y + 12.4}" width="18" height="8" fill="${DIE_C}" stroke="${INK_2}"/>` + hbi(x + 9, y + 20.4, 18)
       + `<path d="M${x + 36} ${y + 5} V${y + 35}" stroke="${LINE}" stroke-dasharray="2 2"/><rect x="${x + 39}" y="${y + 21}" width="28" height="8" fill="#f1f5f9" stroke="${MUTED}"/><path d="M${x + 41} ${y + 27} l4 -4 M${x + 59} ${y + 27} l4 -4" stroke="#ffffff" stroke-width="1.2"/>`
       + [46, 53, 60].map(d => `<path d="M${x + d} ${y + 21} V${y + 29}" stroke="${COPPER}" stroke-width="1.4" stroke-dasharray="1.6 1"/>`).join('') + `<rect x="${x + 45}" y="${y + 14}" width="16" height="6" fill="${DIE_C}" stroke="${INK_2}"/>`,
-    // 3F：電晶體層級的兩層元件與穿過兩層的閘極；正面是訊號層（琥珀色），背面是供電（紅色）；右上的放大鏡表示比例與其他格不同
-    c3f: (x, y) => `<rect x="${x + 12}" y="${y + 8}" width="38" height="4" fill="${AMBER_L}" stroke="${AMBER}" stroke-width=".6"/><rect x="${x + 12}" y="${y + 13}" width="38" height="7" fill="#e2e8f0" stroke="${INK_2}"/><rect x="${x + 12}" y="${y + 21}" width="38" height="7" fill="#e2e8f0" stroke="${INK_2}"/><rect x="${x + 29}" y="${y + 12}" width="4" height="17" fill="${METAL_GATE}"/><rect x="${x + 8}" y="${y + 30}" width="46" height="3.5" fill="${RED}"/>`
+    // 3F：電晶體層級的兩層元件與穿過兩層的閘極；正面是訊號層（琥珀色），背面是供電（紅色），經奈米穿矽通孔往上接到下層元件；右上的放大鏡表示比例與其他格不同
+    c3f: (x, y) => `<rect x="${x + 12}" y="${y + 8}" width="38" height="4" fill="${AMBER_L}" stroke="${AMBER}" stroke-width=".6"/><rect x="${x + 12}" y="${y + 13}" width="38" height="7" fill="#e2e8f0" stroke="${INK_2}"/><rect x="${x + 12}" y="${y + 21}" width="38" height="7" fill="#e2e8f0" stroke="${INK_2}"/><rect x="${x + 29}" y="${y + 12}" width="4" height="15" fill="${METAL_GATE}"/><rect x="${x + 8}" y="${y + 31}" width="46" height="3.5" fill="${RED}"/>` + [19, 41].map(d => box('w', x + d - 1.4, y + 24.5, 2.8, 6.5, 0, 0.5)).join('')
       + `<circle cx="${x + 60}" cy="${y + 9}" r="3.6" fill="none" stroke="${MUTED}" stroke-width="1.2"/><path d="M${x + 62.6} ${y + 11.6} L${x + 66} ${y + 15}" stroke="${MUTED}" stroke-width="1.6" stroke-linecap="round"/>`
   };
   const ticks = [[0.1, 't100nm'], [1, 't1'], [10, 't10'], [100, 't100']];
@@ -300,8 +308,8 @@ function chipletYield(spec, en, kit) {
     svg += box(m, x, y, 18, base - y, 1) + shape(['#ffffff', ''], `M${x - 2} ${base - 11}l5.5 -4 5.5 4 5.5 -4 5.5 4v4l-5.5 -4 -5.5 4 -5.5 -4 -5.5 4Z`) + `<path d="M${x + 9} ${y100 + 1} V${y.toFixed(1)}" stroke="${RED}" stroke-width="${k > 1 ? 2 : 0}"/>`;
   }
   svg += line(`M${rx - 4} ${base}H${rx + 8 * step + 2}`, INK_2, 1.4) + t(rx + 9, y100 - 7, L('y99'), 11.5, TEAL_D, 'middle', 700);
-  const tx = rx + 8 * step + 8;
-  svg += t(tx, H(8) - 6, L('v92'), 14.5, RED, 'start', 800) + para(tx, H(8) + 11, L('chance'), 624 - tx, 11, INK_2, 'start', 600).svg;
+  const tx = rx + 8 * step + 8, chance = para(tx, H(8) + 11, L('chance'), 624 - tx, 11, INK_2, 'start', 600);
+  svg += t(tx, H(8) - 6, L('v92'), 14.5, RED, 'start', 800) + chance.svg;
   // 中段
   const y1 = pb + 38, half = 299;
   const sc = breakAt(158, y1 + 44, en ? `${L('scrap1')}, ${L('scrap2')}` : `${L('scrap1')}${L('scrap2')}`, ['其他', '都一起'], 150, 11.5, RED, 'start', 700), kg = para(337, y1 + 22, L('kgd'), 276, 12.5, TEAL, 'start', 800);
@@ -310,7 +318,7 @@ function chipletYield(spec, en, kit) {
   svg += card(16, y1, half, mh, '#fff4ea', RED) + chips(28, y1 + (mh - 62) / 2, 5) + xmark(28 + 8 + 26.5 + 11, y1 + (mh - 62) / 2 + 43, 6, RED) + bad(146, y1 + (mh - 62) / 2, 10) + sc.svg;
   // 封裝前先測：壞的丟掉，好的才放進封裝
   const ky = y1 + 32 + kg.height / 2;
-  svg += card(325, y1, half, mh, TEAL_XL, TEAL) + kg.svg + box('dark', 340, ky - 4, 66, 9, 2) + [350, 360, 373, 386, 396].map(x => pinTip(x + 1, ky + 26, 21)).join('') + box('hot', 338, ky + 26, 30, 16, 2) + box('die', 376, ky + 26, 30, 16, 2)
+  svg += card(325, y1, half, mh, TEAL_XL, TEAL) + kg.svg + box('dark', 340, ky - 4, 66, 9, 2) + [346, 353, 360, 384, 391, 398].map(x => pinTip(x + 2.5, ky + 26, 21)).join('') + box('hot', 338, ky + 26, 30, 16, 2) + box('die', 376, ky + 26, 30, 16, 2)
     + arrow(353, ky + 45, 353, ky + 60, RED, 2) + xmark(368, ky + 53, 4, RED) + tick(416, ky + 24, 1.1) + arrow(412, ky + 34, 482, ky + 34, TEAL, 2.2) + chips(492, y1 + mh - 70, -1, 6);
   // 下段：三類互連介面
   const y2 = y1 + mh + 14, cw = 196, aH = 78;
@@ -318,7 +326,7 @@ function chipletYield(spec, en, kit) {
   const wave = (x, y, w, n, h, c) => { const s = w / n / 2; return line(`M${x} ${y}` + Array.from({ length: n }, () => `h${s}v${-h}h${s}v${h}`).join(''), c, 1.8); };
   const pair = [
     // 不同廠商的兩顆晶粒，接頭形狀相同，插上就能用
-    x => box(SUBSTRATE, x + 10, y2 + 72, 176, 7) + shape('die', `M${x + 16} ${y2 + 14}h56v10h14v10h-14v12h14v10h-14v12h-56z`, 1.4) + box('epi', x + 124, y2 + 14, 56, 54, 0, 1.4) + [29, 51].map(d => box('cu', x + 74, y2 + d - 3, 10, 6, 0, 0.8) + box(['#ffffff', '#1e3a5f'], x + 124, y2 + d - 5, 16, 10, 0, 1.2)).join('') + arrow(x + 90, y2 + 29, x + 118, y2 + 29, TEAL, 2) + arrow(x + 90, y2 + 51, x + 118, y2 + 51, TEAL, 2),
+    x => box(SUBSTRATE, x + 10, y2 + 72, 176, 7) + balls(x + 17, y2 + 70, 54, 7, 2) + balls(x + 125, y2 + 70, 54, 7, 2) + shape('die', `M${x + 16} ${y2 + 14}h56v10h14v10h-14v12h14v10h-14v12h-56z`, 1.4) + box('epi', x + 124, y2 + 14, 56, 54, 0, 1.4) + [29, 51].map(d => box('cu', x + 74, y2 + d - 3, 10, 6, 0, 0.8) + box(['#ffffff', '#1e3a5f'], x + 124, y2 + d - 5, 16, 10, 0, 1.2)).join('') + arrow(x + 90, y2 + 29, x + 118, y2 + 29, TEAL, 2) + arrow(x + 90, y2 + 51, x + 118, y2 + 51, TEAL, 2),
     // 很多條平行訊號線，加一條跟著送過去的時脈
     x => box('die', x + 12, y2 + 10, 40, 64, 2, 1.4) + box('die', x + 144, y2 + 10, 40, 64, 2, 1.4) + [18, 26, 34, 42].map(d => line(`M${x + 52} ${y2 + d}H${x + 144}`, BLUE, 2)).join('') + wave(x + 56, y2 + 68, 80, 5, 13, '#c2410c') + arrow(x + 134, y2 + 68, x + 143, y2 + 68, '#c2410c', 1.8),
     // 處理器與加速器用專屬寬通道相接，兩邊看到同一份記憶體
@@ -332,12 +340,14 @@ function chipletYield(spec, en, kit) {
   });
   const bh = Math.max(...blocks.map(b => b.h)) - 2;
   blocks.forEach((b, i) => { const x = 16 + i * (cw + 10); svg += card(x, y2, cw, bh, '#ffffff', LINE) + pair[i](x) + b.o; });
-  return { svg, height: y2 + bh + 10 };
+  // 手機上三類介面各排一列：左圖右文，不必三張卡片一路往下疊
+  const row = (b, i) => { const x = 16 + i * (cw + 10); return `${x + 8} ${y2 + 7} 180 74 .84 + ${x + 10} ${(y2 + aH + 11).toFixed(1)} 176 ${(b.h - aH - 18).toFixed(1)}`; };
+  return { svg, height: y2 + bh + 10, phone: `15 14 296 ${pb + 14};338 14 297 ${Math.max(base - 8, H(8) + chance.height - 8).toFixed(1)};15 ${y1 - 1} 301 ${mh + 2};324 ${y1 - 1} 301 ${mh + 2};${blocks.map(row).join(';')}` };
 }
 
 // ch21 條例總覽：三欄各畫一對同樣的剖面，上面是瓶頸、下面是對策，看得出改了哪裡（文字沿用被取代的對照圖）
 function stackFixes(spec, en, kit) {
-  const { L, t, para, arrow } = tools(spec, en, kit);
+  const { L, t, para, breakAt, arrow } = tools(spec, en, kit);
   const cw = 196, aw = 176, aH = 104, y0 = 12;
   const feet = n => Array.from({ length: n }, (_, i) => dot('al', 14 + (148 / n) * (i + 0.5), 97, 4.6)).join('');
   const sub = box(SUBSTRATE, 8, 82, 160, 10) + feet(9);
@@ -358,12 +368,12 @@ function stackFixes(spec, en, kit) {
     // 疊合之後，探針只碰得到最上面，中間層的焊墊封在裡面
     () => sub + [0, 1, 2, 3].map(k => bumps(40, 80 - k * 15, 96, 9, 2) + box(k === 1 || k === 2 ? 'hot' : 'hbm', 40, 67 - k * 15, 96, 11)).join('') + [64, 74, 84].map(x => pinTip(x, 21, 18)).join('') + line('M166 12L139 43', '#0f172a', 2.4) + bad(155, 56, 9),
     // 測試訊號從底層進入，經穿孔一路串到每一層；一條穿孔壞了，改走備援
-    () => sub + [0, 1, 2, 3].map(k => box('hbm', 40, 67 - k * 15, 96, 11)).join('') + [56, 76, 100, 120].map((x, i) => box(i === 2 ? 'hot' : 'cu', x - 2.5, 16, 5, 64, 0, 0.8)).join('') + line('M10 72H32M32 72H56M56 72V20', BLUE, 3) + [27.5, 42.5, 57.5, 72.5].map(y => dot([BLUE, '#ffffff'], 56, y, 4, 1.2)).join('') + arrow(12, 72, 38, 72, BLUE, 2.6) + xmark(100, 48, 6, RED) + line('M100 76H120V20H100', TEAL, 2.8) + `<path d="M98 20l8 -4.6v9.2z" fill="${TEAL}"/>` + good(156, 26, 9)
+    () => sub + [0, 1, 2, 3].map(k => bumps(40, 80 - k * 15, 96, 9, 2) + box('hbm', 40, 67 - k * 15, 96, 11)).join('') + [56, 77.3, 98.7, 120].map((x, i) => box(i === 2 ? 'hot' : 'cu', x - 2.5, 16, 5, 62.5, 0, 0.8)).join('') + line('M10 72H32M32 72H56M56 72V20', BLUE, 3) + [27.5, 42.5, 57.5, 72.5].map(y => dot([BLUE, '#ffffff'], 56, y, 4, 1.2)).join('') + arrow(12, 72, 38, 72, BLUE, 2.6) + xmark(98.7, 48, 6, RED) + line('M99 74H120V20H100', TEAL, 2.8) + `<path d="M98 20l8 -4.6v9.2z" fill="${TEAL}"/>` + good(156, 26, 9)
   ]];
   const rows = [0, 1].map(k => Math.max(...[0, 1, 2].map(i => para(0, 0, L(`v${i}${k}`), cw - 20, 12, INK, 'middle', 700).height)) + 26);
   const hh = Math.max(...[0, 1, 2].map(i => para(0, 0, L(`t${i}`), cw - 12, 13, INK, 'middle', 700).height)) + 16;
   const height = y0 + hh + rows[0] + rows[1] + 2 * (aH + 8) + 4;
-  let svg = '';
+  let svg = '', slim = '';
   [0, 1, 2].forEach(i => {
     const x = 16 + i * 206, cx = x + cw / 2;
     svg += card(x, y0, cw, height - y0) + para(cx, y0 + 21, L(`t${i}`), cw - 12, 13, INK, 'middle', 700).svg;
@@ -375,7 +385,16 @@ function stackFixes(spec, en, kit) {
       y += aH + 8 + rows[k];
     });
   });
-  return { svg, height: height + 10 };
+  // 手機版：每一欄改成一張卡片，圖在左、字在右，瓶頸往下接對策
+  const nh = 30 + 2 * (aH + 4) + 16 + 8, ny = i => 1000 + i * (nh + 10);
+  [0, 1, 2].forEach(i => {
+    slim += card(1, ny(i), 342, nh) + t(12, ny(i) + 21, L(`t${i}`), 14, INK, 'start', 800);
+    [0, 1].forEach(k => {
+      const y = ny(i) + 30 + k * (aH + 20), c = k ? TEAL : RED, txt = L(`v${i}${k}`), v = yy => breakAt(200, yy, txt, ['上方晶片', '混合鍵合', '熱膨脹', '模塑底填', '碰不到', '備援'].find(w => txt.includes(w)) || [], 138, 13, INK, 'start', 700), h = v(0).height, ty = y + (aH + 4 - h - 20) / 2 + 11;
+      slim += box(k ? ['#ecfbf7', '#a5dccf'] : ['#fff4ea', '#f0c9a4'], 7, y, cw - 12, aH + 4, 6) + `<g transform="translate(11 ${y + 2})">${art[i][k]()}</g>` + t(200, ty, L(`k${k}`), 12, c, 'start', 800) + v(ty + 20).svg + (k ? '' : go(99, y + aH + 5, 99, y + aH + 19, TEAL, 2.4));
+    });
+  });
+  return { svg: `<g class="wide-only">${svg}</g><g class="phone-only">${slim}</g>`, height: height + 10, phone: [0, 1, 2].map(i => `0 ${ny(i) - 1} 344 ${nh + 2}`).join(';') };
 }
 
 // ch21 現場異常：上段是哭笑臉翹曲（室溫中央拱起 → 迴焊高溫邊緣翹起），第三格是裝上補強環、改用玻璃核心後的平整封裝；
@@ -418,16 +437,17 @@ function warpFlip(spec, en, kit) {
   // 下段
   const y2 = bottom + 18, pw = 299, aw = 132, aH = 104;
   const flank = [
-    // 微粒把兩面撐開成一片圓頂狀的空洞，空洞裡的銅接點全部斷開
-    [() => { const cu = [8, 24, 40, 56, 72, 88, 104, 120], gap = x => Math.max(0, 17 * (1 - ((x - 66) / 44) ** 2));
-      return box('si', 0, 74, 132, 24) + box('ox', 0, 62, 132, 12) + cu.map(x => box('cu', x - 4, 62, 8, 12, 0, 0.8)).join('') + shape('si', 'M0 26H132V50H112Q66 12 20 50H0Z') + shape('ox', 'M0 50H20Q66 12 112 50H132V62H112Q66 24 20 62H0Z') + cu.map(x => box('cu', x - 4, +(50 - gap(x) * 1.1).toFixed(1), 8, 12, 0, 0.8)).join('') + shape(['#ffffff', '#c2410c'], 'M20 62Q66 24 112 62Z', 1.6) + dot('dark', 66, 57, 5) + bad(118, 14, 10); },
+    // 微粒頂住上面那片晶圓：剛性的矽整片跟著拱起（背面、氧化層、銅接點同一條曲線），撐出帳篷狀的空洞，洞裡的銅接點全部斷開
+    [() => { const cu = [8, 24, 40, 56, 72, 88, 104, 120], up = x => 14 * Math.max(0, 1 - ((x - 66) / 48) ** 2), arch = (m, y, h) => shape(m, `M0 ${y}H18Q66 ${y - 28} 114 ${y}H132v${h}H114Q66 ${y + h - 28} 18 ${y + h}H0Z`);
+      const pad = x => { const l = (62 - up(x - 4)).toFixed(1), r = (62 - up(x + 4)).toFixed(1); return shape('cu', `M${x - 4} ${l}L${x + 4} ${r}v-12L${x - 4} ${(l - 12).toFixed(1)}Z`, 0.8); };
+      return box('si', 0, 74, 132, 24) + box('ox', 0, 62, 132, 12) + cu.map(x => box('cu', x - 4, 62, 8, 12, 0, 0.8)).join('') + arch('si', 28, 22) + arch('ox', 50, 12) + cu.map(pad).join('') + shape(['#ffffff', '#c2410c'], 'M18 62Q66 34 114 62Z', 1.6) + dot('dark', 66, 55, 7) + bad(119, 13, 10); },
     // 貼合前在機台內刷洗並以電漿活化，兩面才接觸
     () => box('si', 8, 22, 116, 9, 1) + box('ox', 8, 31, 116, 8) + [18, 38, 58, 78, 98, 114].map(x => box('cu', x - 4, 31, 8, 8, 0, 0.8)).join('') + box('ox', 8, 70, 116, 8) + [18, 38, 58, 78, 98, 114].map(x => box('cu', x - 4, 70, 8, 8, 0, 0.8)).join('') + box('si', 8, 78, 116, 20)
       + box('steel', 14, 45, 30, 9, 3) + [18, 24, 30, 36, 41].map(x => line(`M${x} 54v7`, INK_2, 2)).join('') + shape('water', 'M10 69q8 -8 18 -6 14 -3 22 6Z') + dot('dark', 53, 56, 2.6) + go(48, 60, 58, 48, INK_2, 1.6) + box('dark', 72, 43, 50, 6, 2) + [78, 88, 98, 108, 116].map(x => line(`M${x} 52v13`, '#6d28d9', 2, '3 2.5')).join('') + [83, 103].map(x => dot(['#ede9fe', '#6d28d9'], x, 58, 3)).join('') + go(66, 3, 66, 18, TEAL, 2.4)],
-    // 底層的熱往上烤到上方的晶粒
-    [() => box(SUBSTRATE, 0, 88, 132, 10) + balls(16, 85, 100, 10, 2.6) + box('hot', 14, 62, 104, 20) + balls(28, 58.5, 76, 8, 3) + box(['#fed7aa', '#c2410c'], 28, 34, 76, 21) + [42, 66, 90].map(x => go(x, 74, x, 40, '#c2410c', 3)).join('') + box('steel', 6, 24, 120, 7, 1) + bad(118, 14, 10),
-    // 兩側補結構矽、加導熱矽穿孔，頂部用銦片接到冷板
-    () => box(SUBSTRATE, 0, 88, 132, 10) + balls(16, 85, 100, 10, 2.6) + box('hot', 14, 62, 104, 20) + box('si', 14, 40, 22, 22) + box('si', 96, 40, 22, 22) + box('die', 36, 40, 60, 22) + [48, 58, 74, 84].map(x => box('cu', x - 2.5, 40, 5, 22, 0, 0.7)).join('') + box('al', 14, 34, 104, 6) + box('steel', 6, 14, 120, 20, 2) + [16, 38, 60, 82, 104].map(x => box('water', x, 18, 13, 9, 2)).join('') + [25, 66, 107].map(x => go(x, 74, x, 5, '#c2410c', 2.6)).join('')]
+    // 底層的熱往上烤到上方的晶粒；晶粒與金屬蓋之間的導熱材被擠到外面，留下空洞，熱就停在那裡
+    [() => box(SUBSTRATE, 0, 88, 132, 10) + balls(16, 85, 100, 10, 2.6) + shape('steel', 'M3 24H129V88H122V31H10V88H3Z') + box('hot', 14, 62, 104, 20) + balls(28, 58.5, 76, 8, 3) + box(['#fed7aa', '#c2410c'], 28, 39, 76, 16) + box(['#ffffff', '#c2410c'], 28, 31, 76, 8, 0, 1) + [[23, 11], [49, 10], [73, 10], [98, 11]].map(([x, w]) => box('al', x, 31, w, 8, 2)).join('') + [41.5, 66, 90.5].map(x => go(x, 76, x, 38.5, '#c2410c', 3)).join('') + bad(119, 11, 10),
+    // 兩側補結構矽、加導熱矽穿孔，頂部用銦片接到冷板；熱走進冷板，由水帶走
+    () => box(SUBSTRATE, 0, 88, 132, 10) + balls(16, 85, 100, 10, 2.6) + box('hot', 14, 62, 104, 20) + box('si', 14, 40, 22, 22) + box('si', 96, 40, 22, 22) + box('die', 36, 40, 60, 22) + [48, 58, 74, 84].map(x => box('cu', x - 2.5, 40, 5, 22, 0, 0.7)).join('') + box('al', 14, 34, 104, 6) + box('steel', 6, 12, 120, 22, 2) + [18.5, 39, 59.5, 80, 100.5].map(x => box('water', x, 16, 13, 9, 2)).join('') + [25, 66, 107].map(x => go(x, 76, x, 26.5, '#c2410c', 2.8)).join('')]
   ];
   const leaf = ['l1', 'l2'].map(k => para(0, 0, L(k), pw - 24, 11.5, TEAL, 'middle', 700).height), h2 = 34 + aH + 14 + Math.max(...leaf);
   ['b1', 'b2'].forEach((k, i) => {
@@ -466,12 +486,13 @@ const oneChipKillsAll = () => box(['#fde0cc', WARM], 14, 8, 122, 74, 5, 2.4) + c
 const densityByPitch = () => axes(20, 8, 118, 68) + plot(30, 10, 98, 64, u => Math.min(1, 0.028 / (0.165 + u * 0.95) ** 2), BLUE, 2.8) + [[118, 58, 1], [72, 50, 2], [46, 12, 4]].map(([x, y, n]) => box(['#ffffff', '#46566c'], x - 9, y - 9, 18, 18, 0, 1) + Array.from({ length: n * n }, (_, k) => dot(['#c2410c', ''], x - 9 + (18 / n) * (k % n + 0.5), y - 9 + (18 / n) * (Math.floor(k / n) + 0.5), 5.4 / n + 0.5, 0)).join('')).join('');
 // 同樣大小的三塊面積，接點越來越密
 const denserContacts = () => [[2, 6], [5, 2.6], [11, 1.15]].map(([n, r], i) => { const x = 6 + i * 48, y = 25; return box('ox', x, y, 40, 40, 1) + Array.from({ length: n * n }, (_, k) => dot(['#c2410c', ''], x + (40 / n) * (k % n + 0.5), y + (40 / n) * (Math.floor(k / n) + 0.5), r, 0)).join(''); }).join('') + go(16, 77, 134, 77, TEAL, 2.2);
-const COOLER = box('steel', 25, 5, 100, 15, 2) + [33, 51, 69, 87, 105].map(x => box('water', x, 9, 12, 7, 2)).join('');
-const TIERS = ms => ms.map((m, k) => box(m, 33, 68 - k * 13, 84, 11) + (k ? line(`M33 ${80 - k * 13}H117`, '#46566c', 1, '2 3') : '')).join('');
+// 冷板貼在最上層：中間只有一層薄薄的導熱材
+const COOLER = box('steel', 25, 3, 100, 19, 2) + [33, 51, 69, 87, 105].map(x => box('water', x, 6.5, 12, 8, 2)).join('') + box('al', 33, 22, 84, 3, 0, 1);
+const TIERS = ms => ms.map((m, k) => box(m, 33, 67 - k * 14, 84, 12) + (k ? line(`M33 ${80 - k * 14}H117`, '#46566c', 1, '2 3') : '')).join('');
 // 高功耗層埋在最下面：熱要穿過上方每一層才到散熱器
-const hotLayerBuried = () => COOLER + TIERS(['hot', ['#fdc99a', WARM], ['#fee0c4', WARM], ['#fff1e4', WARM]]) + go(54, 73, 54, 24, WARM, 1.8) + go(75, 73, 75, 24, WARM, 1.8) + go(96, 73, 96, 24, WARM, 1.8) + box(SUBSTRATE, 15, 79, 120, 7);
+const hotLayerBuried = () => COOLER + TIERS(['hot', ['#fdc99a', WARM], ['#fee0c4', WARM], ['#fff1e4', WARM]]) + [57, 75, 93].map(x => go(x, 74, x, 16, WARM, 2)).join('') + box(SUBSTRATE, 15, 79, 120, 7);
 // 高功耗層移到最上面，貼著散熱器
-const hotLayerOnTop = () => COOLER + TIERS(['hbm', 'hbm', 'hbm', 'hot']) + [54, 75, 96].map(x => go(x, 35, x, 21, WARM, 3.4)).join('') + box(SUBSTRATE, 15, 79, 120, 7) + good(133, 34);
+const hotLayerOnTop = () => COOLER + TIERS(['hbm', 'hbm', 'hbm', 'hot']) + [57, 75, 93].map(x => go(x, 33, x, 16, WARM, 3.4)).join('') + box(SUBSTRATE, 15, 79, 120, 7) + good(133, 35);
 // 封裝越長，翹曲高度以邊長的平方增加
 const bowByLength = () => axes(14, 8, 126, 72) + plot(14, 14, 112, 66, u => u * u, WARM, 2.4) + [[38, 62, 8, 0.3], [60, 46, 14, 0.6], [78, 22, 24, 0.92]].map(([x, y, h, u]) => { const r = h * h * 0.018; return bowed(SUBSTRATE, x, y, h, r, 4) + bowedDie('die', x, y, h, r, h * 0.55, 5) + dot(['#ffffff', WARM], 14 + 112 * u, 80 - 66 * u * u, 3.4, 1.8); }).join('');
 // 玻璃核心基板又硬又平，尺寸再大也不翹

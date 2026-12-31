@@ -83,7 +83,7 @@ function etchTransfer(spec, en, kit) {
 // ch06 電漿：左邊真空腔體裡的電漿（離子、電子、活潑原子團），右邊放大一個溝槽：原子團負責化學反應、離子提供方向
 function plasma(spec, en, kit) {
   const { L, para, breakAt, arrow, lead } = tools(spec, en, kit);
-  const electron = (x, y) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${BLUE}"/>`;
+  const electron = (x, y) => elecGlyph(x, y, 3.4); // 和圖 6.11、章節模型同一個記號：圓裡一個負號
   const radical = (x, y) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${TEAL_L}" stroke="${TEAL}"/><circle cx="${x + 3.5}" cy="${y - 3.5}" r="1.3" fill="${TEAL}"/>`;
   const head = para(184, 20, L('plasmaIs'), 340, 11.5, INK, 'middle', 700);
   const fourth = para(184, 20 + head.height, L('fourth'), 340, 11, VIOLET, 'middle', 600);
@@ -99,7 +99,7 @@ function plasma(spec, en, kit) {
     + [[86, 62], [140, 44], [182, 70], [120, 98], [204, 58], [66, 84]].map(([x, y]) => electron(x, top + y)).join('')
     + [[100, 52], [152, 84], [174, 98], [130, 60], [80, 100], [196, 40], [62, 64], [146, 100]].map(([x, y]) => radical(x, top + y)).join('')
     // 電漿裡大部分仍是沒有帶電的氣體分子（審查意見：不要畫成全是帶電粒子）
-    + [[88, 40], [160, 66], [112, 84], [184, 56], [70, 98], [206, 96], [138, 34]].map(([x, y]) => `<circle cx="${x}" cy="${top + y}" r="3.2" fill="#e2e8f0" stroke="${MUTED}"/><circle cx="${x + 5}" cy="${top + y}" r="3.2" fill="#e2e8f0" stroke="${MUTED}"/>`).join('');
+    + [[88, 40], [160, 66], [112, 84], [184, 56], [112, 34], [207, 75], [138, 34]].map(([x, y]) => `<circle cx="${x}" cy="${top + y}" r="3.2" fill="#e2e8f0" stroke="${MUTED}"/><circle cx="${x + 5}" cy="${top + y}" r="3.2" fill="#e2e8f0" stroke="${MUTED}"/>`).join('');
   svg += para(146, top - 8, L('gasIn'), 120, 11, TEAL, 'start', 600).svg;
   // 射頻電力接到下電極
   const rfY = top + 172;
@@ -125,9 +125,9 @@ function plasma(spec, en, kit) {
   const b = my + deep;
   svg += `<path d="M${zx + 24} ${my} H${zx + 98} V${b} H${zx + 160} V${my} H${zx + 234} V${b + 26} H${zx + 24} Z" fill="${TEAL_L}" stroke="${TEAL}"/>`
     + `<rect x="${zx + 24}" y="${my - 16}" width="74" height="16" fill="${RESIST}" stroke="${AMBER}"/><rect x="${zx + 160}" y="${my - 16}" width="74" height="16" fill="${RESIST}" stroke="${AMBER}"/>`
-    + [112, 129, 146].map(dx => go(zx + dx, my - 38, zx + dx, b - 11, VIOLET, 1.8) + ionGlyph(zx + dx, my - 44, 5.5)).join('')
-    // 原子團集中在溝槽底部，避免讀成側壁也被橫向蝕刻（審查意見）
-    + [[104, b - 6], [120, b - 5], [137, b - 6], [154, b - 5], [112, b - 14], [146, b - 15]].map(([dx, y]) => radical(zx + dx, y)).join('');
+    + [112, 129, 146].map(dx => go(zx + dx, my - 38, zx + dx, b - 2, VIOLET, 1.8) + ionGlyph(zx + dx, my - 44, 5.5)).join('')
+    // 原子團集中在溝槽底部，避免讀成側壁也被橫向蝕刻（審查意見）；排在三支箭頭之間，不蓋住箭頭尖端
+    + [104, 120.5, 137.5, 154].map(dx => radical(zx + dx, b - 5.5)).join('');
   svg += para(zx + 14, my - 50, L('ionsDirection'), 86, 11, VIOLET, 'start', 600).svg + para(zx + 129, ry, L('radicalsReact'), 230, 11, TEAL, 'middle', 600).svg + lead(zx + 129, b + 2, zx + 129, ry - 14);
   return { svg, height: Math.ceil(boxBottom + 8) };
 }
@@ -273,10 +273,16 @@ function etchDefects(spec, en, kit) {
   const T = tools(spec, en, kit), { L, t } = T;
   // 共同的疊層：光阻、目標材料、下一層、基板；開口是 [左緣, 寬, 底]
   const next = box(BLUE_SET, 10, 58, 130, 13) + box('si', 10, 71, 130, 13);
+  // 目標材料畫成一整塊：沿孔壁與孔底連續描邊，淺孔底下剩的材料和兩旁相連，中間沒有界線；挖穿的孔才把它分成兩塊
   const stackOf = cuts => {
     const xs = [10, ...cuts.flatMap(([x, w]) => [x, x + w]), 140];
-    let out = next + cuts.filter(c => c[2] < 58).map(([x, w, b]) => box(FILM, x, b, w, 58 - b, 0, 1)).join('');
-    for (let i = 0; i < xs.length; i += 2) out += box(FILM, xs[i], 26, xs[i + 1] - xs[i], 32) + box('res', xs[i], 14, xs[i + 1] - xs[i], 12);
+    let out = next, from = 10, d = 'M10 58V26';
+    for (const [x, w, b] of cuts) {
+      if (b < 58) d += `H${x}V${b}H${x + w}V26`;
+      else { out += shape(FILM, `${d}H${x}V58H${from}Z`); from = x + w; d = `M${from} 58V26`; }
+    }
+    out += shape(FILM, `${d}H140V58H${from}Z`);
+    for (let i = 0; i < xs.length; i += 2) out += box('res', xs[i], 14, xs[i + 1] - xs[i], 12);
     return out;
   };
   return defectSheet(T, [['under', 'underR'], ['over', 'overR'], ['cd', 'cdR'], ['particle', 'particleR'], ['loading', 'loadingR']], [
@@ -290,8 +296,8 @@ function etchDefects(spec, en, kit) {
     next + box(FILM, 63, 26, 24, 32) + shape('res', 'M63 26V20Q63 14 69 14H81Q87 14 87 20V26Z') + line('M50 58V10H100V58', SLATE, 1.4, '4 3') + go(36, 40, 60, 40, WARM, 2) + go(114, 40, 90, 40, WARM, 2),
     // 微粒：擋住蝕刻，底下留著一柱材料
     stackOf([[50, 50, 58]]) + box(FILM, 66, 40, 18, 18) + dot([WARM, '#7c2d12'], 75, 31, 10) + [56, 94].map(x => go(x, 6, x, 54, ION, 1.8)).join(''),
-    // 負載效應：密的地方挖得淺，疏的地方挖得深
-    '<g transform="translate(0 4)">' + stackOf([[18, 10, 42], [36, 10, 42], [54, 10, 42], [104, 18, 58]]) + line('M14 42H70', WARM, 1.6, '3 2') + line('M98 58H130', WARM, 1.6, '3 2') + '</g>' + t(41, 13, L('dense'), 11, INK_2, 'middle', 700) + t(113, 13, L('sparse'), 11, INK_2, 'middle', 700)
+    // 負載效應：密的地方挖得淺，疏的地方挖得深；孔底各描一段紅線，兩邊高低一眼可比
+    '<g transform="translate(0 4)">' + stackOf([[18, 10, 42], [36, 10, 42], [54, 10, 42], [104, 18, 58]]) + line('M18 42H28M36 42H46M54 42H64M104 58H122', WARM, 2.4) + '</g>' + t(41, 13, L('dense'), 11, INK_2, 'middle', 700) + t(113, 13, L('sparse'), 11, INK_2, 'middle', 700)
   ]);
 }
 
@@ -322,29 +328,37 @@ function boschClauses(spec, en, kit) {
       + leaf(x + cw / 2, top + ah + 24 + nh + 2, i + 1).svg;
   });
   // 下半：三步循環；三格靠近，連同回頭線寬度不超過 344，手機上整個循環是一塊
-  const y0 = py + 40, px = [40, 158, 276], hw = pw / 2 - 2;
-  const bowl = (c, d = 40) => `M${c - 17} ${y0 + 12} C${c - 17} ${y0 + d}, ${c + 17} ${y0 + d}, ${c + 17} ${y0 + 12}`;
+  // 三格是同一個孔：上面一圈是上一輪留下的扇形，下面一圈是這一輪；每輪挖出一個圓弧，重複下去就是右邊的長孔
+  const y0 = py + 40, px = [40, 158, 276], hw = pw / 2, blockH = 78;
+  const R = 20, m = 15, half1 = Math.sqrt(R * R - m * m), Rf = R - 1.5, mf = Math.sqrt(Rf * Rf - half1 * half1); // 圓半徑、開口半寬；保護膜是同一條曲線往孔內縮 1.5
+  const yT = y0 + 12, yC = yT + 2 * half1, yB = yC + half1, n = v => v.toFixed(1); // 矽表面、兩圈相接的尖角、第二圈的圓心
+  // 孔壁：由左上往下繞到右上；step C 的孔底再往下陷一點
+  const cavity = (c, dug) => `M${c - m} ${yT} A${R} ${R} 0 0 0 ${c - m} ${n(yC)} ` + (dug ? `A${R} ${R} 0 0 0 ${c - 8} ${n(yB + Math.sqrt(R * R - 64))} Q${c} ${n(yB + R + 7)} ${c + 8} ${n(yB + Math.sqrt(R * R - 64))} A${R} ${R} 0 0 0 ${c + m} ${n(yC)}` : `A${R} ${R} 0 1 0 ${c + m} ${n(yC)}`) + ` A${R} ${R} 0 0 0 ${c + m} ${yT}`;
+  // 保護膜：old 只剩上一圈側壁；all 連遮罩、側壁、孔底全部蓋住；side 是孔底與遮罩頂面被離子打掉之後
   const film = (c, part) => {
-    const all = part === 'all';
-    const left = `M${all ? `${c - hw} ${y0 + 3.2} H${c - 12.6}` : `${c - 12.6} ${y0 + 4}`} V${y0 + 12.6} H${c - 15.8} C${c - 15.8} ${y0 + 24}, ${c - 13} ${y0 + 31}, ${c - 7} ${y0 + 33.5}`;
-    const right = `M${all ? `${c + hw} ${y0 + 3.2} H${c + 12.6}` : `${c + 12.6} ${y0 + 4}`} V${y0 + 12.6} H${c + 15.8} C${c + 15.8} ${y0 + 24}, ${c + 13} ${y0 + 31}, ${c + 7} ${y0 + 33.5}`;
-    return `<path d="${left} ${part === 'all' ? `Q${c} ${y0 + 36.5} ${c + 7} ${y0 + 33.5}` : ''} ${right}" fill="none" stroke="${VIOLET}" stroke-width="2.2"/>`;
+    const wall = `V${yT} L${n(c - mf)} ${yT} A${Rf} ${Rf} 0 0 0 ${n(c - mf)} ${n(yC)}`, back = `A${Rf} ${Rf} 0 0 0 ${n(c + mf)} ${yT} L${c + m - 1.5} ${yT} V`;
+    const open = n(yB + Math.sqrt(Rf * Rf - 81));
+    const d = part === 'all' ? `M${c - hw} ${y0 + 2.5} H${c - m + 1.5} ${wall} A${Rf} ${Rf} 0 1 0 ${n(c + mf)} ${n(yC)} ${back}${y0 + 2.5} H${c + hw}`
+      : part === 'old' ? `M${c - m + 1.5} ${y0 + 4} ${wall} M${n(c + mf)} ${n(yC)} ${back}${y0 + 4}`
+        : `M${c - m + 1.5} ${y0 + 4} ${wall} A${Rf} ${Rf} 0 0 0 ${c - 9} ${open} M${c + 9} ${open} A${Rf} ${Rf} 0 0 0 ${n(c + mf)} ${n(yC)} ${back}${y0 + 4}`;
+    return `<path d="${d}" fill="none" stroke="${VIOLET}" stroke-width="2.2" stroke-linejoin="round"/>`;
   };
   let band = '';
   px.forEach((x, i) => {
     const c = x + pw / 2;
-    band += `<rect x="${x}" y="${y0 + 12}" width="${pw}" height="50" fill="${SI}" stroke="${INK_2}"/>`
-      + `<path d="${bowl(c)} V${y0 + 10.5} H${c - 17} Z" fill="#ffffff"/><path d="${bowl(c)}" fill="none" stroke="${INK_2}"/>`;
-    if (i === 2) band += `<path d="M${c - 8} ${y0 + 32} Q${c} ${y0 + 46} ${c + 8} ${y0 + 32} Z" fill="#ffffff" stroke="${INK_2}"/><rect x="${c - 7}" y="${y0 + 30}" width="14" height="4" fill="#ffffff"/>`;
-    band += `<rect x="${x}" y="${y0 + 4}" width="${pw / 2 - 12}" height="8" fill="#94a3b8" stroke="${INK_2}"/><rect x="${c + 12}" y="${y0 + 4}" width="${pw / 2 - 12}" height="8" fill="#94a3b8" stroke="${INK_2}"/>`;
-    if (i === 0) band += [[c - 6, y0 + 22], [c + 7, y0 + 18], [c, y0 + 28], [c - 11, y0 + 15], [c + 12, y0 + 26], [c - 3, y0 - 4], [c + 9, y0 - 8]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2.4" fill="${TEAL_L}" stroke="${TEAL}"/>`).join('');
-    if (i === 1) band += film(c, 'all');
-    if (i === 2) band += film(c, 'side') + [-4, 4].map(d => thinArrow(c + d, y0 - 16, c + d, y0 + 40, VIOLET, 1.2)).join('');
-    band += mark(x + 2, y0 + 2, 'ABC'[i]) + stepText(c, y0 + 78, ['sA', 'sB', 'sC'][i]).svg;
-    if (i < 2) band += go(x + pw + 3, y0 + 38, px[i + 1] - 2, y0 + 38, AMBER, 1.8);
+    band += `<rect x="${x}" y="${yT}" width="${pw}" height="${blockH}" fill="${SI}" stroke="${INK_2}"/>`
+      + `<path d="${cavity(c, i === 2)} V${y0 + 10} H${c - m} Z" fill="#ffffff"/><path d="${cavity(c, i === 2)}" fill="none" stroke="${INK_2}"/>`
+      + `<rect x="${x}" y="${y0 + 4}" width="${pw / 2 - m}" height="8" fill="#94a3b8" stroke="${INK_2}"/><rect x="${c + m}" y="${y0 + 4}" width="${pw / 2 - m}" height="8" fill="#94a3b8" stroke="${INK_2}"/>`
+      + film(c, ['old', 'all', 'side'][i]);
+    // 等向性蝕刻：碎片往左、右、下都在挖
+    if (i === 0) band += [[-R + 1, 0], [R - 1, 0], [0, R - 1]].map(([a, b]) => thinArrow(c + a * 0.3, yB + b * 0.3, c + a, yB + b, TEAL, 1.4)).join('')
+      + [[-9, yB - 9], [9, yB - 9], [-10, yB + 10], [10, yB + 10], [0, yB], [-5, yT + 9], [6, yT + 15], [-3, y0 - 5], [7, y0 - 10]].map(([a, b]) => `<circle cx="${c + a}" cy="${n(b)}" r="2.6" fill="${TEAL_L}" stroke="${TEAL}"/>`).join('');
+    if (i === 2) band += [-4.5, 4.5].map(d => thinArrow(c + d, y0 - 16, c + d, yB + R + 0.5, VIOLET, 1.3)).join('');
+    band += mark(x + 2, y0 + 2, 'ABC'[i]) + stepText(c, yT + blockH + 17, ['sA', 'sB', 'sC'][i]).svg;
+    if (i < 2) band += go(x + pw + 3, y0 + 52, px[i + 1] - 2, y0 + 52, AMBER, 1.8);
   });
   const textH = Math.max(...['sA', 'sB', 'sC'].map(k => stepText(0, 0, k).height));
-  const ly = y0 + 78 + textH + 6, ca = px[0] + pw / 2, cc = px[2] + pw / 2;
+  const ly = yT + blockH + 17 + textH + 3, ca = px[0] + pw / 2, cc = px[2] + pw / 2;
   band += `<path d="M${cc} ${ly} V${ly + 12} H${ca} V${ly + 4}" fill="none" stroke="${AMBER}" stroke-width="1.6"/>` + arrow(ca, ly + 6, ca, ly - 1, AMBER, 1.6)
     + `<rect x="${(ca + cc) / 2 - 46}" y="${ly + 4}" width="92" height="16" fill="#ffffff"/>` + t((ca + cc) / 2, ly + 16, L('step'), 11, AMBER, 'middle', 800);
   // 右：多次循環後的直孔，側壁一串向矽內凹的小弧
@@ -403,23 +417,31 @@ function etchLaws(spec, en, kit) {
       + `<rect x="${wide[0] + 6}" y="${esl - 22}" width="19" height="19" rx="4" fill="#ffffff"/>` + icon('clock', wide[0] + 7, esl - 21, 17, TEAL);
   }
   // ── 原子層蝕刻 ──
-  const pw = 184, ax = [8, 180, 430], ly = ay + 74, sp = 15, r = 6;
+  const pw = 184, ax = [8, 180], ly = ay + 74, sp = 15, r = 6;
   let band = '';
   const atom = (x, y, mod) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${SI}" stroke="${INK_2}"/>` + (mod ? `<circle cx="${x + 4.5}" cy="${y - 4.5}" r="2.6" fill="${TEAL_L}" stroke="${TEAL}"/>` : '');
   ax.forEach((x, i) => {
     const lx = x + pw / 2 - 3.5 * sp;
     band += `<path d="M${x + 14} ${ly - r - 3} H${x + pw - 14}" stroke="${INK_2}" stroke-dasharray="4 3"/>`;
-    for (let row = 0; row < 4; row++) for (let col = 0; col < 8; col++) {
-      if (i === 2 && row === 0) continue;
-      band += atom(lx + col * sp, ly + row * sp, i === 0 && row === 0);
-    }
+    for (let row = 0; row < 4; row++) for (let col = 0; col < 8; col++) band += atom(lx + col * sp, ly + row * sp, i === 0 && row === 0);
     // 單做其中一步，原子一顆都沒少：各打一個叉
-    if (i < 2) band += bad(lx + 7 * sp + 20, ly + 1.5 * sp);
+    band += bad(lx + 7 * sp + 20, ly + 1.5 * sp);
     if (i === 0) band += [0, 1, 2, 3].map(k => `<circle cx="${lx + 10 + k * 30}" cy="${ly - 26 - (k % 2) * 6}" r="2.6" fill="${TEAL_L}" stroke="${TEAL}"/><circle cx="${lx + 15 + k * 30}" cy="${ly - 26 - (k % 2) * 6}" r="2.6" fill="${TEAL_L}" stroke="${TEAL}"/>`).join('');
     if (i === 1) band += [0, 1, 2].map(k => ionGlyph(lx + 18 + k * 42, ly - 34) + thinArrow(lx + 18 + k * 42, ly - 28, lx + 18 + k * 42, ly - r - 5, VIOLET, 1.4)).join('');
-    if (i === 2) band += [[lx + 20, ly - 20], [lx + 62, ly - 28], [lx + 100, ly - 18]].map(([a, b]) => atom(a, b, true) + thinArrow(a, b - 8, a, b - 18, INK_2, 1)).join('')
-      + dim(lx + 7 * sp + 14, ly - r - 3, lx + 7 * sp + 14, ly + sp - r - 1, RED);
   });
+  // 兩步交替：同一塊晶體先蓋上一層改質氣體，再用低能離子把改質過的那一層打掉；回頭箭頭是下一個循環
+  const ls = [384, 506], end = 5 * sp, gas = (x, y) => [0, 5].map(d => `<circle cx="${x + d}" cy="${y}" r="2.6" fill="${TEAL_L}" stroke="${TEAL}"/>`).join('');
+  ls.forEach((lx, i) => {
+    band += `<path d="M${lx - 12} ${ly - r - 3} H${lx + end + (i ? 24 : 12)}" stroke="${INK_2}" stroke-dasharray="4 3"/>`;
+    for (let row = 0; row < 4; row++) for (let col = 0; col < 6; col++) if (row || !i || col < 2) band += atom(lx + col * sp, ly + row * sp, !row);
+    if (!i) band += [0, 1, 2].map(k => gas(lx + 5 + k * 30, ly - 26 - (k % 2) * 6)).join('');
+    else band += [0, 1].map(k => ionGlyph(lx + k * sp, ly - 36, 5) + thinArrow(lx + k * sp, ly - 30, lx + k * sp, ly - r - 1, VIOLET, 1.4)).join('')
+      + [[2, 17], [3, 29], [4, 18], [5, 28]].map(([k, up]) => atom(lx + k * sp + 3, ly - up, true) + thinArrow(lx + k * sp + 3, ly - up - 8, lx + k * sp + 3, ly - up - 17, INK_2, 1)).join('')
+      + dim(lx + end + 18, ly - r - 3, lx + end + 18, ly + sp - r - 1, RED);
+  });
+  const mid = (ls[0] + ls[1] + end) / 2, back = ly + 3 * sp + r + 4;
+  band += go(ls[0] + end + 15, ly + 1.5 * sp, ls[1] - 13, ly + 1.5 * sp, TEAL, 2)
+    + line(`M${ls[1] + end / 2} ${back}V${back + 9}H${ls[0] + end / 2}V${back + 6}`, TEAL, 1.8) + go(ls[0] + end / 2, back + 8, ls[0] + end / 2, back - 1, TEAL, 1.8);
   const ty = ly + 3 * sp + 26;
   band += para(ax[0] + pw / 2, ty, L('modA'), pw - 10, 11, INK, 'middle', 600).svg;
   // B 的說明：文字、離子符號、文字（離子符號代替待決的 Ar⁺）
@@ -431,9 +453,9 @@ function etchLaws(spec, en, kit) {
   band += `<path d="M${ax[0] + 20} ${by - 6} V${by} H${ax[1] + pw - 20} V${by - 6}" fill="none" stroke="${RED}" stroke-width="1.3"/>`
     // 英文整句已經是否定句（Neither…nor…），前面再放叉會變成雙重否定，只有中文「均不蝕刻」帶叉
     + (en ? t((ax[0] + ax[1] + pw) / 2, by + 18, L('none'), 11, RED, 'middle', 800) : xmark((ax[0] + ax[1] + pw) / 2 - 40, by + 14, 4, RED) + t((ax[0] + ax[1] + pw) / 2 - 30, by + 18, L('none'), 11, RED, 'start', 800));
-  const alt = para(ax[2] + pw / 2, ty, L('alt'), pw - 10, 11, TEAL, 'middle', 800), per = para(ax[2] + pw / 2, ty + alt.height, L('perCycle'), pw - 10, 11, RED, 'middle', 700);
+  const alt = para(mid, ty + 11, L('alt'), pw - 10, 11, TEAL, 'middle', 800), per = para(mid, ty + 11 + alt.height, L('perCycle'), pw - 10, 11, RED, 'middle', 700);
   band += alt.svg + per.svg;
-  const bottom = Math.max(by + 24, ty + alt.height + per.height) + 34;
+  const bottom = Math.max(by + 24, ty + 11 + alt.height + per.height - 8) + 34;
   svg += frame2(16, ay, 608, bottom - ay, 'b3', 'l3') + band;
   return { svg: wideBranches(svg), height: bottom + 12 };
 }
@@ -520,17 +542,17 @@ const rieProfile = () => shape('si', 'M8 84V66H16V34H25V66H34V34H43V66H52V34H61V
 const cryoHole = () => Array.from({ length: 11 }, (_, i) => box(i % 2 ? 'nit' : 'ox', 12, 18 + i * 4.6, 126, 4.6, 0, 0.7)).join('') + box('gate', 12, 9, 126, 9)
   + [40, 72, 104].map(x => box(['#ffffff', null], x, 8, 7, 59) + line(`M${x} 9V67H${x + 7}V9`, SLATE, 1.1) + go(x + 3.5, 3, x + 3.5, 64, VIOLET, 1.3)).join('')
   + box('water', 6, 71, 138, 14, 3) + [28, 75, 122].map(x => line(`M${x} 73.5v9M${x - 4} 75.8l8 4.4M${x + 4} 75.8l-8 4.4`, BLUE, 1.2)).join('');
-// 波希法：矽裡的深孔，側壁是一圈圈小弧；左孔已填銅、右孔剛挖好
+// 波希法：矽裡的深孔，側壁是一圈圈小弧；三個孔同時挖，遮罩各開一個口
 const scallopVia = () => {
   const hole = (x, w, m) => {
-    let d = `M${x} 18`;
+    let d = `M${x} 17V18`; // 開口不封口：孔口沒有薄膜，離子直接進去
     for (let k = 0; k < 6; k++) d += `Q${x - 4} ${22.5 + k * 9} ${x} ${27 + k * 9}`;
     d += `Q${x} 79 ${x + w / 2} 79Q${x + w} 79 ${x + w} 72`;
     for (let k = 5; k >= 0; k--) d += `Q${x + w + 4} ${22.5 + k * 9} ${x + w} ${18 + k * 9}`;
-    return shape(m, d + 'Z');
+    return shape(m, d + 'V17');
   };
-  return box('si', 10, 18, 130, 67) + hole(34, 16, 'cu') + hole(67, 16, ['#ffffff', VIOLET]) + hole(100, 16, ['#ffffff', VIOLET])
-    + [[10, 57], [83, 17], [116, 24]].map(([x, w]) => box('gate', x, 11, w, 7)).join('') + [75, 108].map(x => go(x, 3, x, 68, VIOLET, 1.4)).join('');
+  return box('si', 10, 18, 130, 67) + [34, 67, 100].map(x => hole(x, 16, ['#ffffff', VIOLET])).join('')
+    + [[10, 24], [50, 17], [83, 17], [116, 24]].map(([x, w]) => box('gate', x, 11, w, 7)).join('') + [42, 75, 108].map(x => go(x, 3, x, 68, VIOLET, 1.4)).join('');
 };
 // 選擇性釋放：左邊矽與矽鍺交疊，右邊只把矽鍺掏空，留下懸空的矽片與兩側的內間隔壁
 const sheetRelease = () => {

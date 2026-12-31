@@ -175,8 +175,8 @@ export const SECTION_DIAGRAMS = [
     "sourcedNumbers": true,
     "sourceZh": "數值出自本段正文；立方體裡的點數與機台構造都是示意。",
     "sourceEn": "Values come from this section. Dot counts and the tool layout are schematic.",
-    "phone": "20 8 296 237;331 8 295 274;14 309 126 38;47.5 356 107.5 72 + 192.5 356 218 108;v 464 354 151 79",
-    "phoneEn": "20 8 296 281;331 8 295 301;14 338 180 52;14 399 162 73;192.5 399 218 122;v 464 397 151 79",
+    "phone": "20 8 296 237;331 8 295 274;14 309 126 38;47.5 348.5 107.5 80;v@108 193 348.5 220 124;v@234-175 463 348.5 156 92.5",
+    "phoneEn": "20 8 296 281;331 8 295 301;14 338 180 52;14 398 162 78;v@108 193 392 220 138;v@234-175 463 392 156 92.5",
     "captionZh": "無塵室要多乾淨、晶圓經過的地方，以及進無塵室前要做什麼",
     "captionEn": "How clean a cleanroom must be, the wafer path, and the steps before entering",
     "labels": [
@@ -313,8 +313,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "The lifeblood of the fab: facilities",
     "type": "pictorial",
     "draw": "facilities",
-    "phone": "14.5 10 343.5 430;360 48 265.4 368.4",
-    "phoneEn": "14.5 10 343.5 471;360 48 265.4 409.4",
+    "phone": "14.5 10 345 430;363.5 48 262 340",
+    "phoneEn": "14.5 10 345 471;363.5 48 262 354",
     "captionZh": "廠務供應機台的資源，以及要處理的廢氣廢液",
     "captionEn": "What the facilities team supplies to a tool, and the waste it handles",
     "labels": [
@@ -411,8 +411,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "How a fab measures its performance",
     "type": "pictorial",
     "draw": "cycleTime",
-    "phone": "14 10 330 40;14.5 58.8 199 289;220.5 58.8 199 289;426.5 58.8 199 289",
-    "phoneEn": "14 10 330 54;14.5 73 199 318;220.5 73 199 318;426.5 73 199 318",
+    "phone": "14 10 330 40;14.5 58.8 199 289;220.5 58.8 199 237.6;426.5 58.8 199 237.6",
+    "phoneEn": "14 10 330 54;14.5 73 199 318;220.5 73 199 252;426.5 73 199 237.8",
     "captionZh": "拉長生產週期的三件事：排隊、插隊與沒湊滿就開機",
     "captionEn": "Three things that stretch cycle time: queues, hot lots and early batch runs",
     "labels": [

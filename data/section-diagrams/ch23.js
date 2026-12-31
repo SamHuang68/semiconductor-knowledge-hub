@@ -74,8 +74,6 @@ export const SECTION_DIAGRAMS = [
     "draw": "waferHistory",
     "captionZh": "晶圓履歷在良率、機台與客戶問題上的用途",
     "captionEn": "How the wafer history is used for yield, tool and customer problems",
-    "phone": "16 12 236 185.4;267 10 71 18;276 37 342 90;276 141 342 60;545 220 68 17 > 27 247 58 30;504 247.5 116 47 > 376 247.5 116 47;v 249 247.5 115 47 > 120 247.5 116 47",
-    "phoneEn": "16 12 236 242.6;267 10 113 18;276 37 342 90;276 141 342 60;455 271 158 17 > 27 298 73 31;504 298 116 61.5 > 376 298 116 61.5;v 249 298 115 61.5 > 120 298 116 61.5",
     "labels": [
       {
         "key": "root",
@@ -712,7 +710,6 @@ export const SECTION_DIAGRAMS = [
     "sourcedNumbers": true,
     "captionZh": "晶圓廠的規模大到只能靠系統指揮和記錄",
     "captionEn": "A fab is too large to keep in anyone's head, so systems direct and record it",
-    "phone": "none",
     "sourceZh": "「24 小時」出自本段第一句；數千、數百到上千、上千照正文的概數寫。",
     "sourceEn": "The 24 hours comes from the opening paragraph of this section; thousands, hundreds to more than a thousand, and more than a thousand are rough counts in the text.",
     "labels": [

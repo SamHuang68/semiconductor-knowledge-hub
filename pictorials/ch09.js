@@ -209,11 +209,11 @@ function qtimeBar(spec, en, kit) {
 
 // ch09 常見異常：五張卡片，每張是一個清洗異常的小圖、名稱與結果；版式沿用其他章的異常卡
 function cleanDefects(spec, en, kit) {
-  // 共同的結構：基板上一層薄膜與兩根細高圖形，虛線是薄膜該有的高度
-  const si = (x = 10, w = 130) => box('si', x, 66, w, 16), film = (h = 14) => box('die', 10, 66 - h, 130, h), dirt = (x, y, r = 4) => dot(['#64748b', INK], x, y, r, 1);
+  // 共同的結構：基板上一層氧化膜（與本章其他圖同色）；細高圖形由矽基板長出來、穿過薄膜，虛線是薄膜該有的高度
+  const si = (x = 10, w = 130) => box('si', x, 66, w, 16), film = (h = 14) => box('ox', 10, 66 - h, 130, h), dirt = (x, y, r = 4) => dot(['#64748b', INK], x, y, r, 1);
   const drop = (x, y) => shape('water', `M${x} ${y}c-5 8 -7 10 -7 14a7 7 0 0 0 14 0c0 -4 -2 -6 -7 -14z`);
   return defectSheet(tools(spec, en, kit), [['more', 'moreR'], ['water', 'waterR'], ['metal', 'metalR'], ['film', 'filmR'], ['collapse', 'collapseR']], [
-    si() + film() + line('M5 52H145', SLATE, 1.3, '4 3') + [50, 88].map(x => box('si', x, 14, 12, 38)).join(''),
+    film() + shape('si', 'M10 82V66H42V12H54V66H96V12H108V66H140V82Z') + line('M5 52H39M57 52H93M111 52H145', SLATE, 1.3, '4 3'),
     // 清洗後微粒反而增加：左邊是洗之前，右邊是洗之後
     si(8, 54) + si(88, 54) + dirt(24, 62) + dirt(45, 62) + go(67, 74, 83, 74, TEAL, 2) + drop(75, 40) + [[94, 62], [103, 62], [112, 62], [121, 62], [130, 62], [137, 62], [99, 55], [117, 55], [127, 55]].map(([x, y]) => dirt(x, y)).join(''),
     // 水痕：水滴乾掉後留下一圈殘留
@@ -222,8 +222,8 @@ function cleanDefects(spec, en, kit) {
     si() + film() + [18, 34, 50, 66, 84, 101, 117, 132].map((x, i) => dot('cu', x, 48 + (i % 3) * 5, 4.6, 1.3)).join('') + [42, 92].map(x => dot('cu', x, 71, 4.6, 1.3) + go(x, 32, x, 62, WARM, 1.8)).join(''),
     // 薄膜被吃掉太多：剩下的膜低於虛線
     si() + film(4) + line('M5 40H145', SLATE, 1.3, '4 3') + [36, 75, 114].map(x => go(x, 41, x, 59, WARM, 2)).join(''),
-    // 圖形倒塌：兩根細高圖形頂端靠在一起
-    si() + film() + shape('si', 'M44 52L66 14H76L58 52Z') + shape('si', 'M106 52L84 14H74L92 52Z') + `<circle cx="75" cy="17" r="14" fill="none" stroke="${WARM}" stroke-width="1.8" stroke-dasharray="4 2.5"/>`
+    // 圖形倒塌：兩根細高圖形之間還有殘水，被凹下的液面拉彎、頂端靠在一起
+    film() + shape(['#a5dff0', '#0e7490'], 'M48 52L59 36Q75 52 91 36L102 52Z') + shape('si', 'M10 82V66H42C42 42 58 36 63 13H75C71 38 54 44 54 66H96C96 44 79 38 75 13H87C92 36 108 42 108 66H140V82Z') + `<circle cx="75" cy="17" r="14" fill="none" stroke="${WARM}" stroke-width="1.8" stroke-dasharray="4 2.5"/>`
   ]);
 }
 
@@ -288,7 +288,7 @@ function cleanClauses(spec, en, kit) {
 }
 
 // ch09 定量物理定律：取代毛細力的分支方框，根、根的說明、水與超臨界二氧化碳兩支及結果照搬。
-// 左：水只剩結構之間、液面低於頂端呈下凹的彎月面，兩根細高結構上半段被拉向彼此、頂端貼住；
+// 左：水只剩結構之間、液面低於頂端呈下凹的彎月面，拉力在液面碰到側壁的地方，兩根細高結構由原本直立（虛線）被拉向彼此、頂端貼住；
 // 右：超臨界二氧化碳均勻充滿結構之間與上方，沒有液面線，結構直立。技術審查修正：不放表面張力與深寬比的數字
 function dryCollapse(spec, en, kit) {
   const { L, t, para, arrow, lead } = tools(spec, en, kit);
@@ -297,23 +297,25 @@ function dryCollapse(spec, en, kit) {
   const top = 24 + r1.height + r2.height + 14, pw = 296, xs = [16, 328];
   const heads = [para(0, 0, L('b1'), pw - 24, 12, INK, 'middle', 800), para(0, 0, L('b2'), pw - 24, 12, INK, 'middle', 800)], hh = Math.max(...heads.map(p => p.height));
   const res = [para(0, 0, L('l1'), pw - 24, 11, RED, 'middle', 700), para(0, 0, L('l2'), pw - 24, 11, TEAL, 'middle', 700)], rh = Math.max(...res.map(p => p.height));
-  const ch = 20 + hh + 150 + rh + 14;
+  const ch = 20 + hh + 174 + rh + 14;
   xs.forEach((x, i) => {
-    const cx = x + pw / 2, base = top + 20 + hh + 130, H = 100;
+    const cx = x + pw / 2, base = top + 20 + hh + 154, H = 128;
     svg += card(x, top, pw, ch, '#ffffff', LINE) + para(cx, top + 22, L(i ? 'b2' : 'b1'), pw - 24, 12, i ? VIOLET : BLUE, 'middle', 800).svg
       + `<rect x="${x + 40}" y="${base}" width="${pw - 80}" height="14" fill="${SI}" stroke="${INK_2}"/>`;
-    const p1 = cx - 34, p2 = cx + 34, pwid = 14;
+    // 兩張卡片的結構位置、寬高相同：內側間距 70，每根寬 16
+    const p1 = cx - 51, p2 = cx + 51, pwid = 16, upright = extra => [p1, p2 - pwid].map(px => `<rect x="${px}" y="${base - H}" width="${pwid}" height="${H}" ${extra}/>`).join('');
     if (!i) {
-      // 水：液面低於頂端，彎月面下凹；結構上半段彎向彼此，頂端貼住
-      svg += `<path d="M${p1 + 10} ${base} V${base - 34} Q${cx} ${base - 18} ${p2 - 10} ${base - 34} V${base} Z" fill="${BLUE_L}" stroke="${BLUE}"/>`
-        + `<path d="M${p1} ${base} C${p1} ${base - 50}, ${cx - 18} ${base - 70}, ${cx - 15} ${base - H} H${cx} C${cx - 4} ${base - 70}, ${p1 + pwid} ${base - 50}, ${p1 + pwid} ${base} Z" fill="${SI}" stroke="${INK_2}"/>`
-        + `<path d="M${p2} ${base} C${p2} ${base - 50}, ${cx + 18} ${base - 70}, ${cx + 15} ${base - H} H${cx} C${cx + 4} ${base - 70}, ${p2 - pwid} ${base - 50}, ${p2 - pwid} ${base} Z" fill="${SI}" stroke="${INK_2}"/>`
-        + arrow(p1 + 16, base - 28, p1 + 30, base - 28, RED, 1.5) + arrow(p2 - 16, base - 28, p2 - 30, base - 28, RED, 1.5)
-        + lead(cx + 8, base - 25, cx + 46, base - 46) + t(cx + 48, base - 48, L('men'), 10, BLUE, 'start', 700);
+      // 水：液面低於頂端，彎月面下凹；側壁貼著液面的地方被往內拉，結構上半段彎向彼此、頂端貼住。d 為 1 是左邊那根、-1 是右邊那根
+      const bent = d => `<path d="M${cx - d * 51} ${base}C${cx - d * 51} ${base - 58} ${cx - d * 24} ${base - 82} ${cx - d * 17} ${base - H}H${cx}C${cx - d * 7} ${base - 78} ${cx - d * 35} ${base - 54} ${cx - d * 35} ${base}Z" fill="${SI}" stroke="${INK_2}"/>`;
+      const wy = base - 66;
+      svg += upright(`fill="none" stroke="${MUTED}" stroke-dasharray="4 3"`)
+        + `<path d="M${cx - 42} ${base - 0.5}L${cx - 29} ${wy - 2}Q${cx} ${wy + 26} ${cx + 29} ${wy - 2}L${cx + 42} ${base - 0.5}H${cx - 42}Z" fill="${BLUE_L}"/>` + line(`M${cx - 29} ${wy - 2}Q${cx} ${wy + 26} ${cx + 29} ${wy - 2}`, BLUE, 2) + bent(1) + bent(-1)
+        + [1, -1].map(d => go(cx - d * 27, wy + 22, cx - d * 7, wy + 22, RED, 2.6)).join('')
+        + lead(cx, wy + 14, cx, base - 21) + t(cx, base - 9, L('men'), 11, BLUE, 'middle', 700);
     } else {
       // 超臨界：整個區域均勻淡色，沒有液面線；結構直立
       svg += `<rect x="${x + 40}" y="${base - H - 16}" width="${pw - 80}" height="${H + 16}" fill="${PLASMA}" fill-opacity=".8"/>`
-        + [p1, p2 - pwid].map(px => `<rect x="${px}" y="${base - H}" width="${pwid}" height="${H}" fill="${SI}" stroke="${INK_2}"/>`).join('');
+        + upright(`fill="${SI}" stroke="${INK_2}"`);
     }
     svg += para(cx, top + ch - rh - 4, L(i ? 'l2' : 'l1'), pw - 24, 11, i ? TEAL : RED, 'middle', 700).svg;
   });
@@ -332,14 +334,17 @@ function cleanFailures(spec, en, kit) {
   const ringMol = (x, y) => shape(['#99f6e4', TEAL], `M${x} ${y - 5}L${x + 4.8} ${y - 1.5}L${x + 3} ${y + 4}H${x - 3}L${x - 4.8} ${y - 1.5}Z`, 1.3) + line(`M${x} ${y + 4}v3`, TEAL, 1.3);
   const rows = [
     ['b1', 'l1', 'paired',
-      () => ground + [[18, 48], [92, 122]].map(([a, b]) => `<path d="M${a + 7} 74V48Q${(a + b + 9) / 2} 64 ${b + 2} 48V74Z" fill="#a5dff0" stroke="#0e7490" stroke-width="1.3"/>` + fin(a, 6) + fin(b, -6) + go(a + 9, 34, a + 18, 34, WARM, 1.8) + go(b, 34, b - 9, 34, WARM, 1.8)).join(''),
+      // 拉力畫在液面碰到鰭片側壁的地方
+      () => ground + [[10, 51], [90, 131]].map(([a, b]) => `<path d="M${a + 8} 74V40Q${(a + b + 9) / 2} 58 ${b + 1} 40V74Z" fill="#a5dff0" stroke="#0e7490" stroke-width="1.3"/>` + fin(a, 11) + fin(b, -11) + go(a + 11.5, 55, a + 23, 55, WARM, 2.2) + go(b - 2.5, 55, b - 14, 55, WARM, 2.2)).join(''),
       () => box('low', 8, 8, 134, 74, 3, 1) + [18, 50, 82, 114].map(x => box('si', x, 13, 9, 64, 0, 1.2) + box('si', x + 9.6, 13, 9, 64, 0, 1.2) + `<rect x="${x - 3}" y="10.5" width="24.6" height="69" rx="4" fill="none" stroke="${WARM}" stroke-width="1.4" stroke-dasharray="4 2.5"/>`).join(''),
       () => '<path d="M62 74C78 72 80 28 100 25H144V74Z" fill="#a5dff0" stroke="#0e7490" stroke-width="1.3"/>' + ground + [14, 40, 66, 92, 118].map(x => fin(x, 0, 34)).join('') + shape('steel', 'M24 4h16l6 10l-8 6l-12 -8z', 1.2) + [[44, 24], [52, 20], [56, 30], [66, 26]].map(([x, y]) => dot(['#c4b5fd', '#6d28d9'], x, y, 2.6, 1)).join('') + go(100, 13, 134, 13, TEAL, 2.2)],
     ['b2', 'l2', 'ring',
       () => box('si', 6, 60, 138, 24) + shape('water', 'M36 60C30 28 52 18 75 18S120 28 114 60Z', 1.5) + [[30, 1], [120, -1]].map(([x, s]) => shape(['#475569', INK], `M${x - 7 * s} 60Q${x + 2 * s} 50 ${x + 14 * s} 60Z`, 1)).join('') + [[22, 20, 42, 34], [128, 20, 108, 34]].map(([a, b, c, d]) => dot(['#bae6fd', BLUE], a - 3, b - 4, 3, 1.1) + dot(['#bae6fd', BLUE], a + 3, b - 4, 3, 1.1) + go(a, b + 1, c, d, BLUE, 1.7)).join('') + [62, 75, 88].map(x => go(x, 15, x, 4, SLATE, 1.5)).join(''),
       () => box('si', 8, 8, 134, 74, 3) + '<circle cx="75" cy="45" r="26" fill="#e8edf3" stroke="#475569" stroke-width="7"/><circle cx="75" cy="45" r="29.5" fill="none" stroke="#0f172a" stroke-width=".9"/>',
-      () => shape('water', 'M8 54H42V82H8Z', 0.4) + line('M6 42V84H44V42', SLATE, 2.4) + line('M8 54H42', '#0e7490', 1.4) + box(['#ffffff', SLATE], 108, 40, 36, 44, 3, 1.6) + [[118, 52], [134, 58], [122, 70]].map(([x, y]) => dot(['#c7d2fe', '#4338ca'], x - 2.6, y, 2.6, 1) + dot(['#c7d2fe', '#4338ca'], x + 2.6, y, 2.6, 1)).join('')
-        + box('dark', 54, 42, 48, 4, 1) + box('si', 50, 35, 50, 7) + shape('water', 'M50 35V30Q50 25 56 25H94Q100 25 100 30V35Z', 1.2) + line('M26 34C32 10 110 6 124 28', TEAL, 2.2, '5 3.5') + go(121, 24, 126, 34, TEAL, 2.2) + good(75, 66, 8)],
+      // 從一槽水到下一槽水，晶圓一路帶著完整的水膜；溶在水裡的氧先被趕出去
+      () => [6, 106].map(x => shape('water', `M${x + 2} 54h34v28h-34z`, 0.4) + line(`M${x} 42v42h38v-42`, SLATE, 2.4) + line(`M${x + 2} 54h34`, '#0e7490', 1.4)).join('')
+        + [13, 137].map(x => go(x, 66, x, 37, BLUE, 1.7) + dot(['#bae6fd', BLUE], x - 3, 29, 3, 1.1) + dot(['#bae6fd', BLUE], x + 3, 29, 3, 1.1)).join('')
+        + box('dark', 54, 42, 48, 4, 1) + box('si', 50, 35, 50, 7) + shape('water', 'M50 35V30Q50 25 56 25H94Q100 25 100 30V35Z', 1.2) + line('M30 50C30 2 112 0 119 36', TEAL, 2.2, '5 3.5') + go(118.6, 34, 120, 49, TEAL, 2.2) + good(75, 66, 8)],
     ['b3', 'l3', 'mouse',
       () => box('ox', 6, 34, 138, 50) + shape('water', 'M6 34V14Q22 9 38 14T70 14T102 14T144 13V34Z', 1.2) + box('cu', 14, 34, 74, 42) + box([PORT, '#701a35'], 88, 34, 16, 42) + `<path d="M88 34h-10c-1 5 1 8 4 9s5 0 6 -1z" fill="#cfeefa" stroke="${WARM}" stroke-width="1.6"/>`
         + [[58, 26], [72, 22]].map(([x, y]) => dot('cu', x, y, 5, 1.2) + line(`M${x - 2.6} ${y}h5.2M${x} ${y - 2.6}v5.2`, RED, 1.3)).join('') + go(80, 33, 77, 24, WARM, 1.5) + go(52, 60, 96, 60, BLUE, 2) + [[36, 60], [44, 60]].map(([x, y]) => dot(['#e0f2fe', BLUE], x, y, 3.4, 1.1) + line(`M${x - 1.8} ${y}h3.6`, BLUE, 1.2)).join(''),

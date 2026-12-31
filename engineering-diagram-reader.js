@@ -1,9 +1,13 @@
 // 同一份活 SVG 提供全圖、閱讀比例與可換行文字，不複製互動圖形。
+import { stackDiagram, unstackDiagram, STACK_WIDTH } from './engineering-phone.js';
+
 function diagrams(card) { return [...card.querySelectorAll('.eng-obj-viewport > svg')]; }
+// 只在手機直排出現的字與原圖重複，不列入文字清單
+function textsIn(svg) { return [...svg.querySelectorAll('text')].filter(text => !text.closest('.phone-only')); }
 function textOf(node) { return node.textContent.replace(/\s+/g, ' ').trim(); }
 
 function readingState(state) {
-  // auto：放得下就顯示全圖；窄螢幕會把字縮到看不清時，先放大到最小字約 12px，左右滑動看其餘部分。
+  // auto：放得下就顯示全圖；窄螢幕會把字縮到看不清時，有指定切法的分段直排（stack），其餘放大到最小字約 12px，左右滑動看其餘部分。
   return state.reading ||= { view: 'auto', shown: 'fit', scale: 1, open: true, observer: null, width: 0 };
 }
 
@@ -47,6 +51,7 @@ function ensureSharedSvgDefs(svgs, doc) {
 }
 
 function helpText(shown, isEn) {
+  if (shown === 'stack') return isEn ? 'Rearranged from top to bottom for narrow screens. Choose Fit diagram for the original layout. Diagram text is listed below.' : '窄螢幕上把圖分段由上往下排；按「看全圖」可看原本的排法。圖中文字另列於卡片下方。';
   if (shown === 'auto') return isEn ? 'Enlarged so the labels are readable. Swipe or scroll sideways to see the rest, or choose Fit diagram for the whole picture. Diagram text is listed below.' : '圖已放大到看得清字，左右滑動可看其餘部分；按「看全圖」可看整張。圖中文字另列於卡片下方。';
   return isEn ? 'Start with the full diagram, then use Reading size for details. Scroll or use arrow keys to pan. Diagram text is listed below.' : '先看全圖，再用閱讀比例查看細節；放大後可捲動或用方向鍵平移。圖中文字另列於卡片下方。';
 }
@@ -68,7 +73,7 @@ export function prepareDiagramReading(next, previous, state, lang = 'zh') {
   viewport.dataset.scale = String(reading.scale);
   if (reading.shown !== 'fit') {
     // 在 DOM 同步前維持尺寸，避免連續調整數值時捲動位置被瀏覽器夾回原點。
-    svgs.forEach(svg => sizeSvg(svg, reading.scale));
+    svgs.forEach((svg, i) => { if (reading.shown === 'stack' && reading.sizes?.[i]) Object.assign(svg.style, reading.sizes[i]); else sizeSvg(svg, reading.scale); });
   }
   const toolbar = doc.createElement('div');
   toolbar.className = 'eng-diagram-toolbar';
@@ -110,7 +115,7 @@ export function prepareDiagramReading(next, previous, state, lang = 'zh') {
     group.append(title);
     const list = doc.createElement('ol');
     list.className = 'eng-diagram-text-list';
-    [...svg.querySelectorAll('text')].forEach((text, textIndex) => {
+    textsIn(svg).forEach((text, textIndex) => {
       const item = doc.createElement('li');
       const button = doc.createElement('button');
       button.type = 'button';
@@ -167,6 +172,7 @@ function updateView(container, state, view, requestedScale, center = true, refre
   const viewport = container.querySelector('.eng-obj-viewport');
   const svgs = diagrams(container);
   if (!viewport || !svgs.length || !viewport.clientWidth) return;
+  svgs.forEach(unstackDiagram);
   const fit = fitScale(viewport, svgs);
   const oldScale = reading.scale || fit;
   const x = (viewport.scrollLeft + viewport.clientWidth / 2) / oldScale;
@@ -174,8 +180,13 @@ function updateView(container, state, view, requestedScale, center = true, refre
   const minimum = smallestText(svgs);
   const read = readScale(minimum);
   const maximum = Math.max(4, read);
-  const scale = view === 'fit' ? fit : view === 'auto' ? autoScale(minimum, fit) : view === 'read' ? Math.max(fit, read) : Math.max(fit, Math.min(maximum, requestedScale));
-  const shown = view === 'auto' && scale === fit ? 'fit' : view;
+  let scale = view === 'fit' ? fit : view === 'auto' ? autoScale(minimum, fit) : view === 'read' ? Math.max(fit, read) : Math.max(fit, Math.min(maximum, requestedScale));
+  let shown = view === 'auto' && scale === fit ? 'fit' : view;
+  if (shown === 'auto' && svgs.every(svg => svg.dataset.phone)) {
+    svgs.forEach(stackDiagram);
+    shown = 'stack';
+    scale = viewport.clientWidth / STACK_WIDTH;
+  }
   const changed = reading.shown !== shown || Math.abs(reading.scale - scale) > .00001;
   const originalScroll = {left: viewport.scrollLeft, top: viewport.scrollTop};
   // 第一次放大時從圖的中央開始，兩側都露出未完的部分，看得出可以左右滑動。
@@ -186,6 +197,7 @@ function updateView(container, state, view, requestedScale, center = true, refre
   viewport.dataset.view = shown;
   viewport.dataset.scale = String(scale);
   svgs.forEach(svg => sizeSvg(svg, scale));
+  reading.sizes = svgs.map(svg => ({ width: svg.style.width, height: svg.style.height }));
   const output = container.querySelector('.eng-diagram-scale');
   output.textContent = `${Math.round(scale * 100)}%`;
   container.querySelector('[data-diagram-action="out"]').disabled = scale <= fit + .001;
@@ -194,7 +206,7 @@ function updateView(container, state, view, requestedScale, center = true, refre
   const help = container.querySelector('.eng-diagram-help');
   const message = help && helpText(shown, help.dataset.lang === 'en');
   if (help && help.textContent !== message) help.textContent = message;
-  const position = shown === 'fit' || !center ? {left: 0, top: 0} : start ? {left: (Math.max(...svgs.map(svg => svg.viewBox.baseVal.width)) * scale - viewport.clientWidth) / 2, top: 0} : changed ? {left: x * scale - viewport.clientWidth / 2, top: y * scale - viewport.clientHeight / 2} : originalScroll;
+  const position = shown === 'fit' || shown === 'stack' || !center ? {left: 0, top: 0} : start ? {left: (Math.max(...svgs.map(svg => svg.viewBox.baseVal.width)) * scale - viewport.clientWidth) / 2, top: 0} : changed ? {left: x * scale - viewport.clientWidth / 2, top: y * scale - viewport.clientHeight / 2} : originalScroll;
   viewport.scrollTo({...position, behavior: 'instant'});
   if (reading.frame && (!refresh || changed)) {
     cancelAnimationFrame(reading.frame);
@@ -235,7 +247,7 @@ export function bindDiagramReading(container, state, bind) {
     bind(button, 'click', () => {
       updateView(container, state, 'read', reading.scale, false);
       afterDiagramLayout(container, reading, () => {
-        const text = diagrams(container)[Number(button.dataset.diagramIndex)]?.querySelectorAll('text')[Number(button.dataset.textIndex)];
+        const svg = diagrams(container)[Number(button.dataset.diagramIndex)], text = svg && textsIn(svg)[Number(button.dataset.textIndex)];
         if (!text) return;
         const box = text.getBoundingClientRect(), frame = viewport.getBoundingClientRect();
         viewport.scrollBy({left: box.left - frame.left + box.width / 2 - viewport.clientWidth / 2, top: box.top - frame.top + box.height / 2 - viewport.clientHeight / 2, behavior: 'instant'});
@@ -388,6 +400,9 @@ export function applyCleanroomPalette(svg) {
 
 export function portableDiagram(svg) {
   const clone = svg.cloneNode(true);
+  unstackDiagram(clone);
+  clone.removeAttribute('data-phone');
+  clone.querySelectorAll('.phone-only').forEach(el => el.remove());
   applyCleanroomPalette(clone);
   // 只移除本檢視器加入的顯示尺寸，保留原 viewBox、defs、事件目標與圖面內容。
   clone.style.removeProperty('width');

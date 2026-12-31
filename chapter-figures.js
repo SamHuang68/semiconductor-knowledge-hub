@@ -160,10 +160,11 @@ function fabSection(en) {
     + tx(118, 90, L(en, '濾網', 'Filters'), 12, '#0f766e')
     + lines(376, 158, en ? ['Middle level', 'The cleanroom, where', 'the tools and wafers are'] : ['中層', '無塵室', '機台和晶圓都在這裡'])
     + lines(376, 272, en ? ['Bottom level', 'Piping, vacuum pumps and', 'chemical supply equipment', 'that support the tools above'] : ['下層', '管線、真空幫浦', '和化學品供應設備', '支援上面的機台']);
-  // 其他空間都在服務中層的無塵室
-  const ax = en ? 520 : 492, bx = en ? 538 : 516;
-  svg += `<path d="M${ax} 54C${ax + 26} 60 ${ax + 26} 140 ${ax + 4} 152" fill="none" stroke="#9d174d" stroke-width="1.8"/><path d="M${ax - 2} 155l5 -9l6 8z" fill="#9d174d"/>`
-    + `<path d="M${ax + 6} 288C${ax + 30} 278 ${ax + 26} 186 ${ax + 4} 174" fill="none" stroke="#9d174d" stroke-width="1.8"/><path d="M${ax - 2} 171l11 1l-6 8z" fill="#9d174d"/>`
+  // 其他空間都在服務中層的無塵室；手機上三層說明依序接在剖面下面，這句話排在中層旁邊，上、下兩層各用一支短箭頭指向它
+  const ax = en ? 520 : 492, bx = en ? 538 : 516, px = en ? 572 : 540;
+  svg += `<g class="wide-only"><path d="M${ax} 54C${ax + 26} 60 ${ax + 26} 140 ${ax + 4} 152" fill="none" stroke="#9d174d" stroke-width="1.8"/><path d="M${ax - 2} 155l5 -9l6 8z" fill="#9d174d"/>`
+    + `<path d="M${ax + 6} 288C${ax + 30} 278 ${ax + 26} 186 ${ax + 4} 174" fill="none" stroke="#9d174d" stroke-width="1.8"/><path d="M${ax - 2} 171l11 1l-6 8z" fill="#9d174d"/></g>`
+    + `<g class="phone-only">${arrow(px, 38, px, 64, '#9d174d', 1.8)}${arrow(px, 298, px, 272, '#9d174d', 1.8)}</g>`
     + lines(bx, 158, en ? ['Everything else', 'is there', 'to serve it'] : ['其他空間', '都在「服務」它'], '#9d174d');
   return svg;
 }
@@ -345,35 +346,50 @@ function lithoFlow(en) {
   const zone = box(CHANGED, 52, 64, 34, 18, 0, 1);
   const latent = line('M52 64V82M86 64V82', CHANGED[1], 1.3, '3 2.4') + [[58, 69], [66, 76], [72, 69], [80, 75]].map(([x, y]) => dot(CHANGED, x, y, 2.3, 0.8)).join('');
   const opened = box('res', 9, 64, 43, 18) + box('res', 86, 64, 43, 18);
-  const step = (x, y, name, art, letter = '', linked = true) => at(+x.toFixed(1), y, `<rect width="${w}" height="${h}" rx="7" fill="${linked ? '#f0fdfa' : '#f8fafc'}" stroke="${linked ? '#0f766e' : '#94a3b8'}"/>${tb(w / 2 + (letter ? 5 : 0), 17, name, 12)}${art}`
+  const step = (x, y, [name, art, letter = '', linked = true]) => at(+x.toFixed(1), y, `<rect width="${w}" height="${h}" rx="7" fill="${linked ? '#f0fdfa' : '#f8fafc'}" stroke="${linked ? '#0f766e' : '#94a3b8'}"/>${tb(w / 2 + (letter ? 5 : 0), 17, name, 12)}${art}`
     + (letter ? `<circle cx="13" cy="13" r="8" fill="#ffffff" stroke="#0f766e"/><text x="13" y="16.5" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="700">${letter}</text>` : ''));
   const right = (i, y) => go(X(i) + w + 4, y + 66, X(i + 1) - 4, y + 66, TEAL, 2), left = (i, y) => go(X(i) - 4, y + 66, X(i - 1) + w + 4, y + 66, TEAL, 2);
   // 上列：表面處理、塗佈、軟烤、曝光。淡青底的五格是塗佈顯影機台與曝光機相連的範圍
   let svg = box(['#f0fdfa', TEAL], 16, 12, 18, 14, 3, 1) + rowsAt(42, en ? 16 : 23, en ? ['The track, which handles coating and developing,', 'is connected directly to the scanner'] : ['負責塗佈和顯影的機台會和曝光機直接相連'], 11.5, '#0f766e', 'start');
-  svg += step(X(0), T, L(en, '表面處理', 'Surface prep'), film + [22, 38, 54, 70, 86, 102, 118].map((x, i) => dot(['#ffffff', TEAL], x, 76, 3, 1.3) + (i % 2 ? go(x, 44, x, 68, TEAL, 1.4) : '')).join(''), '', false)
-    + step(X(1), T, L(en, '塗佈光阻', 'Resist coat'), film + resist() + shape('res', 'M69 40c-6 8 -6 14 0 14s6 -6 0 -14z') + box('steel', 64, 24, 10, 11, 1, 1) + go(58, 57, 26, 57, WARM, 1.6) + go(80, 57, 112, 57, WARM, 1.6)
-      + tx(69, 77, L(en, '光阻', 'Resist'), 11) + tx(69, 95, L(en, '底下的材料', 'Material underneath'), 11) + line('M43 113.5a26 5 0 0 0 50 0', TEAL, 1.6) + shape([TEAL, ''], 'M95.5 109.5l-6.6 3.2 5.6 3.6z', 0), 'A')
-    + step(X(2), T, L(en, '軟烤', 'Soft bake'), film + resist(67) + [24, 46, 69, 92, 114].map((x, i) => dot(['#ffffff', '#0e7490'], x, 57 - (i % 2) * 8, 2.8, 1.3) + go(x, 50 - (i % 2) * 8, x, 36 - (i % 2) * 8, '#0e7490', 1.4)).join('') + box(['#9a3412', '#9a3412'], 9, 113, 120, 4, 1, 0))
-    + step(X(3), T, L(en, '對準與曝光', 'Align and expose'), `<path d="M36 40L52 64V82H86V64L102 40Z" fill="#60a5fa" fill-opacity=".28"/>` + film + resist() + latent + `<path d="M41 41L52 64H86L97 41Z" fill="#60a5fa" fill-opacity=".28"/>` + [-11, 0, 11].map(d => go(69 + d * 2, 41, 69 + d, 63, '#2563eb', 1.3)).join('')
-      + oval(LENS, 69, 37, 40, 6.5, 1.3), 'B')
+  // 七步的內容；橫排與手機直排用同一份，只有位置不同
+  const S = [[L(en, '表面處理', 'Surface prep'), film + [22, 38, 54, 70, 86, 102, 118].map((x, i) => dot(['#ffffff', TEAL], x, 76, 3, 1.3) + (i % 2 ? go(x, 44, x, 68, TEAL, 1.4) : '')).join(''), '', false],
+    [L(en, '塗佈光阻', 'Resist coat'), film + resist() + shape('res', 'M69 40c-6 8 -6 14 0 14s6 -6 0 -14z') + box('steel', 64, 24, 10, 11, 1, 1) + go(58, 57, 26, 57, WARM, 1.6) + go(80, 57, 112, 57, WARM, 1.6)
+      + tx(69, 77, L(en, '光阻', 'Resist'), 11) + tx(69, 95, L(en, '底下的材料', 'Material underneath'), 11) + line('M43 113.5a26 5 0 0 0 50 0', TEAL, 1.6) + shape([TEAL, ''], 'M95.5 109.5l-6.6 3.2 5.6 3.6z', 0), 'A'],
+    [L(en, '軟烤', 'Soft bake'), film + resist(67) + [24, 46, 69, 92, 114].map((x, i) => dot(['#ffffff', '#0e7490'], x, 57 - (i % 2) * 8, 2.8, 1.3) + go(x, 50 - (i % 2) * 8, x, 36 - (i % 2) * 8, '#0e7490', 1.4)).join('') + box(['#9a3412', '#9a3412'], 9, 113, 120, 4, 1, 0)],
+    [L(en, '對準與曝光', 'Align and expose'), `<path d="M36 40L52 64V82H86V64L102 40Z" fill="#60a5fa" fill-opacity=".28"/>` + film + resist() + latent + `<path d="M41 41L52 64H86L97 41Z" fill="#60a5fa" fill-opacity=".28"/>` + [-11, 0, 11].map(d => go(69 + d * 2, 41, 69 + d, 63, '#2563eb', 1.3)).join('')
+      + oval(LENS, 69, 37, 40, 6.5, 1.3), 'B'],
+    [L(en, '曝後烤', 'Post-exposure bake'), film + resist() + zone + at(0, 0, heat(30, 58, 78, 16, WARM)) + box(['#9a3412', '#9a3412'], 9, 113, 120, 4, 1, 0)],
+    [L(en, '顯影', 'Develop'), film + opened + box('water', 9, 46, 120, 18, 0, 0.8) + box('water', 52, 63, 34, 19, 0, 0) + [[60, 76], [69, 70], [78, 75], [64, 56], [76, 50]].map(([x, y]) => dot(CHANGED, x, y, 2.6, 0.8)).join('') + go(69, 62, 69, 34, '#1d4ed8', 1.5), 'C'],
+    [L(en, '檢查（ADI）', 'Inspect (ADI)'), film + opened + line('M52 58v-14M86 58v-14', '#0f172a', 1) + go(69, 48, 53, 48, '#0f172a', 1.2) + go(69, 48, 85, 48, '#0f172a', 1.2) + good(24, 44) + bad(114, 44), '', false],
+    [L(en, '蝕刻', 'Etching'), box('ox', 9, 82, 43, 18) + box('ox', 100, 82, 29, 18) + box('si', 9, 100, 120, 10) + box('res', 9, 64, 43, 18) + box('res', 100, 64, 29, 18) + line('M86 60V104', '#0f172a', 1.2, '4 3') + line('M52 60V82', '#0f172a', 1.2, '4 3')
+      + [60, 76, 92].map(x => go(x, 40, x, 96, VIOLET, 1.6)).join('') + bad(114, 44), '', false]];
+  svg += [0, 1, 2, 3].map(i => step(X(i), T, S[i])).join('')
     + [0, 1, 2].map(i => right(i, T)).join('')
     + rowsAt(X(3) + w / 2, T + h + 15, en ? ['Exposed areas', 'change chemically'] : ['照到光的地方', '會起化學變化'], 11, '#1d4ed8');
   // 換列：曝光往下接曝後烤
-  svg += `<g class="wide-only">${go(X(3) + w / 2, T + h + 34, X(3) + w / 2, B - 3, TEAL, 2)}</g>`;
+  svg += go(X(3) + w / 2, T + h + 34, X(3) + w / 2, B - 3, TEAL, 2);
   // 下列由右往左：曝後烤、顯影、檢查、蝕刻
-  svg += step(X(3), B, L(en, '曝後烤', 'Post-exposure bake'), film + resist() + zone + at(0, 0, heat(30, 58, 78, 16, WARM)) + box(['#9a3412', '#9a3412'], 9, 113, 120, 4, 1, 0))
-    + step(X(2), B, L(en, '顯影', 'Develop'), film + opened + box('water', 9, 46, 120, 18, 0, 0.8) + box('water', 52, 63, 34, 19, 0, 0) + [[60, 76], [69, 70], [78, 75], [64, 56], [76, 50]].map(([x, y]) => dot(CHANGED, x, y, 2.6, 0.8)).join('') + go(69, 62, 69, 34, '#1d4ed8', 1.5), 'C')
-    + step(X(1), B, L(en, '檢查（ADI）', 'Inspect (ADI)'), film + opened + line('M52 58v-14M86 58v-14', '#0f172a', 1) + go(69, 48, 53, 48, '#0f172a', 1.2) + go(69, 48, 85, 48, '#0f172a', 1.2) + good(24, 44) + bad(114, 44), '', false)
-    + step(X(0), B, L(en, '蝕刻', 'Etching'), box('ox', 9, 82, 43, 18) + box('ox', 100, 82, 29, 18) + box('si', 9, 100, 120, 10) + box('res', 9, 64, 43, 18) + box('res', 100, 64, 29, 18) + line('M86 60V104', '#0f172a', 1.2, '4 3') + line('M52 60V82', '#0f172a', 1.2, '4 3')
-      + [60, 76, 92].map(x => go(x, 40, x, 96, VIOLET, 1.6)).join('') + bad(114, 44), '', false)
+  svg += [3, 2, 1, 0].map((c, i) => step(X(c), B, S[4 + i])).join('')
     + left(3, B) + left(2, B) + go(X(1) - 4, B + 66, X(0) + w + 4, B + 66, '#64748b', 2);
   // 說明：顯影與蝕刻
   svg += rowsAt(X(2) + w / 2, B + h + 15, en ? ['Developer dissolves part', 'Resist opens; the film', 'underneath remains'] : ['顯影液溶掉一部分', '光阻開口時，下方薄膜仍在'], 11, '#334155')
     + rowsAt(16, B - (en ? 34 : 21), en ? ['Once the wafer goes through etching,', 'the wrong pattern is permanently', 'carved into the material'] : ['一旦進入蝕刻，錯誤的圖形', '就會永久刻進材料裡'], 11, '#9a3412', 'start');
   // 重工：從檢查往上回到塗佈
-  svg += `<g class="wide-only">${go(X(1) + w / 2, B - 3, X(1) + w / 2, T + h + 4, '#9a3412', 2.4)}</g>` + tb(X(1) + w / 2 + 12, T + h + 21, 'Rework', 12, '#9a3412', 'start')
+  svg += go(X(1) + w / 2, B - 3, X(1) + w / 2, T + h + 4, '#9a3412', 2.4) + tb(X(1) + w / 2 + 12, T + h + 21, 'Rework', 12, '#9a3412', 'start')
     + rowsAt(X(1) + w / 2 + 12, T + h + 37, en ? ['Strip off all the photoresist and', 'coat and expose the wafer again', 'The material underneath has not been touched'] : ['把光阻全部去掉，重新塗佈、曝光', '底下的材料還沒被動過'], 11, '#9a3412', 'start', 14);
-  return svg;
+  // 手機直排：兩欄蛇行，每一步都和下一步相鄰；檢查在右下，不合格沿右邊直接往上回到塗佈，放行才往左進入蝕刻
+  const A = 4, C = 168, Y = [40, 188, 350, 526], down = (x, k) => go(x, Y[k] + h + 4, x, Y[k + 1] - 4, TEAL, 2);
+  const across = (k, x1, x2, color = TEAL) => go(x1, Y[k] + 66, x2, Y[k] + 66, color, 2), ab = [A + w + 4, C - 4], ba = [C - 4, A + w + 4];
+  const tall = box(['#f0fdfa', TEAL], A, 8, 18, 14, 3, 1) + rowsAt(A + 25, en ? 13 : 19, en ? ['The track, which handles coating and developing,', 'is connected directly to the scanner'] : ['負責塗佈和顯影的機台會和曝光機直接相連'], 11.5, '#0f766e', 'start')
+    + [[A, 0], [C, 0], [C, 1], [A, 1], [A, 2], [C, 2], [C, 3], [A, 3]].map(([x, k], i) => step(x, Y[k], S[i])).join('')
+    + across(0, ...ab) + down(C + w / 2, 0) + across(1, ...ba) + down(A + 20, 1) + across(2, ...ab) + down(C + w - 14, 2) + across(3, ...ba, '#64748b')
+    + rowsAt(A + 36, Y[1] + h + 17, en ? ['Exposed areas', 'change chemically'] : ['照到光的地方', '會起化學變化'], 11, '#1d4ed8', 'start')
+    + rowsAt(C + w - 26, Y[2] + h + 17, en ? ['Developer dissolves part', 'Resist opens; the film', 'underneath remains'] : ['顯影液溶掉一部分', '光阻開口時，下方薄膜仍在'], 11, '#334155', 'end')
+    + line(`M${C + w + 3} ${Y[3] + 66}H332V${Y[0] + 66}H${C + w + 12}`, '#9a3412', 2.4) + go(332, Y[0] + 66, C + w + 4, Y[0] + 66, '#9a3412', 2.4)
+    + rowsAt(A, Y[3] + h + 18, en ? ['Once the wafer goes', 'through etching, the wrong', 'pattern is permanently', 'carved into the material'] : ['一旦進入蝕刻，', '錯誤的圖形', '就會永久刻進材料裡'], 11, '#9a3412', 'start', 14)
+    + tb(C, Y[3] + h + 18, 'Rework', 12, '#9a3412', 'start')
+    + rowsAt(C, Y[3] + h + 34, en ? ['Strip off all the', 'photoresist and coat and', 'expose the wafer again', 'The material underneath has', 'not been touched'] : ['把光阻全部去掉，', '重新塗佈、曝光', '底下的材料還沒被動過'], 11, '#9a3412', 'start', 14);
+  return `<g class="wide-only">${svg}</g><g class="phone-only" transform="translate(0 1000)">${tall}</g>`;
 }
 
 // 四種沉積（4.5.0 改畫）：方法是並列的選項，不是先後步驟，各自一張卡，不畫連接線。每張都畫出原子怎麼變成薄膜：
@@ -383,11 +399,13 @@ function deposition(en) {
   const CARD = 148;
   const card = (i, name, note, art) => { const x = 12 + i * 156; return `<rect x="${x}" y="10" width="${CARD}" height="216" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>${tb(x + CARD / 2, 32, name, 14)}${at(x, 0, art)}${tb(x + CARD / 2, 214, note, en ? 11.5 : 12.5, '#334155')}`; };
   const OXY = ['#60a5fa', '#1d4ed8'], GAS_A = MAT.nit, GAS_B = ['#ddd6fe', VIOLET], ATOM = MAT.cu;
+  // ALD 的兩種氣體與 ch05 循環圖同色：第一種紫、第二種藍
+  const ALD_1 = MAT.hk, ALD_2 = ['#7dd3fc', BLUE];
   const pair = (x, y) => dot(OXY, x - 4, y, 4.6, 1) + dot(OXY, x + 4, y, 4.6, 1);
   const base = (y = 150) => box('si', 14, y, 120, 180 - y);
   // 沉積在表面的一排原子：接受量不滿一格的位置留給正在落下的原子
   const row = (m, y, r, n, skip = []) => Array.from({ length: n }, (_, i) => (skip.includes(i) ? '' : dot(m, 14 + (120 / n) * (i + 0.5), y, r, 1))).join('');
-  const thermal = base(150) + box('ox', 14, 120, 120, 36) + line('M8 137H140', '#0f172a', 1.4, '5 3')
+  const thermal = base(150) + box('ox', 14, 120, 120, 36) + line('M8 140H140', '#0f172a', 1.4, '5 3') // 原本的矽表面：氧化層 36 高，下面 16 是被吃掉的矽（0.44）
     + pair(34, 58) + pair(76, 48) + pair(116, 60) + pair(56, 84) + pair(98, 86) + go(34, 66, 34, 108, BLUE, 1.8) + go(116, 68, 116, 108, BLUE, 1.8)
     + go(76, 60, 76, 150, BLUE, 1.8) + dot(OXY, 62, 151, 4, 1) + dot(OXY, 90, 151, 4, 1) + heat(56, 194, 36, 9);
   const cvd = base() + box('nit', 14, 138, 120, 12)
@@ -398,9 +416,9 @@ function deposition(en) {
     // 離子由下往上撞擊靶材，撞出原子
     + go(20, 98, 36, 64, VIOLET, 1.8) + dot(['#ddd6fe', VIOLET], 17, 104, 4.4, 1.2) + go(128, 98, 112, 64, VIOLET, 1.8) + dot(['#ddd6fe', VIOLET], 131, 104, 4.4, 1.2)
     + [[46, 66, 38, 130], [66, 66, 64, 130], [84, 66, 88, 130], [102, 66, 112, 130]].map(([a, b, c, d]) => go(a, b, c, d, WARM, 1.6) + [0.3, 0.62].map(k => dot(ATOM, a + (c - a) * k, b + (d - b) * k, 4.6, 1.2)).join('')).join('');
-  const ald = base() + row(GAS_A, 143.5, 6, 10) + row(GAS_B, 132.5, 5, 10) + row(GAS_A, 121.5, 6, 10)
+  const ald = base() + row(ALD_1, 143.5, 6, 10) + row(ALD_2, 132.5, 5, 10) + row(ALD_1, 121.5, 6, 10)
     // 第二種一個位置接一個：左邊已接上，右邊正在落下
-    + row(GAS_B, 110.5, 5, 10, [6, 7, 8, 9]) + [[6, 84], [7, 70], [8, 56], [9, 68]].map(([i, y]) => { const x = 14 + 12 * (i + 0.5); return dot(GAS_B, x, y, 5, 1.2) + go(x, y + 8, x, 109, VIOLET, 1.5); }).join('');
+    + row(ALD_2, 110.5, 5, 10, [6, 7, 8, 9]) + [[6, 84], [7, 70], [8, 56], [9, 68]].map(([i, y]) => { const x = 14 + 12 * (i + 0.5); return dot(ALD_2, x, y, 5, 1.2) + go(x, y + 8, x, 109, BLUE, 1.5); }).join('');
   return card(0, L(en, '熱氧化', 'Thermal oxidation'), L(en, '吃掉一部分矽', 'Consumes some silicon'), thermal)
     + card(1, 'CVD', L(en, '氣體反應', 'Gas reaction'), cvd) + card(2, 'PVD', L(en, '靶材濺出', 'Target atoms'), pvd) + card(3, 'ALD', L(en, '一層一層', 'One layer at a time'), ald);
 }
@@ -463,10 +481,10 @@ function implanter(en) {
     + `<path d="M${(E[0] - 30 * Math.cos(phi)).toFixed(1)} ${(E[1] - 30 * Math.sin(phi)).toFixed(1)} L${E[0]} ${E[1]}" stroke="${PINK}" stroke-width="2.2"/>`
     + `<rect x="26" y="96" width="16" height="36" rx="5" fill="#cbd5e1" stroke="${INK2}"/><rect x="30" y="90" width="8" height="6" fill="${INK2}"/><path d="M34 132 V150 L48 ${(sc[1] - 6).toFixed(1)}" fill="none" stroke="${INK2}" stroke-width="1.3"/>`;
   // 加速：一排電極環；掃描：一對偏轉板把離子束掃成扇形；晶圓側面
-  svg += `<path d="M${slitX + 4} ${by} H288 M302 ${by} H384" stroke="${PINK}" stroke-width="2.2"/>` + [310, 326, 342, 358].map(x => `<ellipse cx="${x}" cy="${by}" rx="4" ry="18" fill="none" stroke="${BLUE}" stroke-width="2"/>`).join('')
+  svg += `<path d="M${slitX + 4} ${by} H288 M302 ${by} H397" stroke="${PINK}" stroke-width="2.2"/>` + [310, 326, 342, 358].map(x => `<ellipse cx="${x}" cy="${by}" rx="4" ry="18" fill="none" stroke="${BLUE}" stroke-width="2"/>`).join('')
     + arrow(306, by - 26, 366, by - 26, BLUE, 1.6)
     + `<rect x="384" y="${by - 16}" width="26" height="5" fill="#475569"/><rect x="384" y="${by + 11}" width="26" height="5" fill="#475569"/>`
-    + `<path d="M410 ${by} L516 ${by - 70} V${by + 70} Z" fill="${PINK}" fill-opacity=".1"/>` + [-70, -35, 0, 35, 70].map(d => `<path d="M410 ${by} L516 ${by + d}" stroke="${PINK}" stroke-width="1" stroke-dasharray="3 3"/>`).join('')
+    + `<path d="M397 ${by} L516 ${by - 70} V${by + 70} Z" fill="${PINK}" fill-opacity=".1"/>` + [-70, -35, 0, 35, 70].map(d => `<path d="M397 ${by} L516 ${by + d}" stroke="${PINK}" stroke-width="1" stroke-dasharray="3 3"/>`).join('')
     + `<rect x="516" y="${by - 72}" width="7" height="144" fill="#c7d2dc" stroke="${INK2}"/>`;
   // 放大圈：光阻擋住離子，只有開口內的離子進到矽裡（離子由左往右，與上面的離子束同方向）
   const zc = [580, by - 10], zr = 36;
@@ -705,8 +723,8 @@ function feol(en) {
     out += `<rect x="${x + 10}" y="${s}" width="120" height="60" fill="${SI}" stroke="#334155"/>`;
     // ② 起：左 P 井、右 N 井，比 STI 深
     if (i >= 1) out += `<rect x="${x + 10}" y="${s}" width="61" height="44" fill="${P}" stroke="${P_LINE}" stroke-width=".8"/><rect x="${x + 71}" y="${s}" width="59" height="44" fill="${N}" stroke="${N_LINE}" stroke-width=".8"/>`;
-    // ④ 起：淺摻雜（只延伸到閘極邊緣）；④ 當下只有 NMOS 區做了，PMOS 區被光阻遮住
-    const ldd = (g, f, l) => `<rect x="${g - 19}" y="${s}" width="9" height="4" fill="${f}" stroke="${l}" stroke-width=".6"/><rect x="${g + 10}" y="${s}" width="9" height="4" fill="${f}" stroke="${l}" stroke-width=".6"/>`;
+    // ④ 起：淺摻雜，由閘極邊緣一路到 STI（露出的矽都會被打進去；⑥ 之後只剩側壁下方那一小段看得到）；④ 當下只有 NMOS 區做了，PMOS 區被光阻遮住
+    const ldd = (g, f, l) => `<rect x="${g - 24}" y="${s}" width="14" height="4" fill="${f}" stroke="${l}" stroke-width=".6"/><rect x="${g + 10}" y="${s}" width="14" height="4" fill="${f}" stroke="${l}" stroke-width=".6"/>`;
     if (i >= 3) out += ldd(gl, SDN, SDN_LINE);
     if (i >= 4) out += ldd(gr, SDP, SDP_LINE);
     // ⑥ 起：源汲極（較深），從 STI 到側壁間隔物外緣
@@ -816,42 +834,48 @@ function dram(en) {
 // 3D NAND 五步剖面：交替堆疊 → 通道孔 → 孔壁儲存層與通道 → 邊緣階梯 → 氮化層換成金屬字元線後才接接觸窗。
 // 4.5.0：前四格略縮、第五格加寬，每個階面夠寬，看得出每根接觸窗落在自己那一層金屬上；儲存層與通道各有色塊說明。
 // 4.7.0：第五步拆成前後兩張——氮化層先被挖掉（留下白色空隙，氧化層由通道柱撐住），再填進金屬、接上接觸窗
+// 階梯做完就用氧化層填平，階面被封住；氮化層從另一側的狹縫（左邊，虛線是狹縫的另一壁）被溶掉，金屬也從那裡填進來。
+// 材料色與本章模型相同：字元線鎢灰、接觸窗銅、通道多晶矽粉、儲存層是電荷捕捉的氮化矽（外面一層薄氧化層，和堆疊的氮化層隔開）
 function nand(en) {
-  const layers = 16, lh = 8.5, top = 60, bottom = top + layers * lh, HOLE = 22;
-  const STORE = ['#fde68a', '#b45309'], CHANNEL = ['#57bdb3', '#0f766e'];
+  const layers = 16, lh = 8.5, top = 60, bottom = top + layers * lh, HOLE = 24, SLIT = 13;
+  const STORE = ['#86d9a2', '#15803d'], CHANNEL = MAT.poly;
   const panel = (x, W, step, title, opts) => {
     let out = title ? (en ? tx : tb)(x + W / 2, 26, title, 11.5) : ''; // 英文標題較長，用一般字重才不會與隔壁相連
+    if (opts.slit) out += box(MAT.ox, x + SLIT, top, W - SLIT, bottom - top, 0, 0.7);
     for (let k = 0; k < layers; k++) {
-      if (opts.empty && k % 2 === 1) continue; // 氮化層已挖掉
       const y = top + k * lh, pair = Math.floor((layers - 1 - k) / 2); // 由下往上第幾對
       const right = opts.stair ? x + W - pair * step : x + W;
-      out += box(k % 2 === 1 ? (opts.metal ? MAT.cu : MAT.nit) : MAT.ox, x, y, right - x, lh, 0, 0.7); // 最上層是氧化層
+      const left = opts.slit ? x + SLIT : x;
+      out += box(k % 2 === 1 ? (opts.metal ? MAT.w : opts.empty ? ['#ffffff', MAT.ox[1]] : MAT.nit) : MAT.ox, left, y, right - left, lh, 0, 0.7); // 最上層是氧化層
     }
-    out += `<path d="M${x + 4} ${top - 9} l6 -4 l6 4 l6 -4 M${x + 4} ${top - 4} l6 -4 l6 4 l6 -4" fill="none" stroke="#475569"/>`;
+    // 狹縫：從頂到底的溝，這一側是各層的端面，另一壁用虛線
+    if (opts.slit) out += line(`M${x + 1} ${top}V${bottom}`, '#475569', 1.2, '3 3') + line(`M${x + SLIT} ${top}V${bottom}`, '#475569', 1);
+    const bx = x + 4 + (opts.slit ? SLIT : 0);
+    out += `<path d="M${bx} ${top - 9} l6 -4 l6 4 l6 -4 M${bx} ${top - 4} l6 -4 l6 4 l6 -4" fill="none" stroke="#475569"/>`;
     if (opts.hole) {
       const hx = x + opts.hole, h = bottom - top;
       out += box(['#ffffff', '#475569'], hx, top, HOLE, h, 0, 1);
-      if (opts.fill) out += [hx, hx + HOLE - 5].map(v => box(STORE, v, top, 5, h, 0, 0.7)).join('') + [hx + 5, hx + HOLE - 9].map(v => box(CHANNEL, v, top, 4, h, 0, 0.7)).join('');
+      if (opts.fill) out += box(MAT.ox, hx, top, HOLE, h, 0, 1) + [hx + 1.8, hx + HOLE - 6.8].map(v => box(STORE, v, top, 5, h, 0, 0.7)).join('') + [hx + 6.8, hx + HOLE - 10.8].map(v => box(CHANNEL, v, top, 4, h, 0, 0.7)).join('');
     }
     // 每一階接到該階的字元線（穿過上面同一對的氧化層）
-    if (opts.contacts) for (let p = 0; p < 8; p++) { const c = x + W - p * step - step / 2; out += box(MAT.w, c - 2.5, top - 16, 5, 16 + (15 - 2 * p) * lh, 0, 0.8) + box(MAT.w, c - 4, top - 20, 8, 5, 0, 0.8); }
+    if (opts.contacts) for (let p = 0; p < 8; p++) { const c = x + W - p * step - step / 2; out += box(MAT.cu, c - 2.5, top - 16, 5, 16 + (15 - 2 * p) * lh, 0, 0.8) + box(MAT.cu, c - 4, top - 20, 8, 5, 0, 0.8); }
     return out;
   };
   const swatch = (x, y, fill, label) => `<rect x="${x}" y="${y - 9}" width="11" height="10" fill="${fill}" stroke="#475569" stroke-width="0.7"/>${tx(x + 15, y, label, 11.5, '#334155', 'start')}`;
-  const X = [8, 66, 168, 280, 370, 466], W = [50, 80, 92, 80, 80, 154], y1 = bottom + 18, y2 = bottom + 35;
+  const X = [8, 66, 168, 280, 370, 464], W = [50, 80, 92, 80, 82, 157], y1 = bottom + 18, y2 = bottom + 35;
   const flow = i => arrow(X[i] + W[i] + 1, top + 68, X[i + 1] - 1, top + 68, TEAL, 2);
   return panel(X[0], W[0], 0, L(en, '① 堆疊', '① Stack'), {}) + panel(X[1], W[1], 0, L(en, '② 通道孔', '② Channel hole'), { hole: 20 })
     + panel(X[2], W[2], 0, L(en, '③ 儲存層與通道', '③ Storage & channel'), { hole: 22, fill: true })
     + panel(X[3], W[3], 5, L(en, '④ 階梯', '④ Staircase'), { hole: 12, fill: true, stair: true })
-    + panel(X[4], W[4], 5, '', { hole: 12, fill: true, stair: true, empty: true })
-    + panel(X[5], W[5], 11, '', { hole: 28, fill: true, stair: true, metal: true, contacts: true })
+    + panel(X[4], W[4], 5, '', { hole: 25, fill: true, stair: true, empty: true, slit: true })
+    + panel(X[5], W[5], 11, '', { hole: 24, fill: true, stair: true, metal: true, contacts: true, slit: true })
     + (en ? tx : tb)((X[4] + X[5] + W[5]) / 2, 26, L(en, '⑤ 字元線置換', '⑤ Word line replacement'), 11.5)
-    // 氮化層從階梯那一側的開口被挖出去
-    + [3, 5, 11].map(k => { const y = top + (k + 0.5) * lh, e = X[4] + W[4] - Math.floor((layers - 1 - k) / 2) * 5; return go(e - 12, y, e + 7, y, VIOLET, 1.6); }).join('')
+    // 氮化層從狹縫這一側往左被挖出去
+    + [3, 9, 15].map(k => { const y = top + (k + 0.5) * lh; return go(X[4] + 24, y, X[4] + 4, y, VIOLET, 1.6); }).join('')
     + [0, 1, 3, 4].map(flow).join('') + `<g class="wide-only">${flow(2)}</g>`
     + swatch(X[0], y1, MAT.ox[0], L(en, '氧化層', 'Oxide')) + swatch(X[0], y2, MAT.nit[0], L(en, '氮化層', 'Nitride')) + tx(X[0], y2 + 18, L(en, '數百層', 'Hundreds of layers'), 11.5, '#334155', 'start')
     + swatch(X[2], y1, STORE[0], L(en, '儲存層', 'Storage layer')) + swatch(X[2], y2, CHANNEL[0], L(en, '通道', 'Channel'))
-    + swatch(X[5], y1, MAT.cu[0], L(en, '金屬字元線', 'Metal word lines')) + swatch(X[5], y2, MAT.w[0], L(en, '每一階接上接觸窗', 'Contacts on each step'));
+    + swatch(X[5], y1, MAT.w[0], L(en, '金屬字元線', 'Metal word lines')) + swatch(X[5], y2, MAT.cu[0], L(en, '每一階接上接觸窗', 'Contacts on each step'));
 }
 
 // 閘極間距與金屬間距（2.31.0 改畫）：從上方看，直立的閘極（淺藍）上方交疊水平的金屬導線（銅色）。閘極中心到中心是閘極間距（CPP），
@@ -898,7 +922,7 @@ function inspect(en) {
     + tx(302, 178, L(en, '每顆晶粒應該長得一模一樣', 'Every die should look the same'), 12, '#334155') + arrow(418, 100, 448, 100, TEAL, 2)
     + tb(518, 24, L(en, '③ 標出差異', '③ Mark differences'), 13.5) + dies(518, 100, 56) + pts.map(([x, y]) => cross(518 + x, 100 + y)).join('') + tx(518, 178, L(en, '差異的位置', 'Where they differ'), 12, '#334155');
   // 上列走完，回到下列的電子顯微鏡
-  const turn = `<path d="M580 100H614V194H80V214" fill="none" stroke="${TEAL}" stroke-width="2"/><path d="M80 221l-5 -8h10z" fill="${TEAL}"/>`;
+  const turn = `<path d="M583 100H614V194H80V214" fill="none" stroke="${TEAL}" stroke-width="2"/><path d="M80 221l-5 -8h10z" fill="${TEAL}"/>`;
   const sem = box('steel', 62, 224, 36, 34, 3) + shape('steel', 'M66 258H94L86 278H74Z') + line('M62 236H98M62 246H98', SLATE, 1.2) + disc(80, 316, 62, 'si', 5) + `<g transform="translate(80 316) scale(1 .32)">${wafer(0, 0, 62, 7, () => 'low')}</g>`
     + [[-34, -6], [36, 5], [-16, 11]].map(([x, y]) => line(`M${80 + x - 5} ${316 + y - 2.5}l10 5m0 -5l-10 5`, WARM, 2)).join('') + line('M75 313.5l10 5m0 -5l-10 5', WARM, 2.4) + shape(['#ede9fe', VIOLET], 'M76 279H84L81 314H79Z', 1.2);
   const S = 78, sx = i => 184 + i * 92, sy = 230;
@@ -911,7 +935,7 @@ function inspect(en) {
     const name = [L(en, '微粒', 'Particle'), L(en, '刮傷', 'Scratch'), L(en, '橋接', 'Bridge')][i];
     return pattern(x, sy, S) + art + glyph[i](x + (en ? 10 : 20), sy + S + 17) + tb(x + (en ? 48 : 46), sy + S + 21, name, 12.5);
   };
-  const row2 = tb(sx(1) + S / 2, 218, L(en, '④ 複檢', '④ Review'), 13.5) + sem + tx(80, 354, L(en, '電子顯微鏡', 'Electron microscope'), 12, '#334155') + arrow(148, sy + 39, 176, sy + 39, TEAL, 2) + [0, 1, 2].map(shot).join('')
+  const row2 = tb(106, 244, L(en, '④ 複檢', '④ Review'), 13.5, undefined, 'start') + sem + tx(80, 354, L(en, '電子顯微鏡', 'Electron microscope'), 12, '#334155') + `<g class="wide-only">${arrow(148, sy + 39, 176, sy + 39, TEAL, 2)}</g>` + [0, 1, 2].map(shot).join('')
     + arrow(sx(2) + S + 8, sy + 39, sx(2) + S + 36, sy + 39, TEAL, 2) + dies(556, 274, 58) + pts.map(([x, y], i) => glyph[kind[i]](556 + x * 1.05, 274 + y)).join('') + tx(556, 354, L(en, '缺陷分佈圖', 'Defect map'), 12, '#334155');
   return row1 + turn + row2;
 }
@@ -947,15 +971,18 @@ function yieldMap(en) {
 
 function spc(en) {
   // 三張同尺寸小管制圖：規格界限在最外側，所有點都在規格內；分別示範超出管制界限、同一側、一路往上
-  const chart = (x, title, pts, extra) => {
-    const px = i => x + 14 + i * 22;
-    const line = pts.map((y, i) => `${i ? 'L' : 'M'}${px(i)} ${y}`).join(' ');
-    return `<rect x="${x}" y="40" width="196" height="132" fill="#ffffff" stroke="#e2e8f0"/><path d="M${x} 48 H${x + 196} M${x} 164 H${x + 196}" stroke="#94a3b8" stroke-width="1.5"/><path d="M${x} 70 H${x + 196} M${x} 142 H${x + 196}" stroke="#b45309" stroke-dasharray="4 3"/><path d="M${x} 106 H${x + 196}" stroke="#0f766e"/><path d="${line}" fill="none" stroke="#075985" stroke-width="1.5"/>${pts.map((y, i) => `<circle cx="${px(i)}" cy="${y}" r="2.6" fill="#075985"/>`).join('')}${extra(px)}${tx(x + 98, 192, title, 10.5, '#0f172a')}`;
+  // 犯規的點與連線畫成橘色，底下墊一塊淡橘色標出是哪一種形狀；正常的點維持藍色（4.9.0，與本章互動模型的 SPC 分頁同一套記號）
+  const chart = (x, title, pts, hot, zone) => {
+    const px = i => x + 14 + i * 21, on = i => hot.includes(i);
+    const path = (a, b) => pts.slice(a, b + 1).map((y, i) => `${i ? 'L' : 'M'}${px(a + i)} ${y}`).join('');
+    const run = hot.length > 1 ? line(path(hot[0], hot.at(-1)), WARM, 2.2) : '';
+    return `<rect x="${x}" y="40" width="196" height="132" fill="#ffffff" stroke="#e2e8f0"/>${zone(px)}<path d="M${x} 48 H${x + 196} M${x} 164 H${x + 196}" stroke="#334155" stroke-width="2"/><path d="M${x} 70 H${x + 196} M${x} 142 H${x + 196}" stroke="#9a3412" stroke-width="1.5" stroke-dasharray="5 3"/><path d="M${x} 106 H${x + 196}" stroke="#0f766e" stroke-width="1.2"/>${line(path(0, 8), BLUE, 1.5)}${run}${pts.map((y, i) => (on(i) ? dot(['#fdba74', WARM], px(i), y, 5, 1.6) : dot([BLUE, ''], px(i), y, 3.4))).join('')}${tx(x + 98, 192, title, 10.5, '#0f172a')}`;
   };
-  return `<path d="M24 22 h18" stroke="#0f766e"/>${tx(46, 26, L(en, '中心線', 'Center line'), 11, '#0f766e', 'start')}<path d="M150 22 h18" stroke="#b45309" stroke-dasharray="4 3"/>${tx(172, 26, L(en, '管制界限', 'Control limits'), 11, '#b45309', 'start')}<path d="M290 22 h18" stroke="#94a3b8" stroke-width="1.5"/>${tx(312, 26, L(en, '規格', 'Spec'), 11, '#475569', 'start')}`
-    + chart(16, L(en, '有一點超出管制界限', 'One point beyond the control limits'), [104, 112, 98, 108, 60, 102, 110, 100, 106], px => `<circle cx="${px(4)}" cy="60" r="7" fill="none" stroke="#dc2626" stroke-width="1.5"/>`)
-    + chart(222, L(en, '連續好幾點落在同一側', 'Several in a row on one side'), [110, 102, 92, 96, 88, 94, 90, 86, 92], px => `<path d="M${px(1) - 4} 80 V76 H${px(8) + 4} V80" fill="none" stroke="#dc2626" stroke-width="1.2"/>`)
-    + chart(428, L(en, '連續好幾點一路往上', 'Several in a row rising'), [134, 128, 122, 116, 110, 102, 96, 88, 80], px => arrow(px(1), 150, px(8), 92, '#dc2626', 1.2))
+  const PALE = '#ffedd5';
+  return `<path d="M24 22 h18" stroke="#0f766e" stroke-width="1.2"/>${tx(46, 26, L(en, '中心線', 'Center line'), 11, '#0f766e', 'start')}<path d="M150 22 h18" stroke="#9a3412" stroke-width="1.5" stroke-dasharray="5 3"/>${tx(172, 26, L(en, '管制界限', 'Control limits'), 11, '#9a3412', 'start')}<path d="M290 22 h18" stroke="#334155" stroke-width="2"/>${tx(312, 26, L(en, '規格', 'Spec'), 11, '#334155', 'start')}`
+    + chart(16, L(en, '有一點超出管制界限', 'One point beyond the control limits'), [104, 112, 98, 108, 59, 102, 110, 100, 106], [4], px => dot([PALE, WARM], px(4), 59, 9.5, 1.5))
+    + chart(222, L(en, '連續好幾點落在同一側', 'Several in a row on one side'), [112, 98, 90, 96, 86, 93, 88, 83, 91], [1, 2, 3, 4, 5, 6, 7, 8], px => box([PALE, ''], px(1) - 10, 71, px(8) - px(1) + 20, 34.5))
+    + chart(428, L(en, '連續好幾點一路往上', 'Several in a row rising'), [134, 128, 122, 115, 109, 102, 96, 88, 81], [0, 1, 2, 3, 4, 5, 6, 7, 8], px => line(`M${px(0)} 134L${px(8)} 80.5`, PALE, 19) + go(px(1) - 4, 112, px(6) - 4, 80.5, WARM, 2.4))
     + (en ? tx(320, 214, 'Even when every point is within spec,', 11.5, '#334155') + tx(320, 228, 'the wrong shape is worth noticing', 11.5, '#334155') : tx(320, 222, '即使每一點都還在規格內，只要「形狀」不對，就值得注意', 11.5, '#334155')); // 英文拆兩行，手機切段放得下
 }
 
@@ -1039,29 +1066,35 @@ function flipchip(en) {
 // 2.5D 封裝（2.37.4 重畫，4.5.0 補上中介層的細密導線）：HBM 是 DRAM 晶粒堆疊坐在底部邏輯晶粒上，處理器與 HBM 以微凸塊接到矽中介層；
 // 中介層最上面一層有好幾條細線，從處理器底下連到 HBM 底下（藍色方塊是正在傳的資料），下方的矽由 TSV 穿過，每根 TSV 對準一顆 C4 凸塊接到基板
 function cowos(en) {
-  const row = (xs, y, r) => xs.map(x => dot('al', x, y, r, 1)).join('');
-  const span = (n, a, b) => Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1));
-  const PX = 66, PW = 224, HX = 336, HW = 112, tsv = span(12, 66, 478);
-  const pBumps = span(18, PX + 9, PX + PW - 9), hBumps = span(9, HX + 8, HX + HW - 8);
-  // 細線：由外往內一條比一條短，兩端各接到一顆微凸塊
-  const nets = [0, 1, 2, 3, 4].map(k => [pBumps[13 + k], hBumps[4 - k], 130 + (4 - k) * 3.4]);
-  const top = 126;
-  return box('board', 20, 194, 504, 26) + tb(272, 212, L(en, '基板', 'Substrate'), 13) + row(span(14, 42, 502), 229, 8.5)
-    + box('si', 44, top + 22, 456, 26) + box('ox', 44, top, 456, 22) + tsv.map(x => box(MAT.cu, x - 3, top + 22, 6, 26, 0, 0.9)).join('') + row(tsv, 184, 9)
-    + nets.map(([a, b, y]) => line(`M${a} ${top}V${y}H${b}V${top}`, MAT.cu[1], 1.7)).join('') + nets.map(([a, b, y], k) => box([BLUE, '#ffffff'], a + (b - a) * [0.35, 0.72, 0.3, 0.66, 0.42][k], y - 2.6, 10, 5.2, 1, 0.8)).join('')
-    + row(pBumps, 120, 4.6) + row(hBumps, 120, 4.6)
-    + box('die', PX, 34, PW, 81) + tb(PX + PW / 2, 80, L(en, '處理器', 'Processor'), 15)
-    + box('steel', HX, 97, HW, 18) + [0, 1, 2, 3].map(k => box('hbm', HX + 4, 34 + k * 15.6, HW - 8, 13)).join('') + span(5, HX + 22, HX + HW - 22).map(x => line(`M${x} 34V115`, MAT.cu[1], 2)).join('') + [1, 2, 3, 4].map(k => row(span(5, HX + 22, HX + HW - 22), 32.7 + k * 15.6, 2.4)).join('')
-    + tb(HX + HW + 12, 54, 'HBM', 15, BLUE, 'start') + tx(HX + HW + 12, 73, L(en, 'DRAM 堆疊＋base die', 'DRAM stack + base die'), 12, '#334155', 'start')
-    + line('M503 127H508V173H503', SLATE, 1.4) + line(`M${HX + HW - 3} 120H532M509 137H532M482 156H532M488 184H532`, SLATE, 1, '2 2') + [[124, L(en, '微凸塊', 'Micro-bumps')], [142, L(en, '中介層', 'Interposer')], [160, 'TSV'], [188, 'C4']].map(([y, s], i) => (i === 1 ? tb : tx)(537, y, s, 12.5, '#0f172a', 'start')).join('')
-    + tx(272, 252, L(en, '基板底面：錫球', 'Substrate underside: solder balls'), 12, '#334155');
+  const span = (n, a, b) => Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1)), top = 126;
+  // 同一個剖面畫兩種寬度：橫排 640；手機 344 寬，晶片畫高一點，HBM 的名稱移到疊層正上方
+  const draw = ({ S, I, PX, PW, HX, HW, T, step, layer, nT, nP, nH, nB, vias, LX, over }) => {
+    const row = (xs, y, r) => xs.map(x => dot('al', x, y, r, 1)).join('');
+    const tsv = span(nT, I[0] + 22, I[1] - 22), pBumps = span(nP, PX + 9, PX + PW - 9), hBumps = span(nH, HX + 8, HX + HW - 8), via = span(vias, HX + 22, HX + HW - 22), mid = (S[0] + S[1]) / 2, end = I[1];
+    // 細線：由外往內一條比一條短，兩端各接到一顆微凸塊
+    const nets = [0, 1, 2, 3, 4].map(k => [pBumps[nP - 5 + k], hBumps[4 - k], 130 + (4 - k) * 3.4]);
+    const hbm = over ? tb(HX + HW / 2, T - 28, 'HBM', 15, BLUE) + tx(HX + HW / 2 - 4, T - 10, L(en, 'DRAM 堆疊＋base die', 'DRAM stack + base die'), 12, '#334155') : tb(HX + HW + 12, 54, 'HBM', 15, BLUE, 'start') + tx(HX + HW + 12, 73, L(en, 'DRAM 堆疊＋base die', 'DRAM stack + base die'), 12, '#334155', 'start');
+    return box('board', S[0], 194, S[1] - S[0], 26) + tb(mid, 212, L(en, '基板', 'Substrate'), 13) + row(span(nB, S[0] + 22, S[1] - 22), 229, 8.5)
+      + box('si', I[0], top + 22, end - I[0], 26) + box('ox', I[0], top, end - I[0], 22) + tsv.map(x => box(MAT.cu, x - 3, top + 22, 6, 26, 0, 0.9)).join('') + row(tsv, 184, 9)
+      + nets.map(([a, b, y]) => line(`M${a} ${top}V${y}H${b}V${top}`, MAT.cu[1], 1.7)).join('') + nets.map(([a, b, y], k) => box([BLUE, '#ffffff'], a + (b - a) * [0.35, 0.72, 0.3, 0.66, 0.42][k], y - 2.6, 10, 5.2, 1, 0.8)).join('')
+      + row(pBumps, 120, 4.6) + row(hBumps, 120, 4.6)
+      + box('die', PX, T, PW, 115 - T) + tb(PX + PW / 2, (T + 115) / 2 + 5.5, L(en, '處理器', 'Processor'), 15)
+      + box('steel', HX, 97, HW, 18) + [0, 1, 2, 3].map(k => box('hbm', HX + 4, T + k * step, HW - 8, layer)).join('') + via.map(x => line(`M${x} ${T}V115`, MAT.cu[1], 2)).join('') + [1, 2, 3, 4].map(k => row(via, T - 1.3 + k * step, 2.4)).join('')
+      + hbm
+      + line(`M${end + 3} 127H${end + 8}V173H${end + 3}`, SLATE, 1.4) + line(`M${HX + HW - 3} 120H${LX - 5}M${end + 9} 137H${LX - 5}M${end - 18} 156H${LX - 5}M${end - 12} 184H${LX - 5}`, SLATE, 1, '2 2') + [[124, L(en, '微凸塊', 'Micro-bumps')], [142, L(en, '中介層', 'Interposer')], [160, 'TSV'], [188, 'C4']].map(([y, s], i) => (i === 1 ? tb : tx)(LX, y, s, 12.5, '#0f172a', 'start')).join('')
+      + tx(mid, 252, L(en, '基板底面：錫球', 'Substrate underside: solder balls'), 12, '#334155');
+  };
+  return `<g class="wide-only">${draw({ S: [20, 524], I: [44, 500], PX: 66, PW: 224, HX: 336, HW: 112, T: 34, step: 15.6, layer: 13, nT: 12, nP: 18, nH: 9, nB: 14, vias: 5, LX: 537 })}</g>`
+    + `<g class="phone-only" transform="translate(0 400)">${draw({ S: [2, 252], I: [8, 241], PX: 14, PW: 116, HX: 151, HW: 84, T: 8, step: 22.1, layer: 19.3, nT: 7, nP: 10, nH: 7, nB: 8, vias: 3, LX: 261, over: true })}</g>`;
 }
 
 // 浴缸曲線與預燒（4.5.0 改畫）：失效率一開始掉得最快，接著很長一段低而平，最後越升越快（修正：原圖起點與終點都是平的）。
 // 早期失效那一段對應下方的預燒爐：體質不好的晶片在工廠裡就壞掉、被篩掉，通過的才出貨，客戶拿到時已在穩定期
-function bathtub(en) {
-  const x0 = 56, x1 = 612, y0 = 214, z1 = 194, z2 = 436;
-  const f = x => 18 + 158 * Math.exp(-(x - x0 - 6) / 34) + (x > z2 - 40 ? 150 * ((x - z2 + 40) / (x1 - 10 - z2 + 40)) ** 2.5 : 0);
+// 手機另畫窄版（4.9.0，同一段程式換位置）：整條曲線收在 344 寬以內，兩端都看得到；預燒爐在早期失效那一段的正下方
+const bathtub = en => `<g class="wide-only">${bathtubArt(en, false)}</g><g class="phone-only" transform="translate(0 1000)">${bathtubArt(en, true)}</g>`;
+function bathtubArt(en, slim) {
+  const [x0, x1, y0, z1, z2] = slim ? [14, 322, 206, 90, 224] : [56, 612, 214, 194, 436], k = (x1 - x0) / 556;
+  const f = x => 18 + 158 * Math.exp(-(x - x0 - 6) / (34 * k)) + (x > z2 - 40 * k ? 150 * ((x - z2 + 40 * k) / (x1 - 10 - z2 + 40 * k)) ** 2.5 : 0);
   const curve = (a, b) => Array.from({ length: 61 }, (_, i) => { const x = a + ((b - a) * i) / 60; return `${i ? 'L' : 'M'}${x.toFixed(1)} ${(y0 - f(x)).toFixed(1)}`; }).join('');
   const zone = (a, b, fill) => `<rect x="${a}" y="30" width="${b - a}" height="${y0 - 30}" fill="${fill}"/>`;
   const chip = (x, y, m = 'mold') => line(`M${x + 3} ${y}v-3M${x + 9} ${y}v-3M${x + 15} ${y}v-3M${x + 3} ${y + 12}v3M${x + 9} ${y + 12}v3M${x + 15} ${y + 12}v3`, SLATE, 1.4) + box(m, x, y, 18, 12, 1);
@@ -1069,13 +1102,18 @@ function bathtub(en) {
     + line(`M${x0} ${y0}V26M${x0} ${y0}H${x1 + 6}`, SLATE, 1.8) + `<path d="M${x0} 18l-4.5 9h9z M${x1 + 16} ${y0}l-9 -4.500v9z" fill="${SLATE}"/>`
     + line(curve(x0 + 6, z1), WARM, 3.2) + line(curve(z1, z2), TEAL, 3.2) + line(curve(z2, x1 - 10), WARM, 3.2)
     + tb(x0 + 12, 22, L(en, '失效率', 'Failure rate'), 12.5, '#334155', 'start') + tb(x1 + 14, y0 + 20, L(en, '時間', 'Time'), 12.5, '#334155', 'end')
-    + tb(140, 58, L(en, '早期失效', 'Early'), 14, '#9a3412') + tb((z1 + z2) / 2, 58, L(en, '穩定', 'Stable'), 14, '#0f766e') + tb((z2 + x1) / 2 - 20, 58, L(en, '老化', 'Wear-out'), 14, '#9a3412');
+    + tb(slim ? 58 : 140, 58, L(en, '早期失效', 'Early'), 14, '#9a3412') + tb((z1 + z2) / 2, 58, L(en, '穩定', 'Stable'), 14, '#0f766e') + tb((z2 + x1) / 2 - (slim ? 11 : 20), 58, L(en, '老化', 'Wear-out'), 14, '#9a3412');
   // 預燒爐：板子上的晶片在高溫與較高電壓下運作，壞掉的掉進收集盒，其餘出貨
-  const oven = line(`M${x0} ${y0 + 6}V${y0 + 16}H${z1}V${y0 + 6}`, WARM, 1.8) + box('steel', x0, 236, z1 - x0, 82, 4) + box(['#fff7ed', SLATE], x0 + 10, 246, z1 - x0 - 34, 62, 2) + heat(x0 + 22, 267, 72, 12) + box('board', x0 + 16, 291, 92, 6) + chip(x0 + 20, 276) + chip(x0 + 42, 276, MAT.hot) + chip(x0 + 64, 276) + chip(x0 + 86, 276) + [256, 270].map((y, i) => dot([i ? '#ffffff' : WARM, SLATE], z1 - 12, y, 4, 1.2)).join('')
-    + tb((x0 + z1) / 2, 333, L(en, '預燒', 'Burn-in'), 13);
-  const out = go(z1 + 6, 258, z1 + 60, 258, TEAL, 2.4) + go(z1 + 6, 292, z1 + 36, 303, WARM, 2.4) + shape('steel', `M${z1 + 42} 294H${z1 + 98}L${z1 + 92} 318H${z1 + 48}Z`) + chip(z1 + 50, 284, MAT.hot) + chip(z1 + 73, 286, MAT.hot) + shape('steel', `M${z1 + 42} 298H${z1 + 98}L${z1 + 92} 318H${z1 + 48}Z`) + tx(z1 + 70, 333, L(en, '被篩掉', 'Screened out'), 12, '#9a3412')
-    + [0, 1, 2, 3].map(i => chip(z1 + 70 + i * 24, 253)).join('') + go(z1 + 172, 258, z1 + 206, 258, TEAL, 2.4) + shape(['#ffffff', SLATE], `M${z1 + 214} 246h34v26h-34zM${z1 + 214} 246l6 -8h34l-6 8M${z1 + 248} 272l6 -8v-26`, 1.6) + tx(z1 + 260, 263, L(en, '出貨', 'Shipment'), 12, TEAL, 'start');
-  return chart + oven + out + tx(x1 + 14, 312, L(en, '曲線只有形狀，沒有失效率數字', 'Shape only, no failure-rate numbers'), 12, '#334155', 'end');
+  const o1 = x0 + 138, bin = (x, y) => shape('steel', `M${x} ${y}H${x + 56}L${x + 50} ${y + 24}H${x + 6}Z`) + chip(x + 8, y - 10, MAT.hot) + chip(x + 31, y - 8, MAT.hot) + shape('steel', `M${x} ${y + 4}H${x + 56}L${x + 50} ${y + 24}H${x + 6}Z`);
+  const carton = x => shape(['#ffffff', SLATE], `M${x} 246h34v26h-34zM${x} 246l6 -8h34l-6 8M${x + 34} 272l6 -8v-26`, 1.6);
+  const oven = line(`M${x0} ${y0 + 6}V${y0 + 16}H${z1}V${y0 + 6}`, WARM, 1.8) + (slim ? line(`M${(x0 + z1) / 2} ${y0 + 16}V236`, WARM, 1.8) : '') + box('steel', x0, 236, 138, 82, 4) + box(['#fff7ed', SLATE], x0 + 10, 246, 104, 62, 2) + heat(x0 + 22, 267, 72, 12) + box('board', x0 + 16, 291, 92, 6) + chip(x0 + 20, 276) + chip(x0 + 42, 276, MAT.hot) + chip(x0 + 64, 276) + chip(x0 + 86, 276) + [256, 270].map((y, i) => dot([i ? '#ffffff' : WARM, SLATE], o1 - 12, y, 4, 1.2)).join('')
+    + tb((x0 + o1) / 2, 333, L(en, '預燒', 'Burn-in'), 13);
+  const screened = L(en, '被篩掉', 'Screened out'), shipped = L(en, '出貨', 'Shipment'), note = L(en, '曲線只有形狀，沒有失效率數字', 'Shape only, no failure-rate numbers');
+  if (slim) return chart + oven + go(o1 + 6, 258, o1 + 27, 258, TEAL, 2.4) + [[0, 243], [23, 243], [0, 263], [23, 263]].map(([d, y]) => chip(o1 + 34 + d, y)).join('') + go(o1 + 82, 258, o1 + 104, 258, TEAL, 2.4) + carton(o1 + 111) + tx(o1 + 131, 290, shipped, 12, TEAL)
+    + go(o1 + 6, 296, o1 + 30, 308, WARM, 2.4) + bin(o1 + 34, 300) + tx(o1 + 98, 318, screened, 12, '#9a3412', 'start') + tx(172, 358, note, 12, '#334155');
+  const out = go(z1 + 6, 258, z1 + 60, 258, TEAL, 2.4) + go(z1 + 6, 292, z1 + 36, 303, WARM, 2.4) + bin(z1 + 42, 294) + tx(z1 + 70, 333, screened, 12, '#9a3412')
+    + [0, 1, 2, 3].map(i => chip(z1 + 70 + i * 24, 253)).join('') + go(z1 + 172, 258, z1 + 206, 258, TEAL, 2.4) + carton(z1 + 214) + tx(z1 + 260, 263, shipped, 12, TEAL, 'start');
+  return chart + oven + out + tx(x1 + 14, 312, note, 12, '#334155', 'end');
 }
 
 // 異常之後（4.5.0 改畫）：原本是七個方框。改畫一條批貨動線：機台亮起警報（A），閘門放下、可疑的批貨不能再往前（B），
@@ -1090,20 +1128,32 @@ function ocap(en) {
   const tracks = rail(`M8 ${y}H432`) + rail(`M452 ${y}H548`) + rail(`M442 ${y}V84H618`) + rail(`M442 ${y}V256H42V${y + 4}`) + `<path d="M632 84l-13 -8v16z" fill="${TEAL}"/>` + `<path d="M42 ${y + 6}l-8 13h16z" fill="${TEAL}"/>`;
   const tool = `<rect x="76" y="92" width="84" height="74" rx="4" fill="#e2e8f0" stroke="${SLATE}" stroke-width="1.6"/>` + box(['#ffffff', SLATE], 86, 102, 64, 28, 2) + disc(118, 118, 24, 'si', 3) + box('dark', 88, 140, 60, 26, 2)
     + line('M118 92V80', SLATE, 3) + dot([WARM, '#7c2d12'], 118, 73, 7.5, 1.4) + [-150, -90, -30, 180, 0].map(a => { const r = (a * Math.PI) / 180; return line(`M${(118 + 11 * Math.cos(r)).toFixed(1)} ${(73 + 11 * Math.sin(r)).toFixed(1)}L${(118 + 17 * Math.cos(r)).toFixed(1)} ${(73 + 17 * Math.sin(r)).toFixed(1)}`, WARM, 2); }).join('');
-  const lots = foup(18, y - 43, 1.02) + [180, 230, 280].map(x => foup(x, y - 43, 1.02, SUSPECT)).join('');
+  const lots = foup(18, y - 43, 1.02), held = [180, 230, 280].map(x => foup(x, y - 43, 1.02, SUSPECT)).join('');
   const scope = line(`M174 98V88H326V98`, BLUE, 2) + dot(['#ffffff', BLUE], 250, 72, 9, 2.4) + line('M257 79L265 87', BLUE, 3.4);
   // 閘門放下，斜紋板落到軌道上
   const barrier = line(`M344 72V${y + 6}M384 72V${y + 6}`, SLATE, 5) + box('dark', 338, 66, 52, 10, 2) + `<clipPath id="ocap-gate"><rect x="347" y="112" width="34" height="${y - 109}"/></clipPath>` + box([WARM, '#7c2d12'], 347, 112, 34, y - 109, 0, 1.4) + `<g clip-path="url(#ocap-gate)">${[0, 1, 2, 3, 4].map(i => line(`M338 ${126 + i * 16}L390 ${100 + i * 16}`, '#ffffff', 5)).join('')}</g>` + go(364, 80, 364, 107, WARM, 2.4);
   const turnout = dot(['#ffffff', TEAL], 442, y, 16, 2.4) + go(442, y, 442, y - 13, TEAL, 2) + go(442, y, 455, y, TEAL, 2) + go(442, y, 442, y + 13, TEAL, 2);
+  // 重工的兩格（去掉光阻、重新塗佈）與回收箱：寬版與窄版共用
+  const strip = box(['#ffffff', SLATE], 252, 212, 104, 62, 6) + box('si', 264, 252, 80, 12) + box('res', 264, 244, 22, 8) + shape('res', 'M296 238l20 -5 2 8 -20 5z') + shape('res', 'M322 226l16 -7 3 7 -16 7z') + go(306, 246, 322, 218, WARM, 1.8);
+  const recoat = box(['#ffffff', SLATE], 118, 212, 104, 62, 6) + box('si', 130, 250, 80, 9) + box('res', 130, 244, 80, 6) + shape('dark', 'M164 217h12v7l-3 5h-6l-3 -5z') + shape('res', 'M170 231c-3 4 -3 8 0 8s3 -4 0 -8z') + line('M152 264a18 4 0 0 0 36 0', TEAL, 2) + `<path d="M190 261l-7 2 5 4z" fill="${TEAL}"/>`;
+  const bin = shape('si', 'M560 142a22 22 0 0 1 22 -20l-3 14 6 8z') + shape('si', 'M588 121a22 22 0 0 1 21 22h-14l-8 -8z') + shape('dark', `M548 144H620L612 192H556Z`) + line('M568 152l3 32M584 152v32M600 152l-3 32', '#94a3b8', 2);
   const ends = foup(504, 41, 1.02) + good(558, 62, 9) + tb(604, 66, L(en, '放行', 'Release'), 13.5, TEAL)
-    // 重工：去掉光阻，再重新塗佈
-    + box(['#ffffff', SLATE], 252, 212, 104, 62, 6) + box('si', 264, 252, 80, 12) + box('res', 264, 244, 22, 8) + shape('res', 'M296 238l20 -5 2 8 -20 5z') + shape('res', 'M322 226l16 -7 3 7 -16 7z') + go(306, 246, 322, 218, WARM, 1.8)
-    + box(['#ffffff', SLATE], 118, 212, 104, 62, 6) + box('si', 130, 250, 80, 9) + box('res', 130, 244, 80, 6) + shape('dark', 'M164 217h12v7l-3 5h-6l-3 -5z') + shape('res', 'M170 231c-3 4 -3 8 0 8s3 -4 0 -8z') + line('M152 264a18 4 0 0 0 36 0', TEAL, 2) + `<path d="M190 261l-7 2 5 4z" fill="${TEAL}"/>`
+    + strip + recoat
     + tb(237, 292, L(en, '重工', 'Rework'), 13.5, '#334155')
     // 報廢：回收箱與破片
-    + shape('si', 'M560 142a22 22 0 0 1 22 -20l-3 14 6 8z') + shape('si', 'M588 121a22 22 0 0 1 21 22h-14l-8 -8z') + shape('dark', `M548 144H620L612 192H556Z`) + line('M568 152l3 32M584 152v32M600 152l-3 32', '#94a3b8', 2) + tb(584, 211, L(en, '報廢', 'Scrap'), 13.5, '#9a3412');
+    + bin + tb(584, 211, L(en, '報廢', 'Scrap'), 13.5, '#9a3412');
   const aside = `<rect x="${en ? 128 : 166}" y="304" width="${en ? 384 : 308}" height="32" rx="6" fill="#ffffff" stroke="#64748b" stroke-dasharray="5 4"/>` + at(en ? 140 : 178, 309, box(['#ffffff', SLATE], 0, 0, 17, 22, 1) + line('M4 6h9M4 11h9M4 16h5', SLATE, 1.4)) + tx(en ? 332 : 334, 325, L(en, '工程變更另外審查，不在這條處置線上', 'An engineering change is reviewed apart from this line'), 12, '#334155');
-  return tracks + lots + tool + scope + barrier + turnout + ends + aside + head(118, 'A', L(en, '異常訊號', 'Signal'), '#9a3412') + head(250, 'C', L(en, '找出範圍', 'Scope'), BLUE) + head(364, 'B', L(en, '先 Hold', 'Hold'), '#9a3412') + head(442, 'D', L(en, '判定', 'Decide'), TEAL);
+  const wide = tracks + lots + held + tool + scope + barrier + turnout + ends + aside + head(118, 'A', L(en, '異常訊號', 'Signal'), '#9a3412') + head(250, 'C', L(en, '找出範圍', 'Scope'), BLUE) + head(364, 'B', L(en, '先 Hold', 'Hold'), '#9a3412') + head(442, 'D', L(en, '判定', 'Decide'), TEAL);
+  // 手機的窄版（4.9.0）：同一條線折成由上往下三層。閘門之後往下轉到轉轍器，左邊去重工、回到機台前，下面放行，右邊進回收箱
+  const part = (art, x0, x, k = 1, dy = 0) => at(+(x - x0 * k).toFixed(1), +(y * (1 - k) + dy).toFixed(1), art, k), yd = 228, yr = 316, note = en ? ['An engineering change is', 'reviewed apart from this line'] : ['工程變更另外審查，不在這條處置線上'];
+  const narrow = rail(`M4 ${y}H300V${yd}V${yr}H132`) + rail(`M300 ${yd}H330V356`) + rail(`M300 ${yd}H18V${y + 4}`) + `<path d="M118 ${yr}l13 -8v16z" fill="${TEAL}"/><path d="M18 ${y + 6}l-8 13h16z" fill="${TEAL}"/>`
+    + foup(1, 120.5, 0.88) + part(tool, 76, 44, 0.92) + [124, 162, 200].map(x => foup(x, 120.5, 0.88, SUSPECT)).join('') + line('M121 98V88H238V98', BLUE, 2) + dot(['#ffffff', BLUE], 180, 72, 9, 2.4) + line('M187 79L195 87', BLUE, 3.4) + part(barrier.replaceAll('ocap-gate', 'ocap-gate-narrow'), 338, 242, 0.85)
+    + part(recoat, 118, 27, 1, yd - 243) + part(strip, 252, 137, 1, yd - 243) + tb(133, 277, L(en, '重工', 'Rework'), 13.5, '#334155')
+    + dot(['#ffffff', TEAL], 300, yd, 16, 2.4) + go(300, yd, 287, yd, TEAL, 2) + go(300, yd, 300, yd + 13, TEAL, 2) + go(300, yd, 313, yd, TEAL, 2)
+    + foup(216, yr - 43, 1.02) + good(200, yr - 22, 9) + tb(110, yr + 5, L(en, '放行', 'Release'), 13.5, TEAL, 'end') + part(bin, 548, 268, 1, 212) + tb(258, 386, L(en, '報廢', 'Scrap'), 13.5, '#9a3412', 'end')
+    + `<rect x="${en ? 60 : 17}" y="${en ? 416 : 422}" width="${en ? 222 : 308}" height="${en ? 44 : 32}" rx="6" fill="#ffffff" stroke="#64748b" stroke-dasharray="5 4"/>` + at(en ? 74 : 29, 427, box(['#ffffff', SLATE], 0, 0, 17, 22, 1) + line('M4 6h9M4 11h9M4 16h5', SLATE, 1.4)) + note.map((s, i) => tx(en ? 104 : 185, (en ? 434 : 443) + i * 16, s, 12, '#334155', en ? 'start' : 'middle')).join('')
+    + head(82.6, 'A', L(en, '異常訊號', 'Signal'), '#9a3412') + head(180, 'C', L(en, '找出範圍', 'Scope'), BLUE) + head(264, 'B', L(en, '先 Hold', 'Hold'), '#9a3412') + at(268, 162, mark(0, 'D')) + tb(268, 206, L(en, '判定', 'Decide'), 13.5, TEAL);
+  return `<g class="wide-only">${wide}</g><g class="phone-only" transform="translate(0 1000)">${narrow}</g>`;
 }
 
 // 晶圓到站之後（4.7.0 改畫）：同一台機台連同它的 Load Port 畫五次，每一步只改一件事。天車從正上方把晶圓盒放上 Load Port；
@@ -1151,12 +1201,13 @@ function firmware(en) {
   const hammer = rowOf(58, 'w') + rowOf(178, 'w') + [0, 1, 2, 3, 4].map(i => cell(CX(i), 58, [4, 3, 0, 4, 3][i], i === 2 ? MAT.hot : MAT.hbm) + cell(CX(i), 178, [3, 4, 3, 1, 4][i])).join('')
     + `<rect x="6" y="110" width="188" height="42" rx="4" fill="#ede9fe" stroke="${VIOLET}" stroke-width="1.6"/>` + line('M14 142H24V120H36V142H48V120H60V142H72V120H84V142H96V120H108V142H120V120H132V142H144V120H156V142H168V120H180V142H186', VIOLET, 2.4)
     + [[1, 92], [2, 90], [4, 92]].map(([i, y]) => go(CX(i), y, CX(i), 107, WARM, 2)).join('') + [[0, 174], [2, 174], [3, 174]].map(([i, y]) => go(CX(i), y, CX(i), 155, WARM, 2)).join('') + [[1, 98], [2, 97], [4, 98], [0, 165], [2, 165], [3, 165]].map(([i, y]) => q(CX(i) + 8, y, 3)).join('');
-  const CHECK = ['#ddd6fe', VIOLET], cells = (y, flipped) => Array.from({ length: 8 }, (_, i) => box(i > 5 ? CHECK : i === 3 && flipped ? MAT.hot : MAT.die, 14 + i * 21.5 + (i > 5 ? 3 : 0), y, 19, 26, 2, 1.4) + ((i === 3 ? flipped : (i * 5) % 3 === 1) ? dot([SLATE, SLATE], 23.5 + i * 21.5 + (i > 5 ? 3 : 0), y + 13, 4.2, 0) : dot(['#ffffff', SLATE], 23.5 + i * 21.5 + (i > 5 ? 3 : 0), y + 13, 4.2, 1.4))).join('');
-  const X3 = 23.5 + 3 * 21.5;
-  const ecc = tb(100, 62, L(en, '資料與檢查碼', 'Data and checks'), 13, '#334155') + cells(74, true) + bad(X3 + 12, 74, 7) + line(`M${X3} 104V114`, WARM, 2) + [0, 1, 2, 4, 5, 6, 7].map(i => line(`M${23.5 + i * 21.5 + (i > 5 ? 3 : 0)} 104V114`, SLATE, 1.6)).join('')
+  // 四格資料配三格檢查碼：依本章 2^r ≥ k＋r＋1，更正一個錯至少要這麼多；畫的是真的碼字（檢查碼由資料算出），只有第四格翻掉
+  const CHECK = ['#ddd6fe', VIOLET], CELL = i => 25.5 + i * 23.5 + (i > 3 ? 8 : 0), X3 = CELL(3);
+  const cells = (y, flipped) => [1, 0, 1, 1, 0, 1, 0].map((v, i) => { const hurt = flipped && i === 3, one = hurt ? !v : v; return box(i > 3 ? CHECK : hurt ? MAT.hot : MAT.die, CELL(i) - 10.5, y, 21, 26, 2, 1.4) + dot(one ? [SLATE, SLATE] : ['#ffffff', SLATE], CELL(i), y + 13, 4.6, one ? 0 : 1.4); }).join('');
+  const ecc = tb(100, 62, L(en, '資料與檢查碼', 'Data and checks'), 13, '#334155') + cells(74, true) + bad(X3 + 13, 74, 7) + line(`M${X3} 104V114`, WARM, 2) + [0, 1, 2, 4, 5, 6].map(i => line(`M${CELL(i)} 104V114`, SLATE, 1.6)).join('')
     // 訂正：用檢查碼找出翻掉的那一格，翻回來
     + box(['#ccfbf1', TEAL], 12, 116, 176, 42, 6, 1.8) + dot('hot', 62, 137, 8, 1.4) + `<path d="M76 128C92 118 110 120 122 128" fill="none" stroke="${TEAL}" stroke-width="2.4"/><path d="M129 134l-10.5 -2 6 -8z" fill="${TEAL}"/>` + good(140, 138, 9)
-    + go(100, 160, 100, 180, TEAL, 2.4) + cells(186, false) + box(['none', '#15803d'], X3 - 12.5, 183, 25, 32, 3, 2.4);
+    + go(100, 160, 100, 180, TEAL, 2.4) + cells(186, false) + box(['none', '#15803d'], X3 - 13.5, 183, 27, 32, 3, 2.4);
   return panel(12, 'DRAM', dram, L(en, '電荷會漏', 'Charge leaks')) + panel(220, L(en, '鄰近列', 'Neighbors'), hammer, L(en, '中間列被存取', 'Middle row accessed')) + panel(428, 'ECC', ecc, L(en, '訂正後再讀出', 'Corrected read'));
 }
 
@@ -1221,25 +1272,25 @@ const PHONE = {
   dram: ['26 8 342 328;428 10 204 306'],
   nand: ['7 12 262 186;v 279 12 343 186;7 201 52 52 + 167 201 52 34 + 465 201 109 34', '7 12 262 186;v 279 12 343 186;7 201 55 34 + 167 201 87 34 + 465 201 135 34;7 236 103 17'],
   pitch: ['27 8 344 202;422 28 176 180'],
-  inspect: ['28 8 126.5 174;v 197 8 210 174;v 454 8 124 174 > 17 223 126 135;v 183 202 265 131;v 497 214 118 144', '28 8 126.5 174;v 197 8 210 174;v 454 8 125.5 174 > 17 223 126 135;v 183 202 265 131;v 497 214 118 144'],
-  ocap: ['none'],
+  inspect: ['28 8 126.5 174;v 197 8 210 174;v 454 8 126 174 > 17 223 154 135;v 183 226 265 107;v 497 214 118 144', '28 8 126.5 174;v 197 8 210 174;v 454 8 126 174 > 17 223 160 135;v 183 226 265 107;v 497 214 118 144'],
+  ocap: ['0 1007 342 456'],
   yieldMap: ['232 8 176 17;274 108 53 37;80 29.5 180 202;380 29.5 180 202', '203 8 234 17;274 108 54 37;80 29.5 180 202;380 29.5 180 202'],
   spc: ['22 14 316 16;16.8 40.8 194.4 154;222.8 40.8 194.4 154;428.8 40.8 194.4 154;169 209 302 17', '22 14 316 16;16.8 40.8 194.4 154;222.8 40.8 194.4 154;428.8 40.8 194.4 154;190 202 260 30'],
   cp: ['62 12 310 300;465 15 126 150;465 177 126 150', '41 12 342 300;465 15 126 150;465 177 126 150'],
   life: ['28 36 122 112 > 181 48 129 100;v 323.5 9.5 309 145;30 174 117 128 > 173.5 174 136 128;v 336 190 125 112 > 485 190 129 112'],
   waferDieChip: ['14 26 326 232;v 419 13 200 106;v 372 162 254 104'],
-  fabSection: ['15 9 346 338;372 9 254 338'],
+  fabSection: ['15 9 346 338;374 27 254 45;374 145 254 45;374 259 254 59', '15 9 346 338;374 27 254 59;374 145 254 45;374 259 254 59'],
   oht: ['16 14 262 256;v 288 14 338 214', '16 14 262 256;v 280 14 344 214'],
   mosfet: ['15 6 296 314;329 6 296 314'],
   cz: ['14.5 8 304 336;v 322 8 304 318', '14.5 8 304 348;v 322 8 304 332'],
   photoVsLitho: ['16 2 338 256;384 4 250 252', '16 2 338 256;380 4 254 264'],
-  lithoFlow: ['loop;16 46 138 122 > 172.7 46 138 122;v 329.3 46 138 122 > 486 46 138 154;v 486 248 138 122 > 329.3 248 138 150;14 10 300 18;v 172.7 248 138 122 > 16 248 138 122;16 172 142 30 + 14 215 142 30;252 178 178 42', 'loop;16 46 138 122 > 172.7 46 138 122;v 329.3 46 138 122 > 486 46 138 154;v 486 248 138 122 > 329.3 248 138 164;14 4 300 30;v 172.7 248 138 122 > 16 248 138 122;16 172 110 24 + 14 200 200 42;252 178 246 56'],
+  lithoFlow: ['0 1000 344 718', '0 1000 344 748'],
   implanter: ['14 18 274 234;v 297 26 337 240', '14 18 274 234;v 297 26 337 254'],
   fabSystems: ['7 8 118 209 > 134 8 118 209;v 261 8 118 209 > 388 8 118 209;v 515 8 118 209;180 227 280 18'],
   wirebond: ['12 5 344 228;398 24 108 108 + 508 110 108 108'],
   flipchip: ['10 24 292 196;v 304 74 322 158'],
-  cowos: ['none'],
-  bathtub: ['none'],
+  cowos: ['0 364 344 292'],
+  bathtub: ['0 1006 344 358'],
   cmpTool: ['8 26 338 204;v 368 10 262 220'],
   dishing: ['8 12 304 206;326 12 306 206;214 229 212 20'],
   clean: ['18 10 282 214;410 10 180 220', '13 10 288 214;388 10 224 220'],
@@ -1298,10 +1349,27 @@ function sequence(source, caption, en) {
     return `<path d="M${x.toFixed(1)} 48 V${end}" stroke="#94a3b8" stroke-width="1"/><rect x="${(x - HALF).toFixed(1)}" y="8" width="${HALF * 2}" height="40" rx="6" fill="#f8fafc" stroke="${color}" stroke-width="1.5"/>`
       + name.map((t, k) => tx(x.toFixed(1), 32.5 + (k - (name.length - 1) / 2) * LH, t, SIZE, color).replace('<text', '<text font-weight="600"')).join('');
   }).join('');
+  // 手機版：五條線收進 344 寬，每句話橫跨生命線寫在自己的箭頭上方（白底蓋住線），由上往下讀
+  const PITCH = 69, px = i => 34 + i * PITCH;
+  let py = 46, slim = '';
+  for (const { from, to, dashed, text } of messages) {
+    const joined = [text.join(en ? ' ' : '')], rows = width(joined) <= 270 ? joined : text, w = width(rows) + 4;
+    const [x1, x2] = [px(from), px(to)], mid = Math.min(342 - w / 2, Math.max(2 + w / 2, (x1 + x2) / 2));
+    py += 12;
+    slim += `<rect x="${(mid - w / 2).toFixed(1)}" y="${py - 1}" width="${w.toFixed(1)}" height="${rows.length * LH + 1}" fill="#ffffff"/>` + rows.map((t, i) => tx(mid.toFixed(1), py + 11 + i * LH, t, SIZE)).join('');
+    py += rows.length * LH + 7;
+    const line = arrow(x1, py, x2 - Math.sign(x2 - x1), py, ACTOR_COLORS[from % ACTOR_COLORS.length]);
+    slim += dashed ? line.replace('fill="none"', 'fill="none" stroke-dasharray="5 4"') : line;
+  }
+  const slimRails = actors.map(({ name }, i) => {
+    const color = ACTOR_COLORS[i % ACTOR_COLORS.length], x = px(i), rows = name.flatMap(t => t.split(' ')).flatMap(t => (t.length > 5 && /^機台/.test(t) ? ['機台', t.slice(2)] : [t]));
+    return `<path d="M${x} 44 V${py + 14}" stroke="#94a3b8" stroke-width="1"/><rect x="${x - 33.5}" y="4" width="67" height="40" rx="6" fill="#f8fafc" stroke="${color}" stroke-width="1.5"/>`
+      + rows.map((t, k) => tx(x, 28 + (k - (rows.length - 1) / 2) * 14, t, 11, color).replace('<text', '<text font-weight="600"')).join('');
+  }).join('');
   // 圖裡的訊息不全在正文中，讀屏軟體要唸得到
   const plain = text => text.join(en ? ' ' : '').replace(/\s+/g, ' ');
   const spoken = messages.map(m => (en ? `${plain(actors[m.from].name)} to ${plain(actors[m.to].name)}: ${plain(m.text)}.` : `${plain(actors[m.from].name)}到${plain(actors[m.to].name)}：${plain(m.text)}。`)).join(en ? ' ' : '');
-  return frame(caption, en, rails + body, end + 4, 'sequence').replace(/(role="img" aria-label="[^"]*)/, (_, label) => `${label} ${esc(spoken)}`);
+  return frame(caption, en, `<g class="wide-only">${rails + body}</g><g class="phone-only" transform="translate(0 1000)">${slimRails + slim}</g>`, end + 4, 'sequence', null, `0 1000 344 ${py + 16}`).replace(/(role="img" aria-label="[^"]*)/, (_, label) => `${label} ${esc(spoken)}`);
 }
 const unescape = text => text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 function drawSequences(html, chapterId) {

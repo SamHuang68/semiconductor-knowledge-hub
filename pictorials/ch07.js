@@ -106,6 +106,8 @@ function diffuseVsImplant(spec, en, kit) {
   let svg = '';
   xs.forEach((x, i) => {
     const cx = x + pw / 2;
+    // 遮罩：高溫氣體那一邊只能用氧化層，佈植用微影留下的光阻（與佈植機那張圖的放大圈同色）
+    const mask = (h, kind) => [x + 12, cx + o].map(a => box(kind, a, T - h, pw / 2 - 12 - o, h, 0, 1)).join('');
     svg += card(x, 12, pw, ch, '#ffffff', LINE) + para(cx, 32, L(i ? 'modern' : 'early'), pw - 24, 12, i ? TEAL : AMBER, 'middle', 800).svg
       + `<rect x="${x + 12}" y="${T}" width="${pw - 24}" height="${H}" fill="#e2e8f0" stroke="${INK_2}"/>`;
     if (!i) {
@@ -116,12 +118,12 @@ function diffuseVsImplant(spec, en, kit) {
         + icon('heat', x + pw - 40, T - 70, 20, RED) + t(x + 18, T - 60, L('gas'), 10.5, RED, 'start', 700)
         + t(cx, T + 76, L('slow'), 10.5, PINK, 'middle', 700);
     } else {
-      // 離子束平行射入：打在遮罩上的停在遮罩表面，開口內的進到矽裡固定深度
+      // 離子束平行射入：打在光阻上的停在光阻裡（光阻比射程厚），開口內的進到矽裡固定深度
       svg += `<rect x="${cx - o - 2}" y="${T}" width="${2 * o + 4}" height="44" rx="3" fill="${PINK}" fill-opacity=".14"/>` + [1, 2].map(k => `<rect x="${cx - o - 2 + k * 2}" y="${T + 12 + k * 4}" width="${2 * o + 4 - k * 4}" height="${30 - k * 8}" rx="3" fill="${PINK}" fill-opacity="${[0, 0.3, 0.5][k]}"/>`).join('')
-        + Array.from({ length: 9 }, (_, k) => { const ax = x + 36 + k * 28, inside = Math.abs(ax - cx) < o; return thinArrow(ax, T - 52, ax, inside ? T + 22 : T - 11, VIOLET, 1.2); }).join('')
+        + mask(28, 'res') + Array.from({ length: 9 }, (_, k) => { const ax = x + 36 + k * 28, inside = Math.abs(ax - cx) < o; return thinArrow(ax, T - 52, ax, inside ? T + 22 : T - 6, VIOLET, 1.2); }).join('')
         + t(x + 18, T - 60, L('shot'), 10.5, VIOLET, 'start', 700);
     }
-    svg += `<rect x="${x + 12}" y="${T - 10}" width="${pw / 2 - 12 - o}" height="10" fill="#94a3b8" stroke="${INK_2}"/><rect x="${cx + o}" y="${T - 10}" width="${pw / 2 - 12 - o}" height="10" fill="#94a3b8" stroke="${INK_2}"/>`
+    svg += (i ? '' : mask(10, 'ox'))
       + t(x + 20, T + H - 8, L('si'), 10, INK_2, 'start', 600)
       + para(cx, T + H + 24, L(i ? 'place' : 'hard'), pw - 24, 11.5, i ? TEAL : RED, 'middle', 800).svg;
   });

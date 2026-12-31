@@ -30,22 +30,25 @@ function cleanroom(spec, en, kit) {
   // 右：迷你環境。機台外殼只畫中性線框；晶圓盒內部、機台前端與處理腔是晶圓經過的地方，用同一個深色
   svg += t(478, 22, L('miniEnv'), 12, INK, 'middle', 700);
   svg += `<rect x="332" y="34" width="292" height="172" rx="8" fill="#f1f5f9" stroke="${LINE}"/>`;
-  svg += `<rect x="452" y="104" width="160" height="94" rx="6" fill="#ffffff" stroke="${INK_2}" stroke-width="1.4"/>`
-    + `<rect x="458" y="128" width="54" height="64" rx="3" fill="${TEAL_L}" stroke="${TEAL}"/>`
-    + `<rect x="530" y="116" width="74" height="76" rx="3" fill="${TEAL_L}" stroke="${TEAL}"/>`
-    + `<rect x="511" y="150" width="20" height="18" fill="${TEAL_L}"/><path d="M512 150 h18 M512 168 h18" stroke="${TEAL}"/>`;
-  // 密封的晶圓盒：外殼加粗，內部同樣是深色；晶圓水平疊放，前門朝向機台
-  svg += `<rect x="396" y="132" width="52" height="60" rx="5" fill="${TEAL_L}" stroke="${INK_2}" stroke-width="2.2"/>` + [143, 153, 163, 173, 183].map(y => `<path d="M403 ${y} h38" stroke="${TEAL}" stroke-width="1.6"/>`).join('')
-    + `<path d="M413 132 v-8 h18 v8" fill="none" stroke="${INK_2}" stroke-width="1.6"/><path d="M446 136 v52" stroke="${INK_2}" stroke-width="3.5"/>`;
-  svg += `<path d="M424 159 H566" stroke="${TEAL}" stroke-width="2" stroke-dasharray="5 3"/>` + arrow(556, 159, 572, 159, TEAL, 2);
+  // 4.9.0：晶圓盒放在機台前的平台上，盒門在機台裡面往下降開，晶圓經過的開口、機台前端與處理腔連成一條通路，不再穿過關著的門
+  svg += line('M344 204H612', SLATE, 2) + `<rect x="452" y="100" width="160" height="104" rx="6" fill="#ffffff" stroke="${INK_2}" stroke-width="1.4"/>`
+    + `<rect x="458" y="108" width="54" height="90" rx="3" fill="${TEAL_L}" stroke="${TEAL}"/>`
+    + `<rect x="530" y="108" width="74" height="90" rx="3" fill="${TEAL_L}" stroke="${TEAL}"/>`
+    + `<rect x="511" y="124" width="20" height="20" fill="${TEAL_L}"/><path d="M512 124 h18 M512 144 h18" stroke="${TEAL}"/>`
+    + box('gate', 556, 142, 40, 6, 1) + box('gate', 570, 148, 12, 50) + oval('si', 576, 139, 21, 3.4);
+  // 密封的晶圓盒：外殼加粗，內部同樣是深色；晶圓水平疊放，朝機台的一側打開
+  svg += `<rect x="396" y="112" width="52" height="44" rx="5" fill="${TEAL_L}" stroke="${INK_2}" stroke-width="2.2"/>` + [118, 126, 134, 142, 150].map(y => `<path d="M403 ${y} h38" stroke="${TEAL}" stroke-width="1.6"/>`).join('')
+    + `<path d="M413 112 v-7 h18 v7" fill="none" stroke="${INK_2}" stroke-width="1.6"/>` + box('steel', 390, 157, 62, 5, 1) + line('M398 162V204M424 162V204', SLATE, 2.6)
+    + `<rect x="445" y="116" width="16" height="36" fill="${TEAL_L}"/><path d="M446 115.5 h12 M446 152.5 h12" stroke="${INK_2}" stroke-width="1.6"/><path d="M462.5 160 v35" stroke="${INK_2}" stroke-width="3.5"/>` + arrow(470, 163, 470, 178, INK_2, 1.4);
+  svg += `<path d="M424 134 H546" stroke="${TEAL}" stroke-width="2" stroke-dasharray="5 3"/>` + arrow(540, 134, 554, 134, TEAL, 2);
   // 標籤：晶圓盒在左上，機台前端在右上，開門的位置在廠房外框下方
   const carrier = para(390, 52, L('carrier'), 100, 10.5, INK, 'middle', 600);
-  svg += carrier.svg + `<path d="M412 ${52 + carrier.height - 6} V122" stroke="${MUTED}" stroke-dasharray="2 2"/>`;
+  svg += carrier.svg + `<path d="M412 ${52 + carrier.height - 6} V102" stroke="${MUTED}" stroke-dasharray="2 2"/>`;
   const efem = para(532, 52, L('toolFront'), 150, 10.5, INK, 'middle', 600);
   const small = para(532, 52 + efem.height, L('smallSpace'), 150, 10.5, TEAL, 'middle', 600);
-  svg += efem.svg + small.svg + `<path d="M485 ${52 + efem.height + small.height - 6} V126" stroke="${MUTED}" stroke-dasharray="2 2"/>`;
-  const opened = para(450, 230, L('opened'), 180, 10.5, INK_2);
-  svg += opened.svg + `<path d="M450 194 V214" stroke="${MUTED}" stroke-dasharray="2 2"/>`;
+  svg += efem.svg + small.svg + `<path d="M485 ${52 + efem.height + small.height - 6} V106" stroke="${MUTED}" stroke-dasharray="2 2"/>`;
+  const opened = para(462, 230, L('opened'), 180, 10.5, INK_2);
+  svg += opened.svg + `<path d="M462.5 199 V217" stroke="${MUTED}" stroke-dasharray="2 2"/>`;
   // 圖例：淺色＝整個廠房，深色＝晶圓經過的地方；只跟右欄對齊，不受左欄高度影響
   const legendY = 230 + opened.height + 4;
   const lightNote = para(352, legendY + 10, L('wholeBuilding'), 250, 10.5, INK_2, 'start');
@@ -58,24 +61,35 @@ function cleanroom(spec, en, kit) {
   svg += `<path d="M16 ${yb} H624" stroke="${LINE}"/>` + t(16, yb + 20, L('before'), 12, INK, 'start', 700);
   const pp = para(16, yb + 40, L('people'), 330, 11, RED, 'start', 700);
   svg += pp.svg;
-  const py = yb + 48 + pp.height;
-  const body = (x, fill, stroke) => `<path d="M${x - 13} ${py + 46} q0 -26 13 -26 q13 0 13 26 z" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/><path d="M${x - 6} ${py + 46} v14 M${x + 6} ${py + 46} v14" stroke="${stroke}" stroke-width="3" stroke-linecap="round"/>`;
-  const plain = x => body(x, '#e2e8f0', INK_2) + `<circle cx="${x}" cy="${py + 10}" r="8" fill="#e2e8f0" stroke="${INK_2}" stroke-width="1.4"/>`;
-  const suited = x => body(x, '#ffffff', TEAL) + `<path d="M${x - 10} ${py + 20} V${py + 8} a10 10 0 0 1 20 0 V${py + 20} z" fill="#ffffff" stroke="${TEAL}" stroke-width="1.4"/><rect x="${x - 6}" y="${py + 6}" width="12" height="6" rx="2" fill="${TEAL_L}" stroke="${TEAL}"/>`;
+  const py = yb + 51 + pp.height;
+  // 4.9.0：和「誰在晶圓廠裡工作」用同一種小人；四步都站在同一條地面上，微粒（紅點）從滿身、包住、吹落到無塵室裡看不到
+  const gy = py + 56, top = py - 19, end = py + 72, grate = (x1, x2) => `<path d="M${x1} ${gy + 3}H${x2}" stroke="${SLATE}" stroke-width="6" stroke-dasharray="9 4"/>`, speck2 = (x, y, d = 1.8) => `<circle cx="${x}" cy="${y}" r="${d}" fill="${RED}"/>`;
   const px = 96;
-  svg += plain(px) + [[-18, 6], [16, 2], [-22, 36], [20, 40], [-10, 24], [12, 28]].map(([dx, dy]) => `<circle cx="${px + dx}" cy="${py + dy}" r="1.8" fill="${RED}"/>`).join('')
-    + t(px - 26, py + 8, L('skin'), 9.5, INK_2, 'end') + t(px + 24, py + 4, L('hair'), 9.5, INK_2, 'start') + t(px - 28, py + 40, L('sweat'), 9.5, INK_2, 'end') + t(px + 26, py + 44, L('cosmetics'), 9.5, INK_2, 'start');
-  svg += arrow(182, py + 30, 208, py + 30, TEAL, 1.6) + suited(236) + para(236, py + 78, L('suit'), 120, 10, INK, 'middle', 600).svg;
-  // 風淋室：兩側噴嘴吹向人
-  svg += arrow(270, py + 30, 302, py + 30, TEAL, 1.6) + `<rect x="314" y="${py - 6}" width="96" height="72" rx="4" fill="${TEAL_XL}" stroke="${INK_2}"/>`
-    + [8, 24, 40].map(d => `<circle cx="318" cy="${py + d}" r="2" fill="${INK_2}"/><circle cx="406" cy="${py + d}" r="2" fill="${INK_2}"/>` + arrow(322, py + d, 338, py + d + 4, BLUE, 1.1) + arrow(402, py + d, 386, py + d + 4, BLUE, 1.1)).join('') + suited(362);
-  svg += t(362, py + 80, L('shower'), 10.5, INK, 'middle', 700) + para(362, py + 94, L('blow'), 130, 10, INK_2, 'middle').svg;
-  // 門後就是無塵室
-  svg += arrow(422, py + 30, 454, py + 30, TEAL, 1.6) + `<rect x="464" y="${py - 10}" width="150" height="76" rx="6" fill="${TEAL_XL}" stroke="${TEAL}" stroke-dasharray="4 3"/>`
-    + `<rect x="476" y="${py - 2}" width="40" height="64" rx="2" fill="#ffffff" stroke="${INK_2}" stroke-width="1.4"/><rect x="484" y="${py + 6}" width="24" height="16" rx="1" fill="${TEAL_L}" stroke="${INK_2}"/><circle cx="510" cy="${py + 34}" r="2" fill="${INK_2}"/>`
-    + t(570, py + 34, L('room'), 11, TEAL, 'middle', 700);
-  return { svg, height: py + 94 + para(0, 0, L('blow'), 130, 10).height + 8 };
+  svg += worker(px, gy, 'office', [[-6, 14], [6, 14]]) + [[-20, 2], [-15, 13], [17, -2], [12, -9], [-21, 34], [-18, 46], [21, 38], [17, 50], [-4, 26], [5, 32], [2, 12]].map(([dx, dy]) => speck2(px + dx, py + dy)).join('')
+    + t(px - 26, py + 8, L('skin'), 9.5, INK_2, 'end') + t(px + 24, py + 1, L('hair'), 9.5, INK_2, 'start') + t(px - 28, py + 40, L('sweat'), 9.5, INK_2, 'end') + t(px + 26, py + 44, L('cosmetics'), 9.5, INK_2, 'start');
+  svg += `<g class="wide-only">${arrow(186, py + 26, 208, py + 26, TEAL, 1.8)}</g>` + worker(236, gy, 'suit') + para(236, py + 78, L('suit'), 120, 10, INK, 'middle', 600).svg;
+  // 風淋室：兩側噴嘴吹向人，衣服上的灰塵被吹落、穿過有孔的地板帶走
+  svg += arrow(268, py + 26, 304, py + 26, TEAL, 1.8) + `<rect x="312" y="${top}" width="100" height="${end - top}" rx="3" fill="${TEAL_XL}" stroke="${INK_2}" stroke-width="1.6"/>` + grate(313, 411)
+    + [-2, 15, 32].map(d => [[313, 1], [411, -1]].map(([x, s]) => box('gate', s > 0 ? x : x - 7, py + d - 4, 7, 8, 1, 1) + arrow(x + s * 9, py + d, x + s * 27, py + d + 3, BLUE, 1.6)).join('')).join('')
+    + worker(362, gy, 'suit') + [[355, 25], [369, 31], [341, 40], [345, 50], [383, 41], [379, 51], [336, 66], [388, 66]].map(([x, d]) => speck2(x, py + d, 2)).join('') + [348, 376].map(x => arrow(x, py + 62, x, py + 71, RED, 1.4)).join('');
+  svg += t(362, py + 86, L('shower'), 10.5, INK, 'middle', 700) + para(362, py + 100, L('blow'), 130, 10, INK_2, 'middle').svg;
+  // 門後就是無塵室：天花板整片濾網，乾淨空氣往下吹、穿過有孔的地板；門打開，穿好無塵衣的人已經在裡面
+  svg += arrow(420, py + 26, 456, py + 26, TEAL, 1.8) + `<rect x="464" y="${top}" width="154" height="${end - top}" rx="3" fill="${TEAL_XL}" stroke="${INK_2}" stroke-width="1.6"/>` + box(['#ffffff', TEAL], 464, top, 154, 11, 0, 1.4) + line(`M467 ${top + 9}${'l4.1 -7l4.1 7'.repeat(18)}`, TEAL, 1) + grate(465, 617)
+    + `<path d="M464 ${py + 4} V${gy}" stroke="${TEAL_XL}" stroke-width="3"/>` + shape(['#ffffff', INK_2], `M464 ${py + 4}L477 ${py + 9}V${gy + 6}L464 ${gy}Z`, 1.4) + shape([TEAL_L, INK_2], `M467 ${py + 11}L474 ${py + 13.6}V${py + 27}L467 ${py + 24.4}Z`, 1)
+    + worker(502, gy, 'suit') + [536, 570, 604].map(x => arrow(x, py, x, py + 19, TEAL, 1.8) + arrow(x, py + 40, x, py + 69, TEAL, 1.8)).join('') + t(570, py + 33, L('room'), 11.5, TEAL, 'middle', 700);
+  return { svg, height: py + 100 + para(0, 0, L('blow'), 130, 10).height + 8 };
 }
+
+// 直立爐管（4.9.0 起機台與生產週期兩張圖共用）：石英管罩住整座晶舟，兩側是加熱器；晶舟上下有端板、由短座立在爐門上，三者相接。
+// R 是石英管半徑、H 是爐門到管頂的高度；slots 由下往上，一格一片，給 null 就是空的槽位
+const batchFurnace = (cx, base, R, H, slots, { heater, coil, thick, capH }) => {
+  const half = R * 0.76, dome = R * 0.32, foot = base - capH, b0 = foot - H * 0.045 - 2.6, t0 = foot - H + dome, pitch = (b0 - t0 - 1) / slots.length, tall = H * 0.96, n = Math.floor(tall / (coil * 4.2));
+  return [-1, 1].map(s => box('steel', cx + s * (R + 2 + heater / 2 + 1.5) - heater / 2, foot - tall, heater, tall, 2, 1.2) + Array.from({ length: n }, (_, i) => dot('hot', cx + s * (R + 3.5 + heater / 2), foot - tall * (i + 0.5) / n, coil, 1)).join('')).join('')
+    + shape('glass', `M${cx - R} ${foot}V${t0}a${R} ${dome} 0 0 1 ${2 * R} 0V${foot}Z`, 1.5)
+    + box('gate', cx - R * 0.34, b0, R * 0.68, foot - b0, 0, 1) + line(`M${cx - half} ${b0}V${t0}M${cx + half} ${b0}V${t0}`, SLATE, 1.8)
+    + slots.map((m, i) => { const y = b0 - 1.3 - pitch * (i + 0.6); return m ? box(m, cx - half + 1, y - thick / 2, 2 * half - 2, thick, 0, 0.7) : `<path d="M${cx - half + 2} ${y.toFixed(1)}h${(2 * half - 4).toFixed(1)}" stroke="#64748b" stroke-width="1" stroke-dasharray="2.5 2.5"/>`; }).join('')
+    + [b0 - 1.3, t0 - 1.3].map(y => box('gate', cx - half - 1.6, y, 2 * half + 3.2, 2.6, 0.6, 0.9)).join('') + box('gate', cx - R - 7, foot, 2 * R + 14, capH, 1);
+};
 
 // ch01 機台（4.5.0 改畫；4.7.0 兩種機台各縮成 165 寬、警告框移到第一步正下方，手機上可以並排、框不會被切開）：單片式是一個腔體、一片晶圓躺在載台上，機械手臂從側邊的閘門送進來；批次式是直立爐管，晶舟裡上百片水平疊放。
 // 下排是保養後的 Qual，四步各畫出實物；「沒做會怎樣」從第一步直接繞過 Qual，整盒產品晶圓打叉。照正文寫「如果」與「可能」，不寫成必然
@@ -87,10 +101,7 @@ function toolTypes(spec, en, kit) {
     + box('steel', sx + 5, base - 124, 36, 12) + box('gate', sx - 11, base - 52, 68, 12, 2) + box('gate', sx + 14, base - 40, 18, 32) + oval('si', sx + 23, base - 56, 32, 5, 1.4)
     + box(['#ffffff', SLATE], sx - 35, base - 73, 16, 17) + line(`M${sx - 86} ${base - 60}H${sx - 66}`, SLATE, 6) + line(`M${sx - 68} ${base - 60}H${sx - 42}`, SLATE, 3.4) + oval('si', sx - 58, base - 66, 25, 4.2, 1.4) + go(sx - 39, base - 65, sx - 13, base - 65, TEAL, 2);
   // 批次式：加熱器包住石英管，晶舟由下往上推入
-  const n = 24, wy = i => base - 24 - i * 4.4;
-  svg += [bx - 62, bx + 46].map(x => box('steel', x, base - 134, 16, 122, 2) + Array.from({ length: 7 }, (_, i) => dot('hot', x + 8, base - 124 + i * 17, 4)).join('')).join('')
-    + shape('glass', `M${bx - 42} ${base - 10}V${base - 112}a42 22 0 0 1 84 0V${base - 10}Z`, 1.5) + line(`M${bx - 34} ${base - 16}V${base - 128}M${bx + 34} ${base - 16}V${base - 128}`, SLATE, 1.8)
-    + Array.from({ length: n }, (_, i) => box('si', bx - 32, wy(i) - 1, 64, 2.1, 0, 0.7)).join('') + box('gate', bx - 50, base - 12, 100, 6, 1) + box('steel', bx - 12, base - 6, 24, 6);
+  svg += batchFurnace(bx, base - 6, 42, 122, Array(21).fill('si'), { heater: 16, coil: 4, thick: 2.1, capH: 6 }) + box('steel', bx - 12, base - 6, 24, 6);
   const col = (cx, keys) => {
     let y = base + 20, out = '';
     keys.forEach(([key, size, fill, weight]) => { const p = para(cx, y, L(key), 164, size, fill, 'middle', weight); out += p.svg; y += p.height + 1; });
@@ -195,7 +206,7 @@ function facilities(spec, en, kit) {
   svg += envP.svg + icon('thermometer', 374, ey - 8, 24, AMBER) + icon('drop', 404, ey - 8, 24, AMBER) + `<path d="M436 ${ey + 5} q5 -12 10 0 t10 0 t10 0" fill="none" stroke="${AMBER}" stroke-width="2"/>`;
   const s1 = para(374, ey + 36, L('sens1'), 248, 11, INK_2, 'start');
   svg += s1.svg + para(374, ey + 36 + s1.height, L('sens2'), 248, 11, INK_2, 'start').svg;
-  svg += `<rect x="16" y="${yf}" width="608" height="182" fill="#f8fafc"/><path d="M16 ${yf} H624" stroke="${SLATE}" stroke-width="6" stroke-dasharray="9 4"/>`;
+  svg += `<rect x="16" y="${yf}" width="340" height="182" fill="#f1f5f9"/><path d="M16 ${yf} H353" stroke="${SLATE}" stroke-width="6" stroke-dasharray="9 4"/>`;
   // 下層的三種供應：說明在左、實物在右，管線從實物直接接出
   const X = 156, rows = [['upw', ['upwUse', 'upwVol'], wat, 226], ['gas', ['gasSys'], gasC, 256], ['power', ['dip', 'ruin'], pow, 286]];
   const art = [
@@ -214,17 +225,18 @@ function facilities(spec, en, kit) {
     ry += tall + 14;
   });
   // 廢氣與廢液：各自從機台底下接到洗滌塔與中和槽
-  const gy = yf + 150;
+  const gy = yf + 150, wall = [355, 6];
   const pipe = d => `<path d="${d}" fill="none" stroke="${MUTED}" stroke-width="3" stroke-dasharray="7 4"/>`;
   svg += pipe(`M330 ${y0 + 158} V${yf + 30} H530 V${yf + 112} H546`) + arrow(540, yf + 112, 556, yf + 112, MUTED, 3) + pipe(`M312 ${y0 + 158} V${yf + 82} H444 V${yf + 92}`) + arrow(444, yf + 88, 444, yf + 104, MUTED, 3);
   // 洗滌塔：廢氣由填料下方進塔、逆著灑水往上，處理後的氣體由塔頂排出；中和槽：攪拌
-  svg += box(['#ffffff', SLATE], 558, yf + 18, 44, gy - yf - 18, 6, 1.6) + shape('water', `M559 ${gy - 18}H601V${gy - 1}H559Z`, 0) + line(`M566 ${yf + 48}h28`, SLATE, 2) + [568, 576, 584, 592].map(x => line(`M${x} ${yf + 52}l${x < 580 ? -3 : 3} 10`, wat, 1.4, '2 2')).join('') + Array.from({ length: 15 }, (_, i) => dot('steel', 566 + (i % 5) * 7, yf + 74 + Math.floor(i / 5) * 9, 3.4, 1)).join('') + arrow(580, yf + 17, 580, yf + 5, TEAL, 2.4);
+  svg += box(['#ffffff', SLATE], 558, yf + 18, 44, gy - yf - 18, 6, 1.6) + shape('water', `M559 ${gy - 18}H601V${gy - 1}H559Z`, 0) + line(`M566 ${yf + 48}h28`, SLATE, 2) + [568, 576, 584, 592].map(x => line(`M${x} ${yf + 52}l${x < 580 ? -3 : 3} 10`, wat, 1.4, '2 2')).join('') + Array.from({ length: 15 }, (_, i) => dot('steel', 566 + (i % 5) * 7, yf + 74 + Math.floor(i / 5) * 9, 3.4, 1)).join('') + box(['#ffffff', SLATE], 573, yf - 34, 14, 52, 0, 1.6) + box(['#ffffff', 'none'], 574, yf + 16, 12, 5, 0, 0) + arrow(580, yf - 38, 580, yf - 58, TEAL, 2.8);
   svg += shape('water', `M412 ${yf + 118}H500V${gy}H412Z`, 0) + box(['none', SLATE], 412, yf + 104, 88, gy - yf - 104, 3, 1.6) + line(`M412 ${yf + 119}q11 -4 22 0t22 0t22 0t22 0`, wat, 1.6) + line(`M474 ${yf + 92}V${gy - 12}M464 ${gy - 12}h20`, SLATE, 2.6) + box('steel', 466, yf + 84, 16, 10, 2);
-  svg += line(`M400 ${gy}H614`, SLATE, 1.6);
+  svg += line(`M${wall[0] + wall[1]} ${gy}H624`, SLATE, 1.6);
   const exT = para(400, gy + 20, L('exhaust'), 224, 12, INK, 'start', 700), exP = para(400, gy + 21 + exT.height, L('wasteD'), 224, 11, INK_2, 'start');
   svg += exT.svg + exP.svg;
   const bottom = Math.max(ry, gy + 21 + exT.height + exP.height), ly = bottom + 10, wx = 60 + textW(L('supply'), 11) + 24;
-  svg = svg.replace(`y="${yf}" width="608" height="182"`, `y="${yf}" width="608" height="${bottom - yf - 4}"`);
+  svg = svg.replace(`y="${yf}" width="340" height="182"`, `y="${yf}" width="340" height="${bottom - yf - 4}"`);
+  svg += box(['#94a3b8', 'none'], wall[0], y0 + 26, wall[1], bottom - 4 - y0 - 26, 0, 0) + `<g class="phone-only">${box(['#94a3b8', 'none'], 361, yf - 6, wall[1] + 2, gy - yf + 6.8, 0, 0)}</g>`; // 廠房外牆：廢氣廢液穿過牆到廠外處理；手機的第二段再畫一次牆，管線才有起點
   svg += arrow(26, ly + 7, 26, ly - 8, INK_2, 2.4) + t(38, ly + 3, L('supply'), 11, INK_2, 'start', 600)
     + `<path d="M${wx} ${ly - 9} v10" stroke="${MUTED}" stroke-width="2.4" stroke-dasharray="4 2"/>` + arrow(wx, ly - 1, wx, ly + 8, MUTED, 2.4) + t(wx + 12, ly + 3, L('waste'), 11, INK_2, 'start', 600);
   return { svg, height: ly + 16 };
@@ -258,10 +270,10 @@ function cycleTime(spec, en, kit) {
     + `<path d="M${x + 14} ${b + 2}C${x + 24} ${b - 34} ${x + 96} ${b - 40} ${x + 118} ${b - 16}" fill="none" stroke="${WARM}" stroke-width="1.6" stroke-dasharray="4 3"/>` + arrow(x + 113, b - 20, x + 119, b - 13, WARM, 1.6) + bar(x, b + 31, 98, 27);
   // 三：爐管湊滿才開，和只放急件就開；空著的槽位就是浪費掉的產能，追蹤的那一批被留在外面等下一爐
   x = xs[2] + 7;
-  const furnace = (fx, y, full) => shape(['#fef3c7', AMBER], `M${fx} ${y + 24}V${y - 22}a26 11 0 0 1 52 0V${y + 24}Z`, 1.4) + line(`M${fx + 8} ${y + 20}V${y - 24}M${fx + 44} ${y + 20}V${y - 24}`, SLATE, 1.4)
-    + Array.from({ length: 9 }, (_, k) => { const wy = y - 22 + k * 4.9; return full ? box(k > 5 ? [TEAL_L, TEAL] : ['#cbd5e1', '#64748b'], fx + 9, wy, 34, 2.4, 0, 0.7) : k < 3 ? box(['#fdba74', WARM], fx + 9, wy, 34, 2.4, 0, 0.7) : line(`M${fx + 9} ${wy + 1}h34`, '#94a3b8', 1, '2 3'); }).join('')
-    + line(`M${fx - 4} ${y + 24}h60`, SLATE, 2) + line(`M${fx + 60} ${y + 24}V${y - 14}`, SLATE, 2) + dot(['#4ade80', GREEN], fx + 60, y - 18, 4.5, 1.2);
-  const q3 = furnace(x + 92, a, true) + arrow(x + 60, a + 4, x + 84, a + 4, TEAL, 2) + [[8, 'mine'], [30, '']].map(([d, k]) => lot(x + d, a - 4, k)).join('') + bar(x, a + 31, 64, 0) + down(xs[2], a + 45) + furnace(x + 92, b, false) + [[8, 'mine'], [30, '']].map(([d, k]) => lot(x + d, b - 2, k)).join('') + line(`M${x + 58} ${b - 6}v24`, WARM, 2.4) + bar(x, b + 31, 64, 60);
+  // 和「機台」那張圖同一座爐管：先跑滿爐，再看只放急件就開爐留下的空槽
+  const mine = [TEAL_L, TEAL], other = ['#cbd5e1', '#64748b'], rush = ['#fdba74', WARM];
+  const furnace = (fx, y, full) => batchFurnace(fx, y + 25, 28, 54, full ? [mine, mine, mine, other, other, other, other, other, other] : [null, null, null, null, null, null, rush, rush, rush], { heater: 8, coil: 2.2, thick: 2.6, capH: 4 }) + line(`M${x} ${y + 25}H${x + w - 14}`, '#94a3b8', 2.4) + line(`M${fx + 39.5} ${y - 21}h6v-2`, SLATE, 1.8) + dot(['#4ade80', GREEN], fx + 45.5, y - 26, 3.4, 1.2);
+  const q3 = furnace(x + 133, a, true) + arrow(x + 58, a + 13, x + 82, a + 13, TEAL, 2) + [[8, 'mine'], [30, '']].map(([d, k]) => lot(x + d, a + 6, k)).join('') + bar(x, a + 31, 64, 0) + down(xs[2], a + 45) + furnace(x + 133, b, false) + [[8, 'mine'], [30, '']].map(([d, k]) => lot(x + d, b + 6, k)).join('') + line(`M${x + 60} ${b - 2}v26`, WARM, 2.6) + bar(x, b + 31, 64, 60);
   const ty = b + 58, c = xs.map(v => v + w / 2), tw = w - 12;
   const w1 = para(c[0], ty, L('wipTerm'), tw, 11.5, INK, 'middle', 800), w2 = para(c[0], ty + w1.height + 1, L('wip'), tw, 11, INK), hy = ty + w1.height + w2.height + 2;
   const h0 = t(c[1], ty, L('hot'), 11.5, WARM, 'middle', 800), h2 = breakAt(c[1], ty + 16, en ? `${L('hotA')}, ${L('hotB')}` : `${L('hotA')}，${L('hotB')}`, '其他', tw, 11, INK);
@@ -270,8 +282,9 @@ function cycleTime(spec, en, kit) {
   const road = (rx, ry, cars) => box(['#cbd5e1', 'none'], rx, ry, 74, 20, 2, 0) + line(`M${rx + 3} ${ry + 10}h68`, '#ffffff', 1.2, '6 4') + cars.map(([d, k]) => box(['#334155', 'none'], rx + d, ry + 2.5 + k * 9.5, 11, 5.5, 1.5, 0)).join('');
   const hw = breakAt(c[0], hy + 36, L('highway'), [], tw, 11, INK_2, 'middle', 600);
   const roads = road(xs[0] + 14, hy, [[12, 0], [44, 1]]) + arrow(xs[0] + 91, hy + 10, xs[0] + 105, hy + 10, SLATE, 1.6) + road(xs[0] + 108, hy, [[2, 0], [17, 0], [32, 0], [47, 0], [61, 0], [5, 1], [20, 1], [35, 1], [50, 1]]);
-  const tall = Math.max(hy + 36 + hw.height, ty + 16 + h2.height, ty + b1.height + 16) - top - 4;
-  svg += xs.map(v => card3(v, tall)).join('') + q1 + q2 + q3 + w1.svg + w2.svg + roads + hw.svg + h0 + h2.svg + b1.svg + b2;
+  // 橫排三格一樣高；手機上一格接一格，各自收到內容的高度，不留大片空白
+  const talls = [hy + 36 + hw.height, ty + 16 + h2.height, ty + b1.height + 16].map(v => v - top - 4), tall = Math.max(...talls);
+  svg += `<g class="wide-only">${xs.map(v => card3(v, tall)).join('')}</g><g class="phone-only">${xs.map((v, i) => card3(v, talls[i])).join('')}</g>` + q1 + q2 + q3 + w1.svg + w2.svg + roads + hw.svg + h0 + h2.svg + b1.svg + b2;
   return { svg, height: Math.ceil(top + tall + 12) };
 }
 
@@ -303,10 +316,11 @@ function fabSection(spec, en, kit) {
   svg += lab(136, yf - 84 - ip.height + 11, 'inner', 172) + line(`M154 ${yf - 82}V${yf - 68}M204 ${yf - 82}V${yf - 62}`, SLATE, 1.1);
   // 右：天車在天花板下的單軌上吊著晶圓盒；軌道側有緩衝架，下方是機台裝卸埠
   const yr = yc + 34;
+  // 軌道側的緩衝架自己從天花板吊下來，在軌道旁邊（畫在軌道後面），天車才過得去
+  svg += line(`M392 ${yr + 32}V${yc + 20}M432 ${yr + 32}V${yc + 20}`, SLATE, 1.6) + box('steel', 388, yr + 32, 48, 5, 1) + `<g transform="translate(398 ${yr + 5}) scale(.68)">${foup(0, 0)}</g>`;
   svg += line(`M${mid + 6} ${yr}H616`, SLATE, 4) + [376, 446, 520, 600].map(x => line(`M${x} ${yc + 20}V${yr}`, SLATE, 1.6)).join('');
   const oht = (x, h) => box('gate', x - 15, yr + 2, 30, 10, 2) + line(`M${x - 8} ${yr + 12}V${yr + 12 + h}M${x + 8} ${yr + 12}V${yr + 12 + h}`, SLATE, 1.2) + `<g transform="translate(${x - 14} ${yr + 9 + h}) scale(.7)">${foup(0, 0)}</g>`;
   svg += oht(352, 6) + oht(474, 46) + lab(mid + 12, 46, 'oht', en ? 180 : 140);
-  svg += box('steel', 388, yr + 32, 48, 5, 1) + line(`M392 ${yr + 32}V${yr + 3}M432 ${yr + 32}V${yr + 3}`, SLATE, 1.6) + `<g transform="translate(398 ${yr + 6}) scale(.68)">${foup(0, 0)}</g>`;
   svg += box('steel', 406, yf - 62, 46, 62, 3, 1.5) + box(['#ffffff', SLATE], 412, yf - 54, 34, 18, 2) + box('steel', 452, yf - 26, 44, 5, 1) + line(`M461 ${yf - 21}V${yf}M488 ${yf - 21}V${yf}`, SLATE, 3) + arrow(474, yr + 90, 474, yf - 29, TEAL, 1.8);
   // 全程零人工接觸：手的外形加斜線
   svg += `<g transform="translate(337 ${yf - 78}) scale(.86)">` + shape(['#f6e3d3', '#9a7257'], 'M10 40V25L3 17q-2 -4 2 -5l7 6V6q0 -3 3 -3t3 3V3q0 -3 3 -3t3 3V6q0 -3 3 -3t3 3V10q0 -3 3 -3t3 3V28L31 40Z', 1.3) + line('M18 6V18M24 6V18M30 10V18', '#9a7257', 1) + `<circle cx="20" cy="21" r="24" fill="none" stroke="${WARM}" stroke-width="2.4"/>` + line('M3 4L37 38', WARM, 2.4) + '</g>' + lab(355, yf - 21, 'hands', 74, { anchor: 'middle', cut: '人工' });
@@ -315,21 +329,21 @@ function fabSection(spec, en, kit) {
   const sp = words(510, 0, 'lift', 112, { cut: '與充氮' });
   svg += lab(510, yr + 20, 'lift', 112, { cut: '與充氮' });
   const st = yr + 20 + sp.height;
-  svg += box('steel', 510, st, 58, yf - st, 3, 1.5) + [0, 1, 2].flatMap(r => [0, 1].map(c => { const h = (yf - st - 12) / 3; return box(['#ffffff', SLATE], 513.5 + c * 26, st + 4 + r * h, 25, h - 3, 1) + `<g transform="translate(${517 + c * 26} ${st + 5 + r * h}) scale(.45)">${foup(0, 0)}</g>`; })).join('') + [521, 539, 557].map(x => arrow(x, yf + 24, x, yf - 3, BLUE, 1.8)).join('')
+  svg += box('steel', 510, st, 58, yf - st, 3, 1.5) + [0, 1, 2].flatMap(r => [0, 1].map(c => { const h = (yf - st - 12) / 3; return box(['#ffffff', SLATE], 513.5 + c * 26, st + 4 + r * h, 25, h - 3, 1) + `<g transform="translate(${517 + c * 26} ${(st + 4 + (r + 1) * h - 3 - 18).toFixed(1)}) scale(.45)">${foup(0, 0)}</g>`; })).join('') + [521, 539, 557].map(x => arrow(x, yf + 24, x, yf - 3, BLUE, 1.8)).join('')
     + box(['#ffffff', SLATE], 576, st, 36, ys - st - 8, 2, 1.5) + line(`M594 ${st}V${yf - 40}`, SLATE, 1.4) + `<g transform="translate(580 ${yf - 40}) scale(.7)">${foup(0, 0)}</g>` + arrow(594, yf - 8, 594, ys - 14, TEAL, 2) + arrow(594, st + 26, 594, st + 6, TEAL, 2);
   // 下層：四類廠務系統；水、氣體與化學品、電力往上接機台，尾氣往下進處理器
   svg += `<rect x="16" y="${ys - 8}" width="608" height="79" fill="#f1f5f9"/>` + box(['#ffffff', SLATE], 576, yf - 10, 36, ys - yf + 2, 0, 1.5) + arrow(594, yf - 8, 594, ys - 14, TEAL, 2);
   svg += box(['#f1f5f9', '#f1f5f9'], 17, ys - 9, 606, 3, 0, 0);
   const U = [92, 244, 396, 548], b = ys + 70;
   const pipe = (d, c, x, y) => line(d, c, 2.6) + arrow(x, y + 12, x, y, c, 2.6);
-  svg += pipe(`M126 ${ys + 26}H160V${ys - 22}H214V${yf + 14}`, wat, 214, yf + 2) + pipe(`M244 ${ys + 6}V${yf + 14}`, SLATE, 244, yf + 2) + pipe(`M386 ${ys + 4}V${ys - 22}H416V${yf + 14}`, pow, 416, yf + 2)
+  svg += pipe(`M126 ${ys + 26}H160V${ys - 22}H214V${yf + 14}`, wat, 214, yf + 2) + [[`M206 ${ys + 14}V${ys + 6}H230V${yf + 14}M222 ${ys + 14}V${ys + 6}`, 230], [`M246 ${ys + 30}V${yf + 14}`, 246], [`M273 ${b - 14}V${ys + 6}H262V${yf + 14}`, 262]].map(([d, x]) => pipe(d, SLATE, x, yf + 2)).join('') + pipe(`M386 ${ys + 4}V${ys - 22}H416V${yf + 14}`, pow, 416, yf + 2)
     + `<path d="M440 ${yf + 2} V${ys - 14} H548 V${ys - 2}" fill="none" stroke="${MUTED}" stroke-width="2.6" stroke-dasharray="6 3"/>` + arrow(548, ys - 6, 548, ys + 7, MUTED, 2.6);
   // 純水槽
   svg += shape('water', `M58 ${ys + 24}H126V${b}H58Z`, 0) + box(['none', wat], 58, ys + 10, 68, 60, 5, 1.6) + line(`M58 ${ys + 25}q8.5 -5 17 0t17 0t17 0t17 0`, wat, 1.5) + shape(['#ffffff', wat], `M92 ${ys + 34}c5 6 8 10 8 14a8 8 0 0 1 -16 0c0 -4 3 -8 8 -14Z`, 1.5);
-  // 氣瓶、化學品桶、研磨液桶（有攪拌）
-  svg += [206, 222].map(x => shape('al', `M${x - 6} ${b}V${ys + 28}q0 -7 6 -7q6 0 6 7V${b}Z`) + box('dark', x - 2, ys + 14, 4, 7)).join('') + line(`M206 ${ys + 13}V${ys + 6}H278M222 ${ys + 13}V${ys + 6}M244 ${ys + 6}V${ys + 30}M278 ${ys + 6}V${ys + 28}`, SLATE, 1.6) + box('water', 234, ys + 30, 24, 40, 3) + box('steel', 264, ys + 34, 32, 36, 3) + shape(['#cbd5e1', '#475569'], `M266 ${ys + 46}H294V${b - 2}H266Z`, 0.8) + line(`M284 ${ys + 26}V${b - 10}M278 ${b - 10}h12`, SLATE, 2);
-  // 兩條高壓饋線，加上不斷電系統的電池
-  svg += [[346, 0], [362, 6]].map(([x, d]) => line(`M${x - 8} ${b}L${x} ${ys + 8 + d}L${x + 8} ${b}M${x - 7} ${ys + 26 + d}h14M${x - 5} ${ys + 18 + d}h10M${x - 5} ${ys + 44}l10 12M${x + 5} ${ys + 44}l-10 12`, SLATE, 1.5)).join('') + line(`M339 ${ys + 26}Q360 ${ys + 12} 380 ${ys + 14}M355 ${ys + 32}Q368 ${ys + 26} 380 ${ys + 24}`, pow, 1.8) + box('steel', 380, ys + 4, 30, 66, 2, 1.5) + line(`M387 ${ys + 14}h16M387 ${ys + 22}h16`, SLATE, 1.8) + shape(['#fde68a', pow], `M397 ${ys + 32}l-9 15h7l-3 13 11 -17h-7l4 -11Z`)
+  // 氣瓶、化學品桶、研磨液桶（有攪拌）：三種供應各走各的管線到機台，不共用
+  svg += [206, 222].map(x => shape('al', `M${x - 6} ${b}V${ys + 28}q0 -7 6 -7q6 0 6 7V${b}Z`) + box('dark', x - 2, ys + 14, 4, 7)).join('') + box('water', 234, ys + 30, 24, 40, 3) + box('steel', 264, ys + 34, 32, 36, 3) + shape(['#cbd5e1', '#475569'], `M266 ${ys + 46}H294V${b - 2}H266Z`, 0.8) + line(`M273 ${ys + 30}V${b - 14}`, SLATE, 2.6) + line(`M286 ${ys + 26}V${b - 10}M281 ${b - 10}h10`, SLATE, 2);
+  // 兩條高壓饋線，加上不斷電系統的電池（各自接回配電櫃）
+  svg += line(`M410 ${ys + 39}h7M410 ${ys + 60}h7`, pow, 2.4) + [[346, 0], [362, 6]].map(([x, d]) => line(`M${x - 8} ${b}L${x} ${ys + 8 + d}L${x + 8} ${b}M${x - 7} ${ys + 26 + d}h14M${x - 5} ${ys + 18 + d}h10M${x - 5} ${ys + 44}l10 12M${x + 5} ${ys + 44}l-10 12`, SLATE, 1.5)).join('') + line(`M339 ${ys + 26}Q360 ${ys + 12} 380 ${ys + 14}M355 ${ys + 32}Q368 ${ys + 26} 380 ${ys + 24}`, pow, 1.8) + box('steel', 380, ys + 4, 30, 66, 2, 1.5) + line(`M387 ${ys + 14}h16M387 ${ys + 22}h16`, SLATE, 1.8) + shape(['#fde68a', pow], `M397 ${ys + 32}l-9 15h7l-3 13 11 -17h-7l4 -11Z`)
     + [0, 1].map(i => box('low', 416, ys + 30 + i * 21, 32, 18, 2) + line(`M422 ${ys + 39 + i * 21}h6M425 ${ys + 36 + i * 21}v6M436 ${ys + 39 + i * 21}h6`, SLATE, 1.6)).join('');
   // 局部尾氣處理器：灑水洗滌，處理後往旁邊排出
   svg += box(['#ffffff', SLATE], 524, ys + 8, 48, 62, 4, 1.6) + shape('water', `M525 ${b - 12}H571V${b - 1}H525Z`, 0) + line(`M532 ${ys + 26}h32`, SLATE, 2) + [536, 544, 552, 560].map(x => line(`M${x} ${ys + 30}l${x < 548 ? -3 : 3} 14`, wat, 1.5, '2 2')).join('') + [[534, 50], [545, 53], [557, 50]].map(([x, y]) => dot('steel', x, ys + y, 3)).join('') + arrow(573, ys + 44, 596, ys + 44, TEAL, 2.2);
@@ -349,8 +363,8 @@ const molecule = (x, y, c, a = 0) => { const p = k => [x + 5 * Math.cos(a + k), 
 const oxygen = (x, y, c, a = 0) => [-1, 1].map(s => dot([c, '#ffffff'], x + 2.4 * s * Math.cos(a), y + 2.4 * s * Math.sin(a), 3.2, 0.6)).join('');
 // 微粒冪次定律：雙對數座標上，粒徑越大、容許顆數越少；等級越乾淨，整條線越低。各等級的指數相同（2.08），所以三條線平行
 const isoPowerLaw = () => axes(22, 8, 116, 60) + [0, 1, 2].map(i => line(`M26 ${14 + i * 16}L${[128, 96, 62][i]} ${[62, 63, 63][i]}`, ['#94a3b8', '#46566c', TEAL_S][i], 2.2)).join('') + [[34, 1.8], [62, 3], [92, 4.4], [124, 6]].map(([x, r]) => dot([WARM, '#9a3412'], x, 78, r, 0.8)).join('');
-// 鍵合界面：微粒撐開上片，周圍一圈沒有貼合；兩側銅墊有接上、中間接不上。這一格畫的是失效，底板用暖色，不跟下面兩格的改善同色
-const bondVoid = () => '<g transform="translate(0 -7)">' + box('si', 8, 58, 134, 24) + box('ox', 8, 50, 134, 8) + shape('si', 'M8 18H142V42H124C98 42 96 26 75 26S52 42 26 42H8Z') + shape('ox', 'M8 42H26C52 42 54 26 75 26S98 42 124 42H142V50H122C100 50 96 34 75 34S50 50 28 50H8Z') + dot([WARM, '#9a3412'], 75, 42, 7.5) + [14, 128].map(x => box('cu', x, 42, 9, 16)).join('') + box('cu', 54, 50, 9, 8) + box('cu', 87, 50, 9, 8) + line('M30 88H120M30 85v6M120 85v6', WARM, 1.6) + '</g>';
+// 鍵合界面：微粒撐開上片，周圍一圈沒有貼合；兩側銅墊有接上、中間的上下銅墊面對面卻碰不到（4.9.0 補上片的銅墊）。這一格畫的是失效，底板用暖色，不跟下面兩格的改善同色
+const bondVoid = () => '<g transform="translate(0 -7)">' + box('si', 8, 58, 134, 24) + box('ox', 8, 50, 134, 8) + shape('si', 'M8 18H142V42H124C98 42 96 26 75 26S52 42 26 42H8Z') + shape('ox', 'M8 42H26C52 42 54 26 75 26S98 42 124 42H142V50H122C100 50 96 34 75 34S50 50 28 50H8Z') + dot([WARM, '#9a3412'], 75, 42, 7.5) + [14, 128].map(x => box('cu', x, 42, 9, 16)).join('') + ['M54 33.0L63 28.2V36.1L54 40.7Z', 'M96 33.0L87 28.2V36.1L96 40.7Z'].map(d => shape('cu', d)).join('') + box('cu', 54, 50, 9, 8) + box('cu', 87, 50, 9, 8) + line('M30 88H120M30 85v6M120 85v6', WARM, 1.6) + '</g>';
 // 超純水：導電的離子越除越少，電阻率往上爬，最後貼著水自己解離的上限
 const upwResistivity = () => line('M24 20H138', WARM, 1.6, '5 3') + axes(22, 8, 114, 68) + plot(24, 22, 112, 50, k => 1 - Math.exp(-3.6 * k) * (1 + 1.2 * k), '#0e7490', 2.6)
   + [[34, 60], [30, 42], [44, 48], [46, 64], [58, 58], [66, 66], [84, 62]].map(([x, y]) => dot(['#ede9fe', VIOLET], x, y, 4) + line(`M${x - 2} ${y}h4M${x} ${y - 2}v4`, VIOLET, 1.1)).join('') + shape('water', 'M112 38c6 7 9.5 12 9.5 16a9.5 9.5 0 0 1 -19 0c0 -4 3.5 -9 9.5 -16Z');
@@ -367,8 +381,11 @@ const hazeGrowth = () => `<path d="M34 4H116V40H34Z" fill="#a78bfa" opacity=".3"
 // 化學濾網：空氣穿過活性碳層，分子被吸住，流到鏡頭與光罩的空氣是乾淨的
 const carbonFilter = () => box(['#ffffff', SLATE], 10, 26, 130, 18, 2) + Array.from({ length: 34 }, (_, i) => dot(['#334155', '#0f172a'], 16 + (i % 17) * 7.4, 31 + Math.floor(i / 17) * 8, 3, 0.6)).join('') + [[24, 12, '#15803d', 0], [58, 10, WARM, 1], [92, 13, '#15803d', 2], [124, 10, WARM, 3]].map(a => molecule(...a)).join('') + [[42, 24, WARM, 1.4], [76, 24, '#15803d', 0.4], [108, 24, WARM, 2]].map(a => molecule(...a)).join('')
   + [28, 122].map(x => go(x, 46, x, 62, TEAL_S, 2)).join('') + reticle(38, 56, 74) + good(130, 76, 7);
-// 膠體矽不帶電：電阻率計照樣指在合格區，矽粒卻一路流進濕洗槽，在晶圓留下斑點
-const silicaPass = () => box('water', 6, 46, 138, 14) + line('M6 46H144M6 60H144', '#0e7490', 1.6) + [[14, 52], [26, 56], [38, 50], [52, 55], [66, 51], [80, 56], [94, 51], [108, 55]].map(([x, y]) => dot(['#fdba74', WARM], x, y, 2.6)).join('') + go(112, 53, 138, 53, '#0e7490', 2)
+// 膠體矽不帶電：電阻率計照樣指在合格區，矽粒卻跟著水一路流進濕洗槽，洗出來的晶圓留下斑點
+const silicaPass = () => box('steel', 72, 60, 72, 27) + shape('water', 'M75 65H141V84H75Z', 0.8) + shape(['#cfeefa', 'none'], 'M6 39H140V67H126V53H6Z', 0) + line('M6 39H140V65M6 53H126V65', '#0e7490', 1.6)
+  + [85, 98, 111].map(x => line(`M${x} 67V83`, '#475569', 3.4)).join('') + [[14, 45], [28, 49], [42, 44], [56, 48], [84, 48], [98, 44], [112, 49], [134, 47], [130, 73], [118, 78], [105, 72], [91, 80]].map(([x, y]) => dot(['#fdba74', WARM], x, y, 2.6)).join('') + go(62, 46, 77, 46, '#0e7490', 1.8) + go(133, 53, 133, 67, '#0e7490', 1.8)
+  + dot(['#ffffff', SLATE], 50, 19, 17, 1.8) + `<path d="M52.5 6.3A13 13 0 0 1 63 19" fill="none" stroke="#15803d" stroke-width="4"/><path d="M37 19A13 13 0 0 1 47.5 6.3" fill="none" stroke="#fdba74" stroke-width="4"/>` + line('M50 19L59 11', '#0f172a', 2) + line('M50 36V39', SLATE, 3) + good(80, 14, 7)
+  + go(68, 73, 45, 73, WARM, 2) + dot('si', 25, 72, 16) + [[18, 65], [29, 62], [33, 73], [22, 77], [30, 82], [14, 74]].map(([x, y]) => dot([WARM, WARM], x, y, 2.1, 0)).join('');
   + dot(['#ffffff', SLATE], 44, 22, 17, 1.8) + `<path d="M46.5 9.300A13 13 0 0 1 57 22" fill="none" stroke="#15803d" stroke-width="4"/><path d="M31 22A13 13 0 0 1 41.5 9.3" fill="none" stroke="#fdba74" stroke-width="4"/>` + line('M44 22L53 14', '#0f172a', 2) + line('M44 39V46', SLATE, 3) + good(72, 16, 6.5) + dot('si', 112, 22, 18) + [[104, 14], [116, 12], [120, 24], [108, 28], [114, 34], [100, 24]].map(([x, y]) => dot([WARM, WARM], x, y, 2, 0)).join('') + line('M130 60V68M20 60V68', '#0e7490', 1.6) + shape('steel', 'M96 68H142V84H96Z') + shape('water', 'M99 72H139V81H99Z', 0.8);
 // 線上監測一超標，自動關閥並擋下要進濕洗槽的晶圓盒
 const benchInterlock = () => axes(14, 6, 56, 36) + line('M14 20H70', WARM, 1.6, '4 3') + line('M16 36L28 34 38 35 48 30 56 14 64 10', '#0e7490', 2.2) + dot([WARM, WARM], 56, 14, 3, 0) + box('water', 6, 58, 46, 12) + box(['#ffffff', '#94a3b8'], 74, 58, 22, 12) + shape(['#ffffff', WARM], 'M52 54L74 74V54L52 74Z', 2) + line('M63 64V48M56 48H70', WARM, 2.4) + line('M64 10H84V48H70', WARM, 1.4, '3 3')

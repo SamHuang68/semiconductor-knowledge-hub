@@ -5,7 +5,7 @@ import { bad, balls, box, go, good, line, rng, shape, SLATE } from '../pictorial
 // 4.5.0：三張圖改畫實物，每個滑桿位置都重算；材料色直接用 scenes.js 的 MAT，不經深色轉換
 const OUT = '#9a3412', SENSE = '#075985', OK = '#0f766e';
 const n1 = v => +v.toFixed(1);
-const label = (x, y, text, fill = '#0f172a', weight = 700, anchor = 'middle') => `<text x="${n1(x)}" y="${n1(y)}" text-anchor="${anchor}" fill="${fill}" font-size="13" font-weight="${weight}">${text}</text>`;
+const label = (x, y, text, fill = '#0f172a', weight = 700, anchor = 'middle') => `<text x="${n1(x)}" y="${n1(y)}" text-anchor="${anchor}" fill="${fill}" font-size="13" font-weight="${weight}">${text.includes('\n') ? svgTextLines(text, n1(x), n1(y), 17) : text}</text>`;
 // 流動的虛線：沿路徑方向前進，減少動態時停住
 const flow = (d, color, sw) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${n1(sw)}" stroke-dasharray="6 6" class="anim-data-flow"/>`;
 
@@ -37,7 +37,7 @@ function watDrawing({ en, forceCurrent, leadResistance, rDUT, r2Wire, r4Wire, er
   const bar = (y, parts) => { let x = 392; return parts.map(([m, w]) => { const r = box(m, x, y, w, 20, 0, 1); x += w; return r; }).join(''); };
 
   return `
-        <svg viewBox="0 0 800 465" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${en ? 'WAT Scribe-line PCM Test Pattern and Kelvin 4-Wire Sensing Principle' : 'WAT 劃線道 PCM 測試鍵與 Kelvin 四線量測原理'}">
+        <svg viewBox="0 0 800 465" xmlns="http://www.w3.org/2000/svg" data-phone="378 12 400 441; =; 8 8 340 446" role="img" aria-label="${en ? 'WAT Scribe-line PCM Test Pattern and Kelvin 4-Wire Sensing Principle' : 'WAT 劃線道 PCM 測試鍵與 Kelvin 四線量測原理'}">
           <!-- 左側：兩顆晶粒之間的切割道與四組 PCM 測試鍵（俯視） -->
           ${label(178, 24, en ? 'Scribe-line PCM test keys (Process Control Monitor)' : '劃線道 PCM 測試鍵', SENSE, 750)}
           ${die(12)}${die(292)}
@@ -57,6 +57,7 @@ function watDrawing({ en, forceCurrent, leadResistance, rDUT, r2Wire, r4Wire, er
 
           <!-- 右側：Kelvin 四線量測 -->
           <rect x="372" y="14" width="412" height="437" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.5"/>
+          <rect class="phone-only" x="380" y="14" width="396" height="437" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.5"/>
           ${label(578, 33, en ? 'Kelvin contact resistance (4-Wire Sense)' : 'Kelvin 四線式接觸阻抗量測法', OUT, 750)}
           <rect x="392" y="42" width="372" height="30" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
           ${label(578, 62, `${en ? 'Constant-current source I_force =' : '定電流源 I_force ='} ${forceCurrent.toFixed(1)} mA`, OUT)}
@@ -87,17 +88,18 @@ function watDrawing({ en, forceCurrent, leadResistance, rDUT, r2Wire, r4Wire, er
       `;
 }
 
-function cpDrawing({ en, probeOD, contactForce, cpStatus, rcProbe, tipDx, rcAt }) {
+// narrow：手機直排用的 400 寬版，高度位置都不變；探針 9 支，放大圖與曲線左右並排
+function cpDrawing({ en, probeOD, contactForce, cpStatus, rcProbe, tipDx, rcAt }, narrow = false) {
   const state = cpStatus === 'pass' ? OK : '#c2410c';
   // 上：載台把晶粒往上頂，針身彎曲吸收行程；虛線是剛碰到時的載台高度
   const lift = probeOD * 0.2, top = 112 - lift, bow = 3 + probeOD * 0.13, slide = tipDx * 0.2;
-  const probes = Array.from({ length: 16 }, (_, i) => {
-    const x = 125 + i * 36.6;
+  const probes = Array.from({ length: narrow ? 9 : 16 }, (_, i) => {
+    const x = narrow ? 40 + i * 40 : 125 + i * 36.6;
     return `<path d="M${n1(x)} 44V50C${n1(x)} 60 ${n1(x + bow)} ${n1(top / 2 + 13)} ${n1(x + bow)} ${n1(top / 2 + 22)}S${n1(x + slide)} ${n1(top - 18)} ${n1(x + slide)} ${n1(top - 7)}V${n1(top)}" fill="none" stroke="#475569" stroke-width="2.6"/>`
       + box('al', x - 6.5, top, 13, 10, 4) + box('cu', x - 8, top + 10, 16, 3, 0, 0.8);
   }).join('');
   // 下左：一支針尖的放大剖面，3 單位 = 1 µm，刮痕長度照印出的數字畫
-  const cx = 240, base = 458, over = Math.max(0, probeOD - 65) / 15, broken = cpStatus !== 'false_open';
+  const cx = narrow ? 120 : 240, base = 458, over = Math.max(0, probeOD - 65) / 15, broken = cpStatus !== 'false_open';
   const half = 88 + over * 12, high = 92 - over * 18, from = cx - 27, to = from + tipDx * 3, tipHalf = 9;
   const depth = broken ? 4 + Math.min(1, (probeOD - 20) / 45) * 4 + over * 12 : 0;
   const skin = x => base - high * (1 - Math.abs((x - cx) / half) ** 2.8) ** (1 / 2.8);
@@ -118,31 +120,36 @@ function cpDrawing({ en, probeOD, contactForce, cpStatus, rcProbe, tipDx, rcAt }
   const cone = (x, y, up) => `M${n1(x - 11.4)} ${n1(y - up)}V${n1(y - 24)}L${n1(x - tipHalf)} ${n1(y)}H${n1(x + tipHalf)}L${n1(x + 11.4)} ${n1(y - 24)}V${n1(y - up)}`;
   const needle = `<path d="${shank}" fill="none" stroke="#475569" stroke-width="24.2"/><path d="${shank}" fill="none" stroke="#e2e8f0" stroke-width="21.4"/><path d="${cone(to, tip, 34)}" fill="#e2e8f0" stroke="#475569" stroke-width="1.4" stroke-linejoin="round"/><path d="M${n1(to - 10.6)} ${n1(tip - 34)}h21.2" stroke="#e2e8f0" stroke-width="4"/>`;
   const ghost = (x, y) => `<path d="${cone(x, y, 50)}" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 3"/>`;
-  const mark = floor + 18, scrub = tipDx * 3, ringX = 125 + 36.6 + slide;
+  const mark = floor + 18, scrub = tipDx * 3, ringX = (narrow ? 80 : 125 + 36.6) + slide;
   // 下右：Rc 對下壓行程的曲線，縱軸取對數；轉折與模型公式同一個來源
-  const gx = od => 552 + od * 2.62, gy = rc => 466 - ((Math.log10(rc) + 1) / 2.25) * 195;
+  const gx = od => (narrow ? 284 + od * 1.2 : 552 + od * 2.62), gy = rc => 466 - ((Math.log10(rc) + 1) / 2.25) * 195;
   const curve = Array.from({ length: 161 }, (_, i) => i / 2).map((od, i) => `${i ? 'L' : 'M'}${n1(gx(od))} ${n1(gy(rcAt(od)))}`).join('');
   const px = gx(probeOD), py = gy(rcAt(probeOD));
+  const mid = narrow ? 200 : 400, plotMid = narrow ? 333 : 655, cardTop = narrow && !en ? 2 : 12;
+  const at = narrow ? { card: 20, cardW: 360, chuck: 4, chuckW: 392, jacks: [14, 386], zoom: 2, zoomW: 262, sign: 246, force: 7, forceY: en ? 272 : 258, plot: 268, plotW: 130, end: 390 }
+    : { card: 80, cardW: 640, chuck: 60, chuckW: 680, jacks: [70, 730], zoom: 16, zoomW: 494, sign: 478, force: 28, forceY: 250, plot: 526, plotW: 258, end: 771 };
+  const cardText = en ? 'Vertical probe card: 45,000+ MEMS spring probes' : `垂直探針卡基板${narrow ? '\n' : ''}（Vertical Probe Card：45,000+ MEMS 微彈簧針）`;
+  const forceText = en ? `Contact${narrow ? '\n' : ' '}force` : '觸地接觸力';
+  const scrubText = en ? `Tip scrub to\nbreak oxide${narrow ? '\n' : ' '}` : '針尖水平滑移\n破膜 ', scrubX = narrow ? 177 : 350, scrubY = narrow ? (en ? 286 : 300) : n1(mark + 4);
 
   return `
-        <svg viewBox="0 0 800 530" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${en ? 'CP Probe Card Touchdown and Scrubbing Mechanics' : 'CP 晶圓針測接觸與破膜滑移力學'}">
           <!-- 探針卡、垂直探針、微凸塊、晶粒與載台 -->
-          <rect x="80" y="12" width="640" height="32" rx="3" fill="#bfe3cf" stroke="#166534" stroke-width="1.4"/>
-          ${label(400, 33, en ? 'Vertical probe card: 45,000+ MEMS spring probes' : '垂直探針卡基板（Vertical Probe Card：45,000+ MEMS 微彈簧針）', '#0f172a', 750)}
+          <rect x="${at.card}" y="${cardTop}" width="${at.cardW}" height="${44 - cardTop}" rx="3" fill="#bfe3cf" stroke="#166534" stroke-width="1.4"/>
+          ${label(mid, cardTop < 12 ? 19 : 33, cardText, '#0f172a', 750)}
           ${probes}
-          ${box('si', 90, top + 13, 620, 44)}
-          ${label(400, top + 31, en ? 'Die under test: CPU/GPU core' : '待測晶粒（CPU/GPU 核心）', '#0f172a', 750)}
-          ${label(400, top + 49, en ? 'Test vectors (2.4 GHz Clock · Scan Chain · BIST)' : '高速測試向量激勵 (2.4 GHz Clock · Scan Chain · BIST 自檢)', '#0f172a', 500)}
-          <rect x="60" y="${n1(top + 57)}" width="680" height="24" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
-          ${label(400, top + 74, en ? 'Wafer prober vacuum chuck: thermal control -40°C ~ 125°C' : '晶圓真空吸盤載台（溫控 -40°C ~ 125°C）', '#334155', 500)}
-          ${line('M40 193H760', '#64748b', 1.2, '4 3')}
-          ${lift > 4 ? [70, 730].map(x => go(x, 193, x, 193 - lift, SENSE, 2)).join('') : ''}
+          ${box('si', at.card + (narrow ? 0 : 10), top + 13, narrow ? 360 : 620, 44)}
+          ${label(mid, top + 31, en ? 'Die under test: CPU/GPU core' : '待測晶粒（CPU/GPU 核心）', '#0f172a', 750)}
+          ${label(mid, top + 49, en ? 'Test vectors (2.4 GHz Clock · Scan Chain · BIST)' : '高速測試向量激勵 (2.4 GHz Clock · Scan Chain · BIST 自檢)', '#0f172a', 500)}
+          <rect x="${at.chuck}" y="${n1(top + 57)}" width="${at.chuckW}" height="24" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+          ${label(mid, top + 74, en ? 'Wafer prober vacuum chuck: thermal control -40°C ~ 125°C' : '晶圓真空吸盤載台（溫控 -40°C ~ 125°C）', '#334155', 500)}
+          ${line(narrow ? 'M2 193H398' : 'M40 193H760', '#64748b', 1.2, '4 3')}
+          ${lift > 4 ? at.jacks.map(x => go(x, 193, x, 193 - lift, SENSE, 2)).join('') : ''}
           <circle cx="${n1(ringX)}" cy="${n1(top + 1)}" r="16" fill="none" stroke="#c2410c" stroke-width="1.6"/>
-          ${line(`M${n1(ringX)} ${n1(top + 17)}V210`, '#c2410c', 1.2, '4 3')}
+          ${line(`M${n1(ringX)} ${n1(top + (narrow ? 83 : 17))}V210`, '#c2410c', 1.2, '4 3')}
 
           <!-- 針尖放大：凸塊表面有一層薄氧化膜 -->
-          <rect x="16" y="210" width="494" height="308" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.4"/>
-          ${box('si', 17, 472, 492, 45, 0, 0)}${line('M17 472H509', '#475569', 1.4)}
+          <rect x="${at.zoom}" y="210" width="${at.zoomW}" height="308" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.4"/>
+          ${box('si', at.zoom + 1, 472, at.zoomW - 2, 45, 0, 0)}${line(`M${at.zoom + 1} 472h${at.zoomW - 2}`, '#475569', 1.4)}
           ${box('cu', cx - 104, base, 208, 14)}
           <path d="${metal}" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.4" stroke-linejoin="round"/>
           ${oxides}${chips}
@@ -150,23 +157,22 @@ function cpDrawing({ en, probeOD, contactForce, cpStatus, rcProbe, tipDx, rcAt }
           ${needle}
           ${broken ? flow(`${shank}V472V516`, OK, 3) : line(shank + `V${n1(tip - 8)}`, '#c2410c', 3, '6 6')}
           ${cpStatus === 'over_scrub' ? line(`M${n1(cut[0] + 6)} ${n1(floor + 3)}l5 9l-4 8l6 9M${n1(cut[1] - 5)} ${n1(floor + 3)}l-4 8l6 7l-3 8`, '#c2410c', 1.8) : ''}
-          ${cpStatus === 'pass' ? good(478, 242, 14) : bad(478, 242, 14)}
+          ${cpStatus === 'pass' ? good(at.sign, narrow ? 230 : 242, 14) : bad(at.sign, narrow ? 230 : 242, 14)}
           <!-- 針壓與刮動長度 -->
-          ${label(28, 238, `${en ? 'Contact force' : '觸地接觸力'} ${contactForce} gf/pin`, '#334155', 600, 'start')}
-          ${probeOD ? go(150, 250, 150, 258 + contactForce * 20, SLATE, 2.4) : ''}
-          ${scrub > 0 ? line(`M${from} ${n1(floor + 5)}V${n1(mark + 5)}M${n1(to)} ${n1(floor + 5)}V${n1(mark + 5)}M${from} ${n1(mark)}H340`, '#334155', 1.3) : ''}
-          <text x="350" y="${n1(mark + 4)}" fill="#334155" font-size="13" font-weight="600">${svgTextLines(`${en ? 'Tip scrub to\nbreak oxide' : '針尖水平滑移\n破膜'} ${tipDx} µm`, 350, n1(mark + 4), 17)}</text>
+          ${label(at.force, narrow ? 230 : 238, `${forceText}${narrow ? '\n' : ' '}${contactForce} gf/pin`, '#334155', 600, 'start')}
+          ${probeOD ? go(narrow ? 36 : 150, at.forceY, narrow ? 36 : 150, at.forceY + 8 + contactForce * 20, SLATE, 2.4) : ''}
+          ${scrub > 0 ? line(`M${from} ${n1(floor + 5)}V${n1(mark + 5)}M${n1(to)} ${n1(floor + 5)}V${n1(mark + 5)}M${from} ${n1(mark)}${narrow ? 'H232V328' : 'H340'}`, '#334155', 1.3) : ''}
+          <text x="${scrubX}" y="${scrubY}" fill="#334155" font-size="13" font-weight="600">${svgTextLines(`${scrubText}${tipDx} µm`, scrubX, scrubY, 17)}</text>
 
           <!-- 接觸電阻隨下壓行程變化：氧化膜一破就陡降，壓過頭又回升 -->
-          <rect x="526" y="210" width="258" height="308" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
-          ${label(655, 238, `${en ? 'Contact resistance Rc =' : '接觸電阻 Rc ='} ${rcProbe} Ω`, state === OK ? OK : OUT, 750)}
+          <rect x="${at.plot}" y="210" width="${at.plotW}" height="308" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+          ${label(plotMid, narrow ? 230 : 238, `${en ? 'Contact resistance' : '接觸電阻'}${narrow ? '\n' : ' '}Rc = ${rcProbe} Ω`, state === OK ? OK : OUT, 750)}
           ${[[0, 20, '#ffedd5'], [20, 65, '#ccfbf1'], [65, 80, '#ffedd5']].map(([a, b, f]) => `<rect x="${n1(gx(a))}" y="264" width="${n1(gx(b) - gx(a))}" height="212" fill="${f}"/>`).join('')}
-          ${go(552, 476, 552, 259, SLATE, 1.4)}${go(552, 476, 771, 476, SLATE, 1.4)}
+          ${go(gx(0), 476, gx(0), 259, SLATE, 1.4)}${go(gx(0), 476, at.end, 476, SLATE, 1.4)}
           ${line(curve, '#0f172a', 2.2)}
           ${line(`M${n1(px)} ${n1(py)}V476`, state, 1.4, '4 3')}
           <circle cx="${n1(px)}" cy="${n1(py)}" r="6.5" fill="${state}" stroke="#ffffff" stroke-width="2"/>
-          ${label(655, 501, `${en ? 'Overdrive' : '下壓行程'} ${probeOD} µm`, '#334155')}
-        </svg>
+          ${label(plotMid, 501, `${en ? 'Overdrive' : '下壓行程'} ${probeOD} µm`, '#334155')}
       `;
 }
 
@@ -188,7 +194,8 @@ const BINS = (() => {
 })();
 const BIN_COLOR = { 1: ['#7cc7a4', '#15803d'], 2: ['#f7cf5e', '#b45309'], 7: ['#e5705f', '#7f1d1d'], 9: ['#a78bda', '#5b21b6'] };
 
-function binDrawing(en) {
+// narrow：手機直排用的 400 寬版，晶圓圖、圖例、說明、揀晶由上往下
+function binDrawing(en, narrow = false) {
   const cx = 216, cy = 214, R = 203;
   const map = Object.keys(BIN_COLOR).map(bin => shape(BIN_COLOR[bin], DIES.filter((_, i) => BINS[i] === Number(bin)).map(([x, y]) => `M${n1(cx + x + 0.7)} ${n1(cy + y + 0.7)}h10.1v14.1h-10.1z`).join(''), 0.6)).join('');
   const legend = [
@@ -197,38 +204,43 @@ function binDrawing(en) {
     [7, '#991b1b', en ? 'Bin 7: Gross Fail (open / short · 1.8%)' : '分類 Bin 7：功能嚴重失效（開路／短路 · 1.8%）'],
     [9, '#5b21b6', en ? 'Bin 9: Parametric Fail (excess leakage · 0.9%)' : '分類 Bin 9：電性參數異常（漏電超標 · 0.9%）']
   ];
-  // 切割膜上的一列晶粒：只有 Bin 1 被吸走，其他留在膜上
-  const row = [1, 1, 2, 1, 1, 7, 1, 9, 0, 1, 1], chip = (x, y, bin) => box(BIN_COLOR[bin], x, y, 30, 14, 0, 1.2);
+  // 切割膜上的一列晶粒：微凸塊朝上，只有 Bin 1 被吸走，其他留在膜上；吸頭提著的那顆已翻面，凸塊朝下
+  const row = narrow ? [1, 2, 7, 0, 1, 9] : [1, 1, 2, 1, 1, 7, 1, 9, 0, 1, 1], chip = (x, y, bin) => box(BIN_COLOR[bin], x, y, 30, 14, 0, 1.2), bumps = (x, y) => balls(x + 2, y, 26, 5, 2.4, 'cu');
   const slot = (x, y) => `<rect x="${x}" y="${y}" width="30" height="14" fill="none" stroke="#15803d" stroke-width="1.4" stroke-dasharray="3 2.5"/>`;
+  const at = narrow ? { key: 24, keyY: 395, gap: 27, note: 6, noteY: 523, noteW: 388, pick: 270, tape: 2, tapeW: 224, first: 16.5, step: 33, from: 130.5, head: 214, slot: 280, board: 232, boardW: 166, chips: [242, 318, 356] }
+    : { key: 436, keyY: 34, gap: 38, note: 436, noteY: 222, noteW: 348, pick: 0, tape: 14, tapeW: 422, first: 39, step: 34, from: 326, head: 500, slot: 627, board: 544, boardW: 232, chips: [567, 687, 727] };
+  const to = at.slot + 15;
   return `
-        <svg viewBox="0 0 800 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${en ? 'Wafer Bin Map Classification Diagram' : '晶圓 Bin Map 分類與封裝揀晶對接圖'}">
           <!-- 晶圓圖：缺口切進晶圓邊緣，晶粒排到邊緣為止 -->
+          <g${narrow ? ' transform="translate(5.6 -5.5) scale(0.9)"' : ''}>
           <path d="M${cx - 6} ${n1(cy + Math.sqrt(R * R - 36))}A${R} ${R} 0 1 1 ${cx + 6} ${n1(cy + Math.sqrt(R * R - 36))}L${cx} ${cy + R - 7}Z" fill="#e8edf2" stroke="#475569" stroke-width="1.6" stroke-linejoin="round"/>
           ${map}
+          </g>
 
           <!-- 分類圖例 -->
-          ${label(436, 34, en ? 'CP die bin classification' : 'CP 晶粒分類結果', SENSE, 750, 'start')}
-          ${legend.map(([bin, ink, text], i) => box(BIN_COLOR[bin], 436, 52 + i * 38, 22, 24, 1, 1.4) + label(468, 69 + i * 38, text, ink, 750, 'start')).join('')}
+          ${label(at.key, at.keyY, en ? 'CP die bin classification' : 'CP 晶粒分類結果', SENSE, 750, 'start')}
+          ${legend.map(([bin, ink, text], i) => box(BIN_COLOR[bin], at.key, at.keyY + (narrow ? 10 : 18) + i * at.gap, 22, narrow ? 21 : 24, 1, 1.4) + label(at.key + 32, at.keyY + (narrow ? 25 : 35) + i * at.gap, text, ink, 750, 'start')).join('')}
 
           <!-- 封裝揀晶對接 -->
-          <rect x="436" y="222" width="348" height="100" rx="4" fill="#eff6ff" stroke="${SENSE}" stroke-width="1.2"/>
-          ${label(450, 246, en ? 'To advanced packaging assembly:' : '傳送至先進封裝廠：', SENSE, 750, 'start')}
-          <foreignObject x="450" y="254" width="322" height="64">
+          <rect x="${at.note}" y="${at.noteY}" width="${at.noteW}" height="${narrow ? 86 : 100}" rx="4" fill="#eff6ff" stroke="${SENSE}" stroke-width="1.2"/>
+          ${label(at.note + 14, at.noteY + 24, en ? 'To advanced packaging assembly:' : '傳送至先進封裝廠：', SENSE, 750, 'start')}
+          <foreignObject x="${at.note + 14}" y="${at.noteY + 32}" width="${at.noteW - 26}" height="64">
             <div xmlns="http://www.w3.org/1999/xhtml" style="font-size: 13px; color: #334155; line-height: 1.4;">
               ${en ? 'Bin Map XML ships with the wafer. Pick only green Bin 1 dies for 2.5D/3D packaging to avoid wasting a costly interposer.' : '電子 Bin Map XML 隨晶圓出貨。自動揀晶機 (Die Bonder) 只吸取綠色 Bin 1 良品進入 2.5D/3D 封裝，以免浪費高價中介層。'}
             </div>
           </foreignObject>
 
           <!-- 揀晶：吸頭從切割膜提起一顆 Bin 1，放到中介層的空位 -->
-          ${box('steel', 14, 506, 14, 32)}${box('steel', 422, 506, 14, 32)}${box(['#dbeafe', '#3b82f6'], 28, 522, 394, 6, 0, 1)}
-          ${row.map((bin, i) => bin ? chip(39 + i * 34, 508, bin) : slot(39 + i * 34, 508)).join('')}
-          ${line('M326 500V470Q326 450 346 450H452', OK, 1.8, '6 4')}
-          ${box('steel', 476, 352, 48, 40, 3)}${shape('steel', 'M484 392H516L510 424H490Z')}${box('dark', 488, 424, 24, 8)}${line('M500 356V424', SENSE, 2, '3 3')}
-          ${chip(485, 432, 1)}
-          ${line('M534 450H622Q642 450 642 464V476', OK, 1.8, '6 4')}${go(642, 470, 642, 490, OK, 1.8)}
-          ${box('board', 544, 526, 232, 18)}${balls(552, 521.5, 216, 9, 4.5, 'al')}${box('si', 552, 507, 216, 10)}
-          ${[567, 687, 727].map(x => chip(x, 488, 1) + balls(x + 2, 504.5, 26, 5, 2.4, 'cu')).join('')}${slot(627, 493)}
-        </svg>
+          <g${at.pick ? ` transform="translate(0 ${at.pick})"` : ''}>
+          ${box('steel', at.tape, 506, 14, 32)}${box('steel', at.tape + at.tapeW - 14, 506, 14, 32)}${box(['#dbeafe', '#3b82f6'], at.tape + 14, 522, at.tapeW - 28, 6, 0, 1)}
+          ${row.map((bin, i) => bin ? bumps(at.first + i * at.step, 505.6) + chip(at.first + i * at.step, 508, bin) : slot(at.first + i * at.step, 508)).join('')}
+          ${line(`M${at.from} 500V470Q${at.from} 450 ${at.from + 20} 450H${at.head - (narrow ? 26 : 48)}`, OK, 1.8, '6 4')}
+          ${box('steel', at.head - 24, 352, 48, 40, 3)}${shape('steel', `M${at.head - 16} 392H${at.head + 16}L${at.head + 10} 424H${at.head - 10}Z`)}${box('dark', at.head - 12, 424, 24, 8)}${line(`M${at.head} 356V424`, SENSE, 2, '3 3')}
+          ${bumps(at.head - 15, 448.4)}${chip(at.head - 15, 432, 1)}
+          ${line(`M${at.head + (narrow ? 26 : 34)} 450H${to - 20}Q${to} 450 ${to} 464`, OK, 1.8, '6 4')}${go(to, 465, to, 485, OK, 1.8)}
+          ${box('board', at.board, 526, at.boardW, 18)}${balls(at.board + 8, 521.5, at.boardW - 16, narrow ? 6 : 9, 4.5, 'al')}${box('si', at.board + 8, 507, at.boardW - 16, 10)}
+          ${at.chips.map(x => chip(x, 488, 1) + bumps(x, 504.5)).join('')}${slot(at.slot, 488)}
+          </g>
       `;
 }
 
@@ -332,7 +344,12 @@ export function renderWaferTestObject(container, lang = 'zh') {
       // 針尖沿凸塊表面刮動的距離（µm）
       const tipDx = Math.round(probeOD * 0.22);
 
-      viewportHtml = cpDrawing({ en: lang === 'en', probeOD, contactForce, cpStatus, rcProbe, tipDx, rcAt });
+      const cp = { en: lang === 'en', probeOD, contactForce, cpStatus, rcProbe, tipDx, rcAt };
+      viewportHtml = `
+        <svg viewBox="0 0 800 530" xmlns="http://www.w3.org/2000/svg" data-phone="0 ${lang === 'en' ? '9 400 511' : '0 400 520'}" role="img" aria-label="${lang === 'en' ? 'CP Probe Card Touchdown and Scrubbing Mechanics' : 'CP 晶圓針測接觸與破膜滑移力學'}">
+          <g class="wide-only">${cpDrawing(cp)}</g><g class="phone-only">${cpDrawing(cp, true)}</g>
+        </svg>
+      `;
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
@@ -354,7 +371,11 @@ export function renderWaferTestObject(container, lang = 'zh') {
 
       footerNote = t.ch19_cp_desc;
     } else if (activeTab === 'binmap') {
-      viewportHtml = binDrawing(lang === 'en');
+      viewportHtml = `
+        <svg viewBox="0 0 800 560" xmlns="http://www.w3.org/2000/svg" data-phone="0 0 400 818" role="img" aria-label="${lang === 'en' ? 'Wafer Bin Map Classification Diagram' : '晶圓 Bin Map 分類與封裝揀晶對接圖'}">
+          <g class="wide-only">${binDrawing(lang === 'en')}</g><g class="phone-only">${binDrawing(lang === 'en', true)}</g>
+        </svg>
+      `;
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">

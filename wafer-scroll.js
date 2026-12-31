@@ -18,6 +18,7 @@ const FRAME = 'var(--opener-frame, #c3ced9)';
 const STRUT = 'var(--opener-strut, #aebccb)';
 const TOOL = 'var(--opener-tool, #dfe6ed)';
 const GLASS = 'var(--opener-glass, #d6ebfb)';
+const FLOW = '#0b5a73'; // 液體裡的流向箭頭
 
 /** 目次岩芯：每一部對應一層材料色 */
 export const PART_LAYERS = {
@@ -60,21 +61,26 @@ function base() {
   return g;
 }
 
+// 晶棒：籽晶、頸、肩、晶身、尾錐；晶身上的弧線是切片的刀痕。片子和晶身一樣寬，因為就是從這一段切下來的
+const ingot = (cx, h) => p(`M${cx - 2} 232C${cx - 4} 262 ${cx - h + 2} 268 ${cx - h} 302V474C${cx - h} 492 ${cx - 6} 502 ${cx} ${S}C${cx + 6} 502 ${cx + h} 492 ${cx + h} 474V302C${cx + h - 2} 268 ${cx + 4} 262 ${cx + 2} 232Z`, 'url(#waferScroll-ing)', M.siL)
+  + r(cx - 5, 168, 10, 64, M.siL, M.siL) + p(`M${cx} 128V168`, '', M.siL)
+  + [0, 1, 2, 3].map(i => p(`M${cx - h} ${412 + i * 17}a${h} ${h * .2} 0 0 0 ${h * 2} 0`, '', M.siL)).join('');
+const slices = (cx, h) => [0, 1, 2, 3].map(i => { const y = S - h * .2 - 6 - i * 17; return p(`M${cx - h} ${y}v5a${h} ${h * .2} 0 0 0 ${h * 2} 0v-5`, M.siL, M.siL) + `<ellipse cx="${cx}" cy="${y}" rx="${h}" ry="${h * .2}" fill="url(#waferScroll-ing)" stroke="${M.siL}" stroke-width="1.4"/>`; }).join('');
+
 export const st = [
-  // 01 長晶：籽晶、頸、肩、晶身、尾錐；旁邊是切片
-  x => p(`M${x + 88} 232 C${x + 86} 262 ${x + 44} 268 ${x + 42} 302 V474 C${x + 42} 492 ${x + 84} 502 ${x + 90} ${S} C${x + 96} 502 ${x + 138} 492 ${x + 138} 474 V302 C${x + 136} 268 ${x + 94} 262 ${x + 92} 232 Z`, 'url(#waferScroll-ing)', M.siL)
-    + r(x + 85, 168, 10, 64, M.siL, M.siL) + p(`M${x + 90} 128V168`, '', M.siL)
-    + [0, 1, 2, 3].map(i => `<ellipse cx="${x + 170}" cy="${S - 10 - i * 17}" rx="26" ry="7" fill="url(#waferScroll-ing)" stroke="${M.siL}" stroke-width="1.4"/>`).join(''),
+  // 01 長晶：晶棒，旁邊是切片
+  x => ingot(x + 52, 40) + slices(x + 150, 40),
   // 02 熱氧化：氧化層約 44% 長在原始表面以下
   x => r(x + 12, S - 56, 176, 100, M.ox, M.oxL) + p(`M${x + 12} ${S}H${x + 188}`, '', M.oxL, 'stroke-dasharray="7 6"')
     + [[40, 330], [92, 288], [148, 342], [66, 400], [128, 412]].map(([a, b]) => c(x + a, b, 9, '#dcecfb', M.oxL) + c(x + a + 14, b + 5, 9, '#dcecfb', M.oxL)).join('')
     + [50, 100, 150].map(a => p(`M${x + a} 428v24m-5 -8l5 8l5 -8`, '', M.oxL)).join(''),
-  // 03 微影：光罩、透鏡、4:1 縮小投影、正光阻曝光區
-  x => p(`M${x + 86} 132H${x + 114}L${x + 152} 176H${x + 48}Z`, 'url(#waferScroll-beam)') + p(`M${x + 56} 200H${x + 144}L${x + 130} 300H${x + 70}Z`, 'url(#waferScroll-beam)') + p(`M${x + 72} 318H${x + 128}L${x + 112} 452H${x + 88}Z`, 'url(#waferScroll-beam)')
-        + r(x + 34, 176, 132, 16, GLASS, M.oxL) + [34, 66, 90, 114, 148].map((a, i) => r(x + a, 192, [22, 12, 12, 12, 18][i], 8, M.ink)).join('')
+  // 03 微影：光罩上三條縫，經透鏡縮成四分之一；阻劑上每次曝光都是同樣三條，正在曝第三格
+  x => p(`M${x + 86} 132H${x + 114}L${x + 152} 176H${x + 48}Z`, 'url(#waferScroll-beam)')
+    + [-1, 0, 1].map(i => { const at = (w, y) => [`${x + 100 + (i * 32 - 8) * w} ${y}`, `${x + 100 + (i * 32 + 8) * w} ${y}`], beam = (a, b) => p(`M${a[0]}L${a[1]}L${b[1]}L${b[0]}Z`, 'url(#waferScroll-beam)'); return beam(at(1, 192), at(.75, 300)) + beam(at(.7, 318), at(.25, S - 68)); }).join('')
+    + r(x + 34, 176, 132, 16, GLASS, M.oxL) + [[34, 26], [76, 16], [108, 16], [140, 26]].map(([a, w]) => r(x + a, 192, w, 8, M.ink)).join('')
     + `<ellipse cx="${x + 100}" cy="309" rx="58" ry="17" fill="${GLASS}" stroke="${M.oxL}" stroke-width="1.8"/><ellipse cx="${x + 100}" cy="304" rx="40" ry="7" fill="${M.bg}" opacity=".8"/>`
     + r(x + 12, S - 22, 176, 22, M.ox, M.oxL) + r(x + 12, S - 68, 176, 46, M.res, M.resL)
-    + [22, 55, 88].map(a => r(x + a, S - 68, 24, 46, '#fff0b8', M.resL, 'stroke-dasharray="4 3"')).join(''),
+    + [24, 57, 90].map(a => [0, 8, 16].map(b => r(x + a + b, S - 67, 4, 44, '#fff6d6')).join('')).join(''),
   // 04 乾蝕刻：遮罩、離子、垂直側壁
   x => r(x + 6, 300, 188, 130, 'url(#waferScroll-plasma)', '', 'rx="60"')
     + [10, 58, 106, 154].map(a => r(x + a, S - 22, 36, 22, M.nit, M.nitL) + r(x + a, S - 46, 36, 24, M.res, M.resL)).join('')
@@ -95,15 +101,16 @@ export const st = [
   x => [30, 78, 126, 168].map(a => r(x + a, S - 8, 22, 74, M.ox, M.oxL)).join('')
     + p(`M${x + 4} ${S - 8}V${S - 58}c12 -22 20 -22 28 -6c8 16 20 14 26 0c8 -20 18 -22 28 -6c4 8 10 12 16 14V${S - 8}Z`, M.ox, M.oxL)
     + r(x + 4, S - 8, 26, 8, M.nit, M.nitL) + r(x + 52, S - 8, 26, 8, M.nit, M.nitL) + r(x + 100, S - 8, 26, 8, M.nit, M.nitL) + r(x + 148, S - 8, 20, 8, M.nit, M.nitL) + r(x + 190, S - 8, 6, 8, M.nit, M.nitL)
-    + r(x + 108, S - 40, 88, 30, '#f1d9a8', '#8a6420') + [122, 142, 162, 182].map(a => r(x + a, S - 26, 6, 16, '#fff8e6', '#8a6420')).join('')
+    + r(x + 108, S - 40, 88, 32, '#f1d9a8', '#8a6420') + [122, 142, 162, 182].map(a => r(x + a, S - 26, 6, 18, '#fff8e6', '#8a6420')).join('')
     + r(x + 104, S - 78, 96, 38, FRAME, M.siL, 'rx="4"') + r(x + 142, 330, 20, 112, STRUT, M.siL) + p(`M${x + 118} 356c10 -26 58 -26 68 0m-2 -12l2 12l-12 -1`, '', M.siL),
-  // 08 清洗：噴嘴、液膜、帶走的微粒
-  x => p(`M${x + 4} ${S}V${S - 78}c22 -16 40 12 64 0s42 -14 62 0s44 12 66 -2V${S}Z`, 'url(#waferScroll-liq)', '#1583a3')
+  // 08 清洗：藥液沖下來往兩側流，表面的微粒離開矽、跟著液流走；微粒都在液體裡
+  x => p(`M${x + 4} ${S}V${S - 104}c22 -9 40 7 64 0s42 -8 62 0s44 7 66 -1V${S}Z`, 'url(#waferScroll-liq)', '#1583a3')
     + [18, 58, 98, 138, 174].map(a => r(x + a, S - 48, 14, 48, M.si, M.siL)).join('')
     + p(`M${x + 76} 236h48l-14 34h-20z`, FRAME, M.siL) + r(x + 88, 120, 24, 116, PANEL, M.siL)
-    + p(`M${x + 94} 270L${x + 86} ${S - 76}H${x + 114}L${x + 106} 270Z`, 'url(#waferScroll-liq)')
-    + [[34, 398], [58, 372], [150, 384], [172, 410], [26, 432], [184, 366]].map(([a, b]) => c(x + a, b, 4.5, M.ink)).join('')
-    + [[42, 420], [160, 418]].map(([a, b], i) => p(i ? `M${x + a} ${b}c8 -10 18 -18 24 -40m-7 6l7 -6l3 9` : `M${x + a} ${b}c-6 -14 -14 -22 -18 -42m-5 8l5 -8l7 6`, '', '#1583a3')).join(''),
+    + p(`M${x + 94} 270L${x + 86} ${S - 108.5}H${x + 114}L${x + 106} 270Z`, 'url(#waferScroll-liq)')
+    + [-1, 1].map(d => p(`M${x + 100 + d * 4} ${S - 98}C${x + 100 + d * 6} ${S - 82} ${x + 100 + d * 14} ${S - 78} ${x + 100 + d * 28} ${S - 78}H${x + 100 + d * 90}m${-d * 9} -6l${d * 9} 6l${-d * 9} 6`, '', FLOW, 'style="stroke-width:2.4"')).join('')
+    + [[45, 14, 22], [145, 54, 10]].map(([a, b, h]) => p(`M${x + a} ${S - b - 7}v${-h}m-4 6l4 -6l4 6`, '', FLOW, 'style="stroke-width:2"')).join('')
+    + [[28, 78], [62, 78], [45, 6], [145, 53], [138, 78], [172, 78]].map(([a, b]) => c(x + a, S - b, 4.5, M.ink)).join(''),
   // 09 銅導線：越往上越寬越厚
   x => { let y = S, g = ''; const L = [['w', 40], ['m', 18, 7, 13], ['v', 14, 7, 7], ['h', 18], ['v', 16, 5, 9], ['m', 28, 5, 20], ['v', 20, 3, 14], ['h', 28], ['v', 24, 3, 16], ['m', 46, 3, 38], ['v', 28, 2, 22], ['h', 62]];
     const H = L.reduce((a, b) => a + b[1], 0); g += r(x + 8, S - H - 12, 184, H + 12, M.ulk, '#7f9cc4');
@@ -113,9 +120,9 @@ export const st = [
     [0, 2, 3, 4, 6].forEach(i => { g += r((m1(i) - 5).toFixed(1), S - 40, 10, i === 3 ? 16 : 40, M.w, M.wL); });
     L.forEach(([k, h, n, w]) => { y -= h; if (k === 'w') return; if (k === 'h') g += r(x + 16, y, 168, h, 'url(#waferScroll-cu)', M.cuL); else for (let i = 0; i < n; i++) { const cx = x + 8 + 184 * (i + .5) / n; g += r((cx - w / 2).toFixed(1), y, w, h, 'url(#waferScroll-cu)', M.cuL); } if (k !== 'v') g += p(`M${x + 8} ${y}H${x + 192}`, '', M.nitL, 'opacity=".55"'); });
     return g; },
-  // 10 GAA：三片奈米片，四面環繞
+  // 10 GAA：三片奈米片，四面環繞；接觸穿過頂上的氮化矽，落在閘極金屬上
   x => r(x + 8, S, 54, 60, M.ox, M.oxL) + r(x + 138, S, 54, 60, M.ox, M.oxL)
-    + r(x + 22, 214, 156, 306, M.mg, M.mgL) + r(x + 22, 190, 156, 24, M.nit, M.nitL) + r(x + 74, 112, 52, 78, M.w, M.wL) + r(x + 60, 84, 80, 28, 'url(#waferScroll-cu)', M.cuL)
+    + r(x + 22, 214, 156, 306, M.mg, M.mgL) + r(x + 22, 190, 156, 24, M.nit, M.nitL) + r(x + 74, 112, 52, 102, M.w, M.wL) + r(x + 60, 84, 80, 28, 'url(#waferScroll-cu)', M.cuL)
     + [250, 334, 418].map(y => r(x + 40, y - 9, 120, 52, M.hk, M.hkL, 'rx="14"') + r(x + 46, y - 3, 108, 40, M.ox, M.oxL, 'rx="9"') + r(x + 51, y + 2, 98, 30, 'var(--opener-si-hi, #d3dce5)', M.siL, 'rx="5"')).join('')
     // 閘極底下：high-k 沿矽凸台與兩側隔離氧化層表面走，矽面上再隔一層薄氧化層
     + p(`M${x + 22} ${S}V${S - 7}H${x + 51}V${S - 37}H${x + 149}V${S - 7}H${x + 178}V${S}Z`, M.hk, M.hkL) + r(x + 57, S - 31, 86, 31, M.ox, M.oxL)
@@ -131,11 +138,11 @@ export const st = [
   // 封裝已離開矽晶圓：長卷的矽塊只畫到這一站之前（見 base）
   x => { let g = [16, 44, 72, 100, 128, 156, 184].map(a => c(x + a, S + 16, 11, FRAME, M.siL)).join('');
     g += r(x + 2, S - 38, 196, 44, M.org, '#2f6d3a') + [S - 28, S - 16, S - 5].map(y => p(`M${x + 12} ${y}H${x + 188}`, '', M.cuL, 'opacity=".8"')).join('');
-    g += [22, 42, 62, 82, 102, 122, 142, 162, 178].map(a => c(x + a, S - 45, 7, FRAME, M.siL)).join('');
+    g += [0, 1, 2, 3, 4, 5, 6, 7].map(i => c(x + 29.5 + i * 20, S - 45, 7, FRAME, M.siL)).join('');
     g += r(x + 10, S - 84, 180, 32, M.si, M.siL) + [26, 46, 66, 86, 106, 126, 146, 166].map(a => r(x + a, S - 84, 7, 32, 'url(#waferScroll-cu)', M.cuL)).join('');
     g += Array.from({ length: 21 }, (_, i) => c(x + 17 + i * 8.3, S - 88, 3, M.cu, M.cuL)).join('');
     g += r(x + 64, S - 210, 72, 118, '#8aa6cc', M.dopL) + r(x + 64, S - 104, 72, 12, M.dop, M.dopL);
-    [14, 142].forEach(a => { for (let i = 0; i < 9; i++) g += r(x + a, S - 106 - i * 13, 44, 11, i ? '#b9e0c8' : M.nit, M.nitL); g += [10, 22, 34].map(k => p(`M${x + a + k} ${S - 209}V${S - 94}`, '', M.cuL)).join(''); });
+    [14, 142].forEach(a => { for (let i = 0; i < 9; i++) g += r(x + a, S - 106 - i * 13, 44, i ? 11 : 14, i ? '#b9e0c8' : M.nit, M.nitL); g += [10, 22, 34].map(k => p(`M${x + a + k} ${S - 199}V${S - 92}`, '', M.cuL)).join(''); });
     return g + r(x + 4, S - 250, 192, 28, FRAME, M.siL, 'rx="4"') + r(x + 10, S - 222, 180, 11, PANEL, M.siL); }
 ];
 
@@ -157,19 +164,23 @@ export function stationStackSvg(step, isEn) {
   g += `<path d="${dots}" stroke="${M.siL}" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>` + line(`M0 ${Y}H640`, M.siL);
 
   // 01 長晶：晶棒與切下的晶圓
-  if (on(1)) g += `<g transform="translate(212 -76) scale(.8)">${st[0](40)}</g>`;
+  if (on(1)) g += `<g transform="translate(0 -76) scale(.8)">${ingot(275, 80) + slices(500, 80)}</g>` + line('M296 292h30m-10 -7l10 7l-10 7', M.ink);
 
   // 02 熱氧化：虛線是原本的矽表面，氧化層約 44% 長在它下面。隔離完成後不再單獨畫
   if (at(2) && !at(5)) g += r(0, Y - 15, 640, 27, M.ox, M.oxL) + line(`M0 ${Y}H640`, M.oxL, 'stroke-dasharray="7 6"');
   if (on(2)) g += [[70, 210], [190, 160], [300, 226], [420, 150], [540, 214], [130, 262], [360, 276], [600, 270]].map(([a, b]) => c(a, b, 10, '#dcecfb', M.oxL) + c(a + 16, b + 6, 10, '#dcecfb', M.oxL)).join('')
     + [160, 320, 480].map(a => line(`M${a} 288v26m-6 -9l6 9l6 -9`, M.oxL)).join('') + t(320, 112, '氧氣進入，表面長出氧化層', 'Oxygen grows an oxide layer');
 
-  // 03 微影、04 蝕刻：光阻開兩個窗，蝕刻成兩側的隔離溝槽
-  if (at(4)) g += [96, 484].map(x => p(`M${x} ${at(5) ? Y : Y - 15}L${x + 4} ${Y + 62}H${x + 56}L${x + 60} ${at(5) ? Y : Y - 15}Z`, at(5) ? M.ox : M.bg, at(5) ? M.oxL : M.siL)).join('');
+  // 03 微影、04 蝕刻：光阻開兩個窗，蝕刻成兩側的隔離溝槽；剛蝕刻完的溝槽上方是開的
+  if (on(4)) g += [96, 484].map(x => p(`M${x} ${Y - 17}L${x + 4} ${Y + 62}H${x + 56}L${x + 60} ${Y - 17}Z`, M.bg) + line(`M${x} ${Y - 15}L${x + 4} ${Y + 62}H${x + 56}L${x + 60} ${Y - 15}`, M.siL)).join('');
+  if (at(5)) g += [96, 484].map(x => p(`M${x} ${Y}L${x + 4} ${Y + 62}H${x + 56}L${x + 60} ${Y}Z`, M.ox, M.oxL)).join('');
   if (at(3) && !at(5)) g += [[0, 96], [156, 328], [544, 96]].map(([x, w]) => r(x, Y - 65, w, 50, M.res, M.resL)).join('') + t(320, Y - 34, '光阻', 'Photoresist');
-  if (on(3)) g += [96, 484].map(x => p(`M${x + 2} 96H${x + 58}L${x + 60} ${Y - 15}H${x}Z`, 'url(#waferScroll-beam)') + line(`M${x + 16} 100V${Y - 20}M${x + 30} 100V${Y - 20}M${x + 44} 100V${Y - 20}`, M.resL, 'class="anim-beam"') + r(x, Y - 65, 60, 50, '#fff0b8', M.resL, 'stroke-dasharray="4 3"')).join('')
-    + r(40, 74, 560, 16, GLASS, M.oxL) + [[40, 56], [156, 328], [544, 56]].map(([x, w]) => r(x, 90, w, 8, M.ink)).join('') + t(320, 62, '光罩', 'Photomask')
-    + t(320, 200, '微影光阻開窗', 'Litho Opening (CD)') + line('M240 206L162 266M400 206L478 266', M.ink);
+  // 光罩與透鏡都比這一小塊晶圓大得多，左右畫出框；光罩的縫比光阻的窗寬，過了透鏡才縮小
+  if (on(3)) g += r(0, 0, 640, 74, 'url(#waferScroll-beam)', '', 'opacity=".6"') + [v => v, v => 640 - v].map(X => { const ray = f => `M${X(6 + 84 * f)} 90L${X(12 + 84 * f)} 162L${X(96 + 60 * f)} `; return p(`${ray(0)}${Y - 65}H${X(156)}L${X(96)} 162L${X(90)} 90Z`, 'url(#waferScroll-beam)') + line([.27, .5, .73].map(f => ray(f) + (Y - 68)).join(''), M.resL, 'class="anim-beam"'); }).join('')
+    + [96, 484].map(x => r(x, Y - 65, 60, 50, '#fff0b8', M.resL, 'stroke-dasharray="4 3"')).join('')
+    + r(-4, 74, 648, 16, GLASS, M.oxL) + [[-4, 10], [90, 460], [634, 10]].map(([x, w]) => r(x, 90, w, 8, M.ink)).join('') + t(320, 126, '光罩', 'Photomask')
+    + `<ellipse cx="320" cy="162" rx="350" ry="18" fill="${GLASS}" stroke="${M.oxL}" stroke-width="1.8"/><ellipse cx="320" cy="156" rx="250" ry="7" fill="${M.bg}" opacity=".8"/>`
+    + t(320, 226, '微影光阻開窗', 'Litho Opening (CD)') + line(`M${isEn ? 214 : 240} 228L162 268M${isEn ? 426 : 400} 228L478 268`, M.ink);
   if (on(4)) g += r(30, 60, 580, 190, 'url(#waferScroll-plasma)', '', 'rx="80"') + [110, 126, 142, 498, 514, 530].map(x => line(`M${x} 150V${Y + 34}m-5 -10l5 10l5 -10`, '#a13fb8', 'class="anim-ion"')).join('')
     + t(320, 120, '電漿離子垂直往下打', 'Plasma ions strike straight down') + t(320, Y + 46, '隔離溝槽', 'Isolation trench') + line(`M${isEn ? 234 : 268} ${Y + 41}H160M${isEn ? 406 : 372} ${Y + 41}H480`, M.ink);
 
@@ -179,18 +190,20 @@ export function stationStackSvg(step, isEn) {
   if (on(5)) g += r(276, Y - 6, 88, 6, M.ox, M.oxL) + r(276, Y - 80, 88, 74, M.poly, M.polyL) + t(320, Y - 38, '閘極', 'Gate')
     + [176, 206, 236, 404, 434, 464].map((x, i) => line(`M${x - 14} ${150 + i % 3 * 18}L${x} ${Y - 6}m-8 -10l8 10l5 -12`, M.dopL, 'class="anim-ion"') + c(x - 14, 143 + i % 3 * 18, 7, M.dop, M.dopL)).join('') + t(320, 112, '離子打進閘極兩側的矽', 'Ions enter the silicon beside the gate');
 
-  // 06 沉積：絕緣層填滿兩側，閘極換成 high-k 與金屬；07 之前金屬還蓋住整片表面
+  // 06 沉積：絕緣層填滿兩側，閘極換成 high-k 與金屬；磨平之前 high-k 和金屬都還蓋住整片表面
   if (at(6)) g += r(0, Y - 80, 264, 80, M.ulk, '#7f9cc4') + r(376, Y - 80, 264, 80, M.ulk, '#7f9cc4') + r(264, Y - 80, 12, 80, M.nit, M.nitL) + r(364, Y - 80, 12, 80, M.nit, M.nitL)
     + r(276, Y - 80, 88, 80, M.hk, M.hkL) + r(284, Y - 80, 72, 72, M.mg, M.mgL);
-  if (on(6)) g += p(`M0 ${Y - 80}V${Y - 112}H268C290 ${Y - 112} 296 ${Y - 98} 320 ${Y - 98}S350 ${Y - 112} 372 ${Y - 112}H640V${Y - 80}Z`, M.mg, M.mgL) + r(284.8, Y - 84, 70.4, 8, M.mg)
+  if (on(6)) g += p(`M0 ${Y - 80}V${Y - 88}H284V${Y - 8}H356V${Y - 88}H640V${Y - 80}H364V${Y}H276V${Y - 80}Z`, M.hk, M.hkL) + p(`M0 ${Y - 88}V${Y - 118}H268C290 ${Y - 118} 296 ${Y - 104} 320 ${Y - 104}S350 ${Y - 118} 372 ${Y - 118}H640V${Y - 88}H356V${Y - 8}H284V${Y - 88}Z`, M.mg, M.mgL)
     + [[80, 150], [150, 104], [230, 160], [300, 120], [390, 164], [470, 108], [560, 152], [340, 176]].map(([a, b], i) => c(a, b, i % 2 ? 7 : 9, i % 2 ? '#c9b8f6' : FRAME, i % 2 ? M.hkL : M.mgL)).join('')
     + t(320, 66, '一層一層鋪上 high-k 與金屬', 'High-k and metal, layer by layer');
   if (at(6) && !at(10)) g += t(320, Y - 34, 'HKMG', 'HKMG');
   // 研磨墊比晶粒大得多，左右都畫出框；溝槽裡是研磨液
-  if (on(7)) g += r(-4, Y - 116, 648, 32, '#f1d9a8', '#8a6420') + Array.from({ length: 13 }, (_, i) => r(36 + i * 46, Y - 102, 14, 18, '#a5e0ec', '#8a6420') + [[39.5, 93], [45, 88.5], [45.5, 97.5]].map(([a, b]) => c(a + i * 46, Y - b, 1.5, M.ink)).join('')).join('') + r(-4, Y - 158, 648, 42, FRAME, M.siL)
+  if (on(7)) g += r(-4, Y - 116, 648, 36, '#f1d9a8', '#8a6420') + Array.from({ length: 13 }, (_, i) => r(36 + i * 46, Y - 102, 14, 22, '#a5e0ec', '#8a6420') + [[39.5, 93], [45, 88.5], [45.5, 97.5]].map(([a, b]) => c(a + i * 46, Y - b, 1.5, M.ink)).join('')).join('') + r(-4, Y - 158, 648, 42, FRAME, M.siL)
     + line(`M230 ${Y - 137}H410m-12 -7l12 7l-12 7M242 ${Y - 144}l-12 7l12 7`, M.ink) + t(320, 72, '研磨墊把表面磨平', 'The pad grinds the surface flat') + t(320, 112, '為便於對照，把晶圓面朝上繪製', 'Drawn wafer side up for comparison');
-  if (on(8)) g += p(`M0 ${Y - 80}V${Y - 118}c50 -18 90 14 160 0s110 -14 160 0s100 14 160 0s110 -12 160 0V${Y - 80}Z`, 'url(#waferScroll-liq)', '#1583a3') + p('M292 90h56l-16 34h-24z', FRAME, M.siL) + r(306, 40, 28, 50, PANEL, M.siL) + p(`M308 124L296 ${Y - 120}H344L332 124Z`, 'url(#waferScroll-liq)')
-    + [[90, 190], [150, 168], [210, 196], [430, 192], [500, 166], [560, 194]].map(([a, b]) => c(a, b, 6, M.ink) + line(`M${a} ${b + 26}v-14m-4 5l4 -5l4 5`, '#1583a3')).join('') + t(160, 132, '藥液帶走微粒', 'Particles washed away');
+  // 藥液沖到表面往兩側流，微粒離開表面後在液體裡被帶走
+  if (on(8)) g += p(`M0 ${Y - 80}V${Y - 150}c50 -12 90 10 160 0s110 -10 160 0s100 10 160 0s110 -9 160 0V${Y - 80}Z`, 'url(#waferScroll-liq)', '#1583a3') + p('M292 90h56l-16 34h-24z', FRAME, M.siL) + r(306, 40, 28, 50, PANEL, M.siL) + p(`M308 124L296 ${Y - 153}L344 ${Y - 147}L332 124Z`, 'url(#waferScroll-liq)')
+    + [-1, 1].map(d => line(`M${320 + d * 9} ${Y - 140}C${320 + d * 11} ${Y - 122} ${320 + d * 26} ${Y - 115} ${320 + d * 48} ${Y - 115}H${320 + d * 306}m${-d * 13} -8l${d * 13} 8l${-d * 13} 8`, FLOW, 'style="stroke-width:3"') + [70, 210].map(a => c(320 + d * a + d * 30, Y - 115, 6, M.ink)).join('')
+      + c(320 + d * 150, Y - 87, 6, M.ink) + line(`M${320 + d * 158} ${Y - 92}C${320 + d * 168} ${Y - 96} ${320 + d * 174} ${Y - 99} ${320 + d * 180} ${Y - 108}m${-d * 8} 3l${d * 8} -3l${d * 1} 9`, FLOW, 'style="stroke-width:2.2"')).join('') + t(160, 132, '藥液帶走微粒', 'Particles washed away');
 
   // 09 導線：鎢接觸、第一層銅、導孔、第二層銅
   if (at(9)) {
@@ -220,7 +233,7 @@ export function stationStackSvg(step, isEn) {
   if (at(12)) g += r(0, Y - 196, 640, 16, M.nit, M.nitL) + [100, 230, 435, 580].map(x => r(x - 16, Y - 196, 32, 16, cu, M.cuL) + c(x, Y - 212, 18, FRAME, M.siL)).join('')
     + r(64, 42, 202, 16, FRAME, M.siL) + [100, 230].map(x => p(`M${x - 7} 58H${x + 7}L${x + 2} ${Y - 231}H${x - 2}Z`, M.w, M.wL)).join('') + [12, 628].map(x => line(`M${x} 90V440`, '#b42318', 'stroke-dasharray="8 6"')).join('')
     + r(398, 48, 218, 30, M.org, '#2f6d3a') + [435, 580].map(x => r(x - 16, 78, 32, 7, cu, M.cuL)).join('') + line('M507 86v32m-6 -9l6 9l6 -9', M.ink)
-    + t(166, 30, '探針測電性', 'Probe test') + t(506, 34, '凸塊接到封裝', 'Bumps join the package') + t(isEn ? 574 : 588, 424, '切割道', 'Scribe line');
+    + t(166, 30, '探針測電性', 'Probe test') + t(506, 34, '凸塊接到封裝', 'Bumps join the package') + t(isEn ? 560 : 588, 424, '切割道', 'Scribe line');
 
   g += t(isEn && at(12) ? 262 : 320, 428, '單晶矽基板（Si）', 'Single-Crystal Si Substrate (300mm &lt;100&gt;)');
   return (DEFS + g).replaceAll('waferScroll-', 'stack-');

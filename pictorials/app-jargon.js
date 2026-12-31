@@ -90,9 +90,11 @@ function lotJourney(spec, en, kit) {
   // 擋片：補滿爐管晶舟上下的空槽，中間才是產品
   const bxd = cx(1);
   svg += line(`M${bxd - 30} ${top}V${top + 80}M${bxd + 30} ${top}V${top + 80}`, SLATE, 3) + box('steel', bxd - 34, top + 78, 68, 5, 1) + Array.from({ length: 8 }, (_, i) => box(i < 2 || i > 5 ? ['#94a3b8', '#334155'] : 'die', bxd - 27, top + 4 + i * 9, 54, 4.6, 1, 1)).join('');
-  // 破片：手臂上的晶圓裂成兩半
-  const bk = cx(2);
-  svg += box('steel', bk - 40, top + 58, 58, 6, 2) + box('dark', bk - 46, top + 50, 16, 22, 2) + put(bk, top + 44, shape('si', 'M-26 4A26 10 0 0 1 2 -9.8L-3 -3L4 2L-2 10A26 10 0 0 1 -26 4Z') + shape('si', 'M9 -11A26 10 0 0 1 14 9L5 9L11 1L4 -4Z') + line('M20 -18l4 -7M27 -10l8 -4', RED, 1.8));
+  // 破片：機械手臂取片時，牙叉上的晶圓裂成兩半，一半滑出牙叉前端，碎屑往下掉
+  const bk = cx(2), rim = 'L1 40L7 36.5L2 33.5Z', half = (d, k) => shape(['#94a3b8', '#475569'], d, 1.2).replace('<path', '<path transform="translate(0 2.6)"') + shape(k, d, 1.2);
+  svg += put(bk, top, box('steel', -45, 70, 26, 11, 2) + box('steel', -38, 47, 12, 23, 1) + box('steel', -40, 40, 32, 8, 4) + shape(['#cbd5e1', '#475569'], 'M-14 41H20L16 47H-14Z') + box('dark', -14, 47, 31, 3, 0, 0.8)
+    + half(`M8 29.7A25 7.5 0 1 0 4 44.4${rim}`, 'si') + `<g transform="translate(8 1) rotate(26 20 46)">${half('M10 30A25 7.5 0 0 1 9 44.2L6 40L12 36.5L7 33.5Z', 'si')}</g>`
+    + shape('si', 'M19 62l6 -3 2 5z') + shape('si', 'M28 74l5 -5 3 6z') + line('M22 53v3M31 63v3', SLATE, 1.4) + line('M7 25l-3 -8M12 24l1 -9M17 26l6 -7', RED, 1.8));
   svg += [['monitor', INK], ['dummy', INK], ['broken', RED]].map(([k, c], i) => t(cx(i), y1 + 112, L(k), en ? 11 : 12, c, 'middle', 700)).join('');
   return { svg, height: y1 + 134 };
 }

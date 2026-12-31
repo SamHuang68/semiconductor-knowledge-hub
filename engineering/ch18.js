@@ -7,55 +7,67 @@ import { box, shape, dot, line, go, good, bad, foup } from '../pictorials/scenes
 const INK = '#0f172a', SLATE = '#334155', TEAL = '#0f766e', WARM = '#9a3412', BLUE = '#075985', BAD = '#c2410c', GREY = '#64748b';
 const tx = (x, y, text, { fill = SLATE, size = 13, weight = 400, anchor = 'start' } = {}) => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${size}" font-weight="${weight}">${text}</text>`;
 const frame = h => box(['#ffffff', '#cbd5e1'], 8, 8, 784, h - 16, 8);
-// 分頁各用自己的 svg id：換分頁時整張圖換新，不沿用上一張圖留下的節點
-const svgOpen = (id, h, label) => `<svg id="${id}" viewBox="0 0 800 ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">${frame(h)}`;
+const rowsOf = (x, y, rows, o, lh = 17) => rows.map((s, i) => tx(x, y + i * lh, s, o)).join('');
+// 分頁各用自己的 svg id：換分頁時整張圖換新，不沿用上一張圖留下的節點；phone 是手機直排的切法
+const svgOpen = (id, h, label, phone) => `<svg id="${id}" viewBox="0 0 800 ${h}" data-phone="${phone}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">${frame(h)}`;
+
+// 同一個 art 畫兩次：寬版，和手機直排用的 400 寬版（narrow，畫在 viewBox 下方 y 1000 起）
+const both = art => `<g class="wide-only">${art(false)}</g><g class="phone-only" transform="translate(0 1000)">${art(true)}</g>`;
 
 // 一批晶圓：正常是鋼灰色晶圓盒；可疑的是橘色，另掛一把鎖
 const lock = (x, y) => line(`M${x - 4} ${y}v-4a4 4 0 0 1 8 0v4`, '#7c2d12', 1.8) + box(['#ffffff', '#7c2d12'], x - 6.5, y - 0.5, 13, 10, 1.5, 1.6);
 const lot = (x, y, suspect = false, locked = false) => foup(x, y, 0.68, suspect ? 'hot' : 'steel') + (locked ? lock(x + 14, y - 13) : '');
 
 // OCAP：同一條產線在四個狀態的樣子。批次由左往右走；機台右邊的批次都是已經加工過的
-function drawOcap(l, label, { simState, buttons }) {
+// 窄版：管制圖移到機台右上方、批次排密，下面依序是三個步驟、四種處置（兩欄）、防止再發
+function drawOcap(l, { simState }, narrow) {
+  const at = (wide, thin) => narrow ? thin : wide, put = (dx, art) => narrow ? `<g transform="translate(${dx} 0)">${art}</g>` : art;
   const alarm = simState !== 'normal', held = simState === 'hold' || simState === 'disposed', done = simState === 'disposed';
   const FY = 262, LY = FY - 27; // 地板與晶圓盒頂
   const chart = [-0.6, 0.9, -0.3, 0.5, -1.1, 0.7, alarm ? 3.7 : -0.2].map((z, i) => [46 + i * 22, 128 - z * 13]);
   const lampColor = held ? '#b91c1c' : alarm ? '#d97706' : '#15803d';
   // 步驟說明：目前進行中的那一步加底色
-  const step = (x, w, on, color, title, rows) => `<g>${on ? `<rect x="${x}" y="286" width="${w}" height="98" rx="5" fill="${color === WARM ? '#fff1e6' : '#e8f6f4'}" stroke="${color === WARM ? BAD : TEAL}" stroke-width="1.6"/>` : `<rect x="${x}" y="286" width="${w}" height="98" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>`}${tx(x + 12, 307, title, { fill: color, weight: 750 })}${rows.map((r, i) => tx(x + 12, 328 + i * 20, r[0], r[1])).join('')}</g>`;
+  const thinStep = (i, on, color, title, rows) => `<rect x="4" y="${284 + i * 68}" width="376" height="64" rx="5" fill="${on ? color === WARM ? '#fff1e6' : '#e8f6f4' : '#f8fafc'}" stroke="${on ? color === WARM ? BAD : TEAL : '#cbd5e1'}"${on ? ' stroke-width="1.6"' : ''}/>${tx(16, 320.5 + i * 68, title, { fill: color, weight: 750 })}${rows.map((r, k) => tx(l(142, 164), 303 + i * 68 + k * 18, r[0], r[1])).join('')}`;
+  const step = (x, w, on, color, title, rows) => narrow ? thinStep((x - 20) / 258, on, color, title, rows) : `<g>${on ? `<rect x="${x}" y="286" width="${w}" height="98" rx="5" fill="${color === WARM ? '#fff1e6' : '#e8f6f4'}" stroke="${color === WARM ? BAD : TEAL}" stroke-width="1.6"/>` : `<rect x="${x}" y="286" width="${w}" height="98" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>`}${tx(x + 12, 307, title, { fill: color, weight: 750 })}${rows.map((r, i) => tx(x + 12, 328 + i * 20, r[0], r[1])).join('')}</g>`;
   // 四種處置：判定前是淡色，判定後各收到一批
+  const thinFate = (i, color, icon, title, sub) => {
+    const y = 500 + (i >> 1) * 82, x = i % 2 ? 210 : 4, rows = title.length > 16 ? title.split(' ') : [title];
+    return `<rect x="${x}" y="${y}" width="186" height="76" rx="5" fill="${done ? '#ffffff' : '#f8fafc'}" stroke="${done ? color : '#cbd5e1'}" stroke-width="${done ? 1.8 : 1}"/>${put(x - 566, icon(y))}${rowsOf(x + 64, y + 31 - (rows.length - 1) * 8, rows, { fill: color, weight: 800 }, 16)}${tx(x + 12, y + 67, sub)}`;
+  };
   const fate = (i, color, icon, title, sub) => {
+    if (narrow) return thinFate(i, color, icon, title, sub);
     const y = 56 + i * 57;
     return `<rect x="566" y="${y}" width="218" height="51" rx="5" fill="${done ? '#ffffff' : '#f8fafc'}" stroke="${done ? color : '#cbd5e1'}" stroke-width="${done ? 1.8 : 1}"/>${icon(y)}${tx(630, y + 21, title, { fill: color, weight: 800 })}${tx(630, y + 41, sub)}`;
   };
   const inLot = y => done ? lot(583, y + 13, true) : `<g opacity=".45">${lot(583, y + 13)}</g>`;
-  return svgOpen('ch18Ocap', 466, label) + `
-    ${buttons}
+  return `
     <!-- 管制圖：正常時在界線內波動；異常時最後一點衝出上限 -->
-    ${box(['#ffffff', '#94a3b8'], 24, 62, 176, 116, 3)}
+    ${put(196, `${box(['#ffffff', '#94a3b8'], 24, 62, 176, 116, 3)}
     <rect x="25" y="89" width="174" height="78" fill="#e3f4f1"/>
     ${line('M25 89H199M25 167H199', '#b91c1c', 1.6, '6 4')}${line('M25 128H199', BLUE, 1.4)}
     ${line('M' + chart.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L'), '#475569', 1.8)}
-    ${chart.map(([x, y], i) => i === 6 && alarm ? dot([BAD, '#ffffff'], x, y, 6, 1.5) + `<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="${BAD}" stroke-width="1.8"/>` : dot(['#ffffff', '#334155'], x, y, 4, 1.6)).join('')}
+    ${chart.map(([x, y], i) => i === 6 && alarm ? dot([BAD, '#ffffff'], x, y, 6, 1.5) + `<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="${BAD}" stroke-width="1.8"/>` : dot(['#ffffff', '#334155'], x, y, 4, 1.6)).join('')}`)}
 
     <!-- 產線 -->
-    ${line(`M24 ${FY}H552`, GREY, 3)}
-    ${[34, 78].map(x => lot(x, LY)).join('')}
-    ${alarm ? '' : go(122, FY - 14, 152, FY - 14, TEAL, 2.4) + go(330, 226, 350, 226, TEAL, 2.4)}
+    ${line(at(`M24 ${FY}H552`, `M4 ${FY}H396`), GREY, 3)}
+    ${at([34, 78], [5, 34]).map(x => lot(x, LY)).join('')}
+    ${alarm ? '' : go(at(122, 68), FY - 14, at(152, 95), FY - 14, TEAL, 2.4) + put(-104, go(330, 226, 350, 226, TEAL, 2.4))}
     <!-- 機台：警報一響就不再送批、柵欄放到一半、機台裡那批列為可疑；停機後觀察窗變暗、警示燈轉紅、柵欄全放下 -->
-    ${line('M296 134V118', GREY, 2.4)}${dot([lampColor, '#ffffff'], 296, 113, 7, 1.5)}
+    ${put(-104, `${line('M296 134V118', GREY, 2.4)}${dot([lampColor, '#ffffff'], 296, 113, 7, 1.5)}
     ${alarm ? line('M283 104l-6 -5M283 113h-8M309 104l6 -5M309 113h8', lampColor, 2) : ''}
     ${shape('steel', `M216 134H312V${FY}H216Z`)}${box([held ? '#46566c' : '#ddd6fe', '#475569'], 230, 148, 68, 44, 3)}
     ${held ? lock(264, 168) : `<ellipse cx="264" cy="166" rx="24" ry="9" fill="#a78bfa"/>` + box('si', 240, 180, 48, 5, 1)}
     ${box([held ? '#cbd5e1' : '#ffffff', '#475569'], 226, 216, 76, 38, 2)}${lot(250, 221, alarm)}
-    ${held ? box(['#ffffff', BAD], 164, 226, 44, 9, 2, 1.8) + line('M170 234l7 -7M182 234l7 -7M194 234l7 -7', BAD, 2.4) + line(`M208 220V${FY}`, '#7c2d12', 4) : line(`M208 220V${FY}`, alarm ? '#7c2d12' : GREY, alarm ? 4 : 3) + (alarm ? line('M207 222L169 207', BAD, 5) : line('M207 222L180 190', GREY, 3))}
+    ${held ? box(['#ffffff', BAD], 164, 226, 44, 9, 2, 1.8) + line('M170 234l7 -7M182 234l7 -7M194 234l7 -7', BAD, 2.4) + line(`M208 220V${FY}`, '#7c2d12', 4) : line(`M208 220V${FY}`, alarm ? '#7c2d12' : GREY, alarm ? 4 : 3) + (alarm ? line('M207 222L169 207', BAD, 5) : line('M207 222L180 190', GREY, 3))}`)}
 
     <!-- 已經通過機台的批次；勾的那一片是上一次確認正常的控片 -->
-    ${done ? '' : [338, 374, 410, 446].map(x => lot(x, LY, held, held)).join('')}
-    ${line(`M488 ${FY}V204`, TEAL, 2, '4 3')}${good(488, 194, 10)}
-    ${lot(506, LY)}
+    ${done ? '' : at([338, 374, 410, 446], [216, 246, 276, 306]).map(x => lot(x, LY, held, held)).join('')}
+    ${line(`M${at(488, 347)} ${FY}V204`, TEAL, 2, '4 3')}${good(at(488, 347), 194, 10)}
+    ${lot(at(506, 362), LY)}
     <!-- 可疑範圍：從上一次確認正常之後，到現在還在機台裡的都算 -->
-    ${held ? `<rect x="220" y="206" width="262" height="62" rx="5" fill="none" stroke="${BAD}" stroke-width="1.8" stroke-dasharray="6 4"/>` : ''}
-    ${done ? `<path d="M400 206V120H546M546 81.5V252.5M546 81.5H556M546 138.5H556M546 195.5H556M546 252.5H556" fill="none" stroke="${BAD}" stroke-width="2.2" stroke-dasharray="6 6" class="anim-data-flow"/>${[81.5, 138.5, 195.5, 252.5].map(y => `<path d="M564 ${y}l-10 -5v10z" fill="${BAD}"/>`).join('')}` : ''}
+    ${held ? `<rect x="${at(220, 116)}" y="206" width="${at(262, 223)}" height="62" rx="5" fill="none" stroke="${BAD}" stroke-width="1.8" stroke-dasharray="6 4"/>` : ''}
+    ${done && narrow ? `<path d="M227 268V276H389V492H200V620M200 538H198M200 538H202M200 620H198M200 620H202" fill="none" stroke="${BAD}" stroke-width="2.2" stroke-dasharray="6 6" class="anim-data-flow"/>${[538, 620].map(y => `<path d="M192 ${y}l8 -5v10zM208 ${y}l-8 -5v10z" fill="${BAD}"/>`).join('')}` : ''}
+    ${done && !narrow ? `<path d="M400 206V120H546M546 81.5V252.5M546 81.5H556M546 138.5H556M546 195.5H556M546 252.5H556" fill="none" stroke="${BAD}" stroke-width="2.2" stroke-dasharray="6 6" class="anim-data-flow"/>${[81.5, 138.5, 195.5, 252.5].map(y => `<path d="M564 ${y}l-10 -5v10z" fill="${BAD}"/>`).join('')}` : ''}
 
     ${step(20, 248, simState === 'normal', TEAL, l('步驟 1: 線上監控', '1. Inline Monitoring'), [[l('• SPC 管制圖 3σ', '• SPC Charts: 3σ')], [l('• 機台 FDC 感測器', '• Tool FDC Sensors')], [l('• 線上缺陷檢測', '• Inline Defect Inspection')]])}
     ${step(278, 248, simState === 'ooc' || simState === 'hold', WARM, l('步驟 2: 系統截停', '2. System Hold'), [[l('• 自動下達 Lot Hold', '• Automatic Lot Hold')], [l('• 機台自動閉鎖 (Down)', '• Auto Tool Lock (Down)')], [l('阻止不良品流入下站', 'Block Downstream Defects'), { fill: WARM, weight: 700 }]])}
@@ -67,10 +79,10 @@ function drawOcap(l, label, { simState, buttons }) {
     ${fate(3, WARM, y => inLot(y) + line(`M581 ${y + 9}L613 ${y + 43}M613 ${y + 9}L581 ${y + 43}`, BAD, 3), l('✕ 判定報廢', '✕ Scrap'), l('蝕刻穿孔物理損毀', 'Etch-Through Damage'))}
 
     <!-- 防止再發 -->
-    ${box(['#f1f8fc', '#7fb6d3'], 20, 394, 764, 54, 5)}
-    ${tx(402, 416, l('閉環防再發對策：8D 報告 + Poka-Yoke 機台配方互鎖', 'Prevent Recurrence: 8D Report + Poka-Yoke Tool / Recipe Interlocks'), { fill: BLUE, weight: 700, anchor: 'middle' })}
-    ${tx(402, 437, l('確認 Root Cause 根因，修改作業標準書 (SOP)，更新防呆規則後方可釋放機台生產', 'Confirm Root Cause, Revise SOPs and Update Interlocks Before Returning the Tool to Production'), { anchor: 'middle' })}
-  </svg>`;
+    ${narrow ? box(['#f1f8fc', '#7fb6d3'], 4, 666, 392, l(76, 94), 5)
+      + rowsOf(200, 687, l(['閉環防再發對策：8D 報告 + Poka-Yoke 機台配方互鎖'], ['Prevent Recurrence: 8D Report +', 'Poka-Yoke Tool / Recipe Interlocks']), { fill: BLUE, weight: 700, anchor: 'middle' }, 18)
+      + rowsOf(200, l(709, 727), l(['確認 Root Cause 根因，修改作業標準書 (SOP)，', '更新防呆規則後方可釋放機台生產'], ['Confirm Root Cause, Revise SOPs and Update', 'Interlocks Before Returning the Tool to Production']), { anchor: 'middle' }, 18)
+      : box(['#f1f8fc', '#7fb6d3'], 20, 394, 764, 54, 5) + tx(402, 416, l('閉環防再發對策：8D 報告 + Poka-Yoke 機台配方互鎖', 'Prevent Recurrence: 8D Report + Poka-Yoke Tool / Recipe Interlocks'), { fill: BLUE, weight: 700, anchor: 'middle' }) + tx(402, 437, l('確認 Root Cause 根因，修改作業標準書 (SOP)，更新防呆規則後方可釋放機台生產', 'Confirm Root Cause, Revise SOPs and Update Interlocks Before Returning the Tool to Production'), { anchor: 'middle' })}`;
 }
 
 // 重工：每一列是一排跨滿欄寬的剖面，下面是文字。左欄底下的材料還在，去掉上面那層就能回到原狀；右欄的材料本身已經改變，少掉的部分用虛線標出
@@ -110,7 +122,8 @@ function drawRework(l, label) {
       ${line('M14 182H366M14 303H366', '#cbd5e1', 1)}
       ${items.map(([key, rows], i) => row(Y[i], key, ok) + text(Y[i] + 73, ok ? TEAL : WARM, rows)).join('')}
     </g>`;
-  return svgOpen('ch18Rework', 436, label) + `
+  // 兩欄各 380 寬，手機上原樣上下排
+  return svgOpen('ch18Rework', 436, label, '16 17 380 402; 404 17 380 402') + `
     ${column(16, true, l('✓ 綠燈區：符合條件才可重工', '✓ Green: Conditional Rework'), [
       ['adi', [[l('1. 光阻顯影後 (Post-Develop / ADI)', '1. Post-Develop Resist / ADI')], [l('• 曝光劑量偏差 / CD 偏寬偏窄', '• Exposure Dose Error / CD Too Wide or Narrow'), 1], [l('• 步進掃描對準失誤 (Overlay Shift)', '• Stepper / Scanner Overlay Error'), 1], [l('⇒ 氧電漿去膠 + SPM：須確認材料相容性', '⇒ Plasma Strip + SPM: Check Compatibility'), 2]]],
       ['under', [[l('2. CMP 研磨不足 (Under-Polish)', '2. CMP Under-Polish')], [l('• 氧化層殘留過厚 / 金屬未完全清除', '• Excess Oxide / Incomplete Metal Removal'), 1], [l('⇒ 補磨情境 10-15 秒；須經製程驗證', '⇒ Buff: 10-15 s Scenario; Qualify First'), 2]]],
@@ -125,46 +138,57 @@ function drawRework(l, label) {
 }
 
 // 八爪魚追溯：異常批在中央，四條觸手各連到一個共用過的實物；觸手上的晶圓盒是用過同一個實物的關聯批
-function drawContainment(l, label) {
+// 窄版：異常批在正中，四個實物放大在四角，觸手先往左右再往上下
+function drawContainment(l, narrow) {
+  // 窄版的觸手彎得急，批次改成等距離排，才不會在轉彎處疊在一起
+  const even = (at, u, from, to) => {
+    const p = Array.from({ length: 61 }, (_, i) => at(from + (to - from) * i / 60)), d = [0];
+    for (let i = 1; i < 61; i++) d.push(d[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+    return p[d.findIndex(v => v >= u * d[60] - 0.01)];
+  };
   // 二次貝茲曲線上的點，用來把批次排在觸手上
   const arm = (p, n, from, to) => {
     const at = u => [0, 1].map(k => (1 - u) ** 2 * p[0][k] + 2 * u * (1 - u) * p[1][k] + u * u * p[2][k]);
     return `<path d="M${p[0].join(' ')}Q${p[1].join(' ')} ${p[2].join(' ')}" fill="none" stroke="#fed7aa" stroke-width="15" stroke-linecap="round"/><path d="M${p[0].join(' ')}Q${p[1].join(' ')} ${p[2].join(' ')}" fill="none" stroke="${BAD}" stroke-width="2.4" stroke-dasharray="6 6" class="anim-data-flow"/>`
-      + Array.from({ length: n }, (_, i) => { const [x, y] = at(from + (to - from) * i / (n - 1)); return `<g transform="translate(${(x - 10.5).toFixed(1)} ${(y - 11).toFixed(1)})">${foup(0, 0, 0.52, 'hot')}</g>`; }).join('');
+      + Array.from({ length: n }, (_, i) => { const [x, y] = narrow ? even(at, i / (n - 1), from, to) : at(from + (to - from) * i / (n - 1)); return `<g transform="translate(${(x - 10.5).toFixed(1)} ${(y - 11).toFixed(1)})">${foup(0, 0, 0.52, 'hot')}</g>`; }).join('');
   };
-  const CY = 222;
-  const title = (x, y, anchor, color, a, b) => tx(x, y, a, { fill: color, weight: 750, anchor }) + tx(x, y + 19, b, { anchor });
-  return svgOpen('ch18Containment', 444, label) + `
-    ${arm([[362, 196], [300, 104], [166, 112]], 6, 0.25, 0.93)}
-    ${arm([[438, 196], [500, 104], [634, 112]], 3, 0.36, 0.84)}
-    ${arm([[362, 252], [300, 340], [166, 332]], 3, 0.36, 0.84)}
-    ${arm([[438, 252], [500, 340], [634, 332]], 3, 0.36, 0.84)}
+  const CX = narrow ? 200 : 400, CY = narrow ? 350 : 222;
+  const put = (dx, dy, art) => narrow ? `<g transform="translate(${dx} ${dy}) scale(1.25)">${art}</g>` : art;
+  // 窄版的說明分兩行（|），左右兩欄才不會碰在一起
+  const title = (x, y, anchor, color, a, b) => {
+    if (!narrow) return tx(x, y, a, { fill: color, weight: 750, anchor }) + tx(x, y + 19, b.replace('|', ''), { anchor });
+    const nx = anchor === 'end' ? 396 : 4, ny = y > CY ? 652 : 16;
+    return tx(nx, ny, a, { fill: color, weight: 750, anchor }) + rowsOf(nx, ny + 18, b.split('|'), { anchor });
+  };
+  const arms = narrow ? [[[142, 326], [72, 320], [72, 198]], [[258, 326], [330, 320], [330, 198]], [[142, 380], [72, 386], [72, 502]], [[258, 380], [350, 382], [350, 520]]]
+    : [[[362, 196], [300, 104], [166, 112]], [[438, 196], [500, 104], [634, 112]], [[362, 252], [300, 340], [166, 332]], [[438, 252], [500, 340], [634, 332]]];
+  return `
+    ${arms.map((p, i) => i ? arm(p, 3, 0.36, 0.84) : arm(p, 6, narrow ? 0.15 : 0.25, narrow ? 0.94 : 0.93)).join('')}
 
     <!-- 異常批 -->
-    <circle cx="400" cy="${CY}" r="68" fill="#fff1e6" stroke="${BAD}" stroke-width="2.4"/>
-    ${foup(372, CY - 56, 1.4, 'hot')}${bad(428, CY - 42, 10)}
-    ${tx(400, CY + 26, l('異常核心批', 'Excursion Lot'), { fill: WARM, weight: 800, anchor: 'middle' })}
-    ${tx(400, CY + 45, 'Lot #A88301', { fill: INK, anchor: 'middle' })}
+    <circle cx="${CX}" cy="${CY}" r="68" fill="#fff1e6" stroke="${BAD}" stroke-width="2.4"/>
+    ${foup(CX - 28, CY - 56, 1.4, 'hot')}${bad(CX + 28, CY - 42, 10)}
+    ${tx(CX, CY + 26, l('異常核心批', 'Excursion Lot'), { fill: WARM, weight: 800, anchor: 'middle' })}
+    ${tx(CX, CY + 45, 'Lot #A88301', { fill: INK, anchor: 'middle' })}
 
     <!-- 1 腔體：氣體、電漿、晶圓、下電極 -->
-    ${shape('steel', 'M34 66H156V160H112V172H78V160H34Z')}<rect x="43" y="75" width="104" height="76" rx="2" fill="#ffffff" stroke="#94a3b8"/>
-    ${box('dark', 56, 75, 78, 7)}<ellipse cx="95" cy="104" rx="42" ry="16" fill="#ddd6fe" stroke="#a78bfa"/>${[75, 95, 115].map(x => go(x, 108, x, 130, '#6d28d9', 1.6)).join('')}${box('si', 60, 131, 70, 5, 1)}${box('dark', 54, 137, 82, 9, 1)}
-    ${title(24, 36, 'start', BLUE, l('1. 同腔體 (Chamber)', '1. Same Chamber'), l('Etch-04：6 批情境，前後分配未定', 'Etch-04: 6 Lots; Split Unspecified'))}
+    ${put(-36.5, -20.5, `${shape('steel', 'M34 66H156V160H112V172H78V160H34Z')}<rect x="43" y="75" width="104" height="76" rx="2" fill="#ffffff" stroke="#94a3b8"/>
+    ${box('dark', 56, 75, 78, 7)}<ellipse cx="95" cy="104" rx="42" ry="16" fill="#ddd6fe" stroke="#a78bfa"/>${[75, 95, 115].map(x => go(x, 108, x, 130, '#6d28d9', 1.6)).join('')}${box('si', 60, 131, 70, 5, 1)}${box('dark', 54, 137, 82, 9, 1)}`)}
+    ${title(24, 36, 'start', BLUE, l('1. 同腔體 (Chamber)', '1. Same Chamber'), l('Etch-04：6 批情境，|前後分配未定', 'Etch-04: 6 Lots;| Split Unspecified'))}
     <!-- 2 配方畫面：一步一列，參數長短不一 -->
-    ${box('steel', 640, 70, 126, 88, 5)}${box(['#ffffff', '#475569'], 650, 79, 106, 70, 2)}${box('steel', 688, 158, 30, 8)}${box('steel', 672, 166, 62, 6, 2)}
+    ${put(-563.5, -21.5, `${box('steel', 640, 70, 126, 88, 5)}${box(['#ffffff', '#475569'], 650, 79, 106, 70, 2)}${box('steel', 688, 158, 30, 8)}${box('steel', 672, 166, 62, 6, 2)}
     <rect x="650" y="79" width="106" height="13" fill="${BLUE}"/>
-    ${[[34, 52], [22, 40], [40, 30], [28, 58]].map(([a, b], i) => box(['#cbd5e1', ''], 657, 99 + i * 12, 14, 6) + box(['#7fb6d3', ''], 676, 99 + i * 12, a, 6) + box([TEAL, ''], 744 - b / 5, 99 + i * 12, b / 5, 6)).join('')}
-    ${title(776, 36, 'end', BLUE, l('2. 同配方版本 (Recipe)', '2. Same Recipe Version'), l('清查使用 V4.2 的所有機台', 'Review All Tools Using V4.2'))}
+    ${[[34, 52], [22, 40], [40, 30], [28, 58]].map(([a, b], i) => box(['#cbd5e1', ''], 657, 99 + i * 12, 14, 6) + box(['#7fb6d3', ''], 676, 99 + i * 12, a, 6) + box([TEAL, ''], 744 - b / 5, 99 + i * 12, b / 5, 6)).join('')}`)}
+    ${title(776, 36, 'end', BLUE, l('2. 同配方版本 (Recipe)', '2. Same Recipe Version'), l('清查使用 V4.2 |的所有機台', 'Review All Tools |Using V4.2'))}
     <!-- 3 光罩：外框、圖形、護膜，表面一顆微塵 -->
-    ${box('glass', 38, 278, 118, 100, 3, 1.8)}${box(['#ffffff', '#46566c'], 52, 290, 90, 76, 1, 2.4)}
+    ${put(-41.5, 156.5, `${box('glass', 38, 278, 118, 100, 3, 1.8)}${box(['#ffffff', '#46566c'], 52, 290, 90, 76, 1, 2.4)}
     ${[[60, 298, 26, 6], [60, 310, 14, 40], [80, 310, 6, 22], [92, 298, 6, 34], [104, 298, 30, 6], [104, 310, 12, 22], [122, 310, 12, 40], [80, 340, 36, 6], [80, 352, 24, 6]].map(v => box(['#46566c', ''], ...v)).join('')}
-    ${dot([BAD, '#ffffff'], 113, 326, 5, 1.4)}<circle cx="113" cy="326" r="11" fill="none" stroke="${BAD}" stroke-width="1.8"/>
-    ${title(24, 402, 'start', BLUE, l('3. 同光罩序號 (Reticle)', '3. Same Reticle Serial No.'), l('排除光罩表面微塵污染', 'Rule Out Reticle Particles'))}
+    ${dot([BAD, '#ffffff'], 113, 326, 5, 1.4)}<circle cx="113" cy="326" r="11" fill="none" stroke="${BAD}" stroke-width="1.8"/>`)}
+    ${title(24, 402, 'start', BLUE, l('3. 同光罩序號 (Reticle)', '3. Same Reticle Serial No.'), l('排除光罩表面|微塵污染', 'Rule Out |Reticle Particles'))}
     <!-- 4 氣體鋼瓶與研磨液桶 -->
-    ${shape('steel', 'M650 378V306Q650 290 664 288V280H676V288Q690 290 690 306V378Z')}${box('dark', 662, 270, 16, 10, 2)}${line('M678 275H688', '#46566c', 3)}${box(['#c4b5fd', '#6d28d9'], 651, 318, 38, 18, 0, 1)}
-    ${shape(['#bae6fd', BLUE], 'M704 298V372A29 7 0 0 0 762 372V298Z')}<ellipse cx="733" cy="298" rx="29" ry="7" fill="#e6f4fb" stroke="${BLUE}" stroke-width="1.2"/>${line('M704 322A29 7 0 0 0 762 322M704 348A29 7 0 0 0 762 348', BLUE, 1.4)}${dot(['#46566c', ''], 744, 298, 4)}
-    ${title(776, 402, 'end', BLUE, l('4. 同批化學品 (Chemical)', '4. Same Chemical Batch'), l('追溯氣體鋼瓶／研磨液批號', 'Trace Gas Cylinder / Slurry Batch'))}
-  </svg>`;
+    ${put(-560, 155, `${shape('steel', 'M650 378V306Q650 290 664 288V280H676V288Q690 290 690 306V378Z')}${box('dark', 662, 270, 16, 10, 2)}${line('M678 275H688', '#46566c', 3)}${box(['#c4b5fd', '#6d28d9'], 651, 318, 38, 18, 0, 1)}
+    ${shape(['#bae6fd', BLUE], 'M704 298V372A29 7 0 0 0 762 372V298Z')}<ellipse cx="733" cy="298" rx="29" ry="7" fill="#e6f4fb" stroke="${BLUE}" stroke-width="1.2"/>${line('M704 322A29 7 0 0 0 762 322M704 348A29 7 0 0 0 762 348', BLUE, 1.4)}${dot(['#46566c', ''], 744, 298, 4)}`)}
+    ${title(776, 402, 'end', BLUE, l('4. 同批化學品 (Chemical)', '4. Same Chemical Batch'), l('追溯氣體鋼瓶／|研磨液批號', 'Trace Gas Cylinder |/ Slurry Batch'))}`;
 }
 
 export function renderExcursionControlObject(container, lang = 'zh') {
@@ -194,7 +218,8 @@ export function renderExcursionControlObject(container, lang = 'zh') {
           <rect x="520" y="0" width="160" height="26" rx="4" class="ocap-sim-btn" data-sim="disposed" role="button" tabindex="0" aria-pressed="${simState === 'disposed'}" aria-label="${lang === 'en' ? 'Disposition / Release' : '工程處置放行'}" fill="${simState === 'disposed' ? '#0284c7' : '#1e293b'}" style="cursor: pointer;"/>
           <text x="600" y="17" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${lang === 'en' ? "Disposition / Release" : "工程處置放行"}</text>
         </g>`;
-      viewportHtml = drawOcap(l, l('OCAP 異常處置決策樹流程', 'OCAP Decision Tree Flow'), { simState, buttons });
+      // 按鈕只有一組，手機上兩個一列排在圖的上方
+      viewportHtml = svgOpen('ch18Ocap', 466, l('OCAP 異常處置決策樹流程', 'OCAP Decision Tree Flow'), `58 17 334 28; 408 17 334 28; 0 1060 400 ${l(684, 702)}`) + buttons + both(narrow => drawOcap(l, { simState }, narrow)) + '</svg>';
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
@@ -239,7 +264,7 @@ export function renderExcursionControlObject(container, lang = 'zh') {
       footerNote = t.ch18_rework_desc;
     } else {
       // containment 模式 (八爪魚)
-      viewportHtml = drawContainment(l, l('八爪魚事件範圍追溯防堵模型', 'Octopus Incident Containment Model'));
+      viewportHtml = svgOpen('ch18Containment', 444, l('八爪魚事件範圍追溯防堵模型', 'Octopus Incident Containment Model'), '0 1002 400 694') + both(narrow => drawContainment(l, narrow)) + '</svg>';
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">

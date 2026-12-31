@@ -1,6 +1,6 @@
 // ch18 的段落實物示意圖繪製函式（自 pictorials.js 依章拆出，函式內容未改）；共用配色與工具在 pictorials/shared.js。
 // 章節頁經 section-diagrams.js 的 loadSectionDiagrams 只載入本章這一檔。
-import { box, shape, dot, oval, line, go, ring, wafer, foup, machine, axes, good as okMark, bad as noMark, SLATE, WARM, VIOLET as ION, TEAL as GO, BLUE as BEAM } from './scenes.js';
+import { box, shape, dot, oval, line, go, ring, disc, wafer, foup, machine, axes, good as okMark, bad as noMark, SLATE, WARM, VIOLET as ION, TEAL as GO, BLUE as BEAM } from './scenes.js';
 import {
   INK,
   INK_2,
@@ -33,7 +33,6 @@ import {
   person,
   flag,
   fence,
-  lotAt,
   phoneIcon,
   textW,
   caseRow
@@ -116,22 +115,25 @@ function dispositions(spec, en, kit) {
     svg += n1.svg + p2.svg + p3.svg;
   });
   // 決策點：一批晶圓走到這裡，決定命運
-  svg += foup(20, y0 + 13, 0.9) + arrow(62, y0 + 31, 84, y0 + 31) + `<path d="M101 ${y0 + 14} L118 ${y0 + 31} L101 ${y0 + 48} L84 ${y0 + 31} Z" fill="${TEAL_XL}" stroke="${TEAL}" stroke-width="1.4"/>` + icon('decision', 92, y0 + 22, 18, TEAL);
+  const lotIn = x => foup(x, y0 + 13, 0.9) + arrow(x + 42, y0 + 31, 84, y0 + 31), fork = `<path d="M101 ${y0 + 14} L118 ${y0 + 31} L101 ${y0 + 48} L84 ${y0 + 31} Z" fill="${TEAL_XL}" stroke="${TEAL}" stroke-width="1.4"/>` + icon('decision', 92, y0 + 22, 18, TEAL);
+  svg += lotIn(20) + fork;
   // MRB：只在影響較大或不確定時召開，以虛線連到決策點
-  const my = y0 + 92, mw = 234;
-  const m1 = en ? para(28, my + 72, `${L('mrbWhen')}, ${L('mrbMeets')} ${L('mrbWho')}`, mw - 26, 11, INK, 'start', 600) : lines(28, my + 72, [`${L('mrbWhen')}，`, L('mrbMeets')], 11, INK, 'start', 600);
+  const my = y0 + 92, mw = 220;
+  const m1 = en ? para(28, my + 72, `${L('mrbWhen')}, ${L('mrbMeets')} ${L('mrbWho')}`, mw - 12, 11, INK, 'start', 600) : lines(28, my + 72, [`${L('mrbWhen')}，`, L('mrbMeets')], 11, INK, 'start', 600);
   const m2 = en ? { svg: '', height: 0 } : para(28, my + 72 + m1.height + 4, L('mrbWho'), mw - 24, 11, INK_2, 'start');
   const m3 = para(28, my + 72 + m1.height + m2.height + 8, L('mrbCustomer'), mw - 24, 11, INK_2, 'start');
   const mh = 72 + m1.height + m2.height + m3.height + 6;
-  svg += `<path class="wide-only" d="M101 ${y0 + 48} V${my}" stroke="${PINK}" stroke-width="1.4" stroke-dasharray="4 3"/>` + card(16, my, mw, mh, PINK_L, PINK) + t(28, my + 24, L('mrb'), 13, PINK, 'start', 800)
+  svg += `<path class="wide-only" d="M101 ${y0 + 48} V${my}" stroke="${PINK}" stroke-width="1.4" stroke-dasharray="4 3"/><g class="wide-only">${arrow(16 + mw, my + 62, trunk - 1, my + 62, PINK, 1.8)}</g>`;
+  const board = card(16, my, mw, mh, PINK_L, PINK) + t(28, my + 24, L('mrb'), 13, PINK, 'start', 800)
     // 各部門的人圍著桌上的晶圓一起決定；決定之後由實線接回主幹，再分到四種處置（4.5.0：原本 MRB 只有進、沒有出）
-    + [97, 129, 161, 193].map(x => person(x, my + 17, 1.25, '#ffffff', PINK)).join('') + `<ellipse cx="145" cy="${my + 45}" rx="76" ry="12" fill="#ffffff" stroke="${PINK}" stroke-width="1.4"/><ellipse cx="145" cy="${my + 44}" rx="18" ry="5.4" fill="${SI}" stroke="${INK_2}"/>`
-    + `<g class="wide-only">${arrow(16 + mw, my + 62, trunk - 1, my + 62, PINK, 1.8)}</g>` + m1.svg + m2.svg + m3.svg;
+    + [97, 129, 161, 193].map(x => person(x, my + 17, 1.25, '#ffffff', PINK)).join('') + `<ellipse cx="145" cy="${my + 45}" rx="76" ry="12" fill="#ffffff" stroke="${PINK}" stroke-width="1.4"/><ellipse cx="145" cy="${my + 44}" rx="18" ry="5.4" fill="${SI}" stroke="${INK_2}"/>` + m1.svg + m2.svg + m3.svg;
+  svg += `<g class="wide-only">${board}</g>`;
   const yr = Math.max(y0 + 4 * (rh + 8) - 8, my + mh) + 14, yb = yr + 20;
   const fix = breakAt(320, yb, en ? `${L('after')}, ${L('fix')}, ${L('confirm')}` : `${L('after')}、${L('fix')}，${L('confirm')}`, L('fix'), 330, 11.5, INK, 'middle', 700);
   svg += `<path class="wide-only" d="M16 ${yr} H624" stroke="${LINE}"/>` + fix.svg;
-  // 手機：決策點直接接四種處置；MRB 排在後面、前後都不接箭頭，才不會看成每批都要開會
-  const phone = [`18 ${y0 + 12} 102 38`, ...rows.map((_, i) => `${i ? '' : 'v'}${rx - 1} ${y0 + i * (rh + 8) - 1} ${rw + 2} ${rh + 2}`), `15 ${my - 1} ${mw + 2} ${(mh + 2).toFixed(1)}`, `150 ${yb - 13} 340 ${(fix.height + 5).toFixed(1)}`].join(';');
+  // 手機：決策點的箭頭直接往下到四種處置；MRB 並排在旁邊、只用虛線相連，不會看成每批都要開會，也不會看成處置之後的下一步；開完會的決定接回同一條箭頭（4.9.0）
+  svg += `<g class="phone-only" transform="translate(0 1000)">${lotIn(30)}${fork}${arrow(101, y0 + 50, 101, y0 + mh + 38, TEAL, 1.8)}<path d="M256 ${y0 + mh + 10} V${y0 + mh + 22} H112" fill="none" stroke="${PINK}" stroke-width="1.8"/><path d="M103 ${y0 + mh + 22} l9 -4.5 v9 z" fill="${PINK}"/><path d="M118 ${y0 + 31} H146" stroke="${PINK}" stroke-width="1.6" stroke-dasharray="4 3"/><g transform="translate(130 ${y0 + 10 - my})">${board}</g></g>`;
+  const phone = [`29 ${1000 + y0 + 9} 338 ${(mh + 31).toFixed(1)}`, ...rows.map((_, i) => `${rx - 1} ${y0 + i * (rh + 8) - 1} ${rw + 2} ${rh + 2}`), `150 ${yb - 13} 340 ${(fix.height + 5).toFixed(1)}`].join(';');
   return { svg, height: yb + fix.height, phone };
 }
 
@@ -139,9 +141,15 @@ function dispositions(spec, en, kit) {
 // 卡底說明它不是事後的檢討報告；右邊不同班別的人拿同一張卡（技術審查修正：補上當下的行動指引與不同班別那句）
 function ocapCard(spec, en, kit) {
   const { L, t, para, lines, icon } = tools(spec, en, kit);
+  // 要做的事：掛上停止牌的機台，再把控片送到量測頭底下；左邊的機台、右邊每一班手上的卡片都是同一個停止牌（4.9.0）
+  const stopTool = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${machine(0, 10, 38, 32, WARM) + noMark(19, 31, 8.5)}</g>`;
   let svg = glyph('moon', 16, 14, 24, VIOLET) + para(46, 32, L('night'), 136, 11.5, VIOLET, 'start', 800).svg;
-  svg += person(50, 76, 1.5, '#ede9fe', VIOLET) + `<rect x="86" y="64" width="62" height="58" rx="5" fill="${LIGHT}" stroke="${INK_2}"/><rect x="96" y="72" width="26" height="14" rx="2" fill="#ffffff" stroke="${INK_2}" stroke-width=".8"/><path d="M98 108 h40" stroke="${INK_2}"/>`;
-  const sh = en ? para(16, 146, `${L('shift1')} ${L('shift2')}`, 172, 10.5, INK_2, 'start') : lines(16, 146, [L('shift1'), L('shift2')], 10.5, INK_2, 'start');
+  // 半夜：管制圖上有一點跳出界限，機台亮紅燈，當班的人站在機台前
+  svg += box(['#ffffff', SLATE], 84, 58, 104, 48, 3) + line('M88 69h96M88 97h96', WARM, 1.4, '4 3') + line('M88 83h96', TEAL, 1) + line('M95 85L109 80 123 86 137 81 151 84 168 64', BEAM, 1.4)
+    + [[95, 85], [109, 80], [123, 86], [137, 81], [151, 84]].map(([x, y]) => dot([BEAM, ''], x, y, 2.8)).join('') + dot(['#fdba74', WARM], 168, 64, 4.6, 1.6)
+    + machine(100, 134, 72, 56, WARM) + oval('si', 136, 180, 22, 4) + [-150, -90, -30, 180, 0].map(a => { const r = a * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return line(`M${(165 + 6 * c).toFixed(1)} ${(126 + 6 * s).toFixed(1)}L${(165 + 11 * c).toFixed(1)} ${(126 + 11 * s).toFixed(1)}`, WARM, 1.7); }).join('')
+    + person(50, 146, 2.6, '#ede9fe', VIOLET) + line('M16 191H190', '#94a3b8', 2.4);
+  const sh = en ? para(16, 212, `${L('shift1')} ${L('shift2')}`, 172, 11, INK_2, 'start') : lines(16, 212, [L('shift1'), L('shift2')], 11, INK_2, 'start');
   svg += sh.svg;
   // 中：OCAP 卡
   const cx = 204, cw = 244;
@@ -149,9 +157,10 @@ function ocapCard(spec, en, kit) {
   const row = (draw, k, c = INK) => { body += draw(cx + 14, y - 15) + t(cx + 42, y, L(k), 11.5, c, 'start', 700); };
   row((x, yy) => icon('search', x, yy, 20, TEAL), 'check'); y += 30;
   row((x, yy) => glyph('wrench', x, yy, 20, AMBER), 'todo');
-  const ex = para(cx + 52, y + 22, L('example'), cw - 70, 10.5, AMBER, 'start', 600);
-  body += `<rect x="${cx + 42}" y="${y + 8}" width="${cw - 56}" height="${ex.height + 10}" rx="4" fill="${AMBER_XL}" stroke="${AMBER_L}"/>` + ex.svg;
-  y += ex.height + 44;
+  const ex = para(cx + 52, y + 22, L('example'), cw - 70, 11, AMBER, 'start', 600), ay = y + ex.height + 16;
+  body += `<rect x="${cx + 42}" y="${y + 8}" width="${cw - 56}" height="${ex.height + 60}" rx="4" fill="${AMBER_XL}" stroke="${AMBER_L}"/>` + ex.svg
+    + stopTool(cx + 54, ay, 1.08) + go(cx + 102, ay + 26, cx + 128, ay + 26, INK_2, 2) + shape('steel', `M${cx + 146} ${ay + 2}h34l-7 15h-20z`, 1.3) + line(`M${cx + 157} ${ay + 20}L${cx + 163} ${ay + 34}L${cx + 169} ${ay + 20}`, BEAM, 1.6, '3 2') + disc(cx + 163, ay + 37, 25, 'si', 3);
+  y += ex.height + 94;
   row((x, yy) => phoneIcon(x, yy, BLUE), 'notify');
   const fy = y + 18, nr = para(cx + 34, fy + 20, L('notReport'), cw - 46, 10.5, MUTED, 'start'), mo = para(cx + 34, fy + 26 + nr.height, L('moment'), cw - 46, 10.5, TEAL, 'start', 700);
   body += `<path d="M${cx + 10} ${fy} H${cx + cw - 10}" stroke="${LINE}"/>` + xmark(cx + 20, fy + 16, 4, RED) + nr.svg + tick(cx + 20, fy + 22 + nr.height, 0.9) + mo.svg;
@@ -159,53 +168,44 @@ function ocapCard(spec, en, kit) {
   svg += card(cx, 14, cw, ch, '#fffdf5', AMBER, 8) + `<rect x="${cx + cw / 2 - 26}" y="8" width="52" height="12" rx="3" fill="${INK_2}"/>`
     + t(cx + 14, 44, L('ocap'), 16, AMBER, 'start', 800) + t(cx + 76, 43, L('advance'), 10.5, INK_2, 'start', 600) + body;
   // 右：不同班別、不同的人拿同一張卡
-  const shifts = [['sun', AMBER, AMBER_XL], ['moon', VIOLET, '#ede9fe'], ['sun', AMBER, AMBER_XL]];
+  const shifts = [['sun', AMBER, AMBER_XL], ['moon', VIOLET, '#ede9fe'], ['sun', AMBER, AMBER_XL]], gapY = 72;
   shifts.forEach(([g, c, f], i) => {
-    const px = 486 + i * 52;
-    svg += glyph(g, px - 8, 26, 16, c) + person(px, 62, 1.25, f, c) + `<rect x="${px + 7}" y="70" width="14" height="18" rx="2" fill="#fffdf5" stroke="${AMBER}"/><path d="M${px + 10} 76 h8 M${px + 10} 80 h8 M${px + 10} 84 h6" stroke="${AMBER}" stroke-width=".8"/>`;
+    const py = 22 + i * gapY;
+    svg += glyph(g, 470, py + 18, 22, c) + person(526, py + 13, 2, f, c) + `<rect x="556" y="${py}" width="50" height="58" rx="3" fill="#fffdf5" stroke="${AMBER}" stroke-width="1.4"/><rect x="572" y="${py - 3}" width="18" height="6" rx="1.5" fill="${INK_2}"/>` + stopTool(565, py + 4, 0.84) + line(`M563 ${py + 46}h36M563 ${py + 51.5}h24`, AMBER, 1.2);
   });
-  const same = para(538, 118, L('same'), 160, 11, TEAL, 'middle', 700);
+  const same = para(538, 22 + 3 * gapY + 10, L('same'), 170, 11.5, TEAL, 'middle', 700);
   svg += same.svg;
-  return { svg, height: Math.max(cb, 146 + sh.height, 118 + same.height) + 8 };
+  return { svg, height: Math.max(cb, 212 + sh.height, 248 + same.height) + 8 };
 }
 
-// ch18 Hold：兩條製程路線。Hold：第 2 站是有問題的機台被停用，排隊的批被擋住；已經過的批停在柵欄前，掛牌記錄原因與負責人、鎖頭表示授權才能解除。
-// 預約 Hold：不畫停用；批先繼續走，經過量測站後在插旗的指定步驟自動停下，等量測結果出來再判斷（技術審查修正）
+// ch18 Hold：兩條製程路線，批都由左往右走（4.9.0 重畫：站點改畫成機台、批與柵欄，和異常處理六步同一套）。
+// Hold：有問題的機台掛上停止牌，前面的柵欄不讓更多批進去；已經做過的批停在後面的柵欄前，柵欄上掛牌記錄原因與負責人、鎖頭表示授權才能解除。
+// 預約 Hold：不畫停用；批先繼續走，經過量測站，在插旗的指定步驟前自動停下，等量測結果出來再判斷（技術審查修正）
 function holdLines(spec, en, kit) {
   const { L, t, para, icon } = tools(spec, en, kit);
-  const sx = [44, 112, 180, 248, 316], lead = (x1, y1, x2, y2) => `<path class="wide-only" d="M${x1} ${y1} L${x2} ${y2}" stroke="${MUTED}" stroke-dasharray="2 2"/>`;
-  const st = (x, y, fill = '#ffffff', stroke = INK_2, op = 1) => `<circle cx="${x}" cy="${y}" r="12" fill="${fill}" stroke="${stroke}" stroke-width="1.3" opacity="${op}"/>`;
-  const panel = (y, items) => {
-    let o = '', yy = y;
-    for (const [k, c, w, ic] of items) {
-      const p = para(ic ? 398 : 372, yy, L(k), ic ? 226 : 252, 10.5, c, 'start', w);
-      o += (ic ? ic(372, yy - 13) : '') + p.svg; yy += p.height + 8;
-    }
-    return { o, bottom: yy - 8 };
-  };
+  const HELD = ['#fdba74', WARM], NEXT = ['#fde68a', '#b45309'];
+  const rail = (x1, x2, y) => line(`M${x1} ${y}H${x2}`, '#94a3b8', 4), ahead = (x1, x2, y) => line(`M${x1} ${y}H${x2}`, '#cbd5e1', 4, '2 7');
+  // 機台與批都站在軌道上；柵欄放大 1.5 倍
+  const tool = (x, y, lamp, m) => machine(x, y - 66, 72, 64, lamp, m), lot = (x, y, m) => foup(x, y - 45, 1.1, m), gate = (x, y) => `<g transform="translate(${x + 7.5} ${y - 51}) scale(1.5)">${barrier(0, 0, 33)}</g>`;
+  const faint = art => `<g opacity=".3">${art}</g>`;
   // 上：Hold
-  const y1 = 92;
-  let svg = t(16, 30, L('hold'), 14, RED, 'start', 800);
-  svg += `<path d="M28 ${y1} H214" stroke="${LINE}" stroke-width="4" stroke-linecap="round"/><path d="M214 ${y1} H336" stroke="${LINE}" stroke-width="4" stroke-dasharray="2 6" stroke-linecap="round"/>`;
-  svg += st(sx[0], y1) + st(sx[1], y1, '#fff1f2', RED) + icon('stop', sx[1] - 8, y1 - 8, 16, RED) + st(sx[2], y1) + st(sx[3], y1, '#ffffff', LINE, 0.6) + st(sx[4], y1, '#ffffff', LINE, 0.6);
-  svg += para(sx[1], 50, L('toolOff'), 150, 10, RED, 'middle', 700).svg;
-  svg += lotAt(icon, 76, y1, INK_2, 20) + `<path d="M93 ${y1 - 13} v26" stroke="${RED}" stroke-width="3" stroke-linecap="round"/>` + para(80, y1 + 30, L('noMore'), 124, 10, INK_2, 'middle').svg;
-  svg += lotAt(icon, sx[2], y1, RED, 22) + fence(200, y1) + icon('tag', 194, y1 + 17, 13, AMBER) + icon('lock', 210, y1 + 17, 13, AMBER);
-  const p1 = panel(50, [['stopped', RED, 700], ['pause', INK_2, 600], ['reason', INK_2, 400, (x, y) => icon('tag', x, y, 18, AMBER)], ['auth', INK_2, 400, (x, y) => icon('lock', x, y, 18, AMBER)]]);
-  svg += lead(220, y1 - 16, 366, 46) + p1.o;
+  const off = para(238, 28, L('toolOff'), 156, 11, RED, 'middle', 700), stop = para(420, 28, L('stopped'), 170, 11, RED, 'middle', 700), y1 = 28 + Math.max(off.height, stop.height) + 82;
+  let svg = t(16, 30, L('hold'), 14, RED, 'start', 800) + rail(20, 312, y1) + `<g class="wide-only">${rail(314, 330, y1)}</g>` + rail(332, 506, y1) + ahead(512, 618, y1);
+  svg += lot(26, y1) + lot(80, y1) + gate(140, y1) + tool(202, y1, WARM) + noMark(238, y1 - 20, 13) + off.svg + para(100, y1 + 20, L('noMore'), 230, 11, INK_2, 'middle').svg;
+  svg += lot(344, y1, HELD) + lot(398, y1, HELD) + gate(462, y1) + faint(tool(540, y1, SLATE)) + stop.svg + para(396, y1 + 20, L('pause'), 158, 11, INK_2, 'middle', 600).svg;
+  // 柵欄上的掛牌與鎖頭，用虛線接到下面各自的說明
+  svg += icon('tag', 458, y1 - 78, 24, AMBER) + `<g transform="translate(497 ${y1 - 69}) scale(1.7)">${lockAt(0, 0, AMBER)}</g>`;
+  const yn = y1 + 46, r1 = para(56, yn, L('reason'), 262, 11, INK_2, 'start'), r2 = para(368, yn, L('auth'), 250, 11, INK_2, 'start');
+  svg += icon('tag', 30, yn - 14, 20, AMBER) + r1.svg + `<g transform="translate(350 ${yn - 6}) scale(1.35)">${lockAt(0, 0, AMBER)}</g>` + r2.svg;
   // 下：預約 Hold
-  const top2 = Math.max(p1.bottom, y1 + 64) + 22, y2 = top2 + 66;
-  svg += `<path d="M16 ${top2 - 10} H624" stroke="${LINE}"/>` + t(16, top2 + 18, L('future'), 14, AMBER, 'start', 800);
-  svg += `<path d="M28 ${y2} H336" stroke="${LINE}" stroke-width="4" stroke-linecap="round"/>`;
-  svg += st(sx[0], y2) + st(sx[1], y2) + st(sx[2], y2, TEAL_XL, TEAL) + icon('microscope', sx[2] - 8, y2 - 8, 16, TEAL) + st(sx[3], y2, AMBER_XL, AMBER) + st(sx[4], y2, '#ffffff', LINE, 0.6);
-  svg += [78, 146].map((x, i) => `<g opacity="${0.25 + i * 0.2}">${lotAt(icon, x, y2, INK_2, 20)}</g>`).join('') + lotAt(icon, 222, y2, AMBER, 22) + flag(sx[3] + 4, y2 - 14, AMBER, 20);
-  svg += para(112, y2 - 26, L('keep'), 170, 10.5, INK_2, 'middle', 600).svg;
-  svg += `<path d="M${sx[2]} ${y2 + 13} C${sx[2]} ${y2 + 30} 222 ${y2 + 30} 222 ${y2 + 13}" fill="none" stroke="${TEAL}" stroke-dasharray="3 3"/>`;
-  const w2 = para(200, y2 + 42, en ? `${L('eg')} ${L('wait')}` : `${L('eg')}${L('wait')}`, 236, 10.5, TEAL, 'middle', 600);
+  const top2 = yn + Math.max(r1.height, r2.height) + 12, auto = para(512, top2 + 18, L('auto'), 200, 11, AMBER, 'middle', 700), y2 = top2 + 18 + auto.height + 90;
+  svg += `<path class="wide-only" d="M16 ${top2 - 10} H624" stroke="${LINE}"/>` + t(16, top2 + 18, L('future'), 14, AMBER, 'start', 800) + rail(20, 262, y2) + `<g class="wide-only">${rail(264, 280, y2)}</g>` + rail(282, 494, y2) + ahead(500, 618, y2);
+  svg += faint(lot(26, y2)) + go(76, y2 - 22, 94, y2 - 22, GO, 2.6) + tool(102, y2, GREEN) + oval('si', 138, y2 - 14, 22, 4) + go(180, y2 - 22, 198, y2 - 22, GO, 2.6) + `<g opacity=".6">${lot(206, y2)}</g>` + para(138, y2 - 84, L('keep'), 200, 11, INK_2, 'middle', 600).svg;
+  svg += tool(290, y2, GREEN) + icon('microscope', 312, y2 - 32, 28, TEAL) + go(368, y2 - 22, 386, y2 - 22, GO, 2.6) + lot(394, y2, NEXT) + gate(450, y2) + tool(512, y2, '#b45309', NEXT) + flag(532, y2 - 66, AMBER, 26) + auto.svg;
+  svg += line(`M326 ${y2 + 5}C330 ${y2 + 26} 398 ${y2 + 28} 412 ${y2 + 14}`, TEAL, 1.8, '4 3') + `<path d="M416 ${y2 + 5}l-8 7 8 4z" fill="${TEAL}"/>`;
+  const w2 = para(396, y2 + 42, en ? `${L('eg')} ${L('wait')}` : `${L('eg')}${L('wait')}`, 236, 11, TEAL, 'middle', 600);
   svg += w2.svg;
-  const p2 = panel(y2 - 30, [['auto', AMBER, 700]]);
-  svg += lead(sx[3] + 20, y2 - 30, 366, y2 - 34) + p2.o;
-  return { svg, height: Math.max(y2 + 42 + w2.height, p2.bottom) + 6 };
+  return { svg, height: y2 + 42 + w2.height, phone: `15 14 302 ${y1 + 26 - 14};320 14 302 ${y1 + 26 - 14};28 ${yn - 15} 290 ${(r1.height + 8).toFixed(1)};340 ${yn - 15} 282 ${(r2.height + 8).toFixed(1)};14 ${top2 + 2} 250 ${y2 + 3 - top2};277 ${top2 + 2} 344 ${(y2 + 34 + w2.height - top2).toFixed(1)}` };
 }
 
 // ── 條例與篩選定律圖上半的案例場景（4.8.0，取代純文字方框的樹狀圖）──

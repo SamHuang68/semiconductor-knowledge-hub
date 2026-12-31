@@ -1182,6 +1182,14 @@
     .labs-sim-svg.is-narrow { display: block; max-width: 440px; }
   }
 
+  /* 柏拉圖下方的缺陷名稱：編號和長條對應 */
+  .labs-pareto-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; max-width: 640px; margin: 4px auto 16px; padding: 0 16px; list-style: none; font-size: 13.5px; line-height: 1.5; color: var(--ds-paper-slate); }
+  .labs-pareto-names b { display: inline-block; min-width: 1.9em; color: var(--ds-paper-ink); }
+  .labs-pareto-names .is-vital, .labs-pareto-names .is-vital b { font-weight: 700; color: var(--ds-silicon-ink); }
+  @container labs-fig (max-width: 559px) {
+    .labs-pareto-names { grid-template-columns: minmax(0, 1fr); }
+  }
+
   /* 最窄的手機：圖框補滿操作台左右內距（22px 加 1px 邊框），280 寬的圖不必橫向捲動 */
   @media (max-width: 370px) {
     .labs-svg-scroll { max-width: none; margin-inline: -23px; border-inline: 0; border-radius: 0; }
@@ -1190,20 +1198,42 @@
   /* Defect Patterns 16-Tile Grid */
   .labs-pattern-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(max(200px, 22%), 1fr));
     gap: 8px;
     margin-bottom: 16px;
   }
 
+  /* 縮圖在左、兩行字在右：先看圖樣，再看名稱 */
   .labs-pattern-tile {
     display: grid;
-    gap: 2px;
+    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 10px;
+    align-items: center;
+    row-gap: 2px;
     padding: 8px 10px;
     border: 1px solid var(--ds-line);
     border-radius: var(--ds-radius);
     background: var(--ds-surface);
     text-align: left;
     cursor: pointer;
+  }
+
+  .labs-pattern-thumb {
+    grid-row: 1 / -1;
+    width: 64px;
+    height: 64px;
+  }
+
+  .labs-pattern-tile > .labs-pattern-name { align-self: end; }
+  .labs-pattern-tile > .labs-pattern-cat { align-self: start; }
+
+  /* 手機三欄（最窄的兩欄），縮圖在字的上面 */
+  @media (max-width: 640px) {
+    .labs-pattern-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+    .labs-pattern-tile { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; justify-items: center; padding: 8px 2px; text-align: center; }
+    .labs-pattern-thumb { grid-row: auto; }
+    .labs-pattern-name, .labs-pattern-cat { max-width: 100%; font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; hyphenate-character: "-"; }
   }
 
   .labs-pattern-tile:hover {
@@ -1308,20 +1338,41 @@
     border: 1px solid var(--ds-line);
   }
 
+  /* 底色是不能進入的範圍，fill 是允許範圍，直線是界限，圓點是目前讀值 */
   .labs-meter-track {
-    height: 8px;
-    border-radius: 999px;
-    background: var(--ds-line-subtle);
-    overflow: hidden;
+    position: relative;
+    height: 12px;
+    margin-block: 4px;
+    border-radius: 3px;
+    background: #fdba74;
   }
 
   .labs-meter-fill {
-    height: 100%;
-    border-radius: 999px;
-    background: var(--ds-silicon);
+    position: absolute;
+    inset-block: 0;
+    background: var(--ds-wafer-border);
   }
 
-  .labs-meter-fill.is-alarm {
+  .labs-meter-limit {
+    position: absolute;
+    inset-block: -4px;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--ds-status-err-ink);
+  }
+
+  .labs-meter-mark {
+    position: absolute;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border: 2px solid var(--ds-surface);
+    border-radius: 50%;
+    background: var(--ds-silicon-ink);
+  }
+
+  .labs-meter-mark.is-alarm {
     background: var(--ds-status-err);
   }
 

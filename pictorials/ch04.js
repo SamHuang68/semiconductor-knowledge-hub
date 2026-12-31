@@ -31,16 +31,18 @@ import {
 } from './shared.js';
 
 
-// ch04 對準：左邊俯視導線說明 CD（虛線是 CD 偏大時的輪廓，誇大畫出）；右邊三格俯視：對準、往 X 偏離開接觸點、偏到旁邊的接觸點
+// ch04 對準：左邊俯視導線說明 CD（實線是印出來的寬度、虛線是目標，和右半同一套畫法；多出來的兩邊加斜線，誇大畫出）；右邊三格俯視：對準、往 X 偏離開接觸點、偏到旁邊的接觸點
 // 導線沿 Y 方向，偏移沿 X 方向，與導線垂直，偏移後明顯離開接觸點（技術審查修正）
 function overlayCd(spec, en, kit) {
-  const { L, t, para, arrow, dim, lead, mark, icon } = tools(spec, en, kit);
+  const { L, t, para, lines, arrow, dim, lead, mark, icon } = tools(spec, en, kit);
   let svg = t(156, 24, `${L('cdTitle')} · ${L('cdName')}`, 13, INK, 'middle', 700);
   svg += `<rect x="30" y="46" width="170" height="100" rx="4" fill="${LIGHT}" stroke="${LINE}"/>`
-    + `<rect x="60" y="46" width="28" height="100" fill="${MAT.cu[0]}" stroke="${MAT.cu[1]}"/><rect x="128" y="46" width="28" height="100" fill="${MAT.cu[0]}" stroke="${MAT.cu[1]}"/>`
-    + `<rect x="120" y="46" width="44" height="100" fill="none" stroke="${RED}" stroke-width="1.3" stroke-dasharray="4 3"/>`;
-  svg += lead(164, 70, 210, 70) + para(214, 66, L('cdLarge'), 82, 10.5, RED, 'start', 600).svg;
-  svg += lead(128, 146, 128, 164) + lead(156, 146, 156, 164) + dim(128, 160, 156, 160, INK);
+    + `<rect x="60" y="46" width="28" height="100" fill="${MAT.cu[0]}" stroke="${MAT.cu[1]}"/>`
+    + box('cu', 120, 46, 44, 100, 0, 1) + [120, 156].map(x => stroke(Array.from({ length: 13 }, (_, i) => `M${x + 1} ${54 + i * 7.5}l6 -6`).join(''), RED, 1.2)).join('')
+    + stroke('M128 46V146M156 46V146', INK, 1.4, '4 3') + stroke('M120 46V146M164 46V146', RED, 1.6);
+  // 英文在數字前斷行，數字和單位不分開
+  svg += lead(165, 70, 210, 70) + lines(214, 66, en ? L('cdLarge').split(/ (?=\d)/) : [L('cdLarge')], 11, RED, 'start', 600).svg;
+  svg += lead(120, 146, 120, 164) + lead(164, 146, 164, 164) + dim(120, 160, 164, 160, INK);
   const width = para(142, 180, L('lineWidth'), 200, 10.5, INK_2);
   let ly = 180 + width.height + 10;
   const def = para(156, ly, L('cdDef'), 260, 11, INK);
@@ -219,8 +221,9 @@ function printSmaller(spec, en, kit) {
   const ch = 30 + art + Math.max(...noteH) + 10;
   xs.forEach((x, i) => {
     svg += card(x, top, cw, ch, '#ffffff', LINE).replace('<rect', '<rect class="wide-only"') + t(x + 12, top + 20, L(heads[i]), 12.5, TEAL, 'start', 800);
-    let ny = top + 30 + art + 11;
-    for (const k2 of notes[i]) { const p = para(x + 12, ny, L(k2), cw - 24, 11, k2 === 'distort' ? RED : INK_2, 'start', k2 === 'better' || k2 === 'correct' ? 600 : 400); svg += p.svg; ny += p.height + 3; }
+    // 說明：桌機在圖下方；手機另排一份較窄的，切段時放在圖的右邊
+    const note = (nx, ny, nw) => notes[i].map(k2 => { const p = para(nx, ny, L(k2), nw, 11, k2 === 'distort' ? RED : INK_2, 'start', k2 === 'better' || k2 === 'correct' ? 600 : 400); ny += p.height + 3; return p.svg; }).join('');
+    svg += `<g class="wide-only">${note(x + 12, top + 30 + art + 11, cw - 24)}</g><g class="phone-only">${note(i * 200, 1060, 136)}</g>`;
   });
   // 浸潤式：同一個鏡頭，左邊是空氣、右邊夾一層水；光錐變寬，光阻上的線就細
   let x = xs[0];
@@ -274,23 +277,45 @@ function lithoGens(spec, en, kit) {
   const tops = rows.map(cells => { const at = y; y += Math.max(...cells.map(list => list.reduce((sum, item) => sum + text(0, 0, item).height, 0))) + 6; return at; });
   const bottom = y - 6;
   // 光學示意：g/i-line 與 DUV 用透鏡，浸潤式在鏡頭下加水，EUV 只能用反射鏡；光錐越寬代表 NA 越大
-  const lens = (cx, y0, half) => `<path d="M${cx - half} ${y0 - 8}H${cx + half}V${y0 + 8}L${cx} ${wy}L${cx - half} ${y0 + 8}z" fill="#dbeafe"/>` + oval(['#eff6ff', BLUE], cx, y0 + 8, half + 5, 8, 1.6);
-  const mirror = (cx, y0, half) => {
+  const lens = (cx, y0, wy, half) => `<path d="M${cx - half} ${y0 - 8}H${cx + half}V${y0 + 8}L${cx} ${wy}L${cx - half} ${y0 + 8}z" fill="#dbeafe"/>` + oval(['#eff6ff', BLUE], cx, y0 + 8, half + 5, 8, 1.6);
+  const mirror = (cx, y0, wy, half) => {
     const sx = cx - 36, sy = y0 + 36;
     return `<path d="M${sx} ${sy}L${cx - half} ${y0 + 5}H${cx + half}zM${cx - half} ${y0 + 5}L${cx} ${wy}L${cx + half} ${y0 + 5}zM${sx - 12} ${y0 - 6}h10L${sx + 3} ${sy}h-6z" fill="#dbeafe"/>`
       + stroke(`M${cx - half - 5} ${y0 + 6}Q${cx} ${y0 - 7} ${cx + half + 5} ${y0 + 6}`, SLATE, 4) + stroke(`M${sx - 9} ${sy - 1}Q${sx} ${sy + 6} ${sx + 10} ${sy - 1}`, SLATE, 4);
   };
-  const optics = [(cx, y0) => lens(cx, y0, 22), (cx, y0) => lens(cx, y0, 40), (cx, y0) => `<path d="M${cx - 42} ${y0 - 8}H${cx + 42}V${y0 + 10}L${cx} ${wy}L${cx - 42} ${y0 + 10}z" fill="#dbeafe"/>` + `<path d="M${cx - 47} ${y0 + 6}Q${cx} ${y0 - 10} ${cx + 47} ${y0 + 6}L${cx + 34} ${wy - 12}H${cx - 34}z" fill="#eff6ff" stroke="${BLUE}" stroke-width="1.6"/>` + box('water', cx - 44, wy - 12, 88, 12, 0, 1), (cx, y0) => mirror(cx, y0, 14), (cx, y0) => mirror(cx, y0, 25)];
-  [350, 65, 38, 13, 8].forEach((nm, i) => {
-    const x = 16 + i * (cw + 6), cx = x + cw / 2, wx = cx - ww / 2, lw = nm * k, id = `gen-${i}-${en ? 'en' : 'zh'}`;
+  // 浸潤式：光從鏡頭底面整面射出，在水裡斜斜收到一點，光錐是透鏡裡最寬的
+  const wet = (cx, y0, wy) => `<path d="M${cx - 42} ${y0 - 8}H${cx + 42}V${y0 + 10}H${cx - 42}z" fill="#dbeafe"/>` + shape(['#eff6ff', BLUE], `M${cx - 47} ${y0 + 4}Q${cx} ${y0 - 12} ${cx + 47} ${y0 + 4}L${cx + 38} ${wy - 19}H${cx - 38}z`, 1.6)
+    + box('water', cx - 46, wy - 19, 92, 19, 0, 1) + `<path d="M${cx - 38} ${wy - 19}H${cx + 38}L${cx} ${wy}z" fill="#60a5fa" fill-opacity=".5"/>` + stroke(`M${cx - 38} ${wy - 19}L${cx} ${wy}L${cx + 38} ${wy - 19}`, '#2563eb', 1.3);
+  const optics = [(...a) => lens(...a, 22), (...a) => lens(...a, 40), wet, (...a) => mirror(...a, 14), (...a) => mirror(...a, 25)];
+  // 一個世代的圖：光學示意加放大窗；tag 讓寬版與手機窄版的 clipPath 名稱不同
+  const picture = (i, cx, y0, tag) => {
+    const nm = [350, 65, 38, 13, 8][i], y1 = y0 + 46, wx = cx - ww / 2, lw = nm * k, id = `gen-${i}-${en ? 'en' : 'zh'}${tag}`;
     // 線與間距等寬，從窗中央往兩側排
-    const n = Math.ceil(ww / lw / 4) + 1, bars = Array.from({ length: 2 * n + 1 }, (_, j) => cx - lw / 2 + (j - n) * 2 * lw).map(bx => `<rect x="${bx.toFixed(2)}" y="${wy}" width="${lw.toFixed(2)}" height="${wh}"/>`).join('');
-    svg += `<path d="M${marks[i].toFixed(1)} ${ay + 8}V${ay + 20}H${cx.toFixed(1)}V${top}" fill="none" stroke="${MUTED}" stroke-width="1.2"/>` + card(x, top, cw, bottom - top + 8, '#ffffff', LINE) + optics[i](cx, top + 16)
-      + `<clipPath id="${id}"><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}"/></clipPath><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="${SI}"/><g clip-path="url(#${id})" fill="${nm > 20 ? MAT.res[0] : '#d97706'}"${lw > 8 ? ` stroke="${MAT.res[1]}"` : ''}>${bars}</g><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="none" stroke="${INK_2}" stroke-width="1.4"/>`;
+    const n = Math.ceil(ww / lw / 4) + 1, bars = Array.from({ length: 2 * n + 1 }, (_, j) => cx - lw / 2 + (j - n) * 2 * lw).map(bx => `<rect x="${bx.toFixed(2)}" y="${y1}" width="${lw.toFixed(2)}" height="${wh}"/>`).join('');
+    return optics[i](cx, y0, y1)
+      + `<clipPath id="${id}"><rect x="${wx}" y="${y1}" width="${ww}" height="${wh}"/></clipPath><rect x="${wx}" y="${y1}" width="${ww}" height="${wh}" fill="${SI}"/><g clip-path="url(#${id})" fill="${nm > 20 ? MAT.res[0] : '#d97706'}"${lw > 8 ? ` stroke="${MAT.res[1]}"` : ''}>${bars}</g><rect x="${wx}" y="${y1}" width="${ww}" height="${wh}" fill="none" stroke="${INK_2}" stroke-width="1.4"/>`;
+  };
+  for (let i = 0; i < 5; i++) {
+    const x = 16 + i * (cw + 6), cx = x + cw / 2;
+    svg += `<path d="M${marks[i].toFixed(1)} ${ay + 8}V${ay + 20}H${cx.toFixed(1)}V${top}" fill="none" stroke="${MUTED}" stroke-width="1.2"/>` + card(x, top, cw, bottom - top + 8, '#ffffff', LINE) + picture(i, cx, top + 16, '');
     rows.forEach((cells, j) => { let ty = tops[j]; for (const item of cells[i]) { const p = text(cx, ty, item); svg += p.svg; ty += p.height; } });
-  });
+  }
   svg += [2, 3].map(j => `<path d="M28 ${tops[j] - 14.5}H612" stroke="${LINE}" stroke-width=".8"/>`).join('');
-  return { svg, height: Math.ceil(bottom + 16) };
+  // 手機窄版：同一把解析度軸改成直的，上粗下細；五個世代由上到下各佔一列，左邊是同樣大小的圖、右邊是同樣的文字
+  const rh = 138, r0 = 34, mid = i => r0 + i * rh + (rh - 8) / 2, ax = 13, Y = v => 60 + ((mid(4) - 60) * Math.log10(1000 / v)) / Math.log10(125);
+  const spots = [(Y(1000) + Y(350)) / 2, (Y(180) + Y(65)) / 2, Y(38), Y(13), Y(8)];
+  let tall = t(0, 11, L('res'), 11.5, INK, 'start', 800) + t(0, 26, L('endL'), 11, INK_2, 'start', 600) + arrow(ax, mid(4), ax, mid(4) + 24, INK_2, 1.4) + t(0, mid(4) + 40, L('endR'), 11, INK_2, 'start', 600)
+    + `<path d="M${ax} 50V${mid(4)}" stroke="${INK_2}" stroke-width="1.4"/>` + arrow(ax, Y(1000), ax, 36, TEAL, 1.6)
+    + [[1000, 350], [180, 65]].map(([a, b]) => `<rect x="${ax - 5}" y="${Y(a).toFixed(1)}" width="10" height="${(Y(b) - Y(a)).toFixed(1)}" rx="2" fill="${TEAL}"/>`).join('');
+  for (let i = 0; i < 5; i++) {
+    const y1 = r0 + i * rh, cells = rows.map(list => list[i]);
+    tall += `<path d="M${ax + 6} ${spots[i].toFixed(1)}H28V${mid(i)}H38" fill="none" stroke="${MUTED}" stroke-width="1.2"/>` + (i > 1 ? `<circle cx="${ax}" cy="${spots[i].toFixed(1)}" r="5.5" fill="${TEAL}"/>` : '') + card(38, y1, 306, rh - 8, '#ffffff', LINE) + picture(i, 96, y1 + 18, '-tall');
+    const place = ty => cells.map(list => { const part = list.map(([key, , size, fill, w]) => { const p = para(158, ty, L(key), 182, size, fill, 'start', w); ty += p.height; return p.svg; }).join(''); ty += 5; return part; }).join('') + `<!--${ty}-->`;
+    // 先量總高，再上下置中
+    const need = +place(0).match(/<!--([\d.]+)-->/)[1] - 5;
+    tall += place(y1 + (rh - 8 - need) / 2 + 10).replace(/<!--.*?-->/, '');
+  }
+  return { svg: `<g class="wide-only">${svg}</g><g class="phone-only" transform="translate(0 1000)">${tall}</g>`, height: Math.ceil(bottom + 16) };
 }
 
 // ch04 定量物理定律：三欄各放分支名、正文的關鍵數字、機制圖與原本的對策（技術審查修正：
@@ -303,13 +328,16 @@ function lithoLaws(spec, en, kit) {
   const tree = lawColumns(L, para, 12, 'root', cols, bodyH, (i, x, y, cw) => {
     const cx = x + cw / 2;
     if (i === 0) {
-      const f = y + 158, x0 = x + 12, x1 = x + cw - 12;
+      const f = y + 158, x0 = x + 12, x1 = x + cw - 12, sx = x + 28, sy = y + 126;
       // 表面：左段在焦深內，中間凸起、右段凹下都離開範圍
       const h = u => 17 * Math.exp(-(((u - 98) / 20) ** 2)) - 15 * Math.exp(-(((u - 160) / 17) ** 2)) + 1.5 * Math.sin(u / 9), us = Array.from({ length: 58 }, (_, k) => 12 + (k * (cw - 24)) / 57);
       const surf = d => us.map(u => `${(x + u).toFixed(1)} ${(f - h(u) + d).toFixed(1)}`);
       const out = (a, b) => `M${us.filter(u => u >= a && u <= b).map(u => `${(x + u).toFixed(1)} ${(f - h(u) - 3).toFixed(1)}`).join('L')}`;
       return t(cx, y + 19, L('dof'), 11.5, INK_2, 'middle', 600) + t(cx, y + 41, L('big0'), 18, TEAL, 'middle', 800) + t(cx, y + 59, L('cond0'), 11, INK_2)
-        + `<path d="M${cx - 54} ${y + 80}L${cx - 7} ${f}L${cx - 24} ${f + 30}h48L${cx + 7} ${f}L${cx + 54} ${y + 80}z" fill="#dbeafe"/>` + oval(['#eff6ff', BLUE], cx, y + 80, 58, 9, 1.6)
+        // EUV 不能用透鏡：光從左下的小反射鏡往上打到大反射鏡，再收斂到焦點
+        + `<path d="M${sx} ${sy}L${cx - 52} ${y + 81}Q${cx} ${y + 68} ${cx + 52} ${y + 81}z" fill="#eff6ff"/><path d="M${cx - 54} ${y + 82}Q${cx} ${y + 68} ${cx + 54} ${y + 82}L${cx + 7} ${f}L${cx + 24} ${f + 30}h-48L${cx - 7} ${f}z" fill="#bfdbfe" fill-opacity=".7"/>`
+        + go(sx + 6, sy - 9, cx - 38, y + 84, BLUE, 1.6) + go(cx - 26, y + 84, cx - 10, y + 122, BLUE, 1.6) + go(cx + 26, y + 84, cx + 10, y + 122, BLUE, 1.6)
+        + stroke(`M${cx - 60} ${y + 83}Q${cx} ${y + 67} ${cx + 60} ${y + 83}`, SLATE, 5) + stroke(`M${sx - 10} ${sy}Q${sx + 2} ${sy + 8} ${sx + 13} ${sy - 1}`, SLATE, 5)
         + `<rect x="${x0}" y="${f - 9}" width="${x1 - x0}" height="18" fill="#a7e8d8" fill-opacity=".55"/>`
         + `<path d="M${surf(3).join('L')}L${x1} ${y + 222}H${x0}z" fill="${SI}" stroke="${INK_2}"/><path d="M${surf(-3).join('L')}L${surf(3).reverse().join('L')}z" fill="${RESIST}" stroke="${MAT.res[1]}"/>`
         + stroke(`M${x0} ${f - 9}H${x1}M${x0} ${f + 9}H${x1}`, TEAL, 1.5, '5 3') + stroke(out(83, 113) + out(145, 176), WARM, 3);
@@ -359,9 +387,9 @@ const chuckParticle = () => {
   return focusBand + chuck() + dot([WARM, RED], 75, 58.5, 8.5) + shape('si', `M${edge(58)}L${edge(67, true)}z`) + [15, 25, 35, 115, 125, 135].map(x => box('res', x - 2.5, 46 - up(x), 5, 12, 0, 1)).join('')
     + [[12, 0.25], [7.5, 0.45], [3.5, 0.7]].map(([w, o]) => [58, 69, 81, 92].map(x => `<rect x="${x - w / 2}" y="${(47 - up(x) - w / 3).toFixed(1)}" width="${w}" height="${(11 + w / 3).toFixed(1)}" rx="${w / 2}" fill="#d97706" fill-opacity="${o}"/>`).join('')).join('');
 };
-// 清刷吸盤後：刷頭把顆粒帶走，晶圓平貼在每一個凸點上，圖形都在焦深範圍裡
-const chuckClean = () => focusBand + chuck() + box('si', 8, 58, 134, 9) + [15, 27, 39, 51, 63, 75, 87, 99, 111, 123, 135].map(x => box('res', x - 2.5, 46, 5, 12, 0, 1)).join('')
-  + box('dark', 66, 5, 42, 9, 3) + Array.from({ length: 10 }, (_, i) => stroke(`M${70 + i * 3.8} 14.5V26`, '#0e7490', 1.7)).join('') + dot([WARM, RED], 88, 27, 4.6) + go(114, 17, 138, 17, TEAL, 2.2) + good(20, 18);
+// 清刷吸盤：晶圓先移走，刷頭直接刷在露出來的凸點上，把顆粒掃掉；沒有晶圓就沒有焦深可言，所以不畫焦深範圍
+const chuckClean = () => box('si', 40, 19, 102, 9) + [47, 58, 69, 80, 91, 102, 113, 124, 135].map(x => box('res', x - 2.5, 7, 5, 12, 0, 1)).join('') + go(130, 58, 130, 34, TEAL, 2.4)
+  + chuck() + box('dark', 30, 39, 48, 10, 3) + Array.from({ length: 11 }, (_, i) => stroke(`M${34 + i * 4} 49.5V66`, '#0e7490', 1.8)).join('') + dot([WARM, RED], 84, 61.5, 5) + go(84, 45, 112, 45, TEAL, 2.4) + good(18, 18);
 // 疊對殘差：每個箭頭是那個位置的偏移，越靠邊緣越大、方向打轉，平移和放大都補不掉
 const overlayCurl = () => wafer(75, 45, 40) + [-2, -1, 0, 1, 2].flatMap(i => [-2, -1, 0, 1, 2].map(j => [i * 14, j * 14])).filter(([a, b]) => Math.hypot(a, b) < 34).map(([a, b]) => {
   const d = Math.hypot(a, b), th = Math.atan2(b, a), q = th + 1.35 + 0.55 * Math.sin(3 * th), len = 4 + 11 * (d / 32) ** 1.6, x = 75 + a, y = 45 + b, dx = (Math.cos(q) * len) / 2, dy = (Math.sin(q) * len) / 2;

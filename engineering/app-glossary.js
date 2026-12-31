@@ -32,14 +32,14 @@ const DOMAIN_ART = {
 // 八個縮寫各畫出它指的東西，每張固定 150 × 84
 const ACRONYM_ART = {
   // 溝槽裡一層一層長、側壁與底部一樣厚
-  ALD: () => shape('si', 'M8 32H56V74H94V32H142V82H8Z') + ['#4ade80', '#bbf7d0', '#4ade80', '#bbf7d0'].map((f, i) => {
+  ALD: () => shape('si', 'M8 32H56V74H94V32H142V82H8Z') + ['#c4b5fd', '#ddd6fe', '#c4b5fd', '#ddd6fe'].map((f, i) => {
     const o = i * 3.6, p = o + 3.6;
-    return shape([f, '#15803d'], `M8 ${32 - o}H${56 + o}V${74 - o}H${94 - o}V${32 - o}H142V${32 - p}H${94 - p}V${74 - p}H${56 + p}V${32 - p}H8Z`, 0.8);
+    return shape([f, '#6d28d9'], `M8 ${32 - o}H${56 + o}V${74 - o}H${94 - o}V${32 - o}H142V${32 - p}H${94 - p}V${74 - p}H${56 + p}V${32 - p}H8Z`, 0.8);
   }).join('') + [[62, 7], [76, 15], [88, 6], [75, 36], [30, 8], [118, 9]].map(([x, y]) => dot('hk', x, y, 3)).join(''),
-  // EUV 只能用反射鏡：光在鏡面間折返，最後落在晶圓
+  // EUV 只能用反射鏡：光在鏡面間折返，最後落在晶圓；鏡面傾角取入射角等於反射角
   EUV: () => line('M8 60L52 14L70 64L108 14L118 66', BLUE, 5).replace('stroke-width="5"', 'stroke-width="5" opacity=".25"') + line('M8 60L52 14L70 64L108 14L118 66', BLUE, 1.6)
-    + dot(['#bfdbfe', BLUE], 8, 60, 6) + [[52, 10, -2], [108, 10, -4]].map(([x, y, a]) => `<g transform="rotate(${a} ${x} ${y})">${box('dark', x - 17, y - 8, 34, 5) + box('steel', x - 17, y - 3, 34, 5)}</g>`).join('')
-    + box('steel', 54, 65, 32, 5) + box('dark', 54, 70, 32, 5) + disc(118, 68, 26),
+    + dot(['#bfdbfe', BLUE], 8, 60, 6) + [[52, 10, 12], [108, 10, 13]].map(([x, y, a]) => `<g transform="rotate(${a} ${x} ${y})">${box('dark', x - 17, y - 8, 34, 5) + box('steel', x - 17, y - 3, 34, 5)}</g>`).join('')
+    + `<g transform="rotate(9 70 64)">${box('steel', 54, 65, 32, 5) + box('dark', 54, 70, 32, 5)}</g>` + disc(118, 68, 26),
   // 晶圓面朝下壓在轉動的研磨墊上，漿料滴在旁邊
   CMP: () => shape(['#94a3b8', SLATE], 'M8 58V66A67 16 0 0 0 142 66V58Z') + oval(['#cbd5e1', SLATE], 75, 58, 67, 16) + shape('si', 'M62 51V55A29 7 0 0 0 120 55V51Z')
     + shape('steel', 'M60 38V50A31 8 0 0 0 122 50V38Z') + oval('steel', 91, 38, 31, 8) + box('dark', 86, 10, 10, 28) + line('M78 18A14 5 0 0 0 104 18', TEAL, 1.8) + go(103, 20, 106, 14, TEAL, 1.4)
@@ -47,8 +47,8 @@ const ACRONYM_ART = {
   // 銅柱直接穿過每一片晶粒的矽
   TSV: () => [0, 1, 2].map(i => box('si', 22, 6 + i * 21, 106, 16, 1) + box('low', 22, 18 + i * 21, 106, 4)).join('')
     + [40, 63, 86, 109].map(x => [0, 1, 2].map(i => box('cu', x - 3.5, 6 + i * 21, 7, 16) + dot('cu', x, 24.5 + i * 21, 3.4, 1)).join('')).join('') + box('board', 10, 70, 130, 9, 1),
-  // 三片奈米片被介電層與閘極整圈包住
-  GAA: () => box('gate', 26, 3, 98, 72, 2) + [12, 32, 52].map(y => box('hk', 42, y, 66, 15, 5) + box(['#e0f2fe', BLUE], 46, y + 4, 58, 7, 3)).join('') + box('si', 14, 75, 122, 7),
+  // 三片矽奈米片被介電層與閘極整圈包住
+  GAA: () => box('gate', 26, 3, 98, 72, 2) + [12, 32, 52].map(y => box('hk', 42, y, 66, 15, 5) + box('si', 46, y + 4, 58, 7, 3)).join('') + box('si', 14, 75, 122, 7),
   // 分佈集中，兩側規格界限都在五倍標準差外（Cpk 1.67）
   Cpk: () => shape(['#ccfbf1', null], `M34 72${Array.from({ length: 41 }, (_, i) => `L${(34 + i * 2.05).toFixed(1)} ${(72 - 58 * Math.exp(-(((i - 20) / 5.56) ** 2) / 2)).toFixed(1)}`).join('')}Z`)
     + plot(34, 14, 82, 58, u => Math.exp(-(((u - 0.5) / 0.139) ** 2) / 2), TEAL, 2) + line('M8 72H142', SLATE, 1.5) + line('M18 8V72', WARM, 1.8, '5 3') + line('M132 8V72', WARM, 1.8, '5 3') + line('M75 14V72', SLATE, 1, '3 3'),
@@ -60,6 +60,9 @@ const ACRONYM_ART = {
     + [[12, 48], [22, 42], [32, 52], [42, 45], [52, 49], [62, 40]].map(([x, y]) => dot([SLATE, SLATE], x, y, 2.2, 0)).join('') + dot([WARM, WARM], 72, 18, 4, 0) + go(82, 18, 98, 18, WARM, 1.8)
     + box(['#ffffff', SLATE], 102, 8, 42, 66, 3) + box('steel', 114, 4, 18, 8, 2) + [24, 40, 56].map(y => line(`M108 ${y}l3 3.5l5-7`, GREEN, 1.8) + line(`M121 ${y}h17`, SLATE, 1.6)).join('')
 };
+
+// 同一套畫法畫兩份：整張 800 寬的，和手機直排用的 400 寬版
+const twoWidths = draw => `<g class="wide-only">${draw(false)}</g><g class="phone-only">${draw(true)}</g>`;
 
 export function renderGlossaryGalaxyObject(container, lang = 'zh') {
   const termCount = GLOSSARY_DATA.length;
@@ -91,19 +94,27 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
         ['metro', tx("線上量測與良率 (Metrology & Yield)", "Metrology & Yield"), 'CD-SEM / SPC / FIB / TEM', 51],
         ['pack', tx("先進封裝 (Advanced Packaging)", "Advanced Packaging"), '2.5D CoWoS / SoIC / TSV', 37]
       ];
-      viewportHtml = `
-        <svg viewBox="0 0 800 456" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體術語六大領域分佈圖', 'Semiconductor Glossary Six Domain Distribution')}">
+      const n1 = v => +v.toFixed(1);
+      const draw = narrow => {
+        // 窄版：長條移到領域名稱下面，仍共用零點，每筆 3.7 單位
+        const tx0 = narrow ? 130 : 152, bar = narrow ? 122 : 404, unit = narrow ? 3.7 : 6;
+        return `
           ${domains.map(([key, name, terms, count], i) => `
             <g transform="translate(0, ${14 + i * 73})">
-              ${i ? '<line x1="24" y1="-7.5" x2="776" y2="-7.5" stroke="#e2e8f0" stroke-width="1"/>' : ''}
-              <g transform="translate(26, 0)">${DOMAIN_ART[key]()}</g>
-              <text x="152" y="25" fill="#0f172a" font-size="14" font-weight="750">${name}</text>
-              <text x="152" y="45" fill="#475569" font-size="13">${terms}</text>
-              <rect x="404" y="17" width="${(count * 6).toFixed(0)}" height="24" fill="#99f6e4" stroke="#0f766e" stroke-width="1.2"/>
-              <text x="${404 + count * 6 + 10}" y="34" fill="#115e59" font-size="14" font-weight="700">${tx(`(${count} 詞)`, `(${count} terms)`)}</text>
+              ${i ? `<line x1="${narrow ? 4 : 24}" y1="-7.5" x2="${narrow ? 396 : 776}" y2="-7.5" stroke="#e2e8f0" stroke-width="1"/>` : ''}
+              <g transform="translate(${narrow ? 4 : 26}, 0)">${DOMAIN_ART[key]()}</g>
+              <text x="${tx0}" y="${narrow ? 13 : 25}" fill="#0f172a" font-size="14" font-weight="750">${name}</text>
+              <text x="${tx0}" y="${narrow ? 31 : 45}" fill="#475569" font-size="13">${terms}</text>
+              <rect x="${bar}" y="${narrow ? 39 : 17}" width="${(count * unit).toFixed(0)}" height="${narrow ? 20 : 24}" fill="#99f6e4" stroke="#0f766e" stroke-width="1.2"/>
+              <text x="${n1(bar + count * unit + (narrow ? 7 : 10))}" y="${narrow ? 54 : 34}" fill="#115e59" font-size="14" font-weight="700">${tx(`(${count} 詞)`, `(${count} terms)`)}</text>
             </g>`).join('')}
           <!-- 零點基線 -->
-          <line x1="404" y1="16" x2="404" y2="438" stroke="#475569" stroke-width="1.5"/>
+          <line x1="${bar}" y1="16" x2="${bar}" y2="438" stroke="#475569" stroke-width="1.5"/>
+        `;
+      };
+      viewportHtml = `
+        <svg viewBox="0 0 800 456" data-phone="0 8 400 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體術語六大領域分佈圖', 'Semiconductor Glossary Six Domain Distribution')}">
+          ${twoWidths(draw)}
         </svg>
       `;
 
@@ -128,36 +139,43 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
       footerNote = t.app_glossary_radar_desc;
     } else if (activeTab === 'galaxy') {
       // 晶圓在五站之間反覆繞行，量測把結果送回下一輪；最後一輪量測通過才離開迴圈去封裝
+      // 每站：整張圖的中心，手機窄版的中心
       const stations = [
-        ['litho', tx("微影 圖形化", "Lithography"), 300, 58],
-        ['etch', tx("電漿 蝕刻", "Plasma Etch"), 80, 160],
-        ['implant', tx("離子佈植 摻雜", "Implantation"), 160, 322],
-        ['film', tx("薄膜 沉積", "Films CVD/ALD"), 440, 322],
-        ['metro', tx("SPC 良率控制", "SPC Yield"), 520, 160],
-        ['pack', tx("3D 異質封裝", "3D Packaging"), 712, 322]
+        ['litho', tx("微影 圖形化", "Lithography"), 300, 58, 200, 58],
+        ['etch', tx("電漿 蝕刻", "Plasma Etch"), 80, 160, 58, 160],
+        ['implant', tx("離子佈植 摻雜", "Implantation"), 160, 322, 92, 330],
+        ['film', tx("薄膜 沉積", "Films CVD/ALD"), 440, 322, 306, 330],
+        ['metro', tx("SPC 良率控制", "SPC Yield"), 520, 160, 334, 160],
+        ['pack', tx("3D 異質封裝", "3D Packaging"), 712, 322, 200, 438]
       ];
       const route = 'fill="none" stroke="#0f766e" stroke-width="2.2"';
-      viewportHtml = `
-        <svg viewBox="0 0 800 402" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體知識星系拓撲網絡圖', 'Knowledge Galaxy Topological Network')}">
-          <defs><marker id="glossaryRouteHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#0f766e"/></marker></defs>
+      const draw = narrow => {
+        const hub = narrow ? 200 : 300; // 窄版：六站往中間收，封裝移到最下面，離開迴圈的虛線沿右緣往下
+        return `
           <!-- 中心與各站的關聯線，從晶圓邊緣到小圖邊緣 -->
-          <g stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"><path d="M300 128V112M362 172L458 163M238 172L142 163M342 235L396 286M258 235L204 286" fill="none"/></g>
+          <g stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"><path d="${narrow ? 'M200 128V112M262 178L280 174M138 178L116 174M242 236L272 290M158 236L128 290' : 'M300 128V112M362 172L458 163M238 172L142 163M342 235L396 286M258 235L204 286'}" fill="none"/></g>
           <!-- 反覆繞行的路線 -->
           <g>
-            <path d="M236 52Q130 62 88 120" ${route} marker-end="url(#glossaryRouteHead)"/>
-            <path d="M72 216Q76 256 106 284" ${route} marker-end="url(#glossaryRouteHead)"/>
-            <path d="M222 330H376" ${route} marker-end="url(#glossaryRouteHead)"/>
-            <path d="M492 284Q524 256 526 218" ${route} marker-end="url(#glossaryRouteHead)"/>
-            <path d="M512 120Q470 62 366 52" ${route} marker-end="url(#glossaryRouteHead)"/>
-            <path d="M580 172Q690 186 710 282" ${route} stroke-dasharray="7 5" marker-end="url(#glossaryRouteHead)"/>
+            <path d="${narrow ? 'M142 54Q86 64 68 120' : 'M236 52Q130 62 88 120'}" ${route} marker-end="url(#glossaryRouteHead)"/>
+            <path d="${narrow ? 'M50 216Q50 262 68 290' : 'M72 216Q76 256 106 284'}" ${route} marker-end="url(#glossaryRouteHead)"/>
+            <path d="${narrow ? 'M150 340H246' : 'M222 330H376'}" ${route} marker-end="url(#glossaryRouteHead)"/>
+            <path d="${narrow ? 'M330 290Q348 256 344 218' : 'M492 284Q524 256 526 218'}" ${route} marker-end="url(#glossaryRouteHead)"/>
+            <path d="${narrow ? 'M332 120Q312 64 260 54' : 'M512 120Q470 62 366 52'}" ${route} marker-end="url(#glossaryRouteHead)"/>
+            <path d="${narrow ? 'M390 160Q395 160 395 168V420Q395 438 377 438H262' : 'M580 172Q690 186 710 282'}" ${route} stroke-dasharray="7 5" marker-end="url(#glossaryRouteHead)"/>
           </g>
           <!-- 中心：300mm 晶圓 -->
-          ${wafer(300, 190, 60, 9)}
-          <text x="300" y="272" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">${tx("300mm 晶圓", "300mm wafer")}</text>
-          <text x="300" y="290" text-anchor="middle" fill="#475569" font-size="13">${tx("全域拓撲核心", "Network hub")}</text>
-          ${stations.map(([key, name, x, y]) => `
+          ${wafer(hub, 190, 60, 9)}
+          <text x="${hub}" y="272" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">${tx("300mm 晶圓", "300mm wafer")}</text>
+          <text x="${hub}" y="290" text-anchor="middle" fill="#475569" font-size="13">${tx("全域拓撲核心", "Network hub")}</text>
+          ${stations.map(([key, name, wx, wy, nx, ny]) => [key, name, narrow ? nx : wx, narrow ? ny : wy]).map(([key, name, x, y]) => `
             <g transform="translate(${x - 52}, ${y - 32})">${DOMAIN_ART[key]()}</g>
             <text x="${x}" y="${y + 45}" text-anchor="middle" fill="#0f172a" font-size="13.5" font-weight="700">${name}</text>`).join('')}
+        `;
+      };
+      viewportHtml = `
+        <svg viewBox="0 0 800 402" data-phone="0 20 400 472" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體知識星系拓撲網絡圖', 'Knowledge Galaxy Topological Network')}">
+          <defs><marker id="glossaryRouteHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#0f766e"/></marker></defs>
+          ${twoWidths(draw)}
         </svg>
       `;
 
@@ -194,7 +212,7 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
       ];
 
       viewportHtml = `
-        <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('高頻半導體英語縮寫矩陣', 'Top Semiconductor Acronyms Matrix')}">
+        <svg viewBox="0 0 800 440" data-phone="201 8 398 28; ${[42, 240].flatMap(y => [15, 403].map(x => `${x} ${y - 1} 188 192 + ${x + 194} ${y - 1} 188 192`)).join('; ')}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('高頻半導體英語縮寫矩陣', 'Top Semiconductor Acronyms Matrix')}">
           <text x="400" y="27" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="750">${tx("工程師必備高頻英語縮寫矩陣", "Industry Acronyms · English / Traditional Chinese")}</text>
           ${topAcronyms.map((item, idx) => `
             <g transform="translate(${16 + (idx % 4) * 194}, ${42 + Math.floor(idx / 4) * 198})">

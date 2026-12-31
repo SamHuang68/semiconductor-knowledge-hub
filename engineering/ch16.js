@@ -6,15 +6,18 @@ import { box, shape, dot, line, go, rng } from '../pictorials/scenes.js';
 // 圖內文字：800 寬的圖一律 13 以上；顏色直接用淺色圖面的文字色
 const INK = '#0f172a', SLATE = '#334155', TEAL = '#0f766e', WARM = '#9a3412', BLUE = '#075985', LIGHT = '#0284c7', ION = '#6d28d9';
 const tx = (x, y, text, { fill = SLATE, size = 13, weight = 400, anchor = 'start' } = {}) => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${size}" font-weight="${weight}">${text}</text>`;
-const lines = (x, y, text, opts) => tx(x, y, svgTextLines(text, x, y, 17), opts);
+const lines = (x, y, text, opts, gap = 17) => tx(x, y, svgTextLines(text, x, y, gap), opts);
 const frame = h => box(['#ffffff', '#cbd5e1'], 8, 8, 784, h - 16, 8);
 // 分頁各用自己的 svg id：換分頁時整張圖換新，不沿用上一張圖留下的節點
-const svgOpen = (id, h, label) => `<svg id="${id}" viewBox="0 0 800 ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">${frame(h)}`;
+// phone：手機直排時的高度；draw(true) 用同一套畫法畫 400 寬的窄版，只換位置與斷行
+const svgOpen = (id, h, label, phone, draw) => `<svg id="${id}" viewBox="0 0 800 ${h}" data-phone="0 0 400 ${phone}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}"><g class="wide-only">${frame(h)}${draw(false)}</g><g class="phone-only" data-piece="0">${draw(true)}</g></svg>`;
 
 // 雙束 FIB：左邊是機台裡兩支束柱與傾斜的樣品，右邊四格是同一塊剖面依序的樣子。
 // 樣品傾斜 52°，表面正對離子束，離子束才能沿著薄片的側面往下削；電子束從斜上方看同一個側面。
-function drawFib(l, label) {
-  const PX = 152, PY = 318; // 兩束交會點，也就是薄片所在
+function drawFib(l, narrow) {
+  // 窄版：機台在上（電子束柱拉近一些），四格步驟縮小排成兩列放在下面
+  const at = (wide, slim) => (narrow ? slim : wide);
+  const PX = at(152, 155), PY = at(318, 234), COL = at(78, 34); // 兩束交會點，也就是薄片所在
   const column = (color, coil) => shape('steel', 'M-30 0H30V62L12 92H-12L-30 62Z') + box(coil, -22, 14, 12, 16, 2) + box(coil, 10, 14, 12, 16, 2) + box(coil, -20, 44, 10, 12, 2) + box(coil, 10, 44, 10, 12, 2) + line('M0 6V92', color, 2.4);
   // 每格剖面的原點在左上；矽面在 y=92，薄片在 x=95–105，缺陷藏在薄片裡
   const S = 92, W = 200, H = 178;
@@ -29,47 +32,49 @@ function drawFib(l, label) {
   const lamella = dy => `<g transform="translate(0 ${dy})">${box('si', 94, S, 12, 58)}${cap}${flaw}</g>`;
   const needle = dy => `<g transform="translate(0 ${dy})">${shape('w', `M108 ${S - 9}L190 ${S - 29}L192 ${S - 18}L110 ${S - 4}Z`)}${dot('w', 107, S - 6, 4, 1)}</g>`;
   const ions = xs => xs.map(([x, y]) => go(x, 8, x, y, ION, 2)).join('');
-  const cell = (x, y, body, caption) => `<g transform="translate(${x} ${y})"><rect width="200" height="${y > 100 ? 212 : 202}" rx="5" fill="#f8fafc" stroke="#cbd5e1"/><g transform="translate(6 2) scale(.94)">${body}</g>${caption}</g>`;
-  const X1 = 362, X2 = 586, Y1 = 18, Y2 = 244;
-  return svgOpen('ch16Fib', 472, label) + `
+  const X1 = at(362, 4), X2 = at(586, 210), Y1 = at(18, 344), Y2 = at(244, 558), CW = at(200, 186), M = CW / 2;
+  const cell = (x, y, body, caption) => `<g transform="translate(${x} ${y})"><rect width="${CW}" height="${y === Y2 ? at(212, 202) : at(202, 192)}" rx="5" fill="#f8fafc" stroke="#cbd5e1"/><g transform="translate(${at(6, 4)} 2) scale(${at('.94', '.89')})">${body}</g>${caption}</g>`;
+  return `
     <!-- 樣品台與樣品：表面垂直於離子束 -->
     <g transform="translate(${PX} ${PY}) rotate(52)">
       ${box('dark', -78, 34, 156, 16, 3)}${box('steel', -12, 50, 24, 22, 2)}
-      ${box('si', -66, 0, 132, 34, 1)}${box('dopN', -16, 0, 12, 12)}${box('dopN', 4, 0, 12, 12)}${box('w', -3, -4, 6, 5, 0, 1)}
+      ${box('si', -66, 0, 132, 34, 1)}${box('dopN', -22.5, 0, 17, 17)}${box('dopN', 5.5, 0, 17, 17)}${box('w', -4.2, -5.5, 8.4, 7, 0, 1)}
     </g>
     <!-- 電子束垂直往下，離子束從右上 52° 進來，兩束交在薄片上 -->
-    <g transform="translate(${PX} 78)">${column(LIGHT, ['#bae6fd', BLUE])}</g>
-    ${line(`M${PX} 170V${PY - 9}`, LIGHT, 2, '5 3')}
-    <g transform="translate(${PX} ${PY}) rotate(52)"><g transform="translate(0 -202)">${column(ION, ['#c4b5fd', ION])}</g>${line('M0 -110V-14', ION, 3)}<path d="M0 -5l-5 -11h10z" fill="${ION}"/></g>
-    ${tx(PX, 62, l('SEM 電子束柱 (監控)', 'SEM column (monitoring)'), { fill: BLUE, weight: 700, anchor: 'middle' })}
-    ${tx(340, 300, l('Ga⁺ FIB 離子柱', 'Ga⁺ FIB column'), { fill: ION, weight: 700, anchor: 'end' })}
-    <!-- 交會點放大到右邊 -->
-    <circle cx="${PX}" cy="${PY}" r="24" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+    <g transform="translate(${PX} ${COL})">${column(LIGHT, ['#bae6fd', BLUE])}</g>
+    ${line(`M${PX} ${COL + 92}V${PY - 10}`, LIGHT, 2, '5 3')}
+    <g transform="translate(${PX} ${PY}) rotate(52)"><g transform="translate(0 -202)">${column(ION, ['#c4b5fd', ION])}</g>${line('M0 -110V-14', ION, 3)}<path d="M0 -7l-5 -11h10z" fill="${ION}"/></g>
+    ${tx(PX, COL - at(16, 14), l('SEM 電子束柱 (監控)', 'SEM column (monitoring)'), { fill: BLUE, weight: 700, anchor: 'middle' })}
+    ${tx(PX + 188, PY - 18, l('Ga⁺ FIB 離子柱', 'Ga⁺ FIB column'), { fill: ION, weight: 700, anchor: 'end' })}
+    <!-- 交會點：薄片與兩側的坑，四格步驟畫的就是這裡 -->
+    <circle cx="${PX}" cy="${PY}" r="33" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
 
     ${cell(X1, Y1, solid(`H94V${S}H106`) + flaw + line(`M94 ${S}V${S + 58}H106V${S}`, '#64748b', 1, '3 3') + cap + [88, 100, 112].map(x => go(x, 34, x, S - 14, ION, 1.4)).join(''),
-      tx(100, 160, l('失效晶粒基底', 'Defective die area'), { fill: INK, anchor: 'middle' }) + tx(100, 189, l('Pt 保護帽層', 'Pt protective cap'), { fill: INK, weight: 750, anchor: 'middle' }))}
-    ${cell(X2, Y1, dug + cap + flaw + ions([[85, S + 60], [115, S + 60], [67, S + 42], [133, S + 42]]) + line(`M26 20L92 ${S + 40}`, LIGHT, 1.8, '5 3'),
-      tx(100, 189, l('離子掏空深坑', 'Ion-milled trench'), { fill: ION, weight: 700, anchor: 'middle' }))}
+      tx(M, at(160, 151), l('失效晶粒基底', 'Defective die area'), { fill: INK, anchor: 'middle' }) + tx(M, at(189, 180), l('Pt 保護帽層', 'Pt protective cap'), { fill: INK, weight: 750, anchor: 'middle' }))}
+    <!-- 電子束（虛線）與離子束夾 52°，與機台相同 -->
+    ${cell(X2, Y1, dug + cap + flaw + ions([[85, S + 60], [115, S + 60], [67, S + 42], [133, S + 42]]) + line(`M6 65L92 ${S + 40}`, LIGHT, 1.8, '5 3'),
+      tx(M, at(189, 180), l('離子掏空深坑', 'Ion-milled trench'), { fill: ION, weight: 700, anchor: 'middle' }))}
     ${cell(X1, Y2, freed + lamella(0) + needle(0),
-      lines(100, 186, l('奈米機械手臂（微針提取）', 'Micromanipulator\n(Omniprobe lift-out)'), { fill: INK, weight: 700, anchor: 'middle' }))}
+      lines(M, at(186, 177), l('奈米機械手臂（微針提取）', 'Micromanipulator\n(Omniprobe lift-out)'), { fill: INK, weight: 700, anchor: 'middle' }))}
     ${cell(X2, Y2, freed + lamella(-62) + needle(-62) + go(82, S + 30, 82, S - 12, TEAL, 2.4),
-      lines(100, 186, l('TEM 薄片\n（TEM Lamella，< 25nm）', 'TEM Lamella (< 25nm)'), { fill: BLUE, weight: 700, anchor: 'middle' }))}
+      lines(M, at(186, 177), l('TEM 薄片\n（TEM Lamella，< 25nm）', 'TEM Lamella (< 25nm)'), { fill: BLUE, weight: 700, anchor: 'middle' }))}
     <!-- 先後順序 -->
-    ${go(X1 + 203, Y1 + 100, X2 - 2, Y1 + 100, '#64748b', 2.4)}${go(X1 + 203, Y2 + 100, X2 - 2, Y2 + 100, '#64748b', 2.4)}
-    ${line(`M${X2 + 100} ${Y1 + 205}V${Y1 + 214}H${X1 + 100}`, '#64748b', 2.4)}<path d="M${X1 + 100} ${Y2 - 1}l-5 -9h10z" fill="#64748b"/>
-  </svg>`;
+    ${go(X1 + CW + 3, Y1 + 100, X2 - 2, Y1 + 100, '#64748b', 2.4)}${go(X1 + CW + 3, Y2 + 100, X2 - 2, Y2 + 100, '#64748b', 2.4)}
+    ${line(`M${X2 + M} ${Y2 - 21}V${Y2 - 12}H${X1 + M}`, '#64748b', 2.4)}<path d="M${X1 + M} ${Y2 - 1}l-5 -9h10z" fill="#64748b"/>`;
 }
 
 // HR-TEM：矽沿 <110> 看是成對的「啞鈴」原子柱，一格寬 a/√2、高 a；60 單位 = 1 nm，1.5 nm 的 HfO₂ 就是 90 單位
-function drawTem(l, label) {
-  const NM = 60, A = 0.543 * NM, B = A / Math.SQRT2, X0 = 24, X1 = 556, YT = 132, YB = YT + 1.5 * NM, YE = 444, HOLE = 452;
+function drawTem(l, narrow) {
+  // 窄版：原子尺度不變，只取較窄的一塊影像，標籤仍在影像右邊；「|」只在窄版斷行
+  const at = (wide, slim) => (narrow ? slim : wide), say = (y, text, opts) => { const s = text.replace(/ ?\|/g, narrow ? '\n' : m => m.slice(0, -1)); return s.includes('\n') ? lines(LX + 6, y, s, opts, at(17, 16)) : tx(LX + 6, y, s, opts); };
+  const NM = 60, A = 0.543 * NM, B = A / Math.SQRT2, X0 = at(24, 4), X1 = at(556, 270), LX = X1 + at(22, 16), G1 = at(300, 158), G2 = at(262, 120), MX = LX + at(94, 58), YT = 132, YB = YT + 1.5 * NM, YE = 444, HOLE = at(452, 202), GA = at('ch16TemGrainA', 'ch16TemGrainAN'), GB = at('ch16TemGrainB', 'ch16TemGrainBN');
   const r1 = rng(7), r2 = rng(31);
   // 原子柱用圓頭短線一次畫完，幾百個點只占一個節點
   const dots = pts => pts.map(([x, y]) => `M${x.toFixed(1)} ${y.toFixed(1)}h.01`).join('');
   const si = [];
   for (let r = 0, y = YB + 14; y < YE - 4; r++, y += A / 2) for (let x = X0 + 8 + (r % 2) * B / 2; x < X1 - 4; x += B) si.push([x, y - 4.1], [x, y + 4.1]);
   // 挑右下角一對來放大
-  const [px, py] = si.map(([x, y]) => [x, y + 4.1]).filter((_, i) => i % 2 === 0).sort((a, b) => Math.hypot(a[0] - 526, a[1] - 396) - Math.hypot(b[0] - 526, b[1] - 396))[0];
+  const [px, py] = si.map(([x, y]) => [x, y + 4.1]).filter((_, i) => i % 2 === 0).sort((a, b) => Math.hypot(a[0] - X1 + 30, a[1] - 396) - Math.hypot(b[0] - X1 + 30, b[1] - 396))[0];
   // 氧化鉿：非晶，重原子排列不規則；針孔附近沒有
   const hole = y => HOLE + 7 * Math.sin((y - YT) / 15) + 3 * Math.sin((y - YT) / 6);
   const hf = [];
@@ -80,12 +85,12 @@ function drawTem(l, label) {
   // 閘極金屬：兩顆晶粒，原子面方向不同
   const fringe = (a, b, k) => Array.from({ length: Math.ceil((b - a + 130) / 11) }, (_, i) => `M${(a - 65 + i * 11).toFixed(1)} 24l${k} ${YT - 24}`).join('');
   const side = s => Array.from({ length: 16 }, (_, i) => { const y = YT + i * 6; return `${(hole(y) + s * (7 + r2() * 3)).toFixed(1)} ${y}`; });
-  return svgOpen('ch16Tem', 468, label) + `
-    <defs><clipPath id="ch16TemGrainA"><path d="M${X0} 24H300L262 ${YT}H${X0}Z"/></clipPath><clipPath id="ch16TemGrainB"><path d="M300 24H${X1}V${YT}H262Z"/></clipPath></defs>
+  return `
+    <defs><clipPath id="${GA}"><path d="M${X0} 24H${G1}L${G2} ${YT}H${X0}Z"/></clipPath><clipPath id="${GB}"><path d="M${G1} 24H${X1}V${YT}H${G2}Z"/></clipPath></defs>
     <rect x="${X0}" y="24" width="${X1 - X0}" height="${YT - 24}" fill="#a3b0bf"/>
-    <g clip-path="url(#ch16TemGrainA)"><path d="${fringe(X0, 300, -48)}" stroke="#8391a4" stroke-width="4" fill="none"/></g>
-    <g clip-path="url(#ch16TemGrainB)"><path d="${fringe(262, X1, 34)}" stroke="#8391a4" stroke-width="4" fill="none"/></g>
-    ${line(`M300 24L262 ${YT}`, '#5b6b7e', 1.6)}
+    <g clip-path="url(#${GA})"><path d="${fringe(X0, G1, -48)}" stroke="#8391a4" stroke-width="4" fill="none"/></g>
+    <g clip-path="url(#${GB})"><path d="${fringe(G2, X1, 34)}" stroke="#8391a4" stroke-width="4" fill="none"/></g>
+    ${line(`M${G1} 24L${G2} ${YT}`, '#5b6b7e', 1.6)}
     <rect x="${X0}" y="${YT}" width="${X1 - X0}" height="${YB - YT}" fill="#ddd6f3"/>
     <path d="${dots(hf)}" stroke="#7c6bb0" stroke-width="7.4" stroke-linecap="round" fill="none"/>
     <rect x="${X0}" y="${YB}" width="${X1 - X0}" height="${YE - YB}" fill="#eef2f5"/>
@@ -96,20 +101,19 @@ function drawTem(l, label) {
     <rect x="${X0}" y="24" width="${X1 - X0}" height="${YE - 24}" fill="none" stroke="#475569" stroke-width="1.6"/>
 
     <!-- 標籤都在影像外面 -->
-    ${line(`M${X1} 72H578`, '#94a3b8', 1.2)}
-    ${tx(584, 76, l('閘極', 'Gate'), { fill: INK, weight: 700 })}
-    ${line(`M${HOLE + 30} 144L530 112H578`, '#c2410c', 1.4)}
-    ${tx(584, 116, l('針孔示意', 'Pinhole illustration'), { fill: WARM, weight: 800 })}
-    ${tx(584, 134, l('機制未確認', 'Mechanism unconfirmed'), { fill: WARM })}
-    ${line(`M564 ${YT + 1}H572V${YB - 1}H564M572 ${YB - 28}H578`, ION, 1.8)}
-    ${lines(584, YB - 32, l('High-k 閘極介電層\n(1.5nm HfO₂)', 'High-k gate dielectric\n(1.5nm HfO₂)'), { fill: ION, weight: 700 })}
-    ${line(`M${X1} 330H578`, '#94a3b8', 1.2)}
-    ${lines(584, 326, l('單晶矽基底原子柱陣列\n<110>', 'Single-crystal Si lattice\ncolumns <110>'), { fill: INK })}
+    ${line(`M${X1} 72H${LX}`, '#94a3b8', 1.2)}
+    ${say(76, l('閘極', 'Gate'), { fill: INK, weight: 700 })}
+    ${line(`M${HOLE + 30} 144L${HOLE + at(78, 50)} 112H${LX}`, '#c2410c', 1.4)}
+    ${say(116, l('針孔示意', 'Pinhole |illustration'), { fill: WARM, weight: 800 })}
+    ${say(at(134, l(134, 150)), l('機制未確認', 'Mechanism |unconfirmed'), { fill: WARM })}
+    ${line(`M${LX - at(14, 11)} ${YT + 1}H${LX - 6}V${YB - 1}H${LX - at(14, 11)}M${LX - 6} ${YB - 28}H${LX}`, ION, 1.8)}
+    ${say(YB - at(32, l(32, 34)), l('High-k 閘極|介電層\n(1.5nm HfO₂)', 'High-k gate |dielectric\n(1.5nm HfO₂)'), { fill: ION, weight: 700 })}
+    ${line(`M${X1} 330H${LX}`, '#94a3b8', 1.2)}
+    ${say(at(326, 319), l('單晶矽基底|原子柱陣列\n<110>', 'Single-crystal |Si lattice\ncolumns <110>'), { fill: INK })}
     <!-- 放大一對原子柱 -->
-    <circle cx="672" cy="396" r="34" fill="#eef2f5" stroke="#475569" stroke-width="1.6"/>
-    <path d="M672 383h.01M672 409h.01" stroke="#66788c" stroke-width="21" stroke-linecap="round"/>
-    ${line(`M${(px + 10).toFixed(1)} ${py.toFixed(1)}L637 ${(py > 396 ? 398 : 394)}`, '#94a3b8', 1.2)}<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="10" fill="none" stroke="${TEAL}" stroke-width="2"/>
-  </svg>`;
+    <circle cx="${MX}" cy="396" r="34" fill="#eef2f5" stroke="#475569" stroke-width="1.6"/>
+    <path d="M${MX} 383h.01M${MX} 409h.01" stroke="#66788c" stroke-width="21" stroke-linecap="round"/>
+    ${line(`M${(px + 10).toFixed(1)} ${py.toFixed(1)}L${MX - 35} ${(py > 396 ? 398 : 394)}`, '#94a3b8', 1.2)}<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="10" fill="none" stroke="${TEAL}" stroke-width="2"/>`;
 }
 
 export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
@@ -212,6 +216,10 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
       const notchY = 180 + Math.sqrt(170 * 170 - notchHalf * notchHalf);
       const waferPath = `M ${180 - notchHalf},${notchY.toFixed(2)} A 170 170 0 1 1 ${180 + notchHalf},${notchY.toFixed(2)} L 180,${(350 - notchDepth).toFixed(2)} Z`;
 
+      // 英文第一行比手機直排的寬度還長，直排時多斷一行
+      const dieNote = lang === 'en' ? `die ${dieArea} mm² · ${dies.length} whole dies drawn to scale` : `晶粒 ${dieArea} mm² · 按比例畫出 ${dies.length} 顆完整晶粒`;
+      const caption = rows => rows.map((row, i) => `<text x="180" y="${368 + i * 16}" text-anchor="middle" fill="#64748b" font-size="13">${row}</text>`).join('');
+
       let patternName = '';
       let patternCause = '';
       let patternAction = '';
@@ -239,15 +247,15 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
 
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? "Five wafer-pattern examples with separate analytical yield models" : "五種晶圓圖樣示例與獨立解析良率模型"}">
+        <!-- 手機直排：晶圓圖與良率算式跟著滑桿變，放在「=」之前；圖樣按鈕與說明卡接在下面 -->
+        <svg viewBox="0 0 800 420" data-phone="40 38 400 ${lang === 'en' ? 397 : 381}; 450 316 316 66; =; 450 46 316 84; 450 132 316 88; 450 224 316 88" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? "Five wafer-pattern examples with separate analytical yield models" : "五種晶圓圖樣示例與獨立解析良率模型"}">
           <!-- 左側：300mm 晶圓圖繪製區 -->
           <g transform="translate(60, 30)">
             <!-- 晶圓邊界圓形 (Notch 缺口位於下方) -->
             <path d="${waferPath}" fill="#c7d2dc" stroke="#475569" stroke-width="1.8" stroke-linejoin="round"/>
             <!-- 2.37.4：3 mm 邊緣排除線（虛線）；所有晶粒都在線內 -->
             <circle cx="180" cy="180" r="${rLimit.toFixed(2)}" fill="none" stroke="#9a3412" stroke-width="1.2" stroke-dasharray="4 3"/>
-            <text x="180" y="368" text-anchor="middle" fill="#64748b" font-size="13">${lang === 'en' ? '300 mm wafer, notch at bottom · dashed line = 3 mm edge exclusion' : '300 mm 晶圓，缺口朝下 · 虛線為 3 mm 邊緣排除'}</text>
-            <text x="180" y="384" text-anchor="middle" fill="#64748b" font-size="13">${lang === 'en' ? `die ${dieArea} mm² · ${dies.length} whole dies drawn to scale` : `晶粒 ${dieArea} mm² · 按比例畫出 ${dies.length} 顆完整晶粒`}</text>
+            ${lang === 'en' ? `<g class="wide-only">${caption(['300 mm wafer, notch at bottom · dashed line = 3 mm edge exclusion', dieNote])}</g><g class="phone-only">${caption(['300 mm wafer, notch at bottom ·', 'dashed line = 3 mm edge exclusion', dieNote])}</g>` : caption(['300 mm 晶圓，缺口朝下 · 虛線為 3 mm 邊緣排除', dieNote])}
 
             <!-- 動態晶粒陣列 (Die Grid) -->
             ${dies.map(d => `
@@ -338,7 +346,7 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
 
       footerNote = t.ch16_wafermap_desc;
     } else if (activeTab === 'fib') {
-      viewportHtml = drawFib(l, l('雙束 FIB 製備教學示意，非按比例', 'Dual-beam FIB preparation teaching schematic, not to scale'));
+      viewportHtml = svgOpen('ch16Fib', 472, l('雙束 FIB 製備教學示意，非按比例', 'Dual-beam FIB preparation teaching schematic, not to scale'), 764, narrow => drawFib(l, narrow));
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">
@@ -360,7 +368,7 @@ export function renderYieldFailureAnalysisObject(container, lang = 'zh') {
 
       footerNote = t.ch16_fib_desc;
     } else if (activeTab === 'tem') {
-      viewportHtml = drawTem(l, l('HR-TEM 晶格與針孔教學示意；機制未確認', 'HR-TEM lattice and pinhole teaching schematic; mechanism unconfirmed'));
+      viewportHtml = svgOpen('ch16Tem', 468, l('HR-TEM 晶格與針孔教學示意；機制未確認', 'HR-TEM lattice and pinhole teaching schematic; mechanism unconfirmed'), 450, narrow => drawTem(l, narrow));
 
       dashboardHtml = `
         <div class="eng-obj-metric-card">

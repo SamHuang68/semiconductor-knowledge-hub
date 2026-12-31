@@ -591,7 +591,7 @@ async function main() {
         for (let idx = 0; idx < tileCount; idx++) {
           await page.locator('#labsStageBody .labs-pattern-tile').nth(idx).click();
           const clipErrs = await page.evaluate(tileIdx => {
-            const svg = document.querySelector('#labsStageBody svg');
+            const svg = document.querySelector('#labsStageBody .labs-svg-scroll svg'); // 第一個 svg 是按鈕上的小圖
             if (!svg) return [`defect_patterns[${tileIdx}] 缺少 svg`];
             const sr = svg.getBoundingClientRect();
             const errs = [];
