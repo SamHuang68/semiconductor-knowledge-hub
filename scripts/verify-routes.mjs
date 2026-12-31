@@ -587,7 +587,10 @@ check('手機轉橫看模型，分頁列還在畫面上，點分頁時不移動�
   const seeModel = async (route, selector, top) => {
     await go(page, route);
     await loadModel(page);
-    await page.evaluate(([target, y]) => window.scrollBy({ top: document.querySelector(target).getBoundingClientRect().top - y, behavior: 'instant' }), [selector, top]);
+    await page.evaluate(([target, y]) => {
+      window.dispatchEvent(new WheelEvent('wheel')); // 讀者捲動時會有這個動作，記住位置的程式才會放手；沒有它，模型剛載入時會被拉回下方的段落
+      window.scrollBy({ top: document.querySelector(target).getBoundingClientRect().top - y, behavior: 'instant' });
+    }, [selector, top]);
     await settled(page);
   };
   for (const route of ['ch04', 'ch05']) {
