@@ -501,7 +501,7 @@
     html { scroll-behavior: auto; }
     *, *::before, *::after {
       animation-duration: .01ms !important; /* Exception: prefers-reduced-motion suppression */
-      transition-duration: .01ms !important; /* Exception: prefers-reduced-motion suppression */
+      transition-duration: 0s !important; /* Exception: prefers-reduced-motion suppression；給 .01ms 會讓每個元素的樣式晚一格才變，量寬度就量錯 */
     }
   }
   @media print {

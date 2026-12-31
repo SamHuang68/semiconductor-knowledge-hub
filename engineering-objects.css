@@ -190,7 +190,7 @@
   .eng-obj-card { border-inline: 0; border-radius: 0; }
 }
 .eng-obj-viewport svg[data-stacked] { --wide-only: none; --phone-only: inline; }
-/* 重畫時要量到還沒搬動的位置；減少動態效果的設定會給每個元素 .01ms 的轉場，量到的會是舊位置，圖的寬度也會晚一格才變 */
+/* 重畫時要量到還沒搬動的位置；圖形有轉場時，量到的會是舊位置 */
 .eng-obj-viewport svg[data-stacked], .eng-obj-viewport svg[data-stacked] * { transition: none !important; }
 
 .engineering-object-mount { scroll-margin-top: calc(var(--header-height, 64px) + 24px); }

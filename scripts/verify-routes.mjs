@@ -881,12 +881,14 @@ for (const lang of ['zh', 'en']) for (const [half, chapters] of [['前半', CHAP
       let count = 0;
       for (let i = 0; i < Math.max(1, tabs().length); i += 1) {
         tabs()[i]?.click();
+        const first = card.querySelector('.eng-obj-viewport').clientWidth; // 換分頁當下就要是最後的寬度，不能晚一格才變
         const ranges = () => [...card.querySelectorAll('input[type="range"]:not([data-diagram-input])')];
         for (const end of ranges().length ? ['min', 'max'] : ['']) {
           if (end) for (let k = 0; k < ranges().length; k += 1) { ranges()[k].value = ranges()[k][end]; ranges()[k].dispatchEvent(new Event('input', { bubbles: true })); }
           await frame();
           const viewport = card.querySelector('.eng-obj-viewport'), at = `第 ${i + 1} 個分頁${end ? `（滑桿 ${end}）` : ''}`;
           if (viewport.scrollWidth > viewport.clientWidth + 1) out.push(`${at}要左右滑`);
+          if (first !== viewport.clientWidth) out.push(`${at}剛換過來時寬 ${first}px，之後才變 ${viewport.clientWidth}px`);
           if (viewport.dataset.view !== 'stack') { out.push(`${at}沒有直排`); continue; }
           count += 1;
           // 同樣的數值再畫一次，搬動與收起的圖形要一樣
