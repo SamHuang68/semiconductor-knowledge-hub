@@ -147,6 +147,7 @@ function smallestText(svgs) {
     const outer = svg.getScreenCTM();
     const outerScale = outer ? Math.hypot(outer.a, outer.b) : 1;
     for (const text of svg.querySelectorAll('text')) {
+      if (svg.dataset.stacked && text.closest('.wide-only')) continue;
       const matrix = text.getScreenCTM();
       const localScale = matrix && outerScale ? Math.hypot(matrix.a, matrix.b) / outerScale : 1;
       const size = parseFloat(getComputedStyle(text).fontSize) * localScale;
@@ -185,7 +186,8 @@ function updateView(container, state, view, requestedScale, center = true, refre
   if (shown === 'auto' && svgs.every(svg => svg.dataset.phone)) {
     svgs.forEach(stackDiagram);
     shown = 'stack';
-    scale = viewport.clientWidth / STACK_WIDTH;
+    // 字不小於 11px：375px 以上的手機整段放得下，更窄的螢幕留一小段左右滑動
+    scale = Math.max(viewport.clientWidth / STACK_WIDTH, 11 / smallestText(svgs));
   }
   const changed = reading.shown !== shown || Math.abs(reading.scale - scale) > .00001;
   const originalScroll = {left: viewport.scrollLeft, top: viewport.scrollTop};
@@ -206,7 +208,7 @@ function updateView(container, state, view, requestedScale, center = true, refre
   const help = container.querySelector('.eng-diagram-help');
   const message = help && helpText(shown, help.dataset.lang === 'en');
   if (help && help.textContent !== message) help.textContent = message;
-  const position = shown === 'fit' || shown === 'stack' || !center ? {left: 0, top: 0} : start ? {left: (Math.max(...svgs.map(svg => svg.viewBox.baseVal.width)) * scale - viewport.clientWidth) / 2, top: 0} : changed ? {left: x * scale - viewport.clientWidth / 2, top: y * scale - viewport.clientHeight / 2} : originalScroll;
+  const position = shown === 'fit' || (shown === 'stack' && changed) || !center ? {left: 0, top: 0} : start ? {left: (Math.max(...svgs.map(svg => svg.viewBox.baseVal.width)) * scale - viewport.clientWidth) / 2, top: 0} : changed ? {left: x * scale - viewport.clientWidth / 2, top: y * scale - viewport.clientHeight / 2} : originalScroll;
   viewport.scrollTo({...position, behavior: 'instant'});
   if (reading.frame && (!refresh || changed)) {
     cancelAnimationFrame(reading.frame);

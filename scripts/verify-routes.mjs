@@ -920,6 +920,42 @@ for (const lang of ['zh', 'en']) for (const [half, chapters] of [['前半', CHAP
   return failures.concat(page.errors);
 });
 
+check('更窄的手機上，模型圖內的字仍不小於 11px；直排時複製的 SVG 和桌機比例相同（4.9.0）', async () => {
+  const failures = [], copied = {};
+  for (const [name, viewport] of [['桌機', DESKTOP], ['360px', { width: 360, height: 640 }], ['320px', { width: 320, height: 568 }]]) {
+    const page = await open({ viewport, touch: viewport !== DESKTOP });
+    for (const id of ['ch14', 'ch21']) {
+      await go(page, id);
+      await loadModel(page);
+      const found = await page.evaluate(async phone => {
+        const card = document.querySelector('.engineering-object-mount .eng-obj-card'), out = [], boxes = [];
+        const wait = () => new Promise(resolve => setTimeout(resolve, 200));
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async code => { boxes.push(code.match(/viewBox="([^"]+)"/)[1]); } } });
+        const tabs = () => [...card.querySelectorAll('.eng-obj-tab:is([data-tab], [data-gen], [data-step])')];
+        for (let i = 0; i < tabs().length; i += 1) {
+          tabs()[i].click();
+          await wait();
+          const viewport = card.querySelector('.eng-obj-viewport');
+          if (phone) {
+            if (viewport.dataset.view !== 'stack') out.push(`第 ${i + 1} 個分頁沒有直排`);
+            const small = [...viewport.querySelectorAll('text')].filter(t => t.textContent.trim() && !t.closest('.wide-only')).map(t => { const m = t.getScreenCTM(); return parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b); }).filter(px => px < 10.95);
+            if (small.length) out.push(`第 ${i + 1} 個分頁有 ${small.length} 段字小於 11px，最小 ${Math.min(...small).toFixed(1)}px`);
+            if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`第 ${i + 1} 個分頁把整頁撐寬了`);
+          }
+          card.querySelector('[data-action="copy-svg"]').click();
+          await wait();
+        }
+        return { out, boxes };
+      }, viewport !== DESKTOP);
+      failures.push(...found.out.map(text => `${name} ${id} ${text}`));
+      copied[id] ||= found.boxes.join('；');
+      if (!found.boxes.length || found.boxes.join('；') !== copied[id]) failures.push(`${name} ${id} 複製的 SVG 是 ${found.boxes.join('；') || '（無）'}，桌機是 ${copied[id]}`);
+    }
+    failures.push(...page.errors);
+  }
+  return failures;
+});
+
 check('手機打開靜態章節頁，圖也改成直排，不用左右滑（4.9.0）', async () => {
   const page = await open({ viewport: PHONE_WITH_BARS, touch: true });
   const failures = [];
