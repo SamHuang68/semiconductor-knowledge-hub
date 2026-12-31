@@ -286,7 +286,7 @@ function cmpClauses(spec, en, kit) {
   const bottom = top + H + 30;
   svg += card(16, py, 608, bottom - py, '#ffffff', AMBER) + band;
   // 手機直排：展開虛線改從第三張卡片下緣拉到下面三步研磨的整段寬度
-  svg += `<g class="phone-only"><path d="M28 1000L12 1017M152 1000L332 1017" fill="none" stroke="${AMBER}" stroke-dasharray="4 3"/><path d="M12 1017H332" stroke="${AMBER}" stroke-width="1.4"/></g>`;
+  svg += `<g class="phone-only"><path d="M28 999L12 1017M152 999L332 1017" fill="none" stroke="${AMBER}" stroke-dasharray="4 3"/><path d="M12 1027V1017H332V1027" fill="none" stroke="${AMBER}" stroke-width="1.4"/></g>`;
   return { svg, height: bottom + 10 };
 }
 

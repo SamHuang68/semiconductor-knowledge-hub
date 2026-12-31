@@ -102,7 +102,7 @@ function cleanroom(tx, { isoClass, laminarVelocity: v, ach, residenceTime, delta
   (narrow ? [[23, -90], [387, -90]] : [[41, -90], [769, -90]]).forEach(([x, r]) => { out += T(x, ry, tx('回風夾道 ↑', 'Return-air chase ↑'), BLUE, 'middle', 600).replace('<text', `<text transform="rotate(${r} ${x} ${ry})" dominant-baseline="auto"`).replace('↑', `<tspan rotate="${-r}">↑</tspan>`); }); // 字轉了 90 度，箭頭要轉回來才是向上
   const [bx, by, bw] = narrow ? [100, 431, 296] : [508, 389, 276];
   return out + T(narrow ? 200 : 24, narrow ? 494 : 415, tx('穿孔地板與回風路徑示意；實際氣流須驗證', 'Perforated Floor &amp; Return Path; Validate Actual Airflow'), INK2, narrow ? 'middle' : 'start')
-    + box(['#f0f9ff', '#7dd3fc'], bx, by, bw, 43, 5, 1) + T(bx + bw / 2, by + 18, 'C_n = 10^N · (0.1 / D)^2.08', BLUE, 'middle', 700) + T(bx + bw / 2, by + 35, `ACH = (v × 3600) / H · ΔP = +${deltaP} Pa`, INK2, 'middle');
+    + box(['#f0f9ff', '#7dd3fc'], bx, by, bw, 43, 5, 1) + T(bx + bw / 2, by + 18, 'C_n = 10^N · (0.1 / D)^2.08', BLUE, 'middle', 700) + T(bx + bw / 2, by + 35, `ACH = (v × 3600) / H${tx('；', '; ')}ΔP = +${deltaP} Pa`, INK2, 'middle');
 }
 
 // narrow：手機直排用的 400 寬版，左右兩段改成上下兩段：上段天車把晶圓盒放上裝載埠，下段開門取片

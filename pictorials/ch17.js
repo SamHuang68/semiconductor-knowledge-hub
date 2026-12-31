@@ -405,11 +405,11 @@ function r2rPoison(spec, en, kit) {
   let yy = gy + 46;
   rows.forEach((r, i) => { band += `<circle cx="${gx + 14}" cy="${yy - 4}" r="2.6" fill="${TEAL}"/>` + para(gx + 23, yy, r, gw - 34, 11, INK_2, 'start').svg; yy += rp[i].height + 6; });
   band += arrow(gx + gw + 3, cy, gx + gw + 16, cy, TEAL, 1.8) + knob(gx + gw + 32, cy, 14, 12, TEAL) + arrow(gx + gw + 48, cy, gx + gw + 61, cy, TEAL, 1.8) + waferTop(gx + gw + 81, cy, 18, TEAL_XL, TEAL) + tick(gx + gw + 81, cy, 1.3);
-  band += `<path class="wide-only" d="M${bx + bw} ${by + 24}H${cxL - 8}V${yu}H${cxL + 4}M${bx + bw} ${by + 42}H${cxL - 8}V${cy}H${cxL + 4}" fill="none" stroke="${RED}" stroke-width="1.8" stroke-linejoin="round"/><path class="phone-only" d="M${cxL + 238} ${yu - 53}H${cxL - 2}V${cy}H${cxL + 4}M${cxL - 2} ${yu}H${cxL + 4}" fill="none" stroke="${RED}" stroke-width="1.8" stroke-linejoin="round"/><g class="phone-only">${arrow(bx + bw / 2, by + 68, bx + bw / 2, sy + 82, RED, 1.8)}</g>`; // 手機：讀值框往下接到橫線，再分成兩路
+  band += `<path class="wide-only" d="M${bx + bw} ${by + 24}H${cxL - 8}V${yu}H${cxL + 4}M${bx + bw} ${by + 42}H${cxL - 8}V${cy}H${cxL + 4}" fill="none" stroke="${RED}" stroke-width="1.8" stroke-linejoin="round"/><path class="phone-only" d="M${cxL + 237.5} ${yu - 57}V${yu - 53}H${cxL - 2}V${cy}H${cxL + 4}M${cxL - 2} ${yu}H${cxL + 4}" fill="none" stroke="${RED}" stroke-width="1.8" stroke-linejoin="round"/><path class="phone-only" d="M${bx + bw / 2} ${by + 68}V${sy + 92}" stroke="${RED}" stroke-width="1.8"/>`; // 手機：讀值框往下接到橫線，再分成兩路
   const bottom = Math.max(gy + gh, sy + 90) + 14;
   svg += card(16, py, 608, bottom - py, '#ffffff', AMBER) + band;
   // 手機：先是案例卡片，其次是假讀值怎麼來，最後兩條路各成一段
-  const phone = `${tree.phone};20 ${py + 8} 236 ${sy + 82 - py};${cxL - 5} ${yu - 55} 345 ${(gy + gh + 1 - yu + 55).toFixed(1)}`;
+  const phone = `${tree.phone};20 ${py + 8} 236 ${sy + 82 - py};^${cxL - 5} ${yu - 55} 345 ${(gy + gh + 1 - yu + 55).toFixed(1)}`;
   return { svg, height: bottom + 12, phone };
 }
 

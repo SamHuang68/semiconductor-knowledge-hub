@@ -75,13 +75,13 @@ function cut(list, depth = 0) {
 }
 
 // 個別指定的切法寫在圖的 data-phone："x y 寬 高" 是一段，後面可再加縮放倍率（字級要先放大補回來）；以「;」換列；同一列並排用「+」，並排且有箭頭用「>」；
-// 列首的「v」表示上面有向下的箭頭，「v@x 」指定箭頭落在窄版的哪個橫座標、「v@起-落 」連起點也指定（一段裡有兩個場景時，從後一個出發、指到先發生的那個）；整串以「loop;」開頭表示最後一列接回第一列；「none」表示不切。
+// 列首的「^」表示緊接上一段、不留間隔，兩段的線才接得起來；「v」表示上面有向下的箭頭，「v@x 」指定箭頭落在窄版的哪個橫座標、「v@起-落 」連起點也指定（一段裡有兩個場景時，從後一個出發、指到先發生的那個）；整串以「loop;」開頭表示最後一列接回第一列；「none」表示不切。
 function parse(text) {
   const loop = text.startsWith('loop;');
   const rows = text.slice(loop ? 5 : 0).split(';').map(row => {
-    const cells = row.trim().replace(/^v(@[\d.-]+)?\s*/, '').split(/[+>]/).map(cell => cell.trim().split(/\s+/).map(Number)).map(([x, y, w, h, k = 1]) => ({ x0: x, y0: y, x1: x + w, y1: y + h, k }));
+    const cells = row.trim().replace(/^(\^|v(@[\d.-]+)?)\s*/, '').split(/[+>]/).map(cell => cell.trim().split(/\s+/).map(Number)).map(([x, y, w, h, k = 1]) => ({ x0: x, y0: y, x1: x + w, y1: y + h, k }));
     const at = row.match(/^\s*v@(?:([\d.]+)-)?([\d.]+)/) || [];
-    return { cells, down: /^\s*v/.test(row), from: Number(at[1]) || 175, to: Number(at[2]) || 175, arrow: row.includes('>') };
+    return { cells, join: /^\s*\^/.test(row), down: /^\s*v/.test(row), from: Number(at[1]) || 175, to: Number(at[2]) || 175, arrow: row.includes('>') };
   });
   return { rows, loop };
 }
@@ -121,7 +121,8 @@ function build(figure) {
       const { from = 175, to = 175 } = row;
       out += `<path d="M${from} ${y - 5}${Math.abs(from - to) > 1 ? `v4H${to}v6` : 'v10'}" stroke="${LINE}" stroke-width="1.8" fill="none"/><path d="M${to} ${y + 11}l-4.5 -7h9z" fill="${LINE}"/>`;
       y += 16;
-    } else if (i) y += 5;
+    } else if (row.join) y -= 11; // 抵掉上一段的間隔 8 與上下各 1.5 的留邊
+    else if (i) y += 5;
     const sizes = row.cells.map(p => [(p.x1 - p.x0 + 3) * (p.k || 1), (p.y1 - p.y0 + 3) * (p.k || 1)]), gap = row.arrow ? 23 : 12, tall = Math.max(...sizes.map(s => s[1]));
     let x = (350 - sizes.reduce((sum, s) => sum + s[0], gap * (sizes.length - 1))) / 2;
     row.cells.forEach((p, k) => {

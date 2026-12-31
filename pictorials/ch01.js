@@ -48,7 +48,7 @@ function cleanroom(spec, en, kit) {
   const small = para(532, 52 + efem.height, L('smallSpace'), 150, 10.5, TEAL, 'middle', 600);
   svg += efem.svg + small.svg + `<path d="M485 ${52 + efem.height + small.height - 6} V106" stroke="${MUTED}" stroke-dasharray="2 2"/>`;
   const opened = para(462, 230, L('opened'), 180, 10.5, INK_2);
-  svg += opened.svg + `<path d="M462.5 199 V217" stroke="${MUTED}" stroke-dasharray="2 2"/>`;
+  svg += opened.svg + `<path d="M462.5 199 V213" stroke="${MUTED}" stroke-dasharray="2 2"/>`;
   // 圖例：淺色＝整個廠房，深色＝晶圓經過的地方；只跟右欄對齊，不受左欄高度影響
   const legendY = 230 + opened.height + 4;
   const lightNote = para(352, legendY + 10, L('wholeBuilding'), 250, 10.5, INK_2, 'start');
