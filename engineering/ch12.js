@@ -414,7 +414,7 @@ export function renderTransistor3DObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'BSPDN & 3D Devices' : '背面供電與單石 3D 電晶體'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'BSPDN & Monolithic 3D Transistors' : '背面供電與單石 3D 電晶體'}</div>
             <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">PowerVia · SPR · BSPDN · CFET</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Intel PowerVia (nTSV), TSMC SPR (A16), Samsung BSPDN, 3D CFET' : '含 Intel PowerVia (nTSV)、TSMC SPR、Samsung BSPDN、CFET 垂直堆疊'}</div>
           </div>

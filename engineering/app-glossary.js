@@ -284,7 +284,7 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? `${termCount} Terms · 75+ Laws · 75 Failure Modes` : `${termCount} 筆術語 · 75+ 項定律 · 75 項失效模式`}</div>
-            <div class="eng-obj-metric-note">${lang === 'en' ? `Cross-links ${termCount} glossary terms to 75+ equations & 75 fab failure modes` : `將 ${termCount} 條標準名詞雙向對映至全書 25 章物理定律與 75 項現場失效排查對策`}</div>
+            <div class="eng-obj-metric-note">${lang === 'en' ? `Cross-links ${termCount} glossary terms to 75+ equations & 75 fab failure modes` : `將 ${termCount} 條標準名詞雙向對映至全書 25 章物理定律與 75 項現場失效模式`}</div>
           </div>
         </div>
 

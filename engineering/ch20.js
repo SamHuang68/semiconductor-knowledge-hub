@@ -347,7 +347,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
           <div class="eng-obj-metric-note">${lang === 'en' ? "16.5 times the life without underfill" : "相較無填膠約 16.5 倍壽命"}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? 'Underfill Processes' : '三大底部填充製程'}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? 'Three Underfill Processes' : '三大底部填充製程'}</div>
           <div class="eng-obj-metric-value" style="font-size: 15px;">CUF · TC-NCF · MR-MUF</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? 'Capillary Underfill (CUF), Non-Conductive Film (NCF), Molded Underfill (MUF)' : '毛細點膠 (CUF)、熱壓非導電膜 (NCF) 與巨量回焊模塑填膠 (MR-MUF)'}</div>
         </div>
