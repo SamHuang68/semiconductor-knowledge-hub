@@ -68,9 +68,10 @@ assert.match(packaging.boundary, /並列選項.*並非先後步驟/, '比較應�
 // 4.2.0 (Phase 3)：glossary-data.js 依 2025–2026 前沿半導體製造四大缺口補齊 7 筆雙語術語（ADC、CFET、Forksheet FET、LSI、PFAS、POU Abatement、Silver Sintering，245 → 252 筆），
 // 原有 245 筆條目與 43 筆行話完整保留，基準由 8e505a7a… 更新為 3b001b5c…。
 // 4.2.2：glossary-data.js 只改 Forksheet FET 與 PFAS 兩筆的說明文字（desc 三欄），其餘 250 筆與行話未動，基準由 3b001b5c… 更新為 7a964397…。
+// 4.9.2：glossary-data.js 只改「覆晶」說明的「凸塊條例涵蓋」為「凸塊種類涵蓋」（desc、descZh 兩欄），其他一字未動，基準由 7a964397… 更新為 5c5dd1b5…。
 const sourceHashes = {
   'fab-flow.js': 'dc0dceebcd8621ee0c7343fad6f50d94bd45964fb09edbaa6187b43cf92f4344',
-  'glossary-data.js': '7a964397f3c0010cd60658289163cb42e20bbbb1c3ed5a42a60c13ef719e7bc3'
+  'glossary-data.js': '5c5dd1b5c70491c8e39a5a5034c5c37efe861bef54b6c7c6557a212590f75777'
 };
 for (const [file, expected] of Object.entries(sourceHashes)) {
   const source = readFileSync(new URL(`../data/${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -112,7 +113,9 @@ const chapterDigest = createHash('sha256').update(CHAPTERS_DATA.map(c => JSON.st
 // 4.3.0：4.2.0 新增的 15 個 H3 小節（Sam 2026-12-29「做第三批」）長段拆短並補來源，中英同步；ch04 的 PFAS 小節移到「微影的流程」一節最後，標題與錨點不變；
 // ch01 更正「外購電力占比最大」只在廠區自身排放內成立，整條價值鏈是 Scope 3 最大。已逐段與 4.2.2 比對，只有這些段落不同，其餘 14 章未動，
 // 基準由 d4249340… 更新為 d049f97b…。
-assert.equal(chapterDigest, 'd049f97bf0993f6584cb2e97194f70e16ec10a0b51d36ef0efa4078b9407075b', '章節正文必須與 4.3.0 基準一致');
+// 4.9.2：正文用語更正（Sam 2027-01-01 核可清單第一、二組）：「條例／clauses」197 項與「在線」等 44 處，共 241 處，28 個章節檔；ch21 英文 four 改 six，和表格 3A–3F 六列一致。
+// 已逐段與 4.9.1 比對：標籤、標題 id、連結與其他數字都相同，基準由 d049f97b… 更新為 ebae90e1…。
+assert.equal(chapterDigest, 'ebae90e1ca616ada936553fa089e4b172f95198157422c747e3b583d52f187da', '章節正文必須與 4.9.2 基準一致');
 // 3.8.0：檢索直接讀上面這份正文，不再另存 data/search/（28 份副本，2.36.1–3.6.0 改正文時要另外同步並另記一個雜湊基準），所以只剩這一個基準。
 // 舊副本漏收的正文與檢索品質由 test-search-quality.mjs 檢查。
 assert.ok(!existsSync(new URL('../data/search', import.meta.url)), '不可再另存一份檢索資料，搜尋請直接讀 data/chapters/');

@@ -376,7 +376,7 @@ export function renderMetrologyInspectionObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? `In-line & 3D inspection topics` : `在線與 3D 檢測教學議題`}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? `In-line & 3D inspection topics` : `線上與 3D 檢測教學議題`}</div>
             <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'CD-SEM/OCD · E-Beam VC · C-SAM/CT' : 'CD-SEM/OCD · E-Beam VC · C-SAM/CT'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'CD-SEM/OCD/CD-SAXS, bright/dark-field and voltage contrast, 3D packaging C-SAM ultrasound and X-Ray CT' : 'CD-SEM/OCD/CD-SAXS、明暗場與電壓對比、3D 封裝 C-SAM 超音波與 X-Ray CT'}</div>
           </div>

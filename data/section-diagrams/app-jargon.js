@@ -3,8 +3,8 @@
 export const SECTION_DIAGRAMS = [
   {
     "chapterId": "app-jargon",
-    "headingZh": "晶圓廠批次狀態機與跨部門交接實戰條例",
-    "headingEn": "Fab Lot State-Machine & Shift Handover Clauses",
+    "headingZh": "晶圓廠批次狀態機與跨部門交接實戰",
+    "headingEn": "Fab Lot State-Machine & Shift Handover in Practice",
     "type": "pictorial",
     "draw": "lotStates",
     "captionZh": "批次 Hold，與開腔修機後由 EE 交給 PE 驗證再放行",
@@ -59,8 +59,8 @@ export const SECTION_DIAGRAMS = [
       },
       {
         "key": "toolQ",
-        "zh": "機台腔體狀態與復機條例",
-        "en": "Tool & Chamber Qualification Clause"
+        "zh": "機台腔體狀態與復機",
+        "en": "Tool & Chamber Qualification"
       },
       {
         "key": "s0",

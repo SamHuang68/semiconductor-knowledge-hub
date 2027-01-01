@@ -276,8 +276,8 @@ export const SECTION_DIAGRAMS = [
   },
   {
     "chapterId": "ch04",
-    "headingZh": "微影曝光世代與 High-NA 條例總覽",
-    "headingEn": "Lithography & High-NA EUV Clauses",
+    "headingZh": "微影曝光世代與 High-NA 概覽",
+    "headingEn": "Lithography & High-NA EUV Overview",
     "foldTables": true,
     "foldSection": true,
     "type": "pictorial",

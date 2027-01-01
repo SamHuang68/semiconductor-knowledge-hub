@@ -282,8 +282,8 @@ export const SECTION_DIAGRAMS = [
   },
   {
     "chapterId": "ch11",
-    "headingZh": "CMOS 跨層整合與背面供電條例總覽",
-    "headingEn": "Cross-Tier CMOS & BSPDN Clauses",
+    "headingZh": "CMOS 跨層整合與背面供電概覽",
+    "headingEn": "Cross-Tier CMOS & BSPDN Overview",
     "foldSection": true,
     "captionZh": "跨層整合中，越往後段熱預算越低",
     "captionEn": "Each later integration tier works under a lower thermal budget.",

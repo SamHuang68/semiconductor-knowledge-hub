@@ -130,7 +130,7 @@ function drawR2r(l, narrow) {
 
     ${tx(S[0], 188, l('1. 機台加工', '1. Tool Processing'), { fill: BLUE, weight: 750, anchor: 'middle' })}
     ${tx(S[0], 206, l('蝕刻／沉積配方', 'Etch / Deposition (Recipe)'), { anchor: 'middle' })}
-    ${tx(S[1], 188, l('2. 在線量測', '2. In-line Metrology'), { fill: TEAL, weight: 750, anchor: 'middle' })}
+    ${tx(S[1], 188, l('2. 線上量測', '2. In-line Metrology'), { fill: TEAL, weight: 750, anchor: 'middle' })}
     ${tx(S[1], 206, l('CD-SEM / 橢偏儀', 'CD-SEM / Ellipsometer'), { anchor: 'middle' })}
     ${tx(S[2], capY + 188, l('3. R2R 控制核心', '3. R2R Controller'), { fill: WARM, weight: 750, anchor: 'middle' })}
     ${tx(S[2], capY + 206, l('EWMA 指數平滑回饋', 'EWMA Smoothing Feedback'), { anchor: 'middle' })}

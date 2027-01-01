@@ -353,8 +353,8 @@ export const SECTION_DIAGRAMS = [
   },
   {
     "chapterId": "ch05",
-    "headingZh": "六大薄膜沉積與電鍍超填條例總覽",
-    "headingEn": "Thin-Film & ECD Superfill Clauses",
+    "headingZh": "六大薄膜沉積與電鍍超填概覽",
+    "headingEn": "Thin-Film & ECD Superfill Overview",
     "foldTables": true,
     "foldSection": true,
     "type": "pictorial",

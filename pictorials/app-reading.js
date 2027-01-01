@@ -125,7 +125,7 @@ function studyMap(spec, en, kit) {
   // 章節尺：每一章一格，往下延伸成淡色格線
   svg += `<path d="M${cx(1)} 54H${cx(24)}" stroke="${INK_2}" stroke-width="1.4"/>` + Array.from({ length: 24 }, (_, i) => `<path d="M${cx(i + 1).toFixed(1)} 50v8" stroke="${INK_2}"/><path d="M${cx(i + 1).toFixed(1)} 62V${y0 + rh * 4 - 12}" stroke="#e8edf3"/>`).join('');
   rows.forEach(([color, stops], r) => {
-    const top = y0 + r * rh, y = top + 42, name = ty => breakAt(104, ty, L(`t${r + 1}`), r === 1 ? '與在線' : [], 108, 12, INK, 'start', 700), title = name(0), leaf = para(0, 0, L(`l${r + 1}`), 108, 11, INK, 'middle', 600);
+    const top = y0 + r * rh, y = top + 42, name = ty => breakAt(104, ty, L(`t${r + 1}`), r === 1 ? '與線上' : [], 108, 12, INK, 'start', 700), title = name(0), leaf = para(0, 0, L(`l${r + 1}`), 108, 11, INK, 'middle', 600);
     svg += (r ? `<path d="M16 ${top - 4}H624" stroke="${LINE}"/>` : '') + `<g transform="translate(18 ${top + 14})">${trackPics[r]()}</g>` + name(midY(y, title.height, 12)).svg;
     const back = r === 2 ? 28 : 0; // 第三條路線最後折回較前面的一章，回頭段畫在下方
     stops.forEach(([a, b, k], i) => {

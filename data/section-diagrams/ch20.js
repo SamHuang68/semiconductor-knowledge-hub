@@ -526,8 +526,8 @@ export const SECTION_DIAGRAMS = [
       },
       {
         "key": "ufT",
-        "zh": "三大底部填充製程條例（Underfill Clauses）",
-        "en": "Three Underfill Process Clauses"
+        "zh": "三大底部填充製程（Underfill Processes）",
+        "en": "Three Underfill Processes"
       },
       {
         "key": "cuf",
@@ -563,8 +563,8 @@ export const SECTION_DIAGRAMS = [
   },
   {
     "chapterId": "ch20",
-    "headingZh": "傳統與晶圓級封裝六大條例總覽",
-    "headingEn": "Legacy & Wafer-Level Packaging Clauses",
+    "headingZh": "傳統與晶圓級封裝六大類概覽",
+    "headingEn": "Legacy & Wafer-Level Packaging Overview",
     "type": "pictorial",
     "draw": "packageFamilies",
     "foldSection": true,

@@ -141,8 +141,8 @@ export const SECTION_DIAGRAMS = [
   },
   {
     "chapterId": "ch13",
-    "headingZh": "3D 記憶體與新興 NVM 條例總覽",
-    "headingEn": "3D Memory & Emerging NVM Clauses",
+    "headingZh": "3D 記憶體與新興 NVM 概覽",
+    "headingEn": "3D Memory & Emerging NVM Overview",
     "captionZh": "DRAM 微縮演進與各類嵌入式非揮發性記憶體的儲存機制",
     "captionEn": "The DRAM scaling roadmap and the storage physics of each embedded NVM family.",
     "foldTables": true,
