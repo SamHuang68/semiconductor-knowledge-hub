@@ -112,10 +112,10 @@ function ingotToWafer(spec, en, kit) {
     (x, y) => `<path d="M${x + 30} ${y + 30} l14 -6 v40 l-14 -6 z" fill="#e2e8f0" stroke="${MUTED}" stroke-dasharray="3 2"/><path d="M${x + 156} ${y + 30} l-14 -6 v40 l14 -6 z" fill="#e2e8f0" stroke="${MUTED}" stroke-dasharray="3 2"/>`
       + `<rect x="${x + 44}" y="${y + 24}" width="98" height="40" fill="${SI}" stroke="${INK_2}"/><ellipse cx="${x + 44}" cy="${y + 44}" rx="6" ry="20" fill="#cbd5e1" stroke="${INK_2}"/>`
       + `<path d="M${x + 52} ${y + 27} H${x + 136}" stroke="${BLUE}" stroke-width="2.2"/><path d="M${x + 44} ${y + 14} v60 M${x + 142} ${y + 14} v60" stroke="${RED}" stroke-width="1.2" stroke-dasharray="4 3"/>`,
-    // 切片：多條平行線鋸同時穿過晶棒
-    (x, y) => `<rect x="${x + 26}" y="${y + 26}" width="96" height="38" fill="${SI}" stroke="${INK_2}"/><ellipse cx="${x + 26}" cy="${y + 45}" rx="6" ry="19" fill="#cbd5e1" stroke="${INK_2}"/>`
-      + Array.from({ length: 8 }, (_, i) => `<path d="M${x + 44 + i * 10} ${y + 14} V${y + 76}" stroke="${INK_2}" stroke-width="1"/>`).join('')
-      + [0, 1, 2].map(i => `<ellipse cx="${x + 138 + i * 12}" cy="${y + 45}" rx="4" ry="19" fill="#e2e8f0" stroke="${INK_2}"/>`).join(''),
+    // 切片：整根晶棒往下壓進一整片平行的切割線；每條切縫都從底邊往上開、深度相同，切割線（端面看是黑點）在切縫頂端，上面還連在一起
+    (x, y) => { const n = 11, a = x + 38, st = 10, top = y + 30, end = y + 74, cut = y + 50;
+      return `<path d="M${a - 8} ${top}H${a + n * st + 6}V${end}${Array.from({ length: n }, (_, i) => n - 1 - i).map(i => `H${a + i * st + 6.6}V${cut}a1.6 1.6 0 0 0 -3.2 0V${end}`).join('')}H${a - 8}z" fill="${SI}" stroke="${INK_2}" stroke-linejoin="round"/>`
+        + Array.from({ length: n }, (_, i) => dot(['#0f172a', ''], a + i * st + 5, cut - 0.4, 2.3)).join('') + go(x + 93, y + 4, x + 93, y + 25, TEAL, 3); },
     // 研磨與倒角：表面磨平，直角邊緣磨成圓弧
     (x, y) => `<path d="M${x + 24} ${y + 32} H${x + 146} a12 12 0 0 1 0 24 H${x + 24} l4 -6 -4 -6 4 -6 -4 -6 z" fill="${SI}" stroke="${INK_2}"/><path d="M${x + 146} ${y + 32} h12 v24 h-12" fill="none" stroke="${RED}" stroke-dasharray="3 2"/>`
       + [60, 100].map(dx => `<path d="M${x + dx} ${y + 14} v12 M${x + dx - 4} ${y + 22} l4 4 4 -4 M${x + dx} ${y + 74} v-12 M${x + dx - 4} ${y + 66} l4 -4 4 4" fill="none" stroke="${TEAL}" stroke-width="1.3"/>`).join(''),
@@ -123,8 +123,11 @@ function ingotToWafer(spec, en, kit) {
     (x, y) => `<path d="M${x + 24} ${y + 64} V${y + 40} ${Array.from({ length: 8 }, (_, i) => `L${x + 30 + i * 8} ${y + (i % 2 ? 40 : 33)}`).join(' ')} L${x + 92} ${y + 40} H${x + 162} V${y + 64} z" fill="${SI}" stroke="${INK_2}"/>`
       + [52, 70, 88].map(dx => `<path d="M${x + dx} ${y + 12} c-4 6 -4 9 0 9 s4 -3 0 -9" fill="${BLUE_L}" stroke="${BLUE}"/>`).join('')
       + `<path d="M${x + 92} ${y + 40} H${x + 162}" stroke="${TEAL}" stroke-width="2"/>`,
-    // 拋光：表面像鏡子一樣平滑、反光
-    (x, y) => `<ellipse cx="${x + 93}" cy="${y + 46}" rx="66" ry="22" fill="#e2e8f0" stroke="${INK_2}"/><path d="M${x + 60} ${y + 52} l18 -14 M${x + 74} ${y + 56} l22 -18 M${x + 98} ${y + 54} l12 -10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>`,
+    // 拋光：墊子壓在晶圓上旋轉、往左磨；磨過的右邊像鏡子一樣平滑、反光，左邊還沒磨到
+    (x, y) => `<path d="M${x + 24} ${y + 78}V${y + 53}${Array.from({ length: 6 }, (_, i) => `q3 ${i % 2 ? 2.4 : -2.4} 6 0`).join('')}H${x + 162}V${y + 78}z" fill="${SI}" stroke="${INK_2}" stroke-linejoin="round"/>`
+      + box('steel', x + 58, y + 34, 52, 10, 2) + box(['#cbd5e1', SLATE], x + 60, y + 44, 48, 8, 1) + line(`M${x + 84} ${y + 34}V${y + 12}`, SLATE, 5)
+      + line(`M${x + 72} ${y + 17}a14 6 0 1 0 24 0`, TEAL, 2) + `<path d="M${x + 98} ${y + 12}l1.6 8 -7.4 -2.6z" fill="${TEAL}"/>` + go(x + 54, y + 39, x + 32, y + 39, TEAL, 2.2)
+      + line(`M${x + 111} ${y + 53}H${x + 162}`, TEAL, 2.8) + line(`M${x + 118} ${y + 72}l11 -11M${x + 128} ${y + 73}l12 -12M${x + 143} ${y + 72}l11 -11`, '#ffffff', 2.8),
     // 清洗與檢驗：放大鏡檢查，合格打勾
     (x, y) => waferTop(x + 72, y + 44, 30, '#e2e8f0', INK_2) + `<circle cx="${x + 92}" cy="${y + 36}" r="15" fill="#ffffff" fill-opacity=".6" stroke="${TEAL}" stroke-width="2"/><path d="M${x + 103} ${y + 47} l14 14" stroke="${TEAL}" stroke-width="3" stroke-linecap="round"/>`
       + `<circle cx="${x + 138}" cy="${y + 22}" r="11" fill="${TEAL}"/><path d="M${x + 133} ${y + 22} l4 4 7 -8" fill="none" stroke="#ffffff" stroke-width="2"/>`
@@ -144,28 +147,31 @@ function ingotToWafer(spec, en, kit) {
   });
   // 2.25.0（第 3 階段 F 批）：第三列畫出成品晶圓上的 Notch、Wafer ID 與邊緣剖面。
   // 技術審查修正：Notch 與 F 格的晶圓同在下方；厚度只寫正文的「大約是 775 微米」，剖面不按比例
-  const B = Math.ceil(20 + rowH[0] + 30 + rowH[1] + 18), cx = 82, cy = B + 64, r = 46;
-  let band = card(16, B, 608, 132, '#ffffff', LINE) + waferTop(cx, cy, r, '#e2e8f0', INK_2);
-  // 機台先找到 Notch，再把晶圓轉到固定方向：繞晶圓上緣的旋轉箭頭
-  const R = r + 8, ang = d => d * Math.PI / 180, P = d => [cx + R * Math.cos(ang(d)), cy + R * Math.sin(ang(d))];
-  const [sx, sy] = P(-150), [ex, ey] = P(-40);
-  band += `<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} A${R} ${R} 0 0 1 ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${TEAL}" stroke-width="1.6"/>` + arrow(ex - 6 * Math.sin(ang(40)), ey - 6 * Math.cos(ang(40)), ex, ey, TEAL, 1.6);
+  // 4.9.0：同一片晶圓畫兩次：先是 Notch 在別的方向，順時針轉到固定不動的感測器上方；第二片已經對準
+  const B = Math.ceil(20 + rowH[0] + 30 + rowH[1] + 18), r = 36, c1 = 64, cx = 194, cy = B + 86;
+  // Wafer ID：雷射刻在晶圓上的一組點陣編號，和 Notch 的相對位置固定，跟著晶圓一起轉
+  const face = waferTop(0, 0, r, '#e2e8f0', INK_2) + Array.from({ length: 16 }, (_, k) => `<circle cx="${-23 + (k % 8) * 2.3}" cy="${20 + Math.floor(k / 8) * 2.6}" r=".9" fill="${INK_2}"/>`).join('');
+  const turned = (x, deg) => `<g transform="translate(${x} ${cy})${deg ? ` rotate(${deg})` : ''}">${face}</g>`;
+  // 感測器在晶圓邊緣下方，兩次都在同一個位置；對準 Notch 時亮起
+  const sensor = (x, on) => box('dark', x - 9, cy + r + 2, 18, 9, 2) + dot([on ? '#5eead4' : '#94a3b8', ''], x, cy + r + 6.5, 2.6);
+  const ang = d => d * Math.PI / 180, P = d => [c1 + (r + 7) * Math.cos(ang(d)), cy + (r + 7) * Math.sin(ang(d))].map(v => +v.toFixed(1));
+  const [sx, sy] = P(-26), [ex, ey] = P(58), [hx, hy] = P(68);
+  let band = card(16, B, 608, 142, '#ffffff', LINE) + turned(c1, -120) + sensor(c1, false) + line(`M${sx} ${sy}A${r + 7} ${r + 7} 0 0 1 ${ex} ${ey}`, TEAL, 2.4) + go(ex, ey, hx, hy, TEAL, 2.4)
+    + go(c1 + r + 16, cy - 8, cx - r - 8, cy - 8, TEAL, 2) + turned(cx, 0) + sensor(cx, true);
   // 兩個標籤接回正文原句：英文用正文的 and，整句與正文相同；中文在「把晶圓」前斷行（F2 審查修正）
-  band += breakAt(150, B + 24, en ? `${L('find')} and ${L('rotate')}` : `${L('find')}，${L('rotate')}`, '把晶圓', 230, 10.5, INK, 'start', 600).svg;
-  // Wafer ID：雷射刻在晶圓上的一組點陣編號
-  band += Array.from({ length: 16 }, (_, k) => `<circle cx="${cx - 26 + (k % 8) * 2.4}" cy="${cy + 28 + Math.floor(k / 8) * 2.6}" r=".8" fill="${INK_2}"/>`).join('')
-    + `<path d="M${cx - 22} ${cy + 33} L${cx - 40} ${B + 114}" stroke="${MUTED}" stroke-dasharray="2 2"/>` + t(24, B + 125, L('waferId'), 10.5, INK, 'start', 700);
+  band += breakAt(28, B + 22, en ? `${L('find')} and ${L('rotate')}` : `${L('find')}，${L('rotate')}`, '把晶圓', 316, 10.5, INK, 'start', 600).svg;
+  band += `<path d="M${cx - 25} ${cy + 23} L${cx - 38} ${cy + 32}" stroke="${MUTED}" stroke-dasharray="2 2"/>` + t(cx - 40, cy + 40, L('waferId'), 10.5, INK, 'end', 700);
   // Notch 放大圈：晶圓在邊緣線上方，V 形缺口往上凹
-  const zx = 176, zy = B + 98, id = `notch-zoom-${en ? 'en' : 'zh'}`;
-  band += `<clipPath id="${id}"><circle cx="${zx}" cy="${zy}" r="18"/></clipPath><g clip-path="url(#${id})"><rect x="${zx - 18}" y="${zy - 18}" width="36" height="36" fill="#ffffff"/>`
-    + `<path d="M${zx - 18} ${zy - 18} H${zx + 18} V${zy + 4} H${zx + 6} L${zx} ${zy - 7} L${zx - 6} ${zy + 4} H${zx - 18} Z" fill="#e2e8f0" stroke="${INK_2}"/></g><circle cx="${zx}" cy="${zy}" r="18" fill="none" stroke="${TEAL}" stroke-width="1.6"/>`
-    + `<path d="M${cx + 3} ${cy + r} L${zx - 18} ${zy + 2}" stroke="${MUTED}" stroke-dasharray="2 2"/>`
-    + t(zx + 26, zy - 2, L('notch'), 11.5, TEAL, 'start', 800) + t(zx + 26, zy + 13, L('vNotch'), 10.5, INK_2, 'start', 600);
+  const zx = 262, zy = cy + 8, zr = 20, id = `notch-zoom-${en ? 'en' : 'zh'}`;
+  band += `<clipPath id="${id}"><circle cx="${zx}" cy="${zy}" r="${zr}"/></clipPath><g clip-path="url(#${id})"><rect x="${zx - zr}" y="${zy - zr}" width="${2 * zr}" height="${2 * zr}" fill="#ffffff"/>`
+    + `<path d="M${zx - zr} ${zy - zr} H${zx + zr} V${zy + 6} H${zx + 8} L${zx} ${zy - 7} L${zx - 8} ${zy + 6} H${zx - zr} Z" fill="#e2e8f0" stroke="${INK_2}"/></g><circle cx="${zx}" cy="${zy}" r="${zr}" fill="none" stroke="${TEAL}" stroke-width="1.6"/>`
+    + `<path d="M${cx + 4} ${cy + r - 1} L${zx - zr + 2} ${zy + 9}" stroke="${MUTED}" stroke-dasharray="2 2"/>`
+    + t(zx + zr + 6, zy - 2, L('notch'), 11.5, TEAL, 'start', 800) + para(zx + zr + 6, zy + 13, L('vNotch'), 60, 10.5, INK_2, 'start', 600).svg;
   // 邊緣剖面：左端是磨圓的邊緣，右端是斷開的示意線；厚度用尺寸線標示
-  const ey0 = B + 52, ey1 = B + 78, ex0 = 452;
-  band += `<path d="M${ex0} ${ey0} H600 l-4 6 4 7 -4 7 4 6 H${ex0} a13 13 0 0 1 0 -26 Z" fill="${SI}" stroke="${INK_2}"/><path d="M${ex0} ${ey1} a13 13 0 0 1 0 -26" fill="none" stroke="${TEAL}" stroke-width="2.2"/>`
-    + t(432, ey0 - 12, L('round'), 10.5, TEAL, 'start', 700) + dim(480, ey0, 480, ey1, INK) + t(480, ey1 + 20, L('thick'), 10.5, INK, 'middle', 700);
-  return { svg: svg + band, height: B + 140 };
+  const ey0 = B + 54, ey1 = B + 88, ex0 = 424, er = (ey1 - ey0) / 2;
+  band += `<path d="M${ex0} ${ey0} H606 l-4 8 4 9 -4 9 4 8 H${ex0} a${er} ${er} 0 0 1 0 -${2 * er} Z" fill="${SI}" stroke="${INK_2}"/><path d="M${ex0} ${ey1} a${er} ${er} 0 0 1 0 -${2 * er}" fill="none" stroke="${TEAL}" stroke-width="2.6"/>`
+    + t(ex0 - er, ey0 - 14, L('round'), 11.5, TEAL, 'start', 700) + dim(500, ey0, 500, ey1, INK) + t(500, ey1 + 22, L('thick'), 11.5, INK, 'middle', 700);
+  return { svg: svg + band, height: B + 150 };
 }
 
 // ch03 晶圓尺寸：四個圓的直徑依正文數值按同一比例（300 mm 畫成 150px），底部對齊；450 mm 用虛線
@@ -303,12 +309,12 @@ function scheilIngots(spec, en, kit) {
       const kw = textW(L('dopant'), 11) + 6, kx = x + (cw - kw - 60) / 2;
       return out + t(kx, y + bodyH - 6, L('dopant'), 11, INK_2, 'start', 700) + `<rect x="${kx + kw}" y="${y + bodyH - 15}" width="60" height="10" fill="url(#${id}-key)" stroke="${INK_2}" stroke-width=".6"/>`;
     }
-    // SFQR：投影光束收斂到焦深範圍（虛線之間）；表面凸起的地方跑出範圍
+    // SFQR：EUV 只能用反射鏡（與第 4 章同一個畫法），光由左下的小鏡送到上方的凹面鏡，再收斂到焦深範圍（虛線之間）；表面凸起的地方跑出範圍
     const cx = x + cw / 2, fy = y + 94;
     let out = t(x + 12, y + 20, L('sfqr'), 12, INK, 'start', 800)
-      + `<path d="M${cx - 34} ${y + 24}L${cx - 10} ${fy + 5}H${cx + 10}L${cx + 34} ${y + 24}z" fill="#dbeafe" fill-opacity=".8"/>` + oval(['#eff6ff', BLUE], cx, y + 24, 38, 7, 1.4)
+      + `<path d="M${cx - 34} ${y + 24}L${cx - 10} ${fy + 5}H${cx + 10}L${cx + 34} ${y + 24}z" fill="#dbeafe" fill-opacity=".8"/><path d="M${cx - 56} ${y + 58}L${cx - 34} ${y + 24}H${cx + 34}Z" fill="#dbeafe" fill-opacity=".8"/>` + line(`M${cx - 40} ${y + 26}Q${cx} ${y + 8} ${cx + 40} ${y + 26}`, SLATE, 4) + line(`M${cx - 66} ${y + 56}Q${cx - 57} ${y + 64} ${cx - 45} ${y + 60}`, SLATE, 4)
       + `<rect x="${x + 10}" y="${fy}" width="${cw - 20}" height="16" fill="#ecfbf7"/>`
-      + shape('si', `M${x + 10} ${fy + 8}q14 -3 26 1t24 -2q14 0 20 -4t18 -6q12 2 22 10t24 2q18 -4 32 0V${fy + 40}H${x + 10}z`)
+      + shape('si', `M${x + 10} ${fy + 8}q14 -3 26 1t24 -2q14 0 20 -4t18 -6q12 2 22 10t24 2q18 -4 32 0H${x + cw - 10}V${fy + 40}H${x + 10}z`)
       + line(`M${x + 10} ${fy}h${cw - 20}M${x + 10} ${fy + 16}h${cw - 20}`, TEAL, 1.4, '5 3') + line(`M${cx - 17} ${fy + 4}q10 -7 17 -7q9 2 16 7`, WARM, 3);
     // 薄化後的晶圓厚薄不均（左側量到最厚、中間量到最薄），貼上去時薄的地方留下氣泡
     const by = y + 190, xm = x + 134, x1 = x + 26, x2 = x + cw - 14;
@@ -330,9 +336,14 @@ const copVoid = () => box('si', 8, 30, 134, 52) + line('M8 30H142', '#475569', 1
 const pullRate = () => shape('steel', 'M34 52V70a14 14 0 0 0 14 14H102a14 14 0 0 0 14 -14V52') + shape('hot', 'M39 58H111V69a10 10 0 0 1 -10 10H49a10 10 0 0 1 -10 -10Z')
   + shape('si', 'M72 14h6l3 8c9 3 12 6 12 12V57c-6 4 -30 4 -36 0V34c0 -6 3 -9 12 -12Z') + line('M75 4v10', SLATE, 2) + line('M57 57c6 4 30 4 36 0', WARM, 2)
   + [24, 122].map(x => box(['#fdba74', WARM], x, 52, 6, 26, 2)).join('') + go(108, 44, 108, 16, GO, 2.4);
-// 熱滑移：晶圓由支撐點往內出現沿晶向的直線差排
-const slipLines = () => wafer(75, 44, 40) + [[-1, 38, 60], [1, 112, 60], [0, 75, 8]].map(([k, x, y]) => dot('dark', x, y, 3.6)).join('')
-  + line('M41 60l16 -10M43 65l18 -11M47 70l19 -12', WARM, 1.8) + line('M109 60l-16 -10M107 65l-18 -11M103 70l-19 -12', WARM, 1.8) + line('M69 7v16M75 6v20M81 7v16', WARM, 1.8);
+// 熱滑移：每個支撐點附近都出現互相垂直的滑移線。滑移跟著晶體走，不朝圓心：(100) 晶圓上只有兩個 ⟨110⟩ 方向，與缺口的軸線平行或垂直，三處都相同
+const slipLines = () => {
+  const cx = 75, cy = 44, r = 38.8, half = d => Math.sqrt(r * r - d * d);
+  // 從晶圓邊緣往內畫，不超出圓外
+  const h = (y, x, side) => `M${(cx + side * half(y - cy)).toFixed(1)} ${y}H${x}`, v = (x, y, side) => `M${x} ${(cy + side * half(x - cx)).toFixed(1)}V${y}`;
+  return wafer(cx, cy, 40) + line(['', [-1, 1].map(k => [55, 61, 67].map(y => h(y, cx + k * (y === 61 ? 11 : 16), k)).join('') + [30, 24, 18].map(d => v(cx + k * d, d === 24 ? 45 : 50, 1)).join('')).join(''), [69, 75, 81].map(x => v(x, x === 75 ? 33 : 28, -1)).join(''), 'M61 13H89M58 19H92M61 25H89'].join(''), WARM, 1.8)
+    + [[38, 60], [112, 60], [75, 8]].map(([x, y]) => dot('dark', x, y, 3.8)).join('');
+};
 // 環形支撐舟：整圈接觸，重量分散
 const ringBoat = () => box('steel', 10, 6, 8, 78, 2) + box('steel', 132, 6, 8, 78, 2)
   + [20, 44, 68].map(y => shape('w', `M18 ${y + 6}H132V${y + 10}H18Z`) + oval(['#6e879c', '#1e3a4f'], 75, y + 5, 52, 9) + disc(75, y, 47, 'si', 3)).join('');

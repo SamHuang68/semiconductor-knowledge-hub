@@ -1,6 +1,6 @@
 // ch17 的段落實物示意圖繪製函式（自 pictorials.js 依章拆出，函式內容未改）；共用配色與工具在 pictorials/shared.js。
 // 章節頁經 section-diagrams.js 的 loadSectionDiagrams 只載入本章這一檔。
-import { box, shape, dot, oval, line, go, ring, foup, machine, axes, SLATE, WARM, VIOLET as ION, TEAL as GO, BLUE as BEAM } from './scenes.js';
+import { box, shape, dot, oval, line, go, ring, foup, machine, axes, good as okMark, bad as noMark, SLATE, WARM, VIOLET as ION, TEAL as GO, BLUE as BEAM } from './scenes.js';
 import {
   INK,
   INK_2,
@@ -31,7 +31,6 @@ import {
   BAD_S,
   knob,
   flag,
-  lotAt,
   condCard
 } from './shared.js';
 
@@ -87,18 +86,19 @@ function r2rFdc(spec, en, kit) {
   const { L, t, para, lines, arrow, icon } = tools(spec, en, kit);
   const y0 = 12;
   const chip = (x, y, text) => { const w = (en ? text.length * 6.2 : text.length * 11.5) + 18; return { svg: `<rect x="${x}" y="${y - 13}" width="${w}" height="18" rx="9" fill="${TEAL_XL}" stroke="${TEAL}"/>` + t(x + w / 2, y, text, 10.5, TEAL, 'middle', 700), w }; };
-  const lot = (x, y, fill = LIGHT, stroke = MUTED) => `<rect x="${x}" y="${y}" width="24" height="20" rx="3" fill="${fill}" stroke="${stroke}"/>` + [5, 10, 15].map(d => `<path d="M${x + 4} ${y + d} h16" stroke="${stroke}" stroke-width="1.2"/>`).join('');
   // 左：Run-to-Run
   let svg = t(30, y0 + 22, L('r2r'), 14, INK, 'start', 700);
   svg += chip(130, y0 + 21, L('between')).svg;
   const ya = y0 + 36;
-  // 前幾批的線寬比目標（虛線）寬，曝光旋鈕由灰色的舊位置轉到新位置，下一批的線寬回到虛線上（4.5.0）
-  const cd = (x, half, m) => `<rect x="${x}" y="${ya + 60}" width="50" height="8" fill="#c7d2dc" stroke="${INK_2}"/>` + shape(m, `M${x + 25 - half} ${ya + 60}l3 -20h${2 * half - 6}l3 20Z`, 1.2) + line(`M${x + 14} ${ya + 60}V${ya + 32}M${x + 36} ${ya + 60}V${ya + 32}`, INK_2, 1.2, '3 2');
-  svg += lot(34, ya + 8) + lot(62, ya + 8) + cd(35, 17, [BAD, BAD_S]) + go(92, ya + 46, 122, ya + 46, GO, 1.8)
-    + dial(150, ya + 48, 12, 60, -30) + `<path d="M132 ${ya + 31} A24 24 0 0 1 168 ${ya + 31}" fill="none" stroke="${TEAL}" stroke-width="1.8"/><path d="M172.5 ${ya + 37}l-7.5 -4.5 6 -4z" fill="${TEAL}"/>`
-    + go(178, ya + 46, 208, ya + 46, GO, 1.8) + lot(229, ya + 8, TEAL_XL, TEAL) + cd(216, 11, ['#99f6e4', TEAL]);
-  const l1 = para(30, ya + 90, L('basedOn'), 270, 11, INK, 'start', 700), l2 = para(30, ya + 90 + l1.height, L('tune'), 270, 11, INK, 'start', 700);
-  let yl = ya + 90 + l1.height + l2.height + 2;
+  // 前幾批的線寬比目標（虛線）寬，曝光旋鈕由灰色的舊位置轉到新位置，下一批的線寬回到虛線上（4.5.0）。
+  // 每一條線的正上方是它那一批的晶圓盒：橘色是量過的前幾批，青色是還沒做的下一批（4.9.0）
+  const cd = (x, half, m) => foup(x - 13.2, ya + 1, 0.66, m) + line(`M${x} ${ya + 30}V${ya + 38}`, m[1], 1.4, '2 2') + shape(m, `M${x - half} ${ya + 70}l3 -27h${2 * half - 6}l3 27Z`, 1.2) + line(`M${x - 13} ${ya + 70}V${ya + 37}M${x + 13} ${ya + 70}V${ya + 37}`, INK_2, 1.3, '3 2');
+  const slab = x => `<rect x="${x}" y="${ya + 70}" width="86" height="9" fill="#c7d2dc" stroke="${INK_2}"/>`, dx = 164;
+  svg += slab(30) + cd(52, 18, [BAD, BAD_S]) + cd(94, 18, [BAD, BAD_S]) + go(120, ya + 54, 138, ya + 54, GO, 2)
+    + dial(dx, ya + 56, 14.5, 60, -30) + `<path d="M${dx - 21} ${ya + 36} A28 28 0 0 1 ${dx + 20} ${ya + 36}" fill="none" stroke="${TEAL}" stroke-width="2"/><path d="M${dx + 25} ${ya + 42.5}l-8.5 -5 6.8 -4.6z" fill="${TEAL}"/>`
+    + go(190, ya + 54, 208, ya + 54, GO, 2) + slab(214) + cd(257, 13, ['#99f6e4', TEAL]);
+  const l1 = para(30, ya + 100, L('basedOn'), 270, 11, INK, 'start', 700), l2 = para(30, ya + 100 + l1.height, L('tune'), 270, 11, INK, 'start', 700);
+  let yl = ya + 100 + l1.height + l2.height + 2;
   const l3 = para(30, yl, en ? `${L('exIf')}, ${L('exThen')}` : `${L('exIf')}，${L('exThen')}`, 270, 10.5, INK_2, 'start'); yl += l3.height + 2;
   // 正文的第二個例子：研磨墊磨損（2.32.0 併入）
   const l3b = para(30, yl, en ? `${L('padIf')}, ${L('padThen')}` : `${L('padIf')}，${L('padThen')}`, 270, 10.5, INK_2, 'start'); yl += l3b.height + 2;
@@ -106,12 +106,12 @@ function r2rFdc(spec, en, kit) {
   svg += l1.svg + l2.svg + l3.svg + l3b.svg + l4.svg;
   // 右：FDC，製程進行中看感測器曲線，一不正常就警報
   svg += t(342, y0 + 22, L('fdc'), 14, INK, 'start', 700) + chip(386, y0 + 21, L('during')).svg;
-  svg += `<rect x="346" y="${ya + 8}" width="64" height="54" rx="6" fill="${LIGHT}" stroke="${INK_2}"/><rect x="356" y="${ya + 44}" width="44" height="4" fill="${DIE_C}" stroke="${INK_2}" stroke-width=".6"/>`
-    + [[352, ya + 18], [404, ya + 18], [378, ya + 14]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${BLUE}"/>`).join('') + arrow(414, ya + 35, 432, ya + 35, BLUE);
-  svg += `<rect x="436" y="${ya + 2}" width="176" height="64" rx="4" fill="#ffffff" stroke="${LINE}"/><path d="M442 ${ya + 18} H606 M442 ${ya + 50} H606" stroke="${MUTED}" stroke-dasharray="3 3"/>`
-    + `<path d="M442 ${ya + 36} L470 ${ya + 34} L498 ${ya + 37} L520 ${ya + 35} L534 ${ya + 33} L544 ${ya + 10} L554 ${ya + 36} L606 ${ya + 35}" fill="none" stroke="${BLUE}" stroke-width="1.5"/>`
-    + `<path d="M570 ${ya + 24} l9 -16 l9 16 z" fill="#fff1f2" stroke="${RED}" stroke-width="1.4" stroke-linejoin="round"/><path d="M579 ${ya + 13} v5 M579 ${ya + 20.5} v.5" stroke="${RED}" stroke-width="1.8" stroke-linecap="round"/>`;
-  const r1 = para(342, ya + 90, L('sensorData'), 270, 11, INK, 'start', 700); let yr = ya + 90 + r1.height;
+  svg += `<rect x="342" y="${ya + 6}" width="70" height="72" rx="6" fill="${LIGHT}" stroke="${INK_2}"/><rect x="352" y="${ya + 56}" width="50" height="5" fill="${DIE_C}" stroke="${INK_2}" stroke-width=".6"/>`
+    + [[350, ya + 20], [404, ya + 20], [377, ya + 15]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="${BLUE}"/>`).join('') + arrow(415, ya + 42, 433, ya + 42, BLUE);
+  svg += `<rect x="436" y="${ya + 2}" width="176" height="80" rx="4" fill="#ffffff" stroke="${LINE}"/><path d="M442 ${ya + 24} H606 M442 ${ya + 62} H606" stroke="${MUTED}" stroke-dasharray="3 3"/>`
+    + `<path d="M442 ${ya + 44} L470 ${ya + 41} L498 ${ya + 45} L520 ${ya + 42} L534 ${ya + 40} L544 ${ya + 10} L554 ${ya + 44} L606 ${ya + 42}" fill="none" stroke="${BLUE}" stroke-width="1.8"/>`
+    + `<path d="M568 ${ya + 28} l11 -19 l11 19 z" fill="#fff1f2" stroke="${RED}" stroke-width="1.6" stroke-linejoin="round"/><path d="M579 ${ya + 15} v6 M579 ${ya + 24} v.5" stroke="${RED}" stroke-width="2" stroke-linecap="round"/>`;
+  const r1 = para(342, ya + 100, L('sensorData'), 270, 11, INK, 'start', 700); let yr = ya + 100 + r1.height;
   const r2 = para(342, yr, L('sensors'), 270, 10.5, INK_2, 'start'); yr += r2.height + 2;
   const r3 = para(342, yr, L('alarm'), 270, 11, RED, 'start', 700); yr += r3.height + 2;
   // FDC 與 R2R 的關鍵差別：在量測之前就攔下問題（2.32.0 併入）
@@ -154,30 +154,31 @@ function r2rFdc(spec, en, kit) {
 }
 
 // ch17 每一次都會有一點不同：三個來源（磨損的零件、變深的化學品、室溫）接到圖表；弧形箭頭順著點往上走，表示慢慢偏移。
-// 兩面旗子是早發現與晚發現，圖表正下方兩列是各自受影響的晶圓，與圖表共用同一條時間軸（4.7.0：圖表縮到手機一段的寬度）
+// 兩面旗子是早發現與晚發現，圖表正下方兩列是各自受影響的晶圓，與圖表共用同一條時間軸（4.7.0：圖表縮到手機一段的寬度）。
+// 每一個量測點正下方就是那一片晶圓：偏移前青色，偏移後橘色，到被發現的那一點為止（4.9.0）
 function driftWhy(spec, en, kit) {
   const { L, t, para } = tools(spec, en, kit);
-  const yc = 12, cx0 = 282, cx1 = 624, bc = yc + 142;
+  const yc = 12, cx0 = 282, cx1 = 624, bc = yc + 150;
   const n = 14, X = i => 300 + i * 23.4, start = 4, rise = i => (i <= start ? 0 : (i - start) * 8);
   const jit = [-3, 2, -1, 4, -2, 3, -4, 1, 2, -1, 3, -2, 1, 0];
-  const ig = 6, ir = 12, xg = X(ig), xr = X(ir), xs = X(start) + 11;
-  const yt = bc + 50, yw1 = yt + 20, yw2 = yw1 + 24, rw = 7.5;
+  const ig = 7, ir = 12, xg = X(ig), xr = X(ir), out = i => rise(i) > 8, xs = X([...Array(n).keys()].find(out) - 0.5);
+  const yt = bc + 50, yw1 = yt + 22, yw2 = yw1 + 25, rw = 9.5;
   let svg = card(cx0, yc, cx1 - cx0, bc + 32 - yc, '#ffffff', LINE);
   svg += `<rect x="${cx0 + 8}" y="${bc - 9}" width="${cx1 - cx0 - 16}" height="18" fill="${TEAL_XL}" stroke="${TEAL_L}"/>`;
   svg += para(cx0 + 12, yc + 22, L('same'), 140, 11.5, INK, 'start', 700).svg;
   const stable = para(0, 0, L('stable'), 130, 11, TEAL, 'start', 700);
   svg += para(cx0 + 12, bc - 18 - (stable.height - 14.3), L('stable'), 130, 11, TEAL, 'start', 700).svg;
   // 發現的時間點：虛線由旗子一路拉到下方的晶圓列，在說明文字處斷開
-  svg += `<path d="M${xg} ${yc + 32} V${bc + 30} M${xr} ${yc + 32} V${bc + 30} M${xg} ${yw1 - 11} V${yw2 + 11} M${xr} ${yw1 - 11} V${yw2 + 11}" stroke="${MUTED}" stroke-dasharray="3 3"/><path d="M${xs} ${bc + 11} V${bc + 30} M${xs} ${yw1 - 11} V${yw2 + 11}" stroke="${MUTED}" stroke-dasharray="2 3"/>`;
-  svg += flag(xg, yc + 34, GREEN) + flag(xr, yc + 34, RED) + t(xr - 6, yc + 26, L('serious'), 11, RED, 'end', 700);
+  svg += `<path d="M${xg} ${yc + 32} V${bc + 30} M${xr} ${yc + 44} V${bc + 30} M${xg} ${yt + 5} V${yw1 - rw - 1} M${xr} ${yt + 5} V${yw2 - rw - 1}" stroke="${MUTED}" stroke-dasharray="3 3"/><path d="M${xs} ${bc + 11} V${bc + 30} M${xs} ${yt + 5} V${yw2 + rw + 2}" stroke="${MUTED}" stroke-dasharray="2 3"/>`;
+  svg += flag(xg, yc + 34, GREEN) + flag(xr, yc + 46, RED) + t(cx1 - 8, yc + 18, L('serious'), 11, RED, 'end', 700);
   // 偏移的方向：弧線跟著橘色的點往上，和點保持固定距離
   const ax = X(11) + 4, ay = bc - rise(11) - 20;
   svg += line(`M${X(6) + 8} ${bc - rise(6) - 17}Q${X(9)} ${bc - rise(9) - 15} ${ax - 6} ${ay + 4.5}`, WARM, 2.4) + `<path d="M${ax + 3} ${ay - 1.5}l-11.5 1.2 5.6 8.6z" fill="${WARM}"/>`;
   const dr = para(0, 0, L('drift'), 112, 11, WARM, 'start', 700);
-  svg += para(xg + 8, bc - 74 - (dr.height - 14.3), L('drift'), 112, 11, WARM, 'start', 700).svg;
+  svg += para(xg + 8, bc - 84 - (dr.height - 14.3), L('drift'), 112, 11, WARM, 'start', 700).svg;
   for (let i = 0; i < n; i++) {
-    const y = bc + jit[i] - rise(i), out = rise(i) > 8;
-    svg += `<circle cx="${X(i).toFixed(1)}" cy="${y}" r="4" fill="${out ? BAD : TEAL}" stroke="${out ? BAD_S : TEAL}"/>`;
+    const y = bc + jit[i] - rise(i), bad = out(i);
+    svg += `<circle cx="${X(i).toFixed(1)}" cy="${y}" r="4" fill="${bad ? BAD : TEAL}" stroke="${bad ? BAD_S : TEAL}"/>`;
   }
   svg += go(cx0 + 10, bc + 22, cx1 - 10, bc + 22, MUTED, 1.2);
   // 左：三個來源，各畫一件會變的東西
@@ -195,13 +196,8 @@ function driftWhy(spec, en, kit) {
   ['wear', 'age', 'temp'].forEach((key, i) => { const p = para(0, 0, L(key), 116, 12.5, INK, 'start', 700); svg += `<g transform="translate(-4 ${(-rows[i] * (k - 1)).toFixed(1)}) scale(${k})">${art[i](rows[i])}</g>` + para(96, rows[i] + 5 - (p.height - 16) / 2, L(key), 116, 12.5, INK, 'start', 700).svg; });
   svg += `<g class="wide-only">${line(`M224 ${rows[0]}h10V${rows[2]}h-10M224 ${mid}h10`, WARM, 1.8) + go(234, mid, cx0 - 3, mid, WARM, 2.4)}</g>`;
   // 下：受影響的晶圓
-  const wafers = (x1, y) => {
-    const span = x1 - 1 - xs, count = Math.max(2, Math.round(span / 18)), step = (span - 2 * rw - 2) / (count - 1);
-    let o = '';
-    for (let j = 0; j < count; j++) o += waferTop(+(xs + rw + 1 + j * step).toFixed(1), y, rw, BAD, BAD_S);
-    return o;
-  };
-  svg += t((cx0 + cx1) / 2, yt, L('earlier'), 11.5, GREEN, 'middle', 700) + wafers(xg, yw1) + wafers(xr, yw2);
+  const wafers = (last, y) => Array.from({ length: last + 1 }, (_, i) => waferTop(+X(i).toFixed(1), y, rw, out(i) ? BAD : TEAL_L, out(i) ? BAD_S : TEAL)).join('');
+  svg += t((cx0 + cx1) / 2, yt, L('earlier'), 11.5, GREEN, 'middle', 700) + wafers(ig, yw1) + wafers(ir, yw2);
   return { svg, height: yw2 + rw + 12, phone: `14 ${yc - 7} 200 ${rows[2] - yc + 44};v${cx0 - 1} ${yc - 1} 344 ${yw2 + rw + 4 - yc}` };
 }
 
@@ -241,13 +237,14 @@ function limitsRoad(spec, en, kit) {
 }
 
 // ch17 實驗設計與分批實驗：同一批晶圓分成三組，三條色帶穿過同一排灰色站點（同一站、同一做法），只有一站分成三格放各組的條件卡；
-// 右邊比較各組結果與理由；下方小框對照「一次只改一個參數」與 DOE「同時改變多個因子」（技術審查修正：不畫成單一旋鈕轉不同角度）
+// 右邊比較各組結果與理由；下方小框對照「一次只改一個參數」與 DOE「同時改變多個因子」（技術審查修正：不畫成單一旋鈕轉不同角度）。
+// 4.9.0：下方改成同一個製程的兩張等高線圖，橫軸、縱軸各是一個旋鈕。兩個因子互相影響，等高線是斜的，一次只改一個就會停在半路
 function splitLot(spec, en, kit) {
-  const { L, t, para, arrow, icon } = tools(spec, en, kit);
+  const { L, t, para, breakAt, arrow } = tools(spec, en, kit);
   const G = [[BLUE_XL, BLUE], [AMBER_XL, AMBER], [PINK_L, PINK]];
   const ly = [82, 108, 134], lx0 = 140, lx1 = 452;
   let svg = t(16, 26, L('splitName'), 13, INK, 'start', 800);
-  svg += lotAt(icon, 42, 108, INK_2, 40) + para(42, 148, L('lot'), 84, 10.5, INK, 'middle', 700).svg + arrow(66, 108, 86, 108, MUTED, 1.3);
+  svg += foup(22, 88) + para(42, 148, L('lot'), 84, 10.5, INK, 'middle', 700).svg + arrow(66, 108, 86, 108, MUTED, 1.3);
   svg += para(112, 48, L('groups'), 96, 10.5, INK, 'middle', 700).svg;
   ly.forEach((y, i) => {
     svg += `<rect x="${lx0}" y="${y - 8}" width="${lx1 - lx0}" height="16" rx="8" fill="${G[i][0]}" stroke="${G[i][1]}" stroke-width=".8"/>`;
@@ -268,14 +265,21 @@ function splitLot(spec, en, kit) {
   svg += `<path d="M${bx + 4} ${base} H${bx + 120}" stroke="${INK_2}"/>`;
   const fair = para(555, base + 18, L('fair'), 136, 11, TEAL, 'middle', 700), why = para(555, base + 18 + fair.height, L('why'), 136, 10, INK_2);
   svg += fair.svg + why.svg;
-  // 下方 DOE 小框
+  // 下方 DOE 小框：兩張圖的等高線與最佳點完全相同，差在怎麼試
   const top = Math.max(base + 18 + fair.height + why.height, st + sh + 34) + 14;
-  const one = para(98, top + 50, L('oneAtTime'), 196, 10.5, MUTED, 'start');
-  const sev = para(414, top + 50, L('several'), 200, 10.5, TEAL, 'start', 700), few = para(414, top + 52 + sev.height, L('fewest'), 200, 10, INK_2, 'start');
-  const ch = Math.max(one.height, sev.height + few.height + 2) + 44;
-  svg += card(16, top, 608, ch, LIGHT, LINE) + t(30, top + 24, L('doe'), 12, INK, 'start', 800);
-  svg += knob(60, top + 52, 14, 40, MUTED) + xmark(78, top + 38, 4.5, RED) + one.svg;
-  svg += knob(334, top + 52, 12, -50, TEAL) + knob(362, top + 52, 12, 30, TEAL) + knob(390, top + 52, 12, 110, TEAL) + sev.svg + few.svg;
+  const mw = 142, mh = 102, my = top + 36, ma = 48, mb = 346, best = [86, 34], ch = 164;
+  const trial = ([x, y], m, r = 4) => dot(m, x, y, r, 1.4), GRAY = ['#cbd5e1', SLATE];
+  const field = (x, trials) => `<svg x="${x}" y="${my}" width="${mw}" height="${mh}" viewBox="0 0 126 90.5"><rect width="126" height="90.5" fill="#ffffff"/>` + [[74, '#f1f5f9'], [48, '#ccfbf1'], [24, TEAL_L]].map(([r, f]) => `<ellipse cx="${best[0]}" cy="${best[1]}" rx="${r}" ry="${(r / 2.6).toFixed(1)}" transform="rotate(-45 ${best[0]} ${best[1]})" fill="${f}" stroke="${TEAL}" stroke-width=".9"/>`).join('') + trials + '</svg>'
+    + `<path d="M${x} ${my}h${mw}v${mh}" fill="none" stroke="${LINE}"/>` + line(`M${x} ${my}V${my + mh}H${x + mw}`, SLATE, 1.6)
+    + knob(x - 15, my + mh / 2 + 6, 8, -40, SLATE) + go(x - 15, my + mh / 2 - 6, x - 15, my + mh / 2 - 26, SLATE, 1.4) + knob(x + mw / 2 - 16, my + mh + 13, 8, 40, SLATE) + go(x + mw / 2 - 4, my + mh + 13, x + mw / 2 + 16, my + mh + 13, SLATE, 1.4);
+  // 左：先橫著試完一排，固定在最好的那一點再直著試一排，停在斜坡半路；右：五個點一起試，算出最佳點
+  const row = [14, 33, 52, 71, 90].map(x => [x, 80]), col = [69, 47, 36].map(y => [52, y]), corners = [[13, 14], [103, 14], [13, 76], [103, 76], [58, 45]];
+  const stuck = `<circle cx="${best[0]}" cy="${best[1]}" r="5" fill="#ffffff" stroke="${TEAL}" stroke-width="1.6" stroke-dasharray="2.5 2"/>` + line('M14 80H90M52 80V36', SLATE, 1.4) + [...row, ...col].map(c => trial(c, GRAY)).join('') + trial([52, 58], [BAD, BAD_S], 5.4);
+  const found = corners.map(c => trial(c, [TEAL, ''], 4.6)).join('') + go(64.5, 42.5, best[0] - 7.5, best[1] + 3, TEAL, 1.9) + dot(['#ffffff', TEAL], ...best, 6.6, 1.8) + dot([TEAL, ''], ...best, 3.2);
+  const xa = ma + mw + 14, xb = mb + mw + 14, one = para(xa, my + 40, L('oneAtTime'), mb - 30 - xa, 11, INK_2, 'start');
+  const sev = para(xb, my + 28, L('several'), 616 - xb, 11, TEAL, 'start', 700), few = breakAt(xb, my + 32 + sev.height, L('fewest'), '找出', 616 - xb, 11, INK_2, 'start');
+  svg += `<g class="wide-only">${card(16, top, 608, ch, LIGHT, LINE)}</g><g class="phone-only">${card(20, top + 1, 296, ch - 2, LIGHT, LINE) + card(322, top + 25, 298, ch - 26, LIGHT, LINE)}</g>` // 手機切成兩段，各有完整的框
+    + field(ma, stuck) + noMark(ma + mw, my + 14, 9) + one.svg + field(mb, found) + okMark(mb + mw, my + 14, 9) + sev.svg + few.svg + t(30, top + 22, L('doe'), 12, INK, 'start', 800); // 標題最後畫，不會被切掉一半的橢圓蓋到
   return { svg, height: top + ch + 6 };
 }
 
@@ -285,30 +289,44 @@ function cpkLadder(spec, en, kit) {
   const { L, t, para, breakAt, icon } = tools(spec, en, kit);
   const kv = (k, v) => (en ? `${L(k)}: ${L(v)}` : `${L(k)}：${L(v)}`);
   const y0 = 12, base = y0 + 122, half = 50, w0 = 148, gx = 176, cw = 448 / 3;
-  const gauss = (cx, sg, k = 640, x0 = -half - 14, x1 = half + 14) => Array.from({ length: 61 }, (_, i) => { const x = x0 + ((x1 - x0) * i) / 60; return `${i ? 'L' : 'M'}${(cx + x).toFixed(1)} ${(base - (k / sg) * Math.exp(-((x / sg) ** 2) / 2)).toFixed(1)}`; }).join('');
-  const limits = cx => `<path d="M${cx - half} ${base - 74} V${base + 6} M${cx + half} ${base - 74} V${base + 6}" stroke="${INK}" stroke-width="2.2"/><path d="M${cx - half - 18} ${base} H${cx + half + 18}" stroke="${INK_2}"/>`;
+  const gauss = (cx, sg, k = 640, x0 = -half - 14, x1 = half + 14, b = base) => Array.from({ length: 61 }, (_, i) => { const x = x0 + ((x1 - x0) * i) / 60; return `${i ? 'L' : 'M'}${(cx + x).toFixed(1)} ${(b - (k / sg) * Math.exp(-((x / sg) ** 2) / 2)).toFixed(1)}`; }).join('');
+  const limits = (cx, b = base) => `<path d="M${cx - half} ${b - 74} V${b + 6} M${cx + half} ${b - 74} V${b + 6}" stroke="${INK}" stroke-width="2.2"/><path d="M${cx - half - 18} ${b} H${cx + half + 18}" stroke="${INK_2}"/>`;
   const notes = [para(0, 0, kv('threshK', 'base'), cw - 14, 11).height, breakAt(0, 0, kv('reqK', 'mandate'), '多晶粒', cw - 10, 11).height];
   const top = base + 62 + 24 + Math.max(...notes) - y0;
   // 左格：Cp 只看寬窄（虛線，置中），Cpk 計入偏移（實線，靠近一側的規格線）
   const c0 = 16 + w0 / 2, sg0 = half / 4;
   let svg = card(16, y0, w0, top, '#ffffff', LINE) + para(c0, y0 + 24, L('capT'), w0 - 14, 13, INK, 'middle', 800).svg + limits(c0)
     + `<path d="${gauss(c0, sg0)}" fill="none" stroke="${MUTED}" stroke-width="1.8" stroke-dasharray="4 3"/><path d="${gauss(c0 + 24, sg0, 640, -half - 34, half - 10)} V${base} H${c0 - half - 10} Z" fill="${TEAL_L}" fill-opacity=".55" stroke="${TEAL}" stroke-width="2"/>`
-    + go(c0, base - 58, c0 + 24, base - 58, WARM, 2) + breakAt(c0, base + 30, kv('defK', 'capDef'), 'Cpk', w0 - 18, 11, INK_2, 'middle', 400).svg;
+    + go(c0, base - 58, c0 + 24, base - 58, WARM, 2);
+  const def = breakAt(c0, base + 30, kv('defK', 'capDef'), 'Cpk', w0 - 18, 11, INK_2, 'middle', 400);
+  svg += def.svg;
   // 右三格：Cpk 由低到高
-  svg += card(gx, y0, 448, top, '#ffffff', LINE);
+  const bell = (cx, sg, tail, b = base) => {
+    // 尾巴放大：圈裡是規格線外的部分
+    const zx = cx + half + 9, zy = b - 34;
+    return `<path d="${gauss(cx, sg, 640, -half - 14, half + 14, b)} V${b} H${cx - half - 14} Z" fill="${TEAL_L}" fill-opacity=".55" stroke="${TEAL}" stroke-width="2"/>` + limits(cx, b)
+      + `<circle cx="${zx}" cy="${zy}" r="14" fill="#ffffff" stroke="${WARM}" stroke-width="1.5"/>` + (tail ? shape([BAD, BAD_S], `M${zx - 6} ${zy + 8}v${-tail}q5 ${tail * 0.75} 16 ${tail}Z`, 1) : '') + line(`M${zx - 6} ${zy - 11}V${zy + 8}M${zx - 11} ${zy + 8}H${zx + 11}`, INK, 1.4) + line(`M${zx} ${zy + 14}V${b - 2}`, WARM, 1.2, '2 2');
+  };
+  svg += '<g class="wide-only">' + card(gx, y0, 448, top, '#ffffff', LINE);
   const col = [['c100', 'ppm100', half / 3, 12], ['c133', 'ppm133', half / 4, 5], ['c167', 'ppm167', half / 5.5, 0]];
   const ys = base + 62;
   col.forEach(([c, , sg, tail], i) => {
     const cx = gx + cw * (i + 0.5);
     if (i) svg += `<path class="wide-only" d="M${gx + cw * i} ${y0 + 12} V${y0 + top - 12}" stroke="#e2e8f0"/>`;
-    svg += t(cx, y0 + 24, L(c), en ? 13.5 : 14, INK, 'middle', 800) + `<path d="${gauss(cx, sg)} V${base} H${cx - half - 14} Z" fill="${TEAL_L}" fill-opacity=".55" stroke="${TEAL}" stroke-width="2"/>` + limits(cx);
-    // 尾巴放大：圈裡是規格線外的部分
-    const zx = cx + half + 9, zy = base - 34;
-    svg += `<circle cx="${zx}" cy="${zy}" r="14" fill="#ffffff" stroke="${WARM}" stroke-width="1.5"/>` + (tail ? shape([BAD, BAD_S], `M${zx - 6} ${zy + 8}v${-tail}q5 ${tail * 0.75} 16 ${tail}Z`, 1) : '') + line(`M${zx - 6} ${zy - 11}V${zy + 8}M${zx - 11} ${zy + 8}H${zx + 11}`, INK, 1.4) + line(`M${zx} ${zy + 14}V${base - 2}`, WARM, 1.2, '2 2');
+    svg += t(cx, y0 + 24, L(c), en ? 13.5 : 14, INK, 'middle', 800) + bell(cx, sg, tail);
   });
   svg += t(gx + 224, base + 30, L('fallout'), 11, INK_2, 'middle', 700) + `<path class="wide-only" d="M${gx + 14} ${base + 26} H${gx + 176} M${gx + 272} ${base + 26} H${gx + 434}" stroke="${LINE}"/>` + col.map((_, i) => `<rect x="${(gx + cw * i + 7).toFixed(1)}" y="${ys - 16}" width="${(cw - 14).toFixed(1)}" height="23" rx="8" fill="#fff4ea" stroke="#f0c9a4"/>`).join(''); // 每一階各自一格，手機切開後仍完整
   svg += col.map(([, p], i) => t(gx + cw * (i + 0.5), ys, L(p), en ? 11 : 12, RED, 'middle', 700)).join('');
-  svg += para(gx + cw * 1.5, ys + 24, kv('threshK', 'base'), cw - 14, 11, INK_2).svg + breakAt(gx + cw * 2.5, ys + 24, kv('reqK', 'mandate'), '多晶粒', cw - 10, 11, INK_2, 'middle', 400).svg;
+  svg += para(gx + cw * 1.5, ys + 24, kv('threshK', 'base'), cw - 14, 11, INK_2).svg + breakAt(gx + cw * 2.5, ys + 24, kv('reqK', 'mandate'), '多晶粒', cw - 10, 11, INK_2, 'middle', 400).svg + '</g>';
+  // 手機：三階改成上下疊，規格線上下對齊，鐘形一階比一階窄；數字與說明放在各階右邊
+  const py = 1000, px = 160, pr = [null, para(px, 0, kv('threshK', 'base'), 178, 11, INK_2, 'start'), breakAt(px, 0, kv('reqK', 'mandate'), '多晶粒', 178, 11, INK_2, 'start', 400)];
+  let yp = py;
+  svg += `<g class="phone-only">` + t(px + 142, py + 16, L('fallout'), 11, INK_2, 'end', 700) + col.map(([c, p, sg, tail], i) => {
+    const h = i ? 58 + pr[i].height : 86, b = yp + 80, text = t(px, yp + 16, L(c), 14, INK, 'start', 800) + `<rect x="${px}" y="${yp + 25}" width="142" height="22" rx="8" fill="#fff4ea" stroke="#f0c9a4"/>` + t(px + 71, yp + 40, L(p), en ? 11 : 12, RED, 'middle', 700) + (i ? `<g transform="translate(0 ${yp + 63})">${pr[i].svg}</g>` : '');
+    const out = (i ? line(`M4 ${yp - 5}H338`, '#e2e8f0', 1) : '') + bell(72, sg, tail, b) + text;
+    yp += Math.max(h, 88) + 10;
+    return out;
+  }).join('') + '</g>';
   // 下排左：SPC 判異規則。點往管制界限（虛線）走，一超出就扣住這一批和腔體，還沒碰到規格界限（實線）
   const yb = y0 + top + 12, x1 = 16, x2 = 328, cc = yb + 74;
   svg += card(x1, yb, 296, 0) + t(x1 + 12, yb + 22, L('spcT'), 12.5, TEAL, 'start', 800);
@@ -337,7 +355,8 @@ function cpkLadder(spec, en, kit) {
   });
   const h = Math.max(yy - 6 - yb, 34 + rows.length * rh);
   svg = svg.replace(card(x1, yb, 296, 0), card(x1, yb, 296, h) + card(x2, yb, 296, h));
-  return { svg, height: yb + h + 10 };
+  const y3 = (yb - 0.8).toFixed(1), h3 = (h + 1.6).toFixed(1);
+  return { svg, height: yb + h + 10, phone: `20 20 140 ${(base + 16 + def.height).toFixed(1)};1 ${py} 340 ${(yp - py - 6).toFixed(1)};15.2 ${y3} 297.6 ${h3};327.2 ${y3} 297.6 ${h3}` };
 }
 
 // ── 控制失效的案例場景（4.8.0，取代純文字方框的樹狀圖）──
@@ -386,11 +405,11 @@ function r2rPoison(spec, en, kit) {
   let yy = gy + 46;
   rows.forEach((r, i) => { band += `<circle cx="${gx + 14}" cy="${yy - 4}" r="2.6" fill="${TEAL}"/>` + para(gx + 23, yy, r, gw - 34, 11, INK_2, 'start').svg; yy += rp[i].height + 6; });
   band += arrow(gx + gw + 3, cy, gx + gw + 16, cy, TEAL, 1.8) + knob(gx + gw + 32, cy, 14, 12, TEAL) + arrow(gx + gw + 48, cy, gx + gw + 61, cy, TEAL, 1.8) + waferTop(gx + gw + 81, cy, 18, TEAL_XL, TEAL) + tick(gx + gw + 81, cy, 1.3);
-  band += `<path class="wide-only" d="M${bx + bw} ${by + 24}H${cxL - 8}V${yu}H${cxL + 4}M${bx + bw} ${by + 42}H${cxL - 8}V${cy}H${cxL + 4}" fill="none" stroke="${RED}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  band += `<path class="wide-only" d="M${bx + bw} ${by + 24}H${cxL - 8}V${yu}H${cxL + 4}M${bx + bw} ${by + 42}H${cxL - 8}V${cy}H${cxL + 4}" fill="none" stroke="${RED}" stroke-width="1.8" stroke-linejoin="round"/><path class="phone-only" d="M${cxL + 237.5} ${yu - 57}V${yu - 53}H${cxL - 2}V${cy}H${cxL + 4}M${cxL - 2} ${yu}H${cxL + 4}" fill="none" stroke="${RED}" stroke-width="1.8" stroke-linejoin="round"/><path class="phone-only" d="M${bx + bw / 2} ${by + 68}V${sy + 92}" stroke="${RED}" stroke-width="1.8"/>`; // 手機：讀值框往下接到橫線，再分成兩路
   const bottom = Math.max(gy + gh, sy + 90) + 14;
   svg += card(16, py, 608, bottom - py, '#ffffff', AMBER) + band;
   // 手機：先是案例卡片，其次是假讀值怎麼來，最後兩條路各成一段
-  const phone = `${tree.phone};20 ${py + 8} 236 ${sy + 82 - py};v${cxL + 4} ${yu - 42} 336 ${en ? 100 : 86};${cxL + 4} ${gy - 1} 336 ${(gh + 2).toFixed(1)}`;
+  const phone = `${tree.phone};20 ${py + 8} 236 ${sy + 82 - py};^${cxL - 5} ${yu - 55} 345 ${(gy + gh + 1 - yu + 55).toFixed(1)}`;
   return { svg, height: bottom + 12, phone };
 }
 

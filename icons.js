@@ -58,7 +58,7 @@ const PATHS = {
   'mos-channel': '<rect x="3" y="12" width="18" height="8" rx="1"/><path d="M4 12v3.5h5V12M15 12v3.5h5V12"/><rect x="9" y="12.5" width="6" height="2.5" fill="currentColor" fill-opacity=".6" stroke="none"/><rect x="9" y="10.5" width="6" height="1.5"/><rect x="9" y="5" width="6" height="5.5" rx="1"/>',
   nmos: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>',
   pmos: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8M12 8v8"/>',
-  immersion: '<path d="M6 4h12l-2 6H8z"/><path d="M4 14c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5"/><path d="M4 19h16"/>',
+  immersion: '<path d="M4.5 3h15l-3 9.5h-9z"/><path d="M7.5 12.5c0 3-.5 5-2.5 6.5h14c-2-1.5-2.5-3.5-2.5-6.5" fill="currentColor" fill-opacity=".35"/><path d="M2.5 19h19"/>',
   opc: '<rect x="7" y="7" width="10" height="10"/><path d="M5 5h3v3H5zM16 5h3v3h-3zM5 16h3v3H5zM16 16h3v3h-3z"/>',
   'multi-pattern': '<path d="M5 4v16M11 4v16M17 4v16"/><path d="M8 4v16M14 4v16M20 4v16" stroke-dasharray="2 2"/>',
   rate: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><path d="M4 17h16"/>',

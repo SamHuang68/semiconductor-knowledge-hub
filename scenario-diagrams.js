@@ -38,9 +38,10 @@ export function waferArt(isEn = false) {
  *
  * @param {number} index 步驟索引（-1 表示起始矽基板）
  * @param {boolean} [isEn=false] 是否為英文介面
+ * @param {boolean} [plain=false] 只畫這一步做完的樣子，不畫光、離子與剝除過程（前後對照的「之前」用）
  * @returns {string} SVG HTML 字串
  */
-export function crossSection(index, isEn = false) {
+export function crossSection(index, isEn = false, plain = false) {
   const labels = isEn
     ? [
         'Target film covers substrate',
@@ -66,29 +67,46 @@ export function crossSection(index, isEn = false) {
   if (resistFull) layers += '<rect x="36" y="96" width="360" height="36" fill="#fde68a" stroke="#92400e"/>';
   if (resistOpen) layers += windows.map(x => `<rect x="${x}" y="96" width="72" height="36" fill="#fde68a" stroke="#92400e"/>`).join('');
   const arrow = (x, y1, y2, color) => `<path d="M${x} ${y1} V${y2 - 6}" stroke="${color}" stroke-width="1.8"/><path d="M${x} ${y2} l-4 -8 h8 Z" fill="${color}"/>`;
-  // 曝光：光罩的遮光區在留下的線條正上方；光穿過其餘部分，照到的光阻顯影後洗掉（虛線）
-  if (index === 2) layers += '<rect x="36" y="63" width="360" height="7" fill="#dbeafe" stroke="#3b82f6"/>' + windows.map(x => `<rect x="${x}" y="70" width="72" height="6" fill="#0f172a"/>`).join('')
-    + [[36, 12], [120, 48], [240, 48], [360, 36]].map(([x, w]) => `<rect x="${x}" y="96" width="${w}" height="36" fill="none" stroke="#b45309" stroke-opacity=".55" stroke-dasharray="4 3"/>`).join('')
-    + [42, 134, 154, 254, 274, 370, 386].map(x => arrow(x, 78, 130, '#3b82f6')).join('');
+  const gaps = [[36, 12], [120, 48], [240, 48], [360, 36]];
+  // 曝光與顯影是先後兩件事，分成上下兩格、橫向位置對齊：上格光穿過光罩，只照到還完整的光阻，照到的地方變色；
+  // 下格顯影把變色的部分溶掉（虛線）。下格往下移 104
+  const twoStage = index === 2 && !plain;
+  let exposure = '';
+  if (twoStage) {
+    layers += gaps.map(([x, w]) => `<rect x="${x}" y="96" width="${w}" height="36" fill="none" stroke="#b45309" stroke-dasharray="4 3"/>`).join('');
+    exposure = '<rect x="36" y="146" width="360" height="12" fill="#c7d2dc" stroke="#334155"/><rect x="36" y="128" width="360" height="18" fill="#dbeafe" stroke="#3b82f6"/><rect x="36" y="102" width="360" height="26" fill="#fde68a" stroke="#92400e"/>'
+      + gaps.map(([x, w]) => `<rect x="${x}" y="102" width="${w}" height="26" fill="#93c5fd" stroke="#1d4ed8"/>`).join('')
+      + '<rect x="36" y="62" width="360" height="8" fill="#dbeafe" stroke="#3b82f6"/>' + windows.map(x => `<rect x="${x}" y="70" width="72" height="6" fill="#0f172a"/>`).join('')
+      + [42, 132, 144, 156, 252, 264, 276, 369, 380, 391].map(x => arrow(x, 74, 101, '#2563eb')).join('')
+      + '<path d="M216 163 V184" stroke="#334155" stroke-width="3"/><path d="M216 196 l-8 -13 h16 Z" fill="#334155"/>'
+      + `<text x="404" y="92" fill="#075985" font-size="13" font-weight="700">${isEn ? 'Expose' : '曝光'}</text><text x="232" y="186" fill="#0f172a" font-size="13" font-weight="700">${isEn ? 'Develop' : '顯影'}</text>`;
+  }
   // 蝕刻：離子從開口打到矽基板，落在光阻上的被擋住；虛線是被移除的薄膜
-  if (index === 3) layers += [[36, 12], [120, 48], [240, 48], [360, 36]].map(([x, w]) => `<rect x="${x}" y="132" width="${w}" height="36" fill="none" stroke="#3b82f6" stroke-opacity=".6" stroke-dasharray="4 3"/>`).join('')
+  if (index === 3 && !plain) layers += gaps.map(([x, w]) => `<rect x="${x}" y="132" width="${w}" height="36" fill="none" stroke="#3b82f6" stroke-opacity=".6" stroke-dasharray="4 3"/>`).join('')
     + [132, 156, 252, 276, 378].map(x => arrow(x, 62, 166, '#6d28d9')).join('') + [84, 204, 324].map(x => arrow(x, 62, 94, '#6d28d9')).join('');
+  // 去光阻：虛線是原來的光阻，碎片越往上越小；側壁上的殘留也一起洗掉，薄膜留著不動
+  const strip = index === 4 && !plain;
+  if (strip) layers += windows.map(x => `<rect x="${x}" y="96" width="72" height="36" fill="none" stroke="#b45309" stroke-width="1.3" stroke-dasharray="4 3"/>`
+    + [[9, 111, 16, 12], [48, 112, 15, -16], [15, 88, 12, 28], [49, 90, 11, -10], [19, 69, 8, 18], [47, 71, 7, -14]].map(([dx, y, d, a]) => `<rect x="${x + dx}" y="${y}" width="${d}" height="${d * 0.7}" transform="rotate(${a} ${x + dx + d / 2} ${y + d / 2})" fill="#fde68a" stroke="#92400e"/>`).join('')
+    + `<path d="M${x + 36} 124 V74" stroke="#9a3412" stroke-width="2.4"/><path d="M${x + 36} 62 l-6 12 h12 Z" fill="#9a3412"/>`
+    + `<path d="M${x + 76} 156 q8 -6 7 -22 M${x - 4} 156 q-8 -6 -7 -22" fill="none" stroke="#9a3412" stroke-width="1.4"/><path d="M${x + 83} 127 l-4 8 h8 Z M${x - 11} 127 l-4 8 h8 Z" fill="#9a3412"/><circle cx="${x + 75}" cy="159" r="3" fill="#fdba74" stroke="#9a3412"/><circle cx="${x - 3}" cy="159" r="3" fill="#fdba74" stroke="#9a3412"/>`).join('');
   if (index === 5) layers += '<path d="M48 120 h72 M48 120 v12 M120 120 v12" fill="none" stroke="#0f172a" stroke-width="1.5"/><text x="84" y="112" text-anchor="middle" fill="#0f172a" font-size="12">CD</text>';
   const callout = index < 0
     ? (isEn ? 'Substrate only' : '只有基板')
     : (index < 3
       ? (isEn ? 'Target film remains continuous' : '目標薄膜仍連續')
-      : (isEn ? 'Film beneath openings is patterned into lines' : '開口下的薄膜已分成線條'));
+      : (isEn ? 'Film under the openings is gone; the rest forms lines' : '開口下的薄膜已移除，留下的形成線條'));
   const scaleNote = isEn ? 'Not to scale · Colors match material legend' : '未按比例 · 顏色對應圖例';
   const resistLabel = isEn ? 'Resist' : '光阻';
   const filmLabel = isEn ? 'Target Film' : '目標薄膜';
-  return `<svg viewBox="0 0 520 256" role="img" aria-label="${aria}">
+  const stack = `${layers}
+    <text x="404" y="118" fill="#92400e" font-size="12">${resistFull || resistOpen || strip ? resistLabel : ''}</text>
+    <text x="404" y="154" fill="#075985" font-size="12">${index >= 0 ? filmLabel : ''}</text>
+    <text x="16" y="246" fill="#334155" font-size="12">${callout}</text>`;
+  return `<svg viewBox="0 0 520 ${twoStage ? 360 : 256}" role="img" aria-label="${aria}">
     <text x="16" y="24" fill="#334155" font-size="12">${scaleNote}</text>
     <text x="16" y="49" fill="#0f172a" font-size="14" font-weight="700">${aria}</text>
-    ${layers}
-    <text x="404" y="118" fill="#92400e" font-size="12">${resistFull || resistOpen ? resistLabel : ''}</text>
-    <text x="404" y="154" fill="#075985" font-size="12">${index >= 0 ? filmLabel : ''}</text>
-    <text x="16" y="246" fill="#334155" font-size="12">${callout}</text>
+    ${twoStage ? `${exposure}<g transform="translate(0 104)">${stack}</g>` : stack}
   </svg>`;
 }
 
@@ -113,6 +131,8 @@ export function packageArt(index, isEn = false, inJourney = false) {
   const row = (n, x, step, y, r) => Array.from({ length: n }, (_, i) => solder(x + i * step, y, r)).join('');
   const tsv = (x, y, h, path) => `<rect x="${x - 2.5}" y="${y}" width="5" height="${h}" fill="${path ? '#0f766e' : '#f4b183'}" stroke="${path ? '#0f766e' : '#c2410c'}"/>`;
   const signal = d => `<path d="${d}" fill="none" stroke="#0f766e" stroke-width="2.4" stroke-linejoin="round"/>`;
+  // 訊號從凸塊進到基板，在基板裡往左走一段，再由大錫球出去到電路板；文字讓開走線
+  const toBoard = (x, y) => signal(`M${x} ${y} V178 H82 V204`) + `<circle cx="82" cy="204" r="3.6" fill="#0f766e"/>`;
   // 基板下的錫球比晶粒下的凸塊大
   const balls = Array.from({ length: 8 }, (_, i) => solder(82 + i * 36, 204, 8)).join('');
   const substrateLabel = isEn ? 'Package Substrate' : '封裝基板';
@@ -121,19 +141,19 @@ export function packageArt(index, isEn = false, inJourney = false) {
   const lowerDieLabel = isEn ? 'Lower Die' : '下層晶粒';
   const upperDieLabel = isEn ? 'Upper Die' : '上層晶粒';
   const scaleNote = inJourney ? (isEn ? 'Not to scale' : '未按比例') : (isEn ? 'Not to scale · Parallel architectures, no sequence' : '未按比例 · 並列結構，沒有先後');
-  const substrate = `<rect x="28" y="168" width="360" height="28" fill="#e2e8f0" stroke="#334155"/><text x="208" y="187" text-anchor="middle" fill="#0f172a" font-size="13">${substrateLabel}</text>`;
+  const substrate = `<rect x="28" y="168" width="360" height="28" fill="#e2e8f0" stroke="#334155"/><text x="242" y="187" text-anchor="middle" fill="#0f172a" font-size="13">${substrateLabel}</text>`;
   let body = '';
   if (index === 0) {
-    body = `<rect x="132" y="96" width="152" height="60" fill="#99f6e4" stroke="#0f766e"/><text x="208" y="131" text-anchor="middle" fill="#0f172a" font-size="14">${dieLabel}</text>${row(7, 148, 20, 162, 6)}`;
+    body = `<rect x="132" y="96" width="152" height="60" fill="#99f6e4" stroke="#0f766e"/><text x="208" y="131" text-anchor="middle" fill="#0f172a" font-size="14">${dieLabel}</text>${row(7, 148, 20, 162, 6)}${toBoard(148, 120)}<circle cx="148" cy="118" r="3.6" fill="#0f766e"/>`;
   } else if (index === 1) {
     // 微凸塊接到中介層，頂面的細銅線把兩顆晶粒連起來，銅直孔上接微凸塊、下接較大的凸塊，三者對齊
     body = `<rect x="40" y="120" width="336" height="36" fill="#c7d2dc" stroke="#475569"/>${[88, 112, 136, 160, 256, 280, 304].map(x => tsv(x, 120, 36)).join('')}<text x="208" y="151" text-anchor="middle" fill="#0f172a" font-size="12">${interposerLabel}</text>
       <rect x="72" y="64" width="124" height="50" fill="#99f6e4" stroke="#0f766e"/><rect x="220" y="74" width="104" height="40" fill="#99f6e4" stroke="#0f766e"/>${row(10, 76, 12, 117, 3)}${row(8, 232, 12, 117, 3)}${signal('M184 120 V125 H232 V120')}${signal('M172 120 V131 H244 V120')}${row(13, 64, 24, 162, 6)}
       <text x="134" y="94" text-anchor="middle" fill="#0f172a" font-size="13">${dieLabel}</text><text x="272" y="99" text-anchor="middle" fill="#0f172a" font-size="13">${dieLabel}</text>`;
   } else {
-    // 上層晶粒的訊號經微凸塊、下層晶粒裡的銅直孔與大凸塊，直接往下到基板
+    // 上層晶粒的訊號經微凸塊、下層晶粒裡的銅直孔與大凸塊，往下到基板，再由錫球出去
     body = `<rect x="108" y="114" width="200" height="42" fill="#99f6e4" stroke="#0f766e"/><rect x="108" y="62" width="200" height="44" fill="#99f6e4" stroke="#0f766e"/>${row(9, 128, 20, 110, 4)}${[148, 268, 288].map(x => tsv(x, 114, 42)).join('')}${row(9, 128, 20, 162, 6)}
-      ${tsv(128, 114, 42, true)}${signal('M128 92 V172')}<text x="208" y="140" text-anchor="middle" fill="#0f172a" font-size="13">${lowerDieLabel}</text><text x="208" y="89" text-anchor="middle" fill="#0f172a" font-size="13">${upperDieLabel}</text>`;
+      ${tsv(128, 114, 42, true)}${toBoard(128, 92)}<circle cx="128" cy="90" r="3.6" fill="#0f766e"/><text x="208" y="140" text-anchor="middle" fill="#0f172a" font-size="13">${lowerDieLabel}</text><text x="208" y="89" text-anchor="middle" fill="#0f172a" font-size="13">${upperDieLabel}</text>`;
   }
   return `<svg viewBox="0 0 420 250" role="img" aria-label="${aria}"><text x="16" y="20" fill="#334155" font-size="12">${scaleNote}</text><text x="16" y="43" fill="#0f172a" font-size="14" font-weight="700">${aria}</text>${substrate}${balls}${body}</svg>`;
 }
@@ -174,7 +194,7 @@ export function journeyArt(index, isEn = false) {
   const scaleNote = isEn ? 'Not to scale' : '未按比例';
   let drawing = '';
   if (index === 0) {
-    drawing = `<circle cx="180" cy="120" r="78" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><circle cx="180" cy="120" r="70" fill="#f8fafc" stroke="#64748b"/><path d="M166 196 l14 -10 14 10" fill="#f8fafc" stroke="#334155"/><text x="180" y="124" text-anchor="middle" fill="#0f172a" font-size="14">${isEn ? 'Si Wafer' : '矽晶圓'}</text>`;
+    drawing = `<path d="${waferPathWithNotch(180, 120, 78, 6, 7)}" fill="#e2e8f0" stroke="#334155" stroke-width="2" stroke-linejoin="round"/><circle cx="180" cy="120" r="70" fill="#f8fafc" stroke="#64748b"/><text x="180" y="124" text-anchor="middle" fill="#0f172a" font-size="14">${isEn ? 'Si Wafer' : '矽晶圓'}</text>`;
   }
   if (index === 1) {
     // 源極、汲極伸到閘極邊緣正下方，中間的虛線是通道；兩側的隔離溝槽把元件和鄰居隔開
@@ -191,7 +211,7 @@ export function journeyArt(index, isEn = false) {
       <text x="175" y="188" text-anchor="middle" fill="#0f172a" font-size="13">${isEn ? 'Device Region' : '元件區'}</text><text x="24" y="50" fill="#0f172a" font-size="13">${isEn ? 'Dielectric' : '介電層'}</text><path d="M314 72 H336" stroke="#9a3412"/><text x="339" y="77" fill="#9a3412" font-size="12">${isEn ? 'Metal' : '金屬'}</text>`;
   }
   if (index === 3) {
-    // 左：兩顆晶粒之間的切割道，探針壓在測試墊上量 WAT；右：晶圓逐顆測試，探針卡停在正在測的那一顆，還沒測的留白
+    // 左：把晶圓上小框裡的切割道放大，探針壓在測試墊上量 WAT；右：CP 對整片晶圓逐顆測試，探針卡停在正在測的那一顆，還沒測的留白
     const key = [48, 74, 100, 126, 152];
     const wat = `<rect x="22" y="52" width="156" height="32" fill="#99f6e4" stroke="#0f766e"/><rect x="22" y="112" width="156" height="32" fill="#99f6e4" stroke="#0f766e"/><rect x="22" y="84" width="156" height="28" fill="#c7d2dc" stroke="#475569"/>${key.map(x => `<rect x="${x - 7}" y="92" width="14" height="14" fill="#e5e7eb" stroke="#6b7280"/>`).join('')}${key.slice(0, 4).map(x => `<path d="M${x + 12} 58 L${x + 17} 60 L${x + 1} 100 L${x - 1} 99 Z" fill="#6e879c" stroke="#1e3a4f"/>`).join('')}`;
     const dies = [];
@@ -202,8 +222,9 @@ export function journeyArt(index, isEn = false) {
       dies.push(`<rect x="${310 + x + 1.5}" y="${100 + y + 1.5}" width="14" height="14" fill="${!tested ? '#f8fafc' : fail ? '#fdba74' : '#99f6e4'}" stroke="${!tested ? '#94a3b8' : fail ? '#c2410c' : '#0f766e'}"/>`);
     }
     drawing = `${wat}<text x="100" y="45" text-anchor="middle" fill="#0f172a" font-size="14">WAT</text><text x="100" y="166" text-anchor="middle" fill="#334155" font-size="12">${isEn ? 'Parametric Test' : '製程電性'}</text>
-      <path d="${waferPathWithNotch(310, 100, 62, 6, 8)}" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>${dies.join('')}<path d="M320 93 h32 v32 h-32 Z M327 100 v18 h18 v-18 Z" fill="#94a3b8" stroke="#1e293b" fill-rule="evenodd"/><path d="M327 109 h6 M345 109 h-6 M336 100 v6 M336 118 v-6" stroke="#1e3a4f" stroke-width="1.6"/>
-      <text x="310" y="188" text-anchor="middle" fill="#334155" font-size="12">${isEn ? 'Illustrative binning only' : '分類示意，非實際良率'}</text>`;
+      <text x="310" y="45" text-anchor="middle" fill="#0f172a" font-size="14">CP</text><g transform="translate(0 11)"><path d="${waferPathWithNotch(310, 100, 62, 6, 8)}" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>${dies.join('')}<path d="M320 93 h32 v32 h-32 Z M327 100 v18 h18 v-18 Z" fill="#94a3b8" stroke="#1e293b" fill-rule="evenodd"/><path d="M327 109 h6 M345 109 h-6 M336 100 v6 M336 118 v-6" stroke="#1e3a4f" stroke-width="1.6"/></g>
+      <rect x="256" y="104" width="26" height="14" fill="none" stroke="#1e293b" stroke-width="1.8"/><path d="M178 52 L256 104 M178 144 L256 118" stroke="#475569"/>
+      <text x="310" y="192" text-anchor="middle" fill="#334155" font-size="12">${isEn ? 'Illustrative binning only' : '分類示意，非實際良率'}</text>`;
   }
   return `<svg viewBox="0 0 420 230" role="img" aria-label="${caption}"><text x="16" y="22" fill="#334155" font-size="12">${scaleNote}</text><g transform="translate(${[30, 10, 10, 0][index]})">${drawing}</g><text x="210" y="218" text-anchor="middle" fill="#334155" font-size="13">${caption}</text></svg>`;
 }
@@ -219,41 +240,51 @@ export function journeyArt(index, isEn = false) {
 export function dispatchArt(s, index, isEn = false) {
   const roles = isEn
     ? [
-        ['MES', 'Route / lot state', 18, 20, [0, 3, 4]],
-        ['RTD / Dispatch', 'Queue scheduling', 204, 20, [1]],
-        ['EAP / Automation', 'Verify & log back', 18, 122, [3, 4]],
-        ['Process Tool', 'Recipe & run', 204, 122, [1, 2, 3, 4]],
-        ['AMHS / OHT', 'FOUP transport', 18, 224, [2]]
+        ['MES', 'Route / lot state', 4, 4, [0, 3, 4]],
+        ['RTD / Dispatch', 'Queue scheduling', 196, 4, [1, 4]],
+        ['EAP / Automation', 'Verify & log back', 4, 102, [3, 4]],
+        ['Process Tool', 'Recipe & run', 4, 246, [1, 2, 3, 4]],
+        ['AMHS / OHT', 'FOUP transport', 196, 102, [2]]
       ]
     : [
-        ['MES', '路徑／批次狀態', 18, 20, [0, 3, 4]],
-        ['派工系統', '安排作業', 204, 20, [1]],
-        ['機台自動化', '核對／回寫', 18, 122, [3, 4]],
-        ['加工機台', '配方與加工', 204, 122, [1, 2, 3, 4]],
-        ['搬運系統', '晶圓盒（FOUP）', 18, 224, [2]]
+        ['MES', '路徑／批次狀態', 4, 4, [0, 3, 4]],
+        ['派工系統', '安排作業', 196, 4, [1, 4]],
+        ['機台自動化', '核對／回寫', 4, 102, [3, 4]],
+        ['加工機台', '配方與加工', 4, 246, [1, 2, 3, 4]],
+        ['搬運系統', '晶圓盒（FOUP）', 196, 102, [2]]
       ];
   const node = s.nodes[index];
   const nodeTitle = isEn ? (node.titleEn || node.title) : node.title;
   const focusSuffix = isEn ? ', current focus' : '，本節焦點';
-  const box = ([title, detail, x, y, active]) => `<div class="dispatch-role ${active.includes(index) ? 'is-active' : ''}" style="left:${x / 360 * 100}%;top:${y / 320 * 100}%" role="group" aria-label="${title}${active.includes(index) ? focusSuffix : ''}"><strong>${title}</strong><span>${detail}</span></div>`;
-  // 虛線套到箭頭會斷成碎點，所以線和箭頭分開畫，箭頭一律實心；heads 是 [尖端 x, y, 方向 dx, dy]
+  const box = ([title, detail, x, y, active]) => `<div class="dispatch-role ${active.includes(index) ? 'is-active' : ''}" style="left:${x / 360 * 100}%;top:${y / 330 * 100}%" role="group" aria-label="${title}${active.includes(index) ? focusSuffix : ''}"><strong>${title}</strong><span>${detail}</span></div>`;
+  // 虛線套到箭頭會斷成碎點，所以線和箭頭分開畫，箭頭一律實心；heads 是 [尖端 x, y, 方向 dx, dy, 樣式]：'big' 是這一步的方向，'back' 是平常也有、這一步不強調的回程
   const line = (d, heads, active, physical = false) => {
-    const color = active ? '#0f766e' : '#64748b', n = active ? 6 : 5;
-    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${active ? 3 : 1.5}" ${physical ? '' : 'stroke-dasharray="5 4"'}/>` + heads.map(([x, y, dx, dy]) => `<path d="M${x} ${y}L${x - dx * 10 - dy * n} ${y - dy * 10 - dx * n}L${x - dx * 10 + dy * n} ${y - dy * 10 + dx * n}Z" fill="${color}"/>`).join('');
+    const color = active ? '#0f766e' : '#64748b';
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${active ? 3 : 1.5}" ${physical ? '' : 'stroke-dasharray="5 4"'}/>` + heads.map(([x, y, dx, dy, kind]) => {
+      const n = kind === 'big' ? 9 : active && !kind ? 6 : 5, len = kind === 'big' ? 14 : 10;
+      return `<path d="M${x} ${y}L${x - dx * len - dy * n} ${y - dy * len - dx * n}L${x - dx * len + dy * n} ${y - dy * len + dx * n}Z" fill="${kind === 'back' ? '#64748b' : color}"/>`;
+    }).join('');
   };
-  // 搬運中的晶圓盒
-  const foup = active => `<path d="M203 247 h8 v-4 h14 v4 h8 v20 h-30 Z" fill="${active ? '#99f6e4' : '#f8fafc'}" stroke="${active ? '#0f766e' : '#64748b'}" stroke-width="1.5"/><path d="M208 252 h20 M208 257 h20 M208 262 h20" stroke="${active ? '#0f766e' : '#64748b'}"/>`;
+  // 下方是實景：天車沿空中軌道由右往左走，到機台的裝載埠上方，用皮帶把晶圓盒放下去；加工完吊起來往左送去下一站
+  const cart = [316, 316, 190, 190, 100][index], pod = [[316, 200], [316, 200], [190, 220], [190, 254], [100, 200]][index];
+  const foup = ([x, y], active) => `<path d="M${x - 22} ${y + 6} h13 v-6 h18 v6 h13 v30 h-44 Z" fill="${active ? '#99f6e4' : '#f8fafc'}" stroke="${active ? '#0f766e' : '#475569'}" stroke-width="1.8"/><path d="M${x - 15} ${y + 14} h30 M${x - 15} ${y + 21} h30 M${x - 15} ${y + 28} h30" stroke="${active ? '#0f766e' : '#475569'}" stroke-width="1.4"/>`;
+  const scene = `<path d="M0 326 H360" stroke="#94a3b8" stroke-width="3"/><path d="M236 160 V176 M316 160 V176" stroke="#475569" stroke-width="3"/><rect x="38" y="175" width="322" height="6" fill="#94a3b8" stroke="#1e293b"/>
+    <rect x="1" y="240" width="166" height="86" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/><path d="M167 290 h50 v7 h-6 v29 h-44 Z" fill="#94a3b8" stroke="#1e293b" stroke-width="1.4"/>
+    ${index === 2 ? '<path d="M178 200 V222 M202 200 V222" stroke="#1e293b" stroke-width="2.4"/>' : ''}
+    <rect x="${cart - 28}" y="184" width="56" height="16" rx="2" fill="#e5e7eb" stroke="#1e293b" stroke-width="1.8"/><path d="M${cart - 16} 178 v6 M${cart + 16} 178 v6" stroke="#1e293b" stroke-width="5"/>`;
+  const travel = index < 2 ? line('M284 192 H190 V276', [[190, 288, 0, 1]], false, true)
+    : index === 2 ? line('M358 192 H220', [], true, true) + line('M190 258 V276', [[190, 289, 0, 1, 'big']], true, true)
+      : index === 3 ? line('M358 192 H220 M190 202 V240', [[190, 251, 0, 1]], false, true)
+        : line('M190 288 V192 H130 M70 192 H54', [[42, 192, -1, 0, 'big']], true, true);
   const groupAria = isEn ? `System roles for ${esc(nodeTitle)}` : `${esc(nodeTitle)}的系統角色`;
   const physicalLabel = isEn ? 'FOUP transfer' : '晶圓盒搬運';
   const focusLabel = isEn ? `Current focus: ${esc(nodeTitle)}` : `本節焦點：${esc(nodeTitle)}`;
-  return `<div class="dispatch-diagram" role="group" aria-label="${groupAria}"><svg class="dispatch-lines" viewBox="0 0 360 320" preserveAspectRatio="none" aria-hidden="true">
-    ${line('M156 52H195', [[204, 52, 1, 0]], index < 2)}
-    ${line('M273 84V113', [[273, 122, 0, 1]], index === 1)}
-    ${line('M87 93V113', [[87, 122, 0, 1], [87, 84, 0, -1]], index >= 3)}
-    ${line('M165 154H195', [[204, 154, 1, 0], [156, 154, -1, 0]], index >= 3)}
-    ${line('M342 52H352V304H87V297', [[87, 288, 0, -1]], index === 1 || index === 2)}
-    ${line('M156 256H273V195', [[273, 186, 0, -1]], index === 2, true)}
-    ${foup(index === 2)}
+  return `<div class="dispatch-diagram" role="group" aria-label="${groupAria}"><svg class="dispatch-lines" viewBox="0 0 360 330" aria-hidden="true">
+    ${line('M165 33H184', [[195, 33, 1, 0, ...(index === 4 ? ['big'] : [])]], index < 2 || index === 4)}
+    ${line('M276 63V90', [[276, 101, 0, 1]], index === 1 || index === 2)}
+    ${line('M84 74V90', index === 4 ? [[84, 101, 0, 1, 'back'], [84, 63, 0, -1, 'big']] : [[84, 101, 0, 1], [84, 63, 0, -1]], index >= 3)}
+    ${line('M22 172V226', index === 3 ? [[22, 239, 0, 1, 'big'], [22, 161, 0, -1, 'back']] : index === 4 ? [[22, 239, 0, 1, 'back'], [22, 161, 0, -1, 'big']] : [[22, 239, 0, 1], [22, 161, 0, -1]], index >= 3)}
+    ${scene}${travel}${foup(pod, index >= 2)}
     </svg>${roles.map(box).join('')}<span class="dispatch-physical">${physicalLabel}</span></div><p class="dispatch-focus">${focusLabel}</p>`;
 }
 
@@ -279,19 +310,31 @@ export function qualityArt(index, isEn = false) {
       + lot(190, 78, '#fdba74', '#c2410c') + [244, 298, 352].map(x => lot(x, 78, '#f8fafc', '#9a3412')).join('') + text(211, 146, '異常批', 'Suspect Lot', '#9a3412') + text(325, 146, '姊妹批', 'Sister Lots', '#9a3412');
   } else if (index === 4) {
     aria = isEn ? 'Edge-ring pattern on the wafer map traced to one chamber' : '晶圓圖上的環狀特徵，對應到同一個嫌疑腔體';
+    // 由右往左讀：右邊放大一片壞晶圓的圖；中間每片晶圓連到它走過的腔體，橘色的壞晶圓全走同一個，青色的好晶圓沒走過；左邊把那個腔體放大
     const dies = [];
     for (let j = -4; j < 4; j++) for (let i = -4; i < 4; i++) {
-      const x = i * 14, y = j * 14, far = Math.max(Math.hypot(x, y), Math.hypot(x + 14, y), Math.hypot(x, y + 14), Math.hypot(x + 14, y + 14));
-      if (far > 58) continue;
-      dies.push(`<rect x="${320 + x + 1}" y="${88 + y + 1}" width="12" height="12" fill="${far > 44 ? '#fdba74' : '#99f6e4'}" stroke="${far > 44 ? '#c2410c' : '#0f766e'}"/>`);
+      const x = i * 12, y = j * 12, far = Math.max(Math.hypot(x, y), Math.hypot(x + 12, y), Math.hypot(x, y + 12), Math.hypot(x + 12, y + 12));
+      if (far > 50) continue;
+      dies.push(`<rect x="${357 + x + 1}" y="${88 + y + 1}" width="10" height="10" fill="${far > 38 ? '#fdba74' : '#99f6e4'}" stroke="${far > 38 ? '#c2410c' : '#0f766e'}"/>`);
     }
-    body = chamber + text(76, 158, '嫌疑腔體', 'Chamber') + `<path d="M152 90 H234" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-dasharray="5 4"/><path d="M142 90 l10 -5 v10 Z" fill="#c2410c"/>` + text(193, 78, '機台共性', 'Commonality', '#9a3412')
-      + `<path d="${waferPathWithNotch(320, 88, 63, 6, 8)}" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>${dies.join('')}` + text(320, 170, '晶圓圖', 'Wafer Map');
+    const mini = (y, hot) => `<rect x="172" y="${y - 17}" width="36" height="34" rx="2" fill="#f8fafc" stroke="${hot ? '#c2410c' : '#475569'}" stroke-width="${hot ? 3 : 1.4}"/><path d="M188 ${y - 15} h4 v6 h7 v4 h-18 v-4 h7 Z M181 ${y + 5} h18 v4 h-7 v6 h-4 v-6 h-7 Z" fill="#94a3b8" stroke="#1e293b"/>`;
+    const wafers = [[40, 1], [65, 1], [90, 1], [119, 0], [144, 0]];
+    const lanes = wafers.map(([y, hot]) => { const to = hot ? 68 + (y - 65) * 0.3 : 132 + (y - 131.5) * 0.3; return `<path d="M258 ${y} C236 ${y} 234 ${to} 209 ${to}" fill="none" stroke="${hot ? '#c2410c' : '#64748b'}" stroke-width="${hot ? 2.4 : 1.5}"/>`; }).join('');
+    const zoomIn = d => `<path d="${d}" fill="#fff7ed" stroke="#c2410c" stroke-dasharray="4 3"/>`;
+    body = zoomIn('M172 51 L128 58 V136 L172 85 Z') + zoomIn('M268 57 L340 37 V139 L268 73 Z') + chamber + text(76, 158, '嫌疑腔體', 'Chamber') + lanes + mini(68, true) + mini(132, false)
+      + wafers.map(([y, hot]) => `<circle cx="268" cy="${y}" r="10" fill="${hot ? '#fdba74' : '#99f6e4'}" stroke="${hot ? '#c2410c' : '#0f766e'}" stroke-width="1.6"/>`).join('') + text(222, 20, '機台共性', 'Commonality', '#9a3412')
+      + `<path d="${waferPathWithNotch(357, 88, 54, 5, 7)}" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>${dies.join('')}` + text(357, 164, '晶圓圖', 'Wafer Map');
   } else {
     aria = isEn ? 'Requalified chamber; lots leave by rework, release or scrap' : '腔體驗證合格後，批次分別重工、放行或報廢';
-    const way = (y, color) => `<path d="M206 90 H232 V${y} H262" fill="none" stroke="${color}" stroke-width="1.8"/><path d="M272 ${y} l-10 -5 v10 Z" fill="${color}"/>`;
-    body = chamber + text(76, 158, '維修養腔', 'Season &amp; Qual') + way(40, '#64748b') + way(140, '#c2410c') + way(90, '#0f766e') + lot(160, 74, '#f8fafc', '#334155')
-      + [[40, '重工', 'Rework', '#f8fafc', '#334155'], [90, '放行', 'Release', '#99f6e4', '#0f766e'], [140, '報廢', 'Scrap', '#fdba74', '#c2410c']].map(([y, zh, en, f, s]) => lot(284, y - 14, f, s) + text(368, y + 6, zh, en)).join('');
+    // 三種去處用第 18 章同一套圖：重工是剝掉光阻再塗一次（不回腔體），放行往下一站走，報廢的晶圓丟進桶裡
+    const way = (y, color) => `<path d="M206 90 H222 V${y} H240" fill="none" stroke="${color}" stroke-width="1.8"/><path d="M250 ${y} l-10 -5 v10 Z" fill="${color}"/>`;
+    const section = x => `<rect x="${x}" y="38" width="38" height="12" fill="#c7d2dc" stroke="#475569"/><rect x="${x}" y="30" width="38" height="8" fill="#dbeafe" stroke="#3b82f6"/>`;
+    const resist = (x, look) => [5, 23].map(d => `<rect x="${x + d}" y="19" width="10" height="11" ${look}/>`).join('');
+    const rework = section(254) + resist(254, 'fill="none" stroke="#b45309" stroke-dasharray="3 2"') + '<path d="M255 4 l9 -3 3 8 -9 3 Z M279 1 l9 3 -3 8 -9 -3 Z" fill="#fde68a" stroke="#b45309"/><path d="M273 26 V13" stroke="#9a3412" stroke-width="2"/><path d="M273 5 l-4.5 9 h9 Z" fill="#9a3412"/><path d="M295 40 h6" stroke="#334155" stroke-width="2"/><path d="M308 40 l-8 -5 v10 Z" fill="#334155"/>' + section(311) + resist(311, 'fill="#fde68a" stroke="#b45309"');
+    const release = lot(262, 76, '#99f6e4', '#0f766e') + '<path d="M312 91 h26" stroke="#0f766e" stroke-width="3"/><path d="M350 91 l-13 -7 v14 Z" fill="#0f766e"/>';
+    const scrap = '<circle cx="300" cy="140" r="18" fill="#fdba74" stroke="#c2410c" stroke-width="1.6"/><path d="M293 128 l14 14 M307 128 l-14 14" stroke="#9a3412" stroke-width="3"/><path d="M276 148 h48 l-5 28 h-38 Z" fill="#e2e8f0" stroke="#475569" stroke-width="1.6"/><path d="M272 148 h56" stroke="#475569" stroke-width="3.4"/><path d="M290 154 l1.5 16 M300 154 v16 M310 154 l-1.5 16" stroke="#475569" stroke-width="1.4"/>';
+    body = chamber + text(76, 158, '維修養腔', 'Season &amp; Qual') + way(34, '#64748b') + way(150, '#c2410c') + way(90, '#0f766e') + lot(160, 74, '#f8fafc', '#334155') + rework + release + scrap
+      + [[34, '重工', 'Rework'], [90, '放行', 'Release'], [150, '報廢', 'Scrap']].map(([y, zh, en]) => text(386, y + 6, zh, en)).join('');
   }
   return `<svg viewBox="0 0 420 180" role="img" aria-label="${aria}">${body}</svg>`;
 }
@@ -339,7 +382,7 @@ export function renderComparison(s, n, isEn = false) {
   const prevNodeTitle = index ? (isEn ? (s.nodes[index - 1].titleEn || s.nodes[index - 1].title) : s.nodes[index - 1].title) : (isEn ? 'Bare Silicon Substrate' : '起始矽基板');
 
   const bodyHtml = pattern
-    ? `<p class="comparison-change">${changes[index]}</p><div class="comparison-legend" aria-label="${isEn ? 'Material legend' : '材料圖例'}"><span><i aria-hidden="true"></i>${isEn ? 'Silicon Substrate' : '矽基板'}</span><span><i aria-hidden="true"></i>${isEn ? 'Target Film' : '目標薄膜'}</span><span><i aria-hidden="true"></i>${isEn ? 'Photoresist' : '光阻'}</span></div><div class="comparison-pair"><figure><figcaption><span>${isEn ? 'Before' : '之前'}</span>${esc(prevNodeTitle)}</figcaption>${crossSection(index - 1, isEn)}</figure><figure><figcaption><span>${isEn ? 'After' : '之後'}</span>${esc(nTitle)}</figcaption>${crossSection(index, isEn)}</figure></div><nav class="comparison-steps" aria-label="${isEn ? 'Select process step to compare' : '選擇要對照的製程步驟'}">${s.nodes.map((node, i) => `<a href="#explore/pattern/${node.id}" ${node.id === n.id ? 'aria-current="step"' : ''}>${i + 1}. ${esc(isEn ? (node.titleEn || node.title) : node.title)}</a>`).join('')}</nav>`
+    ? `<p class="comparison-change">${changes[index]}</p><div class="comparison-legend" aria-label="${isEn ? 'Material legend' : '材料圖例'}"><span><i aria-hidden="true"></i>${isEn ? 'Silicon Substrate' : '矽基板'}</span><span><i aria-hidden="true"></i>${isEn ? 'Target Film' : '目標薄膜'}</span><span><i aria-hidden="true"></i>${isEn ? 'Photoresist' : '光阻'}</span></div><div class="comparison-pair"><figure><figcaption><span>${isEn ? 'Before' : '之前'}</span>${esc(prevNodeTitle)}</figcaption>${crossSection(index - 1, isEn, true)}</figure><figure><figcaption><span>${isEn ? 'After' : '之後'}</span>${esc(nTitle)}</figcaption>${crossSection(index, isEn)}</figure></div><nav class="comparison-steps" aria-label="${isEn ? 'Select process step to compare' : '選擇要對照的製程步驟'}">${s.nodes.map((node, i) => `<a href="#explore/pattern/${node.id}" ${node.id === n.id ? 'aria-current="step"' : ''}>${i + 1}. ${esc(isEn ? (node.titleEn || node.title) : node.title)}</a>`).join('')}</nav>`
     : `<div class="packaging-comparison">${s.nodes.map((node, i) => {
         const t = isEn ? (node.titleEn || node.title) : node.title;
         const d = isEn ? (node.detailEn || node.detail) : node.detail;

@@ -55,7 +55,9 @@ const sizeFails = new Set();
 let sizedViews = 0;
 const seen = new Set(); // 內容與顏色都相同的圖只量一次（同一張圖會出現在多個情境，琥珀主題也多半不變色）
 
+// 手機瀏覽器的捲軸不佔寬度，量手機寬度時也要拿掉，不然圖會比實際窄 15px
 const PROBE_CSS = `
+  @media (max-width: 500px) { ::-webkit-scrollbar { display: none; } }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .app-header, .back-to-top, .app-sidebar { visibility: hidden !important; }
   svg[data-probe="mask"] :is(text, tspan) { fill: #ff00ff !important; fill-opacity: 1 !important; stroke: none !important; }
@@ -87,13 +89,15 @@ function collect(svg) {
   if (box.width < 40 || box.height < 20) return null;
   const scaleOf = el => { const m = (el instanceof SVGGraphicsElement ? el : svg).getScreenCTM(); return Math.hypot(m.a, m.b); };
   const texts = [], covered = [];
-  const solids = [...svg.querySelectorAll('rect, path, circle, ellipse, polygon')].filter(el => !el.closest('defs, clipPath, mask, marker, pattern') && el.checkVisibility({ checkVisibilityCSS: true })).flatMap(el => {
+  // 直排版與寬版只顯示一種；Chromium 對 display:none 群組裡的 SVG 字仍回報 checkVisibility() 為真，要另外看有沒有尺寸
+  const shown = el => el.checkVisibility({ checkVisibilityCSS: true }) && (el.getBoundingClientRect().width > 0 || el.getBoundingClientRect().height > 0);
+  const solids = [...svg.querySelectorAll('rect, path, circle, ellipse, polygon')].filter(el => !el.closest('defs, clipPath, mask, marker, pattern') && shown(el)).flatMap(el => {
     const cs = getComputedStyle(el), fill = parse(cs.fill);
     return fill && alphaOf(el) * Number(cs.fillOpacity) * fill[3] >= 0.5 ? [{ el, r: el.getBoundingClientRect(), m: el.getScreenCTM().inverse() }] : [];
   });
   for (const el of svg.querySelectorAll('text, tspan, foreignObject *')) {
     const own = [...el.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
-    if (!own.length || !el.checkVisibility({ checkVisibilityCSS: true })) continue;
+    if (!own.length || !shown(el)) continue;
     const cs = getComputedStyle(el), isHtml = !(el instanceof SVGElement), fill = parse(isHtml ? cs.color : cs.fill);
     if (!fill) continue;
     const alpha = alphaOf(el) * (isHtml ? 1 : Number(cs.fillOpacity)) * fill[3];
@@ -124,7 +128,7 @@ function collect(svg) {
     paints.push(cs.fill + cs.stroke + cs.opacity + cs.color);
     if (!el.matches('rect, path, circle, ellipse, polygon') || !svg.closest('.eng-obj-viewport')) continue;
     const fill = parse(cs.fill);
-    if (!fill || !el.checkVisibility({ checkVisibilityCSS: true })) continue;
+    if (!fill || !shown(el)) continue;
     const r = el.getBoundingClientRect(), frac = (r.width * r.height) / (box.width * box.height);
     if (alphaOf(el) * Number(cs.fillOpacity) * fill[3] >= 0.5 && lum(fill) < 0.12 && frac >= 0.06) darkShapes.push({ fill: el.getAttribute('fill'), frac: +frac.toFixed(3) });
   }
@@ -220,8 +224,8 @@ async function measureAll(page, scope, view, exclude) {
 }
 
 // 模型的操作：不列名單，直接找看得到的按鈕、可用鍵盤操作的圖形與滑桿，新增控制項時才不會漏量。
-// 檢視切換、工具列與閱讀輔助不改變圖面；自動播放的每一格與「下一步」相同。
-const SKIP = '[data-tab], .view-toggle-btn, .tool-cluster-btn, .eng-obj-hud-btn, .eng-obj-viewport, [data-diagram-action], [data-diagram-index], [data-diagram-input], .diagram-reader-tools *, #aldPlayBtn';
+// 檢視切換、工具列、看照片與閱讀輔助不改變圖面；自動播放的每一格與「下一步」相同。
+const SKIP = '[data-tab], .view-toggle-btn, .tool-cluster-btn, .eng-obj-hud-btn, .eng-obj-viewport, [data-diagram-action], [data-diagram-index], [data-diagram-input], .diagram-reader-tools *, #aldPlayBtn, .btn-open-lightbox';
 async function nextControl(card, done) {
   return card.evaluate((card, { skip, done }) => {
     const list = [...card.querySelectorAll('input[type="range"], select, button, [role="button"], [tabindex="0"]')].filter(e => !e.matches(skip) && e.checkVisibility() && !e.disabled);
@@ -317,6 +321,17 @@ for (const [mode, lang, theme] of [['中文', 'zh', 'light'], ['英文', 'en', '
       const view = `${mode} ${id} 模型 ${tab}`;
       await measureAll(page, '.eng-obj-card .eng-obj-viewport', view);
       if (withStates && theme === 'light') controls.set(view, await measureStates(page, card, view));
+    }
+  }]);
+  // 手機上圖和模型改成直排（4.6.0、4.9.0），字的底色跟寬版不同，對比要另外量
+  if (theme === 'light') for (const id of ids) jobs.push([`${mode} ${id}（手機）`, async page => {
+    await page.setViewportSize({ width: 390, height: 1000 });
+    await openChapter(page, id);
+    await measureAll(page, '#route-dynamic', `${mode} ${id}（手機）`, '.eng-obj-card');
+    for await (const [card, tab] of modelTabs(page)) {
+      const view = `${mode} ${id} 模型 ${tab}（手機）`;
+      await measureAll(page, '.eng-obj-card .eng-obj-viewport', view);
+      if (withStates) controls.set(view, await measureStates(page, card, view));
     }
   }]);
   jobs.push([`${mode} 情境探索`, page => eachScenario(page, hash => measureAll(page, '.route-panel:not([hidden])', `${mode} ${hash}`))]);

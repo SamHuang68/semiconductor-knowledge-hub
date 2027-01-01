@@ -456,6 +456,31 @@ export const SECTION_DIAGRAMS = [
         "key": "worse",
         "zh": "惡化",
         "en": "Degrades"
+      },
+      {
+        "key": "axLog",
+        "zh": "log",
+        "en": "log"
+      },
+      {
+        "key": "axI",
+        "zh": "I",
+        "en": "I"
+      },
+      {
+        "key": "axD",
+        "zh": "d",
+        "en": "d"
+      },
+      {
+        "key": "axV",
+        "zh": "V",
+        "en": "V"
+      },
+      {
+        "key": "axGs",
+        "zh": "gs",
+        "en": "gs"
       }
     ]
   },

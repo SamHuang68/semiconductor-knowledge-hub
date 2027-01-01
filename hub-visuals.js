@@ -109,7 +109,7 @@ export function finfetSvg(isEn) {
   left += ext(277, 200, 352, 200) + ext(340, 270, 352, 270) + tick(348, 200, 348, 270) + txt(354, 240, 'Hfin', 'start', 14, 700);
   left += ext(103, 196, 103, 128) + ext(117, 196, 117, 128) + tick(103, 132, 117, 132) + txt(110, 124, 'Wfin', 'middle', 14, 700);
   left += txt(190, 78, T('A–A′：沿閘極、橫切鰭片', 'A–A′: along the gate, across the fins'), 'middle', 15, 700);
-  left += txt(190, 180, T('金屬閘極包住鰭片三面', 'Metal gate wraps three sides'), 'middle', 13.5, 700, '#0f172a');
+  left += txt(T(190, 222), 180, T('金屬閘極包住鰭片三面', 'Metal gate wraps three sides'), 'middle', 13.5, 700, '#0f172a'); // 英文較長，往右讓開 Wfin 的延伸線
   left += txt(148, 290, 'STI', 'middle', 13.5, 700, '#1e3a8a');
   left += txt(190, 330, T('矽基板', 'Si substrate'), 'middle', 13.5, 700, '#1e293b');
   // 右：沿單一鰭片
@@ -132,7 +132,11 @@ export function finfetSvg(isEn) {
   const legend = legendItems.map(([k, label], i) => `<g transform="translate(${40 + i * 112} 372)"><rect width="14" height="14" style="${m(k)}" stroke-width="1"/>${txt(20, 12.5, label, 'start', 13.5)}</g>`).join('');
   const note = txt(700, 30, T('示意圖，未按比例 · Hfin：Wfin 約 5：1', 'Schematic, not to scale · Hfin:Wfin about 5:1'), 'end', 13, 400, '#475569');
   const aria = T('FinFET 示意剖面：矽基板、STI 氧化層、三根鰭片，金屬閘極經高介電層包住鰭片三面，側壁間隔層與凸起源汲磊晶，標示 Hfin、Wfin 與 Lg，未按比例', 'FinFET schematic cross-sections: Si substrate, STI oxide, three fins, metal gate wrapping three sides over a high-k layer, spacers and raised source/drain epi, with Hfin, Wfin and Lg marked; not to scale');
-  return `<svg class="ds-figure-svg" viewBox="0 0 740 400" role="img" aria-label="${esc(aria)}"><rect width="740" height="400" fill="#ffffff"/>${note}${left}${right}${legend}</svg>`;
+  // 手機放不下兩個並排的剖面：同一張圖切成兩個剖面與圖例，由上往下排（顯示哪一份由 home.css 決定）
+  const all = note + left + right + legend;
+  const part = (x, y, w, h, top, at = 2) => `<svg x="${at}" y="${top}" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}">${all}</svg>`;
+  return `<svg class="ds-figure-svg finfet-wide" viewBox="0 0 740 400" role="img" aria-label="${esc(aria)}"><rect width="740" height="400" fill="#ffffff"/>${all}</svg>`
+    + `<svg class="ds-figure-svg finfet-phone" viewBox="0 0 360 690" role="img" aria-label="${esc(aria)}"><rect width="360" height="690" fill="#ffffff"/>${part(380, 12, 326, 26, 4, 17)}${part(36, 60, 356, 290, 34)}${part(394, 60, 320, 290, 336, 20)}${part(36, 366, 338, 26, 634)}${part(372, 366, 338, 26, 660)}</svg>`;
 }
 
 function imageGallery(isEn) {

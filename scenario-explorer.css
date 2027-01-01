@@ -243,6 +243,7 @@
   .branch-release-arrow { grid-area: to-release; }
   .branch-release { grid-area: release; }
   .branch-return { grid-area: return; margin-top: 14px; padding: 6px 14px; border: 1px dashed var(--ds-muted); font-size: var(--ds-text-note); text-align: center; color: var(--ds-slate); }
+  .branch-loop { display: none; }
   .branch-arrow { display: grid; place-items: center; min-height: 26px; color: var(--ds-slate); }
   :is(.branch-arrow, .branch-split) .ui-icon { width: 18px; height: 18px; stroke-width: 2; rotate: 90deg; }
   .branch-split span:first-child .ui-icon { rotate: 125deg; }
@@ -265,22 +266,36 @@
   @container explore (min-width: 1000px) {
     .branch-map {
       grid-template:
-        "start to-decision decision split normal note note note note" auto
-        "start to-decision decision split hold to-cause cause to-release release" auto
+        "start to-decision decision split normal note note note note" 1fr
+        "start to-decision decision split hold to-cause cause to-release release" 1fr
+        "retry retry retry retry retry retry retry retry retry" 20px
         "return return return return return return return return return" auto
         / minmax(0, 1fr) 28px minmax(0, 1.2fr) minmax(112px, auto) minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr);
       gap: 16px 0;
       align-items: stretch;
     }
     :is(.branch-start, .branch-decision) { align-self: center; }
-    .branch-split { grid-template: 1fr 1fr / 1fr; }
-    .branch-split span { min-height: 0; padding: 0 12px; white-space: nowrap; }
+    /* 判斷框分成兩路：兩格與右邊兩個框同高，主幹在中間分開，接到各自的框；字放在線上 */
+    .branch-split { grid-template: subgrid / 1fr; gap: inherit; }
+    .branch-split span { position: relative; min-height: 0; padding: 0 28px 26px; white-space: nowrap; }
+    .branch-split span::before { content: ""; position: absolute; left: 0; right: 4px; top: 50%; height: calc(50% + 9px); border: solid var(--ds-slate); border-width: 2px 0 0 2px; margin-left: 14px; }
+    .branch-split span:last-child::before { top: -9px; bottom: 50%; height: auto; border-width: 0 0 2px 2px; }
+    .branch-split span:first-child::after { content: ""; position: absolute; left: 0; bottom: -9px; width: 14px; height: 2px; background: var(--ds-slate); }
+    .branch-split .ui-icon { position: absolute; right: 0; top: 50%; translate: 0 calc(-50% + 1px); }
+    .branch-split span:last-child .ui-icon { translate: 0 calc(-50% - 1px); }
+    /* 驗證之後的兩條回程：青線往上回到持續監控，橘線從下方回到分析 */
+    .branch-loop { position: relative; display: block; pointer-events: none; }
+    .branch-loop.is-ok { grid-area: 1 / 6 / 2 / 10; margin: 18px 34px -16px 0; border: solid var(--ds-wafer); border-width: 2px 2px 0 0; }
+    .branch-loop.is-retry { grid-area: 3 / 7 / 4 / 10; margin: -16px 34px 4px; border: solid var(--ds-status-warn); border-width: 0 2px 2px; }
+    .branch-loop::before { content: ""; position: absolute; left: 0; top: -6px; border: solid transparent; border-width: 5px 9px 5px 0; border-right-color: var(--ds-wafer); }
+    .branch-loop.is-retry::before { left: -6px; top: 0; border-width: 0 5px 9px; border-color: transparent transparent var(--ds-status-warn); }
+    .branch-return .is-ok { color: var(--ds-wafer); font-weight: 600; }
+    .branch-return .is-retry { color: var(--ds-status-warn); font-weight: 600; }
     .branch-note { align-self: center; padding: 0 0 0 28px; }
     .branch-return { margin-top: 0; }
     .branch-arrow { min-height: 0; }
     .branch-arrow .ui-icon { rotate: none; }
-    .branch-split span:first-child .ui-icon { rotate: -35deg; }
-    .branch-split span:last-child .ui-icon { rotate: 35deg; }
+    .branch-split span:is(:first-child, :last-child) .ui-icon { rotate: none; }
   }
 
   /* ── 節點解說：左圖右文 ── */
@@ -326,10 +341,11 @@
   .comparison-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
   .comparison-change { color: var(--ds-slate); }
   .comparison-pair { display: grid; gap: 20px; }
-  .comparison-pair figure { min-width: 0; margin: 0; border: 1px solid var(--ds-line); background: var(--ds-paper); }
+  .comparison-pair figure { container-type: inline-size; display: flex; flex-direction: column; min-width: 0; margin: 0; border: 1px solid var(--ds-line); background: var(--ds-paper); }
   .comparison-pair figcaption { padding: 10px 14px; border-bottom: 1px solid var(--ds-paper-line); font-size: var(--ds-text-read); font-weight: 700; line-height: 1.5; color: var(--ds-paper-ink); }
   .comparison-pair figcaption span { display: block; font-size: var(--ds-text-note); font-weight: 400; color: var(--ds-paper-muted); }
-  .comparison-pair svg { display: block; width: 100%; max-height: 340px; padding: 10px; }
+  /* 靠下對齊：曝光那一步的圖比較高，前後兩張的基板仍在同一高度 */
+  .comparison-pair svg { display: block; width: 100%; margin-top: auto; padding: 10px; }
   .comparison-steps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .comparison-note { margin-top: 14px; font-size: var(--ds-text-note); color: var(--ds-muted); }
   .comparison-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0; font-size: var(--ds-text-ui); color: var(--ds-slate); }
@@ -343,27 +359,34 @@
   .package-option h4 { margin: 0 0 8px; font-size: var(--ds-text-read); font-weight: 700; line-height: 1.4; }
   .package-option h4 a { color: var(--ds-ink); }
   .package-option h4 span { display: block; font-size: var(--ds-text-note); font-weight: 500; color: var(--ds-slate); }
-  .package-option-art { margin-bottom: 14px; border: 1px solid var(--ds-line); background: var(--ds-paper); }
+  .package-option-art { container-type: inline-size; margin-bottom: 14px; border: 1px solid var(--ds-line); background: var(--ds-paper); }
   .package-option-art svg { display: block; width: 100%; max-height: 260px; }
   .package-option dl { margin: 0 0 14px; font-size: var(--ds-text-ui); line-height: 1.75; }
   .package-option dt { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--ds-line); font-weight: 700; color: var(--ds-ink); }
   .package-option dt:first-child { margin-top: 0; padding-top: 0; border: 0; }
   .package-option dd { margin: 2px 0 0; color: var(--ds-slate); overflow-wrap: anywhere; }
   .comparison-source { margin-top: auto; font-size: var(--ds-text-ui); }
+  /* 圖框變窄時字會跟著縮小：放大到畫面上維持 12px 以上（與解說圖同一組字級） */
+  @container (max-width: 560px) { .comparison-pair svg text { font-size: 16px; } }
+  @container (max-width: 430px) {
+    .comparison-pair svg text { font-size: 20px; }
+    .package-option-art svg text { font-size: 16px; }
+  }
   @container explore (min-width: 700px) { .comparison-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @container explore (min-width: 960px) {
+  /* 三欄並排時每張圖要有約 320px，圖上的字才不會小於 12px */
+  @container explore (min-width: 1080px) {
     .packaging-comparison { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .package-option h4 { min-height: 3.2em; }
   }
 
   /* 派工角色圖（放大檢視的視窗會複製這一段，選擇器不綁 #route-explore） */
-  .dispatch-diagram { position: relative; width: 100%; max-width: 520px; height: 340px; margin: 8px auto 0; }
+  .dispatch-diagram { position: relative; container-type: inline-size; width: 100%; max-width: 470px; aspect-ratio: 360 / 330; margin: 8px auto 0; }
   .detail-visual .dispatch-lines { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; margin: 0; }
-  .dispatch-role { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 38.333%; height: 20%; padding: 3px; border: 1px solid var(--ds-paper-border); border-radius: 4px; background: var(--ds-paper-surface); color: var(--ds-paper-ink); text-align: center; }
-  .dispatch-role strong { font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--ds-paper-ink); }
-  .dispatch-role span { font-size: 13px; line-height: 1.35; color: var(--ds-paper-slate); }
+  .dispatch-role { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 44.444%; height: 17.576%; padding: 1px 0; border: 1px solid var(--ds-paper-border); border-radius: 4px; background: var(--ds-paper-surface); color: var(--ds-paper-ink); text-align: center; }
+  .dispatch-role strong { white-space: nowrap; font-size: clamp(13px, 4.4cqi, 16px); font-weight: 700; line-height: 1.25; color: var(--ds-paper-ink); }
+  .dispatch-role span { font-size: clamp(12px, 3.8cqi, 13px); line-height: 1.3; color: var(--ds-paper-slate); }
   .dispatch-role.is-active { border: 2px solid var(--ds-wafer); background: var(--ds-wafer-tint); }
-  .dispatch-physical { position: absolute; top: 85%; left: 53%; font-size: 13px; color: var(--ds-paper-slate); }
+  .dispatch-physical { position: absolute; top: 78%; left: 63%; font-size: 13px; color: var(--ds-paper-slate); }
   .dispatch-focus { margin: 0 0 10px; font-size: 15px; text-align: center; color: var(--ds-paper-slate); }
 
   /* ── 試著判斷與延伸探索並排（潔淨白／次表層＋1px 細線＋克制 500nm 琥珀標記） ── */
@@ -478,7 +501,7 @@
     html { scroll-behavior: auto; }
     *, *::before, *::after {
       animation-duration: .01ms !important; /* Exception: prefers-reduced-motion suppression */
-      transition-duration: .01ms !important; /* Exception: prefers-reduced-motion suppression */
+      transition-duration: 0s !important; /* Exception: prefers-reduced-motion suppression；給 .01ms 會讓每個元素的樣式晚一格才變，量寬度就量錯 */
     }
   }
   @media print {

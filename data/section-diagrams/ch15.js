@@ -399,7 +399,8 @@ export const SECTION_DIAGRAMS = [
         "zh": "暗場假警報與音波邊緣盲區",
         "en": "Nuisance flood & C-SAM edge shadow",
         "leafZh": "偏振濾波、自適應閾值並補紅外線",
-        "leafEn": "Polarized filters, adaptive threshold, IR edge"
+        // 斷點取代空格：這三段一定各佔一行，字數也不超過上限
+        "leafEn": "Polarized filters,\u200badaptive threshold,\u200bIR edge"
       }
     ]
   },
@@ -409,8 +410,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Metrology and inspection are not the same",
     "type": "pictorial",
     "draw": "metrologyVsInspection",
-    "phone": "46 10 244 237;366 10 211 237;236 258 168 16",
-    "phoneEn": "46 10 244 237;336 10 272 237;150 256 340 32",
+    "phone": "46 10 244 267;366 10 211 267;236 288 168 16",
+    "phoneEn": "46 10 244 267;336 10 272 267;150 286 340 32",
     "captionZh": "量測得到一組數字，檢測得到標出缺陷位置的分佈圖",
     "captionEn": "Metrology gives a set of numbers; inspection gives a map of defect locations",
     "labels": [
@@ -620,8 +621,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Destructive analysis",
     "type": "pictorial",
     "draw": "crossSectionAnalysis",
-    "phone": "16 12 184 152;v228 12 184 152;v440 12 184 152;20 176 261 26.5;212 205 288 27",
-    "phoneEn": "16 12 184 152;v228 12 184 152;v440 12 184 152;20 176 150 38;v336 179 288 54",
+    "phone": "16 12 184 164 1.35;v228 12 184 164 1.35;v440 12 184 164 1.35;20 188 261 26.5;212 217 288 27",
+    "phoneEn": "16 12 184 164 1.35;v228 12 184 164 1.35;v440 12 184 164 1.35;20 188 150 38;v224 191 288 54",
     "captionZh": "切開晶圓，用電子顯微鏡看剖面；這種分析會破壞晶圓",
     "captionEn": "Cut the wafer open and examine the cross-section; the wafer is destroyed",
     "labels": [

@@ -74,7 +74,7 @@ const turnedSheet = (cx, cy, r, dies, marks) => `<path d="M${cx - r} ${cy - 5}l7
 // ch19 晶圓圖交給封裝：A 電子晶圓圖與實體晶圓（晶粒全部同一種灰，看不出好壞）各有條碼與方向記號，一起送到封裝廠；
 // 封裝廠裡先核對編號、再對方向，對齊後吸嘴只停在合格的位置上方。下方警示：晶圓圖轉了 90°，好壞排列刻意不對稱（技術審查修正）
 function mapToPack(spec, en, kit) {
-  const { L, t, para, breakAt, arrow, icon } = tools(spec, en, kit);
+  const { L, t, para, breakAt, arrow } = tools(spec, en, kit);
   const n = 7, BADS = MAP_BADS;
   let svg = t(16, 28, L('after'), 13, INK, 'start', 800);
   const tr = para(16, 46, L('travel'), 200, 10.5, INK_2, 'start');
@@ -103,15 +103,17 @@ function mapToPack(spec, en, kit) {
   yy += 34 + c2.height;
   const c3 = para(bx, yy + 4, L('every'), 196, 10.5, TEAL, 'start', 700);
   b += c2.svg + c3.svg;
-  // 對齊後挑晶粒：晶圓圖半透明疊在實體晶圓上，吸嘴只停在合格的位置
-  const ox = 538, oy = top1 + 92, orr = 40;
-  const good = dieAt(ox, oy, orr, n, '2,4');
-  b += mapWafer(ox, oy, orr, n, BADS, 'gray') + mapWafer(ox, oy, orr, n, BADS, 'overlay') + nozzle(good.x + good.s / 2, good.y - 1, TEAL)
-    + arrow(hx + 222, oy, ox - orr - 8, oy, MUTED, 1.4);
-  const pk = para(ox, oy + orr + 20, L('pick'), 160, 10.5, INK, 'middle', 600), kg = breakAt(ox, oy + orr + 22 + pk.height, L('kgd'), '已知', 160, 10.5, TEAL, 'middle', 800);
+  // 對齊後挑晶粒：晶圓圖半透明疊在實體晶圓上，吸嘴只從合格的位置吸起一顆（原位留空），送去封裝；不良的留在晶圓上。畫法和下方出錯的那一列對照
+  const ox = 478, oy = top1 + 92, orr = 44, mid = 524;
+  const site = dieAt(ox, oy, orr, n, '5,3'), nx = 548;
+  b += mapWafer(ox, oy, orr, n, BADS, 'gray') + mapWafer(ox, oy, orr, n, BADS, 'overlay') + box(['#ffffff', TEAL], site.x + 0.9, site.y + 0.9, site.s - 1.8, site.s - 1.8, 0, 1.6)
+    + line(`M${(site.x + site.s + 1).toFixed(1)} ${oy}H${nx - 9}`, TEAL, 1.6, '3 2.5') + nozzle(nx, oy - 8, INK_2) + box('die', nx - 7, oy - 7, 14, 14, 0, 1.2) + go(nx + 11, oy, nx + 25, oy, TEAL, 1.8)
+    + [0, 1, 2, 3].map(k => line(`M${nx + 35 + k * 8} ${oy + 12}v6`, INK_2, 2)).join('') + box('mold', nx + 28, oy - 11, 38, 23, 2) + box('die', nx + 40, oy - 6.5, 14, 14, 0, 1.2)
+    + arrow(en ? 408 : 390, oy, ox - orr - 6, oy, MUTED, 1.4);
+  const pk = para(mid, oy + orr + 20, L('pick'), 160, 10.5, INK, 'middle', 600), kg = breakAt(mid, oy + orr + 22 + pk.height, L('kgd'), '已知', 160, 10.5, TEAL, 'middle', 800);
   b += pk.svg + kg.svg;
   const bottom1 = Math.max(yy + 4 + c3.height, oy + orr + 22 + pk.height + kg.height, cy + 62 + m1.height + m2.height) + 8;
-  svg += `<rect x="${hx}" y="${top1}" width="${624 - hx}" height="${bottom1 - top1}" rx="10" fill="none" stroke="${MUTED}" stroke-dasharray="6 4"/>` + icon('package', 600, top1 + 8, 18, MUTED) + b;
+  svg += `<rect x="${hx}" y="${top1}" width="${624 - hx}" height="${bottom1 - top1}" rx="10" fill="none" stroke="${MUTED}" stroke-dasharray="6 4"/>` + b;
   // 下：如果對應錯了。晶圓圖順時針轉了 90°（缺口由下轉到左），疊在沒有轉的實體晶圓上；
   // 右側兩列是結果：沒被打叉的壞晶粒（橘）被吸起來封裝，被打叉的好晶粒（青）掉進廢料桶
   const wy0 = bottom1 + 16, wcy = wy0 + 98, wr = 52, wx = 230, dies = fullDies(0, 0, wr, n), RB = rot90(BADS, n);
@@ -145,14 +147,17 @@ function probeProblems(spec, en, kit) {
   const cw = 146, gap = 8, y0 = 38;
   let ay = 0;
   const art = [
-    cx => `<rect x="${cx - 42}" y="${ay + 62}" width="84" height="10" fill="${TEAL_XL}" stroke="${TEAL}"/><rect x="${cx - 30}" y="${ay + 52}" width="60" height="10" fill="${AL}" stroke="${INK_2}"/><rect x="${cx - 30}" y="${ay + 48}" width="60" height="4" fill="${AMBER_L}" stroke="${AMBER}" stroke-width=".6"/>`
-      + `<path d="M${cx - 50} ${ay + 4} L${cx - 4} ${ay + 34}" stroke="${INK_2}" stroke-width="2.2" stroke-linecap="round"/><circle cx="${cx - 1}" cy="${ay + 38}" r="4" fill="${MUTED}"/>`
-      + `<rect x="${cx + 20}" y="${ay + 2}" width="20" height="20" fill="${TEAL_L}" stroke="${TEAL}"/>` + xmark(cx + 30, ay + 12, 5, BAD_S),
+    // 接觸不良：針有壓到焊墊，但針尖與表面之間夾著碎屑；右上是因此被打叉的好晶粒（青）
+    cx => `<rect x="${cx - 46}" y="${ay + 62}" width="92" height="10" fill="${TEAL_XL}" stroke="${TEAL}"/>` + box('al', cx - 34, ay + 51, 68, 11) + box('hot', cx - 34, ay + 47, 68, 4, 0, 0.8)
+      + shape('dark', `M${cx - 50} ${ay + 5}L${cx - 43} ${ay - 2}L${cx - 6} ${ay + 26}Q${cx - 2} ${ay + 30} ${cx - 3} ${ay + 37}Q${cx - 6} ${ay + 42} ${cx - 10} ${ay + 37}L${cx - 13} ${ay + 31}Z`)
+      + shape(['#d9b38c', '#7c2d12'], `M${cx - 16} ${ay + 33}l4 2 3 -2 3 4 4 -2 4 1 -1 4 3 3 -4 4H${cx - 14}l-4 -3 3 -4z`, 1) + [[-11, 41], [-4, 43], [0, 39]].map(([d, e]) => dot(['#fff4ea', '#7c2d12'], cx + d, ay + e, 1.4, 0.7)).join('') + [[-24, 45.6], [14, 45.4], [21, 46]].map(([d, e]) => dot(['#d9b38c', '#7c2d12'], cx + d, ay + e, 1.9, 0.8)).join('')
+      + box('die', cx + 17, ay - 1, 26, 26, 0, 1) + xmark(cx + 30, ay + 12, 6.5, BAD_S),
     cx => `<rect x="${cx - 44}" y="${ay + 62}" width="88" height="10" fill="${TEAL_XL}" stroke="${TEAL}"/><path d="M${cx - 34} ${ay + 48} H${cx - 6} l3 3 l3 -3 h2 l3 4 l3 -4 h1 l3 12 l3 -12 h1 l3 3 l3 -3 H${cx + 34} V${ay + 62} H${cx - 34} Z" fill="${AL}" stroke="${INK_2}"/>`
       + `<ellipse cx="${cx + 13}" cy="${ay + 40}" rx="13" ry="8" fill="${AMBER_L}" stroke="${AMBER}"/><path d="M${cx + 13} ${ay + 32} C${cx + 14} ${ay + 14} ${cx + 30} ${ay + 6} ${cx + 44} ${ay + 4}" fill="none" stroke="${AMBER}" stroke-width="1.5"/>`
       + `<path d="M${cx - 40} ${ay + 4} L${cx - 12} ${ay + 44}" stroke="${MUTED}" stroke-width="1.6" stroke-dasharray="3 2" stroke-linecap="round"/>`,
-    cx => [[cx - 50, 34], [cx + 10, 20]].map(([x, hgt], i) => `<rect x="${x}" y="${ay + 2}" width="40" height="28" rx="3" fill="${LIGHT}" stroke="${INK_2}"/><rect x="${x + 6}" y="${ay + 7}" width="18" height="10" rx="1.5" fill="#ffffff" stroke="${INK_2}" stroke-width=".7"/>`
-      + `<rect x="${x + 10}" y="${ay + 72 - hgt}" width="20" height="${hgt}" fill="${i ? AMBER_L : TEAL_L}" stroke="${i ? AMBER : TEAL}"/>`).join('') + `<path d="M${cx - 54} ${ay + 72} H${cx + 54}" stroke="${INK_2}"/>`,
+    // 機台差異：同一片晶圓（輪廓、缺口、晶粒格都一樣）在兩台測，右邊那台多判了好幾顆不良
+    cx => [[cx - 30, ['5,3']], [cx + 30, ['5,3', '1,4', '2,2', '3,5', '4,1', '5,5', '6,4']]].map(([x, list]) => `<rect x="${x - 20}" y="${ay - 2}" width="40" height="27" rx="3" fill="${LIGHT}" stroke="${INK_2}"/><rect x="${x - 14}" y="${ay + 3}" width="18" height="10" rx="1.5" fill="#ffffff" stroke="${INK_2}" stroke-width=".7"/>`
+      + mapWafer(x, ay + 50, 22, 8, new Set(list), 'map')).join(''),
     // 晶圓圖錯置：同「交給封裝」的畫法，晶粒放大成四格一列。透明片的缺口在左，壞的（橘）沒被打叉，被吸走
     cx => { const mx = cx - 27, my = ay + 38, rr = 30, s = 12.6, grid = [];
       for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i % 3 || j % 3)) grid.push({ i, j, s, x: (i - 2) * s, y: (j - 2) * s });
@@ -337,7 +342,7 @@ function probeCards(spec, en, kit) {
     const ch = 28 + Math.max(122 * k, ...group.map(i => cells[i].h)) + 4;
     group.forEach((i, n) => {
       const x = 16 + n * (cw + 10), { out, h } = cells[i];
-      svg += card(x, y, cw, ch) + t(x + 12, y + 20, name(cols[i][0]), 12.5, INK, 'start', 800) + `<g transform="translate(${x + 8} ${y + 26}) scale(${k})">${art[i]()}</g><g transform="translate(${(x + aw + 14).toFixed(1)} ${(y + 28 + (122 * k - h) / 2 + 8).toFixed(1)})">${out}</g>`;
+      svg += card(x, y, cw, ch) + t(x + 12, y + 20, name(cols[i][0]), 12.5, INK, 'start', 800) + `<g transform="translate(${x + 8} ${y + 26}) scale(${k})">${art[i]()}</g><g transform="translate(${(x + aw + 14).toFixed(1)} ${(y + 28 + Math.max(0, (122 * k - h) / 2) + 8).toFixed(1)})">${out}</g>`;
     });
     group.forEach((_, n) => { phone.push([15 + n * (cw + 10), y - 1, cw + 2, Math.ceil(ch) + 2].join(' ')); });
     y += Math.ceil(ch) + 10;
@@ -363,10 +368,10 @@ function overdriveLaw(spec, en, kit) {
   const leaves = ['l0', 'l1', 'l2'].map(k => para(cw / 2, 0, L(k), cw - 12, 11, INK_2)), lh = Math.max(...leaves.map(p => p.height));
   const ch = 10 + hh + aH + 18 + lh;
   const art = [
-    // 開爾文四線：外側兩針送電流（粗），內側兩針接電壓表（細），電壓表幾乎不吸電流
+    // 開爾文四線：外側兩針送電流（粗），內側兩針接電壓表（細），電壓表幾乎不吸電流。電流繞一圈：左針下、結構內往右、右針回來，四個箭頭同一個方向
     () => box('ox', 14, 82, 168, 12) + box('w', 26, 76, 144, 8) + [34, 68, 128, 162].map(x => box('al', x - 7, 70, 14, 6, 0, 0.9)).join('')
-      + line('M34 68V12H88M108 12H162V68', '#c2410c', 2.6) + line('M68 68V46H86M110 46H128V68', '#075985', 1.5) + line('M41 80H155', '#c2410c', 1.8, '5 3') + `<path d="M160 80l-8 -4v8z" fill="#c2410c"/>`
-      + dot(['#ffffff', '#c2410c'], 98, 12, 10, 1.6) + go(91, 12, 106, 12, '#c2410c', 1.6) + dot(['#ffffff', '#075985'], 98, 46, 12, 1.6) + line('M91 51a9 9 0 0 1 14 0M98 52l5 -9', '#075985', 1.6),
+      + line('M34 68V12H88M108 12H162V68', '#c2410c', 2.6) + line('M68 68V46H86M110 46H128V68', '#075985', 1.5) + line('M41 80H155', '#c2410c', 1.8, '5 3') + `<path d="M160 80l-8 -4v8z" fill="#c2410c"/><path d="M34 47l-5.5 -10h11zM162 31l-5.5 10h11z" fill="#c2410c"/>`
+      + dot(['#ffffff', '#c2410c'], 98, 12, 10, 1.6) + go(106, 12, 91, 12, '#c2410c', 1.6) + dot(['#ffffff', '#075985'], 98, 46, 12, 1.6) + line('M91 51a9 9 0 0 1 14 0M98 52l5 -9', '#075985', 1.6),
     // Holm 接觸：電流擠過針尖刮破氧化層的一小點
     () => box('al', 14, 66, 168, 28) + box('hot', 14, 60, 168, 6) + shape('dark', 'M70 4H126L107 64Q98 76 89 64Z') + [[-34, 0], [-20, 6], [0, 8], [20, 6], [34, 0]].map(([d, e]) => line(`M${98 + d * 0.5} 10C${98 + d * 0.4} 40 ${98 + d * 0.12} 52 ${98 + d * 0.1} 66C${98 + d * 0.2} 76 ${98 + d} ${78 + e} ${98 + d * 1.6} ${82 + e}`, '#fdba74', 1.6)).join('')
       + go(150, 18, 150, 48, INK_2, 2) + go(46, 18, 46, 48, INK_2, 2),
@@ -415,10 +420,10 @@ function overdriveLaw(spec, en, kit) {
 
 // ── 現場異常：左邊是針測當下的狀況，右邊是它造成的後果 ──
 const PAD_STACK = (pores = true) => box('si', 8, 76, 134, 10) + box('low', 8, 48, 134, 28) + (pores ? Array.from({ length: 30 }, (_, i) => dot(['#ffffff', '#5b7aa8'], 15 + (i % 10) * 13 + (i > 9 && i < 20 ? 6 : 0), 54 + Math.floor(i / 10) * 8, 2, 0.8)).join('') : '');
-// 針尖沾黏氧化鋁碎屑，和鋁墊之間隔了一層，電流過不去
+// 針尖沾黏氧化鋁碎屑，和鋁墊之間隔了一層：針身裡的電流到碎屑前就停住，只有細細一絲漏得過去
 const probeDebris = () => box('si', 8, 76, 134, 10) + box('al', 26, 62, 98, 14) + [[34, 60, 3], [112, 59, 3.4], [102, 61, 2]].map(([x, y, r]) => dot(['#d9b38c', '#7c2d12'], x, y, r, 0.9)).join('')
   + shape('dark', 'M61 4H89L80 46Q75 54 70 46Z') + shape(['#d9b38c', '#7c2d12'], 'M66 32l5 5 -1 6 4 5 6 -2 1 -7 5 -4 5 7 -2 6 4 5 -5 7 -9 2 -9 -1 -8 1 -5 -6 3 -6 -3 -6 5 -4z') + [[70, 52], [78, 56], [85, 50], [66, 49]].map(([x, y]) => dot(['#fff4ea', '#7c2d12'], x, y, 1.6, 0.7)).join('')
-  + go(49, 10, 49, 36, WARM, 2.4) + line('M43 42h12', WARM, 2.6);
+  + line('M66 8C68 20 69 26 70 31M75 8V32M84 8C82 20 81 26 80 30', '#fdba74', 2.2) + line('M75 36V72', WARM, 1.3, '3 2');
 // 健康的晶粒（內部線路完整）被判成壞的；晶圓圖上同一個測試位置固定出現叉號
 const goodDieRejected = () => wafer(43, 45, 38, 7) + [[1, 3], [3, 1], [3, 3], [5, 3], [3, 5]].map(([i, j]) => { const s = 76 / 7, x = 5 + (i + 0.5) * s, y = 7 + (j + 0.5) * s; return line(`M${x - 3} ${y - 3}l6 6m0 -6l-6 6`, WARM, 2); }).join('')
   + box('die', 92, 22, 46, 46, 2, 1.6) + line('M98 32h14v10h-14zM118 28h14M118 34h14M98 50h10v12M114 48h18v14h-18z', '#0f766e', 1.4) + line('M59 40L92 24M59 50L92 66', SLATE, 1, '3 2') + bad(134, 24, 11);

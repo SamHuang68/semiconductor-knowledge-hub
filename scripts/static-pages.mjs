@@ -96,12 +96,12 @@ function labelAnchors(html, lang) {
 
 // 圖、公開數據圖與說明卡片用互動版 app.js 的同一串函式、同樣順序，建置時就寫進頁面。
 // 靜態頁的正文與表格照舊全部展開，不套用互動版的收合。
-// 「看整張」按鈕與 data-figure、data-phone 標記只有互動版的程式會用，這裡拿掉
+// 「看整張」按鈕與 data-figure 標記只有互動版的程式會用，這裡拿掉；data-phone 留給 figure-phone.js 在手機上改成直排
 function chapterBody(chapter, lang, { specs, pictorials }) {
   let html = lang === 'en' ? (chapter.contentHtmlEn || chapter.contentHtml) : chapter.contentHtml;
   const open = specs.map(spec => ({ ...spec, foldSection: false, foldTables: false }));
   html = cardify(insertSectionDiagrams(insertSourcedCharts(replaceFigureComments(html, chapter.id), chapter.id, lang), chapter.id, lang, open, pictorials));
-  html = html.replace(/<button type="button" class="figure-open"[\s\S]*?<\/button>/g, '').replace(/<figure class="chapter-figure"[^>]*>/g, '<figure class="chapter-figure">');
+  html = html.replace(/<button type="button" class="figure-open"[\s\S]*?<\/button>/g, '').replace(/<figure class="chapter-figure"([^>]*)>/g, (all, attrs) => `<figure class="chapter-figure"${attrs.match(/ data-phone="[^"]*"/)?.[0] || ''}>`);
   html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<p class="semi-p"><\/p>\n?/g, '');
   html = html.replace(/<h1\b[\s\S]*?<\/h1>\n?/, ''); // 頁面自己的 <h1> 取代正文標題，維持每頁一個 H1
   html = labelAnchors(html, lang);
@@ -251,7 +251,12 @@ export async function buildStaticPages() {
       <div class="article-body" style="--ds-fig-prefix: '${figurePrefix(meta.id, lang === 'en')}'">
 ${chapterBody(chapter, lang, diagrams.get(meta.id))}
       </div>
-      <nav class="chapter-pagination" aria-label="${t.prev} / ${t.next}">${prev ? navCard(prev, t.prev) : ''}${next ? navCard(next, t.next) : ''}</nav>`
+      <nav class="chapter-pagination" aria-label="${t.prev} / ${t.next}">${prev ? navCard(prev, t.prev) : ''}${next ? navCard(next, t.next) : ''}</nav>
+      <script type="module">
+        // 手機上把圖分段直排，與互動版相同；沒有程式時仍可左右滑動看整張
+        import { arrangeFigures } from '../../figure-phone.js';
+        arrangeFigures(document.querySelector('.article-body'));
+      </script>`
         })
       });
     });

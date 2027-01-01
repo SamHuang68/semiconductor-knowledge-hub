@@ -25,10 +25,8 @@ import {
   thinArrow,
   DIEL_C,
   SPACER_C,
-  LOWK,
   OXIDE,
   OXIDE_LINE,
-  BARRIER,
   METAL_GATE,
   DOPED_N,
   DOPED_N_LINE,
@@ -102,8 +100,11 @@ function thinWires(spec, en, kit) {
   // 右上：導線剖面，兩端由導通孔接到下層；電子由左往右，左端空了、右端鼓起來
   const flow = para(RX + LW / 2, 64, L('longCurrent'), LW, 11.5, INK_2), wy = 64 + flow.height + 26;
   svg += flow.svg + box('ox', RX, wy - 14, LW, 92) + [RX + 8, RX + 228].map(x => box('cu', x, wy + 58, 60, 20)).join('') + [RX + 30, RX + 250].map(x => box('cu', x, wy + 34, 16, 25)).join('')
-    + shape('cu', `M${RX + 14} ${wy + 34}V${wy + 2}H${RX + 26}C${RX + 34} ${wy + 10} ${RX + 34} ${wy + 26} ${RX + 26} ${wy + 34}ZM${RX + 66} ${wy + 2}C${RX + 56} ${wy + 10} ${RX + 56} ${wy + 26} ${RX + 66} ${wy + 34}H${RX + 282}V${wy + 2}H${RX + 274}C${RX + 270} ${wy - 10} ${RX + 240} ${wy - 10} ${RX + 236} ${wy + 2}Z`)
-    + `<path d="M${RX + 30.8} ${wy + 32}h14.4v4h-14.4z" fill="#f4b183"/><path d="M${RX + 250.8} ${wy + 32}h14.4v4h-14.4z" fill="#f4b183"/>`
+    // 一整條線：側面與底部有阻障層、頂面有覆蓋層；空洞吃穿整個線厚，露出導通孔的頂面；另一端的銅把覆蓋層頂穿
+    + shape(['#f4b183', ''], `M${RX + 14} ${wy + 2}H${RX + 282}V${wy + 34}H${RX + 266}V${wy + 58}H${RX + 250}V${wy + 34}H${RX + 46}V${wy + 58}H${RX + 30}V${wy + 34}H${RX + 14}Z`)
+    + shape(['#ffffff', WARM], `M${RX + 25} ${wy + 2}C${RX + 31} ${wy + 12} ${RX + 31} ${wy + 24} ${RX + 25} ${wy + 34}H${RX + 67}C${RX + 58} ${wy + 24} ${RX + 58} ${wy + 12} ${RX + 67} ${wy + 2}Z`, 1.6)
+    + line(`M${RX + 14} ${wy + 2}V${wy + 34}H${RX + 30}V${wy + 58}H${RX + 46}V${wy + 34}H${RX + 250}V${wy + 58}H${RX + 266}V${wy + 34}H${RX + 282}V${wy + 2}`, LINER, 3) + box(CAP, RX, wy - 4, LW, 6, 0, 1)
+    + shape(['#f4b183', ''], `M${RX + 236} ${wy + 3}C${RX + 240} ${wy - 13} ${RX + 270} ${wy - 13} ${RX + 274} ${wy + 3}Z`) + line(`M${RX + 236} ${wy + 2}C${RX + 240} ${wy - 13} ${RX + 270} ${wy - 13} ${RX + 274} ${wy + 2}`, WARM, 1.4)
     + t(RX + 84, wy + 22, L('electrons'), 11, INK, 'start', 700) + go(RX + 90 + textW(L('electrons'), 11), wy + 18, RX + 226, wy + 18, BLUE, 2) + ring(RX + 46, wy + 18, 20);
   const voids = para(RX + 74, wy + 56, L('voids'), 150, 11.5, RED, 'start', 700);
   svg += voids.svg + lead(RX + 58, wy + 36, RX + 70, wy + 48);
@@ -133,8 +134,8 @@ function thinWires(spec, en, kit) {
 // ch10 常見異常：五種金屬化異常的剖面縮圖，卡片只放名稱與結果
 function metalDefects(spec, en, kit) {
   const ox = box('ox', 10, 8, 130, 74), under = box('cu', 40, 66, 70, 13);
-  // 正常的導線與導通孔：上寬下窄，內襯阻障層，底部接到下層導線
-  const wire = shape('cu', 'M38 8V38H63V66H87V38H112V8Z') + line('M38 8V38H63V66M87 66V38H112V8', PINK, 3);
+  // 正常的導線與導通孔：上寬下窄，側壁與孔底都有阻障層，底部接到下層導線
+  const wire = shape('cu', 'M38 8V38H63V66H87V38H112V8Z') + line('M38 8V38H63V66H87V38H112V8', PINK, 3);
   const pair = [[26, 34], [90, 34]].map(([x, w]) => box('cu', x, 8, w, 38) + line(`M${x} 8V46H${x + w}V8`, PINK, 3)).join('');
   const circle = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${WARM}" stroke-width="1.8" stroke-dasharray="4 2.5"/>`;
   return defectSheet(tools(spec, en, kit), [['void', 'voidResult'], ['residue', 'residueResult'], ['openVia', 'openResult'], ['barrier', 'barrierResult'], ['lowk', 'lowkResult']], [
@@ -147,8 +148,9 @@ function metalDefects(spec, en, kit) {
     ox + under + shape('cu', 'M38 8V38H63V54H87V38H112V8Z') + line('M38 8V38H63V54H87V38H112V8', PINK, 3) + box(['#64748b', INK], 63, 56, 24, 9) + circle(75, 60, 17),
     // 阻障層失效：內襯有缺口，銅往介電層擴散
     ox + box('cu', 34, 8, 54, 50) + line('M34 8V58H88V46M88 26V8', PINK, 3) + [[95, 30], [97, 40], [105, 35], [108, 45], [114, 27], [119, 38], [128, 33]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="#f4b183" stroke="${WARM}"/>`).join(''),
-    // 低介電材料損傷：多孔的介電層裂開、與下層剝離
-    box('low', 10, 8, 130, 40) + [[20, 18], [38, 36], [66, 16], [78, 40], [104, 20], [128, 38], [130, 16], [18, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="#ffffff" stroke="#7f9cc4"/>`).join('') + box('ox', 10, 60, 130, 22) + line('M50 8l7 13 -6 12 8 15M96 8l-6 12 7 12 -6 16', WARM, 2.2) + shape(['#ffffff', WARM], 'M26 48Q75 32 124 48Q75 66 26 60Z', 1.8)
+    // 低介電材料損傷：右半還貼著下層，左半被掀起，介面由左緣一路剝開到裂縫尖端；掀起的部分往上裂開
+    box('ox', 10, 56, 130, 26) + shape('low', 'M10 3C38 7 74 18 104 18H140V56H104C74 56 38 45 10 41Z') + [[19, 13], [21, 34], [59, 22], [62, 39], [98, 26], [103, 46], [120, 34], [132, 25], [131, 48]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="#ffffff" stroke="#7f9cc4"/>`).join('')
+      + '<path d="M10 41C38 45 74 56 104 56H10Z" fill="#ffffff"/>' + line('M10 41C38 45 74 56 104 56H10', WARM, 2) + line('M41 47l-6 -10 8 -8 -5 -10M80 54l5 -10 -7 -8 5 -11', WARM, 2.2)
   ]);
 }
 
@@ -171,7 +173,9 @@ function beolTiers(spec, en, kit) {
   const cu = (x, y, w, h, sw = 0.9) => `<rect x="${+x.toFixed(1)}" y="${y}" width="${w}" height="${h}" fill="${COPPER}" stroke="${RED}" stroke-width="${sw}"/>`;
   const C = [70, 162, 254], P = 30.67; // 三等分的中心；中階導線的間距
   // 三層各自一條色帶，色帶之間的斷口表示省略的層；每個三等分都有一條由電晶體一路接到頂層的路，導通孔越往上越粗
-  let svg = `<rect x="${X0}" y="58" width="${X1 - X0}" height="90" fill="${LIGHT}"/><rect x="${X0}" y="156" width="${X1 - X0}" height="102" fill="${OXIDE}"/><rect x="${X0}" y="266" width="${X1 - X0}" height="88" fill="${LIGHT}"/>`;
+  let svg = `<rect x="${X0}" y="58" width="${X1 - X0}" height="90" fill="${LIGHT}"/><rect x="${X0}" y="156" width="${X1 - X0}" height="102" fill="#e8eef7"/><rect x="${X0}" y="266" width="${X1 - X0}" height="88" fill="${LIGHT}"/>`;
+  // 中階的絕緣層是多孔超低介電質：小孔只畫在導線之間的空隙，避開導線、導通孔與氣隙
+  svg += [[53, 178], [57, 197], [52, 216], [56, 238], [84, 180], [87, 226], [114, 190], [118, 209], [114, 231], [145, 178], [149, 200], [145, 222], [148, 241], [176, 187], [180, 212], [175, 235], [206, 179], [210, 202], [206, 224], [237, 190], [241, 214], [237, 238], [268, 181], [271, 227]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="#ffffff" stroke="#7f9cc4"/>`).join('');
   // 封裝介面與全域層：凸塊、凸塊底金屬、鋁墊、兩層超厚銅
   svg += `<circle cx="162" cy="23" r="16" fill="#e2e8f0" stroke="${INK_2}"/><rect x="140" y="39" width="44" height="4" fill="${INK_2}"/><rect x="122" y="43" width="80" height="15" fill="${AL}" stroke="${INK_2}"/>`
     + cu(150, 58, 24, 9) + C.map(c => cu(c - 8, 87, 16, 17) + cu(c - 6, 125, 12, 60)).join('') + C.map(c => cu(c - 34, 66, 68, 22, 1.1) + cu(c - 34, 103, 68, 22, 1.1)).join('');
@@ -182,7 +186,7 @@ function beolTiers(spec, en, kit) {
     + [C[0] + P / 2, C[2] + P / 2].map(c => `<rect x="${(c - 6).toFixed(1)}" y="202" width="12" height="14" rx="4" fill="#ffffff" stroke="${TEAL}" stroke-dasharray="2 1.5"/>`).join('');
   // 局部：最細的三層，依製程擇用銅（超薄阻障層）、鈷或釕（無阻障層），三組之間用虛線分開，不是同一層混用
   C.forEach((c, s) => {
-    const [fill, stroke] = [[COPPER, BARRIER], [CO, INK_2], [RU, VIOLET]][s], piece = (x, y, w, h) => `<rect x="${x.toFixed(1)}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}" stroke-width=".8"/>`;
+    const [fill, stroke] = [[COPPER, PINK], [CO, INK_2], [RU, VIOLET]][s], piece = (x, y, w, h) => `<rect x="${x.toFixed(1)}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}" stroke-width=".8"/>`;
     svg += [-1, 1].map(k => piece(c + k * 25.2 - 1.75, 290, 3.5, 36)).join('') + piece(c - 1.75, 290, 3.5, 36)
       + [-2, 0, 2].map(j => `<rect x="${(c + j * 12.6 - 2).toFixed(1)}" y="334" width="4" height="20" fill="${W_PLUG}" stroke="${INK_2}" stroke-width=".6"/>`).join('')
       + [282, 304, 326].map(y => [-3, -2, -1, 0, 1, 2, 3].map(j => piece(c + j * 12.6 - 3, y, 6, 8)).join('')).join('');
@@ -244,24 +248,24 @@ function contactsVias(spec, en, kit) {
 // 右邊帶微小孔洞的低介電常數材料，電荷較少、電容符號較小較淡；右下三個小圖是容易受損的三個製程（技術審查修正）
 function lowK(spec, en, kit) {
   const { L, t, para, breakAt, arrow, lead } = tools(spec, en, kit);
-  const PW = 260, ps = [16, 364];
+  const PW = 260, ps = [16, 364], LOW = ['#e8eef7', '#7f9cc4']; // 多孔低介電質與本章其他圖同色
   const heads = [para(0, 0, L('close'), PW - 16, 11.5, INK, 'middle', 700), para(0, 0, L('lowk'), PW - 16, 11.5, INK, 'middle', 700)];
   const top = 26 + Math.max(...heads.map(h => h.height)) + 4;
   let svg = '';
   ps.forEach((px, i) => {
     const k = i === 1;
     svg += para(px + PW / 2, 26, L(k ? 'lowk' : 'close'), PW - 16, 11.5, k ? TEAL : INK, 'middle', 700).svg;
-    svg += `<rect x="${px + 10}" y="${top}" width="${PW - 20}" height="80" fill="${k ? LOWK : '#e2e8f0'}" stroke="${INK_2}" stroke-width=".8"/>`;
+    svg += `<rect x="${px + 10}" y="${top}" width="${PW - 20}" height="80" fill="${k ? LOW[0] : OXIDE}" stroke="${k ? LOW[1] : OXIDE_LINE}"/>`;
     // 孔洞只畫在導線以外的地方
     if (k) [[18, 14], [21, 50], [17, 70], [96, 14], [110, 64], [150, 16], [160, 62], [100, 28], [240, 12], [238, 46], [244, 70], [140, 70], [90, 56], [166, 28]].forEach(([dx, dy]) => { svg += `<circle cx="${px + dx}" cy="${top + dy}" r="${2 + (dx % 3) * 0.4}" fill="#ffffff" stroke="${MUTED}" stroke-width=".7"/>`; });
     svg += [px + 30, px + 186].map(x => `<rect x="${x}" y="${top + 12}" width="44" height="56" fill="${COPPER}" stroke="${RED}"/>`).join('');
-    // 相對側壁的感應電荷：左邊四對、右邊兩對
+    // 相對側壁的感應電荷，畫在銅的邊緣裡：左邊四對、右邊兩對
     const ys = k ? [24, 56] : [18, 30, 50, 62];
-    svg += ys.map(dy => `<path d="M${px + 78} ${top + dy} h6 M${px + 81} ${top + dy - 3} v6" stroke="${RED}" stroke-width="1.4"/><path d="M${px + 176} ${top + dy} h6" stroke="${BLUE}" stroke-width="1.4"/>`).join('');
-    // 電容符號：右邊較小較淡
-    const pl = k ? 6 : 11, op = k ? ' opacity=".45"' : '';
-    svg += `<g${op}><path d="M${px + 90} ${top + 44} H${px + 126} M${px + 134} ${top + 44} H${px + 170}" stroke="${INK_2}" stroke-width="1.2"/><path d="M${px + 126} ${top + 44 - pl} v${pl * 2} M${px + 134} ${top + 44 - pl} v${pl * 2}" stroke="${INK}" stroke-width="2.2"/></g>`;
-    if (!k) svg += t(px + 130, top + 24, L('cap'), 10, RED, 'middle', 700);
+    svg += ys.map(dy => `<path d="M${px + 63.5} ${top + dy} h7 M${px + 67} ${top + dy - 3.5} v7 M${px + 189.5} ${top + dy} h7" stroke="${INK}" stroke-width="1.8"/>`).join('');
+    // 電容符號：兩條引線各接到一條導線；右邊較小較淡
+    const pl = k ? 6 : 12, op = k ? ' opacity=".65"' : '';
+    svg += `<g${op}><path d="M${px + 74.5} ${top + 44} H${px + 126} M${px + 134} ${top + 44} H${px + 185.5}" stroke="${INK_2}" stroke-width="1.5"/><path d="M${px + 126} ${top + 44 - pl} v${pl * 2} M${px + 134} ${top + 44 - pl} v${pl * 2}" stroke="${INK}" stroke-width="2.2"/></g>`;
+    if (!k) svg += t(px + 130, top + 24, L('cap'), 11, RED, 'middle', 700);
   });
   // 左格下方：絕緣層與結果
   svg += lead(36, top + 80, 36, top + 85) + t(26, top + 98, L('insul'), 10.5, INK_2, 'start');
@@ -275,15 +279,15 @@ function lowK(spec, en, kit) {
   svg += lead(rx + 17, top + 73, rx + 17, top + 85) + t(rx + 10, top + 98, L('pores'), 10.5, INK_2, 'start');
   svg += t(rx + 10, top + 116, L('weak'), 11, RED, 'start', 700);
   const ty = top + 128, tw = 76, tg = (PW - 3 * tw) / 2;
-  const crack = (x, y) => `<path d="M${x} ${y} l3 5 -3 4 4 5" fill="none" stroke="${RED}" stroke-width="1.3"/>`;
-  const pores = (x, y, w) => [6, 18, 30, 42, 54].filter(d => d < w - 4).map((d, j) => `<circle cx="${x + d}" cy="${y + 5 + (j % 2) * 5}" r="1.6" fill="#ffffff" stroke="${MUTED}" stroke-width=".5"/>`).join('');
+  const crack = (x, y, s = 1) => `<path d="M${x} ${y} l3 ${5 * s} -3 ${4 * s} 4 ${5 * s}" fill="none" stroke="${RED}" stroke-width="1.3"/>`;
+  const pores = (x, y, ds) => ds.map((d, j) => `<circle cx="${x + d}" cy="${y + 5 + (j % 2) * 5}" r="1.6" fill="#ffffff" stroke="${MUTED}" stroke-width=".5"/>`).join('');
   const tiles = [
-    (x, y) => `<rect x="${x + 10}" y="${y + 24}" width="56" height="18" fill="${LOWK}" stroke="${INK_2}" stroke-width=".7"/>` + pores(x + 10, y + 26, 56)
+    (x, y) => `<rect x="${x + 10}" y="${y + 24}" width="56" height="18" fill="${LOW[0]}" stroke="${LOW[1]}"/>` + pores(x + 10, y + 26, [6, 18, 29, 48])
       + [22, 38, 54].map(d => thinArrow(x + d, y + 6, x + d, y + 22, VIOLET, 1.1)).join('') + crack(x + 46, y + 24),
-    (x, y) => `<rect x="${x + 6}" y="${y + 10}" width="64" height="9" rx="2" fill="${INK_2}"/><rect x="${x + 10}" y="${y + 21}" width="56" height="18" fill="${LOWK}" stroke="${INK_2}" stroke-width=".7"/>` + pores(x + 10, y + 23, 56)
+    (x, y) => `<rect x="${x + 6}" y="${y + 10}" width="64" height="9" rx="2" fill="${INK_2}"/><rect x="${x + 10}" y="${y + 21}" width="56" height="18" fill="${LOW[0]}" stroke="${LOW[1]}"/>` + pores(x + 10, y + 23, [7, 25, 37, 49])
       + thinArrow(x + 38, y + 2, x + 38, y + 9, TEAL, 1.1) + crack(x + 24, y + 21),
-    (x, y) => `<rect x="${x + 10}" y="${y + 30}" width="56" height="12" fill="${LOWK}" stroke="${INK_2}" stroke-width=".7"/>` + pores(x + 10, y + 31, 56)
-      + `<rect x="${x + 20}" y="${y + 10}" width="36" height="12" fill="#e2e8f0" stroke="${INK_2}"/>` + [26, 38, 50].map(d => `<circle cx="${x + d}" cy="${y + 26}" r="3" fill="${SOLDER_D}" stroke="${INK_2}" stroke-width=".7"/>`).join('') + crack(x + 34, y + 30)
+    (x, y) => `<rect x="${x + 10}" y="${y + 30}" width="56" height="12" fill="${LOW[0]}" stroke="${LOW[1]}"/>` + pores(x + 10, y + 28.5, [6, 17, 35, 49])
+      + `<rect x="${x + 20}" y="${y + 10}" width="36" height="12" fill="#e2e8f0" stroke="${INK_2}"/>` + [26, 38, 50].map(d => `<circle cx="${x + d}" cy="${y + 26}" r="3" fill="${SOLDER_D}" stroke="${INK_2}" stroke-width=".7"/>`).join('') + crack(x + 34, y + 30, 0.75)
   ];
   ['etch', 'cmp', 'pkg'].forEach((key, j) => {
     const x = rx + j * (tw + tg);
@@ -351,24 +355,29 @@ const viaResidue = () => viaFrame() + shape('cu', 'M25 6V25H58V46C66 41 84 41 92
 const viaBottomUp = () => viaFrame() + shape(COBALT, 'M55 64V38C62 34 88 34 95 38V64Z') + line('M22 6V28H55V64M95 64V28H128V6', '#3b82f6', 1.2)
   + [65, 75, 85].map(x => go(x, 34, x, 14, TEAL, 1.9)).join('') + [[62, 45], [75, 43], [88, 45], [68, 54], [82, 54]].map(([x, y]) => dot(['#e2e8f0', INK], x, y, 2.4, 0.8)).join('') + good(134, 72);
 
-// 多孔低介電層與兩條銅線；孔洞只畫在銅線以外的地方
-const ULK_PORES = [[14, 40], [14, 56], [15, 72], [68, 38], [75, 50], [68, 62], [82, 40], [82, 62], [75, 73], [136, 40], [135, 56], [136, 72]];
-const ulkFrame = mark => box('low', 6, 30, 138, 52) + ULK_PORES.map(([x, y]) => mark(x, y)).join('')
-  + [24, 92].map(x => box('cu', x, 30, 34, 38) + line(`M${x} 30V68H${x + 34}V30`, LINER, 2.2)).join('');
-// 氧自由基（紫點）鑽進孔隙，銅沿受損的孔隙滲出，兩線之間擊穿
-const ulkBreakdown = () => ulkFrame((x, y) => dot(['#ffffff', WARM], x, y, 3.8, 1.2) + dot([SCENE_VIOLET, ''], x, y, 1.7)) + [[66, 8], [84, 14], [14, 10], [136, 12]].map(([x, y]) => dot([SCENE_VIOLET, ''], x, y, 3) + go(x, y + 6, x, 28, SCENE_VIOLET, 1.7)).join('')
-  + line('M59 54L67 48L71 57L78 46L83 56L91 50', WARM, 2.8) + [[62.5, 38], [87.5, 45], [62.5, 62], [87.5, 64]].map(([x, y]) => dot('cu', x, y, 2.4, 1)).join('');
-// 氫／氦還原電漿離晶圓較遠；孔口封起來，表面與側壁多一層修復層
-const ulkSealed = () => ulkFrame((x, y) => dot(['#ffffff', '#64748b'], x, y, 3.6, 1.2)) + `<ellipse cx="75" cy="11" rx="52" ry="7" fill="#ede9fe" stroke="${SCENE_VIOLET}" stroke-dasharray="3 2.5"/>`
-  + [[52, 11], [58, 11], [90, 11], [96, 11]].map(([x, y]) => dot(['#ffffff', SCENE_VIOLET], x, y, 2.6, 1)).join('') + dot(['#c4b5fd', SCENE_VIOLET], 75, 11, 3.4, 1)
-  + line('M6 28H22V70H60V28H90V70H128V28H144', TEAL, 3) + good(134, 74, 7);
+// 多孔低介電層上的開溝：x 是左緣，區塊寬 56、溝寬 22；溝裡還沒有阻障層與銅。去光阻與修補都發生在填銅之前
+const ULK_LAND = [[7, 45], [10, 58], [7, 71], [49, 45], [46, 58], [49, 71], [22, 77], [34, 77]];
+const ulkTrench = (x, mark) => shape('low', `M${x} 34h17v36h22v-36h17v48h-56z`) + ULK_LAND.map(([dx, y]) => mark(x + dx, y)).join('');
+const hurtPore = (x, y) => dot(['#ffffff', WARM], x, y, 3.8, 1.3) + dot([SCENE_VIOLET, ''], x, y, 1.7), wholePore = (x, y) => dot(['#ffffff', '#64748b'], x, y, 3.4, 1.2);
+// 左：去光阻時氧自由基（紫點）進到開溝、由側壁鑽進孔隙；右：填銅之後，銅沿受損的孔隙滲出，兩線之間擊穿
+const ulkBreakdown = () => ulkTrench(4, hurtPore) + [4, 43].map(x => box('res', x, 23, 17, 11)).join('')
+  + [[27, 6], [37, 6]].map(([x, y]) => dot([SCENE_VIOLET, ''], x, y, 3)).join('') + go(27, 12, 27, 38, SCENE_VIOLET, 1.7) + go(37, 12, 37, 38, SCENE_VIOLET, 1.7) + go(30, 45, 16, 45, SCENE_VIOLET, 1.7) + go(34, 58, 46, 58, SCENE_VIOLET, 1.7)
+  + go(62, 58, 73, 58, SLATE, 2)
+  + box('low', 76, 34, 70, 48) + [[111, 41], [105, 66], [117, 67], [111, 77], [88, 77], [134, 77]].map(([x, y]) => hurtPore(x, y)).join('')
+  + [79, 127].map(x => box('cu', x, 34, 16, 36) + line(`M${x} 34V70H${x + 16}V34`, LINER, 2.4)).join('')
+  + line('M97 53L103 47L108 57L114 47L119 57L125 51', WARM, 2.8) + [[101, 40], [121, 41], [100, 57], [122, 59]].map(([x, y]) => dot('cu', x, y, 2.3, 1)).join('');
+// 左：氫／氦還原電漿剝掉溝旁剩下的光阻，孔隙完好；右：光阻去乾淨後才通入修補分子，露出的表面、側壁與溝底多一層封孔層
+const ulkSealed = () => ulkTrench(4, wholePore) + shape('res', 'M4 34V28q4 -3 8 0t9 1V34ZM43 34V29q5 -3 9 0t8 -1V34Z', 1) + [[10, 25, 6], [16, 25, 21], [49, 25, 42], [55, 25, 59]].map(([x, y]) => go(x, y, x, 17, '#b45309', 1.3)).join('')
+  + `<ellipse cx="32" cy="9" rx="29" ry="7" fill="#ede9fe" stroke="${SCENE_VIOLET}" stroke-dasharray="3 2.5"/>` + [[15, 9], [21, 9], [43, 9], [49, 9]].map(([x, y]) => dot(['#ffffff', SCENE_VIOLET], x, y, 2.6, 1)).join('') + dot(['#c4b5fd', SCENE_VIOLET], 32, 9, 3.4, 1)
+  + go(65, 58, 82, 58, SLATE, 2)
+  + ulkTrench(88, wholePore) + line('M88 32.6H106.4V68.6H125.6V32.6H144', TEAL, 3.4) + [98, 116, 131].map(x => dot([TEAL, ''], x, 7, 2.8)).join('') + go(98, 12, 98, 27, TEAL, 1.7) + go(116, 12, 116, 55, TEAL, 1.7) + go(131, 12, 131, 27, TEAL, 1.7) + good(74, 75, 7);
 
 // 電遷移：兩格都是同一種剖面（上方鄰線、中間導線、兩根導通孔接到下層），前後可以直接比較
 const emFrame = (x0, x1, y = 44) => box('ox', 6, 6, 138, 78) + box('cu', 14, 9, 122, 13) + line('M14 9V22H136V9', LINER, 2)
   + [x0 + 4, x1 - 16].map(x => box('cu', x - 14, 73, 40, 11) + line(`M${x - 14} 84V73H${x + 26}V84`, LINER, 1.8)).join('')
   + shape('cu', `M${x0} ${y}H${x1}V62H${x1 - 4}V73H${x1 - 16}V62H${x0 + 16}V73H${x0 + 4}V62H${x0}Z`, 0.6) + line(`M${x0} ${y}V62H${x0 + 4}V73H${x0 + 16}V62H${x1 - 16}V73H${x1 - 4}V62H${x1}V${y}`, LINER, 2.2);
 // 銅線頂面沒有鈷蓋層：電子流把原子沿頂面往右推，左端導通孔上方整段掏空（斷路），右端擠出去碰到上方的鄰線
-const emHillock = () => emFrame(18, 132) + shape(['#dbeafe', WARM], 'M19.2 44V60.8H23.2V65Q28 67.5 32.8 65V60.8H40C46 56 41 50 48 44Z', 1.2) + shape(['#f4b183', ''], 'M104 46C106 30 110 22 117 22S128 30 130 46Z') + line('M104 44C106 30 110 22 117 22S128 30 130 44', '#c2410c', 1.2)
+const emHillock = () => emFrame(18, 132) + shape(['#ffffff', WARM], 'M19.2 44V60.8H23.2V65Q28 67.5 32.8 65V60.8H40C46 56 41 50 48 44Z', 1.2) + shape(['#f4b183', ''], 'M104 46C106 30 110 22 117 22S128 30 130 46Z') + line('M104 44C106 30 110 22 117 22S128 30 130 44', '#c2410c', 1.2)
   + [[56, 48], [74, 48], [92, 48]].map(([x, y]) => dot(['#fdba74', '#9a3412'], x, y, 3, 1) + go(x + 5, y, x + 14, y, WARM, 1.3)).join('') + go(48, 57, 106, 57, BLUE, 1.8) + ring(32, 55, 16) + ring(117, 23, 11);
 // 銅線頂面蓋上鈷層；線段夠短（兩端各有導通孔擋住）時，背應力往回推，和電子流互相抵銷
 const emShortLine = () => emFrame(34, 116) + box(COBALT, 34, 36, 82, 8) + go(44, 49, 106, 49, BLUE, 2) + go(106, 57, 44, 57, TEAL, 2.2) + good(133, 42, 7);

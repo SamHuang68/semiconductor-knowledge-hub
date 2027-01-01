@@ -291,8 +291,10 @@ const chById = Object.fromEntries(chapters.map(c => [c.id, c]));
   const engHost = { innerHTML: '', querySelectorAll: () => [], querySelector: () => null };
   renderGlossaryGalaxyObject(engHost, 'zh');
   const axisCounts = [...engHost.innerHTML.matchAll(/\((\d+)\s*詞\)/g)].map(m => Number(m[1]));
-  const radarSum = axisCounts.reduce((a, b) => a + b, 0);
-  if (axisCounts.length !== 6 || radarSum !== 252) {
+  // 4.9.0 起桌機寬版與手機直排各畫一份：六個軸一組，每一組各自加總都要是 252，兩份的數字也要相同
+  const radarSum = axisCounts.slice(0, 6).reduce((a, b) => a + b, 0);
+  const sameInBoth = axisCounts.every((n, i) => n === axisCounts[i % 6]);
+  if (!axisCounts.length || axisCounts.length % 6 || axisCounts.length > 12 || radarSum !== 252 || !sameInBoth) {
     failures.push(`engineering/app-glossary.js 雷達圖 6 軸加總應為 252，實得 ${JSON.stringify(axisCounts)} = ${radarSum}`);
   }
   if (!engHost.innerHTML.includes('252 條') || !engHost.innerHTML.includes('252 筆術語')) {

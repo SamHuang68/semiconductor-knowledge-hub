@@ -11,7 +11,7 @@ import { CHAPTER_CATALOG, loadChapterRecord } from './data/chapters-data.js';
 import { PHYSICS_CALCULATORS } from './data/calculators-data.js';
 import { OCAP_TREES } from './data/ocap-data.js';
 import { CONCEPT_QUIZZES, DOMAIN_MASTERY_CATEGORIES } from './data/quiz-data.js';
-import { CHAPTER_DEPENDENCIES, getChapterLearningPath } from './data/learning-topology-data.js';
+import { CHAPTER_DEPENDENCIES } from './data/learning-topology-data.js';
 import {
   HIGHLIGHT_COLORS,
   getAllChapterNotes,
@@ -597,6 +597,18 @@ const TOPO_STAGE_TITLES = [
   { zh: '系統、封裝與延伸', en: 'Systems & Packaging' }
 ];
 
+// 前置與後續在資料裡各記一份，兩份不完全相同：任一邊記到就算有關係，連線、下方清單與手機卡片都讀這一份
+const TOPO_EDGES = Object.keys(CHAPTER_DEPENDENCIES).flatMap(from => Object.keys(CHAPTER_DEPENDENCIES)
+  .filter(to => CHAPTER_DEPENDENCIES[from].successors.includes(to) || CHAPTER_DEPENDENCIES[to].prereqs.includes(from))
+  .map(to => [from, to]));
+
+function topoLearningPath(chId) {
+  return {
+    prerequisites: TOPO_EDGES.filter(([, to]) => to === chId).map(([from]) => from),
+    successors: TOPO_EDGES.filter(([from]) => from === chId).map(([, to]) => to)
+  };
+}
+
 function computeNodePositions(nodeH) {
   const pos = {};
   const colX = [36, 316, 596, 876];
@@ -695,7 +707,7 @@ function renderTopologyTab(state, t) {
   const quizRecords = getQuizRecords();
   const lastReadId = getLastRead()?.id || '';
   const selectedId = CHAPTER_DEPENDENCIES[UI_STATE.topoSelectedId] ? UI_STATE.topoSelectedId : 'ch00';
-  const selDeps = getChapterLearningPath(selectedId);
+  const selDeps = topoLearningPath(selectedId);
 
   const NODE_POS = isEn ? NODE_POS_EN : NODE_POS_ZH;
   const statusOf = chId => getNodeStatus(chId, readSet, exploredSet, quizRecords, lastReadId);
@@ -705,31 +717,48 @@ function renderTopologyTab(state, t) {
     return `<text x="${x}" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ds-paper-ink)">${esc(isEn ? st.en : st.zh)}</text>`;
   }).join('');
 
-  // Edges
-  const edges = [];
-  for (const [chId, dep] of Object.entries(CHAPTER_DEPENDENCIES)) {
+  // Edges：跨欄的線從中間各欄兩張卡片之間的空隙穿過去，不從卡片後面經過；
+  // 選取的章節，前置一律從左邊進來（虛線）、後續一律從右邊出去（實線），最後才畫，不會被別的線蓋住
+  const usedGaps = new Set();
+  const throughGap = (col, wanted) => {
+    const step = 580 / TOPO_COLUMNS[col].length;
+    const best = TOPO_COLUMNS[col].map((_, i) => 74 + i * step)
+      .filter(y => !usedGaps.has(`${col}:${Math.round(y)}`))
+      .sort((a, b) => Math.abs(a - wanted) - Math.abs(b - wanted))[0];
+    usedGaps.add(`${col}:${Math.round(best)}`);
+    return Math.round(best);
+  };
+  const curve = (x1, y1, x2, y2) => `C ${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`;
+  const plainEdges = [];
+  const activeEdges = [];
+  for (const [preId, chId] of TOPO_EDGES) {
+    const from = NODE_POS[preId];
     const to = NODE_POS[chId];
-    if (!to) continue;
-    for (const preId of dep.prereqs) {
-      const from = NODE_POS[preId];
-      if (!from) continue;
-      const isHighlighted = chId === selectedId || preId === selectedId;
-      let d;
-      if (from.col === to.col) {
-        const laneX = from.x - 22;
-        const y1 = from.y + from.h / 2;
-        const y2 = to.y + to.h / 2;
-        d = `M ${from.x},${y1} C ${laneX},${y1} ${laneX},${y2} ${to.x},${y2}`;
-      } else {
-        const x1 = from.x + from.w;
-        const y1 = from.y + from.h / 2;
-        const x2 = to.x;
-        const y2 = to.y + to.h / 2;
-        const midX = (x1 + x2) / 2;
-        d = `M ${x1},${y1} C ${midX},${y1} ${midX},${y2} ${x2},${y2}`;
+    if (!from || !to) continue;
+    const isNext = preId === selectedId;
+    const isHighlighted = isNext || chId === selectedId;
+    const y1 = from.y + from.h / 2;
+    const y2 = to.y + to.h / 2;
+    let d;
+    if (from.col === to.col) {
+      const reach = 22 + 5 * Math.min(4, Math.abs(TOPO_COLUMNS[from.col].indexOf(preId) - TOPO_COLUMNS[from.col].indexOf(chId)));
+      const x = isNext ? from.x + from.w : from.x;
+      const laneX = isNext ? x + reach : x - reach;
+      d = `M ${x},${y1} C ${laneX},${y1} ${laneX},${y2} ${x},${y2}`;
+    } else {
+      let x = from.x + from.w;
+      let y = y1;
+      d = `M ${x},${y1}`;
+      for (let col = from.col + 1; col < to.col; col++) {
+        const card = NODE_POS[TOPO_COLUMNS[col][0]];
+        const gapY = throughGap(col, y1 + (y2 - y1) * (card.x + card.w / 2 - x) / (to.x - x));
+        d += ` ${curve(x, y, card.x, gapY)} H ${card.x + card.w}`;
+        x = card.x + card.w;
+        y = gapY;
       }
-      edges.push(`<path d="${d}" fill="none" stroke="${isHighlighted ? 'var(--ds-accent)' : 'var(--ds-line)'}" stroke-width="${isHighlighted ? '2.5' : '1.4'}" stroke-opacity="${isHighlighted ? '1' : '0.75'}" marker-end="url(#${isHighlighted ? 'labsTopoArrowActive' : 'labsTopoArrow'})"/>`);
+      d += ` ${curve(x, y, to.x, y2)}`;
     }
+    (isHighlighted ? activeEdges : plainEdges).push(`<path d="${d}" fill="none" stroke="${isHighlighted ? 'var(--ds-accent)' : 'var(--ds-line)'}" stroke-width="${isHighlighted ? '2.5' : '1.4'}" stroke-opacity="${isHighlighted ? '1' : '0.75'}"${isHighlighted && !isNext ? ' stroke-dasharray="7 4"' : ''} marker-end="url(#${isHighlighted ? 'labsTopoArrowActive' : 'labsTopoArrow'})"/>`);
   }
 
   // Nodes
@@ -737,13 +766,17 @@ function renderTopologyTab(state, t) {
     const p = NODE_POS[chId];
     const status = statusOf(chId);
     const isSel = chId === selectedId;
+    // 與手機卡片同一套框：前置是虛線框，後續是雙線框
+    const frame = (inset, extra = '') => `<rect x="${p.x + inset}" y="${p.y + inset}" width="${p.w - inset * 2}" height="${p.h - inset * 2}" rx="${6 - inset}" fill="none" stroke="var(--ds-silicon-ink)" ${extra}/>`;
+    const relation = isSel ? '' : selDeps.prerequisites.includes(chId) ? frame(0, 'stroke-width="2.4" stroke-dasharray="6 4"')
+      : selDeps.successors.includes(chId) ? frame(0, 'stroke-width="1.6"') + frame(3.5, 'stroke-width="1.6"') : '';
     const lines = topoTitleLines(topoCardTitle(chId, isEn), isEn);
     // 兩行章名佔滿卡片，一行的留在卡片中間
     const codeY = p.y + (lines.length > 1 ? 16 : p.h / 2 - 4);
     const titleY = codeY + (lines.length > 1 ? 16 : 19);
     return `
       <g class="labs-topo-node ${isSel ? 'is-selected' : ''}" data-topo-node="${esc(chId)}" tabindex="0" role="button" aria-label="${esc(chapterShortLabel(chId, isEn))}">
-        <rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="${TOPO_FILL[status]}" stroke="${isSel ? 'var(--ds-ink)' : TOPO_STROKE[status]}" stroke-width="${isSel ? '2.5' : '1.5'}"/>
+        <rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="${TOPO_FILL[status]}" stroke="${isSel ? 'var(--ds-ink)' : TOPO_STROKE[status]}" stroke-width="${isSel ? '2.5' : '1.5'}"/>${relation}
         <text x="${p.x + 12}" y="${codeY}" font-size="12" font-weight="700" fill="var(--ds-silicon-ink)">${esc(chapterCode(chId))}</text>
         ${lines.map((line, i) => `<text x="${p.x + 12}" y="${titleY + i * 15}" font-size="13" font-weight="600" fill="var(--ds-paper-ink)">${esc(line)}</text>`).join('')}
       </g>
@@ -775,11 +808,14 @@ function renderTopologyTab(state, t) {
         </div>
       </div>
 
-      ${TOPO_PHONE?.matches ? renderTopologyCards(isEn, t, selectedId, selDeps, statusOf) : `<div class="labs-topology-scroll">
+      ${TOPO_PHONE?.matches ? renderTopologyCards(isEn, t, selectedId, selDeps, statusOf) : `<div class="labs-topo-relations" style="margin-bottom:10px">
+          <span style="border:2.4px dashed var(--ds-silicon-ink);padding:5.6px 12.6px">${esc(t.topoPrereqs)}</span>
+          <span style="border:5px double var(--ds-silicon-ink)">${esc(t.topoSuccessors)}</span>
+        </div><div class="labs-topology-scroll">
         <svg class="labs-topology-svg" viewBox="0 0 1120 680" role="img" aria-label="${esc(t.topoHeading)}">
           <defs>
             <marker id="labsTopoArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--ds-muted)"/>
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--ds-line)"/>
             </marker>
             <marker id="labsTopoArrowActive" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
               <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--ds-accent)"/>
@@ -787,7 +823,7 @@ function renderTopologyTab(state, t) {
           </defs>
           <rect x="0" y="0" width="1120" height="680" fill="var(--ds-paper)" rx="8"/>
           ${stageHeaders}
-          ${edges.join('')}
+          ${plainEdges.join('')}${activeEdges.join('')}
           ${nodesSvg}
         </svg>
       </div>`}

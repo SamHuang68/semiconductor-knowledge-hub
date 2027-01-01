@@ -219,9 +219,9 @@ function panelPair(label, left, right, h = 230) {
   return figureBox(label, `<div class="labs-fig-pair">${panelSvg(0, h, left)}${panelSvg(280, h, right)}</div>`);
 }
 
-/** 單張圖表：draw(w) 依圖寬排版，560 給寬畫面，300 給手機，由 labs.css 決定顯示哪一張 */
-function chartBox(label, title, draw) {
-  return figureBox(label, `<svg class="labs-sim-svg is-wide" viewBox="0 34 560 190">${draw(560)}</svg><svg class="labs-sim-svg is-narrow" viewBox="0 34 300 190">${draw(300)}</svg>`, title);
+/** 單張圖表：draw(w) 依圖寬排版，560 給寬畫面，300 給手機，由 labs.css 決定顯示哪一張；after 接在圖下面 */
+function chartBox(label, title, draw, { wideH = 190, narrowH = 190, after = '' } = {}) {
+  return figureBox(label, `<svg class="labs-sim-svg is-wide" viewBox="0 34 560 ${wideH}">${draw(560)}</svg><svg class="labs-sim-svg is-narrow" viewBox="0 34 300 ${narrowH}">${draw(300)}</svg>${after}`, title);
 }
 
 /** 圖表的橫軸與縱軸 */
@@ -239,6 +239,12 @@ function dimLine(x1, y1, x2, y2, color = 'var(--ds-paper-ink)') {
     ? `M${f(a)} ${f(y1)}H${f(b)}M${f(a + n)} ${f(y1 - 3)}L${f(a)} ${f(y1)}L${f(a + n)} ${f(y1 + 3)}M${f(b - n)} ${f(y1 - 3)}L${f(b)} ${f(y1)}L${f(b - n)} ${f(y1 + 3)}`
     : `M${f(x1)} ${f(a)}V${f(b)}M${f(x1 - 3)} ${f(a + n)}L${f(x1)} ${f(a)}L${f(x1 + 3)} ${f(a + n)}M${f(x1 - 3)} ${f(b - n)}L${f(x1)} ${f(b)}L${f(x1 + 3)} ${f(b - n)}`;
   return `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.5"/>`;
+}
+
+/** 帶實心箭頭的直線：離子、氣體與受力 */
+function arrowLine(x1, y1, x2, y2, color, width = 1.8, head = 8) {
+  const a = Math.atan2(y2 - y1, x2 - x1), p = (d, t) => `${(x2 - head * Math.cos(a + d) * t).toFixed(1)} ${(y2 - head * Math.sin(a + d) * t).toFixed(1)}`;
+  return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${p(0, 0.8)}" stroke="${color}" stroke-width="${width}"/><path d="M${x2.toFixed(1)} ${y2.toFixed(1)}L${p(0.45, 1)}L${p(-0.45, 1)}Z" fill="${color}"/>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -434,7 +440,7 @@ function renderOpcDemo(isEn) {
       : (showOpc ? 'M123 74Q123 64 140 64T157 74V192Q157 202 140 202T123 192Z' : 'M125 96Q125 82 140 82T155 96V170Q155 184 140 184T125 170Z');
   const main = `<path d="${target}" fill="var(--ds-silicon)"/>`;
   const mask = !showOpc ? main
-    : isL ? `<path d="M86 62H196V106H138V114H130V204H86Z" fill="var(--ds-silicon)"/>${box(130, 106, 8, 8, 'fill="none" stroke="var(--ds-accent)" stroke-width="1.6" stroke-dasharray="3 2"')}${[[80, 56], [190, 56], [190, 100], [80, 198], [124, 198]].map(([x, y]) => box(x, y, 12, 12, aid)).join('')}`
+    : isL ? `<path d="M86 62H196V106H138V98H122V114H130V204H86Z" fill="var(--ds-silicon)"/>${box(122, 98, 16, 16, 'fill="none" stroke="var(--ds-accent)" stroke-width="1.6" stroke-dasharray="3 2"')}${[[80, 56], [190, 56], [190, 100], [80, 198], [124, 198]].map(([x, y]) => box(x, y, 12, 12, aid)).join('')}`
       : thin ? main + box(100, 54, 7, 158, aid) + box(173, 54, 7, 158, aid)
         : main + box(113, 54, 54, 14, aid) + box(113, 198, 54, 14, aid);
   const frame = title => `<rect x="14" y="8" width="252" height="214" fill="var(--ds-paper-surface)" stroke="var(--ds-paper-border)" stroke-width="1.5" rx="6"/><text x="140" y="32" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${title}</text>`;
@@ -484,17 +490,32 @@ function renderOxidationKinetics(isEn) {
   const maxThick = Math.max(50, OXIDATION_KINETICS_DATA.calculateDealGroveThickness(s.tempC, maxT, s.ambientId, s.orientation, 2.0).thicknessNm);
 
   const svg = chartBox(isEn ? 'Deal-Grove oxidation curve' : 'Deal-Grove 熱氧化生長曲線', isEn ? 'Deal-Grove Oxide Thickness vs. Time' : 'Deal-Grove 氧化層厚度對時間生長曲線', w => {
-    const x0 = 60, x1 = w - 14;
+    const wide = w > 300, x0 = wide ? 224 : 60, x1 = w - 14;
+    const grown = t => OXIDATION_KINETICS_DATA.calculateDealGroveThickness(s.tempC, t, s.ambientId, s.orientation, 2.0).thicknessNm;
     const at = (t, nm) => [(x0 + (t / maxT) * (x1 - x0)).toFixed(1), (185 - (nm / maxThick) * 140).toFixed(1)];
+    // 一開始長得最快，前 30 分鐘每分鐘取一點
     const pts = [];
-    for (let t = 0; t <= maxT; t += 10) pts.push(at(t, OXIDATION_KINETICS_DATA.calculateDealGroveThickness(s.tempC, t, s.ambientId, s.orientation, 2.0).thicknessNm).join(','));
+    for (let t = 0; t <= maxT; t += t < 30 ? 1 : 5) pts.push(at(t, grown(t)).join(','));
     const [curX, curY] = at(s.timeMin, res.thicknessNm);
-    return `${axes(x0, x1)}
+    // 目標膜厚：從縱軸讀到曲線，再往下讀出所需時間；超出圖的範圍就不畫
+    const [aimX, aimY] = at(solver.requiredTimeMin, s.targetNm);
+    const aim = s.targetNm <= maxThick && solver.requiredTimeMin <= maxT ? `<path d="M${x0} ${aimY}H${aimX}V185" fill="none" stroke="var(--ds-wafer)" stroke-width="1.6" stroke-dasharray="5 4"/><circle cx="${aimX}" cy="${aimY}" r="5" fill="var(--ds-paper)" stroke="var(--ds-wafer)" stroke-width="2.2"/>` : '';
+    // 左邊的剖面隨膜厚長高：氧化層的 0.44 在原本的矽表面（虛線）以下，其餘往上長；氧化劑要穿過氧化層才到得了介面
+    const oxPx = Math.max(1.5, (res.thicknessNm / maxThick) * 118), surf = 124, oxTop = surf - oxPx * 0.56, oxBot = surf + oxPx * 0.44;
+    const section = `
+    <rect x="16" y="${oxBot.toFixed(1)}" width="120" height="${(204 - oxBot).toFixed(1)}" fill="var(--ds-mat-si-fill)" stroke="var(--ds-mat-si-line)" stroke-width="1.5"/>
+    <rect x="16" y="${oxTop.toFixed(1)}" width="120" height="${oxPx.toFixed(1)}" fill="var(--ds-mat-oxide-fill)" stroke="var(--ds-mat-oxide-line)" stroke-width="1.5"/>
+    <path d="M8 ${surf}H144" stroke="var(--ds-paper-ink)" stroke-width="1.3" stroke-dasharray="5 3"/>
+    ${[40, 76, 112].map(x => arrowLine(x, 40, x, oxBot - 1, 'var(--ds-mat-oxide-line)', 2)).join('')}
+    <text x="76" y="196" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ds-paper-ink)">Si</text><text x="150" y="${((oxTop + surf) / 2 + 1).toFixed(1)}" font-size="12" font-weight="700" fill="var(--ds-paper-ink)">SiO₂</text>`;
+    // 手機：剖面放在曲線上方
+    return `${wide ? section : `<g transform="translate(66 0)">${section}</g><g transform="translate(0 184)">`}${axes(x0, x1)}
+    ${aim}
     <polyline points="${pts.join(' ')}" fill="none" stroke="var(--ds-silicon)" stroke-width="2.5"/>
     <circle cx="${curX}" cy="${curY}" r="6" fill="var(--ds-accent)" stroke="var(--ds-paper-ink)" stroke-width="1.5"/>
     <text x="${(x0 + x1) / 2}" y="212" text-anchor="middle" font-size="12" fill="var(--ds-paper-slate)">${isEn ? 'Time (0 – 240 min)' : '氧化時間（0 – 240 分鐘）'}</text>
-    <text x="${x0 - 6}" y="52" text-anchor="end" font-size="12" fill="var(--ds-paper-slate)">${Math.round(maxThick)} nm</text>`;
-  });
+    <text x="${x0 - 6}" y="52" text-anchor="end" font-size="12" fill="var(--ds-paper-slate)">${Math.round(maxThick)} nm</text>${wide ? '' : '</g>'}`;
+  }, { narrowH: 374 });
 
   return `${controls}${kpis}${svg}`;
 }
@@ -522,22 +543,54 @@ function renderFilmStress(isEn) {
     { label: isEn ? 'Adhesion Safety Factor' : '界面抗剝落安全係數', value: `${risk.safetyFactor}×`, note: mapEnum(ENUMS.filmRisk, risk.riskLevel, isEn), tone: risk.riskLevel === 'critical' || risk.riskLevel === 'high' ? 'err' : 'ok' }
   ]);
 
-  // Curvature schematic: tensile -> concave (bowl up), compressive -> convex (dome up)
-  const bowPx = Math.max(-34, Math.min(34, (stress.totalStressMpa / 1200) * 34));
-  const cy = 120;
-  const ctrlY = cy + bowPx;
-  const gRatio = Math.min(1, risk.energyReleaseRateG / Math.max(0.1, risk.gcCritical));
+  // 彎多少看應力 × 膜厚（Stoney）；用平方根壓縮，薄膜的小彎曲也看得見。1.3e6 MPa·nm 約是滑桿能調出的最大值
+  const bowPx = Math.sign(stress.totalStressMpa) * 52 * Math.sqrt(Math.min(1, Math.abs(stress.totalStressMpa * s.thicknessNm) / 1.3e6));
+  const filmPx = 3 + (9 * (s.thicknessNm - 20)) / 980;
+  // low-k 用比 SiO2 更淡的底，和製程堆疊圖相同
+  const filmMat = {
+    teos_oxide: ['var(--ds-mat-oxide-fill)', 'var(--ds-mat-oxide-line)'],
+    si3n4_sin: ['var(--ds-mat-nitride-fill)', 'var(--ds-mat-nitride-line)'],
+    ti_tin_barrier: ['var(--ds-mat-metal-gate-fill)', 'var(--ds-mat-metal-gate-line)'],
+    cu_seed_metal: ['var(--ds-mat-cu-fill)', 'var(--ds-mat-cu-line)'],
+    low_k_dielectric: ['var(--ds-paper-surface)', 'var(--ds-mat-oxide-line)']
+  }[s.filmId] || ['var(--ds-mat-oxide-fill)', 'var(--ds-mat-oxide-line)'];
+  const paint = ([fill, line]) => `fill="${fill}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"`;
+  const siMat = ['var(--ds-mat-si-fill)', 'var(--ds-mat-si-line)'];
+  // 晶圓兩端固定在 y 112，中央往下（張應力）或往上（壓應力）；膜貼在晶圓上表面
+  const faceY = x => 112 + (bowPx / 2) * (1 - ((x - 140) / 118) ** 2);
+  const band = (up, down, mat) => {
+    const xs = Array.from({ length: 25 }, (_, i) => 22 + (236 * i) / 24);
+    const edge = (list, off) => list.map(x => `${x.toFixed(1)},${(faceY(x) + off).toFixed(1)}`).join(' ');
+    return `<polygon points="${edge(xs, up)} ${edge([...xs].reverse(), down)}" ${paint(mat)}/>`;
+  };
+  // 張應力：膜往中間收；壓應力：膜往外撐
+  const pull = stress.totalStressMpa >= 0;
+  const force = [-1, 1].map(k => {
+    const [far, near] = [140 + k * 110, 140 + k * 66], off = -filmPx - 9;
+    const [a, b] = pull ? [far, near] : [near, far];
+    return arrowLine(a, faceY(a) + off, b, faceY(b) + off, 'var(--ds-mat-cu-line)', 2.6, 11);
+  }).join('');
+  const rawRatio = risk.energyReleaseRateG / Math.max(0.1, risk.gcCritical);
+  const gRatio = Math.min(1, rawRatio);
+
+  // 右格上方：膜的自由邊。能量不夠時平貼；接近臨界值邊緣開始離開；到 1 整片翹起，裂口敞開
+  const peeled = gRatio >= 1, liftL = peeled ? 104 : Math.max(0, gRatio - 0.4) * 60, liftH = peeled ? 34 : Math.max(0, gRatio - 0.4) * 9;
+  const tipX = 500 - liftL, siTop = 92;
+  const flap = off => `${tipX.toFixed(1)} ${siTop + off}Q${(tipX + liftL * 0.55).toFixed(1)} ${siTop + off} ${(500 - liftH * 0.2).toFixed(1)} ${(siTop + off - liftH).toFixed(1)}`;
+  const edgeArt = `<rect x="330" y="${siTop}" width="180" height="22" ${paint(siMat)}/>
+    <path d="M330 ${siTop}V${(siTop - filmPx).toFixed(1)}L${flap(-filmPx)}L${(500 - liftH * 0.2).toFixed(1)} ${(siTop - liftH).toFixed(1)}Q${(tipX + liftL * 0.55).toFixed(1)} ${siTop} ${tipX.toFixed(1)} ${siTop}Z" ${paint(filmMat)}/>
+    ${liftL > 0 ? `<path d="M${flap(0)}M${tipX.toFixed(1)} ${siTop}H500" fill="none" stroke="var(--ds-status-err)" stroke-width="${peeled ? 2.6 : 2}"/>` : ''}`;
 
   const svg = panelPair(isEn ? 'Wafer stress curvature and Griffith delamination check' : '薄膜應力彎曲與脫層安全指標', `
     <text x="140" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? 'Wafer Curvature Schematic' : '晶圓應力翹曲示意'}</text>
-    <path d="M 30,${cy} Q 140,${ctrlY.toFixed(1)} 250,${cy}" fill="none" stroke="var(--ds-mat-si-line)" stroke-width="10" stroke-linecap="round"/>
-    <path d="M 30,${cy - 7} Q 140,${(ctrlY - 7).toFixed(1)} 250,${cy - 7}" fill="none" stroke="var(--ds-silicon)" stroke-width="4" stroke-linecap="round"/>
+    ${band(0, 20, siMat)}${band(-filmPx, 0, filmMat)}${force}
     <text x="140" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ds-paper-slate)">${esc(mapEnum(ENUMS.filmStressType, stress.stressType, isEn))}</text>
   `, `
     <text x="420" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? 'Griffith G / Gc Ratio' : '能量釋放率比值 G / Gc'}</text>
-    <rect x="330" y="88" width="180" height="28" fill="var(--ds-surface-2)" stroke="var(--ds-line)" stroke-width="1.5" rx="4"/>
-    <rect x="332" y="90" width="${Math.max(4, Math.round(176 * gRatio))}" height="24" fill="${gRatio >= 1 ? 'var(--ds-status-err)' : 'var(--ds-wafer)'}" rx="3"/>
-    <text x="420" y="146" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${(gRatio * 100).toFixed(0)}% ${isEn ? 'of Critical Gc' : '臨界剝落能量'}</text>
+    ${edgeArt}
+    <rect x="330" y="128" width="180" height="24" fill="var(--ds-surface-2)" stroke="var(--ds-line)" stroke-width="1.5" rx="4"/>
+    <rect x="332" y="130" width="${Math.max(4, Math.round(176 * gRatio))}" height="20" fill="${gRatio >= 1 ? 'var(--ds-status-err)' : 'var(--ds-wafer)'}" rx="3"/>
+    <text x="420" y="173" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${(gRatio * 100).toFixed(0)}% ${isEn ? 'of Critical Gc' : '臨界剝落能量'}</text>
     <text x="420" y="196" text-anchor="middle" font-size="12" fill="var(--ds-paper-slate)">${esc(mapEnum(ENUMS.filmRisk, risk.riskLevel, isEn))}</text>
   `);
 
@@ -575,16 +628,24 @@ function renderPlasmaSheath(isEn) {
   const maxE = Math.max(1600, iedf.energyPeaks[1] * 1.15);
   const p1x = 30 + (iedf.energyPeaks[0] / maxE) * 230;
   const p2x = 30 + (iedf.energyPeaks[1] / maxE) * 230;
-  // 孔口 60 nm（資料檔的名目值）、弓寬、底寬用同一個奈米比例；最寬處在深度的上三分之一
-  const cx = 420, top = 62, bot = 186, bowY = top + (bot - top) / 3;
+  // 孔口 60 nm（資料檔的名目值）、弓寬、底寬用同一個奈米比例；深度隨深寬比加深但沒有按比例，兩側邊上畫斷開記號。最寬處在深度的上三分之一
+  const cx = 420, top = 62, bot = 112 + ((s.aspectRatio - 10) / 50) * 74, deep = bot - top, bowY = top + deep / 3;
   const half = nm => nm * 0.8 / 2;
   const [tw, bw, mw] = [half(60), half(harc.bowCdNm), half(harc.bottomCdNm)];
-  const side = k => `C ${(cx + k * tw).toFixed(1)},${top + 4} ${(cx + k * bw).toFixed(1)},${(bowY - 32).toFixed(1)} ${(cx + k * bw).toFixed(1)},${bowY.toFixed(1)} C ${(cx + k * bw).toFixed(1)},${bowY + 32} ${(cx + k * mw).toFixed(1)},${bowY + 42} ${(cx + k * mw).toFixed(1)},${bot}`;
-  const back = `C ${(cx + mw).toFixed(1)},${bowY + 42} ${(cx + bw).toFixed(1)},${bowY + 32} ${(cx + bw).toFixed(1)},${bowY.toFixed(1)} C ${(cx + bw).toFixed(1)},${(bowY - 32).toFixed(1)} ${(cx + tw).toFixed(1)},${top + 4} ${cx + tw},${top}`;
-  const ion = (x1, y1, x2, y2) => {
-    const a = Math.atan2(y2 - y1, x2 - x1), p = (d, t) => `${(x2 - 8 * Math.cos(a + d) * t).toFixed(1)} ${(y2 - 8 * Math.sin(a + d) * t).toFixed(1)}`;
-    return `<path d="M${x1} ${y1}L${p(0, 0.8)}" stroke="var(--ds-mat-highk-line)" stroke-width="1.8"/><path d="M${x2.toFixed(1)} ${y2.toFixed(1)}L${p(0.45, 1)}L${p(-0.45, 1)}Z" fill="var(--ds-mat-highk-line)"/>`;
-  };
+  // 半邊側壁的兩段曲線（孔口到最寬處、最寬處到孔底），控制點隨深度縮放，淺孔才不會打結
+  const wall = [[[tw, top], [tw, top + 0.03 * deep], [bw, bowY - 0.24 * deep], [bw, bowY]], [[bw, bowY], [bw, bowY + 0.26 * deep], [mw, bowY + 0.34 * deep], [mw, bot]]];
+  const onWall = (seg, t) => [0, 1].map(k => seg.reduce((sum, pt, i) => sum + pt[k] * [1, 3, 3, 1][i] * t ** i * (1 - t) ** (3 - i), 0));
+  const pt = (k, [dx, y]) => `${(cx + k * dx).toFixed(1)},${y.toFixed(1)}`;
+  const hole = `M${pt(-1, [tw, 50])}V${top}${wall.map(([, b, c, d]) => `C${pt(-1, b)} ${pt(-1, c)} ${pt(-1, d)}`).join('')}L${pt(1, [mw, bot])}${[...wall].reverse().map(([a, b, c]) => `C${pt(1, c)} ${pt(1, b)} ${pt(1, a)}`).join('')}V50`;
+  // 斷開記號畫在氧化層兩側的邊上
+  const cutY = top + deep * 0.6;
+  const breaks = [-1, 1].map(k => `<path d="M${pt(k, [92, cutY + 6])}L${pt(k, [108, cutY])}L${pt(k, [108, cutY - 7])}L${pt(k, [92, cutY - 1])}Z" fill="var(--ds-paper)"/><path d="M${pt(k, [92, cutY + 6])}L${pt(k, [108, cutY])}M${pt(k, [92, cutY - 1])}L${pt(k, [108, cutY - 7])}" stroke="var(--ds-paper-ink)" stroke-width="1.4"/>`).join('');
+  // 散角愈大，斜著進來的離子愈早撞上側壁；接近垂直的才到得了孔底
+  const hitY = top + deep * (0.78 - 0.2 * (s.ionTilt - 0.5));
+  const hitX = wall.flatMap(seg => Array.from({ length: 41 }, (_, i) => onWall(seg, i / 40))).reduce((best, q) => Math.abs(q[1] - hitY) < Math.abs(best[1] - hitY) ? q : best)[0];
+  // 斜的那一條要先穿過遮罩開口，不能從光阻裡面穿過去
+  const slantX = Math.min(-3, tw - 5 - ((hitX - tw + 5) / Math.max(1, hitY - top)) * (top - 32));
+  const ion = (x1, y1, x2, y2) => arrowLine(x1, y1, x2, y2, 'var(--ds-mat-highk-line)');
 
   const svg = panelPair(isEn ? 'IEDF spectrum and HARC trench profile' : 'IEDF 能譜與深孔蝕刻輪廓', `
     <text x="145" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? 'Bimodal IEDF Energy Spectrum' : '離子能量雙峰分佈 (IEDF)'}</text>
@@ -593,11 +654,11 @@ function renderPlasmaSheath(isEn) {
     <text x="145" y="210" text-anchor="middle" font-size="12" fill="var(--ds-paper-slate)">ΔE = ${iedf.deltaE} eV</text>
   `, `
     <text x="420" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? `HARC Profile (AR ${s.aspectRatio}:1)` : `深孔輪廓（深寬比 ${s.aspectRatio}:1）`}</text>
-    <rect x="320" y="${top}" width="200" height="${bot - top + 6}" fill="var(--ds-mat-oxide-fill)" stroke="var(--ds-mat-oxide-line)" stroke-width="1.5"/>
+    <rect x="320" y="${top}" width="200" height="132" fill="var(--ds-mat-oxide-fill)" stroke="var(--ds-mat-oxide-line)" stroke-width="1.5"/>
     <path d="M320 50H${cx - tw}V${top}H320ZM${cx + tw} 50H520V${top}H${cx + tw}Z" fill="var(--ds-mat-resist-fill)" stroke="var(--ds-mat-resist-line)" stroke-width="1.5"/>
-    <path d="M ${cx - tw},${top} ${side(-1)} L ${(cx + mw).toFixed(1)},${bot} ${back}" fill="var(--ds-paper)" stroke="var(--ds-paper-ink)" stroke-width="1.5"/>
-    ${dimLine(cx - bw, bowY, cx + bw, bowY)}${dimLine(cx - mw, bot - 8, cx + mw, bot - 8)}
-    ${ion(cx - 20, 34, cx - mw / 4, bot - 14)}${ion(cx - 14, 34, cx + bw - 1, bowY - 4)}${ion(cx - 62, 34, cx - 62, 49)}
+    <path d="${hole}" fill="var(--ds-paper)" stroke="var(--ds-paper-ink)" stroke-width="1.5"/>${breaks}
+    ${dimLine(cx - bw, bowY, cx + bw, bowY)}${dimLine(cx - mw, bot - 7, cx + mw, bot - 7)}
+    ${ion(cx + slantX - 6, 32, cx - mw / 3, bot - 12)}${ion(cx + slantX, 32, cx + hitX - 1, hitY)}${ion(cx - 62, 32, cx - 62, 49)}
     <text x="420" y="212" text-anchor="middle" font-size="12" fill="var(--ds-paper-slate)">${isEn ? `Bow ${harc.bowCdNm} / Bot ${harc.bottomCdNm} nm` : `弓寬 ${harc.bowCdNm} / 底寬 ${harc.bottomCdNm} nm`}</text>
   `);
 
@@ -615,9 +676,6 @@ function renderImplantProfile(isEn) {
   const xj = rta.junctionDepthXjNm; // 鍺與矽同族，不形成接面時為 null
   const maxDepth = Math.max(250, Math.ceil(Math.max(range.rpNm + 4 * range.deltaRpNm, (xj || 0) * 1.1) / 50) * 50);
   const peak = IMPLANT_PROFILE_DATA.calculatePeakConcentration(dose, range.deltaRpNm);
-  const points = IMPLANT_PROFILE_DATA.calculateImplantProfile(s.dopantId, s.energyKeV, dose, s.hasPai, maxDepth);
-
-
   const controls = `
     <div class="labs-controls-grid">
       ${selectHtml('dopantId', isEn ? 'Dopant Ion Species' : '離子佈植摻雜元素', IMPLANT_PROFILE_DATA.dopants.map(d => ({ value: d.id, label: isEn ? d.name.en : d.name.zh })), s.dopantId)}
@@ -642,20 +700,34 @@ function renderImplantProfile(isEn) {
   ]);
 
   const svg = chartBox(isEn ? 'Ion implantation depth profile' : '離子佈植深度濃度曲線', isEn ? 'Log10 Dopant Concentration vs. Silicon Depth' : '摻雜濃度對數隨矽深度分佈曲線', w => {
-    const x0 = w > 300 ? 60 : 20, x1 = w - x0 + 4;
+    const wide = w > 300, x0 = wide ? 92 : 78, x1 = wide ? 520 : 292;
     const depth = nm => x0 + (nm / maxDepth) * (x1 - x0);
-    const polyPts = points.map(pt => {
-      const normLog = Math.max(0, Math.min(1, (pt.concentrationLog10 - 14) / 8));
-      return `${depth(pt.depthNm).toFixed(1)},${(185 - normLog * 140).toFixed(1)}`;
-    }).join(' ');
-    const xjX = depth(xj || 0), flip = xjX > x1 - 90;
+    const level = log => 185 - Math.max(0, Math.min(1, (log - 14) / 8)) * 140;
+    // 和 Xj 用同一個函式算；低於縱軸最小值（10^14）就停，不沿著橫軸走
+    const curve = sigma => {
+      const pts = [];
+      for (let i = 0; i <= 240; i++) {
+        const nm = (i / 240) * maxDepth, log = Math.log10(IMPLANT_PROFILE_DATA.concentrationAt(nm, range.rpNm, sigma, dose, s.hasPai));
+        if (log >= 14) pts.push(`${depth(nm).toFixed(1)},${level(log).toFixed(1)}`);
+      }
+      return pts.join(' ');
+    };
+    const bgY = level(17), xjX = depth(xj || 0);
+    // 退火後曲線降到基底濃度的地方就是接面，從交點往下讀深度
     const xjMark = xj === null ? '' : `
-    <line x1="${xjX.toFixed(1)}" y1="45" x2="${xjX.toFixed(1)}" y2="185" stroke="var(--ds-accent)" stroke-width="2" stroke-dasharray="5 4"/>
-    <text x="${(flip ? xjX - 6 : xjX + 6).toFixed(1)}" y="56" text-anchor="${flip ? 'end' : 'start'}" font-size="12" font-weight="700" fill="var(--ds-amber-rule)">Xj=${xj}nm</text>`;
+    <line x1="${xjX.toFixed(1)}" y1="${bgY}" x2="${xjX.toFixed(1)}" y2="190" stroke="var(--ds-accent)" stroke-width="2" stroke-dasharray="5 4"/>
+    <circle cx="${xjX.toFixed(1)}" cy="${bgY}" r="5.5" fill="var(--ds-accent)" stroke="var(--ds-paper-ink)" stroke-width="1.5"/>
+    <text x="${Math.max(x0 + 40, Math.min(x1 - 36, xjX)).toFixed(1)}" y="203" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ds-amber-rule)">Xj=${xj}nm</text>`;
+    const before = 'fill="none" stroke="var(--ds-paper-border)" stroke-width="1.8" stroke-dasharray="6 4"', after = 'fill="none" stroke="var(--ds-silicon)" stroke-width="2.5"';
+    const key = [[isEn ? 'After implant' : '佈植後', before], ...(xj === null ? [] : [[isEn ? 'After RTA' : '退火後', after]])];
+    const keyW = isEn ? 118 : 88, keyX = Math.max(x0 + 6, (x0 + x1 - key.length * keyW) / 2);
     return `${axes(x0, x1)}
-    <polyline points="${polyPts}" fill="none" stroke="var(--ds-silicon)" stroke-width="2.5"/>
+    ${key.map(([name, line], i) => `<path d="M${keyX + i * keyW} 45h26" ${line}/><text x="${keyX + i * keyW + 32}" y="49" font-size="12" fill="var(--ds-paper-slate)">${name}</text>`).join('')}
+    ${xj === null ? '' : `<path d="M${x0} ${bgY}H${x1}" stroke="var(--ds-paper-border)" stroke-width="1.2"/><text x="${x0 - 6}" y="${bgY + 4}" text-anchor="end" font-size="12" fill="var(--ds-paper-slate)">10^17 cm⁻³</text>`}
+    <polyline points="${curve(range.deltaRpNm)}" ${before}/>
+    ${xj === null ? '' : `<polyline points="${curve(rta.stragglePostAnnealNm)}" ${after}/>`}
     ${xjMark}
-    <text x="${(x0 + x1) / 2}" y="212" text-anchor="middle" font-size="12" fill="var(--ds-paper-slate)">${isEn ? `Depth into Silicon (0 – ${maxDepth} nm)` : `矽晶圓深度（0 – ${maxDepth} nm）`}</text>`;
+    <text x="${(x0 + x1) / 2}" y="220" text-anchor="middle" font-size="12" fill="var(--ds-paper-slate)">${isEn ? `Depth into Silicon (0 – ${maxDepth} nm)` : `矽晶圓深度（0 – ${maxDepth} nm）`}</text>`;
   });
 
   return `${controls}${kpis}${svg}`;
@@ -701,7 +773,10 @@ function renderCmpMechanics(isEn) {
   // 碟化與侵蝕用同一個比例，兩個箭頭才能互相比；滑桿最大值（238.5 nm）剛好畫得下
   const [dishPx, eroPx] = [topo.dishingNm * 0.2, topo.erosionNm * 0.2];
   const tracePts = [];
-  for (let t = 0; t <= 120; t += 6) {
+  // 磨穿的那一刻訊號直接掉到底，補上這個時間點，才不會被畫成斜坡
+  const clearSec = (film.initialNm / mrr.mrrNmMin) * 60;
+  const times = [...Array.from({ length: 21 }, (_, i) => i * 6), ...(clearSec < 120 ? [clearSec - 0.01, clearSec + 0.01] : [])].sort((a, b) => a - b);
+  for (const t of times) {
     const tr = CMP_MECHANICS_DATA.simulateEddyCurrentTrace(film.initialNm, t, mrr.mrrNmMin);
     const x = 315 + (t / 120) * 215;
     const y = 185 - traceLevel(tr) * 135;
@@ -712,17 +787,30 @@ function renderCmpMechanics(isEn) {
   const dotY = 185 - traceLevel(epd) * 135;
 
   // 左邊一條寬線（或寬溝槽）看碟化，右邊密集區看侵蝕：線和線間材料一起低於周圍；虛線是研磨前設計的平面
-  const Y = 72, floor = 150, pitch = 18, n = 6, x0 = 148, x1 = x0 + n * pitch;
+  const Y = 76, floor = 154, pitch = 17, n = 6, x0 = 144, x1 = x0 + n * pitch;
   const share = oxide ? 1 - s.patternDensity : s.patternDensity; // 右邊陣列裡填充材料（銅或溝槽氧化層）所占寬度
-  const drop = (Y + eroPx).toFixed(1), base = oxide ? 'si' : 'oxide', fillName = oxide ? 'oxide' : 'cu';
+  const base = oxide ? 'si' : 'oxide', fillName = oxide ? 'oxide' : 'cu';
+  // 膜還蓋著整片晶圓時表面是平的，碟化與侵蝕還沒發生：只用虛線標出磨穿後的樣子
+  const open = epd.isCleared, eroY = Y + eroPx, drop = (open ? eroY : Y).toFixed(1);
+  const slope = y => `H134C139 ${Y} 139 ${y} ${x0} ${y}H${x1}C${x1 + 5} ${y} ${x1 + 5} ${Y} ${x1 + 10} ${Y}H272`;
+  const dish = 'M34 ' + `${Y}Q75 ${(Y + 2 * dishPx).toFixed(1)} 116 ${Y}`;
   // 寬溝槽從底材挖掉，碟化的凹陷才是空的
-  const field = `V${Y}H138C143 ${Y} 143 ${drop} ${x0} ${drop}H${x1}C${x1 + 5} ${drop} ${x1 + 5} ${Y} ${x1 + 10} ${Y}H272`;
+  const field = `V${Y}${slope(drop)}`;
+  const fills = Array.from({ length: n }, (_, i) => [x0 + pitch * (i + 0.5 - share / 2), pitch * share]);
+  const barrier = film.id === 'barrier', leftPx = open ? 0 : Math.max(2.5, (epd.remainingCuNm / film.initialNm) * (barrier ? 12 : 34));
+  // 還沒磨完的膜：銅與氧化層是連續的一層；阻擋層只剩在線與線之間的介電層上，並貼著溝槽側壁
+  const gaps = [[14, 34], [116, fills[0][0]], ...fills.slice(0, -1).map(([x, w], i) => [x + w, fills[i + 1][0]]), [fills[n - 1][0] + fills[n - 1][1], 272]];
+  const cover = open ? '' : barrier
+    ? gaps.map(([a, b]) => mat('metal-gate', `M${a.toFixed(1)} ${Y}V${(Y - leftPx).toFixed(1)}H${b.toFixed(1)}V${Y}Z`)).join('')
+    : mat(fillName, `M14 ${Y}V${(Y - leftPx).toFixed(1)}H272V${Y}H${(fills[n - 1][0] + fills[n - 1][1]).toFixed(1)}V${floor}${fills.slice().reverse().map(([x, w], i, all) => `H${x.toFixed(1)}V${Y}${all[i + 1] ? `H${(all[i + 1][0] + all[i + 1][1]).toFixed(1)}V${floor}` : ''}`).join('')}H116V${floor}H34V${Y}Z`);
+  const liner = barrier ? `<path d="M34 ${Y}V${floor}H116V${Y}${fills.map(([x, w]) => `M${x.toFixed(1)} ${drop}V${floor}h${w.toFixed(1)}V${drop}`).join('')}" fill="none" stroke="var(--ds-mat-metal-gate-line)" stroke-width="1.8"/>` : '';
+  const expected = open ? '' : `<path d="${dish}M134 ${Y}${slope(eroY.toFixed(1)).slice(4)}" fill="none" stroke="var(--ds-paper-ink)" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>`;
   const profile = `
-    ${mat(base, `M14 ${Y}H34V${floor}H116${field}V176H14Z`)}${oxide ? mat('nitride', `M14 ${Y}H34V96H14ZM116 96${field}V96Z`) : ''}
-    ${Array.from({ length: n }, (_, i) => mat(fillName, `M${(x0 + pitch * (i + 0.5 - share / 2)).toFixed(1)} ${drop}h${(pitch * share).toFixed(1)}V${floor}h${(-pitch * share).toFixed(1)}Z`)).join('')}
-    ${mat(fillName, `M34 ${Y}Q75 ${(Y + 2 * dishPx).toFixed(1)} 116 ${Y}V${floor}H34Z`)}
+    ${mat(base, `M14 ${Y}H34V${floor}H116${field}V180H14Z`)}${oxide ? mat('nitride', `M14 ${Y}H34V100H14ZM116 100${field}V100Z`) : ''}
+    ${open || barrier ? fills.map(([x, w]) => mat(fillName, `M${x.toFixed(1)} ${drop}h${w.toFixed(1)}V${floor}h${(-w).toFixed(1)}Z`)).join('') + mat(fillName, `${open ? dish : `M34 ${Y}H116`}V${floor}H34Z`) : ''}
+    ${cover}${liner}${expected}
     <path d="M14 ${Y}H272" stroke="var(--ds-paper-ink)" stroke-width="1.3" stroke-dasharray="5 4"/>
-    ${dishPx > 5 ? dimLine(75, Y, 75, Y + dishPx) : ''}${eroPx > 5 ? dimLine(x1 + 14, Y, x1 + 14, Y + eroPx) + `<path d="M${x1} ${drop}h18" stroke="var(--ds-paper-ink)" stroke-width="1"/>` : ''}`;
+    ${dishPx > 5 ? dimLine(75, Y, 75, Y + dishPx) : ''}${eroPx > 5 ? dimLine(x1 + 16, Y, x1 + 16, eroY) + `<path d="M${x1} ${eroY.toFixed(1)}h20" stroke="var(--ds-paper-ink)" stroke-width="1"/>` : ''}`;
 
   const svg = panelPair(isEn ? 'CMP dishing profile and endpoint trace' : 'CMP 碟化剖面與終點波形', `
     <text x="140" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${oxide ? (isEn ? 'STI Trench Dishing Profile' : 'STI 溝槽碟化剖面') : (isEn ? 'Dishing & Erosion Profile' : '銅線碟化與介電侵蝕剖面')}</text>
@@ -795,14 +883,21 @@ function renderContaminationMonitor(isEn) {
 // ---------------------------------------------------------------------------
 /**
  * 同一個元件剖面，一步一步往上長；位置每一步都不動，這一步新加的部分用粗黑線描邊。
- * name(i) 是資料檔裡這一步第 i 層的名稱；名稱列在剖面下方，直線指到對應的材料。
+ * name(i) 是資料檔裡這一步第 i 層的名稱。手機把名稱列在剖面下方，直線指到對應的材料；
+ * 寬畫面（side）把名稱放在右側同一個高度，從那一層最右邊看得見的地方拉水平線，不必穿過整個元件。
  */
-function stackSection(archId, stepNum, name, isEn) {
+function stackSection(archId, stepNum, name, isEn, side = false) {
   const at = n => stepNum >= n;
   const m = (key, d, isNew = false, o = '') => `<path d="${d}" fill="var(--ds-mat-${key}-fill)" stroke="${isNew ? 'var(--ds-paper-ink)' : `var(--ds-mat-${key}-line)`}" stroke-width="${isNew ? 2.4 : 1.2}" stroke-linejoin="round" ${o}/>`;
   const box = (key, x, y, w, h, isNew) => m(key, `M${x} ${y}h${w}v${h}h${-w}Z`, isNew);
+  // [x, y, 名稱, 水平線的高度]；名稱由上往下排，間距至少 17
+  const sideTags = list => {
+    const rows = list.map(([x, y, i, at = y]) => ({ x, y, at, text: typeof i === 'number' ? name(i) : i })).sort((a, b) => a.at - b.at);
+    rows.forEach((r, k) => { r.ty = Math.max(r.at, k ? rows[k - 1].ty + 17 : 0); });
+    return rows.map(({ x, y, at, ty, text }) => `<path d="M${x} ${y}${at === y ? '' : `L${x + Math.abs(at - y)} ${at}`}H296L304 ${ty}" fill="none" stroke="var(--ds-paper-ink)" stroke-width="1.1"/><circle cx="${x}" cy="${y}" r="2.6" fill="var(--ds-paper-ink)" stroke="var(--ds-paper)" stroke-width="1"/><text x="308" y="${ty + 4}" font-size="11.5" font-weight="700" fill="var(--ds-paper-ink)">${text}</text>`).join('');
+  };
   // 由左到右的名稱從最下面一列往上排，直線就不會穿過別的名稱
-  const tags = list => list.sort((a, b) => a[0] - b[0]).map(([x, y, i], k, all) => {
+  const tags = (list, sideList) => side ? sideTags(sideList) : list.sort((a, b) => a[0] - b[0]).map(([x, y, i], k, all) => {
     const row = 206 + (all.length - 1 - k) * 17, text = typeof i === 'number' ? name(i) : i;
     return `<path d="M${x} ${y}V${row - 4}H${x + 5}" fill="none" stroke="var(--ds-paper-ink)" stroke-width="1.1"/><circle cx="${x}" cy="${y}" r="2.6" fill="var(--ds-paper-ink)" stroke="var(--ds-paper)" stroke-width="1"/><text x="${x + 8}" y="${row}" font-size="12" font-weight="700" fill="var(--ds-paper-ink)">${text}</text>`;
   }).join('');
@@ -813,15 +908,15 @@ function stackSection(archId, stepNum, name, isEn) {
     return at(2)
       ? body + `<path d="M10 150V142${fins.map(x => `H${x}M${x + 14} 142`).join('')}" fill="none"/>` + [[10, 84], [98, 143], [157, 202], [216, 290]].map(([a, b]) => box('oxide', a, 142, b - a, 8)).join('')
         + m('metal-gate', 'M50 142V60H250V142Z', true) + m('highk', `M50 142${wrap}V142H250V138H${fins[2] + 22}V92a8 8 0 0 0 -8 -8h-14a8 8 0 0 0 -8 8V138H${fins[1] + 22}V92a8 8 0 0 0 -8 -8h-14a8 8 0 0 0 -8 8V138H${fins[0] + 22}V92a8 8 0 0 0 -8 -8h-14a8 8 0 0 0 -8 8V138H50Z`, false, 'fill-rule="evenodd"')
-        + fins.map(x => m('si', `M${x} 142V92H${x + 14}V142`)).join('') + tags([[70, 100, 0], [150, 116, 1]])
-      : body + tags([[91, 116, 0], [200, 168, 1]]);
+        + fins.map(x => m('si', `M${x} 142V92H${x + 14}V142`)).join('') + tags([[70, 100, 0], [150, 116, 1]], [[246, 76, 0], [212, 116, 1]])
+      : body + tags([[91, 116, 0], [200, 168, 1]], [[212, 116, 0], [282, 168, 1]]);
   }
 
   if (archId === 'gaa_nanosheet') {
     // 左：沿通道方向；右：垂直通道方向切開。兩邊的三片高度相同。之後要拿掉的 SiGe 畫斜線（同第 12 章），留下的源汲極磊晶不畫
     const sheets = [80, 106, 132], base = box('si', 10, 158, 280, 26) + [[99, '沿通道', 'Along channel'], [244, '垂直通道', 'Across channel']].map(([x, zh, en]) => `<text x="${x}" y="48" text-anchor="middle" font-size="12" fill="var(--ds-paper-slate)">${isEn ? en : zh}</text>`).join('');
     const sige = (x, y, w) => box('epi', x, y, w, 13, true) + `<path d="${Array.from({ length: Math.floor((w - 6) / 10) }, (_, i) => `M${x + 3 + i * 10} ${y + 11}l8 -9`).join('')}" stroke="var(--ds-mat-epi-line)" stroke-width="1"/>`;
-    if (!at(2)) return base + sheets.map(y => sige(24, y + 13, 150) + sige(216, y + 13, 56) + box('si', 24, y, 150, 13, true) + box('si', 216, y, 56, 13, true)).join('') + tags([[60, 112, 0], [110, 125.5, 1]]);
+    if (!at(2)) return base + sheets.map(y => sige(24, y + 13, 150) + sige(216, y + 13, 56) + box('si', 24, y, 150, 13, true) + box('si', 216, y, 56, 13, true)).join('') + tags([[60, 112, 0], [110, 125.5, 1]], [[266, 112, 0], [266, 125.5, 1]]);
     const ends = [24, 148].map(x => box('epi', x, 74, 26, 84) + `<text x="${x + 13}" y="121" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ds-paper-ink)">S/D</text>`).join('');
     // 內間隔層擋在閘極和源汲極之間；high-k 貼著間隔層與奈米片，金屬填在中間
     const spacers = [50, 140].map(x => box('nitride', x, 62, 8, 18) + sheets.map(y => box('nitride', x, y + 13, 8, 13)).join('')).join('');
@@ -830,7 +925,7 @@ function stackSection(archId, stepNum, name, isEn) {
     const ring = at(3) ? sheets.map(y => `<rect x="212" y="${y - 4}" width="64" height="21" rx="6" fill="var(--ds-mat-highk-fill)" stroke="var(--ds-mat-highk-line)" stroke-width="1.2"/>`).join('') : '';
     const spacerTag = [54, 151.5, isEn ? 'Inner spacers' : '內間隔層'];
     return base + metal + ends + spacers + ring + sheets.map(y => box('si', 50, y, 98, 13, !at(3)) + `<rect x="216" y="${y}" width="56" height="13" rx="3" fill="var(--ds-mat-si-fill)" stroke="${at(3) ? 'var(--ds-mat-si-line)' : 'var(--ds-paper-ink)'}" stroke-width="${at(3) ? 1.2 : 2.4}"/>`).join('')
-      + tags(at(3) ? [spacerTag, [72, 69, 0], [100, 138.5, 1]] : [spacerTag, [86, 138.5, 0]]);
+      + tags(at(3) ? [spacerTag, [72, 69, 0], [100, 138.5, 1]] : [spacerTag, [86, 138.5, 0]], [[144, 151.5, spacerTag[2], 194], ...(at(3) ? [[280, 69, 0], [266, 138.5, 1]] : [[266, 138.5, 0]])]);
   }
 
   // 平面電晶體：基底、隔離溝槽、井區、閘極、間隔層、源汲極磊晶、接觸、第一層銅
@@ -854,6 +949,15 @@ function stackSection(archId, stepNum, name, isEn) {
     [[78, 140, 1], [150, 106, 2], [184, 180, 0]],
     [[22, 96, 0], [90, 96, 1]],
     [[22, 96, 2], [74, 48, 0], [120, 48, 1]]
+  ][stepNum - 1], [
+    [[282, 158, 0]],
+    [[256, 146, 1], [222, 172, 0]],
+    [[256, 146, 1], [222, 172, 0]],
+    [[172, 128, 1, 118], [170, 100, 2], [222, 172, 0]],
+    [[184, 118, 1], [168, 96, 2], [222, 172, 0]],
+    [[230, 128, 1, 120], [168, 96, 2], [282, 180, 0]],
+    [[282, 76, 0], [212, 100, 1]],
+    [[282, 96, 2], [226, 44, 0], [282, 56, 1, 62]]
   ][stepNum - 1]);
 }
 
@@ -884,7 +988,7 @@ function renderProcessStack(isEn) {
   `;
 
   const name = i => esc(isEn ? step.layers[i].nameEn : step.layers[i].nameZh);
-  const svg = figureBox(isEn ? step.nameEn : step.nameZh, `<svg class="labs-sim-svg is-section" viewBox="0 22 300 224">${stackSection(s.archId, step.stepNum, name, isEn)}</svg>`,
+  const svg = figureBox(isEn ? step.nameEn : step.nameZh, `<svg class="labs-sim-svg is-wide" viewBox="0 22 496 184">${stackSection(s.archId, step.stepNum, name, isEn, true)}</svg><svg class="labs-sim-svg is-narrow is-section" viewBox="0 22 300 224">${stackSection(s.archId, step.stepNum, name, isEn)}</svg>`,
     esc(isEn ? `Step ${step.stepNum}/${arch.steps.length}: ${step.nameEn}` : `第 ${step.stepNum}/${arch.steps.length} 步：${step.nameZh}`));
 
   const info = kpiGridHtml([
@@ -915,7 +1019,8 @@ function defectWaferBase() {
     <path d="${lines(die, die / 2)}" stroke="var(--ds-paper-line)" stroke-width="0.8" fill="none"/><path d="${lines(field, field / 2)}" stroke="var(--ds-paper-muted)" stroke-width="1" fill="none"/>`;
 }
 
-function renderDefectSvgDots(id) {
+/** grow：縮圖用較大的點，縮小後仍看得見 */
+function renderDefectSvgDots(id, grow = 1) {
   const { cx, cy, r: R, die, field } = DEFECT_MAP;
   const color = id === 'haze' ? 'var(--ds-accent)' : 'var(--ds-status-err)';
   const pts = [];
@@ -983,16 +1088,30 @@ function renderDefectSvgDots(id) {
       if (Math.hypot(x, y) < R - 6) pts.push([cx + x, cy + y, 2.4]);
     }
   } else if (id === 'slip_line') {
-    for (let i = -8; i <= 8; i++) {
-      pts.push([cx + i * 7, cy + i * 7]);
-      pts.push([cx + 22 + i * 5, cy - 18 + i * 5]);
+    // 滑移從邊緣的三個支撐點開始往內長，只沿 <110>（缺口朝下時是水平與垂直），兩個方向在支撐點附近交叉成十字
+    const edge = v => Math.sqrt((R - 1.5) ** 2 - v * v), lines = [];
+    for (const k of [-1, 1]) {
+      [[26, 34], [32, 46], [38, 40], [44, 28]].forEach(([y, len]) => lines.push(`M${cx + k * edge(y)} ${cy + y}h${-k * len}`));
+      [[56, 30], [62, 46], [68, 36]].forEach(([x, len]) => lines.push(`M${cx + k * x} ${cy + edge(x)}v${-len}`));
+    }
+    [[-9, 30], [-3, 44], [3, 38], [9, 26]].forEach(([x, len]) => lines.push(`M${cx + x} ${cy - edge(x)}v${len}`));
+    [-72, -66].forEach(y => lines.push(`M${cx - 24} ${cy + y}h48`));
+    shapes.push(`<path d="${lines.join('').replace(/\d+\.\d+/g, v => Number(v).toFixed(1))}" fill="none" stroke="${color}" stroke-width="${1.8 * grow}"/>`);
+  } else if (id === 'haze') {
+    // 微霧是一層表面膜：幾片不規則的淡色霧斑，裡面布滿極細的結晶點
+    const clouds = [[-24, -26, 40, 27], [30, 8, 34, 38], [-30, 38, 30, 22]];
+    for (const [x, y, rx, ry] of clouds) {
+      const rim = Array.from({ length: 14 }, (_, i) => { const th = (i / 14) * Math.PI * 2, k = 0.84 + 0.3 * rnd(); return [cx + x + rx * k * Math.cos(th), cy + y + ry * k * Math.sin(th)]; });
+      const mid = i => { const [a, b] = [rim[i % 14], rim[(i + 1) % 14]]; return `${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`; };
+      shapes.push(`<path d="M${mid(13)}${rim.map(([a, b], i) => `Q${a.toFixed(1)} ${b.toFixed(1)} ${mid(i)}`).join('')}Z" fill="${color}" fill-opacity="0.24"/>`);
+      for (let i = 0; i < 90; i++) { const r = 0.88 * Math.sqrt(rnd()), th = rnd() * Math.PI * 2; pts.push([cx + x + rx * r * Math.cos(th), cy + y + ry * r * Math.sin(th), 0.9]); }
     }
   } else if (id === 'checkerboard') {
     eachDie((col, row, x, y) => { if ((col + row) % 2 === 0) dieMark(x, y); });
   } else {
     for (let i = 1; i <= 26; i++) polar(Math.sqrt(i / 26) * (R - 10), i * 2.39996);
   }
-  return shapes.join('') + pts.map(([x, y, size = 3.4]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${size.toFixed(1)}" fill="${color}" fill-opacity="0.88"/>`).join('');
+  return shapes.join('') + pts.map(([x, y, size = 3.4]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(size * grow).toFixed(1)}" fill="${color}" fill-opacity="0.88"/>`).join('');
 }
 
 function fitSvgText(str, maxWeighted = 30) {
@@ -1008,6 +1127,9 @@ function fitSvgText(str, maxWeighted = 30) {
   return out;
 }
 
+// 手機三欄很窄，過長的英文字在詞素之間斷行並自動加連字號
+const softBreak = name => esc(name).replace(/(Crystallo)(?=graphic)|(Checker)(?=board)/g, '$&&shy;');
+
 function renderDefectPatterns(isEn) {
   const s = SIM_STATE.defect_patterns;
   const current = getDefectPattern(s.selectedId) || DEFECT_PATTERNS_DATA[0];
@@ -1021,7 +1143,8 @@ function renderDefectPatterns(isEn) {
     <div class="labs-pattern-grid" role="group" aria-label="${isEn ? '16 Defect Patterns' : '16 種晶圓缺陷圖譜'}">
       ${DEFECT_PATTERNS_DATA.map(p => `
         <button type="button" class="labs-pattern-tile ${p.id === current.id ? 'is-active' : ''}" data-sim-set="selectedId:${p.id}">
-          <span class="labs-pattern-name">${esc(isEn ? p.nameEn : p.nameZh)}</span>
+          <svg class="labs-pattern-thumb" viewBox="53 21 174 174" aria-hidden="true" focusable="false"><path d="${waferPathWithNotch(DEFECT_MAP.cx, DEFECT_MAP.cy, DEFECT_MAP.r, 9, 11)}" fill="var(--ds-surface-2)" stroke="var(--ds-paper-border)" stroke-width="3" stroke-linejoin="round"/>${renderDefectSvgDots(p.id, 1.5)}</svg>
+          <span class="labs-pattern-name">${softBreak(isEn ? p.nameEn : p.nameZh)}</span>
           <span class="labs-pattern-cat">${esc(isEn ? p.categoryEn : p.categoryZh)}</span>
         </button>
       `).join('')}
@@ -1101,9 +1224,29 @@ function renderDefectPareto(isEn) {
     ${bars}
     <polyline points="${linePts.join(' ')}" fill="none" stroke="var(--ds-accent)" stroke-width="2.5"/>
     <text x="${x1 - 4}" y="${(y80 + 16).toFixed(1)}" text-anchor="end" font-size="12" font-weight="700" fill="var(--ds-amber-rule)">80%</text>`;
-  });
+  }, { after: `<ul class="labs-pareto-names">${pareto.rows.map(r => `<li${r.isVitalFew ? ' class="is-vital"' : ''}><b>#${r.rank}</b> ${esc(isEn ? r.nameEn : r.nameZh)}</li>`).join('')}</ul>` });
 
-  return `${controls}${kpis}${svg}`;
+  // 批次圖：每個方塊是一批，先分成走過嫌疑機台的 n 批與其餘 N − n 批，異常批填暖色。異常集中在哪一邊，p-Value 就由此而來。
+  // 滑桿可以調出不可能的組合（其餘批數比剩下的異常批還少），畫的時候以實際方塊數為限
+  const restLots = s.totalLots - safeTool, restBad = safeBad - safeToolBad;
+  const warm = 'var(--ds-mat-cu-line)';
+  const lotGroup = (x, y, cols, cell, total, bad) => Array.from({ length: total }, (_, i) => `<rect x="${(x + (i % cols) * cell).toFixed(1)}" y="${(y + Math.floor(i / cols) * cell).toFixed(1)}" width="${cell - 2.5}" height="${cell - 2.5}" rx="1.5" fill="${i < bad ? 'var(--ds-mat-cu-line)' : 'var(--ds-mat-si-fill)'}" stroke="${i < bad ? 'var(--ds-status-err-dark)' : 'var(--ds-mat-si-line)'}" stroke-width="0.8"/>`).join('');
+  const lotRow = (x, y, title, total, bad, sym) => `<text x="${x}" y="${y}" font-size="12.5" font-weight="700" fill="var(--ds-paper-ink)">${title} = ${total}</text><text x="${x}" y="${y + 17}" font-size="12.5" font-weight="700" fill="${warm}">${sym} = ${bad}</text>`;
+  const toolTitle = isEn ? 'Suspect Tool Lots (n)' : '嫌疑機台經過批數 (n)';
+  const cell = 12.8, narrowRows = [safeTool, restLots].map(v => Math.ceil(v / 22) * cell);
+  const wideRows = Math.max(Math.ceil(safeTool / 10), Math.ceil(restLots / 24)) * cell;
+  const lotMap = figureBox(isEn ? 'Hypergeometric p-Value' : '超幾何共性檢定 p-Value', `
+    <svg class="labs-sim-svg is-wide" viewBox="0 0 560 ${(54 + wideRows).toFixed(0)}">
+      ${lotRow(42, 14, toolTitle, safeTool, safeToolBad, 'k')}${lotGroup(42, 42, 10, cell, safeTool, safeToolBad)}
+      <path d="M209 4V${(40 + wideRows).toFixed(0)}" stroke="var(--ds-paper-line)" stroke-width="1.5"/>
+      ${lotRow(228, 14, 'N − n', restLots, restBad, 'K − k')}${lotGroup(228, 42, 24, cell, restLots, restBad)}
+    </svg>
+    <svg class="labs-sim-svg is-narrow" viewBox="0 0 300 ${(94 + narrowRows[0] + narrowRows[1]).toFixed(0)}">
+      ${lotRow(10, 14, toolTitle, safeTool, safeToolBad, 'k')}${lotGroup(10, 40, 22, cell, safeTool, safeToolBad)}
+      ${lotRow(10, 62 + narrowRows[0], 'N − n', restLots, restBad, 'K − k')}${lotGroup(10, 88 + narrowRows[0], 22, cell, restLots, restBad)}
+    </svg>`, `${isEn ? 'Hypergeometric p-Value' : '超幾何共性檢定 p-Value'}: ${comm.pValue}`);
+
+  return `${controls}${kpis}${svg}${lotMap}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -1128,17 +1271,20 @@ function renderWatParametric(isEn) {
     { label: isEn ? 'OOS Sites (49 pts)' : '超規點數（共 49 點）', value: String(pts.filter(pt => pt.isOos).length), note: isEn ? p.descEn : p.descZh, tone: pts.some(pt => pt.isOos) ? 'err' : 'ok' }
   ]);
 
+  // 顏色表示落在規格的哪裡：偏 LSL 為藍、正中央最淡、偏 USL 為琥珀；靠近中央分得細，邊緣漂移才看得出來。紅色只留給超規
+  const bands = [[0, '#075985'], [0.25, '#3d8bbd'], [0.36, '#8fc1e0'], [0.43, '#cfe5f4'], [0.48, '#f8fafc'], [0.52, '#fdebc8'], [0.57, '#f8c97c'], [0.64, '#e39a35'], [0.75, '#a8510c']];
+  const siteFill = (ratio, oos) => oos ? 'var(--ds-status-err)' : bands.filter(([from]) => ratio >= from).pop()?.[1] || bands[0][1];
   const dots = pts.map(pt => {
-    const sx = 140 + pt.x * 0.56;
-    const sy = 118 + pt.y * 0.56;
     const ratio = (pt.val - p.lsl) / Math.max(1e-6, p.usl - p.lsl);
-    const fill = pt.isOos ? 'var(--ds-status-err)' : ratio > 0.72 ? 'var(--ds-accent)' : ratio < 0.28 ? 'var(--ds-wafer)' : 'var(--ds-silicon)';
-    return `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="5" fill="${fill}" stroke="var(--ds-paper)" stroke-width="1"/>`;
+    return `<circle cx="${(140 + pt.x * 0.52).toFixed(1)}" cy="${(118 + pt.y * 0.52).toFixed(1)}" r="7.4" fill="${siteFill(ratio, pt.isOos)}" stroke="var(--ds-paper-muted)" stroke-width="0.9"/>`;
   }).join('');
 
   const span = Math.max(1e-6, p.usl - p.lsl);
   const bx = v => Math.max(306, Math.min(528, 315 + ((Number(v) - p.lsl) / span) * 204));
   const minX = bx(stats.min), q1X = bx(stats.q1), medX = bx(stats.median), q3X = bx(stats.q3), maxX = bx(stats.max);
+  // 色條和箱型圖共用橫軸：箱子正下方的顏色就是左圖那些點的顏色
+  const strip = bands.map(([from, fill], i) => `<rect x="${(315 + from * 204).toFixed(1)}" y="144" width="${(((bands[i + 1]?.[0] ?? 1) - from) * 204).toFixed(1)}" height="15" fill="${fill}"/>`).join('')
+    + `<path d="M303 144h12v15h-12ZM519 144h12v15h-12Z" fill="var(--ds-status-err)"/><rect x="303" y="144" width="228" height="15" fill="none" stroke="var(--ds-paper-muted)" stroke-width="0.9"/>`;
 
   const svg = panelPair(isEn ? 'WAT heatmap and boxplot' : 'WAT 晶圓熱圖與箱型圖', `
     <text x="140" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? '49-Point Wafer Heatmap' : '49 點晶圓電性熱圖'}</text>
@@ -1146,11 +1292,11 @@ function renderWatParametric(isEn) {
     ${dots}
   `, `
     <text x="417" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? 'WAT Spec Boxplot' : '電性規格箱型分佈圖'}</text>
-    <line x1="315" y1="68" x2="315" y2="164" stroke="var(--ds-status-err)" stroke-width="1.5" stroke-dasharray="4 3"/>
-    <line x1="519" y1="68" x2="519" y2="164" stroke="var(--ds-status-err)" stroke-width="1.5" stroke-dasharray="4 3"/>
-    <line x1="${minX.toFixed(1)}" y1="115" x2="${maxX.toFixed(1)}" y2="115" stroke="var(--ds-paper-ink)" stroke-width="2"/>
-    <rect x="${q1X.toFixed(1)}" y="92" width="${Math.max(6, q3X - q1X).toFixed(1)}" height="46" fill="var(--ds-surface-tint)" stroke="var(--ds-silicon)" stroke-width="2" rx="3"/>
-    <line x1="${medX.toFixed(1)}" y1="92" x2="${medX.toFixed(1)}" y2="138" stroke="var(--ds-accent)" stroke-width="3"/>
+    ${strip}<line x1="315" y1="52" x2="315" y2="166" stroke="var(--ds-status-err)" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="519" y1="52" x2="519" y2="166" stroke="var(--ds-status-err)" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="${minX.toFixed(1)}" y1="95" x2="${maxX.toFixed(1)}" y2="95" stroke="var(--ds-paper-ink)" stroke-width="2"/>
+    <rect x="${q1X.toFixed(1)}" y="68" width="${Math.max(6, q3X - q1X).toFixed(1)}" height="54" fill="var(--ds-surface-tint)" stroke="var(--ds-silicon)" stroke-width="2" rx="3"/>
+    <line x1="${medX.toFixed(1)}" y1="68" x2="${medX.toFixed(1)}" y2="122" stroke="var(--ds-accent)" stroke-width="3"/>
     <text x="315" y="186" text-anchor="middle" font-size="12" fill="var(--ds-status-err-ink)">LSL ${p.lsl}</text>
     <text x="519" y="186" text-anchor="middle" font-size="12" fill="var(--ds-status-err-ink)">USL ${p.usl}</text>
   `);
@@ -1232,6 +1378,20 @@ function renderStcoEconomics(isEn) {
     { label: isEn ? 'Cost Advantage' : '小晶片成本損益比較', value: `${res.comparison.isBeneficial ? '-' : '+'}$${Math.abs(Number(res.comparison.savingsAmount)).toFixed(1)} (${res.comparison.savingsPct}%)`, note: res.comparison.isBeneficial ? (isEn ? 'Chiplet STCO wins economically' : '小晶片拆解更具成本優勢') : (isEn ? 'Monolithic remains cheaper' : '單晶片架構成本較低'), tone: res.comparison.isBeneficial ? 'ok' : 'warn' }
   ]);
 
+  // 晶圓上同一塊 60 × 60 mm：缺陷數 = D0 × 36 cm²，位置兩邊完全相同；被打中的晶粒整顆報廢。
+  // 晶粒面積照模型的數值切，邊長照比例，右邊與下邊放不下的晶粒由外框裁掉
+  const SPOTS = [[21, 41], [43, 16], [32, 8], [9, 12], [35, 33], [12, 54], [55, 30], [46, 46], [18, 27]];
+  const defects = SPOTS.slice(0, Math.max(1, Math.min(SPOTS.length, Math.round(s.defectDensity * 36))));
+  const waferPatch = (x, y, size, areaMm2) => {
+    const d = Math.sqrt(areaMm2), n = Math.ceil(60 / d), gap = 0.7;
+    const cells = Array.from({ length: n * n }, (_, i) => {
+      const [cx, cy] = [(i % n) * d, Math.floor(i / n) * d];
+      const hit = defects.some(([u, v]) => u >= cx && u < cx + d && v >= cy && v < cy + d);
+      return `<rect x="${(cx + gap / 2).toFixed(2)}" y="${(cy + gap / 2).toFixed(2)}" width="${(d - gap).toFixed(2)}" height="${(d - gap).toFixed(2)}" rx="0.6" fill="${hit ? '#fdba74' : '#99f6e4'}" stroke="${hit ? '#c2410c' : '#0f766e'}" stroke-width="0.6"/>`;
+    }).join('');
+    return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 60 60"><rect width="60" height="60" fill="var(--ds-mat-si-fill)"/>${cells}${defects.map(([u, v]) => `<circle cx="${u}" cy="${v}" r="1.25" fill="var(--ds-paper-ink)" stroke="var(--ds-paper)" stroke-width="0.4"/>`).join('')}<rect x="0.4" y="0.4" width="59.2" height="59.2" fill="none" stroke="var(--ds-mat-si-line)" stroke-width="0.8"/></svg>`;
+  };
+
   const mCost = Number(res.monolithic.totalCost);
   const cCost = Number(res.chiplet.totalCost);
   const maxC = Math.max(100, mCost, cCost);
@@ -1239,16 +1399,21 @@ function renderStcoEconomics(isEn) {
   const cH = (cCost / maxC) * 125;
 
   const svg = chartBox(isEn ? 'STCO monolithic vs chiplet cost comparison' : 'STCO 單晶片與小晶片成本比較圖', isEn ? 'Total Module Cost: Monolithic vs. Chiplet STCO' : '單晶片與小晶片異質整合單位總成本比較', w => {
-    const [a, b, x0] = w > 300 ? [190, 370, 70] : [84, 216, 14];
+    // 手機把晶圓片放在長條上面，寬畫面放在旁邊；base 是長條的底線
+    const wide = w > 300, base = wide ? 185 : 318, size = wide ? 124 : 128;
+    const col = (cx, h, fill, cost, ink, name, dieArea) => {
+      const px = wide ? cx - 122 : cx - size / 2, py = wide ? 61 : 40, bx = wide ? cx + 14 : cx - 45;
+      return `${waferPatch(px, py, size, dieArea)}
+    <rect x="${bx}" y="${(base - h).toFixed(1)}" width="90" height="${h.toFixed(1)}" fill="${fill}" rx="4"/>
+    <text x="${bx + 45}" y="${(base - 8 - h).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="${ink}">$${cost}</text>
+    <text x="${cx}" y="${base + 23}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ds-paper-slate)">${name}</text>`;
+    };
+    const [a, b, x0] = wide ? [150, 420, 20] : [76, 224, 8];
     return `
-    <line x1="${x0}" y1="185" x2="${w - x0}" y2="185" stroke="var(--ds-paper-border)" stroke-width="1.5"/>
-    <rect x="${a - 45}" y="${(185 - mH).toFixed(1)}" width="90" height="${mH.toFixed(1)}" fill="var(--ds-slate)" rx="4"/>
-    <text x="${a}" y="${(177 - mH).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">$${res.monolithic.totalCost}</text>
-    <text x="${a}" y="208" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ds-paper-slate)">${isEn ? 'Monolithic SoC' : '單晶片 SoC'}</text>
-    <rect x="${b - 45}" y="${(185 - cH).toFixed(1)}" width="90" height="${cH.toFixed(1)}" fill="var(--ds-silicon)" rx="4"/>
-    <text x="${b}" y="${(177 - cH).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-silicon-ink)">$${res.chiplet.totalCost}</text>
-    <text x="${b}" y="208" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ds-paper-slate)">${isEn ? `Chiplet (${s.computeChiplets}+1)` : `小晶片 (${s.computeChiplets}+1)`}</text>`;
-  });
+    <line x1="${x0}" y1="${base}" x2="${w - x0}" y2="${base}" stroke="var(--ds-paper-border)" stroke-width="1.5"/>
+    ${col(a, mH, 'var(--ds-slate)', res.monolithic.totalCost, 'var(--ds-paper-ink)', isEn ? 'Monolithic SoC' : '單晶片 SoC', s.socAreaMm2)}
+    ${col(b, cH, 'var(--ds-silicon)', res.chiplet.totalCost, 'var(--ds-silicon-ink)', isEn ? `Chiplet (${s.computeChiplets}+1)` : `小晶片 (${s.computeChiplets}+1)`, Number(res.chiplet.eachComputeArea))}`;
+  }, { narrowH: 318 });
 
   return `${controls}${kpis}${svg}`;
 }
@@ -1278,8 +1443,10 @@ function renderWarpageSim(isEn) {
   ]);
 
   const bend = Math.max(-36, Math.min(36, (res.warpageUm / limit) * 24));
+  // 刻度到上限的 1.6 倍；超出時在右端畫箭頭（和可靠度壽命圖相同）
   const gaugePct = Math.min(1, Math.abs(res.warpageUm) / (limit * 1.6));
-  // 晶粒（淡青）和封裝基板（淡灰）沿同一條彎曲線平行偏移，中間的間隙放微凸塊；基板頂面在兩端高度 112，中央差 bend / 2
+  const gaugeTone = res.isReflowRisk ? 'var(--ds-status-err)' : 'var(--ds-wafer)';
+  // 每一層都沿同一條彎曲線平行偏移；offset 0 是最下層板子的頂面，兩端在高度 112，中央差 bend / 2
   const yAt = x => 112 + (bend / 2) * (1 - ((x - 140) / 120) ** 2);
   const slab = (x0, x1, up, down, fill, line) => {
     const xs = Array.from({ length: 13 }, (_, i) => x0 + ((x1 - x0) * i) / 12);
@@ -1287,23 +1454,37 @@ function renderWarpageSim(isEn) {
     return `<polygon points="${edge(xs, up)} ${edge([...xs].reverse(), down)}" fill="${fill}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`;
   };
   const balls = (n, x0, x1, off, r) => Array.from({ length: n }, (_, i) => { const x = x0 + ((x1 - x0) * i) / (n - 1); return `<circle cx="${x.toFixed(1)}" cy="${(yAt(x) + off).toFixed(1)}" r="${r}" fill="var(--ds-mat-al-fill)" stroke="var(--ds-mat-al-line)" stroke-width="1.3"/>`; }).join('');
-  const refY = 112 + 27, lift = bend / 2;
+  // 沿彎曲線排一列直立的銅柱（矽穿孔、封膠導通孔、玻璃通孔）
+  const posts = (xs, up, down, w) => xs.map(x => `<rect x="${(x - w / 2).toFixed(1)}" y="${(yAt(x) + up).toFixed(1)}" width="${w}" height="${down - up}" fill="var(--ds-mat-cu-fill)" stroke="var(--ds-mat-cu-line)" stroke-width="1"/>`).join('');
+  const span = (n, a, b) => Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1));
+  const die = ['#99f6e4', '#0f766e'], hbm = ['#bae6fd', '#075985'], board = ['#e2e8f0', '#334155'];
+  const [art, ballY] = {
+    // 晶粒與兩側記憶體 → 微凸塊 → 矽中介層（直線是矽穿孔）→ 較大的凸塊 → 有機載板 → 焊球
+    cowos_s: [balls(17, 44, 236, -26, 2.7) + [[38, 74], [206, 242]].map(([a, b]) => [0, 1, 2, 3].map(k => slab(a, b, -34.5 - k * 5.5, -29 - k * 5.5, ...hbm)).join('')).join('') + slab(82, 198, -51, -29, ...die)
+      + slab(32, 248, -23, -9, 'var(--ds-mat-si-fill)', 'var(--ds-mat-si-line)') + posts(span(17, 44, 236), -23, -9, 2.4) + balls(11, 42, 238, -4.5, 4.4) + slab(20, 260, 0, 13, ...board), 19],
+    // 晶粒直接埋進封膠，銅柱從旁邊穿過封膠；下面只有薄薄的重佈線層，沒有載板。記憶體封裝疊在上面
+    info_pop: [slab(34, 246, -52, -40, ...hbm) + balls(4, 44, 80, -35, 4.6) + balls(4, 200, 236, -35, 4.6) + slab(24, 256, -30, 0, '#94a3b8', '#334155') + posts([...span(4, 44, 80), ...span(4, 200, 236)], -30, 0, 7) + slab(94, 186, -25, 0, ...die)
+      + slab(24, 256, 0, 10, '#fef3c7', '#b45309') + `<path d="${[[34, 74], [82, 128], [136, 178], [186, 246]].map(([a, b]) => span(5, a, b).map((x, i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${(yAt(x) + 5).toFixed(1)}`).join('')).join('')}" fill="none" stroke="var(--ds-mat-cu-line)" stroke-width="2.4"/>`, 16],
+    // 銅柱凸塊把晶粒接到玻璃核心基板，玻璃通孔（銅）上下貫穿
+    glass_tgv: [slab(62, 218, -32, -9, ...die) + posts(span(11, 72, 208), -9, 0, 6) + slab(20, 260, 0, 20, '#e6f4fb', 'var(--ds-mat-oxide-line)') + posts(span(11, 34, 246), 0, 20, 5), 26]
+  }[arch.id] || [slab(48, 232, -27, 0, ...die) + slab(20, 260, 0, 15, ...board), 21];
+  const refY = 112 + ballY + 6, lift = bend / 2;
   const rise = Math.abs(lift) < 4 ? '' : lift < 0
     ? dimLine(140, refY, 140, refY + lift, 'var(--ds-mat-cu-line)')
     : `<path d="M140 ${(refY + lift).toFixed(1)}H272" stroke="var(--ds-mat-cu-line)" stroke-width="1"/>${dimLine(268, refY, 268, refY + lift, 'var(--ds-mat-cu-line)')}`;
 
   const svg = panelPair(isEn ? 'Package warpage cross-section' : '封裝熱翹曲剖面與上限指標', `
     <text x="140" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? 'Bent Package Cross-Section' : '封裝體熱應力翹曲示意'}</text>
-    ${balls(13, 58, 222, -5, 4)}${slab(48, 232, -27, -9, '#99f6e4', '#0f766e')}${slab(20, 260, 0, 15, '#e2e8f0', '#334155')}${balls(9, 32, 248, 21, 6)}
+    ${balls(9, 32, 248, ballY, 6)}${art}
     <path d="M10 ${refY}H274" stroke="var(--ds-paper-border)" stroke-width="1.4" stroke-dasharray="5 4"/>${rise}
     <text x="140" y="192" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${esc(shapeText)}</text>
     <text x="140" y="212" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">(${res.warpageUm} µm)</text>
   `, `
     <text x="430" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? `Deflection vs. ${limit} µm Limit` : `翹曲量對 ${limit} µm 上限`}</text>
-    <rect x="340" y="96" width="180" height="26" fill="var(--ds-surface-2)" stroke="var(--ds-line)" stroke-width="1.5" rx="4"/>
-    <rect x="342" y="98" width="${Math.max(6, Math.round(176 * gaugePct))}" height="22" fill="${res.isReflowRisk ? 'var(--ds-status-err)' : 'var(--ds-wafer)'}" rx="3"/>
-    <line x1="452.5" y1="80" x2="452.5" y2="138" stroke="var(--ds-accent)" stroke-width="2" stroke-dasharray="4 3"/>
-    <text x="452" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ds-amber-rule)">${limit} µm</text>
+    <rect x="340" y="78" width="180" height="38" fill="var(--ds-surface-2)" stroke="var(--ds-line)" stroke-width="1.5" rx="4"/>
+    ${res.warpageUm === 0 ? '' : `<rect x="342" y="80" width="${Math.max(2, 176 * gaugePct).toFixed(1)}" height="34" fill="${gaugeTone}" rx="3"/>`}${Math.abs(res.warpageUm) > limit * 1.6 ? `<path d="M520 78L532 97L520 116Z" fill="${gaugeTone}"/>` : ''}
+    <line x1="452" y1="58" x2="452" y2="136" stroke="var(--ds-accent)" stroke-width="2.5" stroke-dasharray="5 3"/>
+    <text x="452" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ds-amber-rule)">${limit} µm</text>
   `);
 
   return `${controls}${kpis}${svg}`;
@@ -1337,8 +1518,10 @@ function renderFabFacilities(isEn) {
   const rows = `
     <div class="labs-telemetry-grid">
       ${snap.telemetry.map(pt => {
-        const span = Math.max(1e-5, pt.maxLimit - pt.minLimit);
-        const pct = Math.max(5, Math.min(100, ((pt.currentVal - pt.minLimit) / span) * 100));
+        // 暖色是不能進入的一側：下限在左、上限在右；讀值標記落在哪一段，就看得出離界限多遠
+        const [from, to] = { low: [22, 100], high: [0, 78], both: [18, 82] }[pt.badWhen];
+        const at = from + ((pt.currentVal - pt.minLimit) / Math.max(1e-5, pt.maxLimit - pt.minLimit)) * (to - from);
+        const mark = Math.max(from ? 5 : 1.5, Math.min(to < 100 ? 95 : 98.5, at));
         return `
           <div class="labs-telemetry-card ${pt.isAlarm ? 'is-alarm' : ''}">
             <div class="labs-telemetry-head">
@@ -1346,7 +1529,7 @@ function renderFabFacilities(isEn) {
               <span class="labs-status-badge is-${esc(pt.status)}">${esc(mapEnum(ENUMS.facilityPoint, pt.status, isEn))}</span>
             </div>
             <div class="labs-telemetry-val">${esc(pt.currentVal)} <small>${esc(pt.unit)}</small></div>
-            <div class="labs-meter-track"><div class="labs-meter-fill ${pt.isAlarm ? 'is-alarm' : ''}" style="width: ${pct.toFixed(1)}%"></div></div>
+            <div class="labs-meter-track" aria-hidden="true"><div class="labs-meter-fill" style="left: ${from}%; width: ${to - from}%"></div>${[from, to].filter(v => v > 0 && v < 100).map(v => `<span class="labs-meter-limit" style="left: ${v}%"></span>`).join('')}<span class="labs-meter-mark ${pt.isAlarm ? 'is-alarm' : ''}" style="left: ${mark.toFixed(1)}%"></span></div>
             <div class="labs-telemetry-limits">${isEn ? 'Control Limit' : '管制界限'}: ${{ low: `≥ ${pt.minLimit}`, high: `≤ ${pt.maxLimit}`, both: `${pt.minLimit} – ${pt.maxLimit}` }[pt.badWhen]} ${esc(pt.unit)}</div>
           </div>
         `;
@@ -1427,7 +1610,39 @@ function renderFabDispatching(isEn) {
     }
   ]);
 
-  return `${controls}${table}${batchCards}`;
+  // 直立爐：晶圓水平疊在晶舟上，一格是一批 25 片（格內的橫線只示意疊放）；同配方才能同爐，配方不同就得另開一爐。晶舟的格數就是最大裝載量
+  const slotH = 25, slots = Math.round(s.maxCapacityWafers / 25), full = 150; // full：最高的晶舟（150 片）
+  const RECIPE = { 'OX-1050-DRY': ['var(--ds-mat-oxide-fill)', 'var(--ds-mat-oxide-line)'], 'NIT-780-LP': ['var(--ds-mat-nitride-fill)', 'var(--ds-mat-nitride-line)'] };
+  const wafers = (x, y, w, line) => `<path d="${Array.from({ length: 7 }, (_, i) => `M${x} ${y + 2.5 + i * 3}h${w}`).join('')}" stroke="${line}" stroke-width="0.9"/>`;
+  const furnace = (x, y, batch) => {
+    const [fill, line] = RECIPE[batch.recipeId], bx = x + 16, bw = 48, top = y + 22;
+    return `<text x="${x}" y="${y - 8}" font-size="12.5" font-weight="700" fill="var(--ds-paper-ink)">${esc(batch.recipeId)}</text>
+      ${[0, 1].map(k => Array.from({ length: 7 }, (_, i) => `<circle cx="${x + 2 + k * 76}" cy="${y + 21 + i * 25}" r="3.6" fill="#fdba74" stroke="#c2410c" stroke-width="1.2"/>`).join('')).join('')}
+      <path d="M${x + 9} ${y + 188}V${y + 18}a31 16 0 0 1 62 0V${y + 188}" fill="var(--ds-paper)" stroke="var(--ds-paper-border)" stroke-width="1.8"/>
+      ${Array.from({ length: slots }, (_, i) => {
+        const sy = top + i * slotH, lot = batch.lots[i];
+        return lot
+          ? `<rect x="${bx}" y="${sy}" width="${bw}" height="${slotH - 2}" fill="${fill}"/>${wafers(bx, sy, bw, line)}<rect x="${bx}" y="${sy}" width="${bw}" height="${slotH - 2}" fill="none" stroke="${line}" stroke-width="1.3"/><path d="M${bx + bw} ${sy + slotH / 2 - 1}H${x + 85}" stroke="var(--ds-paper-ink)" stroke-width="1"/><text x="${x + 87}" y="${sy + slotH / 2 + 3}" font-size="12" font-weight="600" fill="var(--ds-paper-ink)">${esc(lot)}</text>`
+          : `<rect x="${bx}" y="${sy}" width="${bw}" height="${slotH - 2}" fill="none" stroke="var(--ds-paper-border)" stroke-width="1.2" stroke-dasharray="3 2.5"/>`;
+      }).join('')}
+      <path d="M${bx} ${top + slots * slotH}h${bw}v3h-${bw}Z" fill="var(--ds-mat-si-fill)" stroke="var(--ds-mat-si-line)" stroke-width="1.2"/><rect x="${bx + 12}" y="${top + slots * slotH + 3}" width="${bw - 24}" height="${full - slots * slotH + 13}" fill="var(--ds-mat-al-fill)" stroke="var(--ds-mat-al-line)" stroke-width="1.2"/>
+      <rect x="${x + 3}" y="${y + 188}" width="74" height="8" rx="2" fill="var(--ds-mat-al-fill)" stroke="var(--ds-mat-al-line)" stroke-width="1.3"/>`;
+  };
+  // 沒裝進爐子的批次留在晶圓盒（FOUP）裡，顏色仍是它的配方
+  const foup = (x, y, lotId) => {
+    const [fill, line] = RECIPE[lotMap.get(lotId).recipeId];
+    return `<path d="M${x + 14} ${y - 6}h26v6h-26Z" fill="var(--ds-mat-al-fill)" stroke="var(--ds-mat-al-line)" stroke-width="1.2"/><rect x="${x}" y="${y}" width="54" height="42" rx="4" fill="var(--ds-paper)" stroke="var(--ds-paper-border)" stroke-width="1.8"/><rect x="${x + 7}" y="${y + 9}" width="40" height="${slotH - 2}" fill="${fill}"/>${wafers(x + 7, y + 9, 40, line)}<text x="${x + 27}" y="${y + 58}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ds-paper-ink)">${esc(lotId)}</text>`;
+  };
+  const waiting = batches.unassignedLots;
+  const waitTitle = waiting.length ? (isEn ? 'Unassigned Waiting Lots' : '等待下輪組批') : '';
+  const tubes = (xs, y) => batches.formedBatches.map((b, i) => furnace(xs[i], y, b)).join('');
+  const loadMap = figureBox(isEn ? 'Furnace Batch' : '爐管組批', `
+    <svg class="labs-sim-svg is-wide" viewBox="0 0 560 226">${tubes(waiting.length ? [24, 206] : [90, 310], 24)}
+      ${waiting.length ? `<text x="392" y="16" font-size="12.5" font-weight="700" fill="var(--ds-paper-ink)">${waitTitle}</text>${waiting.map((id, i) => foup(400 + i * 76, 62, id)).join('')}` : ''}</svg>
+    <svg class="labs-sim-svg is-narrow" viewBox="0 0 300 ${waiting.length ? 330 : 226}">${tubes([7, 156], 24)}
+      ${waiting.length ? `<text x="10" y="246" font-size="12.5" font-weight="700" fill="var(--ds-paper-ink)">${waitTitle}</text>${waiting.map((id, i) => foup(24 + i * 90, 264, id)).join('')}` : ''}</svg>`, isEn ? 'Furnace Batch' : '爐管組批');
+
+  return `${controls}${table}${loadMap}${batchCards}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -1529,12 +1744,12 @@ function renderImcGrowth(isEn) {
 
   const curvePts = [];
   const maxImc = Math.max(3, IMC_GROWTH_DATA.calculateImcThickness(s.tempC, 1000, s.metallurgyId, s.initialImcUm).imcThicknessUm);
-  for (let hr = 0; hr <= 1000; hr += 50) {
-    const val = IMC_GROWTH_DATA.calculateImcThickness(s.tempC, hr, s.metallurgyId, s.initialImcUm).imcThicknessUm;
-    const x = 315 + (hr / 1000) * 215;
-    const y = 192 - (val / maxImc) * 134;
-    curvePts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+  const imcAt = (hr, um) => [(315 + (hr / 1000) * 215).toFixed(1), (192 - (um / maxImc) * 134).toFixed(1)];
+  // √t 一開始最陡，前 50 小時取密一點
+  for (const hr of [0, 1, 3, 6, 10, 16, 24, 35, ...Array.from({ length: 20 }, (_, i) => (i + 1) * 50)]) {
+    curvePts.push(imcAt(hr, IMC_GROWTH_DATA.calculateImcThickness(s.tempC, hr, s.metallurgyId, s.initialImcUm).imcThicknessUm).join(','));
   }
+  const [nowX, nowY] = imcAt(s.agingHours, imc.imcThicknessUm);
 
   const svg = panelPair(isEn ? 'IMC micro-bump cross-section and growth curve' : '微凸塊 IMC 剖面與生長曲線', `
     <text x="140" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${solderless ? (isEn ? 'Cu-Cu Direct Bond' : '銅對銅直接鍵合') : (isEn ? 'Micro-Bump IMC Stack' : '微凸塊 IMC 層疊結構')}</text>
@@ -1543,7 +1758,9 @@ function renderImcGrowth(isEn) {
     <text x="422" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${isEn ? '√t IMC Growth Curve' : '√t 介金屬化合物生長曲線'}</text>
     <line x1="315" y1="192" x2="530" y2="192" stroke="var(--ds-paper-border)" stroke-width="1.5"/>
     <line x1="315" y1="58" x2="315" y2="192" stroke="var(--ds-paper-border)" stroke-width="1.5"/>
+    <path d="M315 ${nowY}H${nowX}V192" fill="none" stroke="var(--ds-accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
     <polyline points="${curvePts.join(' ')}" fill="none" stroke="var(--ds-silicon)" stroke-width="2.5"/>
+    <circle cx="${nowX}" cy="${nowY}" r="6" fill="var(--ds-accent)" stroke="var(--ds-paper-ink)" stroke-width="1.5"/>
     <text x="422" y="218" text-anchor="middle" font-size="12" fill="var(--ds-paper-slate)">${isEn ? 'Aging Time (0–1000 hr)' : '老化時間（0–1000 小時）'}</text>
   `);
 

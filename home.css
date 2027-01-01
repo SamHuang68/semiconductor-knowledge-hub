@@ -456,6 +456,13 @@ html[lang="en"] .fab-station { font-size: 13px; }
   .part-card { grid-template-columns: 6px minmax(0, 1fr); gap: 0 14px; }
   .part-card-chapters { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* 圖解總覽的 FinFET 圖（hub-visuals.js）：手機改用直排的那一份，不必左右滑動 */
+.finfet-figure .finfet-phone { display: none; }
+@media screen and (max-width: 760px) {
+  .finfet-figure .finfet-wide { display: none; }
+  .finfet-figure .finfet-phone { display: block; max-width: 520px; margin: 0 auto; }
+}
 }
 
 @layer utilities {

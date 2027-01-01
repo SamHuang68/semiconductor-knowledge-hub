@@ -23,7 +23,6 @@ import {
   W_PLUG,
   OXIDE,
   OXIDE_LINE,
-  METAL_GATE,
   DOPED_N,
   DOPED_N_LINE,
   DOPED_P,
@@ -39,12 +38,14 @@ import {
   SILICIDE,
   wireStack
 } from './shared.js';
-import { box, shape, dot, oval, line, go, good, ring, heat, axes, plot, foup, disc, SLATE, WARM, VIOLET as SCENE_VIOLET } from './scenes.js';
+import { MAT, box, shape, dot, oval, line, go, good, ring, heat, axes, plot, foup, disc, SLATE, WARM, VIOLET as SCENE_VIOLET } from './scenes.js';
+
+const [GATE, GATE_LINE] = MAT.gate; // 4.9.0：閘極和圖 11.2、模型同色；原本的深色和頂面的矽化物分不開
 
 
 // ch11 一個反覆出現的循環：左邊五步順時針排成一圈，每格都是同一個位置的剖面——蝕刻開出的開口，到去光阻、量測時都還在；
 // 蝕刻與佈植拆成兩格（佈植的離子在開口處進到矽裡，其他地方停在光阻內，技術審查修正）。
-// 右邊是 FEOL、MOL、BEOL 在晶片剖面中的位置（STI 比源汲極接面深，接觸窗用鎢）
+// 右邊是 FEOL、MOL、BEOL 在晶片剖面中的位置（STI 比源汲極接面深，接觸窗用鎢）；4.9.0：絕緣層由矽面一路填到最上層銅線之間，不再浮在電晶體上方
 function processLoop(spec, en, kit) {
   const { L, t, para, arrow } = tools(spec, en, kit);
   let svg = t(170, 18, L('sameLoop'), 13, INK, 'middle', 800);
@@ -74,14 +75,14 @@ function processLoop(spec, en, kit) {
   const leftBottom = y3 + th + Math.max(ld.height, le.height);
   // 右：FEOL、MOL、BEOL 剖面。接觸窗往上接到第一層金屬；分界用虛線，不畫成硬切
   const X0 = 352, X1 = 478, yB = 146, yM = 186, yS = 196;
-  svg += `<rect x="${X0}" y="34" width="${X1 - X0}" height="${yS - 34}" fill="${LIGHT}" stroke="${LINE}"/><rect x="${X0}" y="${yB}" width="${X1 - X0}" height="${yM - yB}" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>`
+  svg += `<rect x="${X0}" y="34" width="${X1 - X0}" height="${yS - 34}" fill="${DIEL_C}" stroke="${OXIDE_LINE}"/>`
     + `<rect x="${X0}" y="${yS}" width="${X1 - X0}" height="30" fill="${SI}" stroke="${INK_2}"/>`
     + [X0, 411, X1 - 8].map(x => `<rect x="${x}" y="${yS}" width="8" height="16" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>`).join('');
   // 兩個電晶體：左 NMOS（N 型源汲極）、右 PMOS（P 型源汲極），接面比 STI 淺；鎢接觸窗落在源汲極與閘極上，第一層金屬就在接觸窗正上方
   const plugs = [];
   [[381, DOPED_N, DOPED_N_LINE], [441, DOPED_P, DOPED_P_LINE]].forEach(([gx, f, s]) => {
     svg += `<rect x="${gx - 14}" y="${yS}" width="9" height="6" fill="${f}" stroke="${s}" stroke-width=".8"/><rect x="${gx + 5}" y="${yS}" width="9" height="6" fill="${f}" stroke="${s}" stroke-width=".8"/>`
-      + `<rect x="${gx - 5}" y="${yS - 10}" width="10" height="10" fill="${METAL_GATE}" stroke="${INK}"/>`;
+      + `<rect x="${gx - 5}" y="${yS - 10}" width="10" height="10" fill="${GATE}" stroke="${GATE_LINE}"/>`;
     [[gx - 10, yS], [gx, yS - 10], [gx + 9, yS]].forEach(([x, yb]) => { plugs.push(x); svg += `<rect x="${x - 2.5}" y="${yB}" width="5" height="${yb - yB}" fill="${W_PLUG}" stroke="${INK_2}" stroke-width=".6"/>`; });
   });
   svg += plugs.map(x => `<rect x="${x - 4}" y="${yB - 7}" width="8" height="7" fill="${COPPER}" stroke="${RED}" stroke-width=".7"/>`).join('');
@@ -135,7 +136,7 @@ function molSteps(spec, en, kit) {
       + [6, 122].map(d => `<rect x="${x + d}" y="${s}" width="12" height="22" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>`).join('');
     // 絕緣層（A 起）先畫，閘極與 Spacer 嵌在裡面
     svg += `<rect x="${x + 6}" y="${s - 48}" width="128" height="48" fill="${DIEL_C}" stroke="${INK_2}" stroke-width=".8"/>`;
-    svg += `<rect x="${x + 56}" y="${s - 2}" width="28" height="2" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".5"/><rect x="${x + 56}" y="${s - 18}" width="28" height="16" fill="${METAL_GATE}" stroke="${INK}"/>`
+    svg += `<rect x="${x + 56}" y="${s - 2}" width="28" height="2" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".5"/><rect x="${x + 56}" y="${s - 18}" width="28" height="16" fill="${GATE}" stroke="${GATE_LINE}"/>`
       + [50, 84].map(d => `<rect x="${x + d}" y="${s - 18}" width="6" height="18" fill="${SPACER_C}" stroke="${INK_2}" stroke-width=".6"/>`).join('')
       + [[18, 32], [90, 32]].map(([d, sw]) => `<rect x="${x + d}" y="${s - 2}" width="${sw}" height="2" fill="${SILICIDE}"/>`).join('') + `<rect x="${x + 56}" y="${s - 20}" width="28" height="2" fill="${SILICIDE}"/>`;
     // 孔：源汲極的孔到矽化物頂、閘極的孔到閘極頂的矽化物
@@ -165,7 +166,7 @@ function beolSteps(spec, en, kit) {
   // 元件層：鎢接觸窗落在矽上，閘極在兩根接觸窗之間
   cs += `<rect x="${X0}" y="234" width="${X1 - X0}" height="18" fill="${SI}" stroke="${INK_2}"/>` + `<rect x="${X0}" y="220" width="${X1 - X0}" height="14" fill="${DIEL_C}" stroke="${INK_2}" stroke-width=".8"/>`
     + k(13, 26, 16).map(c => `<rect x="${c - 1.5}" y="218" width="3" height="16" fill="${W_PLUG}" stroke="${INK_2}" stroke-width=".4"/>`).join('')
-    + k(6, 34, 32).map(c => `<rect x="${c - 4}" y="228" width="8" height="6" fill="${METAL_GATE}" stroke="${INK}" stroke-width=".7"/>`).join('');
+    + k(6, 34, 32).map(c => `<rect x="${c - 4}" y="228" width="8" height="6" fill="${GATE}" stroke="${GATE_LINE}" stroke-width=".7"/>`).join('');
   // 焊墊、與頂層導線相連的導通孔、保護層（蓋住焊墊邊緣，只在中央開口）；焊墊夠厚，名稱直接寫在上面，不用拉線穿過各層
   const padOpen = (x, y, w, padW, padH, passH, openW) => { // y 是絕緣層頂面；放大圖與主剖面用同一個畫法
     const c = x + w / 2, side = d => `M${c + d * w / 2} ${y - passH}H${c + d * openW / 2}V${y - padH}H${c + d * padW / 2}V${y}H${c + d * w / 2}Z`;
@@ -273,42 +274,49 @@ function maskCount(spec, en, kit) {
 // ch11 跨層熱預算：取代四步流程，段名照搬。線性 °C 縱軸只在軸頂標「°C」；四根浮動區間條：FEOL 600–1050°C、MOL 400–550°C，
 // BEOL 頂邊是 400°C 的實線、往下淡出，背面頂邊是 350–400°C 的漸層、往下淡出；400°C 的淡水平線貫穿 MOL 底與 BEOL 頂，
 // 虛線階梯連接四段的上限。溫區名稱放在段名下方。不放產品名稱（技術審查修正）
+// 4.9.0：手機另畫一份 344 寬的（同一段程式，只換欄位位置與縱軸長度），四段由高到低一眼看完，不必左右滑
 function tierThermal(spec, en, kit) {
-  const { L, t, para } = tools(spec, en, kit);
-  const AX = 58, Y = v => 262 - (v - 200) / 900 * 222, cw = 128, cs = [0, 1, 2, 3].map(i => 84 + i * 138), bw = 64;
-  let svg = `<defs><linearGradient id="tt-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${TEAL}" stop-opacity=".75"/><stop offset="1" stop-color="${TEAL}" stop-opacity="0"/></linearGradient>`
-    + `<linearGradient id="tt-fade2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BLUE}" stop-opacity=".15"/><stop offset=".25" stop-color="${BLUE}" stop-opacity=".7"/><stop offset="1" stop-color="${BLUE}" stop-opacity="0"/></linearGradient></defs>`;
-  svg += `<path d="M${AX} ${Y(200)} V${Y(1100)}" stroke="${INK_2}" stroke-width="1.2"/><path d="M${AX - 4} ${Y(1100) + 6} L${AX} ${Y(1100)} L${AX + 4} ${Y(1100) + 6}" fill="none" stroke="${INK_2}" stroke-width="1.2"/>`
-    + t(AX - 8, Y(1100) + 10, L('deg'), 11, INK_2, 'end', 700) + `<path d="M${AX} ${Y(200)} H624" stroke="${INK_2}"/>`;
-  svg += `<path d="M${AX} ${Y(400)} H624" stroke="${MUTED}" stroke-opacity=".5"/>`;
-  const cx = i => cs[i] + cw / 2;
-  // 四根區間條
-  svg += `<rect x="${cx(0) - bw / 2}" y="${Y(1050)}" width="${bw}" height="${Y(600) - Y(1050)}" rx="3" fill="${HOT}" fill-opacity=".8" stroke="${RED}"/>`
-    + `<rect x="${cx(1) - bw / 2}" y="${Y(550)}" width="${bw}" height="${Y(400) - Y(550)}" rx="3" fill="${AMBER_L}" stroke="${AMBER}"/>`
-    + `<rect x="${cx(2) - bw / 2}" y="${Y(400)}" width="${bw}" height="${Y(200) - Y(400)}" fill="url(#tt-fade)"/><path d="M${cx(2) - bw / 2} ${Y(400)} h${bw}" stroke="${TEAL}" stroke-width="2.4"/>`
-    + `<rect x="${cx(3) - bw / 2}" y="${Y(400)}" width="${bw}" height="${Y(200) - Y(400)}" fill="url(#tt-fade2)"/>`;
-  // 虛線階梯：連接四段的上限
-  const gx = i => (cx(i) + bw / 2 + cx(i + 1) - bw / 2) / 2;
-  svg += `<path d="M${cx(0) + bw / 2} ${Y(1050)} H${gx(0)} V${Y(550)} H${cx(1) - bw / 2} M${cx(1) + bw / 2} ${Y(550)} H${gx(1)} V${Y(400)} H${cx(2) - bw / 2} M${cx(2) + bw / 2} ${Y(400)} H${cx(3) - bw / 2}" fill="none" stroke="${INK_2}" stroke-dasharray="4 3"/>`;
-  // 數值與理由：FEOL 放在條的上下，其他段放在條的上方
-  svg += t(cx(0), Y(1050) - 8, L('v0'), 12, RED, 'middle', 800) + para(cx(0), Y(600) + 16, L('r0'), cw - 8, 10.5, INK_2).svg;
-  const above = (i, vKey, rKey) => {
-    const top = i === 1 ? Y(550) : Y(400);
-    const r = rKey ? para(0, 0, L(rKey), cw - 8, 10.5) : { height: 0 };
-    let out = t(cx(i), top - 8, L(vKey), 12, i === 1 ? AMBER : i === 2 ? TEAL : BLUE, 'middle', 800);
-    if (rKey) out += para(cx(i), top - 26 - r.height + 10.5, L(rKey), cw - 8, 10.5, INK_2).svg;
-    return out;
+  const { L, t, para, lines, breakAt } = tools(spec, en, kit);
+  const chart = ({ AX, right, y0, scale, bw, centers, widths, deg, lift = 0, cut = [[], []], name }) => {
+    const Y = v => y0 - (v - 200) * scale, tip = Y(1100) - lift, cx = i => centers[i];
+    let svg = `<path d="M${AX} ${Y(200)} V${tip}" stroke="${INK_2}" stroke-width="1.2"/><path d="M${AX - 4} ${tip + 6} L${AX} ${tip} L${AX + 4} ${tip + 6}" fill="none" stroke="${INK_2}" stroke-width="1.2"/>`
+      + t(deg[0], tip + 10, L('deg'), 11, INK_2, deg[1], 700) + `<path d="M${AX} ${Y(200)} H${right}" stroke="${INK_2}"/>`;
+    svg += `<path d="M${AX} ${Y(400)} H${right}" stroke="${MUTED}" stroke-opacity=".5"/>`;
+    // 四根區間條
+    svg += `<rect x="${cx(0) - bw / 2}" y="${Y(1050)}" width="${bw}" height="${Y(600) - Y(1050)}" rx="3" fill="${HOT}" fill-opacity=".8" stroke="${RED}"/>`
+      + `<rect x="${cx(1) - bw / 2}" y="${Y(550)}" width="${bw}" height="${Y(400) - Y(550)}" rx="3" fill="${AMBER_L}" stroke="${AMBER}"/>`
+      + `<rect x="${cx(2) - bw / 2}" y="${Y(400)}" width="${bw}" height="${Y(200) - Y(400)}" fill="url(#tt-fade)"/><path d="M${cx(2) - bw / 2} ${Y(400)} h${bw}" stroke="${TEAL}" stroke-width="2.4"/>`
+      + `<rect x="${cx(3) - bw / 2}" y="${Y(400)}" width="${bw}" height="${Y(200) - Y(400)}" fill="url(#tt-fade2)"/>`;
+    // 虛線階梯：連接四段的上限
+    const gx = i => (cx(i) + bw / 2 + cx(i + 1) - bw / 2) / 2;
+    svg += `<path d="M${cx(0) + bw / 2} ${Y(1050)} H${gx(0)} V${Y(550)} H${cx(1) - bw / 2} M${cx(1) + bw / 2} ${Y(550)} H${gx(1)} V${Y(400)} H${cx(2) - bw / 2} M${cx(2) + bw / 2} ${Y(400)} H${cx(3) - bw / 2}" fill="none" stroke="${INK_2}" stroke-dasharray="4 3"/>`;
+    // 數值與理由：FEOL 放在條的上下，其他段放在條的上方
+    svg += t(cx(0), Y(1050) - 8, L('v0'), 12, RED, 'middle', 800) + breakAt(cx(0), Y(600) + 16, L('r0'), cut[0], widths[0] - 2, 10.5, INK_2).svg;
+    const above = (i, vKey, rKey) => {
+      const top = i === 1 ? Y(550) : Y(400);
+      const r = rKey ? breakAt(0, 0, L(rKey), cut[1], widths[i] - 2, 10.5) : { height: 0 };
+      let out = t(cx(i), top - 8, L(vKey), 12, i === 1 ? AMBER : i === 2 ? TEAL : BLUE, 'middle', 800);
+      if (rKey) out += breakAt(cx(i), top - 26 - r.height + 10.5, L(rKey), cut[1], widths[i] - 2, 10.5, INK_2).svg;
+      return out;
+    };
+    svg += above(1, 'v1', 'r1') + above(2, 'v2', 'r2') + above(3, 'v3', null);
+    // 段名與溫區名稱
+    let bottom = 0;
+    [0, 1, 2, 3].forEach(i => {
+      const n = name(cx(i), Y(200) + 18, L(`s${i}`), widths[i]);
+      const z = para(cx(i), Y(200) + 18 + n.height + 2, L(`z${i}`), widths[i], 10.5, [RED, AMBER, TEAL, BLUE][i], 'middle', 600);
+      svg += n.svg + z.svg;
+      bottom = Math.max(bottom, Y(200) + 18 + n.height + 2 + z.height);
+    });
+    return { svg, height: Math.ceil(bottom + 4) };
   };
-  svg += above(1, 'v1', 'r1') + above(2, 'v2', 'r2') + above(3, 'v3', null);
-  // 段名與溫區名稱
-  let bottom = 0;
-  [0, 1, 2, 3].forEach(i => {
-    const n = para(cx(i), Y(200) + 18, L(`s${i}`), cw - 6, 11, INK, 'middle', 700);
-    const z = para(cx(i), Y(200) + 18 + n.height + 2, L(`z${i}`), cw - 6, 10.5, [RED, AMBER, TEAL, BLUE][i], 'middle', 600);
-    svg += n.svg + z.svg;
-    bottom = Math.max(bottom, Y(200) + 18 + n.height + 2 + z.height);
-  });
-  return { svg, height: Math.ceil(bottom + 4) };
+  const plain = (x, y, text, width) => para(x, y, text, width, 11, INK, 'middle', 700);
+  const wide = chart({ AX: 58, right: 624, y0: 262, scale: 222 / 900, bw: 64, centers: [148, 286, 424, 562], widths: [122, 122, 122, 122], deg: [50, 'end'], name: plain });
+  // 窄版的英文段名在「of-line」前換行，四欄才排得下
+  const slim = chart({ AX: 6, right: 340, y0: 312, scale: 0.32, bw: 54, centers: [46, 134, 219, 303], widths: [86, 82, 90, 78], deg: [14, 'start'], lift: 16, cut: ['活化', 'NiPtSi'], name: (x, y, text, width) => (/-of-line/.test(text) ? lines(x, y, text.split(/(?<=-)(?=of-line)/), 11, INK, 'middle', 700) : plain(x, y, text, width)) });
+  const defs = `<defs><linearGradient id="tt-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${TEAL}" stop-opacity=".75"/><stop offset="1" stop-color="${TEAL}" stop-opacity="0"/></linearGradient>`
+    + `<linearGradient id="tt-fade2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BLUE}" stop-opacity=".15"/><stop offset=".25" stop-color="${BLUE}" stop-opacity=".7"/><stop offset="1" stop-color="${BLUE}" stop-opacity="0"/></linearGradient></defs>`;
+  return { svg: `${defs}<g class="wide-only">${wide.svg}</g><g class="phone-only" transform="translate(0 1000)">${slim.svg}</g>`, height: wide.height, phone: `0 1006 343 ${slim.height - 6}` };
 }
 
 // ── 定量定律與三大異常的小場景（4.5.0）：剖面、曲線與實物，字都在規格裡 ──

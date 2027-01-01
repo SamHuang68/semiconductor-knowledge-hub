@@ -4,6 +4,8 @@ import { box, shape, dot, oval, line, go, MAT, SLATE, TEAL, WARM, BLUE } from '.
 
 const n1 = v => +v.toFixed(1);
 const label = (x, y, text, color = '#334155', attrs = '') => `<text x="${x}" y="${y}" fill="${color}" font-size="13" ${attrs}>${text}</text>`;
+// 手機版的分行文字：行間空白會讓置中、靠右的行往旁邊偏一點，直排時拿掉（寬版維持原樣）
+const phoneOnly = art => `<g class="phone-only">${art.replaceAll('</tspan> <tspan', '</tspan><tspan')}</g>`;
 // 繞著直立軸旋轉的箭頭：弧線在軸前方經過，背後留空。cw 是從上往下看的順時針，所以前方往左
 const spin = (cx, cy, rx, ry, cw, color = BLUE) => {
   const at = deg => [cx + rx * Math.cos(deg * Math.PI / 180), cy + ry * Math.sin(deg * Math.PI / 180)];
@@ -13,25 +15,26 @@ const spin = (cx, cy, rx, ry, cw, color = BLUE) => {
 };
 
 // 金剛石線鋸的斜視圖：晶棒與兩支導輪的軸平行，往右上方退後；鋼線與軸垂直，在兩支導輪之間拉成線網。
-// 深度 s 由 0（前端）到 1（後端），畫面位移為 (120, -70)。晶棒由上往下壓進線網，線以下已切成一片一片。
-const DX = 120, DY = -70;
-const LEAN = Math.atan2(-DY, DX), NX = Math.sin(LEAN), NY = Math.cos(LEAN);
-const onAxis = (x, y, s) => [n1(x + DX * s), n1(y + DY * s)];
-const cylinder = (m, cx, cy, r) => {
-  const p = (k, s) => onAxis(cx + k * r * NX, cy + k * r * NY, s).join(' ');
-  return shape(m, `M${p(-1, 0)}L${p(-1, 1)}A${r} ${r} 0 0 1 ${p(1, 1)}L${p(1, 0)}Z`) + dot(m, cx, cy, r);
-};
-// 圓柱右側看得見的一段圓弧：從角度 from 到輪廓線
-const rim = (cx, cy, r, from, s, color, width) => line(`M${onAxis(cx + r * Math.cos(from), cy + r * Math.sin(from), s).join(' ')}A${r} ${r} 0 0 1 ${onAxis(cx + r * NX, cy + r * NY, s).join(' ')}`, color, width);
-const SAW = { cx: 230, cy: 252, r: 88, wire: 274, left: 66, right: 394, roller: 38 };
-const sawScene = () => {
-  const { cx, cy, r, wire, left, right, roller } = SAW, axisY = wire + roller;
+// 深度 s 由 0（前端）到 1（後端），畫面位移為 (DX, DY)。晶棒由上往下壓進線網，線以下已切成一片一片。
+// SAW_NARROW 是手機直排的 400 寬版：同一套畫法，晶棒、導輪與退後的距離都縮小
+const SAW = { cx: 230, cy: 252, r: 88, wire: 274, left: 66, right: 394, roller: 38, DX: 120, DY: -70, slab: 1, nozzles: [104, 358] };
+const SAW_NARROW = { cx: 155, cy: 190, r: 74, wire: 212, left: 38, right: 272, roller: 34, DX: 90, DY: -52, slab: 0.84, nozzles: [64, 258] };
+const sawScene = ({ cx, cy, r, wire, left, right, roller, DX, DY, slab: k, nozzles }) => {
+  const LEAN = Math.atan2(-DY, DX), NX = Math.sin(LEAN), NY = Math.cos(LEAN);
+  const onAxis = (x, y, s) => [n1(x + DX * s), n1(y + DY * s)];
+  const cylinder = (m, cx, cy, r) => {
+    const p = (k, s) => onAxis(cx + k * r * NX, cy + k * r * NY, s).join(' ');
+    return shape(m, `M${p(-1, 0)}L${p(-1, 1)}A${r} ${r} 0 0 1 ${p(1, 1)}L${p(1, 0)}Z`) + dot(m, cx, cy, r);
+  };
+  // 圓柱右側看得見的一段圓弧：從角度 from 到輪廓線
+  const rim = (cx, cy, r, from, s, color, width) => line(`M${onAxis(cx + r * Math.cos(from), cy + r * Math.sin(from), s).join(' ')}A${r} ${r} 0 0 1 ${onAxis(cx + r * NX, cy + r * NY, s).join(' ')}`, color, width);
+  const axisY = wire + roller;
   const cuts = Array.from({ length: 19 }, (_, i) => 0.05 + i * 0.05);
   const enter = Math.asin((wire - cy) / r), exitX = cx + r * Math.cos(enter);
   const strand = (x0, x1, s, color = BLUE, width = 1.1) => line(`M${onAxis(x0, wire, s).join(' ')}L${onAxis(x1, wire, s).join(' ')}`, color, width);
   // 線上的磨粒記號：跟著線來回移動，看得出是往復切割
   const marks = x => `<g class="anim-saw-wire">${cuts.map(s => strand(x, x + 12, s, '#ffffff', 1.1)).join('')}</g>`;
-  const top = cy - r, flat = cy - Math.sqrt(r * r - 34 * 34);
+  const top = cy - r, half = 34 * k, flat = cy - Math.sqrt(r * r - half * half);
   const slab = (m, x, y, w, h, hem) => {
     const [bx, by] = onAxis(x, y, 1), [ex] = onAxis(x + w, y, 1);
     return shape(m, `M${x} ${y}L${bx} ${by}H${ex}L${x + w} ${y}Z`) + shape(m, `M${x + w} ${y}L${ex} ${by}V${n1(by + h)}L${x + w} ${n1(y + h)}Z`) + shape(m, `M${x} ${y}H${x + w}V${n1(y + h)}${hem || `H${x}`}Z`);
@@ -41,11 +44,108 @@ const sawScene = () => {
   return cylinder('steel', left, axisY, roller) + cuts.map(s => rim(left, axisY, roller, -1.2, s, '#94a3b8', 0.9)).join('') + dot('w', left, axisY, 9)
     + cuts.map(s => strand(left, exitX, s)).join('') + marks(left + 28)
     + cylinder('si', cx, cy, r) + cuts.map(s => rim(cx, cy, r, enter, s, '#1e293b', 1.1)).join('')
-    + slab('low', cx - 34, top - 14, 68, flat - top + 14, `A${r} ${r} 0 0 0 ${cx - 34} ${n1(flat)}`) + slab('steel', cx - 62, top - 28, 124, 14)
+    + slab('low', cx - half, top - 14, half * 2, flat - top + 14, `A${r} ${r} 0 0 0 ${cx - half} ${n1(flat)}`) + slab('steel', cx - 62 * k, top - 28, 124 * k, 14)
     + cylinder('steel', right, axisY, roller) + dot('w', right, axisY, 9)
     + cuts.map(s => strand(exitX, right, s) + rim(right, axisY, roller, -Math.PI / 2, s, BLUE, 1.1)).join('') + marks(exitX + 34)
-    + nozzle(104, 236) + nozzle(358, 236);
+    + nozzles.map(x => nozzle(x, wire - 38)).join('');
 };
+
+// 長晶爐剖面。narrow：手機直排用的 400 寬版，爐體與坩堝收窄、晶棒拉長，晶棒的名稱寫在晶棒上，缺陷區仍在生長界面上方
+function czFurnace(tx, { regime, pullSpeed, tempGrad }, narrow = false) {
+  const c = narrow ? 200 : 400, [N, D, B] = narrow ? [18, 86, 70] : [0, 0, 0]; // 下移量：N 夾頭與細頸、D 液面、B 坩堝底
+  const W = d => narrow ? d >= 133 ? d - 38 : n1(d * 0.72) : d; // 坩堝半寬，壁厚不變
+  const TL = (x, y, text, color, attrs, gap = 16) => label(x, y, svgTextLines(text, x, y, gap), color, attrs);
+  // 晶棒縱剖面裡的缺陷：空位聚成八面體微孔、自間隙聚成差排環、兩者相抵則是低風險區
+  const regimeInk = { pure: '#0f766e', vacancy: '#9a3412', interstitial: '#9a3412' }[regime];
+  const spots = Array.from({ length: 16 }, (_, i) => [c - 52 + (i % 4) * 33 + (Math.floor(i / 4) % 2) * 12 - 3, D + 152 + Math.floor(i / 4) * 17 + (i % 3) * 2]);
+  const defects = regime === 'pure'
+    ? `<rect x="${c - 56}" y="${D + 147}" width="112" height="60" rx="3" fill="#ccfbf1" fill-opacity="0.7" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="5 3"/>`
+    : spots.map(([x, y]) => regime === 'vacancy'
+      ? `<path d="M${x} ${y - 5}l5 5l-5 5l-5 -5Z" fill="#ffffff" stroke="#c2410c" stroke-width="1.5"/>`
+      : `<ellipse cx="${x}" cy="${y}" rx="8" ry="3.6" transform="rotate(-24 ${x} ${y})" fill="none" stroke="#c2410c" stroke-width="1.8"/>`).join('');
+  const defectLabel = narrow
+    ? regime === 'pure' ? tx("低缺陷風險\n教學區間", "Low-\ndefect-risk\nteaching\nregime") : regime === 'vacancy' ? tx("COP／\nD-defect\n聚集示意", "COP /\nD-defect\nschematic") : tx("自間隙\n缺陷環示意", "Interstitial\nloops\nschematic")
+    : regime === 'pure' ? tx("低缺陷風險教學區間", "Low-defect-risk\nteaching regime") : regime === 'vacancy' ? tx("COP／D-defect 聚集示意", "COP / D-defect\nschematic") : tx("自間隙缺陷環示意", "Interstitial loops\nschematic");
+  const rows = defectLabel.split('\n').length;
+  // 線圈與加熱器：兩側各一，直書的名稱朝中間
+  const K = narrow ? { x: [2, 364], y: 288, w: 34, h: 150, dot: [26, 8], first: 13, step: 15.5, r: 4.8, ink: [11, 23] } : { x: [56, 688], y: 170, w: 56, h: 160, dot: [45, 11], first: 14, step: 16.5, r: 5.5, ink: [20, 36] };
+  const coil = i => `<g transform="translate(${K.x[i]} ${K.y})">${box(['#eff6ff', '#075985'], 0, 0, K.w, K.h, 5)}${Array.from({ length: 9 }, (_, j) => dot('cu', K.dot[i], K.first + j * K.step, K.r)).join('')}${label(K.ink[i], K.h / 2, tx("MCZ 磁場線圈", "MCZ field coil"), '#075985', `text-anchor="middle" dominant-baseline="central" transform="rotate(${i ? 90 : -90} ${K.ink[i]} ${K.h / 2})"`)}</g>`;
+  const H = narrow ? { w: 22, h: 114, heat: [20, 56, 92], off: 24 } : { w: 24, h: 130, heat: [22, 66, 110], off: 29 };
+  const heater = (x, side) => `<g transform="translate(${x} ${214 + D})">${box(['#c2410c', '#7c2d12'], 0, 0, H.w, H.h, 3)}${label(H.w / 2, H.h / 2, tx("石墨加熱器", "Graphite heater"), '#ffffff', `data-ink="light" font-weight="700" text-anchor="middle" dominant-baseline="central" transform="rotate(${side > 0 ? -90 : 90} ${H.w / 2} ${H.h / 2})"`)}</g><g class="anim-heat">${H.heat.map(y => line(`M${x + (side > 0 ? H.off : H.w - H.off)} ${214 + D + y}q${side * 3} -5 ${side * 6} 0t${side * 6} 0`, WARM, 1.8)).join('')}</g>`;
+  const pull = 12 + pullSpeed * 17; // 提拉箭頭的長度跟著 V 走
+  const [wx, wy, ww, wh] = narrow ? [40, 38, 320, 438] : [126, 14, 548, 392], bold = 'font-weight="700"', right = `text-anchor="end" ${bold}`, mid = 'text-anchor="middle"';
+  const corner = tx('CZ 長晶爐真空腔體 ·\nAr 吹掃 10–30 Torr ·\nVoronkov 準則', 'CZ FURNACE VACUUM CHAMBER ·\nAr PURGE 10-30 Torr ·\nVORONKOV CRITERION');
+  // 標籤在晶棒外側，以短引線指向；窄版的晶棒名稱直接寫在晶棒上段
+  const names = narrow
+    ? TL(c - 44, 84, `${tx("提拉 V", "Pull V")} =\n${pullSpeed.toFixed(2)} mm/min\nG = ${tempGrad.toFixed(1)} °C/mm`, regimeInk, right, 17)
+      + line(`M${c - 60} 263H${c - 74}`, regimeInk, 1.1) + TL(c - 78, rows > 3 ? 234 : 275 - rows * 8, defectLabel, regimeInk, right)
+      + line(`M${c + 5} 114H${c + 26}`, SLATE, 1.1) + TL(c + 30, tx(110, 98), tx("Dash 細頸\n（減少差排）", "Dash necking\n(dislocation\nreduction)"), '#075985')
+      + TL(c, 173, tx("300 mm CZ\n晶棒示意", "300 mm CZ\ningot schematic"), '#0f172a', `${bold} ${mid}`) + TL(c, 206, tx("<100> 晶向 ·\n逆時針旋轉 ↺", "<100> orientation ·\nrotation ↺"), '#334155', mid)
+      + line(`M${c + 82} 278V304`, WARM, 1.1) + dot(['#c2410c', ''], c + 82, 305, 2.4) + TL(c + 73, tx(256, 240), tx("熔湯彎月面\n（生長界面）", "Meniscus\n(growth\ninterface)"), '#9a3412')
+    : TL(352, 98, `${tx("提拉 V", "Pull V")} = ${pullSpeed.toFixed(2)} mm/min\nG = ${tempGrad.toFixed(1)} °C/mm`, regimeInk, right, 17)
+      + line('M340 172H316', regimeInk, 1.1) + TL(312, rows > 1 ? 168 : 176, defectLabel, regimeInk, right)
+      + line('M405 104H470', SLATE, 1.1) + TL(476, tx(108, 100), tx("Dash 細頸（減少差排）", "Dash necking\n(dislocation reduction)"), '#075985')
+      + line('M467 145H480', SLATE, 1.1) + label(486, 141, tx("300 mm CZ 晶棒示意", "300 mm CZ ingot schematic"), '#0f172a', bold) + label(486, 158, tx("&lt;100&gt; 晶向 · 逆時針旋轉 ↺", "&lt;100&gt; orientation · rotation ↺"), '#334155')
+      + line('M492 178H482V218', WARM, 1.1) + dot(['#c2410c', ''], 482, 219, 2.4) + TL(496, 182, tx("熔湯彎月面\n（生長界面）", "Meniscus\n(growth interface)"), '#9a3412');
+  // 內壁右半圈：從右側杯底接到左側，熔湯、石英坩堝共用
+  const bowl = `V${288 + B}C${c + W(133)} ${326 + B} ${c + W(86)} ${341 + B} ${c} ${341 + B}C${c - W(86)} ${341 + B} ${c - W(133)} ${326 + B} ${c - W(133)} ${288 + B}`;
+  return `
+          <!-- 爐體剖面：雙層水冷爐壁 -->
+          ${box(['#ffffff', '#475569'], wx, wy, ww, wh, 16, 2)}${box(['none', '#94a3b8'], wx + 7, wy + 7, ww - 14, wh - 14, 11, 1)}
+          ${narrow ? TL(40, tx(30, 14), corner.replace('\n', ' ').replace('\n', tx(' ', '\n')), '#475569') : TL(148, 44, corner, '#475569', '', 17)}
+
+          <!-- 外圍超導磁體線圈（MCZ）：磁場抑制熔湯對流 -->
+          ${coil(0)}${coil(1)}
+
+          <!-- 兩側石墨電阻加熱器與往坩堝的熱 -->
+          ${heater(narrow ? 49 : 204, 1)}${heater(narrow ? 329 : 572, -1)}
+
+          <!-- 坩堝剖面：外層石墨托杯、內層石英坩堝，下方支持軸 -->
+          ${box('steel', c - 6, 350 + B, 12, 48)}
+          ${shape('gate', `M${c - W(150)} ${214 + D}V${292 + B}C${c - W(150)} ${340 + B} ${c - W(94)} ${358 + B} ${c} ${358 + B}C${c + W(94)} ${358 + B} ${c + W(150)} ${340 + B} ${c + W(150)} ${292 + B}V${214 + D}H${c + W(143)}V${290 + B}C${c + W(143)} ${334 + B} ${c + W(92)} ${351 + B} ${c} ${351 + B}C${c - W(92)} ${351 + B} ${c - W(143)} ${334 + B} ${c - W(143)} ${290 + B}V${214 + D}Z`)}
+          ${shape('glass', `M${c - W(143)} ${206 + D}V${290 + B}C${c - W(143)} ${334 + B} ${c - W(92)} ${351 + B} ${c} ${351 + B}C${c + W(92)} ${351 + B} ${c + W(143)} ${334 + B} ${c + W(143)} ${290 + B}V${206 + D}H${c + W(133)}${bowl}V${206 + D}Z`)}
+          <!-- 熔湯剖面：液面在晶棒邊緣往上彎成彎月面，接到底部的生長界面 -->
+          ${shape('hot', `M${c - W(133)} ${224 + D}H${c - 88}Q${c - 71} ${223 + D} ${c - 66} ${214 + D}Q${c} ${222 + D} ${c + 66} ${214 + D}Q${c + 71} ${223 + D} ${c + 88} ${224 + D}H${c + W(133)}${bowl}Z`)}
+          ${spin(c, 378 + B, narrow ? 24 : 26, 8, true)}
+          ${narrow ? TL(c + 29, 447, tx("坩堝順轉 ↻\n（5–15 RPM 示例）", "Crucible ↻\n(5–15 RPM example)"), '#075985') : label(436, 384, tx("坩堝順轉 ↻（5–15 RPM 示例）", "Crucible ↻ (5–15 RPM example)"), '#075985')}
+
+          <!-- 頂部提拉纜繩、夾頭、籽晶與單晶晶棒：只有底部的生長界面接觸熔湯 -->
+          ${line(`M${c} ${wy + 7}V${72 + N}`, '#475569', 3)}${box('gate', c - 11, 70 + N, 22, 11, 2)}
+          ${shape('si', `M${c - 5} ${81 + N}H${c + 5}V${94 + N}C${c + 5} ${98 + N} ${c + 3} ${100 + N} ${c + 3} ${104 + N}V${112 + N}L${c + 66} ${142 + N}V${214 + D}Q${c} ${222 + D} ${c - 66} ${214 + D}V${142 + N}L${c - 3} ${112 + N}V${104 + N}C${c - 3} ${100 + N} ${c - 5} ${98 + N} ${c - 5} ${94 + N}Z`)}
+          ${defects}
+          ${spin(c, 50 + N, 24, 8, false)}
+          ${go(c - 34, 106 + N, c - 34, n1(106 + N - pull), TEAL, 2.4)}
+          ${names}`;
+}
+
+// 線鋸切片：整體斜視圖加放大剖面。narrow：手機直排版，放大剖面移到下方並放大
+function wireSaw(tx, narrow = false) {
+  const g = narrow ? SAW_NARROW : SAW, left = 'font-weight="700"', mid = 'text-anchor="middle"', wrap = narrow ? '\n' : '', gap = narrow ? '\n' : ' ';
+  const TL = (x, y, text, color, attrs) => label(x, y, svgTextLines(text, x, y, 16), color, attrs);
+  // 放大圖按比例：晶圓 99 對切縫 14，約等於 775 µm 對 110 µm；k 是放大圖的倍率，(X, Y) 是左切縫頂端
+  const [k, X, Y, x0, x1, py, ph, top] = narrow ? [1.6, 99, 442, 14, 386, 354, 274, 392] : [1, 611, 122, 574, 770, 24, 372, 64];
+  const kerf = 14 * k, wafer = 99 * k, X2 = X + kerf + wafer, end = narrow ? 560 : 312, C = X + kerf + wafer / 2, px = narrow ? 2 : 564, pw = narrow ? 396 : 216, foot = narrow ? 6 : 0;
+  const spot = narrow ? [232, 212] : [357, 273];
+  return `
+          <!-- 整體：晶棒往下壓進兩支導輪之間的線網 -->
+          ${narrow ? '' : line('M350 266L564 62M362 282L564 300', '#94a3b8', 1, '4 3')}
+          ${sawScene(g)}${dot(['none', '#0f172a'], ...spot, 10, 1.6)}${narrow ? line(`M232 222V${py}`, '#64748b', 1.2, '4 3') : ''}
+          ${narrow ? go(208, 12, 208, 58, TEAL, 2.6) : go(292, 40, 292, 92, TEAL, 2.6)}
+          ${TL(narrow ? 196 : 280, narrow ? 13 : 62, tx(`垂直進給 ↓${wrap}（約 0.5 mm/min 示例）`, `Feed ↓${gap}(~0.5 mm/min example)`), '#0f766e', `text-anchor="end" ${left}`)}
+          ${label(g.cx, g.cy - 16, tx("300 mm 單晶矽晶棒", "300 mm silicon ingot"), '#0f172a', `${mid} ${left}`)}
+          ${label(narrow ? 6 : 270, narrow ? 304 : 384, tx("⇄ 金剛石線鋸（40 m/s 示例）", "⇄ Diamond wire (40 m/s example)"), '#075985', narrow ? left : `${mid} ${left}`)}
+          ${TL(narrow ? 6 : 270, narrow ? 322 : 402, tx(`金剛石磨粒${wrap}（8–12 µm 示例）＋冷卻液`, `Diamond abrasive${gap}(8–12 µm example) + coolant`), '#334155', narrow ? '' : mid)}
+
+          <!-- 放大：晶棒往下走，線在切縫頂端往上切，下方已是一片一片的晶圓 -->
+          <rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+          ${label(px + pw / 2, py + 24, tx("一次切出 400+ 片（示例）", "400+ wafers per pass (example)"), '#0f172a', `${mid} ${left}`)}
+          ${shape(['#c7d2dc', ''], `M${x0} ${top}H${x1}V${end}H${X2 + kerf}V${Y}H${X2}V${end}H${X + kerf}V${Y}H${X}V${end}H${x0}Z`)}${line(`M${x0} ${end}H${X}V${Y}M${X + kerf} ${Y}V${end}H${X2}V${Y}M${X2 + kerf} ${Y}V${end}H${x1}M${x0} ${top}H${x1}`, '#475569', 1.4)}
+          ${[X, X2].map(x => dot('w', x + kerf / 2, Y, 6 * k) + Array.from({ length: 14 }, (_, i) => dot(['#fde68a', '#92400e'], x + kerf / 2 + 6.6 * k * Math.cos(i * 0.449), Y + 6.6 * k * Math.sin(i * 0.449), 1.1 * k, 0.5)).join('')).join('')}
+          ${go(C, top + 8, C, top + 40, TEAL, 2.6)}
+          ${line(`M${X + kerf} ${end + 16}H${X2}M${X + kerf} ${end + 10}v12M${X2} ${end + 10}v12`, '#0f172a', 1.3)}${line(`M${X2 + kerf} ${end + 10}v12M${X2} ${end + 16}h${kerf}`, '#c2410c', 1.3)}
+          ${line(`M${X + kerf / 2} ${end + 10}V${end + 50}H${X + kerf / 2 + 6 + foot}`, '#c2410c', 1.2)}${line(`M${X} ${end + 10}v12M${X + kerf} ${end + 16}h-${kerf}`, '#c2410c', 1.3)}
+          <text fill="#0f172a" font-size="13" font-weight="700"><tspan x="${X + kerf + 3 + foot}" y="${end + 34}">${tx("厚度約 775 µm", "Thickness ~775 µm")}</tspan> <tspan x="${X + kerf + 3 + foot}" y="${end + 55}" fill="#9a3412">${tx("切縫約 110 µm（示例）", "kerf ~110 µm (example)")}</tspan></text>`;
+}
 
 export function renderIngotWaferObject(container, lang = 'zh') {
   const t = TEXTS[lang] || TEXTS.zh;
@@ -102,54 +202,10 @@ export function renderIngotWaferObject(container, lang = 'zh') {
         </div>
       `;
 
-      // 晶棒縱剖面裡的缺陷：空位聚成八面體微孔、自間隙聚成差排環、兩者相抵則是低風險區
-      const regimeInk = { pure: '#0f766e', vacancy: '#9a3412', interstitial: '#9a3412' }[regime];
-      const spots = Array.from({ length: 16 }, (_, i) => [348 + (i % 4) * 33 + (Math.floor(i / 4) % 2) * 12 - 3, 152 + Math.floor(i / 4) * 17 + (i % 3) * 2]);
-      const defects = regime === 'pure'
-        ? `<rect x="344" y="147" width="112" height="60" rx="3" fill="#ccfbf1" fill-opacity="0.7" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="5 3"/>`
-        : spots.map(([x, y]) => regime === 'vacancy'
-          ? `<path d="M${x} ${y - 5}l5 5l-5 5l-5 -5Z" fill="#ffffff" stroke="#c2410c" stroke-width="1.5"/>`
-          : `<ellipse cx="${x}" cy="${y}" rx="8" ry="3.6" transform="rotate(-24 ${x} ${y})" fill="none" stroke="#c2410c" stroke-width="1.8"/>`).join('');
-      const defectLabel = regime === 'pure' ? tx("低缺陷風險教學區間", "Low-defect-risk\nteaching regime")
-        : regime === 'vacancy' ? tx("COP／D-defect 聚集示意", "COP / D-defect\nschematic") : tx("自間隙缺陷環示意", "Interstitial loops\nschematic");
-      const coil = (x, flip) => `<g transform="translate(${x} 170)">${box(['#eff6ff', '#075985'], 0, 0, 56, 160, 5)}${Array.from({ length: 9 }, (_, i) => dot('cu', flip ? 11 : 45, 14 + i * 16.5, 5.5)).join('')}${label(flip ? 36 : 20, 80, tx("MCZ 磁場線圈", "MCZ field coil"), '#075985', `text-anchor="middle" dominant-baseline="central" transform="rotate(${flip ? 90 : -90} ${flip ? 36 : 20} 80)"`)}</g>`;
-      const heater = (x, side) => `<g transform="translate(${x} 214)">${box(['#c2410c', '#7c2d12'], 0, 0, 24, 130, 3)}${label(12, 65, tx("石墨加熱器", "Graphite heater"), '#ffffff', `data-ink="light" font-weight="700" text-anchor="middle" dominant-baseline="central" transform="rotate(${side > 0 ? -90 : 90} 12 65)"`)}</g><g class="anim-heat">${[236, 280, 324].map(y => line(`M${x + (side > 0 ? 29 : -5)} ${y}q${side * 3} -5 ${side * 6} 0t${side * 6} 0`, WARM, 1.8)).join('')}</g>`;
-      const pull = 12 + pullSpeed * 17; // 提拉箭頭的長度跟著 V 走
-
+      const state = { regime, pullSpeed, tempGrad };
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('柴氏單晶拉晶爐與 Voronkov 準則示意', 'Czochralski Crystal Pulling Furnace with Voronkov Criterion Physics')}">
-          <!-- 爐體剖面：雙層水冷爐壁 -->
-          ${box(['#ffffff', '#475569'], 126, 14, 548, 392, 16, 2)}${box(['none', '#94a3b8'], 133, 21, 534, 378, 11, 1)}
-          ${label(148, 44, svgTextLines(tx('CZ 長晶爐真空腔體 ·\nAr 吹掃 10–30 Torr ·\nVoronkov 準則', 'CZ FURNACE VACUUM CHAMBER ·\nAr PURGE 10-30 Torr ·\nVORONKOV ENGINE'), 148, 44, 17), '#475569')}
-
-          <!-- 外圍超導磁體線圈（MCZ）：磁場抑制熔湯對流 -->
-          ${coil(56, false)}${coil(688, true)}
-
-          <!-- 兩側石墨電阻加熱器與往坩堝的熱 -->
-          ${heater(204, 1)}${heater(572, -1)}
-
-          <!-- 坩堝剖面：外層石墨托杯、內層石英坩堝，下方支持軸 -->
-          ${box('steel', 394, 350, 12, 48)}
-          ${shape('gate', 'M250 214V292C250 340 306 358 400 358C494 358 550 340 550 292V214H543V290C543 334 492 351 400 351C308 351 257 334 257 290V214Z')}
-          ${shape('glass', 'M257 206V290C257 334 308 351 400 351C492 351 543 334 543 290V206H533V288C533 326 486 341 400 341C314 341 267 326 267 288V206Z')}
-          <!-- 熔湯剖面：液面在晶棒邊緣往上彎成彎月面，接到底部的生長界面 -->
-          ${shape('hot', 'M267 224H312Q329 223 334 214Q400 222 466 214Q471 223 488 224H533V288C533 326 486 341 400 341C314 341 267 326 267 288Z')}
-          ${spin(400, 378, 26, 8, true)}
-          ${label(436, 384, tx("坩堝順轉 ↻（5–15 RPM 示例）", "Crucible ↻ (5–15 RPM example)"), '#075985')}
-
-          <!-- 頂部提拉纜繩、夾頭、籽晶與單晶晶棒：只有底部的生長界面接觸熔湯 -->
-          ${line('M400 21V72', '#475569', 3)}${box('gate', 389, 70, 22, 11, 2)}
-          ${shape('si', 'M395 81H405V94C405 98 403 100 403 104V112L466 142V214Q400 222 334 214V142L397 112V104C397 100 395 98 395 94Z')}
-          ${defects}
-          ${spin(400, 50, 24, 8, false)}
-          ${go(366, 106, 366, n1(106 - pull), TEAL, 2.4)}
-
-          <!-- 標籤在晶棒外側，以短引線指向 -->
-          ${label(352, 98, svgTextLines(`${tx("提拉 V", "Pull V")} = ${pullSpeed.toFixed(2)} mm/min\nG = ${tempGrad.toFixed(1)} °C/mm`, 352, 98, 17), regimeInk, 'text-anchor="end" font-weight="700"')}
-          ${line('M340 172H316', regimeInk, 1.1)}${label(312, 176, svgTextLines(defectLabel, 312, defectLabel.includes('\n') ? 168 : 176, 16), regimeInk, 'text-anchor="end" font-weight="700"')}
-          ${line('M405 104H470', SLATE, 1.1)}${label(476, 108, svgTextLines(tx("Dash 細頸（減少差排）", "Dash necking\n(dislocation reduction)"), 476, lang === 'en' ? 100 : 108, 16), '#075985')}
-          ${line('M467 145H480', SLATE, 1.1)}${label(486, 141, tx("300 mm CZ 晶棒示意", "300 mm CZ ingot schematic"), '#0f172a', 'font-weight="700"')}${label(486, 158, tx("&lt;100&gt; 晶向 · 逆時針旋轉 ↺", "&lt;100&gt; orientation · rotation ↺"), '#334155')}
-          ${line('M492 178H482V218', WARM, 1.1)}${dot(['#c2410c', ''], 482, 219, 2.4)}${label(496, 182, svgTextLines(tx("熔湯彎月面\n（生長界面）", "Meniscus\n(growth interface)"), 496, 182, 16), '#9a3412')}
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" data-phone="${tx('0 16 400 464', '0 0 400 480')}" role="img" aria-label="${tx('柴氏單晶拉晶爐與 Voronkov 準則示意', 'Czochralski Crystal Pulling Furnace with Voronkov Criterion Physics')}">
+          <g class="wide-only">${czFurnace(tx, state)}</g>${phoneOnly(czFurnace(tx, state, true))}
         </svg>
       `;
 
@@ -173,27 +229,9 @@ export function renderIngotWaferObject(container, lang = 'zh') {
 
       footerNote = t.ch03_cz_desc;
     } else if (activeTab === 'saw') {
-      // 放大圖按比例：晶圓 99 對切縫 14，約等於 775 µm 對 110 µm
-      const kerfs = [611, 724], waferEdge = 99;
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('金剛石線鋸切片流程示意', 'Diamond Wire Sawing Ingot into Wafers')}">
-          <!-- 整體：晶棒往下壓進兩支導輪之間的線網 -->
-          ${line('M350 266L564 62M362 282L564 300', '#94a3b8', 1, '4 3')}
-          ${sawScene()}${dot(['none', '#0f172a'], 357, 273, 10, 1.6)}
-          ${go(292, 40, 292, 92, TEAL, 2.6)}
-          ${label(280, 62, tx("垂直進給 ↓（約 0.5 mm/min 示例）", "Feed ↓ (~0.5 mm/min example)"), '#0f766e', 'text-anchor="end" font-weight="700"')}
-          ${label(SAW.cx, 236, tx("300 mm 單晶矽晶棒", "300 mm silicon ingot"), '#0f172a', 'text-anchor="middle" font-weight="700"')}
-          ${label(270, 384, tx("⇄ 金剛石線鋸（40 m/s 示例）", "⇄ Diamond wire (40 m/s example)"), '#075985', 'text-anchor="middle" font-weight="700"')}
-          ${label(270, 402, tx("金剛石磨粒（8–12 µm 示例）＋冷卻液", "Diamond abrasive (8–12 µm example) + coolant"), '#334155', 'text-anchor="middle"')}
-
-          <!-- 放大：線在切縫頂端往上切，下方已是一片一片的晶圓 -->
-          <rect x="564" y="24" width="216" height="372" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
-          ${label(672, 48, tx("一次切出 400+ 片（示例）", "400+ wafers per pass (example)"), '#0f172a', 'text-anchor="middle" font-weight="700"')}
-          ${shape(['#c7d2dc', ''], `M574 64H770V312H738V122H724V312H625V122H611V312H574Z`)}${line('M574 312H611V122M625 122V312H724V122M738 122V312H770M574 64H770', '#475569', 1.4)}
-          ${kerfs.map(x => dot('w', x + 7, 122, 6) + Array.from({ length: 14 }, (_, i) => dot(['#fde68a', '#92400e'], x + 7 + 6.6 * Math.cos(i * 0.449), 122 + 6.6 * Math.sin(i * 0.449), 1.1, 0.5)).join('') + go(x + 7, 96, x + 7, 112, TEAL, 1.6)).join('')}
-          ${line(`M625 328H${625 + waferEdge}M625 322v12M724 322v12`, '#0f172a', 1.3)}${line('M738 322v12M724 328h14', '#c2410c', 1.3)}
-          ${line('M618 322V362H624', '#c2410c', 1.2)}${line('M611 322v12M625 328h-14', '#c2410c', 1.3)}
-          <text fill="#0f172a" font-size="13" font-weight="700"><tspan x="628" y="346">${tx("厚度約 775 µm", "Thickness ~775 µm")}</tspan> <tspan x="628" y="367" fill="#9a3412">${tx("切縫約 110 µm（示例）", "kerf ~110 µm (example)")}</tspan></text>
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" data-phone="0 0 400 632" role="img" aria-label="${tx('金剛石線鋸切片流程示意', 'Diamond Wire Sawing Ingot into Wafers')}">
+          <g class="wide-only">${wireSaw(tx)}</g>${phoneOnly(wireSaw(tx, true))}
         </svg>
       `;
 
@@ -220,13 +258,13 @@ export function renderIngotWaferObject(container, lang = 'zh') {
       // 倒角剖面按比例：厚 100 對應 775 µm，倒角半徑 32 約等於 250 µm
       const T = 100, R = 32, edge = 250, top = 236;
       const nose = (x, r) => `L${x - r} ${top}A${r} ${r} 0 0 1 ${x} ${top + r}V${top + T - r}A${r} ${r} 0 0 1 ${x - r} ${top + T}`;
-      const wheelM = ['#cbd5e1', '#334155'], padM = ['#efe6d8', '#7c6a4d'];
+      const wheelM = MAT.gate, padM = ['#efe6d8', '#7c6a4d'];
       // 雙面拋光的一片載具：齒輪外緣，中間放一片晶圓
       const carrier = (cx, cy) => `<ellipse cx="${cx}" cy="${cy}" rx="43" ry="11.5" fill="#dbe4ee" stroke="#475569" stroke-width="3" stroke-dasharray="2.4 2"/>${oval(['#dbe4ee', ''], cx, cy, 42, 10.8)}${oval('si', cx, cy, 31, 7.8)}<ellipse cx="${cx - 7}" cy="${cy - 1.6}" rx="15" ry="3" fill="#ffffff" opacity="0.7"/>`;
       const platter = (m, cx, cy, rx, ry, h) => shape(m, `M${cx - rx} ${cy}V${cy + h}A${rx} ${ry} 0 0 0 ${cx + rx} ${cy + h}V${cy}Z`) + oval(m, cx, cy, rx, ry);
       const rough = (x, w) => { let seed = 7, d = ''; for (let i = 0; i <= w; i += 6) { seed = (seed * 16807) % 2147483647; d += `L${x + i} ${n1(350 + (seed / 2147483647) * 13)}`; } return d; };
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('晶圓邊緣倒角與雙面拋光示意', 'Wafer Bevel Grinding and Double-Side Polishing')}">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" data-phone="16 16 374 388; 410 16 374 388" role="img" aria-label="${tx('晶圓邊緣倒角與雙面拋光示意', 'Wafer Bevel Grinding and Double-Side Polishing')}">
           <!-- 左：晶圓邊緣壓進有凹槽的砂輪 -->
           <rect x="16" y="16" width="374" height="388" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
           ${label(203, 42, tx("晶圓邊緣倒角研磨", "Wafer edge beveling"), '#0f172a', 'text-anchor="middle" font-weight="700"')}
@@ -240,11 +278,14 @@ export function renderIngotWaferObject(container, lang = 'zh') {
           ${dot(['none', '#0f172a'], 242, 110, 13, 1.6)}
           ${box(['#ffffff', '#94a3b8'], 28, 214, 350, 178, 5)}
           ${shape(wheelM, `M${edge + 4 - R - 6} 222H370V384H${edge + 4 - R - 6}V${top + T + 4}H${edge + 4 - R}A${R} ${R} 0 0 0 ${edge + 4} ${top + T + 4 - R}V${top - 4 + R}A${R} ${R} 0 0 0 ${edge + 4 - R} ${top - 4}H${edge + 4 - R - 6}Z`)}
-          ${Array.from({ length: 23 }, (_, i) => { const a = -Math.PI / 2 + (i / 22) * Math.PI, sy = i < 11 ? top + R : i > 11 ? top + T - R : top + T / 2; return dot(['#fde68a', '#92400e'], edge - R + (R + 5.5) * Math.cos(a), sy + (R + 5.5) * Math.sin(a), 1.7, 0.7); }).join('')}
+          <!-- 溝壁上連續的磨料層，貼著晶圓的圓角 -->
+          ${[['#92400e', 6.4], ['#fde68a', 5]].map(([c, w]) => `<path d="M${edge - R - 2} ${top - 2.5}H${edge - R}A${R + 2.5} ${R + 2.5} 0 0 1 ${edge + 2.5} ${top + R}V${top + T - R}A${R + 2.5} ${R + 2.5} 0 0 1 ${edge - R} ${top + T + 2.5}H${edge - R - 2}" fill="none" stroke="${c}" stroke-width="${w}"/>`).join('')}
+          ${Array.from({ length: 23 }, (_, i) => { const a = -Math.PI / 2 + (i / 22) * Math.PI, sy = i < 11 ? top + R : i > 11 ? top + T - R : top + T / 2; return dot(['#fde68a', '#92400e'], edge - R + (R + 2.5) * Math.cos(a), sy + (R + 2.5) * Math.sin(a), 1.4, 0.6); }).join('')}
           ${shape('si', `M36 ${top}${nose(edge, R)}H36Z`)}
           ${line(`M${edge - R} ${top}H${edge}V${top + R}M${edge - R} ${top + T}H${edge}V${top + T - R}`, WARM, 1.8, '4 3')}
           ${line(`M${edge - R} ${top + R}L${n1(edge - R + R * 0.7071)} ${n1(top + R - R * 0.7071)}`, TEAL, 1.6)}${dot([TEAL, ''], edge - R, top + R, 2.6)}
           ${line(`M${edge} ${top}L276 246H282`, WARM, 1.1)}
+          ${box(['#ffffff', ''], 281, tx(235, 235), tx(68, 87), tx(38, 54), 3)}
           ${label(286, 250, svgTextLines(tx("尖角：\n應力集中", "Sharp edge:\nstress\nconcentration"), 286, 250, 16), '#9a3412')}
           ${label(44, top + 46, tx("圓弧倒角示意", "Rounded-edge schematic"), '#115e59', 'font-weight="700"')}${label(44, top + 65, tx('倒角半徑 R ~ 250 µm', 'Bevel Radius R ~ 250 µm'), '#334155')}
 

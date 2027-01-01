@@ -2,10 +2,12 @@ import { renderEngineeringCard, bindEngineeringEvent, registerEngineeringCleanup
 import { esc, svgTextLines, TEXTS } from './shared.js';
 
 // 圖面小工具（4.5.0）：材料色與 design-tokens.css 的 --ds-mat-* 一致，[填色, 線色]
-const M = { si: ['#c7d2dc', '#475569'], ox: ['#dbeafe', '#3b82f6'], gate: ['#94a3b8', '#1e293b'], cu: ['#f4b183', '#c2410c'] };
+const M = { si: ['#c7d2dc', '#475569'], ox: ['#dbeafe', '#3b82f6'], gate: ['#94a3b8', '#1e293b'], cu: ['#f4b183', '#c2410c'], epi: ['#a7c4dd', '#1e3a5f'], w: ['#6e879c', '#1e3a4f'], rail: ['#c2410c', '#7c2d12'] };
 const n1 = v => +(+v).toFixed(1);
 const rc = (m, x, y, w, h, rx = 0, sw = 1.2) => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}"${rx ? ` rx="${rx}"` : ''} fill="${M[m][0]}" stroke="${M[m][1]}" stroke-width="${sw}"/>`;
-const tx = (x, y, text, fill = '#334155', anchor = 'start', weight = 400) => `<text x="${n1(x)}" y="${n1(y)}" text-anchor="${anchor}" fill="${fill}" font-size="13" font-weight="${weight}">${text}</text>`;
+const tx = (x, y, text, fill = '#334155', anchor = 'start', weight = 400) => `<text x="${n1(x)}" y="${n1(y)}" text-anchor="${anchor}" fill="${fill}" font-size="13" font-weight="${weight}">${String(text).includes('\n') ? svgTextLines(text, n1(x), n1(y), 16) : text}</text>`;
+// 手機直排（4.9.0）：同一個繪圖函式畫兩次，第二次傳 true 換成 400 寬的位置
+const both = draw => `<g class="wide-only">${draw(false)}</g><g class="phone-only">${draw(true)}</g>`;
 const lead = d => `<path d="${d}" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="3 3"/>`;
 // 兩端帶箭頭的尺寸線；水平或垂直都可
 const dim = (x1, y1, x2, y2, c = '#0f766e') => {
@@ -35,14 +37,60 @@ export function renderProcessScalingObject(container, lang = 'zh') {
       };
       const cur = nodes[activeNode];
       // 4.5.0：四個節點共用同一個比例（1.5 px / nm），選不同節點時格子真的變密。俯視：灰色是閘極，銅色是 M1 金屬線。
-      const nm = 1.5, fx = 36, fy = 150, fw = 400, fh = 262, gx0 = fx + 34, my0 = fy + 34;
+      const nm = 1.5;
       const nameNm = { n28: 28, n7: 7, n3: 3, a16: 1.6 }[activeNode]; // 節點名稱照字面換成長度
       const cpp = cur.cpp * nm, mp = cur.mp * nm, gw = cpp * 0.28, mw = mp / 2;
-      const gates = Array.from({ length: Math.ceil(fw / cpp) + 1 }, (_, i) => gx0 + i * cpp), metals = Array.from({ length: Math.ceil(fh / mp) + 1 }, (_, i) => my0 + i * mp);
       const short = nodes[activeNode].name.split(' ')[0];
 
+      const drawPitch = narrow => {
+        const left = narrow ? 4 : 36, fx = left, fy = 150, fw = narrow ? 322 : 400, fh = 262, gx0 = fx + 34, my0 = fy + 34, clip = narrow ? 'ch14PitchClipPh' : 'ch14PitchClip', wrap = narrow ? '\n' : ' ';
+        const px = narrow ? 4 : 558, py = narrow ? 490 : fy, pw = narrow ? 392 : 230, pr = px + pw - 12, pc = px + pw / 2;
+        const gates = Array.from({ length: Math.ceil(fw / cpp) + 1 }, (_, i) => gx0 + i * cpp), metals = Array.from({ length: Math.ceil(fh / mp) + 1 }, (_, i) => my0 + i * mp);
+        return `
+        ${tx(left, 74, cur.name, '#0f172a', 'start', 800)}
+        ${tx(left, 93, lang === 'en' ? `Teaching examples: CPP (contacted poly pitch)${wrap}vs minimum metal pitch` : "教學例值標尺：CPP 接觸多晶矽節距 vs 最小金屬節距", '#475569')}
+
+        <!-- 俯視格線 -->
+        <defs><clipPath id="${clip}"><rect x="${fx}" y="${fy}" width="${fw}" height="${fh}"/></clipPath></defs>
+        <rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" fill="#ffffff"/>
+        <!-- 線條畫到框外再裁掉，外框量起來比那一段大，直排時要指定跟著第 5 段走 -->
+        <g clip-path="url(#${clip})" data-piece="4">
+          ${gates.map(x => rc('gate', x - gw / 2, fy - 4, gw, fh + 8)).join('')}
+          ${metals.map(y => rc('cu', fx - 4, y - mw / 2, fw + 8, mw)).join('')}
+        </g>
+        <rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+        <!-- 一格 = CPP × M1P；虛線是 28nm 的同一格，拿來對照 -->
+        <rect x="${gx0}" y="${my0}" width="${n1(cpp)}" height="${n1(mp)}" fill="#99f6e4" fill-opacity="0.45" stroke="#0f766e" stroke-width="2.4"/>
+        ${activeNode === 'n28' ? '' : `<rect x="${gx0}" y="${my0}" width="${nodes.n28.cpp * nm}" height="${nodes.n28.mp * nm}" fill="none" stroke="#0f172a" stroke-width="2" stroke-dasharray="7 4"/>
+        <rect x="${gx0 + nodes.n28.cpp * nm + 5}" y="${my0 + nodes.n28.mp * nm - 20}" width="48" height="20" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>${tx(gx0 + nodes.n28.cpp * nm + 29, my0 + nodes.n28.mp * nm - 5.5, '28nm', '#0f172a', 'middle', 700)}`}
+        <!-- CPP、M1P 各量一個節距；紅棕短棒是節點名稱照字面的長度 -->
+        <path d="M${gx0},${fy - 24} V${fy - 2} M${n1(gx0 + cpp)},${fy - 24} V${fy - 2} M${fx + fw + 2},${my0} h22 M${fx + fw + 2},${n1(my0 + mp)} h22" fill="none" stroke="#0f766e" stroke-width="1"/>
+        ${dim(gx0, fy - 18, gx0 + cpp, fy - 18)}
+        ${tx(gx0 + cpp + 10, fy - 13, `CPP = ${cur.cpp} nm`, '#0f766e', 'start', 800)}
+        <rect x="${gx0}" y="${fy - 9}" width="${n1(nameNm * nm)}" height="5" fill="#c2410c"/>
+        ${dim(fx + fw + 16, my0, fx + fw + 16, my0 + mp)}
+        ${tx(fx + fw + (narrow ? 25 : 28), my0 + mp / 2 + (narrow ? -3 : 5), `M1P =${wrap}${cur.mp} nm`, '#0f766e', 'start', 800)}
+        <!-- 圖例 -->
+        ${rc('gate', left, 424, 14, 14)}${tx(left + 20, 436, lang === 'en' ? "Vertical gate lines / poly" : "垂直閘極線 (Gate Lines / Poly)", '#334155', 'start', 700)}
+        ${rc('cu', left, 445, 14, 14)}${tx(left + 20, 457, lang === 'en' ? "Minimum metal pitch (M1)" : "底層最小金屬間距 (M1 Pitch)", '#334155', 'start', 700)}
+        <rect x="${left + (narrow ? 0 : 232)}" y="${narrow ? 470 : 428.5}" width="14" height="5" fill="#c2410c"/>${tx(left + (narrow ? 20 : 252), narrow ? 477 : 436, lang === 'en' ? `"${short}" read as a length` : `「${short}」照字面的長度`, '#9a3412', 'start', 700)}
+
+        <!-- 右側：上半隨節點改變，下半是不隨節點改變的獨立示例 -->
+        <rect x="${px}" y="${py}" width="${pw}" height="262" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        ${tx(pc, py + 25, lang === 'en' ? "Node & separate examples" : "節點與獨立尺寸示例", '#0f172a', 'middle', 750)}
+        <path d="M${px + 12},${py + 38} H${pr} M${px + 12},${py + 122} H${pr}" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+        ${tx(px + 12, py + 60, lang === 'en' ? "Node name:" : "宣傳節點名：", '#475569')}${tx(pr, py + 60, short, '#9a3412', 'end', 700)}
+        <rect x="${n1(pr - nameNm * nm)}" y="${py + 68}" width="${n1(nameNm * nm)}" height="5" fill="#c2410c"/>
+        ${tx(px + 12, py + 104, lang === 'en' ? "Density example:" : "密度例值：", '#475569')}${tx(pr, py + 104, cur.dens, '#0f172a', 'end', 800)}
+        ${tx(px + 12, py + 146, lang === 'en' ? "Lg example:" : "Lg 獨立示例：", '#475569')}${tx(pr, py + 146, '~12 - 14 nm', '#334155', 'end', 700)}
+        ${tx(px + 12, py + 170, lang === 'en' ? "Tox example:" : "Tox 獨立示例：", '#475569')}${tx(pr, py + 170, '~1.2 - 1.5 nm', '#334155', 'end', 700)}
+        ${tx(px + 12, py + 194, lang === 'en' ? "Concepts:" : "概念示例：", '#475569')}${tx(pr, py + 194, 'DTCO + GAA', '#334155', 'end', 700)}
+        <rect x="${px + 7}" y="${py + 216}" width="${pw - 14}" height="30" rx="4" fill="#fff1e6" stroke="#c2410c" stroke-width="1.2"/>
+        ${tx(pc, py + 236, lang === 'en' ? "Node name ≠ a single dimension" : "節點名稱不等於單一物理尺寸", '#9a3412', 'middle', 700)}`;
+      };
+
       viewportHtml = `
-        <svg viewBox="0 0 800 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? "Process Nodes Pitch Scale Comparison" : "製程節點節距對照圖"}">
+        <svg viewBox="0 0 800 470" data-phone="35 15 175 32 + 220 15 175 32; 405 15 175 32 + 590 15 175 32; 0 58 400 698" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? "Process Nodes Pitch Scale Comparison" : "製程節點節距對照圖"}">
           <!-- 節點選擇快捷標籤 -->
           <g transform="translate(36, 16)">
             ${Object.keys(nodes).map((k, i) => `
@@ -52,44 +100,7 @@ export function renderProcessScalingObject(container, lang = 'zh') {
               </g>
             `).join('')}
           </g>
-          ${tx(36, 74, cur.name, '#0f172a', 'start', 800)}
-          ${tx(36, 93, lang === 'en' ? "Teaching examples: CPP (contacted poly pitch) vs minimum metal pitch" : "教學例值標尺：CPP 接觸多晶矽節距 vs 最小金屬節距", '#475569')}
-
-          <!-- 俯視格線 -->
-          <defs><clipPath id="ch14PitchClip"><rect x="${fx}" y="${fy}" width="${fw}" height="${fh}"/></clipPath></defs>
-          <rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" fill="#ffffff"/>
-          <g clip-path="url(#ch14PitchClip)">
-            ${gates.map(x => rc('gate', x - gw / 2, fy - 4, gw, fh + 8)).join('')}
-            ${metals.map(y => rc('cu', fx - 4, y - mw / 2, fw + 8, mw)).join('')}
-          </g>
-          <rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
-          <!-- 一格 = CPP × M1P；虛線是 28nm 的同一格，拿來對照 -->
-          <rect x="${gx0}" y="${my0}" width="${n1(cpp)}" height="${n1(mp)}" fill="#99f6e4" fill-opacity="0.45" stroke="#0f766e" stroke-width="2.4"/>
-          ${activeNode === 'n28' ? '' : `<rect x="${gx0}" y="${my0}" width="${nodes.n28.cpp * nm}" height="${nodes.n28.mp * nm}" fill="none" stroke="#0f172a" stroke-width="2" stroke-dasharray="7 4"/>
-          <rect x="${gx0 + nodes.n28.cpp * nm + 5}" y="${my0 + nodes.n28.mp * nm - 20}" width="48" height="20" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>${tx(gx0 + nodes.n28.cpp * nm + 29, my0 + nodes.n28.mp * nm - 5.5, '28nm', '#0f172a', 'middle', 700)}`}
-          <!-- CPP、M1P 各量一個節距；紅棕短棒是節點名稱照字面的長度 -->
-          <path d="M${gx0},${fy - 24} V${fy - 2} M${n1(gx0 + cpp)},${fy - 24} V${fy - 2} M${fx + fw + 2},${my0} h22 M${fx + fw + 2},${n1(my0 + mp)} h22" fill="none" stroke="#0f766e" stroke-width="1"/>
-          ${dim(gx0, fy - 18, gx0 + cpp, fy - 18)}
-          ${tx(gx0 + cpp + 10, fy - 13, `CPP = ${cur.cpp} nm`, '#0f766e', 'start', 800)}
-          <rect x="${gx0}" y="${fy - 9}" width="${n1(nameNm * nm)}" height="5" fill="#c2410c"/>
-          ${dim(fx + fw + 16, my0, fx + fw + 16, my0 + mp)}
-          ${tx(fx + fw + 28, my0 + mp / 2 + 5, `M1P = ${cur.mp} nm`, '#0f766e', 'start', 800)}
-          <!-- 圖例 -->
-          ${rc('gate', 36, 424, 14, 14)}${tx(56, 436, lang === 'en' ? "Vertical gate lines / poly" : "垂直閘極線 (Gate Lines / Poly)", '#334155', 'start', 700)}
-          ${rc('cu', 36, 445, 14, 14)}${tx(56, 457, lang === 'en' ? "Minimum metal pitch (M1)" : "底層最小金屬間距 (M1 Pitch)", '#334155', 'start', 700)}
-
-          <!-- 右側：上半隨節點改變，下半是不隨節點改變的獨立示例 -->
-          <rect x="558" y="${fy}" width="230" height="${fh}" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
-          ${tx(673, fy + 25, lang === 'en' ? "Node & separate examples" : "節點與獨立尺寸示例", '#0f172a', 'middle', 750)}
-          <path d="M570,${fy + 38} H776 M570,${fy + 122} H776" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-          ${tx(570, fy + 60, lang === 'en' ? "Node name:" : "宣傳節點名：", '#475569')}${tx(776, fy + 60, short, '#9a3412', 'end', 700)}
-          <rect x="${n1(776 - nameNm * nm)}" y="${fy + 68}" width="${n1(nameNm * nm)}" height="5" fill="#c2410c"/>
-          ${tx(570, fy + 104, lang === 'en' ? "Density example:" : "密度例值：", '#475569')}${tx(776, fy + 104, cur.dens, '#0f172a', 'end', 800)}
-          ${tx(570, fy + 146, lang === 'en' ? "Lg example:" : "Lg 獨立示例：", '#475569')}${tx(776, fy + 146, '~12 - 14 nm', '#334155', 'end', 700)}
-          ${tx(570, fy + 170, lang === 'en' ? "Tox example:" : "Tox 獨立示例：", '#475569')}${tx(776, fy + 170, '~1.2 - 1.5 nm', '#334155', 'end', 700)}
-          ${tx(570, fy + 194, lang === 'en' ? "Concepts:" : "概念示例：", '#475569')}${tx(776, fy + 194, 'DTCO + GAA', '#334155', 'end', 700)}
-          <rect x="565" y="${fy + 216}" width="216" height="30" rx="4" fill="#fff1e6" stroke="#c2410c" stroke-width="1.2"/>
-          ${tx(673, fy + 236, lang === 'en' ? "Node name ≠ a single dimension" : "節點名稱不等於單一物理尺寸", '#9a3412', 'middle', 700)}
+          ${both(drawPitch)}
         </svg>
       `;
 
@@ -146,36 +157,41 @@ export function renderProcessScalingObject(container, lang = 'zh') {
       `;
 
       // 4.5.0：橫軸每十年等距。電壓曲線按對數刻度算，滑桿選的 Vdd 與 Lg 畫成一點，落在曲線上方就是電壓降不下來。
-      const X = year => 74 + (year - 1985) * 8.2;
-      const yearOf = lg => { // 節點尺寸換成年份：沿用橫軸五個刻度，對數內插
-        const t = [[1500, 1985], [350, 1995], [65, 2005], [14, 2015], [2, 2025]], i = Math.max(1, t.findIndex(([n]) => lg >= n));
-        const [a, b] = [t[i - 1], t[i]];
-        return a[1] + (b[1] - a[1]) * Math.log(a[0] / lg) / Math.log(a[0] / b[0]);
-      };
-      const Yv = v => 78 + Math.log(5 / v) / Math.log(5 / 0.7) * 146; // 5 V → 78，0.7 V → 224
-      const wall = X(2006), mx = X(yearOf(nodeLg)), my = Yv(vdd);
-      const curves = [
-        { c: '#15803d', d: `M${X(1985)},286 L${X(2025)},62`, y: 66, label: lang === 'en' ? "Transistors (Moore's law)" : "電晶體數 (摩爾定律)" },
-        { c: '#be185d', d: `M${X(1985)},302 L${X(1997)},296 C${X(2004)},290 ${X(2008)},262 ${X(2025)},112`, y: 116, dash: true, label: lang === 'en' ? "Leakage (tunneling rise)" : "靜態漏電（穿隧上升）" },
-        { c: '#075985', d: `M${X(1985)},296 L${X(1995)},252 L${X(2004.5)},172 Q${wall},158 ${X(2009)},157 L${X(2025)},155`, y: 159, label: lang === 'en' ? "Clock limit (~4 GHz)" : "主頻極限 (~4 GHz)" },
-        { c: '#b45309', d: `M${X(1985)},${n1(Yv(5))} L${X(1995)},${n1(Yv(3.3))} L${X(2005)},${n1(Yv(1.2))} L${X(2015)},${n1(Yv(0.8))} L${X(2025)},${n1(Yv(0.7))}`, y: 228, label: lang === 'en' ? "Supply (~0.7 V floor)" : "工作電壓 (止步 ~0.7V)" }
-      ];
-      // 右側晶片小圖：線寬越小電晶體越密，功率密度越高底色越熱（對數刻度，10 ~ 4000 W/cm²）
-      const heat = Math.min(1, Math.log(powerDensity / 10) / Math.log(400));
-      const mix = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
-      const chipFill = heat < 0.5 ? mix('#dbe3ea', '#fed7aa', heat * 2) : mix('#fed7aa', '#fb923c', heat * 2 - 1);
-      const grid = Math.round(3 + 10 * Math.log(180 / nodeLg) / Math.log(90)), cell = 78 / grid;
-      const waves = Math.round(heat * 6), gauge = w => 612 + 166 * Math.log(w / 10) / Math.log(400);
-      const hot = '#c2410c', ok = '#0f766e', tone = isPowerWall ? hot : ok, toneInk = isPowerWall ? '#9a3412' : ok;
+      const dennard = narrow => {
+        const ax = narrow ? 14 : 50, wrap = narrow ? '\n' : ' '; // 座標軸的位置；窄版的曲線名稱折成兩行
+        const X = year => narrow ? 38 + (year - 1985) * 6.4 : 74 + (year - 1985) * 8.2;
+        const yearOf = lg => { // 節點尺寸換成年份：沿用橫軸五個刻度，對數內插
+          const t = [[1500, 1985], [350, 1995], [65, 2005], [14, 2015], [2, 2025]], i = Math.max(1, t.findIndex(([n]) => lg >= n));
+          const [a, b] = [t[i - 1], t[i]];
+          return a[1] + (b[1] - a[1]) * Math.log(a[0] / lg) / Math.log(a[0] / b[0]);
+        };
+        const Yv = v => 78 + Math.log(5 / v) / Math.log(5 / 0.7) * 146; // 5 V → 78，0.7 V → 224
+        const wall = X(2006), mx = X(yearOf(nodeLg)), my = Yv(vdd);
+        const curves = [
+          { c: '#166534', d: `M${X(1985)},286 L${X(2025)},62`, y: 66, label: lang === 'en' ? `Transistors${wrap}(Moore's law)` : `電晶體數${wrap}(摩爾定律)` },
+          { c: '#be185d', d: `M${X(1985)},302 L${X(1997)},296 C${X(2004)},290 ${X(2008)},262 ${X(2025)},112`, y: 116, dash: true, label: lang === 'en' ? `Leakage${wrap}(tunneling rise)` : `靜態漏電${narrow ? wrap : ''}（穿隧上升）` },
+          { c: '#075985', d: `M${X(1985)},296 L${X(1995)},252 L${X(2004.5)},172 Q${wall},158 ${X(2009)},157 L${X(2025)},155`, y: 159, label: lang === 'en' ? `Clock limit${wrap}(~4 GHz)` : `主頻極限${wrap}(~4 GHz)` },
+          { c: '#b45309', d: `M${X(1985)},${n1(Yv(5))} L${X(1995)},${n1(Yv(3.3))} L${X(2005)},${n1(Yv(1.2))} L${X(2015)},${n1(Yv(0.8))} L${X(2025)},${n1(Yv(0.7))}`, y: narrow ? 212 : 228, label: lang === 'en' ? `Supply${wrap}(~0.7 V floor)` : `工作電壓${wrap}(止步 ~0.7V)` }
+        ];
+        // 右側晶片小圖：線寬越小電晶體越密，功率密度越高底色越熱（對數刻度，10 ~ 4000 W/cm²）
+        const heat = Math.min(1, Math.log(powerDensity / 10) / Math.log(400));
+        const mix = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+        const chipFill = heat < 0.5 ? mix('#dbe3ea', '#fed7aa', heat * 2) : mix('#fed7aa', '#fb923c', heat * 2 - 1);
+        const grid = Math.round(3 + 10 * Math.log(180 / nodeLg) / Math.log(90)), cell = 78 / grid;
+        const waves = Math.round(heat * 6);
+        const hot = '#c2410c', ok = '#0f766e', tone = isPowerWall ? hot : ok, toneInk = isPowerWall ? '#9a3412' : ok;
 
-      viewportHtml = `
-        <svg viewBox="0 0 800 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? "Dennard Scaling Breakdown Curve Live Engine" : "Dennard 縮放與功耗變化圖"}">
+        // 右側欄的位置：寬版由上到下；窄版晶片在左、兩條長條在右，和滑桿同時看得到
+        const p = narrow ? { x: 4, y: 354, w: 392, h: 164, tx: 250, ty: 374, ch: [59, 385], bl: 116, bw: 268, d: 412, k: 412, by: 418, e: 454, v: 454, gy: 460, s: [16, 'start', 510], f: [384, 'end', 510] }
+          : { x: 600, y: 12, w: 190, h: 366, tx: 695, ty: 32, ch: [695, 103], bl: 612, bw: 166, d: 212, k: 247, by: 218, e: 266, v: 283, gy: 289, s: [695, 'middle', 341], f: [695, 'middle', 361] };
+        const [chx, chy] = p.ch, br = p.bl + p.bw, gauge = w => p.bl + p.bw * Math.log(w / 10) / Math.log(400);
+        return `
           <!-- 縮放終結之後的年代 -->
           <rect x="${n1(wall)}" y="44" width="${n1(X(2025) - wall)}" height="266" fill="#fff1e6"/>
-          <path d="M50,40 V310 H${X(2025) + 6}" fill="none" stroke="#5b6b80" stroke-width="1.6"/>
-          <path d="M46.5,42 L50,33 L53.5,42 Z" fill="#5b6b80"/>
-          ${tx(36, 24, lang === 'en' ? "Normalized metrics (log scale)" : "標準化指標 (Log Scale)", '#475569')}
-          ${tx((50 + X(2025)) / 2, 368, lang === 'en' ? "Year / node" : "年份 / 節點", '#475569', 'middle')}
+          <path d="M${ax},40 V310 H${X(2025) + 6}" fill="none" stroke="#5b6b80" stroke-width="1.6"/>
+          <path d="M${ax - 3.5},42 L${ax},33 L${ax + 3.5},42 Z" fill="#5b6b80"/>
+          ${tx(narrow ? 4 : 36, 24, lang === 'en' ? "Normalized metrics (log scale)" : "標準化指標 (Log Scale)", '#475569')}
+          ${tx(narrow ? 322 : (ax + X(2025)) / 2, narrow ? 338 : 368, lang === 'en' ? "Year / node" : "年份 / 節點", '#475569', narrow ? 'start' : 'middle')}
           ${[['1985', '1.5µm'], ['1995', '350nm'], ['2005', '65nm'], ['2015', '14nm'], ['2025', '2nm']].map(([y, node]) => `
             <path d="M${X(+y)},310 v6" fill="none" stroke="#46566c" stroke-width="1.5"/>
             ${tx(X(+y), 330, y, '#334155', 'middle')}${tx(X(+y), 346, node, '#475569', 'middle')}`).join('')}
@@ -183,34 +199,39 @@ export function renderProcessScalingObject(container, lang = 'zh') {
           <!-- 2006 年起電壓不再跟著尺寸縮小 -->
           <path d="M${n1(wall)},44 V310" fill="none" stroke="${hot}" stroke-width="2" stroke-dasharray="6 4"/>
           ${tx(wall - 8, 60, lang === 'en' ? "Dennard ends" : "Dennard 縮放終結", '#9a3412', 'end', 800)}
-          ${curves.map(c => `<path d="${c.d}" fill="none" stroke="${c.c}" stroke-width="2.6" stroke-linejoin="round"${c.dash ? ' stroke-dasharray="5 4"' : ''}/><text class="ch14-curve-label" x="${X(2025) + 12}" y="${c.y}" fill="${c.c === '#b45309' ? '#9a3412' : c.c}" font-size="13" font-weight="700">${c.label}</text>`).join('')}
+          ${curves.map(c => `<path d="${c.d}" fill="none" stroke="${c.c}" stroke-width="2.6" stroke-linejoin="round"${c.dash ? ' stroke-dasharray="5 4"' : ''}/><text class="ch14-curve-label" x="${X(2025) + (narrow ? 10 : 12)}" y="${c.y}" fill="${c.c === '#b45309' ? '#9a3412' : c.c}" font-size="13" font-weight="700">${narrow ? svgTextLines(c.label, X(2025) + (narrow ? 10 : 12), c.y, 16) : c.label}</text>`).join('')}
 
           <!-- 滑桿目前選的工作點 -->
-          <path d="M${n1(mx)},${n1(my)} V310 M50,${n1(my)} H${n1(mx)}" fill="none" stroke="#0f172a" stroke-width="1" stroke-dasharray="2 3"/>
+          <path d="M${n1(mx)},${n1(my)} V310 M${ax},${n1(my)} H${n1(mx)}" fill="none" stroke="#0f172a" stroke-width="1" stroke-dasharray="2 3"/>
           <circle cx="${n1(mx)}" cy="${n1(my)}" r="5.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.4"/>
           <rect x="${n1(mx - 26)}" y="289" width="52" height="19" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>${tx(mx, 303, `${nodeLg} nm`, '#0f172a', 'middle', 700)}
-          <rect x="53" y="${n1(my - 9.5)}" width="52" height="19" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>${tx(79, my + 4.5, `${vdd.toFixed(2)} V`, '#0f172a', 'middle', 700)}
+          <rect x="${ax + 3}" y="${n1(my - 9.5)}" width="52" height="19" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>${tx(ax + 29, my + 4.5, `${vdd.toFixed(2)} V`, '#0f172a', 'middle', 700)}
 
           <!-- 右側：晶片小圖、功耗組成、功率密度 -->
-          <rect x="600" y="12" width="190" height="366" rx="6" fill="#ffffff" stroke="${tone}" stroke-width="1.6"/>
-          ${tx(695, 32, lang === 'en' ? "Teaching-model power split" : "教學模型功耗組成", '#0f172a', 'middle', 750)}
-          <text x="695" y="49" text-anchor="middle" fill="#475569" font-size="13">${svgTextLines(lang === 'en' ? "Illustrative example,\nnot measured data" : "示意例值，\n非實測數據", 695, 49, 16)}</text>
-          ${Array.from({ length: waves }, (_, i) => `<path d="M${n1(695 + (i - (waves - 1) / 2) * 16)},98 c-5,-5 5,-10 0,-16" fill="none" stroke="${hot}" stroke-width="1.8" stroke-linecap="round"/>`).join('')}
-          <rect x="650" y="103" width="90" height="90" rx="3" fill="${chipFill}" stroke="#475569" stroke-width="1.4"/>
-          ${Array.from({ length: grid * grid }, (_, i) => `<rect x="${n1(656 + (i % grid) * cell + cell * 0.2)}" y="${n1(109 + Math.floor(i / grid) * cell + cell * 0.2)}" width="${n1(cell * 0.6)}" height="${n1(cell * 0.6)}" fill="#5b6b80"/>`).join('')}
+          <rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="#ffffff" stroke="${tone}" stroke-width="1.6"/>
+          ${tx(p.tx, p.ty, lang === 'en' ? "Teaching-model power split" : "教學模型功耗組成", '#0f172a', 'middle', 750)}
+          <text x="${p.tx}" y="${p.ty + 17}" text-anchor="middle" fill="#475569" font-size="13">${svgTextLines(lang === 'en' ? `Illustrative example,${narrow ? ' ' : '\n'}not measured data` : `示意例值，${narrow ? '' : '\n'}非實測數據`, p.tx, p.ty + 17, 16)}</text>
+          ${Array.from({ length: waves }, (_, i) => `<path d="M${n1(chx + (i - (waves - 1) / 2) * 16)},${chy - 5} c-5,-5 5,-10 0,-16" fill="none" stroke="${hot}" stroke-width="1.8" stroke-linecap="round"/>`).join('')}
+          <rect x="${chx - 45}" y="${chy}" width="90" height="90" rx="3" fill="${chipFill}" stroke="#475569" stroke-width="1.4"/>
+          ${Array.from({ length: grid * grid }, (_, i) => `<rect x="${n1(chx - 39 + (i % grid) * cell + cell * 0.2)}" y="${n1(chy + 6 + Math.floor(i / grid) * cell + cell * 0.2)}" width="${n1(cell * 0.6)}" height="${n1(cell * 0.6)}" fill="#5b6b80"/>`).join('')}
           <!-- 動態與漏電的比例：總長固定 -->
-          ${tx(612, 212, `${lang === 'en' ? "Dynamic:" : "動態:"} ${dynPercent}%`, ok, 'start', 700)}
-          ${tx(778, 247, `${lang === 'en' ? "Leakage:" : "漏電:"} ${leakPercent}%`, '#be185d', 'end', 700)}
-          <rect x="612" y="218" width="166" height="14" fill="#fbcfe8" stroke="#be185d" stroke-width="1.2"/>
-          <rect x="612" y="218" width="${n1(166 * dynPercent / 100)}" height="14" fill="#99f6e4" stroke="${ok}" stroke-width="1.2"/>
+          ${tx(p.bl, p.d, `${lang === 'en' ? "Dynamic:" : "動態:"} ${dynPercent}%`, ok, 'start', 700)}
+          ${tx(br, p.k, `${lang === 'en' ? "Leakage:" : "漏電:"} ${leakPercent}%`, '#be185d', 'end', 700)}
+          <rect x="${p.bl}" y="${p.by}" width="${p.bw}" height="14" fill="#fbcfe8" stroke="#be185d" stroke-width="1.2"/>
+          <rect x="${p.bl}" y="${p.by}" width="${n1(p.bw * dynPercent / 100)}" height="14" fill="#99f6e4" stroke="${ok}" stroke-width="1.2"/>
           <!-- 功率密度：對數刻度，兩個刻度是模型用到的 40 與 80 -->
-          ${tx(612, 266, lang === 'en' ? "Model estimate:" : "模型估算：", '#475569')}
-          ${tx(778, 283, `${powerDensity} W/cm²`, toneInk, 'end', 800)}
-          <rect x="612" y="289" width="166" height="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
-          <rect x="612" y="289" width="${n1(gauge(Math.max(10, powerDensity)) - 612)}" height="10" fill="${tone}"/>
-          ${[40, 80].map(v => `<path d="M${n1(gauge(v))},286 V303" fill="none" stroke="#0f172a" stroke-width="1.4"/>${tx(gauge(v), 316, v, '#334155', 'middle')}`).join('')}
-          ${tx(695, 341, isPowerWall ? (lang === 'en' ? 'Model condition met' : '符合模型條件') : (lang === 'en' ? 'Model condition unmet' : '未符合模型條件'), toneInk, 'middle', 750)}
-          ${tx(695, 361, `${lang === 'en' ? "Model frequency:" : "模型頻率："} ~${fGhz.toFixed(1)} GHz`, '#475569', 'middle')}
+          ${tx(p.bl, p.e, lang === 'en' ? "Model estimate (log scale):" : "模型估算（對數刻度）：", '#475569')}
+          ${tx(br, p.v, `${powerDensity} W/cm²`, toneInk, 'end', 800)}
+          <rect x="${p.bl}" y="${p.gy}" width="${p.bw}" height="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+          <rect x="${p.bl}" y="${p.gy}" width="${n1(gauge(Math.max(10, powerDensity)) - p.bl)}" height="10" fill="${tone}"/>
+          ${[40, 80].map(v => `<path d="M${n1(gauge(v))},${p.gy - 3} v17" fill="none" stroke="#0f172a" stroke-width="1.4"/>${tx(gauge(v), p.gy + 27, v, '#334155', 'middle')}`).join('')}
+          ${tx(p.s[0], p.s[2], isPowerWall ? (lang === 'en' ? 'Model condition met' : '符合模型條件') : (lang === 'en' ? 'Model condition unmet' : '未符合模型條件'), toneInk, p.s[1], 750)}
+          ${tx(p.f[0], p.f[2], `${lang === 'en' ? "Model frequency:" : "模型頻率："} ~${fGhz.toFixed(1)} GHz`, '#475569', p.f[1])}`;
+      };
+
+      viewportHtml = `
+        <svg viewBox="0 0 800 390" data-phone="0 10 400 510" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? "Dennard Scaling Breakdown Curve Live Engine" : "Dennard 縮放與功耗變化圖"}">
+          ${both(dennard)}
         </svg>
       `;
 
@@ -239,45 +260,60 @@ export function renderProcessScalingObject(container, lang = 'zh') {
       // density 模式
       // 4.5.0：三個標準單元用同一個比例（0.345 px / nm）站在同一條基線上，高度就是 810 : 240 : 110。
       // 寬度取三個 CPP（與上一個分頁的例值相同）。前兩代的電源軌佔住上下兩緣；5T 的電源軌搬到矽的背面，正面五條都是訊號線。
-      const nm = 0.345, base = 334, zoom = 4;
-      const cells = [
-        { x: 122, t: 9, p: 90, cpp: 115, name: lang === 'en' ? '9-Track (28nm)' : '9 軌標準單元（28nm）' },
-        { x: 318, t: 6, p: 40, cpp: 57, name: lang === 'en' ? '6-Track (7nm/5nm)' : '6 軌標準單元（7nm/5nm）' },
-        { x: 474, t: 5, p: 22, cpp: 48, name: lang === 'en' ? "N2/A16: 5T example" : "N2/A16：5T 示意", back: true }
-      ];
-      const drawCell = (c, k, left, bottom) => { // k：px / nm
-        const h = c.t * c.p * k, w = 3 * c.cpp * k, lw = c.p * k * 0.5, y0 = bottom - h;
-        const tracks = c.back ? Array.from({ length: c.t }, (_, i) => y0 + (i + 0.5) * c.p * k) : Array.from({ length: c.t - 1 }, (_, i) => y0 + (i + 1) * c.p * k);
-        const rail = y => `<rect x="${n1(left)}" y="${n1(y - lw * 0.7)}" width="${n1(w)}" height="${n1(lw * 1.4)}" fill="#c2410c" stroke="#7c2d12" stroke-width="1"/>`;
-        return `<rect x="${n1(left)}" y="${n1(y0)}" width="${n1(w)}" height="${n1(h)}" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
-          ${[0, 1, 2].map(i => rc('gate', left + (i + 0.5) * c.cpp * k - c.cpp * k * 0.14, y0, c.cpp * k * 0.28, h, 0, 0.8)).join('')}
-          ${tracks.map(y => rc('cu', left, y - lw / 2, w, lw, 0, 0.8)).join('')}${c.back ? '' : rail(y0) + rail(bottom)}`;
-      };
-      const [c1, , c3] = cells, zk = nm * zoom, zw = 3 * c3.cpp * zk, zh = c3.t * c3.p * zk, zx = 776 - zw, zy = 66;
-      const sLeft = c3.x - 1.5 * c3.cpp * nm, sTop = base - c3.t * c3.p * nm, secY = zy + zh + 34;
+      const nm = 0.345, zoom = 4;
+      const drawDensity = narrow => {
+        const base = narrow ? 304 : 334, wrap = narrow ? '\n' : ' ';
+        const cells = [
+          { x: narrow ? 80 : 122, t: 9, p: 90, cpp: 115, name: lang === 'en' ? '9-Track (28nm)' : '9 軌標準單元（28nm）' },
+          { x: narrow ? 226 : 318, t: 6, p: 40, cpp: 57, name: lang === 'en' ? '6-Track (7nm/5nm)' : '6 軌標準單元（7nm/5nm）' },
+          { x: narrow ? 335 : 474, t: 5, p: 22, cpp: 48, name: lang === 'en' ? "N2/A16: 5T example" : "N2/A16：5T 示意", back: true }
+        ];
+        const drawCell = (c, k, left, bottom) => { // k：px / nm
+          const h = c.t * c.p * k, w = 3 * c.cpp * k, lw = c.p * k * 0.5, y0 = bottom - h;
+          const tracks = c.back ? Array.from({ length: c.t }, (_, i) => y0 + (i + 0.5) * c.p * k) : Array.from({ length: c.t - 1 }, (_, i) => y0 + (i + 1) * c.p * k);
+          const rail = y => `<rect x="${n1(left)}" y="${n1(y - lw * 0.7)}" width="${n1(w)}" height="${n1(lw * 1.4)}" fill="#c2410c" stroke="#7c2d12" stroke-width="1"/>`;
+          return `<rect x="${n1(left)}" y="${n1(y0)}" width="${n1(w)}" height="${n1(h)}" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+            ${[0, 1, 2].map(i => rc('gate', left + (i + 0.5) * c.cpp * k - c.cpp * k * 0.14, y0, c.cpp * k * 0.28, h, 0, 0.8)).join('')}
+            ${tracks.map(y => rc('cu', left, y - lw / 2, w, lw, 0, 0.8)).join('')}${c.back ? '' : rail(y0) + rail(bottom)}`;
+        };
+        const [c1, , c3] = cells, zk = nm * zoom, zw = 3 * c3.cpp * zk, zh = c3.t * c3.p * zk, zx = (narrow ? 396 : 776) - zw, zy = narrow ? 386 : 66;
+        const sLeft = c3.x - 1.5 * c3.cpp * nm, sTop = base - c3.t * c3.p * nm, sBase = narrow ? base : sTop;
+        // 切面沿兩條閘極之間（源極／汲極）切開：寬度等於單元高度，五條金屬線的間距和俯視圖相同
+        const cutX = zx + c3.cpp * zk, pitch = c3.p * zk, secX = narrow ? 14 : zx + (zw - zh) / 2, secY = narrow ? 406 : zy + zh + 34, wire = i => secX + pitch * (i + 0.5);
+        const epiW = pitch * 1.5, epiL = wire(0.5) - epiW / 2, epiR = wire(3.5) - epiW / 2, viaX = wire(3.5);
 
-      viewportHtml = `
-        <svg viewBox="0 0 800 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? "Standard Cell Track Height and Density Calculation" : "標準單元軌道高度與密度計算"}">
-          ${tx(24, 28, lang === 'en' ? "Standard cell height = track count × metal pitch (M1P)" : "邏輯標準單元高度 (Cell Height) = Track 軌道數 × Metal Pitch (M1P)", '#0f172a', 'start', 750)}
-          <path d="M24,${base} H${zx - 22}" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+        return `
+          ${tx(narrow ? 166 : 24, narrow ? 78 : 28, lang === 'en' ? `Standard cell height${wrap}= track count × metal pitch (M1P)` : `邏輯標準單元高度 (Cell Height)${wrap}= Track 軌道數 × Metal Pitch (M1P)`, '#0f172a', 'start', 750)}
+          <path d="M${narrow ? 4 : 24},${base} H${narrow ? 396 : zx - 22}" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
           ${cells.map(c => {
             const h = c.t * c.p * nm, w = 3 * c.cpp * nm, left = c.x - w / 2;
+            const ny = !narrow ? 364 : c === c1 ? base + 28 : base - h - (c === c3 ? 45 : 58); // 窄版的矮單元名稱寫在單元上方，下方留給放大圖
             return `${drawCell(c, nm, left, base)}
             ${dim(left - 14, base - h, left - 14, base)}
-            ${tx(c.x, 364, c.name, '#0f172a', 'middle', 750)}
-            <text x="${c.x}" y="384" text-anchor="middle" fill="#0f766e" font-size="13" font-weight="700">${svgTextLines(`${lang === 'en' ? 'Cell Height' : '單元高度'}\n= ${c.t} × ${c.p} = ${c.t * c.p} nm`, c.x, 384, 17)}</text>`;
+            ${tx(c.x, ny, c.name, '#0f172a', 'middle', 750)}
+            <text x="${c.x}" y="${ny + 20}" text-anchor="middle" fill="#0f766e" font-size="13" font-weight="700">${svgTextLines(`${lang === 'en' ? 'Cell Height' : '單元高度'}\n= ${c.t} × ${c.p} = ${c.t * c.p} nm`, c.x, ny + 20, 17)}</text>`;
           }).join('')}
           ${lead(`M${n1(c1.x + 1.5 * c1.cpp * nm + 2)},${n1(base - c1.t * c1.p * nm)} h16`)}${tx(c1.x + 1.5 * c1.cpp * nm + 22, base - c1.t * c1.p * nm + 4, lang === 'en' ? 'Power rail' : '電源軌', '#9a3412', 'start', 700)}
 
-          <!-- 最小的單元放大：上面是俯視，下面是切面 -->
-          ${lead(`M${n1(sLeft)},${n1(sTop)} L${n1(zx)},${zy} M${n1(sLeft + 3 * c3.cpp * nm)},${base} L${n1(zx)},${n1(zy + zh)}`)}
+          <!-- 最小的單元放大：一張是俯視，一張是切面 -->
+          ${lead(`M${n1(sLeft)},${n1(sBase)} L${n1(zx)},${zy} M${n1(sLeft + 3 * c3.cpp * nm)},${base} L${n1(narrow ? zx + zw : zx)},${n1(narrow ? zy : zy + zh)}`)}
           ${drawCell(c3, zk, zx, zy + zh)}
-          ${rc('ox', zx, secY - 7, zw, 27)}
-          ${Array.from({ length: c3.t }, (_, i) => rc('cu', zx + zw * (i + 0.5) / c3.t - 9, secY, 18, 12)).join('')}
-          ${rc('si', zx, secY + 20, zw, 20)}
-          <rect x="${n1(zx + zw / 2 - 7)}" y="${secY + 30}" width="14" height="24" fill="#c2410c" stroke="#7c2d12" stroke-width="1"/>
-          <rect x="${n1(zx)}" y="${secY + 52}" width="${n1(zw)}" height="18" fill="#c2410c" stroke="#7c2d12" stroke-width="1"/>
-          ${tx(zx + zw / 2, secY + 90, lang === 'en' ? "BSPDN example (unverified)" : "背面供電示意（未核實）", '#9a3412', 'middle', 700)}
+          <path d="M${n1(cutX)},${n1(zy + zh + 6)} V${zy - 6}" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="8 3 2 3"/>
+          ${lead(narrow ? `M${n1(cutX)},${n1(zy + zh + 8)} V${secY + 147} H${n1(secX + zh / 2)} V${secY + 137}` : `M${n1(cutX)},${n1(zy + zh + 8)} V${secY - 9}`)}
+          ${rc('ox', secX, secY - 7, zh, 56)}
+          ${Array.from({ length: c3.t }, (_, i) => rc('cu', wire(i) - pitch / 4, secY, pitch / 2, 13)).join('')}
+          ${rc('w', wire(1) - 5, secY + 13, 10, 13)}
+          ${rc('si', secX, secY + 49, zh, 32)}
+          ${rc('epi', epiL, secY + 26, epiW, 23)}${rc('epi', epiR, secY + 26, epiW, 23)}
+          <!-- 背面的電源孔穿過整片矽，頂到其中一塊源極／汲極的底面 -->
+          ${rc('rail', viaX - 7, secY + 49, 14, 44)}
+          ${rc('rail', secX, secY + 92, zh, 18)}
+          ${tx(secX + zh / 2, secY + 130, lang === 'en' ? "BSPDN example (unverified)" : "背面供電示意（未核實）", '#9a3412', 'middle', 700)}`;
+      };
+
+      viewportHtml = `
+        <svg viewBox="0 0 800 410" data-phone="0 14 400 546" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lang === 'en' ? "Standard Cell Track Height and Density Calculation" : "標準單元軌道高度與密度計算"}">
+          ${both(drawDensity)}
         </svg>
       `;
 

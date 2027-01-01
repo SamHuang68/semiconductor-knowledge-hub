@@ -2,16 +2,17 @@
 // 章節頁經 section-diagrams.js 的 loadSectionDiagrams 只載入本章這一檔。
 import { box, shape, dot, line, go, axes, plot, heat, WARM } from './scenes.js';
 import {
-  INK, INK_2, MUTED, LINE, TEAL, TEAL_L, TEAL_XL, BLUE, BLUE_L, AMBER, RED, SI, LIGHT, tools, COPPER, DIE_C,
+  INK, INK_2, MUTED, LINE, TEAL, TEAL_L, TEAL_XL, BLUE, BLUE_L, AMBER, RED, SI, LIGHT, tools, COPPER,
   card, tick, textW
 } from './shared.js';
 
 
-// 標準元件俯視：直的是閘極，橫的是金屬軌道，上下邊是電源軌；高度等於軌道數乘軌道間距（所有圖共用同一種畫法）
+// 標準元件俯視：直的是閘極，橫的是金屬軌道，上下邊是電源軌；高度等於軌道數乘軌道間距（所有圖共用同一種畫法）。
+// 有電源軌時上下各讓出一條給電源，訊號線置中（7.5T 才不會碰到上面的電源軌）；電源移到背面（rails = false）時每一條軌道都是訊號線
 const stdCell = (x, bottom, w, n, tp, gates = 3, rails = true) => {
-  const h = n * tp, gp = w / gates;
+  const h = n * tp, gp = w / gates, count = rails ? Math.ceil(n) - 1 : n, first = rails ? (n - count + 1) / 2 : 0.5;
   return box(['#ffffff', '#334155'], x, bottom - h, w, h) + Array.from({ length: gates }, (_, i) => box('gate', x + gp * (i + 0.5) - gp * 0.16, bottom - h + 1, gp * 0.32, h - 2, 0, 0.8)).join('')
-    + Array.from({ length: Math.ceil(n) - 1 }, (_, i) => box('cu', x + 3, bottom - (i + 1) * tp - tp * 0.21, w - 6, tp * 0.42, 0.5, 0.7)).join('')
+    + Array.from({ length: count }, (_, i) => box('cu', x + 3, bottom - (first + i) * tp - tp * 0.21, w - 6, tp * 0.42, 0.5, 0.7)).join('')
     + (!rails ? '' : [bottom - h, bottom].map(y => box(['#c2410c', '#7c2d12'], x - 2, y - tp * 0.32, w + 4, tp * 0.64, 0.5, 0.8)).join(''));
 };
 
@@ -19,61 +20,69 @@ const stdCell = (x, bottom, w, n, tp, gates = 3, rails = true) => {
 // 剛好大致填滿原長方形（技術審查修正：正方形放不下兩個 0.7 倍的正方形）。中間是節點名稱的對數軸；
 // 下方的圖共用同一條橫軸：青線是名稱，灰線是實際尺寸，早期重疊，後來實際尺寸變緩、兩線分開（4.5.0 取代五張文字卡；
 // 分開的位置正文沒寫，只是示意，不標年代也不標節點）
+// 手機另畫一份窄版（4.9.0）：同一個函式，只換位置：縮小的三格排成 A → B、往下是 C；下方的圖收成 344 寬，看得到兩線分開
 function nodeShrink(spec, en, kit) {
-  const { L, t, para, breakAt, arrow, mark } = tools(spec, en, kit);
-  const W = 120, H = 85, k = 0.7;
+  const wide = shrinkArt(spec, en, kit, false), slim = shrinkArt(spec, en, kit, true);
+  return { svg: `<g class="wide-only">${wide.svg}</g><g class="phone-only" transform="translate(0 1000)">${slim.svg}</g>`, height: wide.height, phone: `0 1000 344 ${slim.height}` };
+}
+function shrinkArt(spec, en, kit, slim) {
+  const { L, t, para, lines, breakAt, arrow, mark } = tools(spec, en, kit);
+  const W = slim ? 108 : 120, H = W / 1.4118, k = 0.7;
   // 閘極的長寬都按外框比例，縮小時一起變成 0.7 倍（審查意見）
   const gate = (x, y, w, h, vertical) => (vertical ? box('dopN', x + w * 0.2, y + h * 0.1, w * 0.6, h * 0.8) + box('gate', x + w * 0.05, y + h * 0.4, w * 0.9, h * 0.2)
     : box('dopN', x + w * 0.1, y + h * 0.2, w * 0.8, h * 0.6) + box('gate', x + w * 0.4, y + h * 0.05, w * 0.2, h * 0.9));
   const cell = (x, y, w, h, vertical) => box('si', x, y, w, h) + gate(x, y, w, h, vertical);
-  const ghost = x => `<rect x="${x}" y="${top + 10}" width="${W}" height="${H}" fill="#ffffff" stroke="${MUTED}" stroke-dasharray="4 3"/>`;
+  const ghost = (x, y) => `<rect x="${x}" y="${y}" width="${W}" height="${H.toFixed(1)}" fill="#ffffff" stroke="${MUTED}" stroke-dasharray="4 3"/>`;
   let svg = '';
-  const top = 18;
+  const top = slim ? 12 : 18, ax = slim ? 26 : 48, bx = slim ? 192 : 240, cx = slim ? 192 : 448;
   // A：原尺寸
-  svg += mark(18, top, 'A') + cell(48, top + 10, W, H, false);
+  svg += mark(ax - (slim ? 16 : 30), top, 'A') + cell(ax, top + 10, W, H, false);
   // B：長和寬都乘以 0.7，左下對齊；差額虛線
-  const bx = 240;
-  svg += mark(bx - 12, top, 'B') + ghost(bx) + cell(bx, top + 10 + H - H * k, W * k, H * k, false);
+  svg += mark(bx - (slim ? 16 : 12), top, 'B') + ghost(bx, top + 10) + cell(bx, top + 10 + H - H * k, W * k, H * k, false);
+  const ty = top + H + (slim ? 28 : 30);
+  const times = para(bx + W / 2 - (slim ? 8 : 0), ty, L('times07'), 190, 11.5, INK, 'middle', 700);
+  const half = para(bx + W / 2 - (slim ? 8 : 0), ty + times.height, L('half'), 190, 11.5, TEAL, 'middle', 700);
   // C：原尺寸裡並排兩個縮小後轉 90 度的長方形
-  const cx = 448;
-  svg += mark(cx - 12, top, 'C') + ghost(cx) + cell(cx, top + 10 + (H - W * k), H * k, W * k, true) + cell(cx + H * k, top + 10 + (H - W * k), H * k, W * k, true)
+  const cy = slim ? ty + times.height + half.height + 26 : top;
+  svg += mark(cx - (slim ? 16 : 12), cy, 'C') + ghost(cx, cy + 10) + cell(cx, cy + 10 + (H - W * k), H * k, W * k, true) + cell(cx + H * k, cy + 10 + (H - W * k), H * k, W * k, true)
     // 旋轉符號：C 格是 B 格縮小後的長方形轉 90 度
-    + `<path d="M${cx + W + 22} ${top + 44} a10 10 0 1 1 -8 -10" fill="none" stroke="${TEAL}" stroke-width="1.6"/><path d="M${cx + W + 14} ${top + 34} l6 -4 l1 7 z" fill="${TEAL}"/>`;
-  const ty = top + H + 30;
-  const times = para(bx + W / 2, ty, L('times07'), 190, 11.5, INK, 'middle', 700);
-  const half = para(bx + W / 2, ty + times.height, L('half'), 190, 11.5, TEAL, 'middle', 700);
-  const twice = para(cx + W / 2, ty, L('twice'), 180, 11.5, INK, 'middle', 700);
-  svg += times.svg + half.svg + twice.svg + arrow(178, top + 52, 228, top + 52, TEAL, 2) + arrow(372, top + 52, 432, top + 52, TEAL, 2);
-  const y = ty + Math.max(times.height + half.height, twice.height) + 14;
+    + `<path d="M${cx + W + 22} ${cy + 44} a10 10 0 1 1 -8 -10" fill="none" stroke="${TEAL}" stroke-width="1.6"/><path d="M${cx + W + 14} ${cy + 34} l6 -4 l1 7 z" fill="${TEAL}"/>`;
+  const twice = slim ? breakAt(cx - 24, cy + 48, L('twice'), '放進', 150, 11.5, INK, 'end', 700) : para(cx + W / 2, ty, L('twice'), 180, 11.5, INK, 'middle', 700);
+  svg += times.svg + half.svg + twice.svg + (slim ? arrow(ax + W + 8, top + 48, bx - 8, top + 48, TEAL, 2) + arrow(bx + W / 2, cy - 18, bx + W / 2, cy + 4, TEAL, 2)
+    : arrow(178, top + 52, 228, top + 52, TEAL, 2) + arrow(372, top + 52, 432, top + 52, TEAL, 2));
+  const y = slim ? cy + 10 + H + 16 : ty + Math.max(times.height + half.height, twice.height) + 14;
   // 節點名稱放在由左往右遞減的對數軸上：主節點實心點、數字在上；半世代空心點、數字在下。
   // 每代 0.7 倍的主節點在對數軸上大致等距（技術審查修正：不畫色帶與分界）
-  const X = v => 40 + (Math.log(180) - Math.log(v)) / Math.log(60) * 540, ya = y + 46, hw = textW(L('halfNode'), 11);
-  svg += `<path d="M16 ${y - 4} H624" stroke="${LINE}"/>` + t(16, y + 15, L('names'), 12, TEAL, 'start', 700)
-    + `<circle cx="${(614 - hw).toFixed(1)}" cy="${y + 11}" r="3.5" fill="#ffffff" stroke="${TEAL}" stroke-width="1.4"/>` + t(624, y + 15, L('halfNode'), 11, INK_2, 'end')
-    + arrow(26, ya, 604, ya, INK_2, 1.2);
+  const x0 = slim ? 14 : 40, xw = slim ? 290 : 540, x1 = x0 + xw, right = slim ? 342 : 624, left = slim ? 2 : 16;
+  const X = v => x0 + (Math.log(180) - Math.log(v)) / Math.log(60) * xw, at = f => x0 + f * xw, ya = y + 46, hw = textW(L('halfNode'), 11);
+  svg += `<path d="M${left} ${y - 4} H${right}" stroke="${LINE}"/>` + t(left, y + 15, L('names'), 12, TEAL, 'start', 700)
+    + `<circle cx="${(right - 10 - hw).toFixed(1)}" cy="${y + 11}" r="3.5" fill="#ffffff" stroke="${TEAL}" stroke-width="1.4"/>` + t(right, y + 15, L('halfNode'), 11, INK_2, 'end')
+    + arrow(slim ? 4 : 26, ya, slim ? 334 : 604, ya, INK_2, 1.2);
   // 下方的圖：橫軸位置沿用 X，名稱線由左上到右下
-  const c0 = ya + 34, ch = 160, N = x => c0 + ((x - 40) / 540) * ch, main = [180, 130, 90, 65, 45, 32, 22, 14, 10, 7, 5, 3];
+  const c0 = ya + 34, ch = slim ? (en ? 236 : 196) : 160, N = x => c0 + ((x - x0) / xw) * ch, main = [180, 130, 90, 65, 45, 32, 22, 14, 10, 7, 5, 3], big = slim ? 3.6 : 4.5, small = slim ? 2.7 : 3.5;
   svg += main.map(v => `<path d="M${X(v).toFixed(1)} ${ya + 5} V${(N(X(v)) - 4).toFixed(1)}" stroke="#e2e8f0"/>`).join('');
-  main.forEach(v => { svg += `<circle cx="${X(v).toFixed(1)}" cy="${ya}" r="4.5" fill="${TEAL}"/>` + t(X(v).toFixed(1), ya - 9, L(`n${v}`), 11, INK, 'middle', 600); });
-  [40, 28, 20, 12].forEach(v => { svg += `<circle cx="${X(v).toFixed(1)}" cy="${ya}" r="3.5" fill="#ffffff" stroke="${TEAL}" stroke-width="1.4"/>` + t(X(v).toFixed(1), ya + 18, L(`h${v}`), 11, INK_2); });
+  main.forEach(v => { svg += `<circle cx="${X(v).toFixed(1)}" cy="${ya}" r="${big}" fill="${TEAL}"/>` + t(X(v).toFixed(1), ya - 9, L(`n${v}`), 11, INK, 'middle', 600); });
+  [40, 28, 20, 12].forEach(v => { svg += `<circle cx="${X(v).toFixed(1)}" cy="${ya}" r="${small}" fill="#ffffff" stroke="${TEAL}" stroke-width="1.4"/>` + t(X(v).toFixed(1), ya + 18, L(`h${v}`), 11, INK_2); });
   svg += t(X(3) + 10, ya - 9, L('nm'), 11, INK, 'start', 600);
-  const xs = 232, ys = N(xs), ye = N(xs) + 22;
-  svg += `<path d="M${xs} ${ys} C${xs + 70} ${ys + 18}, ${xs + 160} ${ye - 2}, 580 ${ye} L580 ${N(580)} Z" fill="#fff4ea"/>`
-    + `<path d="M36 ${c0 - 5} L${xs - 4} ${ys - 5} C${xs + 70} ${ys + 14}, ${xs + 160} ${ye - 2}, 580 ${ye}" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round"/>`
-    + `<path d="M40 ${c0} L580 ${N(580)}" stroke="${TEAL}" stroke-width="3" stroke-linecap="round"/>` + `<path d="M580 ${N(580)} l26 6.7" stroke="${TEAL}" stroke-width="2.4" stroke-dasharray="4 4"/>`
+  const xs = at(0.3556), ys = N(xs), ye = ys + 22, c1 = xs + xw * 0.1296, c2 = xs + xw * 0.2963;
+  svg += `<path d="M${xs} ${ys} C${c1} ${ys + 18}, ${c2} ${ye - 2}, ${x1} ${ye} L${x1} ${N(x1)} Z" fill="#fff4ea"/>`
+    + `<path d="M${x0 - 4} ${c0 - 5} L${xs - 4} ${ys - 5} C${c1} ${ys + 14}, ${c2} ${ye - 2}, ${x1} ${ye}" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round"/>`
+    + `<path d="M${x0} ${c0} L${x1} ${N(x1)}" stroke="${TEAL}" stroke-width="3" stroke-linecap="round"/>` + `<path d="M${x1} ${N(x1)} l26 ${(26 * ch / xw).toFixed(1)}" stroke="${TEAL}" stroke-width="2.4" stroke-dasharray="4 4"/>`
     + main.map(v => `<circle cx="${X(v).toFixed(1)}" cy="${N(X(v)).toFixed(1)}" r="3" fill="#ffffff" stroke="${TEAL}" stroke-width="1.6"/>`).join('');
-  const put = (x, yy, w, anchor, rows) => rows.forEach(([text, size, c, wt]) => { const p = breakAt(x, yy, text, '或是', w, size, c, anchor, wt); svg += p.svg; yy += p.height + 1; });
+  // 字加白邊，淡格線不從字中間穿過
+  const halo = text => text.replaceAll('<text ', '<text stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" ');
+  const put = (x, yy, w, anchor, rows) => rows.forEach(([text, size, c, wt]) => { const p = breakAt(x, yy, text, '或是', w, size, c, anchor, wt); svg += halo(p.svg); yy += p.height + 1; });
   // 早期：名稱和實際尺寸對得上（線的左下方）；每代 0.7 倍（線旁）；後來：結構變複雜、實際尺寸跟不上（灰線上方）；兩線之間：脫鉤
-  put(16, c0 + 72, en ? 210 : 190, 'start', [[L('agreed'), 12, INK, 700], [L('roughly'), 11, INK_2, 400], [L('shrink07'), 12, TEAL, 700]]);
-  put(610, c0 - (en ? 3 : -3), en ? 226 : 250, 'end', [[L('complex'), 12, INK, 700], [L('cantKeep'), 11, INK_2, 400]]);
-  svg += t(610, ye - 8, L('real'), 11.5, INK_2, 'end', 700);
-  const gx = 470;
-  svg += arrow(gx + 58, (ye + N(gx + 58)) / 2, gx + 58, ye + 4, RED, 1.6) + arrow(gx + 58, (ye + N(gx + 58)) / 2, gx + 58, N(gx + 58) - 4, RED, 1.6)
-    + para(gx + 50, ye + 19, L('apart'), 116, 12, RED, 'end', 700).svg;
+  put(left, slim ? N(en ? 160 : 176) + 20 : c0 + 72, slim ? (en ? 156 : 184) : en ? 210 : 190, 'start', [[L('agreed'), 12, INK, 700], [L('roughly'), 11, INK_2, 400], [L('shrink07'), 12, TEAL, 700]]);
+  put(slim ? x1 + 18 : 610, slim ? ya + 34 : c0 - (en ? 3 : -3), slim ? 190 : en ? 226 : 250, 'end', [[L('complex'), 12, INK, 700], [L('cantKeep'), 11, INK_2, 400]]);
+  svg += halo(t(slim ? x1 + 18 : 610, ye - 8, L('real'), 11.5, INK_2, 'end', 700));
+  const gx = slim ? x1 - 17 : 528, apart = L('apart');
+  svg += arrow(gx, (ye + N(gx)) / 2, gx, ye + 4, RED, 1.6) + arrow(gx, (ye + N(gx)) / 2, gx, N(gx) - 4, RED, 1.6)
+    + (slim ? lines(gx - 8, ye + 20, en ? apart.replace('The two ', 'The two|').replace('gradually ', 'gradually|').split('|') : [apart.slice(0, 5), apart.slice(5)], 12, RED, 'end', 700) : para(gx - 8, ye + 19, apart, 116, 12, RED, 'end', 700)).svg;
   // 名稱線的末端：改用「埃」命名，同樣只是代號。「也有公司」是主語，並非整個產業都改用埃（審查意見）
   const ang = en ? `${L('someCos')} ${L('angstrom')}` : `${L('someCos')}${L('angstrom')}`;
-  const a1 = para(0, 0, ang, 300, 12, INK, 'end', 700), a2 = para(0, 0, L('labelsOnly'), 300, 11), ay = N(580) + 24;
-  put(616, ay, 300, 'end', [[ang, 12, INK, 700], [L('labelsOnly'), 11, INK_2, 400]]);
+  const a1 = para(0, 0, ang, 300, 12, INK, 'end', 700), a2 = para(0, 0, L('labelsOnly'), 300, 11), ay = N(x1) + (slim ? (en ? 36 : 30) : 24);
+  put(slim ? 342 : 616, ay, 300, 'end', [[ang, 12, INK, 700], [L('labelsOnly'), 11, INK_2, 400]]);
   return { svg, height: Math.ceil(ay + a1.height + a2.height + 4) };
 }
 
@@ -152,29 +161,35 @@ function cppScale(spec, en, kit) {
   // 下段：DTCO 與 STCO 兩張卡。小標題由兩張卡的標籤組成（2.36.0 軌道數多一行標籤後，原本的 dtcoStco 標籤併入，畫面文字不變）
   const yd = Math.max(ay + 44, f2 + 20 + Math.max(...caps2.map(c => c.height)));
   svg += `<path d="M16 ${yd} H624" stroke="${LINE}"/>` + t(16, yd + 20, `${L('dtco')}${en ? '/' : '／'}${L('stco')}`, 12, INK, 'start', 800);
-  const cy = yd + 30, cw = 300;
+  const cy = yd + 30, cw = 300, tx = 104;
+  // 斜看的板子：頂面往右後方退，前緣與右緣畫出厚度
+  const slab = (m, side, x, yy, w, d, h) => shape(m, `M${x} ${yy}l${d} ${-d * 0.75}h${w}l${-d} ${d * 0.75}z`, 1) + shape(side, `M${x} ${yy}h${w}v${h}h${-w}zM${x + w} ${yy}l${d} ${-d * 0.75}v${h}l${-d} ${d * 0.75}z`, 1);
+  const chiplet = (x, yy, f, d) => slab([f, INK_2], [d, INK_2], x, yy, 19, 12, 4);
+  const PWR_C = ['#c2410c', '#7c2d12']; // 電源軌：與上面標準單元的電源軌同色
   const cardArt = [
-    // DTCO：電晶體下方的埋入電源軌（紅）
-    (x, y) => `<rect x="${x + 10}" y="${y + 22}" width="40" height="8" fill="${SI}" stroke="${INK_2}" stroke-width=".6"/>` + [16, 34].map(d => `<rect x="${x + d}" y="${y + 10}" width="8" height="12" rx="1" fill="#94a3b8" stroke="${INK_2}"/>`).join('') + `<rect x="${x + 10}" y="${y + 31}" width="40" height="5" fill="${WARM}"/>`,
-    // STCO：功能不同的小晶片放在同一片基底上
-    (x, y) => `<rect x="${x + 8}" y="${y + 28}" width="44" height="6" fill="${SI}" stroke="${INK_2}"/>` + [[10, DIE_C], [24, TEAL_L], [38, BLUE_L]].map(([d, f]) => `<rect x="${x + d}" y="${y + 14}" width="12" height="13" fill="${f}" stroke="${INK_2}"/>`).join('')
+    // DTCO：電源軌移到薄薄一層矽的下面，一根導孔由背面接到兩支閘極之間的源極；正面只剩訊號線（4.9.0 放大重畫，原本的電源軌沒有接到電晶體）
+    (x, y) => `<g transform="translate(${x} ${y})">` + box('ox', 0, 48, 90, 15, 0, 0.8) + box('si', 0, 36, 90, 12) + [[0, 15], [36, 18], [75, 15]].map(([d, w]) => box('dopN', d, 36, w, 9)).join('')
+      + [15, 54].map(d => box('hk', d, 33, 21, 3, 0, 0.8) + box('gate', d, 14, 21, 19)).join('') + [4, 80].map(d => box('cu', d, 8, 6, 28, 0, 0.9)).join('') + [0, 58].map(d => box('cu', d, 2, 32, 6, 1, 0.9)).join('')
+      + box(PWR_C, 41.5, 45, 7, 18, 0, 0.9) + box(PWR_C, 0, 63, 90, 14, 1, 0.9) + '</g>',
+    // STCO：上面一整塊大晶片超出單次曝光視場（虛線框，超出的部分橘色）；下面拆成小晶片，放在比視場還大的基底上，其中一顆疊在另一顆上面
+    (x, y) => `<g transform="translate(${x} ${y})">` + slab(['#fdba74', WARM], ['#f4a261', WARM], 0, 20, 64, 26, 5) + shape(['#ccfbf1', ''], 'M12 17l16 -12h42l-16 12z', 0) + `<path d="M12 17l16 -12h42l-16 12z" fill="none" stroke="${INK}" stroke-width="1.5" stroke-dasharray="4 2.5"/>`
+      + go(45, 29, 45, 42, TEAL, 2) + slab('si', ['#aab8c4', INK_2], 0, 71, 62, 28, 6) + chiplet(27, 57, BLUE_L, '#93c5e8') + chiplet(52, 57, TEAL_L, '#5eead4') + chiplet(8, 67, TEAL_L, '#5eead4') + chiplet(8, 61, TEAL_L, '#5eead4') + chiplet(35, 67, BLUE_L, '#93c5e8') + '</g>'
   ];
-  // 英文 DTCO 的說明在 via 前斷行，不把 3D 和 cell-level 拆開
+  // 字級 11；長句只在正文的詞界斷行：不把 3D 和 cell-level 拆開，也不把「15–25%」與「（858 mm²）」拆成兩行（2.37.7；4.9.0 併成同一個寫法）
   // I2：DTCO 卡加一句表格裡的「單世代可額外榨出 15–25% 等效面積微縮」；STCO 的說明後面補上單一曝光視場極限的 858 mm²（技術審查；
   // 密度待正文與工程物件統一後再放）。英文正文的 858 mm² 包在 code 標記裡，所以數字單獨成一個標籤，接在說明後面
-  const noteText = k => (k === 'stcoNote' ? (en ? `${L(k)} (${L('reticleV')})` : `${L(k)}（${L('reticleV')}）`) : L(k));
-  const note = (x, yy, k) => { const s = noteText(k), i = en ? s.indexOf(' via ') : -1; return i > 0 ? lines(x, yy, [s.slice(0, i), s.slice(i + 1)], 10, TEAL, 'start', 600) : para(x, yy, s, cw - 72, 10, TEAL, 'start', 600); };
-  // 英文在「15–25%」前斷行，不讓數字範圍被拆成「15」與「–25%」兩行（2.37.7）
-  const gain = (x, yy) => {
-    const s = en ? `${L('dtcoGain')} ${L('perNode')}` : `${L('perNode')}${L('dtcoGain')}`, i = en ? s.indexOf('15–25%') : -1;
-    return i > 0 ? lines(x, yy, [s.slice(0, i).trim(), s.slice(i)], 10, AMBER, 'start', 700) : para(x, yy, s, cw - 72, 10, AMBER, 'start', 700);
-  };
-  const cards = [['dtco', 'dtcoItem', 'dtcoNote'], ['stco', 'stcoItem', 'stcoNote']].map(([k, it, nt]) => [k, para(0, 0, L(it), cw - 72, 10), note(0, 0, nt), it, nt]);
-  const ch = Math.max(...cards.map(([k, a, b]) => 24 + a.height + b.height + (k === 'dtco' ? gain(0, 0).height + 2 : 0) + 8), 46);
-  cards.forEach(([k, a, b, it, nt], i) => {
-    const x = 16 + i * (cw + 8);
-    svg += card(x, cy, cw, ch) + cardArt[i](x, cy + 2) + t(x + 62, cy + 18, L(k), 11.5, INK, 'start', 800)
-      + para(x + 62, cy + 34, L(it), cw - 72, 10, INK_2, 'start').svg + note(x + 62, cy + 34 + a.height, nt).svg + (k === 'dtco' ? gain(x + 62, cy + 36 + a.height + b.height).svg : '');
+  const reticle = en ? `${L('stcoNote')} (${L('reticleV')})` : `${L('stcoNote')}（${L('reticleV')}）`, gain = en ? `${L('dtcoGain')} ${L('perNode')}` : `${L('perNode')}${L('dtcoGain')}`;
+  const split = (text, marks) => { const at = marks.map(m => text.indexOf(m)).filter(i => i > 0); return [0, ...at].map((c, i) => text.slice(c, at[i]).trim()); };
+  const cards = [
+    ['dtco', [[split(L('dtcoItem'), [' backside']), INK_2, 400], [split(L('dtcoNote'), [' via ', ' structural']), TEAL, 600], [split(gain, ['15–25%']), AMBER, 700]]],
+    ['stco', [[split(L('stcoItem'), [' node-']), INK_2, 400], [split(reticle, en ? [' reticle'] : ['（']), TEAL, 600]]]
+  ];
+  const LH = 14.3, ch = Math.max(88, ...cards.map(([, parts]) => 30 + parts.reduce((sum, [rows]) => sum + rows.length * LH + 3, 0) + 2));
+  cards.forEach(([k, parts], i) => {
+    const x = 16 + i * (cw + 8), y0t = cy + (ch - parts.reduce((sum, [rows]) => sum + rows.length * LH + 3, 0) - 14) / 2 + 11;
+    svg += card(x, cy, cw, ch) + cardArt[i](x + 7, cy + (ch - 77) / 2) + t(x + tx, y0t, L(k), 12, INK, 'start', 800);
+    let ry = y0t + 17;
+    parts.forEach(([rows, c, wt]) => { svg += lines(x + tx, ry, rows, 11, c, 'start', wt).svg; ry += rows.length * LH + 3; });
   });
   return { svg, height: cy + ch + 8 };
 }
@@ -302,7 +317,7 @@ function nodeChoice(spec, en, kit) {
   // 單顆成本對產量：量小時很高，量大才降下來
   const chips = (x, y, n) => Array.from({ length: n }, (_, i) => box('die', x + (i % 5) * 9, y - Math.floor(i / 5) * 9, 7, 7, 1, 0.9)).join('');
   const cost = axes(20, 8, 118, 84) + plot(28, 14, 106, 72, u => Math.min(1, 0.1 + 0.9 * Math.exp(-4 * u)), '#334155', 2.4) + dot([WARM, '#ffffff'], 32, 24, 5) + dot(['#0f766e', '#ffffff'], 126, 78.5, 5)
-    + chips(28, 100, 1) + chips(92, 109, 15) + [0, 1, 2, 3].map(k => `<ellipse cx="9" cy="${34 - k * 5}" rx="7.5" ry="3" fill="#fde68a" stroke="#92400e"/>`).join('') + `<ellipse cx="9" cy="86" rx="7.5" ry="3" fill="#fde68a" stroke="#92400e"/>`;
+    + chips(28, 97, 1) + chips(92, 115, 15) + [0, 1, 2, 3].map(k => `<ellipse cx="9" cy="${34 - k * 5}" rx="7.5" ry="3" fill="#fde68a" stroke="#92400e"/>`).join('') + `<ellipse cx="9" cy="86" rx="7.5" ry="3" fill="#fde68a" stroke="#92400e"/>`;
   svg += at(26, y0 + 40, masks) + text(178, y0 + 40 + 58, 104, 'a0') + `<path d="M26 ${y0 + 40 + rowL - 6} H${16 + lw - 10}" stroke="#e2e8f0"/>` + at(26, y0 + 44 + rowL, cost) + text(178, y0 + 44 + rowL + 54, 104, 'a1');
   // 高電壓電晶體：厚閘氧化層、長漂移區把高電壓撐住；旁邊是類比訊號的弦波
   const hv = box('si', 2, 34, 132, 36) + shape('dopN', 'M10 34H34V42a6 6 0 0 1 -6 6H16a6 6 0 0 1 -6 -6Z') + shape(['#dfe5ea', '#475569'], 'M58 34H130V52a6 6 0 0 1 -6 6H64a6 6 0 0 1 -6 -6Z') + shape('dopN', 'M106 34H128V42a5 5 0 0 1 -5 5H111a5 5 0 0 1 -5 -5Z')
@@ -362,26 +377,30 @@ function nodeLaws(spec, en, kit) {
 
 // ── 小場景（4.5.0）：三大 DTCO 瓶頸與對策 ──
 const PWR = '#dc2626', SIG = '#2563eb'; // 電源線紅、訊號線藍，與 ch12 背面供電同色
-const fets = (y, n = 5) => box('si', 4, y + 8, 142, 6) + Array.from({ length: n }, (_, i) => box('gate', 14 + i * 27, y, 12, 8)).join('');
+// 電晶體列：閘極之間的矽裡是源汲極（電源與訊號都接在這裡，不是接閘極）
+const fets = (y, n = 5) => box('si', 4, y + 8, 142, 6) + Array.from({ length: n + 1 }, (_, i) => box('dopN', Math.max(4, 27 * i - 1), y + 8, i % n ? 15 : 10, 4.6, 0, 0.8)).join('') + Array.from({ length: n }, (_, i) => box('gate', 14 + i * 27, y, 12, 8)).join('');
 // 矮單元：訊號線與粗電源線全擠在正面同幾層，走線被堵住；電源線又細又遠，電壓往下掉
 const railJam = () => box(['#f8fafc', '#94a3b8'], 4, 4, 142, 60) + [[0, 0], [1, 1], [2, 0], [3, 1]].map(([r, o]) => Array.from({ length: 9 }, (_, i) => { const pw = (i + r) % 3 === 0; return box([pw ? PWR : SIG, ''], 7 + i * 15.4 + o * 1.5, 8 + r * 14, 12.5, 9, 1); }).join('')).join('') + fets(64) + box('si', 4, 78, 142, 8)
   + line('M66 4V20H81V34', WARM, 2.6) + dot(['#ffffff', WARM], 81, 40, 8.5, 1.8) + line('M77 36l8 8M85 36l-8 8', WARM, 2.2);
-// 電源移到背面：正面只剩訊號線，留出走線空間；粗電源線在電晶體下方，短短一根就接上
-const backRails = () => box(['#f8fafc', '#94a3b8'], 4, 4, 142, 42) + [0, 1, 2].map(r => Array.from({ length: 6 }, (_, i) => box([SIG, ''], 10 + i * 23.5 + (r % 2) * 6, 9 + r * 13, 12.5, 6, 1)).join('')).join('') + fets(46)
-  + [20, 74, 128].map(x => box([PWR, ''], x - 2, 55, 4, 14)).join('') + [6, 53, 100].map(x => box([PWR, '#7f1d1d'], x, 68, 44, 16, 1, 1)).join('');
+// 電源移到背面：正面只剩訊號線，留出走線空間；粗電源線在電晶體下方，短短一根就接上源極
+const backRails = () => box(['#f8fafc', '#94a3b8'], 4, 4, 142, 42) + [0, 1, 2].map(r => Array.from({ length: 6 }, (_, i) => box([SIG, ''], 10 + i * 22.5 + (r % 2) * 6, 9 + r * 13, 12.5, 6, 1)).join('')).join('') + fets(46)
+  + [33.5, 87.5, 114.5].map(x => box([PWR, '#7f1d1d'], x - 2.5, 58.6, 5, 10, 0, 0.8)).join('') + [6, 53, 100].map(x => box([PWR, '#7f1d1d'], x, 68, 44, 16, 1, 1)).join('');
 // 導線：左邊是截面、右邊是沿著導線的剖面。銅外面要包一層擴散阻障，線一窄，阻障就吃掉大半截面，電子一路撞牆
 const wireCut = (barrier, metal) => box('low', 4, 6, 46, 78) + box(barrier ? 'dark' : metal, 13, 18, 28, 54, 0, barrier ? 1.2 : 1.4) + (barrier ? box(metal, 21, 18, 12, 46, 0, 0.8) : '') + box('low', 58, 6, 88, 78) + box(barrier ? 'dark' : metal, 58, 22, 88, 46, 0, 1.2) + (barrier ? box(metal, 58, 35, 88, 20, 0, 0.8) : '');
 const RU = ['#c3ccd6', '#334155'];
 const scatterWire = () => wireCut(true, 'cu') + line('M62 45L72 37L84 53L95 37L107 53L118 37L129 51', '#075985', 1.8) + `<path d="M133 44l1 9l-7 -4z" fill="#075985"/>` + [[72, 37], [84, 53], [95, 37], [107, 53], [118, 37]].map(([x, y]) => dot([WARM, ''], x, y, 2.6)).join('') + dot(['#e0f2fe', '#075985'], 63, 45, 3.6);
-// 釕、鉬不需要阻障層，整個溝槽都是金屬；電子平均自由程短，少受側壁影響
-const barrierlessWire = () => wireCut(false, RU) + [32, 45, 58].map((y, i) => dot(['#e0f2fe', '#075985'], 66 + i * 5, y, 3.6) + go(71 + i * 5, y, 126 + i * 5, y, '#075985', 1.8)).join('');
+// 釕、鉬不需要阻障層，整個溝槽都是金屬；電子平均自由程短，在金屬內部就一路轉向（小點），走不到側壁，線變窄也不太受側壁影響
+const barrierlessWire = () => wireCut(false, RU) + [[64, 36, [-4, 3, -5, 2, 4, -4, 3, -2]], [68, 55, [4, -3, 3, -4, -1, 5, -3, 2]]].map(([x0, y, ds]) => {
+  const pts = ds.map((d, i) => [x0 + 8 + i * 7.4 + (i % 3) * 0.8, y + d]), [ex, ey] = pts.at(-1);
+  return line(`M${x0} ${y}L${pts.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L')}`, '#075985', 1.8) + go(ex, ey, ex + 10, y, '#075985', 1.8) + pts.map(([a, b]) => dot(['#334155', ''], a, b, 1.7)).join('') + dot(['#e0f2fe', '#075985'], x0, y, 3.6);
+}).join('');
 // 光罩誤差放大：上面是光罩（右邊那條寬了一點點），中間是光強度與顯影門檻，下面是晶圓上的線
 const glassMask = () => [[30, 14], [75, 14], [120, 17]].map(([c, w]) => box('dark', c - w / 2, 6, w, 7)).join('') + box('glass', 4, 3, 142, 3, 0, 0.8) + box([WARM, ''], 126.5, 6, 3, 7) + box([WARM, ''], 110.5, 6, 1.5, 7);
 // EUV 光罩是反射式：多層膜把光反射回來，吸收層圖形在朝下的那一面；一道光打上去、再往下回到晶圓（4.7.0）
 const euvMask = () => box('si', 4, 1, 142, 3, 0, 0.6) + [4, 6, 8].map((y, i) => box([i % 2 ? '#ffffff' : '#a5b4fc', '#6366f1'], 4, y, 142, 2, 0, 0.4)).join('') + [[30, 14], [75, 14], [120, 17]].map(([c, w]) => box('dark', c - w / 2, 10, w, 5)).join('') + box([WARM, ''], 126.5, 10, 3, 5) + box([WARM, ''], 110.5, 10, 1.5, 5)
   + line('M43 28L52.5 11', '#6d28d9', 2) + go(52.5, 11, 62, 28, '#6d28d9', 2);
 const printing = (depth, widths, mask = glassMask) => mask()
-  + line('M4 38H146', '#64748b', 1.2, '4 3') + line(Array.from({ length: 72 }, (_, i) => { const x = 4 + i * 2; const dip = [30, 75, 120].reduce((m, c, k) => Math.max(m, Math.exp(-(((x - c) / (k === 2 ? depth[2] : depth[1])) ** depth[3]))), 0); return `${i ? 'L' : 'M'}${x} ${(24 + depth[0] * dip + depth[4]).toFixed(1)}`; }).join(''), '#075985', 2.2)
+  + line('M4 38H146', '#64748b', 1.2, '4 3') + line(Array.from({ length: 72 }, (_, i) => { const x = 4 + i * 2; const dip = Math.min(1, [30, 75, 120].reduce((m, c, k) => m + Math.exp(-(((x - c) / (k === 2 ? depth[2] : depth[1])) ** depth[3])), 0)); /* 三處相加：繞射後的光強度一定是平滑的，不會有尖角 */ return `${i ? 'L' : 'M'}${x} ${(24 + depth[0] * dip + depth[4]).toFixed(1)}`; }).join(''), '#075985', 2.2)
   + box('si', 4, 76, 142, 10) + [30, 75, 120].map((c, i) => box('res', c - widths[i] / 2, 62, widths[i], 14)).join('');
 const maskErrorBig = () => printing([16, 11, 22, 2, 5], [16, 16, 34]) + line('M111 58v-3h18v3', '#64748b', 1, '2 2') + go(110, 69, 104, 69, WARM, 1.8) + go(130, 69, 136, 69, WARM, 1.8);
 const highNaPrint = () => printing([22, 8.4, 9.4, 6, 7], [16, 16, 18], euvMask);

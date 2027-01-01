@@ -213,7 +213,7 @@ export const SECTION_DIAGRAMS = [
     "captionEn": "Why supercritical carbon dioxide drying prevents pattern collapse.",
     "type": "pictorial",
     "draw": "dryCollapse",
-    "phone": "180 8 280 40;14 66 300 220;326 66 300 220",
+    "phone": "180 8 280 40;14 66 300 244;326 66 300 244",
     "labels": [
       {
         "key": "root",

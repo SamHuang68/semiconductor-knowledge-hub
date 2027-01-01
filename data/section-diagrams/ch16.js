@@ -192,8 +192,6 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Failure analysis: finding the culprit",
     "type": "pictorial",
     "draw": "faSteps",
-    "phone": "16.8 66.1 94.4 229.9;v 280 9 186 33;122.8 66.1 204.4 229.9;v 338.8 66.1 284.4 229.9",
-    "phoneEn": "16.8 66.1 94.4 301.4;v 301 9 144 33;122.8 66.1 204.4 301.4;v 338.8 66.1 284.4 301.4",
     "captionZh": "故障分析從電性定位到剖面觀察，找出失效的實際證據",
     "captionEn": "Failure analysis finds physical evidence, from fault isolation to imaging.",
     "labels": [
@@ -293,8 +291,8 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "yieldEfaPfa",
     "foldSection": true,
-    "phone": "16.8 12.8 188.4 381.2;225.8 12.8 188.4 381.2;v 434.8 12.8 188.4 381.2",
-    "phoneEn": "16.8 12.8 188.4 424.7;225.8 12.8 188.4 424.7;v 434.8 12.8 188.4 424.7",
+    "phone": "24 16 174 26;24 45.6 174 164 0.95 + 26 215.6 161 174;233 16 174 26;233 45.6 174 164 0.95 + 235 215.6 161 174;v 442 16 174 26;442 45.6 174 164 0.95 + 444 215.6 161 174",
+    "phoneEn": "24 16 174 26;24 63.1 174 164 0.95 + 26 233.1 161 202;233 16 174 44;233 63.1 174 164 0.95 + 235 233.1 161 202;v 442 16 174 44;442 63.1 174 164 0.95 + 444 233.1 161 202",
     "captionZh": "良率模型、非破壞電性定位與破壞性物理分析對照",
     "captionEn": "Yield models, non-destructive EFA and destructive PFA side by side.",
     "labels": [

@@ -32,8 +32,8 @@ const { server, rootUrl } = await startStaticServer();
 const browser = await resolvePlaywrightPackage()[ENGINE].launch(ENGINE === 'chromium' ? resolveBrowserLaunchOptions() : {});
 
 const opened = new AsyncLocalStorage(); // 這項檢查開過的分頁；做完就關，不然會一直在背景跑，越後面的檢查越慢
-async function open({ lang = 'zh', viewport = DESKTOP, noAnchoring = false, touch = false } = {}) {
-  const context = await browser.newContext({ viewport, serviceWorkers: 'block', hasTouch: touch, ...(touch && ENGINE !== 'firefox' ? { isMobile: true } : {}) });
+async function open({ lang = 'zh', viewport = DESKTOP, noAnchoring = false, touch = false, dense = false } = {}) {
+  const context = await browser.newContext({ viewport, serviceWorkers: 'block', hasTouch: touch, ...(dense ? { deviceScaleFactor: 3, reducedMotion: 'reduce' } : {}), ...(touch && ENGINE !== 'firefox' ? { isMobile: true } : {}) });
   opened.getStore().push(context);
   await context.addInitScript(([key, value]) => {
     if (location.protocol === 'http:' && !localStorage.getItem(key)) localStorage.setItem(key, value);
@@ -587,7 +587,10 @@ check('手機轉橫看模型，分頁列還在畫面上，點分頁時不移動�
   const seeModel = async (route, selector, top) => {
     await go(page, route);
     await loadModel(page);
-    await page.evaluate(([target, y]) => window.scrollBy({ top: document.querySelector(target).getBoundingClientRect().top - y, behavior: 'instant' }), [selector, top]);
+    await page.evaluate(([target, y]) => {
+      window.dispatchEvent(new WheelEvent('wheel')); // 讀者捲動時會有這個動作，記住位置的程式才會放手；沒有它，模型剛載入時會被拉回下方的段落
+      window.scrollBy({ top: document.querySelector(target).getBoundingClientRect().top - y, behavior: 'instant' });
+    }, [selector, top]);
     await settled(page);
   };
   for (const route of ['ch04', 'ch05']) {
@@ -740,6 +743,7 @@ check('「部」頁：每章都有自己的圖、圖文不重疊，圖下載不�
 });
 
 // 4.5.0 重畫時有 8 個分頁的圖變高，下面 3.9.0 那項只抽 ch04、ch15；這裡中英文各量一次全部有滑桿的分頁。
+// 4.9.0 直排後，跟著滑桿改變的那一段排在最前面（data-live），要跟滑桿同時看到；下面的圖例與說明可以捲動再看。
 // TALL：4.4.0 就放不下、內容較多的分頁，記下目前較高的那個語言，只准變矮。多留 8px 給不同系統的字型
 const TALL = { 'ch09 1': 724, 'ch21 2': 734 };
 for (const lang of ['zh', 'en']) check(`手機上每個有滑桿的模型分頁，滑桿與整張圖同時看得到（${lang}，4.5.0）`, async () => {
@@ -755,7 +759,9 @@ for (const lang of ['zh', 'en']) check(`手機上每個有滑桿的模型分頁�
       if (count) await tabs.nth(i).evaluate(el => el.click());
       const [reach, room, shown] = await page.evaluate(() => {
         const card = document.querySelector('.engineering-object-mount .eng-obj-card'), slider = card.querySelector('.eng-obj-controls input[type="range"]');
-        return [slider ? Math.round(card.querySelector('.eng-obj-viewport').getBoundingClientRect().bottom - slider.getBoundingClientRect().top) : null, window.innerHeight - document.querySelector('.app-header').offsetHeight, document.documentElement.lang];
+        const viewport = card.querySelector('.eng-obj-viewport'), svg = viewport.querySelector(':scope > svg[data-live]'), edge = (svg || viewport).getBoundingClientRect();
+        const bottom = svg ? edge.top + edge.height * svg.dataset.live / svg.viewBox.baseVal.height : edge.bottom;
+        return [slider ? Math.round(bottom - slider.getBoundingClientRect().top) : null, window.innerHeight - document.querySelector('.app-header').offsetHeight, document.documentElement.lang];
       });
       if (shown.startsWith('en') !== (lang === 'en')) return [`${id} 顯示的語言是 ${shown}`];
       if (reach === null) continue;
@@ -830,12 +836,15 @@ for (const lang of ['zh', 'en']) check(`手機的章節圖改成直排：每個�
       if (!phone) return { name, bad: figure.dataset.phone && figure.dataset.phone !== 'none' ? ['指定了切法卻沒有切'] : [] };
       const scale = phone.getBoundingClientRect().width / phone.viewBox.baseVal.width, bad = [];
       if (figure.scrollWidth > figure.clientWidth + 1) bad.push('還是要左右滑');
-      svg.style.cssText = 'width:640px!important;height:auto!important;position:absolute'; // 原圖縮成 0，量座標時暫時還原
+      const words = cls => [...svg.querySelectorAll(`${cls} text`)].map(t => t.textContent).join('').replace(/\s+/g, '').split('').sort().join('');
+      if (words('.wide-only') !== words('.phone-only')) bad.push('窄版與寬版的字不同');
+      svg.style.cssText = 'width:640px!important;height:auto!important;position:absolute;--wide-only:none;--phone-only:inline'; // 原圖縮成 0，量座標時暫時還原
+      const folded = el => el !== svg && (getComputedStyle(el).display === 'none' || folded(el.parentElement));
       const back = svg.getScreenCTM().inverse();
       const cells = [...phone.querySelectorAll('svg')].map(({ viewBox: { baseVal: v } }) => [v.x, v.y, v.x + v.width, v.y + v.height]);
       for (const text of svg.querySelectorAll('text')) {
         const box = text.getBBox();
-        if (!box.width || !text.textContent.trim()) continue;
+        if (folded(text) || !text.getBoundingClientRect().width || !text.textContent.trim()) continue; // 收起來的那一份不量；getBBox（WebKit 連 getBoundingClientRect）仍會回報尺寸，不能只看尺寸
         const m = back.multiply(text.getScreenCTM());
         const xs = [m.a * box.x + m.c * box.y + m.e, m.a * (box.x + box.width) + m.c * (box.y + box.height) + m.e], ys = [m.b * box.x + m.d * box.y + m.f, m.b * (box.x + box.width) + m.d * (box.y + box.height) + m.f];
         const [l, r, t, b] = [Math.min(...xs), Math.max(...xs), Math.min(...ys) + 2, Math.max(...ys) - 3];
@@ -855,6 +864,113 @@ for (const lang of ['zh', 'en']) check(`手機的章節圖改成直排：每個�
   await go(desk, 'ch08');
   if (await desk.locator('.figure-phone:visible').count()) failures.push('桌機出現手機直排版');
   return failures.concat(page.errors, desk.errors);
+});
+
+// 4.9.0：互動模型在手機上分段直排。每個分頁、滑桿最小與最大時，寬版的字都要在，不出框、不變小，不用左右滑；按「看全圖」要回到原本的排法
+// 英文那次用高密度螢幕加「減少動態效果」：字的外框與轉場都不同，曾經讓貼邊的字不見、重畫後圖形忽隱忽現
+for (const lang of ['zh', 'en']) for (const [half, chapters] of [['前半', CHAPTER_CATALOG.slice(0, 14)], ['後半', CHAPTER_CATALOG.slice(14)]]) check(`手機的互動模型改成直排：字都在、夠大、不用左右滑，可以切回全圖（${lang} ${half}，4.9.0）`, async () => {
+  const page = await open({ lang, viewport: PHONE_WITH_BARS, touch: true, dense: lang === 'en' });
+  const failures = [];
+  let stacked = 0;
+  for (const { id } of chapters) {
+    await go(page, id);
+    await loadModel(page);
+    const found = await page.evaluate(async () => {
+      const card = document.querySelector('.engineering-object-mount .eng-obj-card'), out = [];
+      const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const tabs = () => [...card.querySelectorAll('.eng-obj-tab:is([data-tab], [data-gen], [data-step])')];
+      // 同樣的標籤只算一次：預燒爐的窄版少畫幾顆晶片，每顆都寫 IC
+      const letters = list => [...new Set(list.map(t => t.textContent.trim()))].join('').replace(/\s+/g, '').split('').sort().join('');
+      let count = 0;
+      for (let i = 0; i < Math.max(1, tabs().length); i += 1) {
+        tabs()[i]?.click();
+        const first = card.querySelector('.eng-obj-viewport').clientWidth; // 換分頁當下就要是最後的寬度，不能晚一格才變
+        const ranges = () => [...card.querySelectorAll('input[type="range"]:not([data-diagram-input])')];
+        for (const end of ranges().length ? ['min', 'max'] : ['']) {
+          if (end) for (let k = 0; k < ranges().length; k += 1) { ranges()[k].value = ranges()[k][end]; ranges()[k].dispatchEvent(new Event('input', { bubbles: true })); }
+          await frame();
+          const viewport = card.querySelector('.eng-obj-viewport'), at = `第 ${i + 1} 個分頁${end ? `（滑桿 ${end}）` : ''}`;
+          if (viewport.scrollWidth > viewport.clientWidth + 1) out.push(`${at}要左右滑`);
+          if (first !== viewport.clientWidth) out.push(`${at}剛換過來時寬 ${first}px，之後才變 ${viewport.clientWidth}px`);
+          if (viewport.dataset.view !== 'stack') { out.push(`${at}沒有直排`); continue; }
+          count += 1;
+          // 同樣的數值再畫一次，搬動與收起的圖形要一樣
+          const layout = () => [...viewport.querySelectorAll(':scope > svg *')].map(el => `${el.style?.translate}${el.style?.display}`).join('|'), once = layout();
+          if (end) {
+            ranges()[0].dispatchEvent(new Event('input', { bubbles: true }));
+            await frame();
+            if (layout() !== once) out.push(`${at}再畫一次，圖形的位置不同`);
+          }
+          for (const svg of viewport.querySelectorAll(':scope > svg')) {
+            const edge = svg.getBoundingClientRect(), texts = [...svg.querySelectorAll('text')].filter(t => t.textContent.trim());
+            if (letters(texts.filter(t => t.closest('.wide-only'))) !== letters(texts.filter(t => t.closest('.phone-only')))) out.push(`${at}窄版與寬版的字不同`);
+            for (const text of texts.filter(t => !t.closest('.wide-only'))) {
+              const box = text.getBoundingClientRect(), m = text.getScreenCTM(), px = parseFloat(getComputedStyle(text).fontSize) * Math.hypot(m.a, m.b);
+              if (!box.width) out.push(`${at}「${text.textContent.trim()}」不見了`);
+              else if (box.left < edge.left - 1.5 || box.right > edge.right + 1.5 || box.top < edge.top - 3 || box.bottom > edge.bottom + 3) out.push(`${at}「${text.textContent.trim()}」出框`);
+              else if (px < 11.2) out.push(`${at}「${text.textContent.trim()}」只有 ${px.toFixed(1)}px`);
+            }
+          }
+        }
+      }
+      card.querySelector('[data-diagram-action="fit"]').click();
+      await frame();
+      if (card.querySelector('.eng-obj-viewport > svg[data-stacked], .stack-arrows, [data-unstacked-style]')) out.push('按「看全圖」後沒有還原');
+      return { count, out };
+    });
+    stacked += found.count;
+    for (const text of found.out.slice(0, 6)) failures.push(`${id} ${text}`);
+  }
+  if (stacked < 40) failures.push(`改成直排的只有 ${stacked} 個畫面`);
+  return failures.concat(page.errors);
+});
+
+check('更窄的手機上，模型圖內的字仍不小於 11px；直排時複製的 SVG 和桌機比例相同（4.9.0）', async () => {
+  const failures = [], copied = {};
+  for (const [name, viewport] of [['桌機', DESKTOP], ['360px', { width: 360, height: 640 }], ['320px', { width: 320, height: 568 }]]) {
+    const page = await open({ viewport, touch: viewport !== DESKTOP });
+    for (const id of ['ch14', 'ch21']) {
+      await go(page, id);
+      await loadModel(page);
+      const found = await page.evaluate(async phone => {
+        const card = document.querySelector('.engineering-object-mount .eng-obj-card'), out = [], boxes = [];
+        const wait = () => new Promise(resolve => setTimeout(resolve, 200));
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async code => { boxes.push(code.match(/viewBox="([^"]+)"/)[1]); } } });
+        const tabs = () => [...card.querySelectorAll('.eng-obj-tab:is([data-tab], [data-gen], [data-step])')];
+        for (let i = 0; i < tabs().length; i += 1) {
+          tabs()[i].click();
+          await wait();
+          const viewport = card.querySelector('.eng-obj-viewport');
+          if (phone) {
+            if (viewport.dataset.view !== 'stack') out.push(`第 ${i + 1} 個分頁沒有直排`);
+            const small = [...viewport.querySelectorAll('text')].filter(t => t.textContent.trim() && !t.closest('.wide-only')).map(t => { const m = t.getScreenCTM(); return parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b); }).filter(px => px < 10.95);
+            if (small.length) out.push(`第 ${i + 1} 個分頁有 ${small.length} 段字小於 11px，最小 ${Math.min(...small).toFixed(1)}px`);
+            if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`第 ${i + 1} 個分頁把整頁撐寬了`);
+          }
+          card.querySelector('[data-action="copy-svg"]').click();
+          await wait();
+        }
+        return { out, boxes };
+      }, viewport !== DESKTOP);
+      failures.push(...found.out.map(text => `${name} ${id} ${text}`));
+      copied[id] ||= found.boxes.join('；');
+      if (!found.boxes.length || found.boxes.join('；') !== copied[id]) failures.push(`${name} ${id} 複製的 SVG 是 ${found.boxes.join('；') || '（無）'}，桌機是 ${copied[id]}`);
+    }
+    failures.push(...page.errors);
+  }
+  return failures;
+});
+
+check('手機打開靜態章節頁，圖也改成直排，不用左右滑（4.9.0）', async () => {
+  const page = await open({ viewport: PHONE_WITH_BARS, touch: true });
+  const failures = [];
+  for (const path of ['zh/ch04/', 'en/ch12/', 'zh/app-jargon/']) {
+    await page.goto(rootUrl + path);
+    await page.locator('.figure-phone').first().waitFor();
+    const [wide, all, over] = await page.evaluate(() => { const list = [...document.querySelectorAll('.chapter-figure')]; return [list.filter(f => f.scrollWidth > f.clientWidth + 4).length, list.length, document.documentElement.scrollWidth > window.innerWidth]; });
+    if (wide > 1 || all < 4 || over) failures.push(`/${path}：${all} 張圖有 ${wide} 張要左右滑${over ? '，整頁會橫向捲動' : ''}`);
+  }
+  return failures.concat(page.errors);
 });
 
 // 4.7.0：4.6.0 切段時把 .wide-only 的連線留在最底層，橫放的手機與矮螢幕看橫排時，連線被卡片蓋住

@@ -36,6 +36,12 @@ const SCENARIO_ART = [
     + box('low', 98, 70, 150, 14) + box('hot', 248, 70, 10, 14) + line('M258 62V94', WARM, 2.4) + foup(224, 14, 1.2) + line('M102 77H244', '#ffffff', 1.6, '7 5') + go(264, 78, 281, 78, WARM, 2)
 ];
 
+const HOURGLASS = () => shape(['#ffffff', SLATE], 'M536 12H604L574 62L604 112H536L566 62Z', 1.8) + shape('hot', 'M558 48H582L571 62H569ZM541 106Q570 74 599 106L601 110H539Z') + line('M570 60V90', WARM, 1.6, '2 3') + box('dark', 530, 6, 80, 7, 2) + box('dark', 530, 111, 80, 7, 2);
+// 防呆的一格：i = 0 標籤對、門開；1 標籤不對、門鎖住
+const pokaPanel = i => `${foup(18, 28, 1.7)}${box(['#ffffff', SLATE], 34, 66, 36, 18, 2)}${(i ? [0, 3, 6, 11, 14, 21, 25, 28] : [0, 5, 8, 14, 19, 22, 27]).map((x, k) => line(`M${38 + x} 70v10`, i ? '#c2410c' : '#334155', k % 3 ? 1.4 : 2.6)).join('')}
+    ${line('M92 74H120', i ? WARM : TEAL, 2, '4 4')}${box('dark', 122, 58, 18, 32, 2)}${box('steel', 170, 12, 122, 104, 4)}${box(['#ffffff', SLATE], 184, 30, 60, 74, 2)}${i ? box('dark', 184, 30, 60, 74, 2) + lock(214, 60, 1.6) : box('dark', 184, 92, 60, 12, 2) + [44, 54, 64, 74].map(y => line(`M194 ${y}h40`, TEAL, 2.4)).join('')}
+    ${line('M140 74H170', i ? WARM : TEAL, 2)}${box(['#ffffff', SLATE], 254, 30, 28, 22, 2)}${i ? line('M260 36l16 10m0 -10l-16 10', WARM, 2.2) : line('M260 41l6 6l11 -11', GREEN, 2.4)}`;
+
 // 解碼卡的實景，每張 640 × 128
 const JARGON_ART = {
   // 上一站做完，系統把整批鎖住，過不去下一站
@@ -48,11 +54,22 @@ const JARGON_ART = {
   // 等得越久，表面氧化層越厚；橘線是核定上限
   qtime: () => [[20, 2], [190, 6], [360, 11]].map(([x, h]) => box('si', x, 50, 130, 34) + box('ox', x, 50 - h, 130, h)).join('') + [[40, 14], [88, 20], [126, 12]].map(([x, y]) => [0, 170, 340].map(d => dot('low', x + d, y, 3.4)).join('')).join('')
     + go(156, 60, 184, 60) + go(326, 60, 354, 60) + box('low', 20, 102, 470, 12) + line('M20 108H474', '#ffffff', 1.4, '7 5') + box('hot', 470, 102, 20, 12) + line('M490 94V122', WARM, 2.6)
-    + shape(['#ffffff', SLATE], 'M536 12H604L574 62L604 112H536L566 62Z', 1.8) + shape('hot', 'M558 48H582L571 62H569ZM541 106Q570 74 599 106L601 110H539Z') + line('M570 60V90', WARM, 1.6, '2 3') + box('dark', 530, 6, 80, 7, 2) + box('dark', 530, 111, 80, 7, 2),
+    + HOURGLASS(),
   // 標籤對得上才開門；對不上，門就是不開
-  poka: () => [0, 330].map((d, i) => `<g transform="translate(${d} 0)">${foup(18, 28, 1.7)}${box(['#ffffff', SLATE], 34, 66, 36, 18, 2)}${(i ? [0, 3, 6, 11, 14, 21, 25, 28] : [0, 5, 8, 14, 19, 22, 27]).map((x, k) => line(`M${38 + x} 70v10`, i ? '#c2410c' : '#334155', k % 3 ? 1.4 : 2.6)).join('')}
-    ${line('M92 74H120', i ? WARM : TEAL, 2, '4 4')}${box('dark', 122, 58, 18, 32, 2)}${box('steel', 170, 12, 122, 104, 4)}${box(['#ffffff', SLATE], 184, 30, 60, 74, 2)}${i ? box('dark', 184, 30, 60, 74, 2) + lock(214, 60, 1.6) : box('dark', 184, 92, 60, 12, 2) + [44, 54, 64, 74].map(y => line(`M194 ${y}h40`, TEAL, 2.4)).join('')}
-    ${line('M140 74H170', i ? WARM : TEAL, 2)}${box(['#ffffff', SLATE], 254, 30, 28, 22, 2)}${i ? line('M260 36l16 10m0 -10l-16 10', WARM, 2.2) : line('M260 41l6 6l11 -11', GREEN, 2.4)}</g>`).join('') + line('M311 8V120', '#cbd5e1', 1.4)
+  poka: () => [0, 330].map((d, i) => `<g transform="translate(${d} 0)">${pokaPanel(i)}</g>`).join('') + line('M311 8V120', '#cbd5e1', 1.4)
+};
+
+// 解碼卡的手機窄版，每張 400 寬；同一批零件換位置，後面的數字是高度
+const JARGON_NARROW = {
+  hold: [126, () => line('M4 122H396', SLATE, 1.6) + machine(4, 44, 88, 78) + go(98, 84, 124, 84, TEAL, 2.6) + foup(130, 32, 2.2) + lock(174, 66, 2) + line('M226 84H244', WARM, 2.6, '7 6') + bad(263, 84, 15)
+    + machine(308, 44, 88, 78, '#94a3b8') + line('M284 84H301', '#94a3b8', 2.4, '6 5')],
+  broken: [126, () => box('steel', 88, 6, 272, 92, 5, 2) + box(['#ffffff', SLATE], 100, 16, 248, 72, 3) + box(['#ffffff', null], 84, 44, 20, 18) + box('dark', 4, 78, 66, 40, 3) + box('steel', 22, 44, 30, 34, 3) + box('steel', 32, 48, 136, 8, 3) + box('steel', 160, 48, 92, 5, 2)
+    + `<g transform="translate(212 38) scale(1.15)">${shattered(0, 0)}</g>` + [[162, 78], [184, 70], [198, 82], [214, 74], [236, 81], [254, 68], [266, 80], [282, 74], [300, 82], [314, 72], [145, 83], [328, 82]].map(([x, y], i) => shape([WARM, null], `M${x} ${y}l4 ${i % 2 ? 1 : -2}l1 4l-5 1z`)).join('')
+    + shape('steel', 'M308 88H328V106H396V122H308Z') + [[318, 98], [330, 113], [346, 111], [362, 114], [380, 111]].map(([x, y]) => shape([WARM, null], `M${x} ${y}l4 -1l1 4l-5 1z`)).join('')],
+  qtime: [126, () => [[4, 2], [109, 6], [214, 11]].map(([x, h]) => box('si', x, 50, 78, 34) + box('ox', x, 50 - h, 78, h)).join('') + [[18, 14], [44, 20], [64, 12]].map(([x, y]) => [4, 109, 214].map(d => dot('low', x + d, y, 3.4)).join('')).join('')
+    + go(86, 62, 105, 62) + go(191, 62, 210, 62) + box('low', 4, 102, 272, 12) + line('M4 108H262', '#ffffff', 1.4, '7 5') + box('hot', 276, 102, 16, 12) + line('M292 94V122', WARM, 2.6)
+    + `<g transform="translate(-218 0)">${HOURGLASS()}</g>`],
+  poka: [276, () => [0, 1].map(i => `<g transform="translate(12 ${i * 144 - 10}) scale(1.21)">${pokaPanel(i)}</g>`).join('') + line('M4 137H396', '#cbd5e1', 1.4)]
 };
 
 export function renderFabJargonDecoderObject(container, lang = 'zh') {
@@ -68,6 +85,18 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
     }
     return lines.join('\n');
   };
+  // 手機窄版的折行：中文逐字、英數與括號內的詞整串算，標點不放在行首；寬度以 13.5 級字的單位計
+  const fold = (text, width) => text.split('\n').flatMap(part => {
+    const lines = [''];
+    let used = 0;
+    for (const token of part.match(/[ -~]+(?:[，。；、：）]*)|[（「]*[^ -~](?:[，。；、：）」]*)/g) || []) {
+      for (const word of token.match(/\S+\s*|\s+/g)) {
+        const size = [...word].reduce((sum, c) => sum + (c > '⺀' ? 13.5 : c === ' ' ? 3.8 : 7.4), 0);
+        if (used && used + size - (word.endsWith(' ') ? 3.8 : 0) > width) { lines.push(word); used = size; } else { lines[lines.length - 1] += word; used += size; }
+      }
+    }
+    return lines.map(l => l.trim());
+  }).join('\n');
   let activeTab = 'scenarios'; // 'scenarios' | 'culture' | 'decoder'
   let selectedJargon = 'hold';
 
@@ -88,7 +117,7 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
           tx("• 清洗至進爐上限示例：4 小時，依製程核定", "• Example clean-to-furnace limit: 4 h; validate."), tx("• 倒數可觸發 MES 優先調度，依現場設定", "• MES priority dispatch depends on configuration."), tx("✓ 逾時 1 秒示例：鎖批，依核准程序評估重洗", "✓ Example: 1 s overdue; hold; assess reclean.")]
       ];
       viewportHtml = `
-        <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('晶圓廠現場高頻真實情境圖', 'Fab High-Frequency Real Scenarios')}">
+        <svg viewBox="0 0 800 500" data-phone="13 9 382 238; 405 9 382 238; 13 253 382 238; 405 253 382 238" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('晶圓廠現場高頻真實情境圖', 'Fab High-Frequency Real Scenarios')}">
           ${scenarios.map(([title, quote, a, b, rule], i) => `
             <g transform="translate(${14 + (i % 2) * 392}, ${10 + Math.floor(i / 2) * 244})">
               <rect x="0" y="0" width="380" height="236" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
@@ -122,16 +151,19 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
 
       footerNote = t.app_jargon_scenarios_desc;
     } else if (activeTab === 'culture') {
+      // 窄版：鐘面放大到滿寬，兩組交接的人移到下方，用線接回鐘面左右的交接點
+      const narrowHandover = (x, side, label) => `
+            ${line(`M${200 + side * 170} 212H${200 + side * 190}V430H${200 + side * tx(149, 160)}`, '#c2410c', 1.6)}
+            <g transform="translate(${x}, 196)">
+              <g transform="translate(0, 322) scale(1.25)">${person(-38, 0) + person(38, 0, -1) + clipboard(-9, -42) + line('M-66 1H66', SLATE, 1.4)}</g>
+              <text x="0" y="239" text-anchor="middle" fill="#9a3412" font-size="14" font-weight="800">${label}</text>
+            </g>`;
       const handover = (x, label) => `
             <g transform="translate(${x}, 0)">
               <g transform="translate(0, 236) scale(1.25)">${person(-38, 0) + person(38, 0, -1) + clipboard(-9, -42) + line('M-66 1H66', SLATE, 1.4)}</g>
               <text x="0" y="262" text-anchor="middle" fill="#9a3412" font-size="14" font-weight="800">${label}</text>
             </g>`;
-      viewportHtml = `
-        <svg viewBox="0 0 800 416" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('晶圓廠 24 小時四班二輪作息時鐘圖', 'Fab 24 Hours Shift Roster Clock')}">
-          <text x="400" y="26" text-anchor="middle" fill="#9a3412" font-size="15" font-weight="800">${tx("日班 (Day Shift) 07:30 ~ 19:30", "Day Shift 07:30 ~ 19:30")}</text>
-          <!-- 24 小時鐘面：左 07:30、右 19:30，上半圈日班、下半圈夜班 -->
-          <g transform="translate(400, 208)">
+      const clock = `
             <path d="M-148 0A148 148 0 0 1 148 0H118A118 118 0 0 0 -118 0Z" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
             <path d="M148 0A148 148 0 0 1 -148 0H-118A118 118 0 0 0 118 0Z" fill="#a7c4dd" stroke="#1e3a5f" stroke-width="1.5"/>
             <!-- 每小時一格；整點離 07:30 半格 -->
@@ -146,10 +178,28 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
             <circle cx="133" cy="0" r="11" fill="#c2410c" stroke="#ffffff" stroke-width="2.5"/>
             <circle cx="0" cy="0" r="31" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
             <text x="0" y="5" text-anchor="middle" fill="#115e59" font-size="14" font-weight="800">${lang === 'en' ? svgTextLines('365\ndays', 0, -3, 16) : '365天'}</text>
+`;
+      viewportHtml = `
+        <svg viewBox="0 0 800 416" data-phone="0 6 400 516" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('晶圓廠 24 小時四班二輪作息時鐘圖', 'Fab 24 Hours Shift Roster Clock')}">
+          <g class="wide-only">
+          <text x="400" y="26" text-anchor="middle" fill="#9a3412" font-size="15" font-weight="800">${tx("日班 (Day Shift) 07:30 ~ 19:30", "Day Shift 07:30 ~ 19:30")}</text>
+          <!-- 24 小時鐘面：左 07:30、右 19:30，上半圈日班、下半圈夜班 -->
+          <g transform="translate(400, 208)">
+            ${clock}
           </g>
           ${handover(150, tx("07:30 早交接", "07:30 Handover"))}
           ${handover(650, tx("19:30 晚交接", "19:30 Handover"))}
           <text x="400" y="394" text-anchor="middle" fill="#075985" font-size="15" font-weight="800">${tx("夜班 (Night Shift) 19:30 ~ 07:30", "Night Shift 19:30 ~ 07:30")}</text>
+          </g>
+          <g class="phone-only">
+          <text x="200" y="22" text-anchor="middle" fill="#9a3412" font-size="15" font-weight="800">${tx("日班 (Day Shift) 07:30 ~ 19:30", "Day Shift 07:30 ~ 19:30")}</text>
+          ${narrowHandover(100, -1, tx("07:30 早交接", "07:30 Handover"))}
+          ${narrowHandover(300, 1, tx("19:30 晚交接", "19:30 Handover"))}
+          <g transform="translate(200, 212) scale(1.2)">
+            ${clock}
+          </g>
+          <text x="200" y="409" text-anchor="middle" fill="#075985" font-size="15" font-weight="800">${tx("夜班 (Night Shift) 19:30 ~ 07:30", "Night Shift 19:30 ~ 07:30")}</text>
+          </g>
         </svg>
       `;
 
@@ -181,9 +231,17 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
         poka: { name: tx("防呆 (Poka-Yoke)", "Poka-yoke"), real: tx("機台透過條碼、RFID 與配方版本連鎖，阻絕一切人為操作失誤", "Barcode, RFID and recipe-version interlocks are intended to prevent operator errors."), risk: tx("嚴禁任何人私自繞過防呆開門，這是晶圓廠的最高天條", "Never bypass an interlock or open a tool without authorization.") }
       };
       const cur = jargons[selectedJargon] || jargons.hold;
+      const motto = tx("晶圓廠黑話不是無聊的密碼，而是千錘百鍊、防止百萬美元損失的工業安全防線", "Fab terminology communicates safeguards against costly failures");
+      // 窄版畫在圖框下方（y 500 起），按鈕只有一組、直排時搬成兩列；高度跟著折行數走
+      const [artHeight, drawNarrow] = JARGON_NARROW[selectedJargon], note = (y, title, text, ink, bar) => {
+        const lines = fold(text, 378), height = 27 + lines.split('\n').length * 18;
+        return [y + height + 10, `<rect x="4" y="${y}" width="3" height="${height}" fill="${bar}"/><text x="16" y="${y + 13}" fill="${ink}" font-size="13.5" font-weight="750">${title}</text><text x="16" y="${y + 35}" fill="#334155" font-size="13.5">${svgTextLines(lines, 16, y + 35, 18)}</text>`];
+      };
+      const [riskTop, real] = note(540 + artHeight, tx("工程實質真義：", "Engineering Meaning:"), cur.real, '#0f766e', '#0f766e'), [mottoTop, risk] = note(riskTop, tx("背後物理與品質風險：", "Physical and Quality Risks:"), cur.risk, '#9a3412', '#c2410c');
+      const mottoLines = lang === 'en' ? motto : motto.replace('，', '，\n'), narrowHeight = mottoTop + mottoLines.split('\n').length * 17 + 6 - 500;
 
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體晶圓廠現場黑話解碼器', 'Interactive Fab Jargon Decoder')}">
+        <svg viewBox="0 0 800 420" data-phone="54 15 167 34 + 229 15 167 34; 404 15 167 34 + 579 15 167 34; 0 500 400 ${narrowHeight}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體晶圓廠現場黑話解碼器', 'Interactive Fab Jargon Decoder')}">
           <!-- 上方黑話切換按鈕 -->
           <g transform="translate(55, 16)">
             ${Object.keys(jargons).map((k, i) => `
@@ -194,6 +252,13 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
             `).join('')}
           </g>
 
+          <g class="phone-only">
+            <text x="4" y="521" fill="#0f172a" font-size="${lang === 'en' ? 17 : 18}" font-weight="800">${tx("現場口頭語", "Fab expression")}: ${cur.name}</text>
+            <g transform="translate(0, 534)">${drawNarrow()}</g>
+            ${real}${risk}
+            <text x="200" y="${mottoTop + 12}" text-anchor="middle" fill="#475569" font-size="13">${svgTextLines(mottoLines, 200, mottoTop + 12)}</text>
+          </g>
+          <g class="wide-only">
           <text x="80" y="82" fill="#0f172a" font-size="18" font-weight="800">${tx("現場口頭語", "Fab expression")}: ${cur.name}</text>
           <!-- 實景：這句話發生時現場的樣子 -->
           <g transform="translate(80, 98)">${JARGON_ART[selectedJargon]()}</g>
@@ -204,7 +269,8 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
           <rect x="80" y="314" width="3" height="54" fill="#c2410c"/>
           <text x="94" y="326" fill="#9a3412" font-size="13.5" font-weight="750">${tx("背後物理與品質風險：", "Physical and Quality Risks:")}</text>
           <text x="94" y="347" fill="#334155" font-size="13.5">${svgTextLines(wrap(cur.risk, 96), 94, 347, 17)}</text>
-          <text x="400" y="402" text-anchor="middle" fill="#475569" font-size="13">${tx("晶圓廠黑話不是無聊的密碼，而是千錘百鍊、防止百萬美元損失的工業安全防線", "Fab terminology communicates safeguards against costly failures")}</text>
+          <text x="400" y="402" text-anchor="middle" fill="#475569" font-size="13">${motto}</text>
+          </g>
         </svg>
       `;
 

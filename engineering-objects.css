@@ -182,6 +182,16 @@
 .eng-obj-viewport:not([data-view="fit"]) > svg { margin: 0; }
 /* 窄螢幕預設：高度跟著圖走，只能左右滑動，上下滑動仍捲動頁面 */
 .eng-obj-viewport[data-view="auto"] { height: auto; overscroll-behavior: contain auto; }
+/* 手機分段直排（4.9.0，見 engineering-phone.js） */
+.eng-obj-viewport[data-view="stack"] { height: auto; overflow: auto hidden; overscroll-behavior: contain auto; }
+/* 更窄的手機：模型用滿螢幕寬，圖內的字才不會太小 */
+@media (max-width: 374px) {
+  .engineering-object-mount { margin-inline: -14px; }
+  .eng-obj-card { border-inline: 0; border-radius: 0; }
+}
+.eng-obj-viewport svg[data-stacked] { --wide-only: none; --phone-only: inline; }
+/* 重畫時要量到還沒搬動的位置；圖形有轉場時，量到的會是舊位置 */
+.eng-obj-viewport svg[data-stacked], .eng-obj-viewport svg[data-stacked] * { transition: none !important; }
 
 .engineering-object-mount { scroll-margin-top: calc(var(--header-height, 64px) + 24px); }
 

@@ -197,73 +197,62 @@ function commonality(spec, en, kit) {
   return { svg, height: yn + 14, phone: `15 ${(top - 4).toFixed(1)} ${lw + 6} ${(y - top + 8).toFixed(1)};v${bx} ${y1 - 22} 342 ${yn - y1 + 28}` };
 }
 
-// ch16 故障分析：統計分析先指出可疑位置，再依序定位、剝層、切割、觀察（技術審查：FA 括號只涵蓋後四步）。
-// 4.5.0：同一個橘色故障點從 B 帶到 E，在每一格的位置相同；E 放大成四格剖面，看得出短路、斷路、空洞、污染各長什麼樣
+// ch16 故障分析：統計分析先指出可疑位置，再依序定位、剝層、切割、觀察（技術審查：FA 只涵蓋後四步）。
+// 4.5.0：同一個橘色故障點從 B 帶到 E；4.9.0 改成兩列、圖放大：淺粉色的 L 形外框就是 FA 的範圍，把 A 留在外面；
+// B、C、D 的晶片一樣寬、故障點都在同一個橫向位置，D 的切面正好通過它，E 的電子顯微鏡斜斜對著那個切面
 function faSteps(spec, en, kit) {
   const { L, t, para, arrow, mark, breakAt } = tools(spec, en, kit);
-  const ws = [96, 98, 98, 104, 172], xs = [], G = 10;
-  let x = 16;
-  ws.forEach(w => { xs.push(x); x += w + G; });
-  const keys = [['stat', 'where'], ['iso', 'glow'], ['peel', 'peelD'], ['cut', 'cutAt'], ['obs', null]];
-  const th = Math.max(...keys.map(([k], i) => para(0, 0, L(k), ws[i] - 12, 11, INK, 'middle', 700).height));
-  const fx = (xs[1] + xs[4] + ws[4]) / 2, fa = para(fx, 22, L('fa'), 480, 11.5, PINK, 'middle', 800), ev = para(fx, 24 + fa.height, L('evidence'), 480, 10.5, PINK, 'middle', 600);
-  const yt = 22 + fa.height + ev.height + 4, y0 = yt + 10;
-  let svg = fa.svg + ev.svg + `<path d="M${xs[1] + 4} ${yt + 6} V${yt} H${xs[4] + ws[4] - 4} V${yt + 6}" fill="none" stroke="${PINK}" stroke-width="1.4"/>`;
-  const ya = y0 + 32 + th, ah = 112, yd = ya + ah + 14;
-  const fib = w => para(0, 0, L('fib'), w - 12, 10, INK, 'middle', 700).height;
-  const dh = Math.max(...keys.map(([, k], i) => (k ? para(0, 0, L(k), ws[i] - 12, 10).height + (i === 3 ? fib(ws[3]) : 0) : 0)));
-  const H = Math.max(yd + dh + 2, ya + 31 + 128) - y0;
-  const spot = (cx, cy) => [13, 8, 4].map((r, k) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${HOT}" fill-opacity="${[0.22, 0.45, 1][k]}"/>`).join('');
-  // C、D 共用的晶片剖面：由下往上是矽、氧化層與三層銅線；top 是還剩幾層
-  const chip = (x0, w, top) => {
-    const yb = ya + 104;
-    let o = box('si', x0, yb - 18, w, 18);
-    for (let k = 0; k < top; k++) { const y = yb - 18 - (k + 1) * 17; o += box('ox', x0, y, w, 17, 0, 0.8) + [6, 26, 46, 66].filter(d => d + 13 < w).map(d => box('cu', x0 + d, y + 5, 13, 8, 0, 0.8)).join(''); }
-    return o;
+  const fw = 236, bx = 248, cx0 = 458, w1 = 158, dx0 = 24, dw = 228, ex0 = 278, ew = 338, cw = 144, F = 78;
+  const fa = para((bx + 616) / 2, 30, L('fa'), 360, 12.5, PINK, 'middle', 800), ev = para((bx + 616) / 2, 31 + fa.height, L('evidence'), 360, 11, PINK, 'middle', 600);
+  const y1 = 36 + fa.height + ev.height, th = Math.max(...['iso', 'peel'].map(k => para(0, 0, L(k), w1 - 52, 12, INK, 'middle', 700).height));
+  const desc = (k, x, y, w) => breakAt(x, y, L(k), { glow: '微弱', cutAt: '精準地' }[k] || [], w, 11, INK_2, 'middle', 400);
+  const ya = y1 + 10 + th, yt = ya + 134, H1 = yt + 14 + Math.max(desc('glow', 0, 0, w1 - 14).height, desc('peelD', 0, 0, w1 - 14).height) - y1 - 2, yB = y1 + H1;
+  const y2 = yB + 40, yd = y2 + 32, H2 = 226;
+  // FA 範圍：上列從 B 開始、下列整列；A 留在框外
+  let svg = `<path class="wide-only" d="M${fw} 12H628V${y2 + H2 + 12}H12V${yB + 14}H${fw}Z" fill="#fdf2f8" stroke="${PINK}" stroke-width="1.4" stroke-linejoin="round"/>` + fa.svg + ev.svg;
+  const frame = (x, y, w, h, letter, k, first = false) => card(x, y, w, h, first ? BLUE_XL : '#ffffff', first ? BLUE : LINE) + mark(x + 14, y + 14, letter) + para(x + w / 2, y + 20, L(k), w - 52, 12, INK, 'middle', 700).svg;
+  const spot = (cx, cy, k = 1) => [15, 9.5, 5].map((r, i) => `<circle cx="${cx}" cy="${cy}" r="${r * k}" fill="${HOT}" fill-opacity="${[0.24, 0.5, 1][i]}"/>`).join('');
+  // C、D、E 共用的晶片剖面：由下往上是矽與兩層有銅線的氧化層；(x, yb) 是左下角
+  const chip = (x, yb, w, k = 1) => box('si', x, yb - 26 * k, w, 26 * k) + [1, 2].map(n => box('ox', x, yb - (26 + 26 * n) * k, w, 26 * k, 0, 0.9) + Array.from({ length: 9 }, (_, i) => 6 + 31 * i).filter(d => (d + 20) * k < w).map(d => box('cu', x + d * k, yb - (26 + 26 * n - 7) * k, 20 * k, 12 * k, 0, 0.9)).join('')).join('');
+  // A 晶圓圖上壞晶粒聚在一區，虛線圈出可能的位置（圈在晶圓裡面）；橫排時與 FA 框同高，手機另畫一張剛好包住內容的卡片
+  const stat = (y, h) => {
+    const ax = 117, r = 70, ay = y + h / 2 - 4, rnd = seeded(5);
+    return frame(12, y, 210, h, 'A', 'stat', true) + waferTop(ax, ay, r, '#f1f5f9') + fullDies(ax, ay, r, 8).map(d => { const near = Math.hypot(d.x + d.s / 2 - ax - 21.7, d.y + d.s / 2 - ay + 21.7) < 20, bad = near || rnd() < 0.05; return `<rect x="${(d.x + 0.8).toFixed(1)}" y="${(d.y + 0.8).toFixed(1)}" width="${(d.s - 1.6).toFixed(1)}" height="${(d.s - 1.6).toFixed(1)}" fill="${bad ? BAD : TEAL_L}" stroke="${bad ? BAD_S : TEAL}" stroke-width=".7"/>`; }).join('')
+    + `<circle cx="${ax + 21.7}" cy="${ay - 21.7}" r="30" fill="none" stroke="${RED}" stroke-width="2.2" stroke-dasharray="5 3.5"/>` + desc('where', ax, ay + r + 22, 180).svg;
   };
-  const art = [
-    (x, w) => { // 晶圓圖上壞晶粒聚在一區，虛線圈出可能的位置（圈在晶圓裡面）
-      const cx = x + w / 2, cy = ya + 54, rnd = seeded(5);
-      return waferTop(cx, cy, 42, '#f1f5f9') + fullDies(cx, cy, 42, 8).map(d => { const near = Math.hypot(d.x + d.s / 2 - cx - 13, d.y + d.s / 2 - cy + 13) < 12, bad = near || rnd() < 0.05; return `<rect x="${(d.x + 0.5).toFixed(1)}" y="${(d.y + 0.5).toFixed(1)}" width="${(d.s - 1).toFixed(1)}" height="${(d.s - 1).toFixed(1)}" fill="${bad ? BAD : TEAL_L}" stroke="${bad ? BAD_S : TEAL}" stroke-width=".5"/>`; }).join('')
-        + `<circle cx="${cx + 13}" cy="${cy - 13}" r="18" fill="none" stroke="${RED}" stroke-width="1.8" stroke-dasharray="4 3"/>`;
-    },
-    (x, w) => { // 晶片俯視：電路方塊之間有一點發出微弱的光或熱
-      const x0 = x + 8, ww = w - 16;
-      return box('steel', x0, ya + 14, ww, 82, 3) + [[6, 20, 26, 28], [36, 20, 40, 16], [6, 52, 26, 38], [36, 60, 18, 30], [58, 60, 18, 30]].map(([dx, dy, a, b]) => box(['#cbd5e1', '#94a3b8'], x0 + dx, ya + dy, a, b, 1.5, 0.9)).join('')
-        + line(`M${x0 + 34} ${ya + 20}v70M${x0 + 38} ${ya + 40}h38M${x0 + 38} ${ya + 44}h38M${x0 + 38} ${ya + 54}h38`, '#94a3b8', 1) + spot(x0 + 52, ya + 49);
-    },
-    (x, w) => { // 逐層剝除：最上面兩層已經去掉（虛線是原本的位置），故障點露在剩下的那一層
-      const x0 = x + 8, ww = w - 16, yb = ya + 104;
-      return `<path d="M${x0} ${yb - 52} V${yb - 86} H${x0 + ww} V${yb - 52} M${x0} ${yb - 69} H${x0 + ww}" fill="none" stroke="${MUTED}" stroke-dasharray="3 2.5"/>` + chip(x0, ww, 2)
-        + `<g transform="rotate(-9 ${x0 + 40} ${ya + 10})">` + box('ox', x0 + 8, ya + 2, ww - 18, 13, 0, 0.8) + [14, 34, 54].map(d => box('cu', x0 + d, ya + 5, 12, 7, 0, 0.8)).join('') + '</g>' + go(x0 + 20, yb - 58, x0 + 20, ya + 22, SLATE, 1.6) + spot(x0 + 52, yb - 43);
-    },
-    (x, w) => { // 聚焦離子束垂直往下，在故障點旁銑出一階一階的坑，露出垂直的剖面
-      const x0 = x + 8, ww = w - 16, yb = ya + 104, top = yb - 52, f = x0 + 52;
-      return chip(x0, ww, 2) + `<path d="M${f + 2} ${top - 1} V${yb - 8} H${f + 10} V${yb - 20} H${f + 18} V${yb - 32} H${f + 26} V${top - 1} Z" fill="#ffffff"/><path d="M${f + 2} ${top} V${yb - 8} H${f + 10} V${yb - 20} H${f + 18} V${yb - 32} H${f + 26} V${top}" fill="none" stroke="${INK_2}" stroke-width="1.4"/>`
-        + shape([ION, ''], `M${f - 6} ${ya}h22l-4 14h-14Z`) + [2, 5, 8].map(d => line(`M${f + d} ${ya + 16}V${yb - 12}`, ION, 1.3, '3 2')).join('') + spot(f, yb - 43);
-    },
-    (x, w) => { // 電子顯微鏡看剖面；下面四格是四種常見的失效，各自的材料顏色和 C、D 一樣
-      const cx = x + 46, gw = 74, gh = 44, step = Math.min(80, (y0 + H - 8 - ya - 32) / 2);
-      let o = shape('dark', `M${cx - 13} ${ya}h26v8l-6 8h-14l-6 -8Z`) + line(`M${cx} ${ya + 18}v9`, BLUE, 1.8, '3 2') + para(cx + 24, ya + 12, L('sem'), w - 76, 11, INK_2, 'start', 700).svg;
-      const cells = [['short', g => box('cu', 8, 14, 18, 18) + box('cu', 48, 14, 18, 18) + shape('cu', 'M26 20c7 -3 15 3 22 -1v7c-7 3 -15 -2 -22 1Z') + ring(37, 23, 11)],
-        ['open', g => box('cu', 0, 16, 28, 14) + box('cu', 46, 16, 28, 14) + line('M28 16l3 5 -3 4 2 5M46 16l-3 5 3 4 -2 5', MAT.cu[1], 1.4) + ring(37, 23, 13)],
-        ['void', g => box('cu', 0, 32, 74, 12) + box('cu', 0, 0, 74, 9) + shape('cu', 'M24 9h26l-4 23H28Z') + oval(['#ffffff', WARM], 37, 24, 6, 7) + ring(37, 23, 13)],
-        ['contam', g => box('cu', 0, 30, 74, 14) + box('cu', 0, 0, 74, 9) + shape('dark', 'M30 22l5 -6 8 1 4 6 -5 6 -9 -1Z') + dot('dark', 22, 25, 1.8) + dot('dark', 54, 19, 1.8) + ring(37, 23, 13)]];
-      cells.forEach(([k, draw], i) => {
-        const gx = x + 8 + (i % 2) * (gw + 8), gy = +(ya + 31 + Math.floor(i / 2) * step).toFixed(1);
-        o += `<svg x="${gx}" y="${gy}" width="${gw}" height="${gh}" viewBox="0 0 ${gw} ${gh}">${box(['#dbeafe', ''], 0, 0, gw, gh)}${draw()}</svg><rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="none" stroke="${INK_2}" stroke-width="1.2"/>` + t(gx + gw / 2, gy + gh + 13, L(k), 11, INK, 'middle', 700);
-      });
-      return o;
-    }
-  ];
-  keys.forEach(([k, dk], i) => {
-    const x = xs[i], w = ws[i];
-    svg += card(x, y0, w, H, i === 0 ? BLUE_XL : '#ffffff', i === 0 ? BLUE : LINE) + mark(x + 14, y0 + 14, 'ABCDE'[i]) + para(x + w / 2, y0 + 36, L(k), w - 12, 11, INK, 'middle', 700).svg + art[i](x, w);
-    if (i === 3) { const f = breakAt(x + w / 2, yd + 4, L('fib'), '（', w - 12, 10, ION, 'middle', 700); svg += f.svg + breakAt(x + w / 2, yd + 4 + f.height, L('cutAt'), '精準地', w - 12, 10, INK_2, 'middle', 400).svg; }
-    else if (dk) svg += breakAt(x + w / 2, yd + 4, L(dk), dk === 'glow' ? '微弱' : [], w - 12, 10, INK_2, 'middle', 400).svg;
-    if (i < 4) svg += arrow(x + w + 1, ya + 54, x + w + G - 1, ya + 54, TEAL, 1.3);
+  svg += `<g class="wide-only">${stat(12, yB - 12)}</g><g class="phone-only">${stat(1000, 220)}</g>`;
+  // B 晶片俯視：電路方塊之間有一點發出微弱的光或熱
+  const x1 = bx + 7, x2 = cx0 + 7, sy = ya + 62;
+  svg += frame(bx, y1, w1, H1, 'B', 'iso') + box('steel', x1, ya + 6, cw, 116, 4) + [[8, 14, 44, 40], [60, 14, 76, 26], [8, 62, 44, 52], [60, 84, 34, 30], [102, 84, 34, 30]].map(([a, b, w, h]) => box(['#cbd5e1', '#94a3b8'], x1 + a, ya + b, w, h, 2, 1)).join('')
+    + line(`M${x1 + 56} ${ya + 14}v100M${x1 + 60} ${ya + 52}h76M${x1 + 60} ${ya + 62}h76M${x1 + 60} ${ya + 72}h76`, '#94a3b8', 1.3) + spot(x1 + F, sy, 1.15)
+    + [-150, -90, -30, 30, 90, 150].map(a => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); return line(`M${(x1 + F + 20 * c).toFixed(1)} ${(sy + 20 * s).toFixed(1)}l${(6 * c).toFixed(1)} ${(6 * s).toFixed(1)}`, WARM, 1.6); }).join('') + desc('glow', bx + w1 / 2, yt + 10, w1 - 14).svg;
+  // C 逐層剝除：上面兩層已經去掉（虛線是原本的位置），故障點露在剩下的那一層
+  const yb = ya + 124, top = yb - 78;
+  svg += frame(cx0, y1, w1, H1, 'C', 'peel') + `<path d="M${x2} ${top}V${top - 28}H${x2 + cw}V${top}" fill="none" stroke="${MUTED}" stroke-dasharray="3 2.5"/>` + chip(x2, yb, cw)
+    + `<g transform="rotate(-6 ${x2 + cw / 2} ${ya + 12})">` + box('ox', x2 + 14, ya + 2, 120, 19, 0, 0.9) + [20, 51, 82, 113].filter(d => d < 110).map(d => box('cu', x2 + d + 5, ya + 6.5, 20, 10, 0, 0.9)).join('') + '</g>' + go(x2 + 30, top - 1, x2 + 30, ya + 29, SLATE, 2) + spot(x2 + F, top + 13) + desc('peelD', cx0 + w1 / 2, yt + 10, w1 - 14).svg;
+  // D 聚焦離子束垂直往下，在故障點旁銑出一階一階的坑，露出通過故障點的垂直剖面
+  const x3 = dx0 + 10, db = yd + 134, dt = db - 78, f = x3 + F, W = dw - 20, hole = `V${db - 12}H${f + 26}V${db - 30}H${f + 44}V${db - 48}H${f + 62}V${dt}`;
+  svg += frame(dx0, y2, dw, H2, 'D', 'cut') + chip(x3, db, W) + `<path d="M${f} ${dt - 1.5}${hole}V${dt - 1.5}Z" fill="#ffffff"/>` + line(`M${f} ${dt}${hole}`, INK_2, 1.5) + shape([ION, ''], `M${f - 4} ${yd}h34l-7 20h-20Z`) + [5, 13, 21].map(d => line(`M${f + d} ${yd + 23}V${db - 15}`, ION, 1.8, '4 3')).join('') + line(`M${f} ${dt}V${db - 12}`, ION, 2.6) + spot(f, dt + 13);
+  const fib = para(dx0 + dw / 2, db + 17, L('fib'), dw - 14, 11.5, ION, 'middle', 700);
+  svg += fib.svg + desc('cutAt', dx0 + dw / 2, db + 17 + fib.height, dw - 24).svg;
+  // E 左邊：同一塊晶片切開後，電子顯微鏡斜斜對著切面；右邊四格是四種常見的失效，材料顏色和 C、D 一樣
+  const k = 0.82, sx = ex0 + 8, sb = y2 + 160, sw = 36, fx = sx + sw, fy = sb - 65 * k;
+  svg += frame(ex0, y2, ew, H2, 'E', 'obs') + chip(sx, sb, sw, k) + line(`M${fx} ${sb - 78 * k}V${sb}`, ION, 2.4) + spot(fx, fy, 0.8)
+    + line(`M${fx + 16} ${fy - 34}L${fx + 4} ${fy - 8}`, BLUE, 1.9, '3 2') + `<g transform="translate(${fx + 16} ${fy - 34}) rotate(25)">${shape('dark', 'M-13 -27h26v13l-7 14h-12l-7 -14Z')}${box('steel', -15, -22, 30, 5, 1.5, 1)}</g>` + para(ex0 + 50, sb + 20, L('sem'), 84, 11, INK_2, 'middle', 700).svg;
+  const gw = 110, gh = 68, gx0 = ex0 + 100, cells = [['short', () => box('cu', 8, 14, 18, 18) + box('cu', 48, 14, 18, 18) + shape('cu', 'M26 20c7 -3 15 3 22 -1v7c-7 3 -15 -2 -22 1Z') + ring(37, 23, 11)],
+    ['open', () => box('cu', 0, 16, 28, 14) + box('cu', 46, 16, 28, 14) + line('M28 16l3 5 -3 4 2 5M46 16l-3 5 3 4 -2 5', MAT.cu[1], 1.4) + ring(37, 23, 13)],
+    ['void', () => box('cu', 0, 32, 74, 12) + box('cu', 0, 0, 74, 9) + shape('cu', 'M24 9h26l-4 23H28Z') + oval(['#ffffff', WARM], 37, 24, 6, 7) + ring(37, 23, 13)],
+    ['contam', () => box('cu', 0, 30, 74, 14) + box('cu', 0, 0, 74, 9) + shape('dark', 'M30 22l5 -6 8 1 4 6 -5 6 -9 -1Z') + dot('dark', 22, 25, 1.8) + dot('dark', 54, 19, 1.8) + ring(37, 23, 13)]];
+  cells.forEach(([key, draw], i) => {
+    const gx = gx0 + (i % 2) * (gw + 8), gy = y2 + 32 + Math.floor(i / 2) * 95;
+    svg += `<svg x="${gx}" y="${gy}" width="${gw}" height="${gh}" viewBox="0 0 74 44" preserveAspectRatio="xMidYMid slice">${box(['#dbeafe', ''], 0, 0, 74, 44)}${draw()}</svg><rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="none" stroke="${INK_2}" stroke-width="1.3"/>` + t(gx + gw / 2, gy + gh + 15, L(key), 11.5, INK, 'middle', 700);
   });
-  return { svg, height: y0 + H + 10 };
+  // 先後順序：C 走完往下折回 D
+  svg += arrow(224, sy, bx - 2, sy, TEAL, 2) + arrow(bx + w1 + 3, sy, cx0 - 3, sy, TEAL, 2) + arrow(dx0 + dw + 3, yd + 76, ex0 - 3, yd + 76, TEAL, 2)
+    + `<g class="wide-only">${line(`M${cx0 + w1 / 2} ${yB + 2}V${yB + 25}H${dx0 + dw / 2}V${yB + 30}`, TEAL, 2)}<path d="M${dx0 + dw / 2} ${y2 - 1}l-4.5 -8h9z" fill="${TEAL}"/></g>`;
+  // 手機：A、FA 標題、B 與 C 並排、D、E 由上往下
+  const cuts = [[12, 1000, 210, 220], [330, 17, 204, y1 - 22], [bx, y1, w1, H1], [cx0, y1, w1, H1], [dx0, y2, dw, H2], [ex0, y2, ew, H2]].map(c => c.map(v => +v.toFixed(1)).join(' '));
+  return { svg, height: y2 + H2 + 22, phone: `${cuts[0]};v ${cuts[1]};${cuts[2]} > ${cuts[3]};v ${cuts[4]};v ${cuts[5]}` };
 }
 
 // ch16 條例總覽（4.5.0）：三欄各一張圖加原本的三列文字。良率模型：隨機與群聚的晶圓圖，壞晶粒一樣多，群聚時良率曲線較高；

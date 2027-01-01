@@ -217,14 +217,15 @@ const dicedWafer = (cx, cy, r, n, mark = () => 'die', edge = 'si') => {
   return dot(edge, cx, cy, r) + line(grid, '#94a3b8', 0.7) + fullDies(cx, cy, r, n).map(c => box(mark(c), c.x + 0.7, c.y + 0.7, c.s - 1.4, c.s - 1.4, 0, 0.8)).join('') + shape(['#ffffff', SLATE], `M${cx - 3} ${cy + r}l3 -3.5 3 3.5Z`, 1);
 };
 // 同一組缺陷落點（相對晶圓半徑），用在大晶粒與小晶粒兩片晶圓上：落點一樣，報廢的面積不一樣
-const DEFECTS = [[-0.42, -0.3], [0.2, -0.55], [0.5, 0.12], [-0.12, 0.34], [0.3, 0.58], [-0.62, 0.22]];
+// 缺陷都落在小晶粒的正中央（兩種格線都差 0.1 個半徑），不會壓在晶粒邊界上（4.9.0）
+const DEFECTS = [[-0.5, -0.3], [0.1, -0.5], [0.5, 0.1], [-0.1, 0.3], [0.3, 0.5], [-0.7, 0.1]];
 const hitDies = (cx, cy, r) => c => (DEFECTS.some(([x, y]) => { const px = cx + x * r, py = cy + y * r; return px >= c.x && px < c.x + c.s && py >= c.y && py < c.y + c.s; }) ? 'hot' : 'die');
-const defectDots = (cx, cy, r, k = 1.9) => DEFECTS.map(([x, y]) => dot(['#0f172a', '#0f172a'], cx + x * r, cy + y * r, k, 0)).join('');
+const defectDots = (cx, cy, r, k) => DEFECTS.map(([x, y]) => dot(['#0f172a', '#0f172a'], cx + x * r, cy + y * r, k, 0)).join('');
 // 晶粒變大：同一片晶圓放得下的完整晶粒變少，邊緣碎塊（暖色）變多
 const EDGE_WASTE = ['#fed7aa', '#c2410c'];
 const dieAreaGrow = () => dicedWafer(41, 49, 32, 10, () => 'die', EDGE_WASTE) + dicedWafer(111, 49, 32, 5, () => 'die', EDGE_WASTE) + go(74, 14, 88, 14, SLATE, 2) + box('die', 56, 9, 9, 9) + box('die', 95, 4, 19, 11);
 // 良率下降：缺陷落點相同，小晶粒只壞幾顆，大晶粒壞掉一大片
-const dieYieldDrop = () => dicedWafer(41, 49, 32, 10, hitDies(41, 49, 32)) + defectDots(41, 49, 32) + dicedWafer(111, 49, 32, 5, hitDies(111, 49, 32)) + defectDots(111, 49, 32) + go(68, 12, 84, 12, SLATE, 2);
+const dieYieldDrop = () => dicedWafer(41, 49, 32, 10, hitDies(41, 49, 32)) + defectDots(41, 49, 32, 1.5) + dicedWafer(111, 49, 32, 5, hitDies(111, 49, 32)) + defectDots(111, 49, 32, 1.5) + go(68, 12, 84, 12, SLATE, 2);
 // 好晶粒成本：面積越大，成本曲線越往上翹；虛線是等比例上升
 const goodDieCost = () => axes(24, 12, 114, 58) + line('M24 70L132 48', '#94a3b8', 1.4, '4 3') + plot(24, 14, 108, 54, k => 0.05 + 0.2 * k + 0.75 * k ** 3, WARM, 2.6)
   + [[38, 5], [68, 9], [110, 14]].map(([x, w]) => box('die', x - w / 2, 80 - w / 2, w, w)).join('') + [38, 68, 110].map(x => { const k = (x - 24) / 108; return dot(['#ffffff', WARM], x, 68 - 54 * (0.05 + 0.2 * k + 0.75 * k ** 3), 3, 1.8); }).join('');
@@ -242,8 +243,8 @@ const knownGoodDie = () => box('steel', 20, 10, 62, 9, 2) + [28, 34, 48, 54, 68,
 // 全旅程三種跨站失效：左邊畫壞掉的樣子，右邊同一個東西改好
 // 光罩拼接：左右兩個曝光場的金屬線在交界錯位斷開；旁邊的晶圓是大晶粒，壞掉大半
 const seamField = (x, w) => box(['#f8fafc', '#94a3b8'], x, 12, w, 66);
-const stitchOpen = () => dicedWafer(36, 45, 28, 5, hitDies(36, 45, 28)) + defectDots(36, 45, 28, 1.6) + seamField(74, 32) + seamField(110, 32) + [22, 38, 54].map(y => box('cu', 74, y, 30, 7) + box('cu', 113, y + 6, 29, 7)).join('') + line('M108 6V84', WARM, 1.6, '4 3') + ring(108, 45, 13);
-const stitchOverlap = () => dicedWafer(36, 45, 28, 10, hitDies(36, 45, 28)) + defectDots(36, 45, 28, 1.6) + seamField(74, 68) + box(['#ddd6fe', SCENE_VIOLET], 99, 12, 18, 66) + [22, 40, 58].map(y => box('cu', 74, y + 1, 68, 7) + box('cu', 97, y - 1, 22, 11)).join('') + line('M99 6v78M117 6v78', SCENE_VIOLET, 1.4, '4 3');
+const stitchOpen = () => dicedWafer(36, 45, 28, 5, hitDies(36, 45, 28)) + defectDots(36, 45, 28, 1.4) + seamField(74, 32) + seamField(110, 32) + [22, 38, 54].map(y => box('cu', 74, y, 30, 7) + box('cu', 113, y + 6, 29, 7)).join('') + line('M108 6V84', WARM, 1.6, '4 3') + ring(108, 45, 13);
+const stitchOverlap = () => dicedWafer(36, 45, 28, 10, hitDies(36, 45, 28)) + defectDots(36, 45, 28, 1.4) + seamField(74, 68) + box(['#ddd6fe', SCENE_VIOLET], 99, 12, 18, 66) + [22, 40, 58].map(y => box('cu', 74, y + 1, 68, 7) + box('cu', 97, y - 1, 22, 11)).join('') + line('M99 6v78M117 6v78', SCENE_VIOLET, 1.4, '4 3');
 // 一顆漏網壞晶：AI 模組裡一層 HBM 壞掉，整個模組報廢
 const moduleBase = () => box('board', 10, 72, 130, 9, 1) + balls(12, 84, 126, 11, 2.6) + box('low', 18, 62, 114, 7) + balls(20, 70.5, 110, 14, 1.4, 'cu');
 const kgdEscape = () => moduleBase() + box('die', 58, 42, 34, 18, 1) + [[24, -1], [100, 2]].map(([x, k]) => Array.from({ length: 5 }, (_, i) => box(i === k ? 'hot' : 'hbm', x, 53 - i * 9, 26, 7, 1)).join('')).join('') + line('M30 8L120 56M120 8L30 56', WARM, 2) + ring(113, 39, 16);

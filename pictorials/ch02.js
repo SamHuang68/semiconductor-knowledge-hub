@@ -1,7 +1,7 @@
 // ch02 的段落實物示意圖繪製函式（自 pictorials.js 依章拆出，函式內容未改）；共用配色與工具在 pictorials/shared.js。
 // 章節頁經 section-diagrams.js 的 loadSectionDiagrams 只載入本章這一檔。
 import { box, shape, dot, line, go, bad, good, axes, plot, heat, WARM, SLATE, VIOLET, GREEN as GREEN_S } from './scenes.js';
-import { INK, INK_2, MUTED, LINE, TEAL, TEAL_L, TEAL_XL, BLUE, BLUE_L, AMBER, AMBER_L, PINK, PINK_L, RED, SI, LIGHT, OXIDE, OXIDE_LINE, tools, METAL_GATE, DOPED_N, DOPED_N_LINE, card, textW, midY, elecGlyph } from './shared.js';
+import { INK, INK_2, MUTED, LINE, TEAL, TEAL_L, TEAL_XL, BLUE, BLUE_L, AMBER, AMBER_L, PINK, PINK_L, RED, LIGHT, tools, card, textW, midY, elecGlyph } from './shared.js';
 
 
 // ch02 摻雜：二維鍵結模型，每條鍵畫兩個電子點；雜質比例未按實際（圖說註明）
@@ -88,8 +88,10 @@ function cmosWells(spec, en, kit) {
   const RX = 386, RW = 238, half = RW / 2;
   const step = (top, letter, coverRight) => {
     const sil = top + 56, open = coverRight ? RX : RX + half, cover = coverRight ? RX + half : RX;
+    const put = (m, x) => shape(m, `M${x + 2} ${sil}V${sil + 18}a8 8 0 0 0 8 8H${x + half - 10}a8 8 0 0 0 8 -8V${sil}Z`, 1.3);
+    // B 步的光阻底下是 A 步做好的 P 井：井留在矽裡，兩步加起來就是左邊的成品
     let out = mark(RX + 9, top + 5, letter) + box('si', RX, sil, RW, 34, 0, 1.4)
-      + shape(coverRight ? P : N, `M${open + 2} ${sil}V${sil + 18}a8 8 0 0 0 8 8H${open + half - 10}a8 8 0 0 0 8 -8V${sil}Z`, 1.3) + box('res', cover, sil - 20, half, 20, 0, 1.3) + (coverRight ? t(cover + half / 2, sil - 6, L('resist'), 11, INK, 'middle', 600) : '');
+      + (coverRight ? '' : put(P, cover)) + put(coverRight ? P : N, open) + box('res', cover, sil - 20, half, 20, 0, 1.3) + (coverRight ? t(cover + half / 2, sil - 6, L('resist'), 11, INK, 'middle', 600) : '');
     for (let i = 0; i < 8; i++) {
       const ax = RX + 30 + i * 27 - (i > 3 ? 4 : 8), covered = coverRight ? ax > RX + half : ax < RX + half;
       out += go(ax, top + 14, ax, covered ? sil - 21 : sil + 14, VIOLET, 1.8); // 被光阻擋住的離子停在光阻頂面，不穿過「光阻」標字
@@ -201,7 +203,7 @@ function shrinkWhy(spec, en, kit) {
   const { L, t, para, arrow } = tools(spec, en, kit);
   const y0 = 12, sq = 96;
   // 俯視的電晶體：主動區加一條直向的閘極
-  const tr = (cx, cy, w, h) => `<rect x="${(cx - w / 2).toFixed(1)}" y="${(cy - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${TEAL_L}" stroke="${TEAL}" stroke-width=".8"/><rect x="${(cx - w * 0.09).toFixed(1)}" y="${(cy - h / 2 - h * 0.22).toFixed(1)}" width="${(w * 0.18).toFixed(1)}" height="${(h * 1.44).toFixed(1)}" fill="${METAL_GATE}"/>`;
+  const tr = (cx, cy, w, h) => `<rect x="${(cx - w / 2).toFixed(1)}" y="${(cy - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${TEAL_L}" stroke="${TEAL}" stroke-width=".8"/><rect x="${(cx - w * 0.09).toFixed(1)}" y="${(cy - h / 2 - h * 0.22).toFixed(1)}" width="${(w * 0.18).toFixed(1)}" height="${(h * 1.44).toFixed(1)}" fill="#94a3b8" stroke="#1e293b" stroke-width=".9"/>`;
   let svg = `<rect x="30" y="${y0 + 12}" width="${sq}" height="${sq}" fill="${LIGHT}" stroke="${INK_2}"/><rect x="170" y="${y0 + 12}" width="${sq}" height="${sq}" fill="${LIGHT}" stroke="${INK_2}"/>`;
   svg += [24, 72].flatMap(cy => [24, 72].map(cx => tr(30 + cx, y0 + 12 + cy, 28, 20))).join('');
   svg += [24, 72].flatMap(cy => [12, 36, 60, 84].map(cx => tr(170 + cx, y0 + 12 + cy, 28 / Math.SQRT2, 20 / Math.SQRT2))).join('');
@@ -218,34 +220,33 @@ function shrinkWhy(spec, en, kit) {
   svg += arrow(156, r2 - 22, 156, r2 - 2);
   // 下排左：關不緊
   const cw = 280, xA = 16, xB = 344;
-  const ct = para(0, 0, L('control'), cw - 24, 10.5), S = r2 + 50 + ct.height;
-  const lk = para(0, 0, L('leak'), 170, 10.5), fc = para(0, 0, L('faucet'), 84, 10);
-  const h2 = S + 36 + 16 + Math.max(lk.height, fc.height) + 10 - r2;
+  const ct = para(0, 0, L('control'), cw - 24, 10.5), S = r2 + 64 + ct.height;
+  // 兩張卡同高：剖面 S 是矽的表面，圖的底是 S + 44；下面是說明列
+  const G = ['#94a3b8', '#1e293b'], under = S + 44 + 20, lk = para(xA + 12, under, L('leak'), 112, 11, RED, 'start', 600), fc = para(xA + 188, under, L('faucet'), 84, 11, INK_2, 'start');
+  const h2 = under + Math.max(lk.height, fc.height, 44) + 4 - r2;
   svg += card(xA, r2, cw, h2, '#ffffff', LINE) + t(xA + 12, r2 + 20, L('past'), 12, RED, 'start', 800) + para(xA + 12, r2 + 38, L('control'), cw - 24, 10.5, INK_2, 'start').svg;
-  const sx = xA + 16;
-  svg += `<rect x="${sx}" y="${S}" width="170" height="36" fill="${SI}" stroke="${INK_2}"/><rect x="${sx + 12}" y="${S}" width="46" height="12" fill="${DOPED_N}" stroke="${DOPED_N_LINE}"/><rect x="${sx + 112}" y="${S}" width="46" height="12" fill="${DOPED_N}" stroke="${DOPED_N_LINE}"/>`
-    + `<rect x="${sx + 60}" y="${S - 4}" width="50" height="4" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".6"/><rect x="${sx + 60}" y="${S - 22}" width="50" height="18" fill="${METAL_GATE}"/>`
-    + `<path d="M${sx + 50} ${S + 7} Q ${sx + 85} ${S + 15} ${sx + 118} ${S + 7}" fill="none" stroke="${RED}" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M${sx + 120} ${S + 6.5} l-7 -2 l1.5 6 z" fill="${RED}"/>`
-    + para(sx + 85, S + 52, L('leak'), 170, 10.5, RED, 'middle', 600).svg;
-  // 水龍頭：把手、出水口與水滴
-  const fx = xA + 218, fy = S - 10;
-  svg += `<rect x="${fx - 30}" y="${fy}" width="40" height="10" rx="2" fill="#cbd5e1" stroke="${INK_2}"/><path d="M${fx + 10} ${fy} h10 a8 8 0 0 1 8 8 v10 h-10 v-8 h-8 z" fill="#cbd5e1" stroke="${INK_2}"/><path d="M${fx - 12} ${fy} v-8 M${fx - 20} ${fy - 8} h16" stroke="${INK_2}" stroke-width="2" stroke-linecap="round"/>`
-    + [[fy + 26, 2.6], [fy + 38, 2.2]].map(([dy2, r]) => `<path d="M${fx + 23} ${dy2 - r * 2} q${r} ${r * 1.6} 0 ${r * 2.6} q${-r} ${-r} 0 ${-r * 2.6}" fill="${BLUE_L}" stroke="${BLUE}" stroke-width=".8"/>`).join('')
-    + para(fx + 10, S + 52, L('faucet'), 84, 10, INK_2).svg;
+  // 關掉的電晶體縮小前後：閘極長時，電子停在源極邊；閘極短、源極與汲極靠得太近時，電子從閘極下方溜過去
+  const sd = 34, off = (x, w, g, d) => box('si', x, S, w, 44, 0, 1.3) + [x + (w - g) / 2 - sd, x + (w + g) / 2].map(a => shape('dopN', `M${a} ${S}h${sd}v${d - 6}a6 6 0 0 1 -6 6h${12 - sd}a6 6 0 0 1 -6 -6Z`, 1.2)).join('')
+    + box('ox', x + (w - g) / 2 - 2, S - 5, g + 4, 5, 0, 0.9) + box(G, x + (w - g) / 2, S - 27, g, 22, 1, 1.3);
+  const x1 = xA + 10, w1 = 136, g1 = 56, e1 = x1 + (w1 - g1) / 2, w2 = 98, x2 = xA + cw - 10 - w2, g2 = 18, e2 = x2 + (w2 - g2) / 2;
+  svg += off(x1, w1, g1, 20) + [[-26, 7], [-15, 14], [-6, 7]].map(([a, b]) => elecGlyph(e1 + a, S + b, 4)).join('') + arrow(x1 + w1 + 4, S + 22, x2 - 4, S + 22)
+    + off(x2, w2, g2, 20) + [[-26, 7], [-15, 13]].map(([a, b]) => elecGlyph(e2 + a, S + b, 4)).join('') + line(`M${e2 - 8} ${S + 16}Q${e2 + g2 / 2} ${S + 42} ${e2 + g2 + 5} ${S + 23}`, RED, 2.2, '4 3') + go(e2 + g2 + 4, S + 25, e2 + g2 + 10, S + 14, RED, 2.2) + elecGlyph(e2 + g2 / 2, S + 32, 4);
+  // 說明列：漏電的說明、關不緊的水龍頭與它的說明
+  svg += lk.svg;
+  const fx = xA + 152, fy = under - 2;
+  svg += box(['#cbd5e1', INK_2], fx - 26, fy, 34, 11, 2, 1.2) + shape(['#cbd5e1', INK_2], `M${fx + 8} ${fy}h9a9 9 0 0 1 9 9v10h-11v-8h-7z`, 1.2) + line(`M${fx - 9} ${fy}v-8M${fx - 18} ${fy - 8}h18`, INK_2, 2.4)
+    + [[fy + 30, 3], [fy + 43, 2.6]].map(([d, r]) => `<path d="M${fx + 20.5} ${d - r * 2.2}q${r} ${r * 1.6} 0 ${r * 2.8}q${-r} ${-r * 1.2} 0 ${-r * 2.8}" fill="${BLUE_L}" stroke="${BLUE}" stroke-width="1.1"/>`).join('') + fc.svg;
   svg += arrow(xA + cw + 4, r2 + h2 / 2, xB - 4, r2 + h2 / 2);
-  // 下排右：平面與立體，同色閘極
+  // 下排右：平面與立體，同色閘極；藍色是閘極控制得到的通道：平面只有表面一層，立體從三面包住整片鰭
   svg += card(xB, r2, cw, h2, '#ffffff', LINE) + t(xB + 12, r2 + 18, L('solve'), 10.5, MUTED, 'start', 600) + t(xB + 12, r2 + 36, L('to3d'), 12, TEAL, 'start', 800);
-  const px = xB + 24, qx = xB + 158;
-  // F2 審查修正：兩種結構都畫閘極介電層（琥珀色，與左格相同）；立體結構的閘極兩腳停在隔離氧化層上，不碰矽基板；
-  // 通道改用藍色，與左格的源極、汲極區分
-  svg += `<rect x="${px}" y="${S}" width="100" height="36" fill="${SI}" stroke="${INK_2}"/><rect x="${px + 20}" y="${S}" width="60" height="5" fill="${BLUE_L}" stroke="${BLUE}" stroke-width=".8"/>`
-    + `<rect x="${px + 20}" y="${S - 3}" width="60" height="3" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".6"/><rect x="${px + 20}" y="${S - 19}" width="60" height="16" fill="${METAL_GATE}"/>`
-    + [px + 34, px + 50, px + 66].map(x => arrow(x, S - 16, x, S - 5, '#ffffff', 1.2)).join('')
-    + `<rect x="${qx}" y="${S + 16}" width="100" height="20" fill="${SI}" stroke="${INK_2}"/><rect x="${qx}" y="${S + 8}" width="100" height="8" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".8"/>`
-    + `<rect x="${qx + 38}" y="${S - 16}" width="24" height="24" fill="${OXIDE}" stroke="${OXIDE_LINE}" stroke-width=".6"/><rect x="${qx + 40}" y="${S - 14}" width="20" height="30" fill="${BLUE_L}" stroke="${BLUE}"/>`
-    + `<path d="M${qx + 30} ${S + 8} V${S - 24} H${qx + 70} V${S + 8} H${qx + 62} V${S - 16} H${qx + 38} V${S + 8} Z" fill="${METAL_GATE}"/>`
-    + arrow(qx + 31, S - 2, qx + 37, S - 2, '#ffffff', 1.2) + arrow(qx + 69, S - 2, qx + 63, S - 2, '#ffffff', 1.2) + arrow(qx + 50, S - 23, qx + 50, S - 17, '#ffffff', 1.2)
-    + t(px + 50, S + 52, L('planar'), 11, INK, 'middle', 700) + t(qx + 50, S + 52, L('threeD'), 11, TEAL, 'middle', 700);
+  // F2 審查修正：兩種結構都畫閘極介電層；立體結構的閘極兩腳停在隔離氧化層上，不碰矽基板；通道改用藍色，與左格的源極、汲極區分
+  const px = xB + 14, qx = xB + 150, pw = 116, CH = [BLUE_L, BLUE], pc = px + pw / 2, qc = qx + pw / 2, drop = (r2 + h2 - under - 14) / 2;
+  svg += `<g transform="translate(0 ${drop.toFixed(1)})">` + box('si', px, S, pw, 44, 0, 1.3) + box(CH, pc - 37, S, 74, 6, 0, 1) + box('ox', pc - 37, S - 5, 74, 5, 0, 0.9) + box(G, pc - 37, S - 29, 74, 24, 1, 1.3)
+    + [-22, 0, 22].map(d => go(pc + d, S - 24, pc + d, S + 1, INK, 1.8)).join('')
+    + box('si', qx, S + 22, pw, 22, 0, 1.3) + box('ox', qx, S + 11, pw, 11, 0, 0.9) + box('ox', qc - 18, S - 21, 36, 32, 0, 0.9) + box(CH, qc - 14, S - 17, 28, 39, 0, 1.2)
+    + shape(G, `M${qc - 38} ${S + 11}V${S - 37}H${qc + 38}V${S + 11}H${qc + 18}V${S - 21}H${qc - 18}V${S + 11}Z`, 1.3)
+    + go(qc - 34, S - 3, qc - 12, S - 3, INK, 1.8) + go(qc + 34, S - 3, qc + 12, S - 3, INK, 1.8) + go(qc, S - 35, qc, S - 14, INK, 1.8)
+    + t(pc, under, L('planar'), 12, INK, 'middle', 700) + t(qc, under, L('threeD'), 12, TEAL, 'middle', 700) + '</g>';
   return { svg, height: r2 + h2 + 8 };
 }
 
@@ -293,15 +294,18 @@ function bandgapBars(spec, en, kit) {
   const px = bx + 74, pw2 = 204, ph = 116, py = Y + 6, w0 = 0.05, y = (vt, v) => 0.86 + 0.16 * Math.max(0, v - vt) - 1.62 * w0 * Math.log(1 + Math.exp((vt - v) / w0));
   // 名稱取自第一條重點（ULVT、LVT、SVT、HVT），依 Vt 由低到高
   const names = L('c2a').match(/[A-Z]*VT/g), vts = [[0.18, WARM], [0.29, '#b45309'], [0.4, BLUE], [0.51, TEAL]], at = vt => py + ph - ph * y(vt, 0);
-  const c2 = axes(px, py, pw2, ph) + vts.map(([vt, c]) => plot(px, py, pw2, ph, v => y(vt, v), c, 2.6)).join('') + vts.map(([vt, c], i) => dot(['#ffffff', c], px, at(vt), 4, 2.2) + t(px - 10, at(vt) + 4, names[i], 11, c, 'end', 700)).join('')
-    + go(bx + 20, at(0.51) + 4, bx + 20, at(0.18) - 4, WARM, 2.4) + dot(['#ffffff', WARM], bx + 20, Y + dh - 14, 4, 2.2) + t(bx + 32, Y + dh - 10, L('ioff'), 11, WARM, 'start', 600);
+  // 四條曲線在各自的 Vt 達到同一個電流（圓點），往下對到橫軸的刻度；箭頭是降低 Vt 的方向，和左邊漏電上升的箭頭同色
+  const vx = vt => px + vt * pw2, vy = py + ph - ph * y(0.4, 0.4), foot = py + ph;
+  const c2 = vts.map(([vt]) => line(`M${vx(vt)} ${vy}V${foot}`, '#cbd5e1', 1.2)).join('') + axes(px, py, pw2, ph) + vts.map(([vt, c]) => line(`M${vx(vt)} ${foot}v7`, c, 2.6)).join('')
+    + go(vx(0.51), foot + 14, vx(0.18) - 2, foot + 14, WARM, 2) + t(vx(0.51) + 8, foot + 18, L('c2c').match(/Vt/)[0], 11, INK, 'start', 700) + vts.map(([vt, c]) => plot(px, py, pw2, ph, v => y(vt, v), c, 2.6)).join('') + vts.map(([vt, c]) => dot([c, c], vx(vt), vy, 2.8, 0)).join('') + vts.map(([vt, c], i) => dot(['#ffffff', c], px, at(vt), 4, 2.2) + t(px - 10, at(vt) + 4, names[i], 11, c, 'end', 700)).join('')
+    + go(bx + 20, at(0.51) + 4, bx + 20, at(0.18) - 4, WARM, 2.4) + dot(['#ffffff', WARM], bx + 20, Y + dh + 2, 4, 2.2) + t(bx + 32, Y + dh + 6, L('ioff'), 11, WARM, 'start', 600);
   // 下排右：反相器，上面 PMOS、下面 NMOS 接在電源與接地之間，輸出推動負載電容
   const c = cx + 118, a = Y, b = Y + 136;
   const fet = (yy, m) => box(m, c - 32, yy, 64, 30, 2) + box('ox', c - 38, yy, 6, 30, 0, 0.8) + box('gate', c - 47, yy, 9, 30, 1);
   const c3 = line(`M${cx + 34} ${a}H${cx + 268}M${cx + 34} ${b}H${cx + 268}`, SLATE, 3.4) + line(`M${c} ${a}V${b}`, '#94a3b8', 1.6) + fet(Y + 20, 'dopP') + fet(Y + 88, 'dopN') + line(`M${c - 47} ${Y + 35}H${cx + 44}V${Y + 103}H${c - 47}M${cx + 44} ${Y + 69}H${cx + 22}`, SLATE, 2)
     + line(`M${c} ${Y + 69}H${cx + 228}V${Y + 92}M${cx + 228} ${Y + 104}V${b}`, '#94a3b8', 1.6) + line(`M${cx + 206} ${Y + 93}h44M${cx + 206} ${Y + 103}h44`, SLATE, 3.4)
     + line(`M${c - 16} ${a + 3}V${b - 12}`, '#b45309', 2.6) + go(c - 16, b - 16, c - 16, b - 3, '#b45309', 2.6) + line(`M${c + 2} ${a + 3}V${Y + 63}H${cx + 217}V${Y + 78}`, BLUE, 3.8) + go(cx + 217, Y + 74, cx + 217, Y + 90, BLUE, 3.8) + line(`M${c + 18} ${Y + 78}V${b - 12}`, RED, 2.6, '1 5') + go(c + 18, b - 12, c + 18, b - 3, RED, 2);
-  const b2 = body(bx + 8, Y + dh + 12, cw, ['c2a', 'c2b', 'c2c', 'c2d']), b3 = body(cx + 8, Y + dh + 12, cw, ['c3a', 'c3an', 'c3b', 'c3c', 'c3cn', 'c3d'], { c3a: lineKey(BLUE, 3.4), c3b: lineKey('#b45309', 2.4), c3c: lineKey(RED, 2.2, '1 4') });
+  const b2 = body(bx + 8, Y + dh + 27, cw, ['c2a', 'c2b', 'c2c', 'c2d']), b3 = body(cx + 8, Y + dh + 12, cw, ['c3a', 'c3an', 'c3b', 'c3c', 'c3cn', 'c3d'], { c3a: lineKey(BLUE, 3.4), c3b: lineKey('#b45309', 2.4), c3c: lineKey(RED, 2.2, '1 4') });
   const end = Math.max(b2.bottom, b3.bottom);
   svg += card(bx, top, cw, end - top, '#ffffff', LINE) + card(cx, top, cw, end - top, '#ffffff', LINE) + bh.svg + head(cx, top, cw, 'c3').svg + c2 + c3 + b2.svg + b3.svg;
   return { svg, height: end + 8 };
@@ -324,7 +328,7 @@ function swingScale(spec, en, kit) {
     // 電子是波：氧化層太薄，波還沒衰減完就穿過去
     b3: box('gate', 7, 0, 82, 100) + box('ox', 89, 0, 16, 100) + box('si', 105, 0, 82, 100) + ripple(11, 176, 44, u => (u < 89 ? 17 : u < 105 ? 17 * Math.exp(-(u - 89) / 14) : 5.4)) + go(174, 44, 186, 44, VIOLET, 2) + elecGlyph(28, 80, 5) + elecGlyph(52, 80, 5) + elecGlyph(158, 80, 5) + go(61, 80, 148, 80, RED, 2.2),
     // 堆疊的晶粒底下是基板、頂上是散熱片，熱往上帶走
-    l1: box('board', 30, 60, 134, 8, 1) + [0, 1, 2, 3].map(i => box(['#fed7aa', WARM], 50, 51 - i * 9, 94, 8, 1)).join('') + box('al', 42, 15, 110, 8) + Array.from({ length: 11 }, (_, i) => box('al', 43 + i * 10.4, 1, 4, 14, 0, 0.8)).join('') + go(28, 52, 28, 8, WARM, 2.4) + go(166, 52, 166, 8, WARM, 2.4),
+    l1: box('board', 30, 60, 134, 8, 1) + [0, 1, 2, 3].map(i => box(['#fed7aa', WARM], 50, 51 - i * 9, 94, 8, 1)).join('') + box('al', 42, 15, 110, 8) + Array.from({ length: 11 }, (_, i) => box('al', 43 + i * 10.4, 1, 4, 14, 0, 0.8)).join('') + [72, 97, 122].map(x => go(x, 57, x, 17, WARM, 2.4)).join(''),
     l3: box('gate', 27, 0, 56, 70) + box('hk', 83, 0, 46, 70) + box('si', 129, 0, 56, 70) + ripple(31, 127, 35, u => (u < 83 ? 16 : 16 * Math.exp(-(u - 83) / 12)))
   };
   const small = (top, b, l) => {
@@ -337,7 +341,9 @@ function swingScale(spec, en, kit) {
   const curve = (ss, c, sw, dash) => plot(px, py, w, h, u => { const d = (vt - u * span) / 20; return 0.93 + 0.05 * Math.min(1, Math.max(0, -d / 5)) - (20 * Math.log(1 + Math.exp(d))) / ss / dec; }, c, sw, dash);
   const leak = ss => py + h - h * (0.93 - vt / ss / dec), set = [[107.5, '#b45309'], [70, BLUE], [63.5, TEAL]];
   const gy = py + h + 24, ay = bottom - 50;
-  svg += one.svg + two.svg + card(RX, y1, RW, bottom - y1, '#ffffff', LINE) + t(mid, y1 + 20, L('b2'), 12, INK, 'middle', 700) + axes(px, py, w, h) + curve(59.6, RED, 2.2, '4 3') + set.map(([s, c]) => curve(s, c, 2.8)).join('') + set.map(([s, c]) => dot(['#ffffff', c], px, leak(s), 4, 2.2)).join('')
+  // 軸名用本段公式的符號，下標用 tspan
+  const sym = (x, y, pre, main, sub, anchor) => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${INK_2}" font-size="12" font-weight="700">${pre}<tspan font-style="italic">${main}</tspan><tspan dy="3" font-size="11">${sub}</tspan></text>`;
+  svg += one.svg + two.svg + card(RX, y1, RW, bottom - y1, '#ffffff', LINE) + t(mid, y1 + 20, L('b2'), 12, INK, 'middle', 700) + axes(px, py, w, h) + sym(px - 9, py + 8, `${L('axLog')} `, L('axI'), L('axD'), 'end') + sym(px + w + 4, py + h + 18, '', L('axV'), L('axGs'), 'end') + curve(59.6, RED, 2.2, '4 3') + set.map(([s, c]) => curve(s, c, 2.8)).join('') + set.map(([s, c]) => dot(['#ffffff', c], px, leak(s), 4, 2.2)).join('')
     + go(px - 14, leak(63.5), px - 14, leak(107.5) - 3, WARM, 2.4) + t(px - 23, (leak(63.5) + leak(107.5)) / 2 + 4, L('leak'), 11, WARM, 'end', 700)
     + arrow(mid, gy - 17, mid, gy - 4, TEAL, 2) + box('gate', mid - 75, gy, 150, 84, 3) + [0, 1, 2].map(i => box('hk', mid - 59, gy + 7 + i * 25, 118, 20, 7, 1.4) + box('si', mid - 54, gy + 12 + i * 25, 108, 10, 3)).join('') + t(mid, gy + 102, L('l2'), 11.5, TEAL, 'middle', 700);
   // 刻度尺：同一組顏色
@@ -368,13 +374,14 @@ const rdfMismatch = () => pairFet(8, [[23, 50], [28, 54], [33, 50], [38, 53], [2
   + line('M39 8V16M111 8V16', SLATE, 1.6) + line('M39 8H66M84 8H111', SLATE, 1.6) + line('M69 5h12M69 11h12M71 14L79 2', WARM, 2);
 const fineGrain = x => box('gate', x, 22, 28, 20, 0) + Array.from({ length: 24 }, (_, i) => box([['#94a3b8', '#b6c2d1', '#8595aa'][(i * 5 + (i >> 3)) % 3], '#475569'], x + (i % 8) * 3.5, 22 + Math.floor(i / 8) * 6.67, 3.5, 6.67, 0, 0.5)).join('');
 const undopedPair = () => pairFet(8, [], fineGrain) + pairFet(80, [], fineGrain) + line('M39 8V16M111 8V16', SLATE, 1.6) + line('M39 8H66M84 8H111', SLATE, 1.6) + line('M69 6h12M69 11h12', GREEN_S, 2.2);
-// 左：閘極壓在汲極上，邊緣電場太強，電子直接穿隧；右：N 井與 P 井相鄰，寄生的 PNPN 一路導通發熱
+// 左：閘極壓在汲極上，邊緣電場太強，電子直接穿隧；右：N 井與 P 井相鄰，寄生的 PNPN 一路導通發熱，電流由 N 井裡的 p+ 流到 P 井裡的 n+
 const wells = (x, gap) => box(['#e7e0da', '#57534e'], x, 40, 36 - gap, 42) + box(['#cdd6df', '#334155'], x + 36 + gap, 40, 36 - gap, 42) + box(SD, x + 8 - gap, 40, 16, 9) + box('dopP', x + 48 + gap, 40, 16, 9);
 const gidlLatch = () => box('si', 6, 40, 60, 42) + shape(SD, 'M30 40H66V62H42Q30 62 30 52Z') + box('ox', 6, 35, 40, 5) + box('gate', 6, 10, 40, 25, 1) + [32, 37, 42].map((x, i) => go(x, 56 - i * 2, x, 40, WARM, 1.5)).join('') + line('M52 26l-5 6h5l-4 7', WARM, 2.2)
-  + wells(74, 0) + line('M91 32V44C91 70 130 70 130 44V32', RED, 3) + go(130, 38, 130, 28, RED, 2.4) + heat(100, 34, 22, 20);
-// 側壁間隔層把閘極和重摻雜汲極拉開；兩個井之間加淺溝槽與保護環，把寄生路徑切斷
+  + wells(74, 0) + line('M130 30V44C130 70 90 70 90 44V38', RED, 3) + go(90, 40, 90, 27, RED, 3) + heat(100, 34, 22, 20);
+// 側壁間隔層把閘極和重摻雜汲極拉開；兩個井之間加淺溝槽，溝槽兩側是保護環：和所在的井同型的重摻雜區，上面接鎢接觸，把流散的電流先收走
 const guardRing = () => box('si', 6, 40, 60, 42) + shape('low', 'M36 40H56V48H36Z') + shape(SD, 'M52 40H66V62H58Q52 62 52 54Z') + box('ox', 6, 35, 32, 5) + box('gate', 6, 10, 32, 25, 1) + shape('nit', 'M38 10Q51 18 51 40H38Z') + go(45, 60, 45, 50, '#94a3b8', 1.4)
-  + wells(74, 6) + box('si', 104, 40, 12, 42) + box('ox', 105, 40, 10, 26) + box('cu', 98, 34, 6, 15) + box('cu', 116, 34, 6, 15) + line('M85 49V56Q87 66 96 67M135 49V56Q133 66 124 67', '#94a3b8', 2, '2 3') + good(110, 18, 8);
+  + wells(74, 6) + box('si', 104, 40, 12, 42) + box('ox', 105, 40, 10, 26) + box('dopP', 95, 40, 9, 9) + box(SD, 116, 40, 9, 9) + [97.5, 118.5].map(x => box('w', x, 30, 4, 10)).join('')
+  + line('M84 52C84 68 99.5 70 99.5 57M136 52C136 68 120.5 70 120.5 57', SLATE, 1.8, '2 3') + go(99.5, 58, 99.5, 50, SLATE, 1.6) + go(120.5, 58, 120.5, 50, SLATE, 1.6) + good(110, 18, 8);
 
 export const PICTORIALS = { diblLeak, wrapGate, rdfMismatch, undopedPair, gidlLatch, guardRing, dopingLattice, cmosWells, semiControl, transistorsToChip, shrinkWhy, bandgapBars, swingScale };
 export { dopingLattice, cmosWells, semiControl, transistorsToChip, shrinkWhy, bandgapBars, swingScale };

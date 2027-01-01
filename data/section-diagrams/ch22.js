@@ -44,8 +44,6 @@ export const SECTION_DIAGRAMS = [
     "draw": "finalTest",
     "captionZh": "最終測試：放進測試座、高低溫測試、分級，部分產品再做 SLT",
     "captionEn": "Final test: sockets, hot and cold tests, binning, and SLT for some products",
-    "phone": "19 88 82 60;v 130 20 240 141;v 398 20 226 155",
-    "phoneEn": "19 88 82 60;v 130 20 240 155;v 398 20 226 193",
     "labels": [
       {
         "key": "packaged",
@@ -198,8 +196,6 @@ export const SECTION_DIAGRAMS = [
     "draw": "agingMechanisms",
     "captionZh": "四種老化機制發生在哪裡",
     "captionEn": "Where the four aging mechanisms happen",
-    "phone": "148 12 343 29.2;16 57 146 162.3 + 170 57 146 162.3;324 57 146 162.3 + 478 57 146 162.3",
-    "phoneEn": "148 12 343 29.2;16 57 146 237.7 + 170 57 146 237.7;324 57 146 237.7 + 478 57 146 237.7",
     "labels": [
       {
         "key": "stress",

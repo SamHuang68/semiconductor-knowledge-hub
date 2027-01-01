@@ -9,6 +9,7 @@ import {
   TEAL,
   TEAL_D,
   TEAL_L,
+  TEAL_XL,
   BLUE,
   AMBER,
   AMBER_XL,
@@ -388,40 +389,53 @@ function filmLaws(spec, en, kit) {
 // ch05 現場異常徵兆：取代三大異常分支方框，三欄各畫一個剖面；名稱與對策照搬方框（技術審查：懸垂要畫得比孔中段厚，
 // 與同章薄膜指標圖刻意不畫懸垂的「等厚生長」區分；ALD 膜厚誇大成由上往下變薄；晶種層上段連續、下段斷開）
 // 4.5.0：每欄上面是異常、下面是同一個溝槽用了對策之後的樣子，中間一個往下的箭頭；介電膜淡藍、ALD 膜紫、銅橘
+// 4.9.0：上下兩個溝槽的深度與寬度完全相同，孔沒有變淺，差別只在長膜的方法；ALD 那一欄的孔畫得更窄。手機改成左右對照
 function filmFailures(spec, en, kit) {
   const { L, t, para, breakAt, lead } = tools(spec, en, kit);
-  const cols = [['b1', 'l1'], ['b2', 'l2'], ['b3', 'l3']], bodyH = 312, tw = 38;
+  const cols = [['b1', 'l1'], ['b2', 'l2'], ['b3', 'l3']], bodyH = 312, td = 94, base = td + 14;
   const thin = (d, c, sw = 2.4) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linejoin="miter"/>`;
-  const tree = lawColumns(L, para, 12, 'root', cols, bodyH, (i, x, y, cw) => {
-    const sx = x + (i === 2 ? 14 : 24), w = i === 2 ? 90 : 104, l = sx + (w - tw) / 2, m = l + tw / 2, rr = l + tw, ex = sx + w;
-    const trench = (top, td) => shape(i === 2 ? 'ox' : 'si', `M${sx} ${top}H${l}V${top + td}H${rr}V${top}H${ex}V${top + td + 14}H${sx}z`);
-    // 異常（上）與修好的樣子（下）共用同一個溝槽
-    const top = y + 60, td = 104, fix = y + 226, fd = 58;
-    let out = trench(top, td) + trench(fix, fd) + go(m, top + td + 24, m, fix - 16, TEAL, 3.4) + good(ex + 26, fix + 26, 10);
-    if (i === 0) {
-      // 孔口兩側的懸垂越長越厚、碰在一起，下面封住一個鑰匙孔狀的空洞
-      out += shape('ox', `M${sx} ${top}V${top - 8}H${l - 7}Q${l + 4} ${top - 22} ${m} ${top - 8}Q${rr - 4} ${top - 22} ${rr + 7} ${top - 8}H${ex}V${top}H${rr}V${top + td}H${l}V${top}z`)
-        + line(`M${m} ${top - 8}V${top + 16}`, MAT.ox[1], 1.2) + shape(['#ffffff', RED], `M${m} ${top + 14}C${m - 3} ${top + 30} ${m - 10} ${top + 38} ${m - 10} ${top + 58}S${m - 6} ${top + 92} ${m} ${top + 92}S${m + 10} ${top + 78} ${m + 10} ${top + 58}S${m + 3} ${top + 30} ${m} ${top + 14}z`, 1.6)
-        + lead(l - 1, top - 14, l - 8, y + 26) + t(sx, y + 20, L('overhang'), 11, INK, 'start', 700) + lead(m + 9, top + 58, ex + 4, top + 58) + t(ex + 7, top + 62, L('keyhole'), 11, RED, 'start', 700);
-      return out + shape('ox', `M${sx} ${fix}V${fix - 8}H${ex}V${fix}H${rr}V${fix + fd}H${l}V${fix}z`);
-    }
-    if (i === 1) {
-      // ALD 膜在深孔側壁由上往下變薄，孔底最薄（厚度誇大）；修好後從孔口到孔底一樣厚
-      out += shape('hk', `M${sx} ${top}V${top - 8}H${l + 8}L${l + 1.2} ${top + td - 1.2}H${rr - 1.2}L${rr - 8} ${top - 8}H${ex}V${top}H${rr}V${top + td}H${l}V${top}z`)
-        + lead(rr - 4, top + td - 2, ex + 4, top + td - 24) + breakAt(ex + 7, top + td - 34, L('thin'), ['未飽和', '變薄'], 58, 11, RED, 'start', 700).svg;
-      return out + shape('hk', `M${sx} ${fix}V${fix - 7}H${l + 7}V${fix + fd - 7}H${rr - 7}V${fix - 7}H${ex}V${fix}H${rr}V${fix + fd}H${l}V${fix}z`);
-    }
+  // 同一個溝槽在異常與修好兩張圖裡的位置；sx 是左緣、top 是孔口的高度
+  const hole = (i, sx) => { const w = i === 2 ? 90 : 104, tw = i === 1 ? 24 : 38, l = sx + (w - tw) / 2; return { w, l, m: l + tw / 2, rr: l + tw, ex: sx + w }; };
+  const trench = (i, sx, top) => { const { l, rr, ex } = hole(i, sx); return shape(i === 2 ? 'ox' : 'si', `M${sx} ${top}H${l}V${top + td}H${rr}V${top}H${ex}V${top + base}H${sx}z`); };
+  const failed = (i, sx, top) => {
+    const { l, m, rr, ex } = hole(i, sx), out = trench(i, sx, top);
+    // 孔口兩側的懸垂越長越厚、碰在一起，下面封住一個鑰匙孔狀的空洞
+    if (i === 0) return out + shape('ox', `M${sx} ${top}V${top - 8}H${l - 7}Q${l + 4} ${top - 22} ${m} ${top - 8}Q${rr - 4} ${top - 22} ${rr + 7} ${top - 8}H${ex}V${top}H${rr}V${top + td}H${l}V${top}z`)
+      + line(`M${m} ${top - 8}V${top + 14}`, MAT.ox[1], 1.2) + shape(['#ffffff', RED], `M${m} ${top + 12}C${m - 3} ${top + 27} ${m - 10} ${top + 35} ${m - 10} ${top + 52}S${m - 6} ${top + 83} ${m} ${top + 83}S${m + 10} ${top + 70} ${m + 10} ${top + 52}S${m + 3} ${top + 27} ${m} ${top + 12}z`, 1.6)
+      + lead(l - 1, top - 14, l - 6, top - 24) + t(sx, top - 28, L('overhang'), 11, INK, 'start', 700) + lead(m + 9, top + 52, ex + 4, top + 52) + t(ex + 7, top + 56, L('keyhole'), 11, RED, 'start', 700);
+    // ALD 膜在深孔側壁由上往下變薄，孔底最薄（厚度誇大）
+    if (i === 1) return out + shape('hk', `M${sx} ${top}V${top - 6}H${l + 6}L${l + 1.2} ${top + td - 1.2}H${rr - 1.2}L${rr - 6} ${top - 6}H${ex}V${top}H${rr}V${top + td}H${l}V${top}z`)
+      + lead(rr - 3, top + td - 2, ex + 4, top + td - 24) + breakAt(ex + 7, top + td - 34, L('thin'), ['未飽和', '變薄'], 58, 11, RED, 'start', 700).svg;
     // 4.7.0：晶種層畫成看得見的銅膜。表面與上段側壁連續，下段側壁變薄、斷成幾小塊，中間露出介電層；
-    // 銅只從有晶種的地方長出來，所以空洞正好在斷開的那一段。修好後襯墊連續、銅從孔底填滿
-    const cut = top + 48, SEED = ['#e0752f', MAT.cu[1]], s = 4.5;
-    out += shape('cu', `M${sx} ${top - s}V${top - 13}H${ex}V${top - s}H${rr - s}V${cut - 4}Q${m} ${cut + 12} ${l + s} ${cut - 4}V${top - s}z`, 0.01) + line(`M${sx} ${top - 13}H${ex}M${l + s} ${cut - 4}Q${m} ${cut + 12} ${rr - s} ${cut - 4}`, MAT.cu[1], 1.4)
+    // 銅只從有晶種的地方長出來，所以空洞正好在斷開的那一段
+    const cut = top + 42, SEED = ['#e0752f', MAT.cu[1]], s = 4.5;
+    return out + shape('cu', `M${sx} ${top - s}V${top - 13}H${ex}V${top - s}H${rr - s}V${cut - 4}Q${m} ${cut + 12} ${l + s} ${cut - 4}V${top - s}z`, 0.01) + line(`M${sx} ${top - 13}H${ex}M${l + s} ${cut - 4}Q${m} ${cut + 12} ${rr - s} ${cut - 4}`, MAT.cu[1], 1.4)
       + shape(SEED, `M${sx} ${top}V${top - s}H${l + s}V${cut}H${l}V${top}z`, 1) + shape(SEED, `M${ex} ${top}V${top - s}H${rr - s}V${cut}H${rr}V${top}z`, 1)
-      + [[l, 9, 9, 3.6], [l, 27, 6, 2.8], [l, 42, 5, 2.4], [rr - 3.6, 7, 7, 3.6], [rr - 2.8, 28, 7, 2.8], [rr - 2.4, 44, 4, 2.4]].map(([a, d, h, sw]) => box(SEED, a, cut + d, sw, h, 0, 0.8)).join('')
+      + [[l, 8, 9, 3.6], [l, 25, 6, 2.8], [l, 39, 5, 2.4], [rr - 3.6, 6, 7, 3.6], [rr - 2.8, 26, 7, 2.8], [rr - 2.4, 41, 4, 2.4]].map(([a, d, h, sw]) => box(SEED, a, cut + d, sw, h, 0, 0.8)).join('')
       + lead(m + 6, top + td - 9, ex + 4, top + td - 2) + para(ex + 7, top + td + 2, L('bottomVoid'), 78, 11, RED, 'start', 700).svg
-      + line(`M${rr + 1} ${cut + 20}H${ex + 4}`, INK, 1.1) + breakAt(ex + 7, cut - (en ? 22 : 20), L('seedBreak'), ['（', '在細孔', '斷裂'], 82, 11, INK, 'start', 700).svg;
-    return out + shape('cu', `M${sx} ${fix}V${fix - 8}H${ex}V${fix}H${rr}V${fix + fd}H${l}V${fix}z`) + thin(`M${sx} ${fix}H${l + 1.5}V${fix + fd - 1.5}H${rr - 1.5}V${fix}H${ex}`, MAT.w[1], 3) + go(m, fix + fd - 10, m, fix + 8, MAT.cu[1], 2.2);
+      + line(`M${rr + 1} ${cut + 18}H${ex + 4}`, INK, 1.1) + breakAt(ex + 7, cut - 22, L('seedBreak'), ['（', '在細孔', '斷裂'], 82, 11, INK, 'start', 700).svg;
+  };
+  const fixed = (i, sx, top) => {
+    const { l, m, rr, ex } = hole(i, sx), out = trench(i, sx, top), film = d => `M${sx} ${top}V${top - d}`;
+    if (i === 0) return out + shape('ox', `${film(8)}H${ex}V${top}H${rr}V${top + td}H${l}V${top}z`);
+    // 孔口的厚度與異常圖相同（自限），側壁與孔底補到一樣厚
+    if (i === 1) return out + shape('hk', `${film(6)}H${l + 6}V${top + td - 6}H${rr - 6}V${top - 6}H${ex}V${top}H${rr}V${top + td}H${l}V${top}z`);
+    // 襯墊連續、銅從孔底填滿
+    return out + shape('cu', `${film(8)}H${ex}V${top}H${rr}V${top + td}H${l}V${top}z`) + thin(`M${sx} ${top}H${l + 1}V${top + td - 1}H${rr - 1}V${top}H${ex}`, MAT.w[1], 3.4) + go(m, top + td - 10, m, top + 8, MAT.cu[1], 2.2);
+  };
+  const tree = lawColumns(L, para, 12, 'root', cols, bodyH, (i, x, y) => {
+    const sx = x + (i === 2 ? 14 : 24), { m, ex } = hole(i, sx), top = y + 48, fix = y + 196;
+    return failed(i, sx, top) + go(m, top + base + 5, m, fix - 14, TEAL, 3.4) + fixed(i, sx, fix) + good(ex + 26, fix + 40, 10);
   });
-  return { svg: wideBranches(tree.svg), height: tree.bottom + 8 };
+  // 手機：一張卡一種異常，左邊異常、右邊是同一個溝槽修好的樣子
+  let phone = card(30, 1000, 280, 32, TEAL_XL, TEAL, 6) + t(170, 1020, L('root'), 12, INK, 'middle', 800);
+  cols.forEach(([b, l], i) => {
+    const y = 1044 + i * 232, sx = i === 2 ? 10 : 14, fx = i === 2 ? 236 : 222, top = y + 76;
+    phone += card(1, y, 338, 222, '#ffffff', LINE) + `<path d="M2 ${y + 28} H338" stroke="${LINE}"/><rect x="2" y="${y + 192}" width="336" height="29" rx="7" fill="${LIGHT}"/>`
+      + t(170, y + 19, L(b), 12, AMBER, 'middle', 700) + t(170, y + 210, L(l), 11, INK_2)
+      + failed(i, sx, top) + go(fx - 32, top + 14, fx - 8, top + 14, TEAL, 3.4) + fixed(i, fx, top) + good(hole(i, fx).m, y + 48, 10);
+  });
+  return { svg: `<g class="wide-only">${tree.svg}</g><g class="phone-only">${phone}</g>`, height: tree.bottom + 8 };
 }
 
 // ── 小場景（4.5.0）：ALD 的四個階段，同一塊表面放大看 ──
@@ -431,6 +445,8 @@ const metalAt = (x, y) => disk('hk', x, y, 5.6, 1.3), oxyAt = (x, y, r2 = 4) => 
 const gasOne = (x, y) => [-6, 6].map(d => line(`M${x} ${y}l${d} -6`, MUTED, 1.4) + disk(['#cbd5e1', SLATE], x + d, y - 6.4, 2.5, 1)).join('') + metalAt(x, y);
 const gasTwo = (x, y) => [-4.6, 4.6].map(d => disk(['#ffffff', BLUE], x + d, y - 3.6, 2.2, 1)).join('') + oxyAt(x, y);
 const byProduct = (x, y) => disk(['#cbd5e1', SLATE], x, y, 2.5, 1) + disk(['#ffffff', BLUE], x + 4.4, y - 1.6, 2, 1);
+// 手機的循環圖：四格排成兩列，格與格之間的箭頭（右、下、左、上）畫在圖外 y 1000，由 phone 切法放進去；座標換回圖的單位
+const ringArrows = () => `<g class="phone-only" transform="scale(${150 / 124}) translate(-30 -110)">${go(1, 1041, 15, 1041, TEAL, 2) + go(45, 1041, 31, 1041, TEAL, 2) + go(68, 1033, 68, 1001, TEAL, 2) + go(98, 1001, 98, 1033, TEAL, 2)}</g>`;
 // 已完成的膜：每一列是金屬與氧各一層
 const doneRows = n => box('si', 6, 74, 138, 11) + Array.from({ length: n }, (_, j) => SITES.map(x => metalAt(x, 68 - j * 14)).join('') + SITES.slice(0, 7).map(x => oxyAt(x + 8.3, 62 - j * 14)).join('')).join('');
 const pumpPort = box('steel', 126, 8, 18, 5, 1) + box('steel', 126, 31, 18, 5, 1);
@@ -438,7 +454,7 @@ const aldFirstGas = () => doneRows(1) + SITES.map(x => gasOne(x, 53)).join('') +
 const aldPurgeFirst = () => doneRows(1) + SITES.map(x => gasOne(x, 53)).join('') + pumpPort + gasOne(26, 27) + gasOne(66, 20) + gasOne(98, 28) + go(38, 24, 53, 21, TEAL, 2) + go(78, 20, 88, 22, TEAL, 2) + go(110, 23, 141, 22, TEAL, 2.2);
 const aldSecondGas = () => doneRows(1) + SITES.map((x, i) => (i < 5 ? metalAt(x, 54) : gasOne(x, 53))).join('') + SITES.slice(0, 4).map(x => oxyAt(x + 8.3, 48)).join('') + gasTwo(94, 25) + go(94, 31, 94, 42, BLUE, 1.7) + gasTwo(118, 17) + go(118, 23, 118, 34, BLUE, 1.7) + gasTwo(66, 13)
   + byProduct(20, 24) + go(21, 38, 21, 30, SLATE, 1.5) + byProduct(44, 20) + go(45, 36, 45, 26, SLATE, 1.5);
-const aldPurgeSecond = () => doneRows(2) + pumpPort + byProduct(22, 28) + byProduct(50, 18) + gasTwo(78, 29) + byProduct(102, 19) + go(31, 25, 43, 21, TEAL, 2) + go(60, 20, 70, 25, TEAL, 2) + go(110, 21, 141, 22, TEAL, 2.2);
+const aldPurgeSecond = () => doneRows(2) + pumpPort + byProduct(22, 28) + byProduct(50, 18) + gasTwo(78, 29) + byProduct(102, 19) + go(31, 25, 43, 21, TEAL, 2) + go(60, 20, 70, 25, TEAL, 2) + go(110, 21, 141, 22, TEAL, 2.2) + ringArrows();
 
 export const PICTORIALS = { aldFirstGas, aldPurgeFirst, aldSecondGas, aldPurgeSecond, pvdChamber, filmStack, thermalOxidation, cvdTypes, epitaxy, filmMetrics, filmDefects, filmClauses, filmLaws, filmFailures };
 export { filmStack, thermalOxidation, cvdTypes, epitaxy, filmMetrics, filmDefects, filmClauses, filmLaws, filmFailures };

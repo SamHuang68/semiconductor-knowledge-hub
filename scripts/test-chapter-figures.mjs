@@ -46,8 +46,15 @@ for (const [html, lang] of [[ch23.contentHtml, 'zh'], [ch23.contentHtmlEn, 'en']
     assert.ok(shown.includes(squash(text)), `ch23 ${lang} 時序圖漏畫：${text}`);
     assert.ok(spoken.includes(squash(text)), `ch23 ${lang} 時序圖的讀屏說明漏了：${text}`);
   }
-  assert.equal((figure.match(/ Z" fill=/g) || []).length, messages.length, `ch23 ${lang} 箭頭數不對`);
-  assert.equal((figure.match(/stroke-dasharray/g) || []).length, messages.filter(m => m[1] === '--').length, `ch23 ${lang} 虛線數不對`);
+  // 寬版與手機窄版各畫一次（4.9.0），兩份都要畫齊
+  const drawings = figure.split('<g class="phone-only"');
+  assert.equal(drawings.length, 2, `ch23 ${lang} 時序圖應有寬版與窄版各一份`);
+  for (const [i, art] of drawings.entries()) {
+    const which = `ch23 ${lang} ${i ? '窄版' : '寬版'}`, words = squash(texts(art).join(''));
+    for (const text of [...names, ...messages.map(m => m[2])]) assert.ok(words.includes(squash(text)), `${which}時序圖漏畫：${text}`);
+    assert.equal((art.match(/ Z" fill=/g) || []).length, messages.length, `${which}箭頭數不對`);
+    assert.equal((art.match(/stroke-dasharray/g) || []).length, messages.filter(m => m[1] === '--').length, `${which}虛線數不對`);
+  }
 }
 // 看不懂的寫法不畫，原始文字照舊顯示
 const unknown = '<div class="mermaid-diagram" data-mermaid="sequenceDiagram\n    loop x"><pre class="code-pre"><code>loop x</code></pre></div>';

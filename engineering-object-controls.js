@@ -202,11 +202,11 @@ async function copySvg(container) {
   if (diagrams.length > 1) {
     const exported = container.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'svg');
     exported.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    const width = Math.max(...diagrams.map(diagram => diagram.viewBox.baseVal.width));
+    const copies = diagrams.map(portableDiagram); // 尺寸看還原後的複本；手機直排時畫面上的 viewBox 不是原圖的
+    const width = Math.max(...copies.map(copy => copy.viewBox.baseVal.width));
     let height = 0;
-    for (const diagram of diagrams) {
-      const copy = portableDiagram(diagram);
-      const partHeight = diagram.viewBox.baseVal.height * width / diagram.viewBox.baseVal.width;
+    for (const copy of copies) {
+      const partHeight = copy.viewBox.baseVal.height * width / copy.viewBox.baseVal.width;
       copy.setAttribute('x', '0');
       copy.setAttribute('y', String(height));
       copy.setAttribute('width', String(width));

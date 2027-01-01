@@ -270,8 +270,8 @@ export const SECTION_DIAGRAMS = [
     "foldSection": true,
     "type": "pictorial",
     "draw": "cmpClauses",
-    "phone": "16 12 140 146 > 172 12 140 146;v 328 12 140 146 > 484 12 140 146;33 254 114 92;v 141 200 48 16 > 183 270 114 53;v 266 200 98 31 > 333 270 114 53;v 424 200 82 45 > 483 270 114 53",
-    "phoneEn": "16 12 140 175.2 > 172 12 140 175.2;v 328 12 140 175.2 > 484 12 140 175.2;33 284 114 92;v 141 229 48 16 > 183 299 114 53;v 276 229 80 45 > 333 299 114 53;v 422 229 87 31 > 483 299 114 53",
+    "phone": "16 12 140 146 > 172 12 140 146;v@258-92 328 12 140 146 > 484 12 140 146;^4 999 338 28;33 254 114 92;v 116 200 98 16 > 183 270 114 53;v 266 200 98 31 > 333 270 114 53;v 416 200 98 45 > 483 270 114 53",
+    "phoneEn": "16 12 140 175.2 > 172 12 140 175.2;v@258-92 328 12 140 175.2 > 484 12 140 175.2;^4 999 338 28;33 284 114 92;v 121 229 88 16 > 183 299 114 53;v 271 229 88 45 > 333 299 114 53;v 421 229 88 31 > 483 299 114 53",
     "captionZh": "CMP 條例從前段到混合鍵合，展開後段銅三步研磨",
     "captionEn": "CMP clauses from FEOL to hybrid bonding, with the three Cu steps expanded",
     "labels": [
@@ -438,8 +438,8 @@ export const SECTION_DIAGRAMS = [
     "headingEn": "Why the wafer must be flat",
     "type": "pictorial",
     "draw": "whyPlanarize",
-    "phone": "28 5 264 167;323 5 301 324;28 188 264 108",
-    "phoneEn": "28 5 264 187;323 5 301 324;28 203 264 125",
+    "phone": "28 5 264 167;28 188 264 108;323 5 301 324",
+    "phoneEn": "28 5 264 187;28 203 264 125;323 5 301 324",
     "captionZh": "層層堆疊的起伏、兩個問題，以及用 CMP 磨平",
     "captionEn": "Stacked layers turn into hills, two problems follow, and CMP flattens them",
     "labels": [

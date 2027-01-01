@@ -11,7 +11,6 @@ import {
   BLUE_L,
   BLUE_XL,
   AMBER,
-  AMBER_L,
   AMBER_XL,
   PINK,
   PINK_L,
@@ -19,17 +18,10 @@ import {
   SI,
   LIGHT,
   tools,
-  COPPER,
   AL,
   GREEN,
   card,
-  chipBox,
-  POLY,
-  POLY_LINE,
-  OXIDE,
-  OXIDE_LINE,
-  DOPED_N,
-  DOPED_N_LINE
+  chipBox
 } from './shared.js';
 import { box, shape, dot, line, go, good, bad, ring, disc, wafer, balls, axes, plot, heat, WARM, SLATE, VIOLET } from './scenes.js';
 
@@ -39,6 +31,9 @@ const flake22 = (x, y, r) => [0, 60, 120].map(a => { const c = r * Math.cos(a * 
 const drop22 = (x, y, r = 4) => shape('water', `M${x} ${y - r * 1.6}C${x + r * 0.5} ${y - r * 0.7} ${x + r} ${y - r * 0.3} ${x + r} ${y + r * 0.2}A${r} ${r} 0 0 1 ${x - r} ${y + r * 0.2}C${x - r} ${y - r * 0.3} ${x - r * 0.5} ${y - r * 0.7} ${x} ${y - r * 1.6}Z`);
 const spark22 = d => line(d, '#ffffff', 5) + line(d, WARM, 2.2);
 const pkg22 = (x, y, w = 24, h = 9, n = 4, m = 'mold') => balls(x, y + h + 2, w, n, 2.2) + box(m, x, y, w, h, 1.5);
+// 測試座（4.9.0）：壓頭由上往下直接壓在封裝上，錫球落在座內的接觸針上，針再接到下面的測試板；cx 是中心，全高 53
+const socket22 = (cx, y) => shape('steel', `M${cx - 31} ${y + 17}h7v18h48v-18h7v29h-62Z`) + box('board', cx - 35, y + 46, 70, 7, 1) + [0, 1, 2, 3, 4].map(i => line(`M${cx - 16 + i * 8} ${y + 27}v9`, '#92400e', 2.2)).join('')
+  + pkg22(cx - 20, y + 9, 40, 13, 5) + box('steel', cx - 17, y, 34, 9, 2);
 
 // 晶圓測試：壞晶粒已標出，吸嘴只取好的
 const diesPicked = () => wafer(58, 48, 37, 7, (i, j) => (['1,4', '3,1', '5,3', '4,5'].includes(`${i},${j}`) ? 'hot' : 'die')) + go(99, 48, 111, 48)
@@ -75,9 +70,9 @@ const pressureChamber = () => box(['#e6f4fb', SLATE], 14, 18, 104, 64, 16, 3) + 
 // 樹枝狀結晶：水膜下的離子一路長成樹枝，把相鄰兩個焊墊接起來；左邊焊墊被蝕出缺口
 const dendriteBridge = () => box('si', 8, 66, 134, 18) + box('ox', 8, 58, 134, 8) + shape('water', 'M20 58C22 22 128 22 130 58Z') + shape('cu', 'M12 40h26l-4 5 5 5 -4 4 3 4H12Z') + box('cu', 104, 40, 34, 18)
   + line('M104 49H80l-10 -5 -14 3 -14 2M88 49l-9 -9 -8 -1M80 49l-10 6 -9 -1M70 44l-7 -8 -7 1M56 47l-7 -6', WARM, 2.2) + ring(66, 47, 17);
-// 吸了濕氣的封裝送進迴焊爐
-const wetReflow = () => box(['#fff1e6', WARM], 58, 10, 84, 52, 5, 2) + [70, 92, 114].map(x => heat(x, 30, 14, 12)).join('') + line('M8 70H142', SLATE, 3) + [20, 42, 64, 86, 108, 130].map(x => dot('steel', x, 77, 5)).join('')
-  + pkg22(14, 50, 36, 12, 5) + pkg22(84, 48, 36, 12, 5) + [[18, 24], [32, 18], [46, 26]].map(([x, y]) => drop22(x, y, 4.4)).join('') + go(25, 32, 25, 46, BLUE) + go(40, 32, 40, 46, BLUE) + go(56, 66, 78, 66, SLATE, 1.6);
+// 吸了濕氣的封裝送進迴焊爐：兩個封裝都坐在輸送帶上，爐體左側留出入口，帶子直接穿過去
+const wetReflow = () => shape(['#fff1e6', ''], 'M58 68.5V15q0 -5 5 -5h74q5 0 5 5V68.5Z') + line('M58 45V15q0 -5 5 -5h74q5 0 5 5V67', WARM, 2) + [70, 92, 114].map(x => heat(x, 34, 14, 14)).join('') + line('M8 70H142', SLATE, 3) + [20, 42, 64, 86, 108, 130].map(x => dot('steel', x, 77, 5)).join('')
+  + pkg22(12, 52.3, 36, 12, 5) + pkg22(90, 52.3, 36, 12, 5) + [[16, 24], [30, 18], [44, 26]].map(([x, y]) => drop22(x, y, 4.4)).join('') + go(23, 33, 23, 49, BLUE) + go(38, 33, 38, 49, BLUE) + go(56, 58.3, 84, 58.3, SLATE, 1.8);
 // 爆米花：水氣瞬間汽化，把封膠從晶粒上頂開、裂到外面；基板跟著翹
 const popcornBulge = () => shape('board', 'M12 62Q75 76 138 62v9Q75 85 12 71Z') + shape(['#94a3b8', '#334155'], 'M20 63V38C44 34 50 12 75 12S106 34 130 38V63Q75 76 20 63Z') + shape(['#ffffff', WARM], 'M42 50C52 24 98 24 108 50Z') + box('die', 46, 50, 58, 13)
   + line('M106 48l8 -5 3 -6 9 -4', '#ffffff', 5) + line('M106 48l8 -5 3 -6 10 -5', WARM, 2.4) + go(75, 46, 75, 33, WARM) + go(60, 47, 55, 39, WARM) + go(90, 47, 95, 39, WARM);
@@ -106,7 +101,7 @@ const agingMargin = () => line('M10 34V14H60V34H112V14H140', SLATE, 2.4) + line(
   + go(101, 74, 90, 74, TEAL, 2) + go(101, 74, 112, 74, TEAL, 2) + good(130, 56);
 
 // 逃逸：出廠時測試通過的晶片，裝到客戶端不久就燒毀
-const escapeBurn = () => box('steel', 8, 10, 44, 16, 3) + [18, 26, 34, 42].map(x => line(`M${x} 26v14`, '#92400e', 1.8)).join('') + pkg22(12, 41, 36, 13, 5) + good(30, 73) + go(58, 48, 78, 48, SLATE, 2.2)
+const escapeBurn = () => line('M35 3v9', SLATE, 5) + `<g transform="translate(5 10) scale(.86)">${socket22(35, 0)}</g>` + good(35, 72) + go(68, 46, 81, 46, SLATE, 2.2)
   + box('board', 84, 62, 58, 9, 1) + [90, 134].map(x => box('cu', x - 3, 54, 6, 8)).join('') + pkg22(94, 44, 36, 14, 5) + line('M112 44l-4 5 6 3 -4 6', WARM, 2.6) + heat(101, 38, 22, 20, '#64748b') + shape('hot', 'M112 41c-7 -5 -2 -10 0 -15 3 5 8 9 0 15Z');
 // 預燒箱與實際系統測試：弱的晶片在工廠裡就壞掉
 const caughtInHouse = () => box(['#fff1e6', WARM], 8, 10, 62, 50, 5, 2) + box('board', 14, 44, 50, 5, 1) + [17, 34, 51].map((x, i) => box(i === 1 ? 'hot' : 'mold', x, 34, 11, 10, 1)).join('') + heat(20, 30, 38, 11) + line('M39 49v18', WARM, 2, '3 2.5') + shape(['#ffffff', WARM], 'M26 68h26l-3 16h-20Z') + bad(39, 76, 6)
@@ -117,87 +112,88 @@ const lateEdge = () => line('M10 28V12H58V28H106V12H140', SLATE, 2.4) + line('M1
 const monitorAvs = () => line('M106 6V84', SLATE, 2, '4 3') + box('steel', 10, 68, 70, 11, 2) + box('hot', 80, 68, 14, 11) + go(124, 73, 98, 73, TEAL, 2.4)
   + box('si', 10, 36, 52, 18) + box('ox', 20, 30, 32, 6) + box('poly', 20, 12, 32, 18) + [24, 32, 40, 48].map(x => dot(['#0f766e', '#ffffff'], x, 36, 3.2, 1)).join('') + line('M70 48H82V20H98', TEAL, 3) + go(90, 44, 90, 25, TEAL, 2)
   + dot(['#ffffff', SLATE], 126, 32, 14, 2) + line('M116 37a11 11 0 0 1 20 0', '#94a3b8', 2) + line('M126 38l6 -9', TEAL, 2.4);
-// 帶電的吸嘴靠近接腳，瞬間放電
-const pickSpark = () => line('M56 4v14', SLATE, 6) + shape('steel', 'M44 18h24v14l6 12h-36l6 -12Z') + [[50, 25], [62, 25], [56, 36]].map(([x, y]) => line(`M${x - 3} ${y}h6M${x} ${y - 3}v6`, WARM, 1.8)).join('')
-  + box('mold', 102, 42, 38, 20, 2) + [108, 117, 126, 135].map(x => line(`M${x} 62v11h-5`, '#64748b', 2.6)).join('') + line('M102 48h-7M102 56h-7', '#64748b', 2.6) + spark22('M72 42l10 2 -5 6 15 0') + line('M80 34l3 -5M90 38l5 -4M80 56l-3 5', WARM, 1.8) + line('M8 82H142', '#94a3b8', 3);
-// 吸嘴接地、離子風機吹走電荷，晶片接腳有靜電防護
-const groundIonizer = () => line('M56 4v14', SLATE, 6) + shape('steel', 'M44 18h24v14l6 12h-36l6 -12Z') + line('M44 25H22v36', GREEN, 2.4) + line('M12 61h20M16 66h12M20 71h4', GREEN, 2.4)
-  + box('mold', 74, 52, 42, 18, 2) + [80, 90, 100, 110].map(x => line(`M${x} 70v8h-5`, '#64748b', 2.6)).join('') + shape(['#ccfbf1', TEAL], 'M95 54l7 2.5v4c0 4 -4 6 -7 7 -3 -1 -7 -3 -7 -7v-4Z')
-  + box('steel', 112, 8, 30, 30, 4) + dot(['#ffffff', SLATE], 127, 23, 11) + line('M127 14v18M119.5 18.5l15 9M119.5 27.5l15 -9', SLATE, 2) + [[104, 20], [94, 30], [84, 24], [90, 42], [80, 38], [102, 40]].map(([x, y], i) => dot([i % 2 ? '#ddd6fe' : '#bae6fd', i % 2 ? VIOLET : BLUE], x, y, 3)).join('') + line('M8 82H142', '#94a3b8', 3);
+// 靜電損傷與防護（4.9.0 重畫）：兩格用同一個吸嘴、同一顆站在工作台上的晶片，只差有沒有電荷。圓形放大圖是接腳後面那個保護二極體的剖面
+const nozzle22 = (x = 50) => line(`M${x} 3v11`, SLATE, 6) + shape('steel', `M${x - 11} 14h22v9l6 11h-34l6 -11Z`);
+const leadChip = () => line('M4 82.5H146', '#94a3b8', 3) + [[38, -5], [45, -5], [55, 5], [62, 5]].map(([x, d]) => line(`M${x} 66v13h${d}`, '#64748b', 2.6)).join('') + box('mold', 31, 50, 38, 17, 2);
+// 二極體：矽裡的 n+ 區接著金屬焊墊；hit 時接面被放電熔出一個小點
+const diode22 = (cx, cy, r, hit) => { const id = `diode22-${hit ? 'hit' : 'ok'}`, k = r / 24, at = (x, y, w, h, m) => box(m, cx + x * k, cy + y * k, w * k, h * k, 0, 0.9);
+  return `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>` + dot(['#ffffff', ''], cx, cy, r) + `<g clip-path="url(#${id})">${at(-26, -4, 52, 32, 'si')}${at(-16, -4, 24, 13, 'dopN')}${at(-26, -10, 15, 6, 'ox')}${at(3, -10, 25, 6, 'ox')}${at(-11, -10, 14, 6, 'al')}${at(-26, -17, 40, 7, 'al')}${hit ? shape('hot', `M${cx + 3 * k} ${cy + 1 * k}l${4 * k} ${3 * k} ${5 * k} ${-1 * k} ${1 * k} ${6 * k} ${4 * k} ${4 * k} ${-6 * k} ${2 * k} ${-3 * k} ${5 * k} ${-4 * k} ${-5 * k} ${-6 * k} ${-1 * k} ${3 * k} ${-6 * k}Z`, 1.4) : ''}</g>` + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${hit ? WARM : TEAL}" stroke-width="2"/>`; };
+// 帶電的吸嘴靠近接腳，瞬間放電；外表看不出來，裡面的接面已經熔傷
+const pickSpark = () => nozzle22() + [[43, 21], [57, 21], [43, 29.5], [57, 29.5]].map(([x, y]) => line(`M${x - 2.6} ${y}h5.2M${x} ${y - 2.6}v5.2`, WARM, 1.8)).join('')
+  + leadChip() + spark22('M69 37l9 4 -5 7 8 5 -7 7 5 6 -9 7') + line('M83 42l5 -3M85 53l6 0', WARM, 1.8) + line('M71 77L103 62', SLATE, 1.2, '3 2.5') + diode22(121, 42, 25, true);
+// 吸嘴接地、離子風機吹走電荷，晶片接腳有靜電防護：同一個接面完好
+const groundIonizer = () => nozzle22() + line('M39 19H16v36', GREEN, 2.4) + line('M6 55h20M10 60h12M14 65h4', GREEN, 2.4)
+  + leadChip() + shape(['#ccfbf1', TEAL], 'M50 52l6 2.2v3.6c0 3.6 -3.4 5.4 -6 6.4 -2.6 -1 -6 -2.8 -6 -6.4v-3.6Z') + line('M69 77L108 67', SLATE, 1.2, '3 2.5') + diode22(124, 62, 17, false)
+  + box('steel', 112, 6, 31, 31, 4) + dot(['#ffffff', SLATE], 127.5, 21.5, 11.5) + line('M127.5 12v19M119.3 16.8l16.4 9.4M119.3 26.2l16.4 -9.4', SLATE, 2) + go(107, 21, 92, 26, '#64748b', 1.6) + [[100, 13], [88, 17], [78, 26], [90, 36], [77, 41], [101, 33]].map(([x, y], i) => dot([i % 2 ? '#ddd6fe' : '#bae6fd', i % 2 ? VIOLET : BLUE], x, y, 3)).join('');
 
 // ch22 最終測試：進料 → 分類機把晶片放進測試座 → 測試機做功能和電性測試（高溫、低溫各一次）→ 依速度或功耗分級；
 // 有些產品另做系統級測試。取代原本三個方框的流程圖，三步順序保留
+// 4.9.0：主角改成測試座。分類機的手臂先把晶片壓進高溫的測試座、再壓進低溫的測試座，兩塊測試板都接到同一台測試機；
+// 每個出料盒前面的指針盤表示這一級實際跑多快
 function finalTest(spec, en, kit) {
   const { L, t, para, breakAt, arrow, icon } = tools(spec, en, kit);
-  const y0 = 12, chip = (x, y, w = 14, h = 9) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${INK_2}"/>`;
-  let svg = '<g transform="translate(0 14)">';
+  const chip = (x, y) => box('mold', x, y, 14, 9, 1.5), rail = 46;
   // ① 進料盤上的封裝好的晶片
-  svg += `<rect x="22" y="${y0 + 66}" width="76" height="34" rx="3" fill="${LIGHT}" stroke="${INK_2}"/>` + [0, 1, 2].flatMap(i => [0, 1].map(j => chip(28 + i * 23, y0 + 71 + j * 14))).join('');
-  svg += para(60, y0 + 118, L('packaged'), 90, 10.5, INK_2).svg + arrow(104, y0 + 84, 122, y0 + 84);
-  // ② 分類機的軌道橫跨整條動線：取放手臂把晶片放進測試座，測完再依結果放進出料盒（技術審查後修正：晶片不經過測試機）
-  const grip = (x, yb) => `<rect x="${x - 11}" y="${y0 + 24}" width="22" height="10" rx="2" fill="${MUTED}"/><path d="M${x} ${y0 + 34} V${yb}" stroke="${INK_2}" stroke-width="3"/><rect x="${x - 7}" y="${yb}" width="14" height="5" rx="1" fill="${MUTED}"/>` + chip(x - 7, yb + 6);
-  svg += `<path d="M132 ${y0 + 28} H520" stroke="${INK_2}" stroke-width="5" stroke-linecap="round"/>` + grip(191, y0 + 62) + grip(465, y0 + 50);
-  svg += `<rect x="140" y="${y0 + 92}" width="104" height="8" fill="#dcfce7" stroke="${GREEN}"/><rect x="176" y="${y0 + 80}" width="30" height="12" rx="2" fill="${AMBER_L}" stroke="${AMBER}"/>` + arrow(191, y0 + 70, 191, y0 + 80, AMBER, 1.2);
-  svg += t(193, y0 + 10, L('handler'), 11.5, INK, 'middle', 700) + t(191, y0 + 114, L('socket'), 10.5, AMBER, 'middle', 600);
-  // 高溫、低溫分別測試
-  svg += icon('thermometer', 140, y0 + 46, 18, RED) + icon('snowflake', 158, y0 + 46, 18, BLUE) + para(140, y0 + 130, L('temps'), 136, 10, INK_2, 'start').svg;
-  // ③ 測試機以纜線連到測試板，測試結果以虛線回報給分類機
-  svg += `<path d="M244 ${y0 + 96} C262 ${y0 + 96} 266 ${y0 + 70} 290 ${y0 + 70}" fill="none" stroke="${INK_2}" stroke-width="2"/>`
-    + `<rect x="290" y="${y0 + 40}" width="78" height="62" rx="4" fill="${LIGHT}" stroke="${INK_2}"/><rect x="298" y="${y0 + 48}" width="62" height="28" rx="2" fill="${BLUE_XL}" stroke="${BLUE}"/>` + icon('tester', 318, y0 + 51, 22, BLUE)
-    + `<path d="M329 ${y0 + 40} V${y0 + 31}" stroke="${BLUE}" stroke-width="1.4" stroke-dasharray="2 2"/>`
-    + t(329, y0 + 10, L('tester'), 11.5, INK, 'middle', 700) + para(329, y0 + 118, L('tests'), 110, 10.5, BLUE, 'middle', 600).svg;
-  // ④ 依速度或功耗分級，放進不同的出料盒
-  const bins = [[402, TEAL_L, TEAL], [446, BLUE_L, BLUE], [490, AMBER_XL, AMBER]];
-  svg += bins.map(([x, f, s], i) => `<path d="M${x} ${y0 + 66} V${y0 + 100} H${x + 38} V${y0 + 66}" fill="${f}" stroke="${s}" stroke-width="1.4"/>` + Array.from({ length: 3 - i }, (_, k) => chip(x + 12, y0 + 90 - k * 10)).join('')).join('');
-  const sp = para(465, y0 + 123, L('speedPower'), 150, 10, INK_2);
-  const sold = para(465, y0 + 123 + sp.height + 2, L('sold'), 150, 11, TEAL, 'middle', 600);
-  svg += t(465, y0 + 10, L('binning'), 11.5, INK, 'middle', 700) + sp.svg + sold.svg;
+  let svg = box([LIGHT, INK_2], 16, 82, 62, 48, 3) + [0, 1, 2].flatMap(j => [0, 1].map(i => box('mold', 23 + i * 26, 88 + j * 13, 22, 9, 1.5))).join('')
+    + para(47, 148, L('packaged'), 78, 11, INK_2).svg + arrow(82, 106, 99, 106, TEAL, 2);
+  // ② 分類機的軌道橫跨整條動線；晶片不經過測試機（技術審查後修正），測完再依結果放進出料盒
+  const carrier = x => box(['#64748b', INK_2], x - 12, rail - 6, 24, 12, 2);
+  svg += `<path d="M112 ${rail} H506" stroke="${INK_2}" stroke-width="5" stroke-linecap="round"/>` + go(164, 35, 228, 35, TEAL, 1.8) + `<g class="wide-only">${go(260, 35, 439, 35, TEAL, 1.8)}</g>`;
+  const station = (cx, hot) => box(hot ? ['#fff1e6', WARM] : ['#e6f4fb', BLUE], cx - 44, 60, 88, 74, 5, 2) + line(`M${cx} ${rail + 6}V72`, SLATE, 6) + socket22(cx, 72) + carrier(cx)
+    + (hot ? icon('thermometer', cx - 42, 63, 21, RED) + heat(cx + 23, 82, 14, 14) : icon('snowflake', cx - 41, 64, 19, BLUE) + icon('snowflake', cx + 22, 64, 19, BLUE));
+  svg += station(148, true) + station(244, false) + t(196, 24, L('handler'), 12, INK, 'middle', 700) + t(196, 162, L('socket'), 11.5, AMBER, 'middle', 700) + para(196, 177, L('temps'), 190, 11, INK_2).svg;
+  // ③ 測試機以纜線連到兩塊測試板，測試結果以虛線回報給分類機
+  svg += line('M148 125V143H332V122M244 125V143', INK_2, 2) + box([LIGHT, INK_2], 303, 72, 58, 50, 4, 1.4) + box([BLUE_XL, BLUE], 309, 78, 46, 26, 2) + icon('tester', 321, 80, 22, BLUE) + line('M310 113h20M342 113h11', SLATE, 2)
+    + line(`M332 72V${rail + 4}`, BLUE, 1.4, '2 3') + t(332, 24, L('tester'), 12, INK, 'middle', 700) + para(332, 162, L('tests'), 84, 11, BLUE, 'middle', 600).svg;
+  // ④ 依速度或功耗分級，放進不同的出料盒；指針由右（快）到左（慢）
+  const bins = [[392, TEAL_L, TEAL, 55], [436, BLUE_L, BLUE, 0], [480, AMBER_XL, AMBER, -55]];
+  svg += line(`M455 ${rail + 6}V64`, SLATE, 4) + box(['#64748b', INK_2], 448, 62, 14, 5, 1) + chip(448, 67) + carrier(455)
+    + bins.map(([x, f, c, deg], i) => { const a = (deg - 90) * Math.PI / 180, cx = x + 19, cy = 122; return [[5, 86], [19, 86], [12, 77]].slice(0, 3 - i).map(([dx, y]) => chip(x + (i === 2 ? 12 : dx), y)).join('') + box([f, c], x, 94, 38, 36, 2, 1.4)
+      + `<path d="M${cx - 14} ${cy}a14 14 0 0 1 28 0z" fill="#ffffff" stroke="${c}" stroke-width="1.4"/>` + line(`M${cx} ${cy - 1}L${(cx + Math.cos(a) * 10).toFixed(1)} ${(cy - 1 + Math.sin(a) * 10).toFixed(1)}`, INK, 2.2); }).join('');
+  const sp = para(455, 151, L('speedPower'), en ? 146 : 156, 11, INK_2), sold = para(455, 153 + sp.height, L('sold'), 156, 11, TEAL, 'middle', 700);
+  svg += t(455, 24, L('binning'), 12, INK, 'middle', 700) + sp.svg + sold.svg;
   // 系統級測試：從分級之後另外拉出（不是只有某一級要做），放進接近真實產品的環境，執行實際的軟體
-  const sx = 546;
-  svg += `<path d="M465 ${y0 + 104} V${y0 + 108} H585 V${y0 + 104}" fill="none" stroke="${MUTED}" stroke-dasharray="3 3"/>` + arrow(585, y0 + 106, 585, y0 + 101, MUTED, 1.2)
-    + `<rect x="${sx}" y="${y0 + 66}" width="78" height="34" rx="3" fill="${PINK_L}" stroke="${PINK}"/>` + chip(sx + 6, y0 + 78)
-    + `<rect x="${sx + 26}" y="${y0 + 70}" width="46" height="26" rx="2" fill="#ffffff" stroke="${PINK}"/>` + [0, 1, 2].map(k => `<path d="M${sx + 31} ${y0 + 77 + k * 6} h${30 - k * 8}" stroke="${PINK}" stroke-width="1.4"/>`).join('');
-  svg += breakAt(585, y0 + 44, L('slt'), '（', 78, 10.5, PINK, 'middle', 700).svg + para(585, y0 + 130, L('sltDo'), 78, 10, INK_2).svg + '</g>';
-  return { svg, height: Math.max(y0 + 186, y0 + 14 + 123 + sp.height + 2 + sold.height + 2) };
+  svg += line('M411 130V135H532M455 130V135M499 130V135M532 135V112H537', MUTED, 1.4, '4 2.5') + `<path d="M544 112l-8 -4.5v9z" fill="${MUTED}"/>` + box([PINK_L, PINK], 546, 86, 78, 44, 3) + box('board', 550, 116, 28, 6, 1) + pkg22(552, 102, 24, 10, 4)
+    + box(['#ffffff', PINK], 582, 92, 38, 30, 2) + [0, 1, 2].map(k => line(`M587 ${100 + k * 7}h${27 - k * 7}`, PINK, 1.6)).join('')
+    + breakAt(585, 66, L('slt'), '（', 80, 11, PINK, 'middle', 700).svg + para(585, 151, L('sltDo'), 80, 11, INK_2).svg;
+  const mid = 188 + (en ? 14 : 0), end = Math.ceil(155 + sp.height + sold.height);
+  return { svg, height: Math.max(mid, end) + 6, phone: `14 80 66 ${en ? 86 : 72};v 100 10 276 ${mid - 10};v 376 10 250 ${end - 10}` };
 }
 
 // ch22 晶片怎麼老化：四種機制各畫一格小剖面，取代原本四分支的方框圖（四個機制名稱與結果都保留，改用正文原句）
 function agingMechanisms(spec, en, kit) {
   const { L, t, para, lines, arrow, icon } = tools(spec, en, kit);
   const y0 = 12, cw = 146, gap = (608 - 4 * cw) / 3;
-  let svg = `<rect x="16" y="${y0}" width="608" height="30" rx="6" fill="${AMBER_XL}" stroke="${AMBER}"/>` + t(320, y0 + 20, L('stress'), 12, AMBER, 'middle', 700);
-  const top = y0 + 44, ah = 86;
+  let svg = `<rect class="wide-only" x="16" y="${y0}" width="608" height="30" rx="6" fill="${AMBER_XL}" stroke="${AMBER}"/><rect class="phone-only" x="149" y="${y0}" width="341" height="30" rx="6" fill="${AMBER_XL}" stroke="${AMBER}"/>` + t(320, y0 + 20, L('stress'), 12, AMBER, 'middle', 700);
+  const top = y0 + 44, ah = 124;
   // 英文的接法照正文：電遷移與熱載子用逗號，介電層崩潰直接接成一句；中文每個標籤一行，長句在逗號後斷開，不把詞拆開
   const cells = [['em', ['emDo1', 'emDo2'], ', '], ['tddb', ['tddbDo1', 'tddbDo2'], ' '], ['hci', ['hciDo1', 'hciDo2'], ', '], ['bti', ['btiDo'], ' ']];
-  const desc = (x, y, ks, sep) => en ? para(x, y, ks.map(L).join(sep), cw - 14, 10.5, INK_2) : lines(x, y, ks.flatMap(k => L(k).split(k === 'hciDo1' ? /(?=撞進)/ : /(?<=，)/)), 10, INK_2, 'middle');
+  const desc = (x, y, ks, sep) => en ? para(x, y, ks.map(L).join(sep), cw - 14, 11, INK_2) : lines(x, y, ks.flatMap(k => L(k).split(k === 'hciDo1' ? /(?=撞進)/ : /(?<=，)/)), 11, INK_2, 'middle');
   const th = Math.max(...cells.map(([k]) => para(0, 0, L(k), cw - 12, 11, INK, 'middle', 700).height));
   const dh = Math.max(...cells.map(([, ks, sep]) => desc(0, 0, ks, sep).height));
-  const wire = (x, y) => `M${x + 10} ${y + 34} H${x + 34} l3 5 l-4 4 l3 5 l-2 4 H${x + 10} Z M${x + 52} ${y + 34} H${x + 104} Q${x + 116} ${y + 22} ${x + 128} ${y + 34} H${x + 136} V${y + 52} H${x + 52} l-3 -5 l4 -4 l-4 -5 Z`;
-  const gateStack = (x, y, gx, gw, ox = 7) => `<rect x="${x + gx}" y="${y + 44 - ox}" width="${gw}" height="${ox}" fill="${OXIDE}" stroke="${OXIDE_LINE}"/><rect x="${x + gx}" y="${y + 18}" width="${gw}" height="${26 - ox}" fill="${POLY}" stroke="${POLY_LINE}"/>`;
-  const doped = (x, y) => `<rect x="${x}" y="${y + 44}" width="28" height="11" rx="2" fill="${DOPED_N}" stroke="${DOPED_N_LINE}"/>`;
+  // 4.9.0：四格都放大到卡片寬，每格用橘紅色標出受傷的位置。畫在 146 寬的方格裡
   const art = [
     // 電遷移：電子沿導線流動，把金屬原子一路推向下游；上游端留下空洞而斷線，下游端堆起來（箭頭標明是電子，審查意見）
-    (x, y) => `<path d="${wire(x, y)}" fill="${COPPER}" stroke="${RED}" stroke-width="1.2" stroke-linejoin="round"/>`
-      + [[60, 39], [74, 47], [88, 39], [102, 47], [114, 34], [119, 42], [127, 46]].map(([dx, dy], i) => `<circle cx="${x + dx}" cy="${y + dy}" r="2.6" fill="#ffffff" stroke="${RED}" stroke-width="1.2"/>` + (i < 4 ? arrow(x + dx + 3, y + dy, x + dx + 11, y + dy, RED, 1.2) : '')).join('')
-      + arrow(x + 18, y + 24, x + 98, y + 24, BLUE, 1.6) + t(x + 58, y + 16, L('electrons'), 10, BLUE, 'middle', 600),
-    // 介電層崩潰：電場由閘極垂直穿過薄絕緣層，箭頭只到絕緣層底面；裡面連成一條貫穿的擊穿路徑
-    (x, y) => `<rect x="${x + 14}" y="${y + 50}" width="118" height="18" fill="${SI}" stroke="${INK_2}"/><rect x="${x + 24}" y="${y + 35}" width="98" height="15" fill="${OXIDE}" stroke="${OXIDE_LINE}"/><rect x="${x + 24}" y="${y + 19}" width="98" height="16" fill="${POLY}" stroke="${POLY_LINE}"/>`
-      + [36, 52, 94, 110].map(dx => arrow(x + dx, y + 35, x + dx, y + 49, '#1d4ed8', 1.4)).join('') + `<path d="M${x + 73} ${y + 35} l-4 4 l7 3 l-6 4 l4 4" fill="none" stroke="${RED}" stroke-width="2.4" stroke-linejoin="round"/>` + t(x + 73, y + 13, L('field'), 10, '#1d4ed8', 'middle', 600),
+    () => t(73, 20, L('electrons'), 11, BLUE, 'middle', 700) + go(14, 30, 132, 30, BLUE, 2) + box('low', 5, 40, 136, 70, 0, 1) + shape('cu', 'M5 62H98C104 62 102 47 115 47S126 62 132 62H141V98H5Z', 1.4)
+      + shape(['#ffffff', RED], 'M30 62H52l3 8 -5 7 6 8 -4 13H28l4 -10 -6 -9 6 -8Z', 1.6) + [[64, 71], [68, 88], [87, 79], [98, 92], [109, 73], [107, 57], [119, 55], [122, 67], [120, 84], [133, 74], [133, 90]].map(([a, b]) => dot(['#ffffff', RED], a, b, 3.8, 1.4)).join('')
+      + [[69, 71, 81], [73, 88, 86], [92, 79, 104]].map(([a, b, c]) => go(a, b, c, b, RED, 1.5)).join(''),
+    // 介電層崩潰：電場由閘極垂直穿過薄絕緣層，箭頭只到絕緣層底面；裡面的缺陷連成一條貫穿的擊穿路徑
+    () => t(73, 20, L('field'), 11, '#1d4ed8', 'middle', 700) + box('si', 8, 88, 130, 26) + box('ox', 16, 56, 114, 32) + box('poly', 16, 28, 114, 28)
+      + [28, 45, 101, 118].map(d => go(d, 58, d, 86, '#1d4ed8', 1.6)).join('') + line('M74 57L70 64 78 71 71 79 74 87', RED, 2.6) + [[70, 64], [78, 71], [71, 79]].map(([a, b]) => dot('hot', a, b, 4, 1.4)).join(''),
     // 熱載子效應：電子沿通道加速，在汲極附近有高能量的電子撞進閘極絕緣層
-    (x, y) => `<rect x="${x + 10}" y="${y + 44}" width="126" height="24" fill="${SI}" stroke="${INK_2}"/>` + doped(x + 14, y) + doped(x + 104, y) + gateStack(x, y, 42, 62, 9)
-      + [50, 63, 76].map((dx, i) => `<circle cx="${x + dx}" cy="${y + 50}" r="${2.2 + i * 0.5}" fill="${BLUE}"/>`).join('') + arrow(x + 54, y + 59, x + 88, y + 59, BLUE, 1.4) + arrow(x + 82, y + 50, x + 94, y + 42, RED, 1.8) + `<circle cx="${x + 97}" cy="${y + 39.5}" r="3.2" fill="${RED}"/>`,
-    // 偏壓溫度不穩定：高溫加上閘極電壓，Vt 隨時間漂移（無刻度，兩軸標 Vt 與時間）
-    (x, y) => `<rect x="${x + 10}" y="${y + 44}" width="72" height="24" fill="${SI}" stroke="${INK_2}"/><rect x="${x + 13}" y="${y + 44}" width="16" height="10" rx="2" fill="${DOPED_N}" stroke="${DOPED_N_LINE}"/><rect x="${x + 63}" y="${y + 44}" width="16" height="10" rx="2" fill="${DOPED_N}" stroke="${DOPED_N_LINE}"/>` + gateStack(x, y, 28, 36) + icon('thermometer', x + 6, y + 16, 20, RED)
-      + `<path d="M${x + 46} ${y + 18} V${y + 9} M${x + 40} ${y + 9} h12" stroke="${INK_2}" stroke-width="1.6"/>`
-      + `<path d="M${x + 92} ${y + 16} V${y + 61} H${x + 138}" fill="none" stroke="${INK_2}" stroke-width="1.3"/><path d="M${x + 94} ${y + 56} C${x + 100} ${y + 38} ${x + 116} ${y + 30} ${x + 136} ${y + 26}" fill="none" stroke="${RED}" stroke-width="2"/>`
-      + t(x + 96, y + 13, L('vt'), 9.5, INK_2, 'start', 700) + t(x + 138, y + 74, L('time'), 9.5, INK_2, 'end', 600)
+    () => box('si', 8, 72, 130, 38) + [12, 100].map(d => box('dopN', d, 72, 34, 20, 2)).join('') + box('ox', 40, 55, 66, 17) + box('poly', 40, 22, 66, 33)
+      + [52, 65, 80].map((d, i) => dot(['#38bdf8', BLUE], d, 79, 2.8 + i * 0.7, 1.2)).join('') + go(50, 91, 94, 91, BLUE, 1.8) + go(85, 76, 95, 65.5, RED, 2.2) + [[97, 62], [87, 61]].map(([a, b]) => dot('hot', a, b, 3.6, 1.4)).join(''),
+    // 偏壓溫度不穩定：高溫加上閘極電壓，通道與絕緣層的界面長出陷阱（與圖 22.7 同一種橘圈），Vt 隨時間漂移（無刻度，兩軸標 Vt 與時間）
+    () => box('si', 8, 54, 130, 24) + [12, 104].map(d => box('dopN', d, 54, 30, 13, 2)).join('') + box('ox', 38, 45, 70, 9) + box('poly', 38, 18, 70, 27) + line('M73 18V9M66 9h14', SLATE, 2.2) + icon('thermometer', 9, 16, 24, RED)
+      + [48, 58, 68, 78, 88, 98].map(d => dot(['#ffffff', WARM], d, 54, 3.6, 1.9)).join('') + axes(34, 88, 72, 32) + plot(35, 90, 66, 29, u => 0.1 + 0.88 * u ** 0.32, WARM, 2.6) + t(28, 97, L('vt'), 11, INK_2, 'end', 700) + t(140, 124, L('time'), 11, INK_2, 'end', 600)
   ];
   cells.forEach(([k, ks, sep], i) => {
     const x = 16 + i * (cw + gap);
-    svg += card(x, top, cw, 14 + th + ah + dh + 10) + para(x + cw / 2, top + 20, L(k), cw - 12, 11, INK, 'middle', 700).svg + art[i](x, top + 10 + th) + desc(x + cw / 2, top + 14 + th + ah, ks, sep).svg;
+    svg += card(x, top, cw, 34 + th + ah + dh) + para(x + cw / 2, top + 20, L(k), cw - 12, 11, INK, 'middle', 700).svg + `<g transform="translate(${x} ${(top + 8 + th).toFixed(1)})">${art[i]()}</g>` + desc(x + cw / 2, top + 25 + th + ah, ks, sep).svg;
     svg += `<path d="M${x + cw / 2} ${y0 + 30} V${top}" stroke="${AMBER}" stroke-dasharray="3 2"/>`;
   });
-  return { svg, height: top + 14 + th + ah + dh + 18 };
+  const ch = 34 + th + ah + dh, cell = i => `${(16 + i * (cw + gap)).toFixed(1)} ${top + 1} ${cw} ${ch.toFixed(1)}`;
+  return { svg, height: Math.ceil(top + ch + 8), phone: `148 12 343 29.2;${cell(0)} + ${cell(1)};${cell(2)} + ${cell(3)}` };
 }
 
 // ch22 可靠度：上層照搬舊流程三步；下層是正文表格的四種常見測試，各畫做法（表格照常顯示，卡片不接到推算壽命）。

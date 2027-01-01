@@ -23,7 +23,6 @@ import {
   card,
   midY,
   lawColumns,
-  thinArrow,
   DIEL_C,
   BARRIER,
   OXIDE,
@@ -66,10 +65,10 @@ function whyPlanarize(spec, en, kit) {
   svg += fa.svg;
   const fy = 56 + fa.height + 16;
   // 清楚成像的範圍很淺：高處在範圍內、低處在範圍外
-  svg += `<rect x="${rx + 20}" y="${fy + 6}" width="254" height="14" fill="${TEAL_XL}"/><path d="M${rx + 20} ${fy + 6} h254 M${rx + 20} ${fy + 20} h254" stroke="${TEAL}" stroke-dasharray="4 3"/>`
+  svg += `<rect x="${rx + 20}" y="${fy + 2}" width="254" height="18" fill="${TEAL_XL}"/><path d="M${rx + 20} ${fy + 2} h254 M${rx + 20} ${fy + 20} h254" stroke="${TEAL}" stroke-dasharray="4 3"/>`
     + `<path d="${curve(hills(rx + 20, rx + 274, fy + 46, 34, [rx + 90, rx + 210], 30))} H${rx + 274} V${fy + 64} H${rx + 20} Z" fill="${BLUE_XL}" stroke="${BLUE}"/>`
     // 虛線帶就是能清楚成像的焦距範圍，標在兩座山丘之間（審查意見：原本沒有標示）
-    + t(rx + 150, fy + 17, L('focusRange'), 10, TEAL, 'middle', 600);
+    + t(rx + 150, fy + 14, L('focusRange'), 10, TEAL, 'middle', 600);
   const fn = para(rx + 147, fy + 82, L('focusNote'), 260, 10.5, INK_2);
   svg += fn.svg;
   const by = fy + 82 + fn.height + 14;
@@ -77,7 +76,7 @@ function whyPlanarize(spec, en, kit) {
   const eb = para(rx + 147, by + 22, L('excess'), 260, 12, INK, 'middle', 700);
   svg += eb.svg;
   const ey = by + 22 + eb.height + 10;
-  svg += `<rect x="${rx + 30}" y="${ey + 12}" width="234" height="34" fill="${TEAL_XL}" stroke="${TEAL}"/>`
+  svg += `<rect x="${rx + 30}" y="${ey + 12}" width="234" height="34" fill="${DIEL_C}" stroke="${OXIDE_LINE}"/>`
     + `<path d="M${rx + 30} ${ey} H${rx + 264} V${ey + 12} H${rx + 224} V${ey + 34} H${rx + 194} V${ey + 12} H${rx + 162} V${ey + 34} H${rx + 132} V${ey + 12} H${rx + 100} V${ey + 34} H${rx + 70} V${ey + 12} H${rx + 30} Z" fill="${COPPER}" stroke="${RED}"/>`
     // 虛線是要磨到的位置：線以上就是溝槽外多餘的銅
     + `<path d="M${rx + 20} ${ey + 12} H${rx + 274}" stroke="${INK}" stroke-dasharray="4 3"/>`;
@@ -91,7 +90,7 @@ function whyPlanarize(spec, en, kit) {
 // ch08 假圖形：上排俯視，空曠區補上不通電的假圖形（小方塊不和導線相連）；下排剖面以銅 CMP 為例，
 // 沒補時密集導線區較低（導線較薄）、空曠區較高，補了之後平坦、導線厚度一致（技術審查修正）
 function dummyFill(spec, en, kit) {
-  const { L, t, para, lead } = tools(spec, en, kit);
+  const { L, t, para, breakAt, lead } = tools(spec, en, kit);
   const head = para(320, 20, L('rateDensity'), 560, 11.5, INK, 'middle', 700);
   let svg = head.svg;
   const top = 20 + head.height + 10;
@@ -111,18 +110,18 @@ function dummyFill(spec, en, kit) {
   const sy = top + 118 + added.height + noCurrent.height + 28;
   const dense = x => Array.from({ length: 9 }, (_, i) => x + 12 + i * 13);
   // 沒補：密集區表面較低，導線較薄；空曠區較高
-  svg += `<path d="M16 ${sy + 12} H130 C150 ${sy + 12}, 160 ${sy}, 180 ${sy} H304 V${sy + 46} H16 Z" fill="${TEAL_XL}" stroke="${TEAL}"/>`
+  svg += `<path d="M16 ${sy + 12} H130 C150 ${sy + 12}, 160 ${sy}, 180 ${sy} H304 V${sy + 46} H16 Z" fill="${DIEL_C}" stroke="${OXIDE_LINE}"/>`
     + dense(16).map(x => `<rect x="${x}" y="${sy + 12}" width="7" height="22" fill="${COPPER}" stroke="${RED}" stroke-width=".8"/>`).join('')
     + `<rect x="16" y="${sy + 46}" width="288" height="12" fill="${SI}" stroke="${INK_2}"/><path d="M16 ${sy} H304" stroke="${INK}" stroke-dasharray="4 3"/>`;
   // 補了：整片平坦，導線與假圖形厚度一致
-  svg += `<rect x="336" y="${sy + 4}" width="288" height="42" fill="${TEAL_XL}" stroke="${TEAL}"/>`
+  svg += `<rect x="336" y="${sy + 4}" width="288" height="42" fill="${DIEL_C}" stroke="${OXIDE_LINE}"/>`
     + dense(336).map(x => `<rect x="${x}" y="${sy + 4}" width="7" height="30" fill="${COPPER}" stroke="${RED}" stroke-width=".8"/>`).join('')
-    + Array.from({ length: 7 }, (_, i) => `<rect x="${488 + i * 18}" y="${sy + 4}" width="10" height="30" fill="${COPPER}" fill-opacity=".55" stroke="${RED}" stroke-width=".8"/>`).join('')
+    + Array.from({ length: 7 }, (_, i) => `<rect x="${488 + i * 18}" y="${sy + 4}" width="10" height="30" fill="#f6d2ba" stroke="${RED}" stroke-width=".8"/>`).join('')
     + `<rect x="336" y="${sy + 58 - 12}" width="288" height="12" fill="${SI}" stroke="${INK_2}"/>`;
   let ly = sy + 78;
   const uneven = para(160, ly, L('uneven'), 280, 11, RED, 'middle', 700);
   ly += uneven.height + 2;
-  const effects = para(160, ly, [L('notFlat'), L('defocus'), L('thickness'), L('shorts')].join(en ? ', ' : '、'), 280, 10.5, INK_2);
+  const effects = breakAt(160, ly, [L('notFlat'), L('defocus'), L('thickness'), L('shorts')].join(en ? ', ' : '、'), '導線', 280, 10.5, INK_2);
   const even = para(480, sy + 78, L('evenDensity'), 280, 11, TEAL, 'middle', 700);
   const polish = para(480, sy + 78 + even.height + 2, L('polishEven'), 280, 10.5, INK_2);
   svg += uneven.svg + effects.svg + even.svg + polish.svg;
@@ -130,14 +129,14 @@ function dummyFill(spec, en, kit) {
 }
 
 // ch08 CMP 用在哪裡：四欄，每欄上下兩個小剖面，向下箭頭表示研磨；紅色斜線是要被磨掉的多餘部分。
-// 技術審查修正：不寫「磨前／磨後」、不放章節號；STI 的主動區頂面畫一層不標字的停止層，磨完與停止層齊平
+// 技術審查修正：不寫「磨前／磨後」、不放章節號；STI 的主動區頂面畫一層不標字的停止層（氮化矽），磨完與停止層齊平
 function cmpUses(spec, en, kit) {
   const { L, t, para, arrow } = tools(spec, en, kit);
   const w = 146, gap = 8, xs = [0, 1, 2, 3].map(i => 16 + i * (w + gap)), keys = [['sti', 'stiDo'], ['diel', 'dielDo'], ['w', 'wDo'], ['cu', 'cuDo']], ex = ['exOx', 'insul', 'exW', 'exCu'];
   const sti = (x, y, after) => {
     const a = x + 14, b = x + w - 14, tr = [[x + 44, 20], [x + 86, 20]];
-    let o = `<rect x="${a}" y="${y + 18}" width="${b - a}" height="32" fill="${SI}" stroke="${INK_2}"/>`;
-    o += [[a, x + 44], [x + 64, x + 86], [x + 106, b]].map(([p, q]) => `<rect x="${p}" y="${y + 14}" width="${q - p}" height="4" fill="#94a3b8" stroke="${INK_2}" stroke-width=".6"/>`).join('');
+    let o = `<rect x="${a}" y="${y + 21}" width="${b - a}" height="29" fill="${SI}" stroke="${INK_2}"/>`;
+    o += [[a, x + 44], [x + 64, x + 86], [x + 106, b]].map(([p, q]) => `<rect x="${p}" y="${y + 14}" width="${q - p}" height="7" fill="#bbf7d0" stroke="#15803d" stroke-width=".8"/>`).join('');
     o += tr.map(([p, tw]) => `<rect x="${p}" y="${y + 14}" width="${tw}" height="24" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>`).join('');
     if (!after) o += `<rect x="${a}" y="${y + 4}" width="${b - a}" height="10" fill="${OXIDE}" stroke="${OXIDE_LINE}"/>` + excessHatch(a, y + 4, b - a, 10);
     return o;
@@ -145,12 +144,12 @@ function cmpUses(spec, en, kit) {
   const diel = (x, y, after) => {
     const a = x + 14, b = x + w - 14, ls = [x + 30, x + 64, x + 98];
     let o = `<rect x="${a}" y="${y + 40}" width="${b - a}" height="10" fill="${SI}" stroke="${INK_2}"/>`;
-    if (after) o += `<rect x="${a}" y="${y + 18}" width="${b - a}" height="22" fill="${TEAL_XL}" stroke="${TEAL}"/>`;
+    if (after) o += `<rect x="${a}" y="${y + 18}" width="${b - a}" height="22" fill="${DIEL_C}" stroke="${OXIDE_LINE}"/>`;
     else {
       let d = `M${a} ${y + 40} V${y + 14}`;
       for (const l of ls) d += ` H${l - 4} Q${l - 4} ${y + 4} ${l + 9} ${y + 4} Q${l + 22} ${y + 4} ${l + 22} ${y + 14}`;
       d += ` H${b} V${y + 40} Z`;
-      o += `<path d="${d}" fill="${TEAL_XL}" stroke="${TEAL}"/>` + excessHatch(a, y + 14, b - a, 4) + ls.map(l => excessHatch(l + 1, y + 7, 16, 7)).join('');
+      o += `<path d="${d}" fill="${DIEL_C}" stroke="${OXIDE_LINE}"/>` + excessHatch(a, y + 14, b - a, 4) + ls.map(l => excessHatch(l + 1, y + 7, 16, 7)).join('');
     }
     return o + ls.map(l => `<rect x="${l}" y="${y + 30}" width="18" height="10" fill="${COPPER}" stroke="${RED}"/>`).join('');
   };
@@ -175,7 +174,7 @@ function cmpUses(spec, en, kit) {
   let svg = '';
   xs.forEach((x, i) => {
     svg += card(x, 12, w, ch, '#ffffff', LINE) + para(x + w / 2, 32, L(keys[i][0]), w - 16, 12, INK, 'middle', 800).svg
-      + t(x + w / 2, 50, L(ex[i]), 9.5, i === 1 ? TEAL : RED, 'middle', 700)
+      + t(x + w / 2, 50, L(ex[i]), 9.5, i === 1 ? BLUE : RED, 'middle', 700)
       + draws[i](x, 52, false) + arrow(x + w / 2, 108, x + w / 2, 124, TEAL, 1.6) + draws[i](x, 126, true)
       + para(x + w / 2, 196, L(keys[i][1]), w - 16, 10.5, INK_2).svg;
   });
@@ -249,14 +248,14 @@ function cmpDefects(spec, en, kit) {
 function cmpClauses(spec, en, kit) {
   const { L, t, para, breakAt, arrow, lead } = tools(spec, en, kit);
   const cw = 140, gap = 16, xs = [0, 1, 2, 3].map(i => 16 + i * (cw + gap)), hi = 2, aw = cw - 12, ah = (aw * 90) / 150, art = [stiFlush, gateLevel, cuWithDummy, padRecess];
-  const nm = [0, 1, 2, 3].map(i => para(0, 0, L(`s${i}`), cw - 12, 11.5, INK, 'middle', 700)), nt = [0, 1, 2, 3].map(i => para(0, 0, L(`n${i}`), cw - 12, 11));
+  const nm = [0, 1, 2, 3].map(i => para(0, 0, L(`s${i}`), cw - 12, 11.5, INK, 'middle', 700)), note = (i, x, y) => breakAt(x, y, L(`n${i}`), i === hi ? '壓低' : [], cw - 12, 11, INK_2), nt = [0, 1, 2, 3].map(i => note(i, 0, 0));
   const nh = Math.max(...nm.map(p => p.height)), th = Math.max(...nt.map(p => p.height)), ch = 6 + ah + 18 + nh + 3 + th, py = 12 + ch + 28;
   let svg = `<path d="M${xs[hi] + 10} ${12 + ch} L24 ${py} M${xs[hi] + cw - 10} ${12 + ch} L616 ${py}" fill="none" stroke="${AMBER}" stroke-dasharray="4 3"/>`;
   xs.forEach((x, i) => {
     const on = i === hi;
     svg += card(x, 12, cw, ch, on ? '#fffbeb' : '#ffffff', on ? AMBER : LINE, 6) + `<rect x="${x + 6}" y="18" width="${aw}" height="${ah}" rx="5" fill="#f1f5f9"/><g transform="translate(${x + 6} 18) scale(${(aw / 150).toFixed(4)})">${art[i]()}</g>`
       + para(x + cw / 2, 12 + ah + 22, L(`s${i}`), cw - 12, 11.5, on ? AMBER : INK, 'middle', 700).svg
-      + para(x + cw / 2, 12 + ah + 24 + nh, L(`n${i}`), cw - 12, 11, INK_2).svg;
+      + note(i, x + cw / 2, 12 + ah + 24 + nh).svg;
     if (i < 3) svg += arrow(x + cw + 3, 18 + ah / 2, x + cw + gap - 3, 18 + ah / 2, TEAL, 1.6);
   });
   // 下半：四個小剖面；溝外的銅由厚到無，最後一步磨掉溝外的阻障層、介電質頂面略降
@@ -286,6 +285,8 @@ function cmpClauses(spec, en, kit) {
     + lead(x0 + 4, top + 1, x0 + 4, top + H + 8) + t(x0, top + H + 20, L('bar'), 11, BARRIER, 'start', 700);
   const bottom = top + H + 30;
   svg += card(16, py, 608, bottom - py, '#ffffff', AMBER) + band;
+  // 手機直排：展開虛線改從第三張卡片下緣拉到下面三步研磨的整段寬度
+  svg += `<g class="phone-only"><path d="M28 999L12 1017M152 999L332 1017" fill="none" stroke="${AMBER}" stroke-dasharray="4 3"/><path d="M12 1027V1017H332V1027" fill="none" stroke="${AMBER}" stroke-width="1.4"/></g>`;
   return { svg, height: bottom + 10 };
 }
 
@@ -301,27 +302,28 @@ function bondRecess(spec, en, kit) {
   const res = [1, 2, 3].map(i => para(0, 0, L(`l${i}`), cw - 20, 10.5)), rhh = Math.max(...res.map(p => p.height)) + 14;
   const cellH = 86, r1 = hy + hh + 22, r2 = r1 + cellH + 26, ch = r2 + cellH + 8 - hy + rhh;
   // 每格：上晶圓（翻面朝下）與下晶圓；recess > 0 是內凹、< 0 是凸出；expand 是退火時每面的膨脹量
+  // 凹下去的地方是空的（畫白色），和同章的銅墊異常圖一致；銅面相接處只留一條細縫
   const cell = (x, y, recess, expand, first) => {
-    const cx = x + cw / 2, pw = 44, mid = y + 40, uTop = y + 6, lBot = y + 80;
+    const cx = x + cw / 2, pw = 56, px = cx - pw / 2, dx = x + 10, dw = cw - 20, mid = y + 41, uTop = y + 2, lBot = y + 80;
     const pr = recess - expand;
     const gapD = pr < 0 ? -2 * pr : 0; // 退火後更凸時，介電質間隙跟著加大
-    const uBot = mid - gapD / 2, lTop = mid + gapD / 2;
-    let o = `<rect x="${x + 18}" y="${uTop}" width="${cw - 36}" height="${uBot - uTop}" fill="${DIEL_C}" stroke="${INK_2}"/><rect x="${x + 18}" y="${lTop}" width="${cw - 36}" height="${lBot - lTop}" fill="${DIEL_C}" stroke="${INK_2}"/>`;
-    o += `<rect x="${cx - pw / 2}" y="${uTop + 10}" width="${pw}" height="${uBot - (pr > 0 ? pr : 0) - uTop - 10 + (pr < 0 ? -pr : 0)}" fill="${COPPER}" stroke="${RED}" stroke-width=".9"/>`
-      + `<rect x="${cx - pw / 2}" y="${lTop + (pr > 0 ? pr : 0) - (pr < 0 ? -pr : 0)}" width="${pw}" height="${lBot - 10 - lTop - (pr > 0 ? pr : 0) + (pr < 0 ? -pr : 0)}" fill="${COPPER}" stroke="${RED}" stroke-width=".9"/>`;
-    if (expand) o += thinArrow(cx - pw / 2 - 5, lBot - 16, cx - pw / 2 - 5, lTop + 4, RED, 1.2) + thinArrow(cx - pw / 2 - 5, uTop + 16, cx - pw / 2 - 5, uBot - 4, RED, 1.2)
-      + (first === 'up' ? para(cx - pw / 2 - 9, lTop + 16, L('up'), 52, 11, RED, 'end', 700).svg : '');
-    if (expand && pr > 0) o += `<path d="M${cx - pw / 2 - 4} ${mid} H${cx + pw / 2 + 4}" stroke="${RED}" stroke-width="1.4" stroke-dasharray="2 2"/>`;
-    if (recess < 0) o += `<path d="M${x + 18} ${mid} H${cx - pw / 2 - 2} M${cx + pw / 2 + 2} ${mid} H${x + cw - 18}" stroke="${RED}" stroke-width="1.4" stroke-dasharray="2 2"/>`;
-    if (first === true) o += t(x + 21, uTop + 15, L('die'), 9, INK_2, 'start', 700) + lead(cx + pw / 2 - 6, lBot - 14, cx + pw / 2 + 24, lBot + 4) + t(cx + pw / 2 + 26, lBot + 12, L('pad'), 9, RED, 'start', 700);
+    const uBot = mid - gapD / 2, lTop = mid + gapD / 2, uCu = uBot - pr, lCu = lTop + pr; // 上下兩個銅面
+    let o = `<rect x="${dx}" y="${uTop}" width="${dw}" height="${uBot - uTop}" fill="${DIEL_C}" stroke="${INK_2}"/><rect x="${dx}" y="${lTop}" width="${dw}" height="${lBot - lTop}" fill="${DIEL_C}" stroke="${INK_2}"/>`;
+    if (pr > 0) o += `<rect x="${px}" y="${uCu}" width="${pw}" height="${2 * pr}" fill="#ffffff"/><path d="M${px} ${uCu} V${lCu} M${px + pw} ${uCu} V${lCu}" stroke="${INK_2}"/>`;
+    o += `<rect x="${px}" y="${uTop + 8}" width="${pw}" height="${uCu - uTop - 8}" fill="${COPPER}" stroke="${RED}" stroke-width=".9"/><rect x="${px}" y="${lCu}" width="${pw}" height="${lBot - 8 - lCu}" fill="${COPPER}" stroke="${RED}" stroke-width=".9"/>`;
+    if (expand) o += [-14, 14].map(d => go(cx + d, uCu - 18, cx + d, uCu - 3, RED, 1.8) + go(cx + d, lCu + 18, cx + d, lCu + 3, RED, 1.8)).join('')
+      + (first === 'up' ? para(px - 5, lTop + 17, L('up'), 52, 11, RED, 'end', 700).svg : '');
+    if (expand && pr > 0) o += `<path d="M${px + 4} ${mid} H${px + pw - 4}" stroke="${RED}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+    if (recess < 0) o += `<path d="M${dx} ${mid} H${px - 2} M${px + pw + 2} ${mid} H${dx + dw}" stroke="${RED}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+    if (first === true) o += t(dx + 4, uTop + 15, L('die'), 9, INK_2, 'start', 700) + lead(px + pw - 6, lBot - 12, px + pw + 14, lBot + 5) + t(px + pw + 16, lBot + 12, L('pad'), 9, RED, 'start', 700);
     return o;
   };
-  const cases = [[-3, 0], [3, 0], [7, 0]];
+  const cases = [[-3, 0], [4, 0], [9, 0]];
   xs.forEach((x, i) => {
     svg += `<path d="M320 ${12 + rh} V${hy - 10} H${x + cw / 2} V${hy}" fill="none" stroke="${TEAL}" stroke-width="1.3"/>`
       + card(x, hy, cw, ch, '#ffffff', LINE) + `<path d="M${x + 1} ${hy + hh} H${x + cw - 1}" stroke="${LINE}"/>` + para(x + cw / 2, midY(hy + hh / 2, heads[i].height, 11.5), L(`b${i + 1}`), cw - 20, 11.5, AMBER, 'middle', 700).svg
       + cell(x, r1, cases[i][0], 0, i === 0);
-    svg += cell(x, r2, cases[i][0], 3, i === 1 ? 'up' : false); // 2.37.8：太凸的退火後同樣畫出銅膨脹，介電質仍無法貼合（間隙隨凸出量加大）
+    svg += cell(x, r2, cases[i][0], 4, i === 1 ? 'up' : false); // 2.37.8：太凸的退火後同樣畫出銅膨脹，介電質仍無法貼合（間隙隨凸出量加大）
     svg += `<rect x="${x + 1}" y="${hy + ch - rhh}" width="${cw - 2}" height="${rhh - 1}" rx="7" fill="${LIGHT}"/>` + para(x + cw / 2, midY(hy + ch - rhh / 2, res[i].height, 10.5), L(`l${i + 1}`), cw - 20, 10.5, i ? INK_2 : INK_2).svg;
   });
   svg += xs.map(x => t(x + 8, r1 - 6, L('rt'), 10.5, TEAL, 'start', 800) + t(x + 8, r2 - 6, L('an'), 10.5, RED, 'start', 800)).join('');
@@ -386,16 +388,16 @@ function cmpFailures(spec, en, kit) {
     }
     // 銅墊磨得太凹：退火時銅膨脹也碰不到對面，中間留下空隙
     const c = x + cw / 2, pads = (mid, y0, rec, w, dh, half) => [-1, 1].map(s => box('ox', mid - half, s < 0 ? y0 - dh : y0, 2 * half, dh)
-      + [-1, 1].map(k => { const px = mid + k * half * 0.5 - w / 2; return `<rect x="${px}" y="${s < 0 ? y0 - rec - 0.8 : y0 - 0.8}" width="${w}" height="${rec + 1.6}" fill="#ffffff"/>` + box('cu', px, s < 0 ? y0 - dh + 6 : y0 + rec, w, dh - 6 - rec); }).join('')).join('')
+      + [-1, 1].map(k => { const px = mid + k * half * 0.5 - w / 2; return (rec ? `<rect x="${px}" y="${s < 0 ? y0 - rec - 0.8 : y0 - 0.8}" width="${w}" height="${rec + 1.6}" fill="#ffffff"/>` : '') + box('cu', px, s < 0 ? y0 - dh + 6 : y0 + rec, w, dh - 6 - rec); }).join('')).join('')
       + line(`M${mid - half} ${y0}H${mid - half * 0.5 - w / 2}M${mid - half * 0.5 + w / 2} ${y0}H${mid + half * 0.5 - w / 2}M${mid + half * 0.5 + w / 2} ${y0}H${mid + half}`, INK, 1.8);
     out += box('si', c - 80, y + 22, 160, 16) + box('si', c - 80, y + 122, 160, 16) + pads(c, y + 80, 11, 42, 42, 80)
       + [-1, 1].map(k => go(c + k * 40, y + 55, c + k * 40, y + 66, WARM, 2) + go(c + k * 40, y + 105, c + k * 40, y + 94, WARM, 2) + `<rect x="${c + k * 40 - 27}" y="${y + 66}" width="54" height="28" rx="6" fill="none" stroke="${WARM}" stroke-width="1.6" stroke-dasharray="4 2.5"/>`).join('') + bad(c + 82, y + 20);
-    // 對策：拋光頭分成好幾個氣囊各自加壓，下方感測器看終點；銅墊只凹一點點
+    // 對策：拋光頭分成好幾個氣囊各自加壓，下方感測器看終點；銅墊只凹一點點，退火時兩面膨脹、正好接上
     const hx = x + 10, hw = 96, hy = f + 14, zones = [13, 16, 38, 16, 13];
     let zx = hx;
     out += box('steel', hx - 3, hy, hw + 6, 11, 2) + zones.map((w, k) => { const r = box('water', zx, hy + 11, w, 17, 3) + go(zx + w / 2, hy + 13, zx + w / 2, hy + 26, BLUE, [2.2, 1.4, 1.8, 1.4, 2.2][k]); zx += w; return r; }).join('')
       + box('si', hx, hy + 28, hw, 6) + box('steel', hx - 3, hy + 36, hw + 6, 12, 2) + box('dark', hx + hw / 2 - 9, hy + 48, 18, 9, 2) + line(`M${hx + hw / 2 - 5} ${hy + 47}V${hy + 35}M${hx + hw / 2 + 5} ${hy + 35}V${hy + 47}`, RED, 1.6, '3 2')
-      + go(hx + hw + 6, hy + 30, hx + hw + 18, hy + 30, TEAL, 2) + pads(x + 157, hy + 30, 2.2, 17, 27, 30) + good(x + cw - 13, f + 12);
+      + go(hx + hw + 6, hy + 30, hx + hw + 18, hy + 30, TEAL, 2) + pads(x + 157, hy + 30, 0, 19, 27, 30) + [-1, 1].map(k => go(x + 157 + k * 15, hy + 14, x + 157 + k * 15, hy + 26, WARM, 1.8) + go(x + 157 + k * 15, hy + 46, x + 157 + k * 15, hy + 34, WARM, 1.8)).join('') + good(x + cw - 13, f + 12);
     return out;
   });
   return { svg: tree.svg, height: tree.bottom + 8 };
