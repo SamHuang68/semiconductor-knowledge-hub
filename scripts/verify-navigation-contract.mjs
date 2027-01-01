@@ -69,9 +69,10 @@ assert.match(packaging.boundary, /並列選項.*並非先後步驟/, '比較應�
 // 原有 245 筆條目與 43 筆行話完整保留，基準由 8e505a7a… 更新為 3b001b5c…。
 // 4.2.2：glossary-data.js 只改 Forksheet FET 與 PFAS 兩筆的說明文字（desc 三欄），其餘 250 筆與行話未動，基準由 3b001b5c… 更新為 7a964397…。
 // 4.9.2：glossary-data.js 只改「覆晶」說明的「凸塊條例涵蓋」為「凸塊種類涵蓋」（desc、descZh 兩欄），其他一字未動，基準由 7a964397… 更新為 5c5dd1b5…。
+// 4.9.3：glossary-data.js 只改 LSI 說明的「亞微米級」為「次微米級」（desc、descZh 兩欄），其他一字未動，基準由 5c5dd1b5… 更新為 f8a8b427…。
 const sourceHashes = {
   'fab-flow.js': 'dc0dceebcd8621ee0c7343fad6f50d94bd45964fb09edbaa6187b43cf92f4344',
-  'glossary-data.js': '5c5dd1b5c70491c8e39a5a5034c5c37efe861bef54b6c7c6557a212590f75777'
+  'glossary-data.js': 'f8a8b4270a3a39eb53b23438e3ffbab0d2dc2e82c33eaf4934f461c88b202fb6'
 };
 for (const [file, expected] of Object.entries(sourceHashes)) {
   const source = readFileSync(new URL(`../data/${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -115,7 +116,9 @@ const chapterDigest = createHash('sha256').update(CHAPTERS_DATA.map(c => JSON.st
 // 基準由 d4249340… 更新為 d049f97b…。
 // 4.9.2：正文用語更正（Sam 2027-01-01 核可清單第一、二組）：「條例／clauses」197 項與「在線」等 44 處，共 241 處，28 個章節檔；ch21 英文 four 改 six，和表格 3A–3F 六列一致。
 // 已逐段與 4.9.1 比對：標籤、標題 id、連結與其他數字都相同，基準由 d049f97b… 更新為 ebae90e1…。
-assert.equal(chapterDigest, 'ebae90e1ca616ada936553fa089e4b172f95198157422c747e3b583d52f187da', '章節正文必須與 4.9.2 基準一致');
+// 4.9.3：中英說法對齊 29 條、35 處（Sam 2027-01-01「全部照清單改」），改 ch00、ch04、ch09、ch10、ch12–ch18、ch20、ch21 與附錄 A、B；
+// 已逐處與 4.9.2 比對：只有清單上的字不同，標籤、標題 id 與數字都相同。基準由 ebae90e1… 更新為 45850992…。
+assert.equal(chapterDigest, '45850992adbfd87cc5c16e4bba3f3702b65070089ba281ac64884b2827dc778f', '章節正文必須與 4.9.3 基準一致');
 // 3.8.0：檢索直接讀上面這份正文，不再另存 data/search/（28 份副本，2.36.1–3.6.0 改正文時要另外同步並另記一個雜湊基準），所以只剩這一個基準。
 // 舊副本漏收的正文與檢索品質由 test-search-quality.mjs 檢查。
 assert.ok(!existsSync(new URL('../data/search', import.meta.url)), '不可再另存一份檢索資料，搜尋請直接讀 data/chapters/');

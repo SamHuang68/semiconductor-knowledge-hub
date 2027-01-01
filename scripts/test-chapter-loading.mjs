@@ -36,7 +36,8 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // 4.9.0：依逐張評審修正，並替仍要左右滑的圖補手機窄版。與 4.8.0 比對，字句不少，新增的字列在修訂紀錄；桌機與手機畫面逐張看過，有意更新此值。
 // 4.9.1：只改圖上與圖說的中英用語，清單在修訂紀錄；改到的圖新舊對照看過，有意更新此值。
 // 4.9.2：圖上引用正文的名稱跟著正文改（條例→類型等、在線→線上），其他字與線條不變，有意更新此值。
-const FROZEN_DIAGRAM_SHA256 = 'a84420b900d0efdcfe37c91236797290bc127ff9a33378e7ca77800c09effc01';
+// 4.9.3：只改 ch21 一個英文標籤（bridge topology→interconnect structure），其他字與線條不變，有意更新此值。
+const FROZEN_DIAGRAM_SHA256 = '4e000a4345c609547683c0ba917856df628622c3ed253e32c2bbf26a9f933258';
 const diagramHash = createHash('sha256');
 let renderCount = 0;
 let specCount = 0;
