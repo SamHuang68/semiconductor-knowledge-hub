@@ -49,8 +49,8 @@ export const PROCESS_STACK_ARCHITECTURES = {
       },
       {
         stepNum: 4,
-        nameZh: 'High-k 閘極介電層與多晶矽閘極堆疊 (HKMG Gate)',
-        nameEn: 'High-k Dielectric & Gate Electrode Stack',
+        nameZh: 'High-k 閘極介電層與金屬閘極堆疊 (HKMG Gate)',
+        nameEn: 'High-k Dielectric & Metal Gate Stack',
         action: 'deposition_etch',
         descriptionZh: '原子層沉積 (ALD) 沉積 1.2nm HfO2 高介電薄膜與 TiN 功函數金屬，微影蝕刻成型 Gate。',
         descriptionEn: 'ALD 1.2nm HfO2 high-k dielectric with TiN work-function metal, etched to form gate electrode.',
@@ -100,8 +100,8 @@ export const PROCESS_STACK_ARCHITECTURES = {
       },
       {
         stepNum: 8,
-        nameZh: '第一層銅導線雙鑲嵌平坦化 (M1 Dual-Damascene)',
-        nameEn: 'Metal-1 (M1) Copper Dual-Damascene',
+        nameZh: '第一層銅導線單鑲嵌平坦化 (M1 Single-Damascene)',
+        nameEn: 'Metal-1 (M1) Copper Single-Damascene',
         action: 'damascene',
         descriptionZh: '沉積 low-k 介電層，蝕刻走線槽溝，濺鍍 TaN 阻障層與銅晶種，電鍍銅超填後經 CMP 平坦化。',
         descriptionEn: 'Low-k dielectric etch, TaN barrier / Cu seed sputter, ECD copper bottom-up superfill and CMP.',

@@ -36,7 +36,7 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
   const t = TEXTS[lang] || TEXTS.zh;
   let activeTab = 'ald'; // 'pvd' | 'cvd' | 'ald'
   let aldStep = 1; // 1 | 2 | 3 | 4
-  let aldCycleCount = 1;
+  let aldCycleCount = 0; // 這一輪之前已走完的循環；走到步驟 4 時，這一輪也算完成
   let isAutoPlaying = false;
   let timerId = null;
   let cvdTemp = 650;  // 520 ~ 820 °C
@@ -132,7 +132,7 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch05_metric_temp}</div>
-          <div class="eng-obj-metric-value">${lang === 'en' ? "Room temperature ~ 150°C" : "室溫 ~ 150°C"}</div>
+          <div class="eng-obj-metric-value">${lang === 'en' ? "Room temperature ~ 200°C" : "室溫 ~ 200°C"}</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "Low thermal budget" : "熱預算負擔低"}</div>
         </div>
       `;
@@ -218,7 +218,8 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
       footerNote = lang === 'en' ? 'CVD uses precursor gas diffusion and thermal surface reactions. In this teaching model, the smaller rate in the series model controls the regime: ks < hg is surface-reaction limited; ks ≥ hg is mass-transport limited. Both temperature and pressure affect the result. Step coverage, overhang and pinch-off voids illustrate trends, not measured predictions for a material or process.' : t.ch05_cvd_desc;
     } else {
       // ALD 4-Step Self-Limiting Cycle
-      const thicknessNm = (aldCycleCount * 0.11).toFixed(2);
+      const doneCycles = aldCycleCount + (aldStep === 4 ? 1 : 0);
+      const thicknessNm = (doneCycles * 0.11).toFixed(2);
       const stepTitle = t[`ch05_step_${aldStep}`];
 
       // 每循環處處長一樣厚：畫面每循環 5 單位；超過 8 循環改為壓縮層距，開口才不會塞滿
@@ -262,7 +263,7 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
 
           ${trench(g)}
           <!-- 已完成的循環：表面、側壁、溝底一樣厚 -->
-          ${shape('hk', body(grown), 1.6)}
+          ${grown ? shape('hk', body(grown), 1.6) : ''}
           ${aldCycleCount <= 10 ? Array.from({ length: aldCycleCount - 1 }, (_, i) => line(offset(g, step * (i + 1)), '#6d28d9', 0.7)).join('') : ''}
           ${scene}
 
@@ -290,7 +291,7 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
             <button type="button" class="eng-obj-btn" id="aldResetBtn">${t.btn_reset}</button>
           </div>
           <div class="eng-obj-stepper-info">
-            <span>${t.ch05_ald_cycle_count} <strong>${aldCycleCount}</strong></span>
+            <span>${t.ch05_ald_cycle_count} <strong>${doneCycles}</strong></span>
             <span>${t.ch05_ald_thickness} <strong>${thicknessNm} nm</strong></span>
             <span>${t.ch05_ald_conformality} <strong style="color: var(--semi-teal);">100%</strong></span>
           </div>
@@ -418,7 +419,7 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
             if (aldStep > 4) {
               aldStep = 1;
               aldCycleCount++;
-              if (aldCycleCount > 6) aldCycleCount = 1;
+              if (aldCycleCount >= 6) aldCycleCount = 0;
             }
             update();
           }, 850);
@@ -435,7 +436,7 @@ export function renderDepositionMechanismObject(container, lang = 'zh') {
         if (timerId) clearInterval(timerId);
         isAutoPlaying = false;
         aldStep = 1;
-        aldCycleCount = 1;
+        aldCycleCount = 0;
         update();
       });
     }

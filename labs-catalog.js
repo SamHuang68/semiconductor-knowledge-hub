@@ -45,8 +45,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: 'Lithography PEB Diffusion & Mack-4 Kinetics',
     summaryZh: '模擬 ArFi、EUV CAR 與 High-NA MOR 光阻之曝後烤酸擴散長度、Mack-4 顯影速率曲線與側壁角度。',
     summaryEn: 'Simulate post-exposure bake acid diffusion, Mack-4 dissolution rate curves, and resist sidewall profiles across ArFi and EUV.',
-    assumptionZh: '標稱條件（115 °C、60 秒、標稱劑量）時印出目標線寬；劑量與烘烤對線寬的斜率是示意值。正型光阻多曝光、多烘烤線條變窄，負型相反。',
-    assumptionEn: 'Prints the target width at the nominal point (115 °C, 60 s, nominal dose); the slopes against dose and bake are illustrative. More dose or bake narrows a positive-resist line and widens a negative one.',
+    assumptionZh: '標稱條件（115 °C、60 秒、標稱劑量）時印出目標線寬；劑量與烘烤對線寬的斜率是示意值。脫保護率（金屬氧化物光阻為縮合交聯比例）只算烘烤溫度與時間，未計入劑量。正型光阻多曝光、多烘烤線條變窄，負型相反。',
+    assumptionEn: 'Prints the target width at the nominal point (115 °C, 60 s, nominal dose); the slopes against dose and bake are illustrative. The deblocked (or cross-linked) fraction counts bake temperature and time only, not dose. More dose or bake narrows a positive-resist line and widens a negative one.',
     keywordsZh: '微影 光阻 PEB 酸擴散 Mack-4 顯影 EUV ArFi MOR 側壁',
     keywordsEn: 'lithography resist peb acid diffusion mack-4 development euv arfi mor sidewall cd'
   },
@@ -175,7 +175,7 @@ export const LABS_SIMULATORS = Object.freeze([
     summaryEn: 'Step through cross-sectional thin-film stacks from bulk silicon to M1 across Planar, FinFET, and GAA Nanosheet nodes.',
     assumptionZh: '剖面未按比例繪製，步驟經過簡化。',
     assumptionEn: 'Cross-sections are not to scale and the steps are simplified.',
-    keywordsZh: '製程堆疊 MOSFET FinFET GAA 奈米片 HKMG STI 雙鑲嵌',
+    keywordsZh: '製程堆疊 MOSFET FinFET GAA 奈米片 HKMG STI 單鑲嵌 雙鑲嵌',
     keywordsEn: 'process stack mosfet finfet gaa nanosheet hkmg sti damascene cross section'
   },
   {
@@ -189,8 +189,8 @@ export const LABS_SIMULATORS = Object.freeze([
     titleEn: '16 Wafer Map Defect Signature Decoder',
     summaryZh: '互動點選 16 種經典晶圓缺陷空間分佈（環狀、甜甜圈、刮痕、光罩重複、棋盤等），檢視嫌疑機台與防堵處置。',
     summaryEn: 'Explore 16 classic wafer map defect patterns with synthetic 300mm spatial maps, suspect modules, SPC rules, and containment.',
-    assumptionZh: '晶圓圖是合成示例，嫌疑機台只是起查方向，不是定論。',
-    assumptionEn: 'Wafer maps are synthetic; the suspect tools are starting points for investigation, not verdicts.',
+    assumptionZh: '晶圓圖是合成示例，嫌疑機台只是起查方向，不是定論。SPC 規則一欄是管制圖上可能出現的訊號，不是由圖形直接判定。',
+    assumptionEn: 'Wafer maps are synthetic; the suspect tools are starting points for investigation, not verdicts. The SPC rule is a signal that may appear on a control chart, not something read directly from the map.',
     keywordsZh: '缺陷 圖譜 晶圓圖 刮痕 甜甜圈 光罩重複 棋盤 良率',
     keywordsEn: 'defect pattern wafer map ring donut scratch repeat die checkerboard yield'
   },

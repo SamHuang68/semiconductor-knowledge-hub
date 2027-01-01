@@ -6,7 +6,7 @@ import { CHAPTER_ICONS, SCENARIO_ICONS, SCENARIO_NODE_ICONS } from './data/icon-
 import { CHAPTER_CATALOG as CHAPTERS_DATA } from './data/chapters-data.js';
 import { crossSection, packageArt, journeyArt, dispatchArt, qualityArt, renderComparison, bindComparison, comparisonIsOpen } from './scenario-diagrams.js';
 import { renderExploreVisuals, bindIllustrationSlots } from './hub-visuals.js';
-import { signalPreview, renderSignalLab, bindSignalLab, signalIsOpen } from './signal-reading.js';
+import { setSignalStep, signalPreview, renderSignalLab, bindSignalLab, signalIsOpen } from './signal-reading.js';
 import { hasPractice, renderPractice, bindPractice } from './scenario-practice.js';
 
 const esc = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -140,6 +140,7 @@ export function renderExplorer(container, hash) {
         ? [{ label: isEn ? 'Next Station' : '下一站', to: s.nodes[index + 1].id }]
         : [{ label: s.kind === 'cycle' ? (isEn ? 'Cycle Again' : '再看一輪') : (isEn ? 'Back to Start' : '回到起點'), to: s.nodes[0].id }];
 
+  setSignalStep(s.id === 'quality' ? n.id : null);
   const art = s.id === 'pattern' ? crossSection(index, isEn) : s.id === 'packaging' ? packageArt(index, isEn) : s.id === 'quality' ? qualityArt(index, isEn) + signalPreview() : s.id === 'dispatch' ? dispatchArt(s, index, isEn) : journeyArt(index, isEn);
 
   const scenarioKicker = isEn ? 'Start from Your Questions' : '從你的問題出發';

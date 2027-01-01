@@ -123,7 +123,7 @@ function wireSaw(tx, narrow = false) {
   const g = narrow ? SAW_NARROW : SAW, left = 'font-weight="700"', mid = 'text-anchor="middle"', wrap = narrow ? '\n' : '', gap = narrow ? '\n' : ' ';
   const TL = (x, y, text, color, attrs) => label(x, y, svgTextLines(text, x, y, 16), color, attrs);
   // 放大圖按比例：晶圓 99 對切縫 14，約等於 775 µm 對 110 µm；k 是放大圖的倍率，(X, Y) 是左切縫頂端
-  const [k, X, Y, x0, x1, py, ph, top] = narrow ? [1.6, 99, 442, 14, 386, 354, 274, 392] : [1, 611, 122, 574, 770, 24, 372, 64];
+  const [k, X, Y, x0, x1, py, ph, top] = narrow ? [1.6, 99, 442, 14, 386, 354, 282, 392] : [1, 611, 122, 574, 770, 24, 372, 64];
   const kerf = 14 * k, wafer = 99 * k, X2 = X + kerf + wafer, end = narrow ? 560 : 312, C = X + kerf + wafer / 2, px = narrow ? 2 : 564, pw = narrow ? 396 : 216, foot = narrow ? 6 : 0;
   const spot = narrow ? [232, 212] : [357, 273];
   return `
@@ -143,8 +143,8 @@ function wireSaw(tx, narrow = false) {
           ${[X, X2].map(x => dot('w', x + kerf / 2, Y, 6 * k) + Array.from({ length: 14 }, (_, i) => dot(['#fde68a', '#92400e'], x + kerf / 2 + 6.6 * k * Math.cos(i * 0.449), Y + 6.6 * k * Math.sin(i * 0.449), 1.1 * k, 0.5)).join('')).join('')}
           ${go(C, top + 8, C, top + 40, TEAL, 2.6)}
           ${line(`M${X + kerf} ${end + 16}H${X2}M${X + kerf} ${end + 10}v12M${X2} ${end + 10}v12`, '#0f172a', 1.3)}${line(`M${X2 + kerf} ${end + 10}v12M${X2} ${end + 16}h${kerf}`, '#c2410c', 1.3)}
-          ${line(`M${X + kerf / 2} ${end + 10}V${end + 50}H${X + kerf / 2 + 6 + foot}`, '#c2410c', 1.2)}${line(`M${X} ${end + 10}v12M${X + kerf} ${end + 16}h-${kerf}`, '#c2410c', 1.3)}
-          <text fill="#0f172a" font-size="13" font-weight="700"><tspan x="${X + kerf + 3 + foot}" y="${end + 34}">${tx("厚度約 775 µm", "Thickness ~775 µm")}</tspan> <tspan x="${X + kerf + 3 + foot}" y="${end + 55}" fill="#9a3412">${tx("切縫約 110 µm（示例）", "kerf ~110 µm (example)")}</tspan></text>`;
+          ${line(`M${X + kerf / 2} ${end + 10}V${end + 62}H${X + kerf / 2 + 6 + foot}`, '#c2410c', 1.2)}${line(`M${X} ${end + 10}v12M${X + kerf} ${end + 16}h-${kerf}`, '#c2410c', 1.3)}
+          <text fill="#0f172a" font-size="13" font-weight="700"><tspan x="${X + kerf + 3 + foot}" y="${end + 35}">${tx("成品厚度約 775 µm", "Final thickness ~775 µm")}</tspan> <tspan x="${X + kerf + 3 + foot}" y="${end + 50}" font-weight="500">${tx("（切片時更厚）", "(thicker as sawn)")}</tspan> <tspan x="${X + kerf + 3 + foot}" y="${end + 67}" fill="#9a3412">${tx("切縫約 110 µm（示例）", "kerf ~110 µm (example)")}</tspan></text>`;
 }
 
 export function renderIngotWaferObject(container, lang = 'zh') {
@@ -230,7 +230,7 @@ export function renderIngotWaferObject(container, lang = 'zh') {
       footerNote = t.ch03_cz_desc;
     } else if (activeTab === 'saw') {
       viewportHtml = `
-        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" data-phone="0 0 400 632" role="img" aria-label="${tx('金剛石線鋸切片流程示意', 'Diamond Wire Sawing Ingot into Wafers')}">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" data-phone="0 0 400 640" role="img" aria-label="${tx('金剛石線鋸切片流程示意', 'Diamond Wire Sawing Ingot into Wafers')}">
           <g class="wide-only">${wireSaw(tx)}</g>${phoneOnly(wireSaw(tx, true))}
         </svg>
       `;
@@ -302,7 +302,7 @@ export function renderIngotWaferObject(container, lang = 'zh') {
           ${label(560, 276, tx("下拋光盤 ↺ 旋轉", "Bottom plate ↺ rotation"), '#0f172a', 'text-anchor="middle" font-weight="700"')}
           ${line('M662 215H704', SLATE, 1.1)}${label(708, 212, svgTextLines(tx("矽晶圓\n（自轉＋\n公轉）", "Wafer\n(spin +\norbit)"), 708, 212, 16), '#075985', 'font-weight="700"')}
           <!-- 同一塊表面拋光前後 -->
-          ${label(424, 316, svgTextLines(tx("拋光前示例：\nRMS 約 1 µm", "Before: RMS ~1 µm\n(example)"), 424, 316, 17), '#9a3412')}${label(602, 316, svgTextLines(tx("拋光後目標示例：\nRMS < 0.1 nm", "After: RMS < 0.1 nm\n(example target)"), 602, 316, 17), '#115e59', 'font-weight="700"')}
+          ${label(424, 316, svgTextLines(tx("拋光前示例：\nRa 約 1 µm", "Before: Ra ~1 µm\n(example)"), 424, 316, 17), '#9a3412')}${label(602, 316, svgTextLines(tx("拋光後目標示例：\nRa < 0.1 nm", "After: Ra < 0.1 nm\n(example target)"), 602, 316, 17), '#115e59', 'font-weight="700"')}
           ${shape(['#c7d2dc', ''], `M424 392${rough(424, 162)}L586 392Z`)}${line('M' + rough(424, 162).slice(1), WARM, 1.8)}
           ${box(['#c7d2dc', ''], 602, 356, 168, 36)}${line('M602 356H770', TEAL, 2.4)}
         </svg>

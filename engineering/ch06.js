@@ -199,7 +199,7 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
       footerNote = t.ch06_etch_footer;
     } else if (activeTab === 'profile') {
       const biasVoltage = rfBiasPower === 0 ? 0 : Math.round(50 + 26 * Math.sqrt(rfBiasPower));
-      const mfp = Math.round(500 / chamberPressure); // µm
+      const mfp = (50 / chamberPressure).toFixed(1); // mm；氬氣、室溫的速算式 λ ≈ 5 cm ÷ 壓力 (mTorr)
       // 異向性因子 A = 1 - R_L / R_V
       const rawAnisotropy = 1 - (chamberPressure / 80) * 0.7 + (biasVoltage / 700) * 0.45;
       const anisotropy = Math.max(0.15, Math.min(0.99, rawAnisotropy));
@@ -300,7 +300,7 @@ export function renderPlasmaEtchObject(container, lang = 'zh') {
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch06_anisotropy_label}</div>
           <div class="eng-obj-metric-value" style="color: var(--semi-blue-dark);">${anisotropy.toFixed(2)}</div>
-          <div class="eng-obj-metric-note">${lang === 'en' ? "Mean free path λ_mfp:" : "平均自由程 λ_mfp:"} ~${mfp} µm</div>
+          <div class="eng-obj-metric-note">${lang === 'en' ? "Mean free path λ_mfp:" : "平均自由程 λ_mfp:"} ~${mfp} mm</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch06_undercut_depth}</div>

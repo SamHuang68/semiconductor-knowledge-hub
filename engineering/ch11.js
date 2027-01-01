@@ -203,7 +203,7 @@ export function renderCMOSFlowObject(container, lang = 'zh') {
       sectionTag = t.ch11_tab_feol;
     } else if (activeStep === 3) {
       stepTitle = t.ch11_step_3;
-      stepDesc = lang === 'en' ? "HKMG stack schematic: HfO₂, TiN/TaN work-function metal, a tungsten gate and Si₃N₄ spacers. The 1.5nm thickness and k~25 are teaching examples. This diagram groups structures; the RMG flow in the chapter replaces the gate after high-temperature source/drain steps." : "HKMG 堆疊示意：HfO₂、TiN/TaN 功函數金屬、鎢閘極與 Si₃N₄ 側牆。1.5nm、k~25 為教學例值。本圖依結構分組；正文所述 RMG 流程會在高溫源汲極步驟後置換金屬閘極。";
+      stepDesc = lang === 'en' ? "HKMG stack schematic: HfO₂, TiN/TaN work-function metal, a tungsten gate and Si₃N₄ spacers. The 1.5nm thickness and k~25 are teaching examples. This diagram groups structures; the RMG flow in the chapter replaces the gate after high-temperature source/drain steps. In practice ILD0 is deposited and planarized before the dummy gate is removed; that is omitted here." : "HKMG 堆疊示意：HfO₂、TiN/TaN 功函數金屬、鎢閘極與 Si₃N₄ 側牆。1.5nm、k~25 為教學例值。本圖依結構分組；正文所述 RMG 流程會在高溫源汲極步驟後置換金屬閘極。實際會先覆蓋並磨平 ILD0 再挖除假閘極，此處省略。";
       sectionTag = t.ch11_tab_feol;
     } else if (activeStep === 4) {
       stepTitle = t.ch11_step_4;

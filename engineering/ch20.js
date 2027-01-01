@@ -141,7 +141,7 @@ function flipchipDrawing({ en, dnpRadiusMm, bumpHeightUm, deltaUMicrons, shearSt
           ${narrow ? `<g transform="translate(0 ${n1(top + 82.5 + (en ? 97 : 80) - 262)})">
           <rect x="4" y="262" width="392" height="122" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.4"/>` : '<rect x="16" y="262" width="768" height="156" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.4"/>'}
           ${label(narrow ? 14 : 222, narrow ? 283 : 330, `${law}N_f = C · (Δγ)^(-1.95)`, '#9a3412', 750, narrow ? 'start' : 'middle')}
-          ${label(narrow ? 14 : 222, narrow ? 337 : 354, `${life}~${nfBare}${en ? ' cycles' : ' 次循環'}`, '#334155', 600, narrow ? 'start' : 'middle')}
+          ${label(narrow ? 14 : 222, narrow ? 337 : 354, `${life}~${nfBare.toLocaleString()}${en ? ' cycles' : ' 次循環'}`, '#334155', 600, narrow ? 'start' : 'middle')}
           ${narrow ? fatiguePlot(222, 278, 118, 90, [[shearStrain, nfBare, WARM]]) + '</g>' : fatiguePlot(476, 278, 240, 122, [[shearStrain, nfBare, WARM]])}
       `;
 }
@@ -196,7 +196,7 @@ function underfillDrawing({ en, dnpRadiusMm, bumpHeightUm, deltaUMicrons, shearS
 
           <!-- 應變變小，壽命沿同一條定律往上移 -->
           <rect x="452" y="213" width="334" height="207" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/>
-          ${label(619, 232, en ? `Relieves mismatch shear\nModel fatigue life: ${nfBare} to ${nfUnderfill.toLocaleString()} cycles` : `減輕熱失配剪切\n模型熱疲勞壽命從 ${nfBare} 次到 ${nfUnderfill.toLocaleString()} 次循環`, '#0f766e', 750)}
+          ${label(619, 232, en ? `Relieves mismatch shear\nModel fatigue life: ${nfBare.toLocaleString()} to ${nfUnderfill.toLocaleString()} cycles` : `減輕熱失配剪切\n模型熱疲勞壽命從 ${nfBare.toLocaleString()} 次到 ${nfUnderfill.toLocaleString()} 次循環`, '#0f766e', 750)}
           ${label(619, 270, en ? 'Cross-linking (150°C cure)\n16.5× model bump-fatigue life' : '高分子交聯硬化 (150°C 固化)\n模型焊錫凸塊疲勞壽命為 16.5 倍', '#334155', 600)}
           ${fatiguePlot(520, 306, 196, 100, [[shearStrain, nfBare, WARM], [shearStrain * ratio, nfUnderfill, TEAL]])}
         </svg>
@@ -231,7 +231,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
 
     // Coffin-Manson 焊錫熱疲勞壽命 N_f = C · (Δγ)^(-m) (m ≈ 1.95)
     // 裸焊球基準
-    const nfBare = Math.max(120, Math.round(115 * Math.pow(Math.max(0.08, shearStrain), -1.95)));
+    const nfBare = Math.round(115 * Math.pow(Math.max(0.08, shearStrain), -1.95));
     // Underfill 底部填膠壽命固定為 16.5 倍；依 Coffin-Manson（N ∝ γ^-1.95）反推的應變比 = 16.5^(-1/1.95) ≈ 0.239，
     // 讓畫面上的應變下降、壽命倍數與公式三者一致（2.37.7：原本應變乘 12% 對應約 62 倍壽命，與 16.5 倍不一致）
     const UF_LIFE_GAIN = 16.5;
@@ -316,7 +316,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch20_fatigue_label}</div>
           <div class="eng-obj-metric-value" style="color: var(--semi-teal);">
-            ~${nfBare}${lang === 'en' ? " cycles" : " 次循環"}
+            ~${nfBare.toLocaleString()}${lang === 'en' ? " cycles" : " 次循環"}
           </div>
           <div class="eng-obj-metric-note">${lang === 'en' ? "No underfill protection · Fatigue microcracks at the bump neck" : "無 Underfill 保護 · 焊球頸部疲勞微裂紋"}</div>
         </div>

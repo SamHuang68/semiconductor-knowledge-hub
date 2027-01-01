@@ -153,7 +153,7 @@ try {
     await page.locator('#aldResetBtn').click();
     for (let i = 1; i <= 8; i++) {
       await page.locator('#aldNextBtn').click();
-      assert.equal(Number(await card.locator('.eng-obj-stepper-info strong').first().innerText()), 1 + Math.floor(i / 4), '連續單步只能按每四步增加一個循環');
+      assert.equal(Number(await card.locator('.eng-obj-stepper-info strong').first().innerText()), Math.floor((i + 1) / 4), '從 0 開始，走到步驟 4 才算完成一個循環');
     }
     const timersBefore = await page.evaluate(() => window.__工程定時器.size);
     await page.locator('#aldPlayBtn').click();

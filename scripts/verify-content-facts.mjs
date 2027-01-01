@@ -77,7 +77,9 @@ const FACTS = [
   { pattern: /不含長鏈全氟碳的<strong>無 PFAS|short-chain degradable anions/g, reason: '短鏈全氟碳依 OECD 2021 定義仍是 PFAS', correct: '陰離子不含全氟甲基與全氟亞甲基碳' },
   { pattern: /歐美法規管制而加速無氟替代|EU\/US phase-out pressure/g, reason: '歐盟全面限制案尚未生效，美國聯邦目前是申報義務', correct: '附日期的法規現況（見第 4 章）' },
   { pattern: /TSV 矽柱|vertical silicon vias, and embedded/g, reason: 'CoWoS-L 的垂直導通是穿過模塑料的銅導通孔', correct: 'TIV（Through Interposer Via）' },
-  { pattern: /(?:Smile|笑臉)[^\n]{0,6}(?:凸|\(Convex\))|(?:Cry|哭臉)[^\n]{0,6}(?:凹|\(Concave\))/g, reason: '笑臉是中央下凹（concave），哭臉是中央拱起（convex）', correct: 'Smile／Concave、Cry／Convex' }
+  { pattern: /(?:Smile|笑臉)[^\n]{0,6}(?:凸|\(Convex\))|(?:Cry|哭臉)[^\n]{0,6}(?:凹|\(Concave\))/g, reason: '笑臉是中央下凹（concave），哭臉是中央拱起（convex）', correct: 'Smile／Concave、Cry／Convex' },
+  // 4.9.5：圖面數值疑點清單裡改掉的舊寫法
+  { pattern: /\\pm 4\\+sigma|含氫氟碳氣體（如 HF|可 100% 挽救晶圓|與氟化物反應生成硫酸銨|Nelson Rule 8 \((?!8 points in a row)|with zero silicon loss|H-containing fluorocarbon/g, reason: '界限、氣體分類、重工效果、微霧成因或 Nelson 規則 8 的錯誤說法', correct: 'PAT 為 ±6σ（AEC-Q001）；含氟氣體；通常可挽救；二氧化硫或硫酸根與氨；規則 8 是連續 8 點都在 ±1σ 外' }
 ];
 
 const files = execFileSync('git', ['-c', 'core.quotepath=false', 'ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' })

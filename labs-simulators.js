@@ -92,7 +92,7 @@ const ENUMS = {
     deposition_etch: { zh: '薄膜沉積與蝕刻', en: 'Deposition & Etch' },
     epi_implant: { zh: '磊晶與重摻雜', en: 'Epi & Implant' },
     cmp_contact: { zh: '接觸孔與研磨', en: 'Contact & CMP' },
-    damascene: { zh: '雙鑲嵌導線', en: 'Dual-Damascene' },
+    damascene: { zh: '單鑲嵌導線', en: 'Single-Damascene' },
     sadp_etch: { zh: '多重圖案化蝕刻', en: 'SADP Fin Etch' },
     tri_gate_wrap: { zh: '三面閘極環繞', en: 'Tri-Gate Wrap' },
     superlattice_epi: { zh: '超晶格磊晶', en: 'Superlattice Epi' },
@@ -106,16 +106,14 @@ const ENUMS = {
     'Nelson Rule 5 (2 out of 3 > 2 sigma)': 'Nelson 規則 5（3 點中 2 點越過 2σ）',
     'Nelson Rule 1 (Severe Excursion)': 'Nelson 規則 1（嚴重單點異常）',
     'Nelson Rule 1 (Out of Control)': 'Nelson 規則 1（製程失控）',
-    'Nelson Rule 8 (Non-random periodic)': 'Nelson 規則 8（非隨機週期重複）',
+    'Nelson Rule 8 (8 points in a row beyond 1 sigma, both sides)': 'Nelson 規則 8（連續 8 點都在 ±1σ 外，兩側都有）',
     'Nelson Rule 4 (14 points alternating up/down)': 'Nelson 規則 4（連續 14 點上下交替）',
     'Nelson Rule 6 (4 of 5 > 1 sigma)': 'Nelson 規則 6（5 點中 4 點越過 1σ）',
     'Nelson Rule 1 (Catastrophic Stress)': 'Nelson 規則 1（災難性熱應力突波）',
     'Nelson Rule 7 (15 points within 1 sigma)': 'Nelson 規則 7（連續 15 點集中 1σ 內）',
     'Nelson Rule 2 (Process Drift)': 'Nelson 規則 2（製程均值漂移）',
     'Nelson Rule 3 (Trend Excursion)': 'Nelson 規則 3（連續趨勢異常）',
-    'Nelson Rule 8 (Spatial Periodicity)': 'Nelson 規則 8（空間週期異常）',
-    'Nelson Rule 1 (Localized Pinch/Bridge)': 'Nelson 規則 1（局部斷線／橋接異常）',
-    'Nelson Rule 8 (Multi-Patterning Split)': 'Nelson 規則 8（多重曝光奇偶分裂）'
+    'Nelson Rule 1 (Localized Pinch/Bridge)': 'Nelson 規則 1（局部斷線／橋接異常）'
   }
 };
 
@@ -590,7 +588,7 @@ function renderFilmStress(isEn) {
     ${edgeArt}
     <rect x="330" y="128" width="180" height="24" fill="var(--ds-surface-2)" stroke="var(--ds-line)" stroke-width="1.5" rx="4"/>
     <rect x="332" y="130" width="${Math.max(4, Math.round(176 * gRatio))}" height="20" fill="${gRatio >= 1 ? 'var(--ds-status-err)' : 'var(--ds-wafer)'}" rx="3"/>
-    <text x="420" y="173" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${(gRatio * 100).toFixed(0)}% ${isEn ? 'of Critical Gc' : '臨界剝落能量'}</text>
+    <text x="420" y="173" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ds-paper-ink)">${(rawRatio * 100).toFixed(0)}% ${isEn ? 'of Critical Gc' : '臨界剝落能量'}</text>
     <text x="420" y="196" text-anchor="middle" font-size="12" fill="var(--ds-paper-slate)">${esc(mapEnum(ENUMS.filmRisk, risk.riskLevel, isEn))}</text>
   `);
 
@@ -743,6 +741,7 @@ function renderCmpMechanics(isEn) {
   const { film } = CMP_MECHANICS_DATA.slurryModels.find(m => m.id === s.slurryId) || CMP_MECHANICS_DATA.slurryModels[0];
   const epd = CMP_MECHANICS_DATA.simulateEddyCurrentTrace(film.initialNm, s.polishTimeSec, mrr.mrrNmMin);
   const oxide = film.id === 'oxide';
+  const maxSec = 150; // 預設條件的銅要 125 秒才磨完，留到看得見終點
   const filmName = { cu: ['銅膜', 'copper'], barrier: ['阻擋層', 'barrier'], oxide: ['氧化層', 'oxide'] }[film.id][isEn ? 1 : 0];
   const eddyText = isEn ? 'Eddy Current EPD' : '渦電流終點訊號';
   const cleared = isEn ? `${filmName[0].toUpperCase()}${filmName.slice(1)} cleared (endpoint)` : `${filmName}已磨除（抵達終點）`;
@@ -756,7 +755,7 @@ function renderCmpMechanics(isEn) {
       ${sliderHtml('lineWidthUm', oxide ? (isEn ? 'Trench Width' : '溝槽寬度') : (isEn ? 'Copper Line Width' : '銅導線寬度'), 0.2, 100, 1, s.lineWidthUm, 'µm')}
       ${sliderHtml('patternDensity', oxide ? (isEn ? 'Active Area Density' : '主動區密度') : (isEn ? 'Metal Pattern Density' : '圖形金屬密度'), 0.1, 0.9, 0.05, s.patternDensity, '')}
       ${sliderHtml('overpolishPct', isEn ? 'Overpolish Ratio' : '過度研磨比例', 0, 50, 5, s.overpolishPct, '%')}
-      ${sliderHtml('polishTimeSec', isEn ? 'Elapsed Polish Time' : '經過研磨時間', 0, 120, 3, s.polishTimeSec, isEn ? 's' : '秒')}
+      ${sliderHtml('polishTimeSec', isEn ? 'Elapsed Polish Time' : '經過研磨時間', 0, maxSec, 3, s.polishTimeSec, isEn ? 's' : '秒')}
     </div>
   `;
 
@@ -775,15 +774,15 @@ function renderCmpMechanics(isEn) {
   const tracePts = [];
   // 磨穿的那一刻訊號直接掉到底，補上這個時間點，才不會被畫成斜坡
   const clearSec = (film.initialNm / mrr.mrrNmMin) * 60;
-  const times = [...Array.from({ length: 21 }, (_, i) => i * 6), ...(clearSec < 120 ? [clearSec - 0.01, clearSec + 0.01] : [])].sort((a, b) => a - b);
+  const times = [...Array.from({ length: maxSec / 6 + 1 }, (_, i) => i * 6), ...(clearSec < maxSec ? [clearSec - 0.01, clearSec + 0.01] : [])].sort((a, b) => a - b);
   for (const t of times) {
     const tr = CMP_MECHANICS_DATA.simulateEddyCurrentTrace(film.initialNm, t, mrr.mrrNmMin);
-    const x = 315 + (t / 120) * 215;
+    const x = 315 + (t / maxSec) * 215;
     const y = 185 - traceLevel(tr) * 135;
     tracePts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
   }
   const mat = (name, d) => `<path d="${d}" fill="var(--ds-mat-${name}-fill)" stroke="var(--ds-mat-${name}-line)" stroke-width="1.3"/>`;
-  const dotX = 315 + (s.polishTimeSec / 120) * 215;
+  const dotX = 315 + (s.polishTimeSec / maxSec) * 215;
   const dotY = 185 - traceLevel(epd) * 135;
 
   // 左邊一條寬線（或寬溝槽）看碟化，右邊密集區看侵蝕：線和線間材料一起低於周圍；虛線是研磨前設計的平面
@@ -823,7 +822,7 @@ function renderCmpMechanics(isEn) {
     <line x1="315" y1="50" x2="315" y2="185" stroke="var(--ds-paper-border)" stroke-width="1.5"/>
     <polyline points="${tracePts.join(' ')}" fill="none" stroke="var(--ds-wafer)" stroke-width="2.5"/>
     <circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="5.5" fill="var(--ds-accent)" stroke="var(--ds-paper-ink)" stroke-width="1.5"/>
-    <text x="422" y="210" text-anchor="middle" font-size="12" fill="var(--ds-paper-slate)">${isEn ? 'Polish Time (0–120 s)' : '研磨時間（0–120 秒）'}</text>
+    <text x="422" y="210" text-anchor="middle" font-size="12" fill="var(--ds-paper-slate)">${isEn ? `Polish Time (0–${maxSec} s)` : `研磨時間（0–${maxSec} 秒）`}</text>
   `);
 
   return `${controls}${kpis}${svg}`;

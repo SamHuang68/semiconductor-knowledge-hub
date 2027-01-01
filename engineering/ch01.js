@@ -93,7 +93,7 @@ function cleanroom(tx, { isoClass, laminarVelocity: v, ach, residenceTime, delta
     + line(`M${cx} ${cy}h${s}v${s}h${-s}zM${cx} ${cy}l${d} ${-d}h${s}l${-d} ${d}M${cx + s + d} ${cy - d}v${s}l${-d} ${d}`, SLATE, 1.6);
   const read = narrow ? [[104, 390], [104, 407], [104, 424]] : [[735, 202], [735, 146], [735, 168]], end = narrow ? 'start' : 'end';
   out += T(...read[1], low ? tx('低風速區間示意', 'Low-speed band illustration') : `ACH ${ach}/h · H/v ${residenceTime}s`, low ? RUST : '#115e59', end, 700)
-    + T(...read[2], tx('微粒被流線下壓 ↓', 'Particles carried down ↓'), RUST, end, 600)
+    + T(...read[2], low ? tx('渦流使微粒滯留', 'Eddies trap particles') : tx('微粒被流線下壓 ↓', 'Particles carried down ↓'), RUST, end, 600)
     + T(...read[0], count, RUST, end, 700);
   if (!narrow) out += fall([646, 675, 704, 733].map(x => down(x, 304, Math.min(24, 8 + len * 0.36))).join('')) + (low ? '' : flow('M598 176V318', 598, 320, 90, AIR, 1.6));
   // 文字
