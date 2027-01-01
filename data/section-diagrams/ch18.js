@@ -230,15 +230,15 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "eightD",
     "sourcedNumbers": true,
-    "captionZh": "異常與變更管理四大條例各自的核心準則，加上 8D 八步",
-    "captionEn": "Four excursion and change clauses and the core rule of each, plus the 8D steps",
+    "captionZh": "異常與變更管理四大作業各自的核心準則，加上 8D 八步",
+    "captionEn": "Four excursion and change procedures, the core rule of each, and the 8D steps",
     "sourceZh": "D1–D8 與 5W2H 是本段正文的步驟與方法名稱，不是量測值。",
     "sourceEn": "D1–D8 and 5W2H are step and method names from this section, not measured values.",
     "labels": [
       {
         "key": "root",
-        "zh": "異常與變更管理條例",
-        "en": "Excursion and change clauses",
+        "zh": "異常與變更管理作業",
+        "en": "Excursion and change procedures",
         "from": "figure"
       },
       {

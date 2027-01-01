@@ -259,8 +259,9 @@ export const SECTION_DIAGRAMS = [
       },
       {
         "key": "d2w",
-        "zh": "晶粒對晶圓鍵合",
-        "en": "Die-to-Wafer (D2W / CoW)"
+        "zh": "晶粒對晶圓鍵合（D2W / CoW）",
+        "en": "Die-to-Wafer (D2W / CoW)",
+        "from": "figure"
       },
       {
         "key": "kgd",

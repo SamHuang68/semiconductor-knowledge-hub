@@ -39,7 +39,7 @@ const SOURCES = {
     book('Plasma Etching: An Introduction', 'Dennis M. Manos, Daniel L. Flamm (eds.)', '9780124693708', '第 6 章蝕刻模組專屬參考書（Academic Press，1989）：系統整理氟系／氯系電漿化學、選擇比、側壁鈍化與表面反應機制。', 'Module-specific textbook for Chapter 6 (Academic Press, 1989): systematically covers fluorine/chlorine plasma chemistry, selectivity, sidewall passivation, and surface reaction mechanisms.')
   ],
   ch07: [
-    book('Handbook of Ion Implantation Technology', 'James F. Ziegler (ed.)', '9780444897350', '第 7 章離子佈植與退火模組專屬參考書（North-Holland / Elsevier，1992）：涵蓋離子射程與 LSS 停滯、溝道效應、晶格損傷與設備結構。', 'Module-specific textbook for Chapter 7 (North-Holland / Elsevier, 1992): covers ion range and LSS stopping, channeling, lattice damage, and implanter subsystems.'),
+    book('Handbook of Ion Implantation Technology', 'James F. Ziegler (ed.)', '9780444897350', '第 7 章離子佈植與退火模組專屬參考書（North-Holland / Elsevier，1992）：涵蓋離子射程與 LSS 停滯、通道效應、晶格損傷與設備結構。', 'Module-specific textbook for Chapter 7 (North-Holland / Elsevier, 1992): covers ion range and LSS stopping, channeling, lattice damage, and implanter subsystems.'),
     book('Ion Implantation and Synthesis of Materials', 'Michael Nastasi, James W. Mayer', '9783540236740', '第 7 章離子佈植與退火模組專屬參考書（Springer，2006）：探討高劑量佈植、非晶化與再結晶、高溫退火及缺陷演化。', 'Module-specific textbook for Chapter 7 (Springer, 2006): examines high-dose implantation, amorphization and recrystallization, thermal annealing, and defect evolution.')
   ],
   ch08: [

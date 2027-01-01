@@ -265,7 +265,7 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
           <div class="eng-obj-metric-note">${lang === 'en' ? 'Hundreds of high-density contacts per mm²' : '每平方毫米數百個高密度接點'}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? '2.5D & Fan-Out Family' : '2.5D 與扇出型條例總覽'}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? '2.5D & Fan-Out Family' : '2.5D 與扇出型封裝總覽'}</div>
           <div class="eng-obj-metric-value" style="font-size: 15px;">CoWoS-S/R/L · EMIB · I-Cube · InFO</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? 'Includes H-Cube, FOCoS/FOEB, S-Connect/SWIFT, InFO-PoP/3D/SoW, FO-PLP' : '含 EMIB-T、H-Cube、FOCoS/FOEB、S-Connect/SWIFT、InFO-PoP/3D/SoW、FO-PLP'}</div>
         </div>
@@ -292,7 +292,7 @@ export function renderAdvancedPackagingObject(container, lang = 'zh') {
           <div class="eng-obj-metric-note">${lang === 'en' ? '90% lower parasitic capacitance vs. bumps' : '寄生電容劇降，能耗僅傳統封裝 10%'}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? 'All Known 3D & 3.5D Clauses (3A–3F)' : '已知 3D 堆疊與 3.5D 六大條例 (3A–3F)'}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? 'All Known 3D & 3.5D Types (3A–3F)' : '已知 3D 堆疊與 3.5D 六大類 (3A–3F)'}</div>
           <div class="eng-obj-metric-value" style="font-size: 15px;">SoIC-X/P · Foveros · SAINT · COUPE</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? 'F2F/F2B · W2W/D2W · HBM TC-NCF/MR-MUF · CBA · 3.5D · CPO · TGV Glass' : '含 F2F/F2B、W2W/D2W、HBM TC-NCF/MR-MUF、CBA、3.5D、CPO 與 TGV 玻璃基板'}</div>
         </div>

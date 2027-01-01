@@ -425,7 +425,7 @@ export function renderWaferTestObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Wafer Probe & KGD Clauses' : '晶圓針測與 KGD 規格'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Wafer Probe & KGD Specs' : '晶圓針測與 KGD 規格'}</div>
             <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'WAT · Cobra · MEMS · 3D KGD' : 'WAT · Cobra · MEMS · 3D KGD'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? '4-wire Kelvin WAT, C4 Cobra, 20µm MEMS micro-bump probe & bumpless 3D BIST' : 'Kelvin 四線 WAT、C4 垂直探針、20µm 微凸塊 MEMS 探針與無凸塊 3D BIST'}</div>
           </div>

@@ -13,8 +13,8 @@ export const SAMPLE_DEFECT_CATEGORIES = [
   { id: 'bridge_short', nameZh: '微影橋接短路 (Photo Bridging)', nameEn: 'Litho Nano-Bridging', count: 142, killRatio: 0.90, toolModule: 'EUV Scanner' },
   { id: 'ebr_residue', nameZh: '晶圓邊緣 EBR 殘膠 (EBR Flaking)', nameEn: 'Bevel EBR Flaking', count: 98, killRatio: 0.40, toolModule: 'Track Coater' },
   { id: 'via_void', nameZh: '通孔空洞斷路 (Via Void)', nameEn: 'Via Seeding Void', count: 64, killRatio: 0.98, toolModule: 'Copper ECD' },
-  { id: 'water_mark', nameZh: '乾燥殘留水痕 (Water Mark)', nameEn: 'Immersion Water Mark', count: 35, killRatio: 0.30, toolModule: 'Spin Rinser' },
-  { id: 'haze_crystal', nameZh: '氣體結晶微霧 (Ammonium Haze)', nameEn: 'Sulfate Chemical Haze', count: 19, killRatio: 0.25, toolModule: 'FOUP Storage' },
+  { id: 'water_mark', nameZh: '乾燥殘留水痕 (Water Mark)', nameEn: 'Drying Water Mark', count: 35, killRatio: 0.30, toolModule: 'Spin Rinser' },
+  { id: 'haze_crystal', nameZh: '硫酸銨結晶微霧 (Haze)', nameEn: 'Ammonium Sulfate Haze', count: 19, killRatio: 0.25, toolModule: 'FOUP Storage' },
   { id: 'wafer_crack', nameZh: '晶圓微裂痕 (Chipping / Crack)', nameEn: 'Edge Micro-Chipping', count: 8, killRatio: 1.00, toolModule: 'Robot Handler' }
 ];
 

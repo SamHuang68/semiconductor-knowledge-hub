@@ -46,7 +46,7 @@ function rcaPanels(en, narrow) {
   const dhf = label(L2, px(92, 104), 'SiO₂ + 6HF → H₂SiF₆ + 2H₂O', '#0f766e', `${MID} ${BOLD}`)
     + label(L2, px(111, 121), en ? 'Chemical oxide dissolves rapidly' : '化學氧化層快速被溶解咬除', '#334155', MID);
   const dhfArt = box(LIQ, px(281, 5), px(124, 86), cut - px(281, 5), px(126, 164))
-    + line(`M${cut} ${px(124, 86)}V244`, '#0e7490', 1.2) + base(290, 'Si 基底 (氫鍵鈍化 Si-H)', 'Si substrate (Si-H passivation)')
+    + line(`M${cut} ${px(124, 86)}V244`, '#0e7490', 1.2) + base(290, 'Si 基底 (氫終端鈍化 Si-H)', 'Si substrate (Si-H passivation)')
     + shape('ox', `M${ex(290)} 220H${ex(306)}C${ex(326)} 220 ${ex(352)} 246 ${cut} 250H${ex(290)}Z`)
     + line(`M${ex(310)} 220H${cut}`, '#3b82f6', 1.2, '4 3')
     + [[306, 148, 24], [342, 142, -28], [372, 168, 200], [326, 184, 40], [360, 205, 30]].map(([x, y, r]) => `<g transform="rotate(${r} ${ex(x)} ${y})">${dot('die', ex(x), y, 7)}${dot(['#ffffff', SLATE], ex(x) + 9, y, 4)}</g>`).join('')
@@ -422,7 +422,7 @@ export function renderWetCleanObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Wet/Dry Clean & SCCO₂ Clauses' : '濕／乾式清洗與超臨界乾燥條例'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Wet/Dry Clean & SCCO₂ Drying' : '濕／乾式清洗與超臨界乾燥'}</div>
             <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'RCA · DIO₃ · Siconi · SCCO₂ Dry' : 'RCA · DIO₃ · Siconi · SCCO₂ 乾燥'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'RCA + 1MHz megasonic, Siconi vapor clean, Marangoni & Supercritical CO₂ dry' : 'RCA 四步 + 1MHz 兆聲波、Siconi 氣相除氧化層、Marangoni 與超臨界 CO₂ 零張力乾燥'}</div>
           </div>

@@ -313,7 +313,7 @@ export function renderExcursionControlObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'OCAP, MRB, 8D & PCN Clauses' : 'OCAP、MRB、8D 與 PCN 變更條例'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'OCAP, MRB, 8D & PCN Procedures' : 'OCAP、MRB、8D 與 PCN 作業'}</div>
             <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'OCAP/Octopus · MRB/PAT · 8D · PCN' : 'OCAP/章魚防堵 · MRB/PAT · 8D · PCN'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? "OCAP Octopus containment, MRB and automotive PAT screening, 8D (D1–D8) interlocks and J-STD-046 PCN" : "OCAP 章魚防堵、MRB 與車用 PAT 篩選、8D (D1–D8) 防呆互鎖與 J-STD-046 PCN"}</div>
           </div>

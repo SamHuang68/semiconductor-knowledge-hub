@@ -259,7 +259,7 @@ export function renderMemoryTechObject(container, lang = 'zh') {
 
           ${tx(narrow ? 4 : (xL + xA) / 2, narrow ? 482 : 392, lang === 'en' ? `HAR channel holes (AR ${harAR}:1 · diameter 95nm)` : `HAR 垂直通道孔 (深寬比 ${harAR}:1 · 直徑 95nm)`, '#0f172a', narrow ? 'start' : 'middle', 700)}
           ${tx(narrow ? 4 : (xL + xA) / 2, narrow ? 500 : 410, lang === 'en' ? `Charge-trap layer (CTF: ONO) + hollow poly-Si channel` : `電荷陷阱層 (CTF: ONO) + 多晶矽中空通道`, '#475569', narrow ? 'start' : 'middle')}
-          ${tx(xR, narrow ? 372 : 392, lang === 'en' ? (narrow ? svgTextLines('Lithographic trimming\nforms the staircase', xR, 372, 17).replace('> <', '><') : `Lithographic trimming forms the staircase`) : `微影「修切 (Trim)」工藝製成微型階梯`, '#0f172a', 'end', 700)}
+          ${tx(xR, narrow ? 372 : 392, lang === 'en' ? (narrow ? svgTextLines('Lithographic trimming\nforms the staircase', xR, 372, 17).replace('> <', '><') : `Lithographic trimming forms the staircase`) : `微影「修切 (Trim)」製程形成階梯`, '#0f172a', 'end', 700)}
           ${tx(xR, narrow ? (lang === 'en' ? 408 : 391) : 410, lang === 'en' ? `TLC die capacity: ${(dieCapacity / 1000).toFixed(2)} Tb (${dieCapacity} Gb)` : `單顆晶粒 TLC 裸晶容量: ${(dieCapacity / 1000).toFixed(2)} Tb (${dieCapacity} Gb)`, '#475569', 'end')}`;
       };
       viewportHtml = `
@@ -325,7 +325,7 @@ export function renderMemoryTechObject(container, lang = 'zh') {
           ${narrow ? '' : lead(`M236,${ipY + 50} H220`)}${tx(narrow ? 22 : 216, narrow ? ipY + 38 : ipY + 54, lang === 'en' ? 'Interposer' : '中介層', '#334155', narrow ? 'start' : 'end', 700)}
           ${narrow ? lead(`M${tsv[4]},${dieY(0)} V16`) : lead(`M${tsv[8]},54 L${sx + sw + 18},54`)}${tx(narrow ? tsv[4] : sx + sw + 22, narrow ? 13 : 58, 'TSV', '#9a3412', narrow ? 'middle' : 'start', 700)}
           ${lead(narrow ? `M${tsv[0] - 5},${dieY(1) - 9} H${sx + (lang === 'en' ? 84 : 50)}` : `M${tsv[8] + 5},${dieY(1) - 8} L${sx + sw + 18},${dieY(1) - 8}`)}${tx(narrow ? sx + 6 : sx + sw + 22, dieY(1) - (narrow ? 4.5 : 3), lang === 'en' ? 'Micro-bump' : '微凸塊', '#475569', 'start', 700)}
-          ${tx(narrow ? 14 : 268, narrow ? 424 : 404, `1024-bit ${lang === 'en' ? 'Ultra-wide parallel bus' : '超寬並行總線'}`, '#9a3412', 'start', 700)}
+          ${tx(narrow ? 14 : 268, narrow ? 424 : 404, `1024-bit ${lang === 'en' ? 'Ultra-wide parallel bus' : '超寬平行匯流排'}`, '#9a3412', 'start', 700)}
           ${tx(px + pw, narrow ? 424 : 404, '&gt; 1.2 TB/s', '#0f766e', 'end', 700)}`;
       };
       viewportHtml = `
@@ -382,7 +382,7 @@ export function renderMemoryTechObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Memory & Emerging NVM Clauses' : '記憶體全譜系（記憶體譜系）'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Memory & Emerging NVM Types' : '記憶體全譜系（記憶體譜系）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'DRAM 4F² · CBA · HBM · MRAM/FeRAM' : 'DRAM 4F² · CBA · HBM · MRAM/FeRAM'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'DRAM 4F² VCT/3D, 3D NAND CBA, HBM MR-MUF/TC-NCF & MRAM/RRAM/FeRAM' : 'DRAM 4F² VCT/3D、3D NAND CBA、HBM MR-MUF/TC-NCF 與 MRAM/RRAM/FeRAM'}</div>
           </div>

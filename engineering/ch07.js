@@ -430,7 +430,7 @@ export function renderIonImplantObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Implant & Ultra-Fast Anneal Clauses' : '佈植與超高速退火條例（佈植與退火）'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Implant & Ultra-Fast Anneal Processes' : '佈植與超高速退火製程（佈植與退火）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'MC/HC/MeV · PLAD · RTA · FLA/LSA' : 'MC/HC/MeV · PLAD · RTA · FLA/LSA'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? "7° tilt example, Cryo/PLAD 3D doping, spike RTA and ms/ns anneal to limit diffusion." : "7° 傾角示例、Cryo/PLAD 3D 摻雜、Spike RTA 與限制擴散的毫秒／奈秒退火。"}</div>
           </div>

@@ -390,8 +390,9 @@ export const SECTION_DIAGRAMS = [
       },
       {
         "key": "dust",
-        "zh": "對焦在灰塵上",
-        "en": "Measures a particle or fails autofocus"
+        "zh": "量到微粒或對焦失敗",
+        "en": "Measures a particle or fails autofocus",
+        "from": "figure"
       },
       {
         "key": "spike",
@@ -415,8 +416,9 @@ export const SECTION_DIAGRAMS = [
       },
       {
         "key": "extreme",
-        "zh": "極端的反向曝光劑量補償",
-        "en": "An extreme dose/etch correction"
+        "zh": "極端的劑量／蝕刻反向補償",
+        "en": "An extreme dose/etch correction",
+        "from": "figure"
       },
       {
         "key": "nextLot",
@@ -469,7 +471,7 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "cpkLadder",
     "sourcedNumbers": true,
-    "captionZh": "SPC 判異、Cpk 階梯與 APC 四大支柱三大條例對照",
+    "captionZh": "SPC 判異、Cpk 階梯與 APC 四大支柱對照",
     "captionEn": "SPC rules, the Cpk capability ladder and the four APC pillars side by side.",
     "sourceZh": "Cpk 與 ppm 數值出自本段表格；曲線越窄代表 Cpk 越高；圈裡把超出規格線的部分放大，只是示意。",
     "sourceEn": "The Cpk and ppm values come from the table in this section. A narrower curve means a higher Cpk. The circles enlarge the part beyond the specification lines and are schematic.",

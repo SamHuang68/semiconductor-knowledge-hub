@@ -226,7 +226,7 @@ const nandBtn = c13.children.find(c => c.getAttribute('data-tab') === 'nand');
 assert.ok(nandBtn, '必要控制項不存在：nandBtn');
 {
   nandBtn.dispatchEvent({ type: 'click' });
-  assert.ok(c13.innerHTML.includes('層交替堆疊') || c13.innerHTML.includes('HAR 垂直通道孔'), '點擊 NAND 後應展示 3D NAND 階梯穿孔與 HAR');
+  assert.ok(c13.innerHTML.includes('層交替堆疊') || c13.innerHTML.includes('HAR 垂直通道孔'), '點擊 NAND 後應展示 3D NAND 階梯與 HAR');
 }
 console.log('[PASS] Ch 13 記憶體 DRAM / 3D NAND / HBM 模型正常');
 

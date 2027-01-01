@@ -321,7 +321,7 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Lot State & Handover Clauses' : '批次狀態機與交接條例 (Jargon)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Lot State & Handover Rules' : '批次狀態機與交接規則 (Jargon)'}</div>
             <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'Run/Hold · Season · War-Room · KGD' : 'Run/Hold · Season · War-Room · KGD'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Covers Lot state machine, chamber qual, excursion war-room & 3D KGD jargon' : '涵蓋 Lot 生命週期、開腔養腔復機、章魚防堵會診與 3D 封裝現場行話'}</div>
           </div>

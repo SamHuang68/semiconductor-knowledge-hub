@@ -365,7 +365,7 @@ export function renderProcessScalingObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'True Scaling & DTCO/STCO Clauses' : '微縮標尺與 DTCO/STCO 條例'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'True Scaling & DTCO/STCO' : '微縮標尺與 DTCO/STCO'}</div>
             <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'CPP · M1P · 6T/5T · DTCO · STCO' : 'CPP · M1P · 6T/5T · DTCO · STCO'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'CPP gate pitch, M1P metal pitch, 5T cells, DTCO (BPR/BSPDN) & STCO 3D chiplets' : 'CPP 閘極節距、M1P 金屬節距、5T 單元、DTCO (BPR/BSPDN) 與 STCO 3D 小晶片'}</div>
           </div>

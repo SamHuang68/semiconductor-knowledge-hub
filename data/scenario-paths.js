@@ -18,7 +18,7 @@ export const SCENARIOS = [
     boundary: '這是製造階段的教學總覽。晶圓製造會反覆經過微影、薄膜、蝕刻、清洗與量測，並非每個模組只做一次。',
     boundaryEn: 'This is a pedagogical overview of manufacturing stages. Wafer fabrication repeatedly cycles through lithography, deposition, etching, cleaning, and metrology; modules are not executed only once.',
     nodes: [
-      node('wafer', '準備晶圓', '材料', 'ch03', '11N 純度單晶矽（CZ/MCZ）經鑽石線切、CMP 鏡面拋光與外延磊晶（或製備為 FD/RF/SiPh SOI 與 3D LTHC 承載晶圓），成為後續製造的完美基板。', '晶圓表面與材料品質', '可進入製程的矽晶圓', [], {
+      node('wafer', '準備晶圓', '材料', 'ch03', '11N 純度單晶矽（CZ/MCZ）經鑽石線切、CMP 鏡面拋光與磊晶（或製備為 FD/RF/SiPh SOI 與 3D LTHC 承載晶圓），成為後續製造的完美基板。', '晶圓表面與材料品質', '可進入製程的矽晶圓', [], {
         titleEn: 'Prepare Wafer', tagEn: 'Material',
         detailEn: '11N monocrystalline silicon (CZ/MCZ) is diamond-wire sliced, mirror-polished, and epitaxially grown (or engineered into FD/RF/SiPh SOI and 3D LTHC carrier wafers) as pristine substrates.',
         lookEn: 'Wafer surface and crystal quality', resultEn: 'Silicon wafer ready for fabrication'
@@ -146,7 +146,7 @@ export const SCENARIOS = [
         detailEn: 'Interconnects multiple dies side-by-side on a silicon/organic interposer or local silicon bridge (spanning CoWoS-S/I-CubeS, organic RDL CoWoS-R/FOCoS, and silicon-bridge CoWoS-L/EMIB/EMIB-T/I-CubeE/H-Cube/FOEB), standard for logic-HBM integration.',
         lookEn: 'Interconnect density, warpage, and composite yield', resultEn: 'Appreciation of lateral high-density interconnect schemes'
       }),
-      node('stack', '3D 整合', '垂直堆疊', 'ch21', '透過垂直堆疊與鍵合縮短晶粒間連接；不同實作可採不同互連技術：涵蓋無凸塊銅對銅混合鍵合（TSMC SoIC-X [CoW/WoW]、Intel Foveros Direct、Samsung X-Cube [Hybrid]／SAINT-S/D/L、3D NAND CBA、堆疊式 CIS）、微凸塊與 TSV 垂直堆疊（TSMC SoIC-P、Intel Foveros／Foveros Omni、Samsung X-Cube [µBump]、HBM [TC-NCF／MR-MUF]、3DS DRAM、InFO-PoP／InFO-3D），以及結合 3D 堆疊與 2.5D 中介層的 3.5D 複合異質整合（CoWoS + SoIC、Co-EMIB）。', '鍵合對準、熱管理與測試', '理解堆疊之後的工程取捨', [], {
+      node('stack', '3D 整合', '垂直堆疊', 'ch21', '透過垂直堆疊與鍵合縮短晶粒間連接；不同實作可採不同互連技術：涵蓋無凸塊銅對銅混合鍵合（TSMC SoIC-X [CoW/WoW]、Intel Foveros Direct、Samsung X-Cube [Hybrid]／SAINT-S/D/L、3D NAND CBA、堆疊式 CIS）、微凸塊與 TSV 垂直堆疊（TSMC SoIC-P、Intel Foveros／Foveros Omni、Samsung X-Cube [µBump]、HBM [TC-NCF／MR-MUF]、3DS DRAM、InFO-PoP／InFO-3D），以及結合 3D 堆疊與 2.5D 中介層的 3.5D 複合異質整合（CoWoS + SoIC、Co-EMIB）。', '鍵合對準精度、熱降頻與 KGD 可測性', '理解堆疊之後的工程取捨', [], {
         titleEn: '3D Vertical Integration', tagEn: 'Vertical Stack',
         detailEn: 'Vertically stacks and bonds dies with direct Cu-Cu bonding or microbumps to minimize interconnect delay: spanning bumpless hybrid bonding (TSMC SoIC-X [CoW/WoW], Intel Foveros Direct, Samsung X-Cube [Hybrid]/SAINT-S/D/L, 3D NAND CBA, stacked CIS), microbump/TSV 3D stacking (TSMC SoIC-P, Intel Foveros/Foveros Omni, Samsung X-Cube [µBump], HBM [TC-NCF/MR-MUF], 3DS DRAM, InFO-PoP/InFO-3D), and 3.5D hybrid integration (CoWoS + SoIC, Co-EMIB).',
         lookEn: 'Bond alignment accuracy, thermal throttling, and KGD testability', resultEn: 'Comprehension of volumetric density and 3D design trade-offs'

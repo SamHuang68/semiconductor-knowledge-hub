@@ -366,15 +366,15 @@ export const SECTION_DIAGRAMS = [
     "phone": "200 12 240 30.9;16 62.5 146 157 + 170 62.5 146 157;324 62.5 146 157 + 478 62.5 146 157;30 254 344 191;414 286 184 174",
     "phoneEn": "200 12 240 30.9;16 62.5 146 172 + 170 62.5 146 172;324 62.5 146 172 + 478 62.5 146 172;30 269 344 205;414 301 184 196",
     "sourcedNumbers": true,
-    "sourceZh": "每步秒數與波紋上限出自本段表格；波紋大小與孔的比例只是示意，沒有按深寬比畫。四類條例沿用原本的分支圖。",
+    "sourceZh": "每步秒數與波紋上限出自本段表格；波紋大小與孔的比例只是示意，沒有按深寬比畫。四類蝕刻沿用原本的分支圖。",
     "sourceEn": "Step time and the scallop limit come from the table in this section. Scallop size and hole proportions are schematic and not drawn to the aspect ratio. The four categories are kept from the original branch diagram.",
-    "captionZh": "四類蝕刻條例的代表應用，與波希法的三步循環",
-    "captionEn": "Four etch clause categories and their uses, plus the three-step Bosch cycle",
+    "captionZh": "四類蝕刻製程的代表應用，與波希法的三步循環",
+    "captionEn": "Four etch categories and their uses, plus the three-step Bosch cycle",
     "labels": [
       {
         "key": "root",
-        "zh": "電漿與原子層蝕刻條例",
-        "en": "Plasma & atomic layer etch clauses",
+        "zh": "電漿與原子層蝕刻製程",
+        "en": "Plasma & atomic layer etching",
         "from": "figure"
       },
       {

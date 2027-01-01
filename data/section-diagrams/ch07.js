@@ -273,12 +273,14 @@ export const SECTION_DIAGRAMS = [
       {
         "key": "laser",
         "zh": "奈秒雷射",
-        "en": "Laser-activated"
+        "en": "Nanosecond laser",
+        "from": "figure"
       },
       {
         "key": "top",
         "zh": "僅表層數百奈米升至 1300°C",
-        "en": "The surface reaches 1300°C"
+        "en": "Top few hundred nm: 1300°C",
+        "from": "figure"
       },
       {
         "key": "bspdn",
@@ -292,7 +294,7 @@ export const SECTION_DIAGRAMS = [
       },
       {
         "key": "cu",
-        "zh": "正面銅導線",
+        "zh": "正面銅導線與 Low-k",
         "en": "Frontside BEOL Cu/ULK"
       },
       {
@@ -335,8 +337,8 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "implantClauses",
     "foldSection": true,
-    "captionZh": "佈植與退火兩類條例的方法與代表應用。",
-    "captionEn": "Implant and anneal clauses: the methods in each and their key uses.",
+    "captionZh": "佈植與退火兩類製程的方法與代表應用。",
+    "captionEn": "Implant and anneal processes: the methods in each and their key uses.",
     "labels": [
       {
         "key": "implant",

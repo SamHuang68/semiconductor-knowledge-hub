@@ -34,7 +34,8 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // 4.6.0：加上手機直排的切法標記（data-phone、wide-only）。拿掉標記再算，圖與圖說須與 4.5.0 完全相同，所以此值不變。
 // 4.7.0：第二輪重畫。中英文字逐張與 4.6.0 比對，字句差異列在 revision-history.md；桌機與手機畫面逐張看過，有意更新此值。
 // 4.9.0：依逐張評審修正，並替仍要左右滑的圖補手機窄版。與 4.8.0 比對，字句不少，新增的字列在修訂紀錄；桌機與手機畫面逐張看過，有意更新此值。
-const FROZEN_DIAGRAM_SHA256 = 'ed9e7ca9edc350d25477029bcf0515ede0911d16d8dc5dd434727314ba72f26e';
+// 4.9.1：只改圖上與圖說的中英用語，清單在修訂紀錄；改到的圖新舊對照看過，有意更新此值。
+const FROZEN_DIAGRAM_SHA256 = 'b00771db81e674eef60ef328d422590a42865452f5a316602da3a97f3006a8d8';
 const diagramHash = createHash('sha256');
 let renderCount = 0;
 let specCount = 0;

@@ -546,7 +546,7 @@ export const SECTION_DIAGRAMS = [
       {
         "key": "pcsD2",
         "zh": "監控與控制製程品質",
-        "en": "monitor and control process quality"
+        "en": "Monitor and control process quality"
       },
       {
         "key": "yas",

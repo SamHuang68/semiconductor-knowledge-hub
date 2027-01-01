@@ -469,7 +469,7 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${lang === 'en' ? "Overlay accuracy" : "套準精度（Overlay）"}</div>
           <div class="eng-obj-metric-value">&lt; 1.5 nm</div>
-          <div class="eng-obj-metric-note">${lang === 'en' ? "Real-time dual-stage interferometer feedback correction" : "雙載台干涉儀即時反饋校正"}</div>
+          <div class="eng-obj-metric-note">${lang === 'en' ? "Real-time dual-stage interferometer feedback correction" : "雙載台干涉儀即時回饋校正"}</div>
         </div>
       `;
       footerNote = lang === 'en' ? "Step-and-scan moves the reticle and wafer stages in opposite directions at a precise 4:1 speed ratio. Exposure uses a narrow central slit with favorable aberration performance, substantially reducing distortion at the edges of a large lens field." : '步進掃描 (Step-and-Scan) 讓光罩台與晶圓台以 4:1 的精確速度比反向高速動態掃描，僅透過狹窄的光學最佳像差中心狹縫 (Slit) 進行曝光，大幅降低大面積透鏡邊緣畸變。';
@@ -502,7 +502,7 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Lithography Generation Clauses' : '微影波長與曝光條例'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Lithography Generations' : '微影波長與曝光世代'}</div>
             <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'i-line · 193i · EUV · High-NA' : 'i-line · 193i · EUV · High-NA'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? '365nm RDL, 193i+SAQP, 0.33 NA EUV & 0.55 NA High-NA anamorphic (4×/8×)' : '365nm 封裝 RDL、193i+SAQP、0.33 NA EUV 與 0.55 NA High-NA (4×/8×)'}</div>
           </div>
