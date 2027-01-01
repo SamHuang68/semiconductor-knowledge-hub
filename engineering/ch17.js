@@ -133,7 +133,7 @@ function drawR2r(l, narrow) {
     ${tx(S[1], 188, l('2. 在線量測', '2. In-line Metrology'), { fill: TEAL, weight: 750, anchor: 'middle' })}
     ${tx(S[1], 206, l('CD-SEM / 橢偏儀', 'CD-SEM / Ellipsometer'), { anchor: 'middle' })}
     ${tx(S[2], capY + 188, l('3. R2R 控制核心', '3. R2R Controller'), { fill: WARM, weight: 750, anchor: 'middle' })}
-    ${tx(S[2], capY + 206, l('EWMA 指數平滑反饋', 'EWMA Smoothing Feedback'), { anchor: 'middle' })}
+    ${tx(S[2], capY + 206, l('EWMA 指數平滑回饋', 'EWMA Smoothing Feedback'), { anchor: 'middle' })}
 
     <!-- 修正量送回機台 -->
     <path d="${at('M744 90H764V228H36V90H46', 'M219 330H8V90H10')}" stroke="${BAD}" stroke-width="2.4" fill="none" class="anim-data-flow"/><path d="M${at(57, 20)} 90l-11 -5.500v11z" fill="${BAD}"/>

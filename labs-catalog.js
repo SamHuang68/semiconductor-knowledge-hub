@@ -107,7 +107,7 @@ export const LABS_SIMULATORS = Object.freeze([
     icon: 'plasma',
     titleZh: '電漿鞘層、IEDF 與高深寬比蝕刻模擬器',
     titleEn: 'Plasma Sheath, IEDF & HARC Etch Simulator',
-    summaryZh: '推導玻姆速度、德拜長度、雙頻 RF 離子能量雙峰分裂（IEDF）以及深孔 Bowing 與 ARDE 微負載效應。',
+    summaryZh: '推導玻姆速度、德拜長度、雙頻 RF 離子能量雙峰分裂（IEDF）以及深孔 Bowing 與 ARDE 深寬比相依蝕刻。',
     summaryEn: 'Model Bohm velocity, Child-Langmuir sheath thickness, bimodal RF IEDF spectra, and HARC trench bowing and ARDE.',
     assumptionZh: 'ARDE 使用深孔用的經驗式，比第 6 章速算器的一般式衰減得快：深寬比 40 時分別約 0.24 與 0.56。',
     assumptionEn: 'ARDE uses an empirical deep-hole form that falls faster than the general one in the chapter 6 calculator: about 0.24 versus 0.56 at an aspect ratio of 40.',

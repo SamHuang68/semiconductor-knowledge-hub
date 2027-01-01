@@ -121,7 +121,7 @@ const STAGES = [
       + put(-898, tx(-66, -48), 1.6, shape('si', 'M592 262V270A94 40 0 0 0 780 270V262Z', 1.6) + oval('si', 686, 262, 94, 40, 1.6) + shape(['#e8edf2', ''], 'M612 248Q650 226 706 226L640 296Q606 284 612 248Z') + shape(['#ffffff', MAT.si[1]], 'M681 302L686 296L691 302Z', 1.2))
       + TL(narrow ? 93 : 149, narrow ? 282 : 418, tx('300mm 單晶矽棒 (Ingot)', '300mm single-crystal\nsilicon ingot'), INK, 'middle', 700)
       + TL(narrow ? 200 : 686, narrow ? tx(456, 474) : 348, tx('300mm 雙面拋光裸晶圓\n(Prime Wafer)', '300mm double-side-polished\nprime wafer'), INK, 'middle', 700)
-      + TL(narrow ? 200 : 686, narrow ? tx(497, 515) : 390, tx('775 µm厚度示例\n· < 0.1 nm宣稱未確認', '775 µm example\n· < 0.1 nm claim unverified'), INK2, 'middle');
+      + TL(narrow ? 200 : 686, narrow ? tx(497, 515) : 390, tx('775 µm厚度示例\n· 粗糙度 < 0.1 nm宣稱未確認', '775 µm example\n· roughness < 0.1 nm unverified'), INK2, 'middle');
   },
   // 3 同一片矽上連續往上蓋：矽基板、電晶體、鎢接觸、十二層銅線
   (tx, narrow) => {
@@ -187,7 +187,7 @@ const STAGES = [
       + put(-246, 40, 0.86, box(['#f8fafc', INK], 592, 124, 150, 278, 20, 2.4) + box(['#ffffff', '#94a3b8'], 600, 132, 134, 262, 14, 1)
         + `<g transform="translate(486 73) scale(.46)">${shape('board', board, 3)}${box(['#dbe3ec', '#475569'], 334, 206, 76, 76, 3, 3)}${box('die', 352, 224, 40, 40, 1, 2)}${box('dark', 430, 210, 58, 34, 2, 1.5)}${box('dark', 284, 262, 34, 40, 2, 1.5)}${box('dark', 354, 302, 46, 26, 2, 1.5)}${box('steel', 430, 262, 44, 48, 2, 1.5)}</g>`
         + box('steel', 612, 246, 110, 122, 6, 1.4) + line('M650 378h34', SLATE, 2) + line('M660 254v-10h14v10', SLATE, 1.4))
-      + T(narrow ? 214 : 121, narrow ? 52 : 344, tx('封裝晶片', 'Packaged IC'), INK, side, 800, 15) + T(narrow ? 214 : 121, narrow ? 74 : 364, tx('泛用封裝晶片示意', 'Package illustration'), INK2, side) + T(narrow ? 214 : 121, narrow ? 94 : 384, tx('示例：數百億電晶體', 'Example: tens of billions'), INK2, side)
+      + T(narrow ? 214 : 121, narrow ? 52 : 344, tx('封裝晶片', 'Packaged IC'), INK, side, 800, 15) + T(narrow ? 214 : 121, narrow ? 74 : 364, tx('泛用封裝晶片示意', 'Package illustration'), INK2, side) + TL(narrow ? 214 : 121, narrow ? 94 : 384, tx('示例：數百億電晶體', 'Example: tens of billions\nof transistors'), INK2, side)
       + TL(narrow ? 128 : 392, narrow ? 354 : 372, tx('高密度旗艦手機主機板\n(HDI / Substrate-Like PCB)', 'Flagship phone mainboard\n(HDI / Substrate-Like PCB)'), INK, 'middle', 700)
       + TL(narrow ? 200 : 400, narrow ? 418 : 443, tx(`數百萬協作工時為教學示例；${narrow ? '\n' : ''}實際時程依產品與供應鏈而異`, `Millions of work hours are illustrative; ${narrow ? '\n' : ''}actual time depends on product and supply chain`), INK2, 'middle');
   }
@@ -474,7 +474,7 @@ export function renderChipJourneyObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Value Chain & Foundry 2.0 Clauses' : '價值鏈與 Foundry 2.0 條例'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Value Chain & Foundry 2.0' : '價值鏈與 Foundry 2.0'}</div>
             <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'EDA/IP · Fabless · Foundry 2.0 · OSAT' : 'EDA/IP · Fabless · Foundry 2.0 · OSAT'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'EDA/IP, Fabless, Foundry 2.0 (FEOL/BEOL + 2.5D/3D + KGD), IDM 2.0 & OSAT' : 'EDA/IP、無廠設計、Foundry 2.0 (前段+2.5D/3D封裝+KGD)、IDM 2.0 與 OSAT'}</div>
           </div>

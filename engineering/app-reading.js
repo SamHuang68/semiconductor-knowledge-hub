@@ -80,10 +80,10 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
 
     if (activeTab === 'tree') {
       const levels = [
-        { lvl: 'L1', title: tx("零基礎新手入門 (Freshman)", "Fundamentals"), desc: tx("矽晶圓長晶切拋、Class 1 無塵室規範、基礎物理與 CMOS 電晶體基本運作原理", "Silicon growth and wafer finishing; Class 1 cleanrooms; device physics and CMOS."), ch: 'Ch 00 ~ Ch 03' },
+        { lvl: 'L1', title: tx("零基礎新手入門 (Fundamentals)", "Fundamentals"), desc: tx("矽晶圓長晶切拋、Class 1 無塵室規範、基礎物理與 CMOS 電晶體基本運作原理", "Silicon growth and wafer finishing; Class 1 cleanrooms; device physics and CMOS."), ch: 'Ch 00 ~ Ch 03' },
         { lvl: 'L2', title: tx("製程模組工程師 (Module Engineer)", "Process Module Engineer"), desc: tx("微影光路與光阻化學、薄膜沉積 (ALD/PVD/CVD)、電漿蝕刻腔體、CMP 運動學與離子佈植", "Lithography and resist; ALD/PVD/CVD; plasma etching; CMP and implantation."), ch: 'Ch 04 ~ Ch 10' },
-        { lvl: 'L3', title: tx("製程整合與良率專家 (PIE / Yield)", "Process Integration / Yield"), desc: tx("完整 CMOS 整合迴路、WAT 劃線道 PCM 測試、CP 針測、SPC 3σ 管制、\n缺陷圖譜與 OCAP 應變", "CMOS integration; WAT/PCM and CP; SPC 3σ control; defect maps and OCAP."), ch: 'Ch 11 ~ Ch 19' },
-        { lvl: 'L4', title: tx("首席晶片架構師 (Chief Architect)", "Chief Chip Architect"), desc: tx("2.5D CoWoS 與 3D SoIC 先進封裝、DTCO 微縮設計、\n智慧製造 MES 調度、DVFS 與軟韌體硬體真相", "2.5D CoWoS and 3D SoIC; DTCO; MES dispatch; DVFS and hardware/firmware limits."), ch: 'Ch 20 ~ Ch 24' }
+        { lvl: 'L3', title: tx("製程整合與良率專家 (Process Integration / Yield)", "Process Integration / Yield"), desc: tx("完整 CMOS 整合迴路、WAT 劃線道 PCM 測試、CP 針測、SPC 3σ 管制、\n缺陷圖譜與 OCAP 應變", "CMOS integration; WAT/PCM and CP; SPC 3σ control; defect maps and OCAP."), ch: 'Ch 11 ~ Ch 19' },
+        { lvl: 'L4', title: tx("首席晶片架構師 (Chief Chip Architect)", "Chief Chip Architect"), desc: tx("2.5D CoWoS 與 3D SoIC 先進封裝、DTCO 微縮設計、\n智慧製造 MES 調度、DVFS 與軟韌體硬體真相", "2.5D CoWoS and 3D SoIC; DTCO; MES dispatch; DVFS and hardware/firmware limits."), ch: 'Ch 20 ~ Ch 24' }
       ];
 
       // 四級階梯：每級寬度相同，踏面逐級升高；整塊階梯都可點選
@@ -92,8 +92,8 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
       const riser = (y, base, on, cls) => `<rect${cls ? ` class="${cls}"` : ''} x="0" y="${y}" width="190" height="${base - y}" fill="${on ? '#ccfbf1' : '#f8fafc'}" stroke="${on ? '#0f766e' : '#94a3b8'}" stroke-width="${on ? 2 : 1.2}"/>`;
       viewportHtml = `
         <svg viewBox="0 0 800 464" data-phone="${tx('14 18 386 41', '14 18 386 24')}; 13 156 386 296; 401 72 386 296" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體工程師職涯修煉技能樹', 'Semiconductor Engineer Career Mastery Tree')}">
-          <text x="20" y="34" fill="#0f172a" font-size="15" font-weight="750" class="wide-only">${tx("半導體工程師四階階梯式技能修煉樹 (Engineer Mastery Tree)", "Four-Level Semiconductor Engineering Learning Path")}</text>
-          ${tx(`<text x="207" y="34" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="750" class="phone-only">${svgTextLines('半導體工程師四階階梯式技能修煉樹\n(Engineer Mastery Tree)', 207, 34, 19)}</text>`, `<text x="207" y="34" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="750" class="phone-only">Four-Level Semiconductor Engineering Learning Path</text>`)}
+          <text x="20" y="34" fill="#0f172a" font-size="15" font-weight="750" class="wide-only">${tx("半導體工程師四階階梯式技能修煉樹 (Learning Path)", "Four-Level Semiconductor Engineering Learning Path")}</text>
+          ${tx(`<text x="207" y="34" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="750" class="phone-only">${svgTextLines('半導體工程師四階階梯式技能修煉樹\n(Learning Path)', 207, 34, 19)}</text>`, `<text x="207" y="34" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="750" class="phone-only">Four-Level Semiconductor Engineering Learning Path</text>`)}
           ${levels.map((item, idx) => {
             const isSelected = selectedLevel === (idx + 1);
             const y = stepTop[idx];
@@ -205,7 +205,7 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
         [tx("3. 跨模組製程協同效應 (DTCO)", "3. Cross-Module Process Interaction (DTCO)"), tx("• 微影定出的線寬，會再被蝕刻側壁鈍化改變", "• Etch passivation shifts the lithographic CD"),
           tx("• 封裝應力反向影響矽晶片電晶體遷移率", "• Package stress affects transistor mobility"), tx("⇒ 絕不能只守著自己的單一站台當井底之蛙", "⇒ Look beyond one process station")],
         [tx("4. 軟韌體與硬體真實物理邊界", "4. Software, Firmware and Physical Limits"), tx("• DRAM Row Hammer 漏電翻轉真實存在", "• DRAM RowHammer can cause bit flips"),
-          tx("• IR Drop 壓降與 PVT 工藝角決定軟體極限", "• IR drop and PVT corners constrain operation"), tx("⇒ 優秀架構師必須穿透抽象層看見矽晶片本體", "⇒ Connect abstractions to physical silicon")]
+          tx("• IR Drop 壓降與 PVT 製程角決定軟體極限", "• IR drop and PVT corners constrain operation"), tx("⇒ 優秀架構師必須穿透抽象層看見矽晶片本體", "⇒ Connect abstractions to physical silicon")]
       ];
       viewportHtml = `
         <svg viewBox="0 0 800 476" data-phone="200 10 400 23; 13 39 382 210; 405 39 382 210; 13 255 382 210; 405 255 382 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('第一性原理工程思維藍圖', 'First Principles Mindset Roadmap')}">
@@ -269,7 +269,7 @@ export function renderMasteryRoadmapObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'Standards & Conferences Clauses' : '國際標準與頂尖會議條例 (Standards)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'Standards & Conferences' : '國際標準與頂尖會議 (Standards)'}</div>
             <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'SEMI/JEDEC/UCIe · IEDM/VLSI/ECTC' : 'SEMI/JEDEC/UCIe · IEDM/VLSI/ECTC'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Spans SEMI/JEDEC/AEC/UCIe/IEEE 1838 standards & IEDM/VLSI/ISSCC/ECTC' : '涵蓋 SEMI/JEDEC/AEC/UCIe/IEEE 1838 標準與 IEDM/VLSI/ISSCC/ECTC 會議'}</div>
           </div>

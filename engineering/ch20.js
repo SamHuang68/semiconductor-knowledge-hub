@@ -290,7 +290,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
           <div class="eng-obj-metric-note">${lang === 'en' ? "Interdiffusion forms an intermetallic (IMC) bond that provides vibration durability" : "金屬互相擴散生成介金屬化合物（IMC），確保抗震耐久"}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? 'Leadframe & 3D Wire-Bond Clauses' : '導線架與打線 3D 堆疊條例'}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? 'Leadframe & 3D Wire-Bond Packages' : '導線架與打線 3D 堆疊封裝'}</div>
           <div class="eng-obj-metric-value" style="font-size: 15px;">DIP/SOP/QFP · QFN/DFN · MCP/PoP</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? 'Includes TO-220/247, Clip-Bond QFN, DDP/QDP 3D multi-die wire-bond stack' : '含 TO-220/247、Clip-Bond QFN、MCP/DDP/QDP 多晶粒階梯 3D 堆疊'}</div>
         </div>
@@ -321,7 +321,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
           <div class="eng-obj-metric-note">${lang === 'en' ? "No underfill protection · Fatigue microcracks at the bump neck" : "無 Underfill 保護 · 焊球頸部疲勞微裂紋"}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? 'Bump & Substrate Package Clauses' : '凸塊與陣列基板封裝條例'}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? 'Bump & Substrate Packages' : '凸塊與陣列基板封裝'}</div>
           <div class="eng-obj-metric-value" style="font-size: 15px;">C4 · Cu Pillar · FCBGA · FCCSP</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? 'Includes PBGA, LGA/PGA, Fan-In WLCSP, SiP with EMI Shielding' : '含 PBGA、LGA/PGA、Fan-In WLCSP 與 SiP 系統級封裝'}</div>
         </div>
@@ -347,7 +347,7 @@ export function renderPackagingFlowObject(container, lang = 'zh') {
           <div class="eng-obj-metric-note">${lang === 'en' ? "16.5 times the life without underfill" : "相較無填膠約 16.5 倍壽命"}</div>
         </div>
         <div class="eng-obj-metric-card">
-          <div class="eng-obj-metric-label">${lang === 'en' ? 'Underfill Process Clauses' : '底部填充製程三大條例'}</div>
+          <div class="eng-obj-metric-label">${lang === 'en' ? 'Three Underfill Processes' : '三大底部填充製程'}</div>
           <div class="eng-obj-metric-value" style="font-size: 15px;">CUF · TC-NCF · MR-MUF</div>
           <div class="eng-obj-metric-note">${lang === 'en' ? 'Capillary Underfill (CUF), Non-Conductive Film (NCF), Molded Underfill (MUF)' : '毛細點膠 (CUF)、熱壓非導電膜 (NCF) 與巨量回焊模塑填膠 (MR-MUF)'}</div>
         </div>

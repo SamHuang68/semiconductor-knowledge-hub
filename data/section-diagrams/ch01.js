@@ -208,7 +208,8 @@ export const SECTION_DIAGRAMS = [
       {
         "key": "roomCount",
         "zh": "個位數以下",
-        "en": "Below single digits"
+        "en": "Single digits or fewer",
+        "from": "figure"
       },
       {
         "key": "classes",

@@ -173,7 +173,7 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
         `;
       };
       viewportHtml = `
-        <svg viewBox="0 0 800 402" data-phone="0 20 400 472" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體知識星系拓撲網絡圖', 'Knowledge Galaxy Topological Network')}">
+        <svg viewBox="0 0 800 402" data-phone="0 20 400 472" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tx('半導體知識星系拓撲網路圖', 'Knowledge Galaxy Topological Network')}">
           <defs><marker id="glossaryRouteHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#0f766e"/></marker></defs>
           ${twoWidths(draw)}
         </svg>
@@ -272,9 +272,9 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? '8-Domain Terminology Clauses' : '八大工程領域術語條例 (8-Domain)'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? '8-Domain Terminology' : '八大工程領域術語 (8-Domain)'}</div>
             <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">${lang === 'en' ? 'Substrate · FE/BEOL · 3D · CIM' : '基板 · 前中後段 · 3D封裝 · CIM'}</div>
-            <div class="eng-obj-metric-note">${lang === 'en' ? `Unites ${termCount} bilingual terms, physical dimensions & 25-chapter 3D clauses` : `串聯 ${termCount} 筆中英術語、物理量綱標尺與全書 25 章 3D 整合架構`}</div>
+            <div class="eng-obj-metric-note">${lang === 'en' ? `Unites ${termCount} bilingual terms, physical dimensions & the 3D integration structure of all 25 chapters` : `串聯 ${termCount} 筆中英術語、物理量綱標尺與全書 25 章 3D 整合架構`}</div>
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? '8-Domain Quantitative Scaling Benchmarks' : '八大領域定量物理量綱總覽 (SI & Scaling)'}</div>
@@ -284,7 +284,7 @@ export function renderGlossaryGalaxyObject(container, lang = 'zh') {
                   <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Failure Diagnostics & OCAP' : '現場異常診斷與防呆（異常與 OCAP）'}</div>
             <div class="eng-obj-metric-value" style="font-size: 15px; color: #d97706;">${lang === 'en' ? `${termCount} Terms · 75+ Laws · 75 Failure Modes` : `${termCount} 筆術語 · 75+ 項定律 · 75 項失效模式`}</div>
-            <div class="eng-obj-metric-note">${lang === 'en' ? `Cross-links ${termCount} glossary terms to 75+ equations & 75 fab failure modes` : `將 ${termCount} 條標準名詞雙向對映至全書 25 章物理定律與 75 項現場失效排查條例`}</div>
+            <div class="eng-obj-metric-note">${lang === 'en' ? `Cross-links ${termCount} glossary terms to 75+ equations & 75 fab failure modes` : `將 ${termCount} 條標準名詞雙向對映至全書 25 章物理定律與 75 項現場失效模式`}</div>
           </div>
         </div>
 

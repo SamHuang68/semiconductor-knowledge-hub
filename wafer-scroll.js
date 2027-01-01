@@ -180,7 +180,7 @@ export function stationStackSvg(step, isEn) {
     + [96, 484].map(x => r(x, Y - 65, 60, 50, '#fff0b8', M.resL, 'stroke-dasharray="4 3"')).join('')
     + r(-4, 74, 648, 16, GLASS, M.oxL) + [[-4, 10], [90, 460], [634, 10]].map(([x, w]) => r(x, 90, w, 8, M.ink)).join('') + t(320, 126, '光罩', 'Photomask')
     + `<ellipse cx="320" cy="162" rx="350" ry="18" fill="${GLASS}" stroke="${M.oxL}" stroke-width="1.8"/><ellipse cx="320" cy="156" rx="250" ry="7" fill="${M.bg}" opacity=".8"/>`
-    + t(320, 226, '微影光阻開窗', 'Litho Opening (CD)') + line(`M${isEn ? 214 : 240} 228L162 268M${isEn ? 426 : 400} 228L478 268`, M.ink);
+    + t(320, 226, '微影光阻開窗（CD）', 'Litho Opening (CD)') + line(`M${isEn ? 214 : 240} 228L162 268M${isEn ? 426 : 400} 228L478 268`, M.ink);
   if (on(4)) g += r(30, 60, 580, 190, 'url(#waferScroll-plasma)', '', 'rx="80"') + [110, 126, 142, 498, 514, 530].map(x => line(`M${x} 150V${Y + 34}m-5 -10l5 10l5 -10`, '#a13fb8', 'class="anim-ion"')).join('')
     + t(320, 120, '電漿離子垂直往下打', 'Plasma ions strike straight down') + t(320, Y + 46, '隔離溝槽', 'Isolation trench') + line(`M${isEn ? 234 : 268} ${Y + 41}H160M${isEn ? 406 : 372} ${Y + 41}H480`, M.ink);
 
@@ -235,6 +235,6 @@ export function stationStackSvg(step, isEn) {
     + r(398, 48, 218, 30, M.org, '#2f6d3a') + [435, 580].map(x => r(x - 16, 78, 32, 7, cu, M.cuL)).join('') + line('M507 86v32m-6 -9l6 9l6 -9', M.ink)
     + t(166, 30, '探針測電性', 'Probe test') + t(506, 34, '凸塊接到封裝', 'Bumps join the package') + t(isEn ? 560 : 588, 424, '切割道', 'Scribe line');
 
-  g += t(isEn && at(12) ? 262 : 320, 428, '單晶矽基板（Si）', 'Single-Crystal Si Substrate (300mm &lt;100&gt;)');
+  g += t(isEn && at(12) ? 262 : 320, 428, '單晶矽基板（300mm &lt;100&gt;）', 'Single-Crystal Si Substrate (300mm &lt;100&gt;)');
   return (DEFS + g).replaceAll('waferScroll-', 'stack-');
 }

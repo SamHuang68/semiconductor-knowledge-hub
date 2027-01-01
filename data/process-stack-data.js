@@ -78,7 +78,7 @@ export const PROCESS_STACK_ARCHITECTURES = {
         nameZh: '源極/汲極選擇性磊晶與高濃度重摻雜 (S/D Epi)',
         nameEn: 'Source/Drain Selective Epitaxy & HDD Implant',
         action: 'epi_implant',
-        descriptionZh: '選擇性外延生長 SiGe (PMOS) 施加壓縮應力，或重摻砷/磷離子形成極低接觸電阻的 S/D 接面。',
+        descriptionZh: '選擇性磊晶成長 SiGe (PMOS) 施加壓縮應力，或重摻砷/磷離子形成極低接觸電阻的 S/D 接面。',
         descriptionEn: 'Selective SiGe epitaxy for compressive strain and heavy As/P implant for ultra-low resistance S/D.',
         layers: [
           { material: 'Si', nameZh: '基底', nameEn: 'Substrate', color: '#cbd5e1', stroke: '#64748b', height: 80 },

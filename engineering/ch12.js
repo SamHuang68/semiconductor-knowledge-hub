@@ -212,7 +212,7 @@ export function renderTransistor3DObject(container, lang = 'zh') {
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch12_weff_label}</div>
           <div class="eng-obj-metric-value">${lang === 'en' ? `${weffNm} nm (teaching baseline 1.0x)` : `${weffNm} nm（教學基準 1.0x）`}</div>
-          <div class="eng-obj-metric-note">${lang === 'en' ? `Fixed reference geometry, not an equal-footprint device comparison` : `固定基準幾何，不代表等面積器件比較`}</div>
+          <div class="eng-obj-metric-note">${lang === 'en' ? `Fixed reference geometry, not an equal-footprint device comparison` : `固定基準幾何，不代表等面積元件比較`}</div>
         </div>
       `;
       footerNote = t.ch12_planar_desc;
@@ -270,8 +270,8 @@ export function renderTransistor3DObject(container, lang = 'zh') {
             ${note(cx, y0 - sh - 39, 'W_fin', TEAL, mid + bold)}
             ${note(cx - at(60, 27), y0 + 20, 'STI', '#1d4ed8', mid + bold)}
           `, 70, 364)}
-          ${slim && en ? lines(200, 356, `Effective gate width W_eff = 2·H_fin + W_fin\n= 2×${finHeight} + ${finWidth} = ${weffNm} nm`, TEAL, mid + bold)
-            : note(at(400, 200), at(391, 358), `${en ? 'Effective gate width' : '有效閘極寬度'} W_eff = 2·H_fin + W_fin = 2×${finHeight} + ${finWidth} = ${weffNm} nm`, TEAL, ' text-anchor="middle" font-weight="750"')}
+          ${slim && en ? lines(200, 356, `Effective channel width W_eff = 2·H_fin + W_fin\n= 2×${finHeight} + ${finWidth} = ${weffNm} nm`, TEAL, mid + bold)
+            : note(at(400, 200), at(391, 358), `${en ? 'Effective channel width' : '有效通道寬度'} W_eff = 2·H_fin + W_fin = 2×${finHeight} + ${finWidth} = ${weffNm} nm`, TEAL, ' text-anchor="middle" font-weight="750"')}
       `;
       };
       viewportHtml = `
@@ -414,7 +414,7 @@ export function renderTransistor3DObject(container, lang = 'zh') {
         <div class="eng-obj-dashboard">
           ${dashboardHtml}
           <div class="eng-obj-metric-card">
-            <div class="eng-obj-metric-label">${lang === 'en' ? 'BSPDN & 3D Device Clauses' : '背面供電與單石 3D 電晶體條例'}</div>
+            <div class="eng-obj-metric-label">${lang === 'en' ? 'BSPDN & Monolithic 3D Transistors' : '背面供電與單石 3D 電晶體'}</div>
             <div class="eng-obj-metric-value" style="font-size: 15px; color: var(--semi-teal);">PowerVia · SPR · BSPDN · CFET</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? 'Intel PowerVia (nTSV), TSMC SPR (A16), Samsung BSPDN, 3D CFET' : '含 Intel PowerVia (nTSV)、TSMC SPR、Samsung BSPDN、CFET 垂直堆疊'}</div>
           </div>

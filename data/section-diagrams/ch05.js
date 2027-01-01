@@ -361,8 +361,8 @@ export const SECTION_DIAGRAMS = [
     "draw": "filmClauses",
     "phone": "28 20 260 97;325 44 277 72;28 145 156 155 + 228 145 146 155;428 168 151 132;28 330 293 191;v 347 352 250 170",
     "phoneEn": "28 20 238 102;325 44 250 76;28 150 152 183 + 228 150 134 183;428 175 145 159;28 366 293 189;v 347 390 259 166",
-    "captionZh": "六大長膜條例分三組，以及電鍍超填的三個階段",
-    "captionEn": "The six film-growth clauses in three groups, and three stages of ECD superfill",
+    "captionZh": "六大長膜方法分三組，以及電鍍超填的三個階段",
+    "captionEn": "The six film-growth methods in three groups, and three stages of ECD superfill",
     "labels": [
       {
         "key": "c1",

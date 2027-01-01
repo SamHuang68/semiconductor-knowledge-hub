@@ -712,7 +712,7 @@ export const SECTION_DIAGRAMS = [
       {
         "key": "tooMany",
         "zh": "錯誤太多時只能偵測、無法更正",
-        "en": "beyond that, it can only detect them"
+        "en": "Beyond that, it can only detect them"
       },
       {
         "key": "onDie",

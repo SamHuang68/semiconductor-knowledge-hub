@@ -267,17 +267,17 @@ export const SECTION_DIAGRAMS = [
     "type": "pictorial",
     "draw": "cleanClauses",
     "sourcedNumbers": true,
-    "sourceZh": "溫度出自本段表格；層厚與分子大小只是示意。四類條例沿用原本的分支圖。",
-    "sourceEn": "The temperature comes from the table in this section. Layer thickness and molecule size are schematic. The four clauses are kept from the original branch diagram.",
+    "sourceZh": "溫度出自本段表格；層厚與分子大小只是示意。四類製程沿用原本的分支圖。",
+    "sourceEn": "The temperature comes from the table in this section. Layer thickness and molecule size are schematic. The four categories are kept from the original branch diagram.",
     "phone": "16 12 276.8 333;322 12 302 333",
     "phoneEn": "16 12 276.8 339;322 12 302 339",
-    "captionZh": "四類清洗與乾燥條例，展開乾式氣相清潔",
-    "captionEn": "Four cleaning and drying clauses, with dry vapor clean expanded",
+    "captionZh": "四類清洗與乾燥製程，展開乾式氣相清潔",
+    "captionEn": "Four cleaning and drying processes, with dry vapor clean expanded",
     "labels": [
       {
         "key": "root",
-        "zh": "清洗與乾燥條例",
-        "en": "Cleaning and drying clauses",
+        "zh": "清洗與乾燥製程",
+        "en": "Cleaning and drying processes",
         "from": "figure"
       },
       {
@@ -409,7 +409,7 @@ export const SECTION_DIAGRAMS = [
       {
         "key": "b2",
         "zh": "疏水矽表面水痕",
-        "en": "Evaporative silica watermarks",
+        "en": "Watermarks on hydrophobic silicon",
         "from": "figure"
       },
       {

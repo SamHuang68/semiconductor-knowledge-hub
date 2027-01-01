@@ -18,7 +18,7 @@ export const SCENARIOS = [
     boundary: '這是製造階段的教學總覽。晶圓製造會反覆經過微影、薄膜、蝕刻、清洗與量測，並非每個模組只做一次。',
     boundaryEn: 'This is a pedagogical overview of manufacturing stages. Wafer fabrication repeatedly cycles through lithography, deposition, etching, cleaning, and metrology; modules are not executed only once.',
     nodes: [
-      node('wafer', '準備晶圓', '材料', 'ch03', '11N 純度單晶矽（CZ/MCZ）經鑽石線切、CMP 鏡面拋光與外延磊晶（或製備為 FD/RF/SiPh SOI 與 3D LTHC 承載晶圓），成為後續製造的完美基板。', '晶圓表面與材料品質', '可進入製程的矽晶圓', [], {
+      node('wafer', '準備晶圓', '材料', 'ch03', '11N 純度單晶矽（CZ/MCZ）經鑽石線切、CMP 鏡面拋光與磊晶（或製備為 FD/RF/SiPh SOI 與 3D LTHC 承載晶圓），成為後續製造的完美基板。', '晶圓表面與材料品質', '可進入製程的矽晶圓', [], {
         titleEn: 'Prepare Wafer', tagEn: 'Material',
         detailEn: '11N monocrystalline silicon (CZ/MCZ) is diamond-wire sliced, mirror-polished, and epitaxially grown (or engineered into FD/RF/SiPh SOI and 3D LTHC carrier wafers) as pristine substrates.',
         lookEn: 'Wafer surface and crystal quality', resultEn: 'Silicon wafer ready for fabrication'

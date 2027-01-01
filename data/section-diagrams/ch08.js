@@ -243,7 +243,8 @@ export const SECTION_DIAGRAMS = [
       {
         "key": "an",
         "zh": "退火時",
-        "en": "After anneal"
+        "en": "During anneal",
+        "from": "figure"
       },
       {
         "key": "die",
@@ -257,8 +258,9 @@ export const SECTION_DIAGRAMS = [
       },
       {
         "key": "up",
-        "zh": "向上膨脹",
-        "en": "Expands upward"
+        "zh": "向對面膨脹",
+        "en": "Expands to meet",
+        "from": "figure"
       }
     ]
   },
@@ -272,8 +274,8 @@ export const SECTION_DIAGRAMS = [
     "draw": "cmpClauses",
     "phone": "16 12 140 146 > 172 12 140 146;v@258-92 328 12 140 146 > 484 12 140 146;^4 999 338 28;33 254 114 92;v 116 200 98 16 > 183 270 114 53;v 266 200 98 31 > 333 270 114 53;v 416 200 98 45 > 483 270 114 53",
     "phoneEn": "16 12 140 175.2 > 172 12 140 175.2;v@258-92 328 12 140 175.2 > 484 12 140 175.2;^4 999 338 28;33 284 114 92;v 121 229 88 16 > 183 299 114 53;v 271 229 88 45 > 333 299 114 53;v 421 229 88 31 > 483 299 114 53",
-    "captionZh": "CMP 條例從前段到混合鍵合，展開後段銅三步研磨",
-    "captionEn": "CMP clauses from FEOL to hybrid bonding, with the three Cu steps expanded",
+    "captionZh": "CMP 各段應用：從前段到混合鍵合，展開後段銅三步研磨",
+    "captionEn": "CMP applications from FEOL to hybrid bonding, with the three Cu steps expanded",
     "labels": [
       {
         "key": "s0",
@@ -313,7 +315,7 @@ export const SECTION_DIAGRAMS = [
       },
       {
         "key": "s3",
-        "zh": "TSV 露出與混合鍵合",
+        "zh": "TSV 露出與混合鍵合 CMP",
         "en": "TSV reveal and hybrid bonding CMP",
         "from": "figure"
       },

@@ -886,7 +886,7 @@ export const REAL_PHOTOS_DATA = {
       "noteEn": "Existing local photo retained at reduced size; markers and captions added by this site."
     },
     "diagramReference": {
-      "noteZh": "CMOS 整合剖面（FEOL／MOL／BEOL）示意・非按比例。步進剖面層數與順序為教學簡化流程，非照片中擴散爐管的實測工藝菜單。",
+      "noteZh": "CMOS 整合剖面（FEOL／MOL／BEOL）示意・非按比例。步進剖面層數與順序為教學簡化流程，非照片中擴散爐管的實測製程配方。",
       "noteEn": "CMOS integration cross-section (FEOL/MOL/BEOL) · not to scale. Layer counts and step order are simplified teaching flows, not the recipe of the photographed furnaces.",
       "links": [
         {
@@ -1841,7 +1841,7 @@ export const REAL_PHOTOS_DATA = {
       "noteEn": "Downloaded from Wikimedia Commons and resized to 1280 px max dimension on 2026-12-29, replacing the previous 1982 Intel 80286 photo; markers and captions added by this site."
     },
     "diagramReference": {
-      "noteZh": "列錘效應、PVT 工藝角與 IR Drop 示意・非按比例。鄰列干擾與電源網格壓降為電路物理模型，不能直接由去層後光學晶粒照片量測。",
+      "noteZh": "列錘效應、PVT 製程角與 IR Drop 示意・非按比例。鄰列干擾與電源網格壓降為電路物理模型，不能直接由去層後光學晶粒照片量測。",
       "noteEn": "Row Hammer, PVT, and IR drop schematic · not to scale. Adjacent-row disturbance and grid droop are circuit physics models not measurable from a delayered die photograph.",
       "links": [
         {
