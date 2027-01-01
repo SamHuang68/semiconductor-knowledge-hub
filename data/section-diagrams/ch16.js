@@ -285,8 +285,8 @@ export const SECTION_DIAGRAMS = [
   },
   {
     "chapterId": "ch16",
-    "headingZh": "良率數學模型與 EFA／PFA 故障分析條例總覽",
-    "headingEn": "Yield Models & EFA/PFA Failure Analysis Clauses",
+    "headingZh": "良率數學模型與 EFA／PFA 故障分析概覽",
+    "headingEn": "Yield Models & EFA/PFA Failure Analysis Overview",
     "foldTables": true,
     "type": "pictorial",
     "draw": "yieldEfaPfa",

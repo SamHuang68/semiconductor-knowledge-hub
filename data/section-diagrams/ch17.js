@@ -464,8 +464,8 @@ export const SECTION_DIAGRAMS = [
   },
   {
     "chapterId": "ch17",
-    "headingZh": "SPC 判異規則、Cpk 與 APC 四大支柱條例總覽",
-    "headingEn": "SPC Rules, Cpk & APC 4-Pillar Clauses",
+    "headingZh": "SPC 判異規則、Cpk 與 APC 四大支柱概覽",
+    "headingEn": "SPC Rules, Cpk & APC 4-Pillar Overview",
     "foldTables": true,
     "foldSection": true,
     "type": "pictorial",

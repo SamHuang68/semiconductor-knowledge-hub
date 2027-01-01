@@ -303,8 +303,8 @@ export const SECTION_DIAGRAMS = [
   },
   {
     "chapterId": "ch00",
-    "headingZh": "價值鏈與 Foundry 2.0 條例總覽",
-    "headingEn": "Value Chain & Foundry 2.0 Clauses",
+    "headingZh": "價值鏈與 Foundry 2.0 概覽",
+    "headingEn": "Value Chain & Foundry 2.0 Overview",
     "foldTables": true,
     "type": "pictorial",
     "draw": "foundryChain",

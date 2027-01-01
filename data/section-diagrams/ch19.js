@@ -451,8 +451,8 @@ export const SECTION_DIAGRAMS = [
   },
   {
     "chapterId": "ch19",
-    "headingZh": "晶圓測試、探針卡與 3D KGD 條例總覽",
-    "headingEn": "Wafer Test, Probe Card & 3D KGD Clauses",
+    "headingZh": "晶圓測試、探針卡與 3D KGD 概覽",
+    "headingEn": "Wafer Test, Probe Card & 3D KGD Overview",
     "type": "pictorial",
     "draw": "probeCards",
     "foldSection": true,

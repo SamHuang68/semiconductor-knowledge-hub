@@ -260,8 +260,8 @@ export const SECTION_DIAGRAMS = [
   },
   {
     "chapterId": "ch09",
-    "headingZh": "濕／乾式清洗與超臨界 CO₂ 乾燥條例總覽",
-    "headingEn": "Wet/Dry Clean & Supercritical CO₂ Clauses",
+    "headingZh": "濕／乾式清洗與超臨界 CO₂ 乾燥概覽",
+    "headingEn": "Wet/Dry Clean & Supercritical CO₂ Overview",
     "foldTables": true,
     "foldSection": true,
     "type": "pictorial",

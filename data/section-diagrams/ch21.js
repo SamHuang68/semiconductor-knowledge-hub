@@ -77,7 +77,7 @@ export const SECTION_DIAGRAMS = [
       1
     ],
     "sourcedNumbers": true,
-    "sourceZh": "間距出自本段兩張表格，橫軸為對數刻度；虛線空心色條是通孔節距（TGV、層間通孔），不是晶片之間的接點；箭頭端表示範圍沒有下限或上限。各條例左側是結構示意，3F 是電晶體層級（虛線框），比例與其他列不同。覆晶凸塊的細分範圍見第 20 章。",
+    "sourceZh": "間距出自本段兩張表格，橫軸為對數刻度；虛線空心色條是通孔節距（TGV、層間通孔），不是晶片之間的接點；箭頭端表示範圍沒有下限或上限。各類型左側是結構示意，3F 是電晶體層級（虛線框），比例與其他列不同。覆晶凸塊的細分範圍見第 20 章。",
     "sourceEn": "Pitches come from the two tables in this section, on a log scale. Hollow dashed bars are via pitches (TGV and inter-tier vias), not die-to-die contacts. Arrow ends mark open-ended ranges. The small drawings show each structure; 3F (dashed frame) is at transistor level, on a different scale. Chapter 20 breaks down flip-chip bump pitches.",
     "captionZh": "接點間距的對數尺，以及四種鍵合方向與粒度",
     "captionEn": "Contact pitch on a log scale, and four bonding orientations and granularities",
@@ -139,33 +139,33 @@ export const SECTION_DIAGRAMS = [
       },
       {
         "key": "c3a",
-        "zh": "條例 3A：無凸塊銅對銅混合鍵合",
-        "en": "Clause 3A: Bumpless Cu-Cu Hybrid Bonding"
+        "zh": "類型 3A：無凸塊銅對銅混合鍵合",
+        "en": "Type 3A: Bumpless Cu-Cu Hybrid Bonding"
       },
       {
         "key": "c3b",
-        "zh": "條例 3B：微凸塊與 TSV 垂直 3D 堆疊",
-        "en": "Clause 3B: Micro-Bump & TSV Vertical 3D IC"
+        "zh": "類型 3B：微凸塊與 TSV 垂直 3D 堆疊",
+        "en": "Type 3B: Micro-Bump & TSV Vertical 3D IC"
       },
       {
         "key": "c3c",
-        "zh": "條例 3C：3D 記憶體垂直堆疊",
-        "en": "Clause 3C: 3D Memory Vertical Stacking"
+        "zh": "類型 3C：3D 記憶體垂直堆疊",
+        "en": "Type 3C: 3D Memory Vertical Stacking"
       },
       {
         "key": "c3d",
-        "zh": "條例 3D：3.5D 複合異質整合",
-        "en": "Clause 3D: 3.5D Hybrid Integration (3D + 2.5D)"
+        "zh": "類型 3D：3.5D 複合異質整合",
+        "en": "Type 3D: 3.5D Hybrid Integration (3D + 2.5D)"
       },
       {
         "key": "c3e",
-        "zh": "條例 3E：3D 光電共封裝與玻璃核心基板",
-        "en": "Clause 3E: 3D Co-Packaged Optics (CPO) & Glass Core Substrate (TGV)"
+        "zh": "類型 3E：3D 光電共封裝與玻璃核心基板",
+        "en": "Type 3E: 3D Co-Packaged Optics (CPO) & Glass Core Substrate (TGV)"
       },
       {
         "key": "c3f",
-        "zh": "條例 3F：單石 3D 積體電路與雙面 3D 晶圓整合",
-        "en": "Clause 3F: Monolithic 3D IC & Wafer-Backside 3D Integration"
+        "zh": "類型 3F：單石 3D 積體電路與雙面 3D 晶圓整合",
+        "en": "Type 3F: Monolithic 3D IC & Wafer-Backside 3D Integration"
       },
       {
         "key": "v3a",
@@ -577,8 +577,8 @@ export const SECTION_DIAGRAMS = [
   },
   {
     "chapterId": "ch21",
-    "headingZh": "2.5D、扇出型與 3D／3.5D 封裝條例總覽",
-    "headingEn": "2.5D, Fan-Out & 3D/3.5D Packaging Clauses",
+    "headingZh": "2.5D、扇出型與 3D／3.5D 封裝概覽",
+    "headingEn": "2.5D, Fan-Out & 3D/3.5D Packaging Overview",
     "foldTables": true,
     "type": "pictorial",
     "foldSection": true,

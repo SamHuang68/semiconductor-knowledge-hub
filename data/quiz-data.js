@@ -25,8 +25,8 @@ export const CONCEPT_QUIZZES = {
       answer: 1,
       explanationZh: "在 2.5D/3D 異質整合先進封裝前，必須在晶圓針測 (CP) 階段以探針卡進行全功能高速電性篩檢，確認為良好晶粒 (KGD) 後才進行堆疊鍵合。",
       explanationEn: "KGD certification occurs during Circuit Probing (CP) using probe cards to screen known-good dies before expensive 2.5D/3D bonding.",
-      sectionZh: "價值鏈與 Foundry 2.0 條例總覽",
-      sectionEn: "Value Chain & Foundry 2.0 Clauses"
+      sectionZh: "價值鏈與 Foundry 2.0 概覽",
+      sectionEn: "Value Chain & Foundry 2.0 Overview"
     },
     {
       questionZh: "半導體產業鏈中，純晶圓代工 (Pure-Play Foundry) 與傳統垂直整合 IDM 模式的核心差異為何？",
@@ -224,8 +224,8 @@ export const CONCEPT_QUIZZES = {
       answer: 2,
       explanationZh: "空氣中極限 NA < 1.0；介質折射率 n=1.44 使光學系統突破乾式極限，量產掃描機最高達到 1.35 NA。",
       explanationEn: "Dry lithography is capped at NA < 1.0; water immersion (n = 1.44) enables commercial scanner optics to reach ~1.35 NA.",
-      sectionZh: "微影曝光世代與 High-NA 條例總覽",
-      sectionEn: "Lithography & High-NA EUV Clauses"
+      sectionZh: "微影曝光世代與 High-NA 概覽",
+      sectionEn: "Lithography & High-NA EUV Overview"
     },
     {
       questionZh: "在極紫外光 (EUV) 化學增幅光阻 (CAR) 的曝光後烘烤 (PEB) 中，擴大酸擴散長度 (Acid Diffusion Length) 會面臨何種不可兼得的物理權衡 (Trade-off)？",
@@ -318,8 +318,8 @@ export const CONCEPT_QUIZZES = {
       answer: 0,
       explanationZh: "Bosch 製程交替執行 SF6 電漿快速蝕刻矽，與 C4F8 沉積氟碳聚合物保護側壁（側壁鈍化，Passivation），垂直離子轟擊打穿底部繼續下蝕，維持垂直輪廓。",
       explanationEn: "Bosch DRIE alternates SF6 isotropic etching with C4F8 fluorocarbon polymer deposition (sidewall passivation); directional ions clear trench bottoms while protecting sidewalls.",
-      sectionZh: "電漿蝕刻、Cryo-HAR 與 Bosch TSV 條例總覽",
-      sectionEn: "Plasma Etch, Cryo-HAR & Bosch TSV Clauses"
+      sectionZh: "電漿蝕刻、Cryo-HAR 與 Bosch TSV 概覽",
+      sectionEn: "Plasma Etch, Cryo-HAR & Bosch TSV Overview"
     },
     {
       questionZh: "在雙頻容性耦合電漿 (DF-CCP) 蝕刻機台架構中，採用 60MHz 源頻率與 2MHz 偏壓頻率搭配，其核心物理設計優勢為何？",
@@ -329,8 +329,8 @@ export const CONCEPT_QUIZZES = {
       answer: 1,
       explanationZh: "高頻 (如 60MHz) 電子振盪效率極高，專責提升電漿的電子密度 (Plasma Density)；低頻 (如 2MHz) 離子能跟上 RF 週期穿越鞘層，專責控制離子轟擊能量 (Ion Energy) 與 IEDF 分佈。",
       explanationEn: "High RF frequency efficiently controls electron density and plasma ionization, whereas low RF frequency independently sets ion sheath bombardment energy.",
-      sectionZh: "電漿蝕刻、Cryo-HAR 與 Bosch TSV 條例總覽",
-      sectionEn: "Plasma Etch, Cryo-HAR & Bosch TSV Clauses"
+      sectionZh: "電漿蝕刻、Cryo-HAR 與 Bosch TSV 概覽",
+      sectionEn: "Plasma Etch, Cryo-HAR & Bosch TSV Overview"
     }
   ],
 
@@ -354,8 +354,8 @@ export const CONCEPT_QUIZZES = {
       answer: 1,
       explanationZh: "奈秒至毫秒級的超短脈衝加熱可使晶圓表層達千度活化摻雜原子，但時間極短，雜質幾乎來不及擴散，因此能保持陡峭的奈米接面。",
       explanationEn: "Sub-millisecond heating provides sufficient thermal energy for lattice substitution and activation, while the time is too short for dopants to diffuse far.",
-      sectionZh: "離子佈植與毫秒／奈秒退火條例總覽",
-      sectionEn: "Ion Implant & Ultra-Fast Anneal Clauses"
+      sectionZh: "離子佈植與毫秒／奈秒退火概覽",
+      sectionEn: "Ion Implant & Ultra-Fast Anneal Overview"
     },
     {
       questionZh: "離子佈植中，當入射離子束剛好與晶體內部對稱軸或低指數晶面平行時，會發生的「通道效應 (Channeling Effect)」是指？",
@@ -401,8 +401,8 @@ export const CONCEPT_QUIZZES = {
       answer: 1,
       explanationZh: "Ceria 磨粒對 SiO2 具備化學鍵合切削活性，但對 Si3N4 惰性，使選擇比高達 30:1 以上 (High-Selectivity Stop-on-Nitride)，作為淺溝槽隔離 (STI) 的完美終點研磨阻擋層。",
       explanationEn: "Ceria slurries selectively form chemical bonds with SiO2 but not Si3N4, yielding >30:1 selectivity (high-selectivity stop-on-nitride, HSN) for self-stopping planarization.",
-      sectionZh: "CMP 平坦化與 3D 混合鍵合條例總覽",
-      sectionEn: "CMP & 3D Hybrid Bonding Clauses"
+      sectionZh: "CMP 平坦化與 3D 混合鍵合概覽",
+      sectionEn: "CMP & 3D Hybrid Bonding Overview"
     },
     {
       questionZh: "晶片上圖形太少的區域，為什麼要補上不通電的假圖形（Dummy Fill）？",
@@ -437,8 +437,8 @@ export const CONCEPT_QUIZZES = {
       answer: 1,
       explanationZh: "SC-1 藉由雙氧水微氧化矽表面、氨水微溶蝕氧化層產生下切作用，搭配負 Zeta 電位斥力脫附表面的次微米微粒與有機殘留 (Particles & Organics)。",
       explanationEn: "SC-1 uses controlled oxidation and slight etching with like-charge zeta repulsion to remove sub-micron particles and organic residue.",
-      sectionZh: "濕／乾式清洗與超臨界 CO₂ 乾燥條例總覽",
-      sectionEn: "Wet/Dry Clean & Supercritical CO₂ Clauses"
+      sectionZh: "濕／乾式清洗與超臨界 CO₂ 乾燥概覽",
+      sectionEn: "Wet/Dry Clean & Supercritical CO₂ Overview"
     },
     {
       questionZh: "清洗小於 10nm 高深寬比微細圖案時，為避免水相乾燥時表面張力拉扯造成「圖案倒塌」，業界標準對策為何？",
@@ -448,8 +448,8 @@ export const CONCEPT_QUIZZES = {
       answer: 1,
       explanationZh: "二氧化碳在超臨界流體狀態 (Supercritical CO2, SCCO2) 下液氣介面消失，表面張力 γ = 0，拉普拉斯毛細壓力為零，徹底杜絕微結構受液滴收縮拉倒的缺陷。",
       explanationEn: "Supercritical CO2 (SCCO2) eliminates the liquid-gas phase boundary, reducing surface tension to zero and completely preventing capillary collapse.",
-      sectionZh: "濕／乾式清洗與超臨界 CO₂ 乾燥條例總覽",
-      sectionEn: "Wet/Dry Clean & Supercritical CO₂ Clauses"
+      sectionZh: "濕／乾式清洗與超臨界 CO₂ 乾燥概覽",
+      sectionEn: "Wet/Dry Clean & Supercritical CO₂ Overview"
     },
     {
       questionZh: "接觸過銅的晶圓盒，為什麼不能放上前段製程的機台？",
@@ -506,8 +506,8 @@ export const CONCEPT_QUIZZES = {
       answer: 1,
       explanationZh: "候選金屬有釕 (Ru)、鈷 (Co) 與鉬 (Mo)。其中釕與鉬的電子平均自由程短，且不需要高電阻的 TaN 阻障層，在小於 12nm 金屬線寬時電阻率與可靠度反超傳統銅導線。",
       explanationEn: "Ruthenium (Ru), cobalt (Co), and molybdenum (Mo) have shorter electron mean free paths and do not require high-resistivity liners, outperforming Cu at <12nm dimensions.",
-      sectionZh: "後段金屬互連與無阻障金屬條例總覽",
-      sectionEn: "BEOL Interconnect & Barrierless Metal Clauses"
+      sectionZh: "後段金屬互連與無阻障金屬概覽",
+      sectionEn: "BEOL Interconnect & Barrierless Metal Overview"
     },
     {
       questionZh: "在先進金屬層間介電質 (IMD) 整合中，多孔性低介電常數 (Porous Low-k / SiCOH) 薄膜在遭遇熱循環時最容易發生的破壞模式為何？",
@@ -683,8 +683,8 @@ export const CONCEPT_QUIZZES = {
       answer: 1,
       explanationZh: "STCO 是在小晶片 (Chiplet) 與 3D 封裝架構下，從工作負載系統架構層面反向定義製程技術組合，達成效能、功耗與成本最佳化。",
       explanationEn: "STCO co-optimizes the entire system partition (chiplets, 3D stacking, cooling) with underlying process technologies to bypass planar scaling walls.",
-      sectionZh: "真實微縮標尺與 DTCO／STCO 條例總覽",
-      sectionEn: "True Scaling Metrics & DTCO/STCO Clauses"
+      sectionZh: "真實微縮標尺與 DTCO／STCO 概覽",
+      sectionEn: "True Scaling Metrics & DTCO/STCO Overview"
     },
     {
       questionZh: "製程每前進一代，習慣把長和寬都縮小到約 0.7 倍，面積大約變成多少？",
@@ -719,8 +719,8 @@ export const CONCEPT_QUIZZES = {
       answer: 1,
       explanationZh: "CD-SEM 僅能拍攝俯視二維尺寸且電子束易收縮光阻；OCD 透過寬光譜偏振散射與嚴格電磁波理論 (RCWA) 擬合，可無損、高速且精確地量出完整 3D 剖面（側壁傾角、底層線寬、高深寬比）。",
       explanationEn: "OCD non-destructively extracts 3D sidewall angles (SWA), depth, and bottom CD at high speed via rigorous coupled-wave analysis (RCWA).",
-      sectionZh: "在線量測與 3D 封裝無損檢測條例總覽",
-      sectionEn: "In-Line Metrology & 3D NDT Inspection Clauses"
+      sectionZh: "線上量測與 3D 封裝無損檢測概覽",
+      sectionEn: "In-Line Metrology & 3D NDT Inspection Overview"
     },
     {
       questionZh: "光學薄膜測厚儀 (Ellipsometer, 橢偏儀) 是透過分析入射光束在晶圓表面反射後的何種狀態變化來推算厚度？",
@@ -730,8 +730,8 @@ export const CONCEPT_QUIZZES = {
       answer: 1,
       explanationZh: "橢偏儀量測線偏振光經薄膜反射後變為橢圓偏振光的振幅比 Ψ 與相位延遲 Δ，透過菲涅耳方程擬合奈米甚至次奈米級薄膜厚度。",
       explanationEn: "Ellipsometry measures the change in polarization state (amplitude ratio Psi and phase difference Delta) upon reflection, fitting Fresnel equations to extract thickness and index.",
-      sectionZh: "在線量測與 3D 封裝無損檢測條例總覽",
-      sectionEn: "In-Line Metrology & 3D NDT Inspection Clauses"
+      sectionZh: "線上量測與 3D 封裝無損檢測概覽",
+      sectionEn: "In-Line Metrology & 3D NDT Inspection Overview"
     },
     {
       questionZh: "在先進封裝無損檢測中，能穿透矽基底與樹脂檢測 TSV 微空洞與介面脫層 (Delamination) 的聲學檢測技術為？",
@@ -741,8 +741,8 @@ export const CONCEPT_QUIZZES = {
       answer: 0,
       explanationZh: "超音波掃描顯微鏡 (Scanning Acoustic Microscopy, C-SAM) 利用高頻超音波 (20~300 MHz) 在不同材料聲阻抗 (Acoustic Impedance) 介面產生反射波，對空氣隙、空洞與脫層極度敏感。",
       explanationEn: "Scanning acoustic microscopy (C-SAM) uses high-frequency ultrasonic waves reflected at acoustic impedance mismatches, achieving high sensitivity to air gaps and voids.",
-      sectionZh: "在線量測與 3D 封裝無損檢測條例總覽",
-      sectionEn: "In-Line Metrology & 3D NDT Inspection Clauses"
+      sectionZh: "線上量測與 3D 封裝無損檢測概覽",
+      sectionEn: "In-Line Metrology & 3D NDT Inspection Overview"
     },
     {
       questionZh: "在以關鍵尺寸掃描電子顯微鏡 (CD-SEM) 量測先進光阻圖形時，電子束長時間照射通常會引發何種量測偽影 (Metrology Artifact)？",
@@ -777,8 +777,8 @@ export const CONCEPT_QUIZZES = {
       answer: 1,
       explanationZh: "晶圓缺陷往往聚集在特定區域（群聚效應，Defect Clustering）；Poisson 模型假設缺陷完全隨機散布，未考慮群聚，會過度悲觀估算大晶片良率，負二項模型引入群聚參數 α，預測更精確。",
       explanationEn: "Real defect mechanisms cause clustering; Poisson assumes purely random defects and severely underestimates large die yields, whereas Negative Binomial models cluster factor alpha.",
-      sectionZh: "良率數學模型與 EFA／PFA 故障分析條例總覽",
-      sectionEn: "Yield Models & EFA/PFA Failure Analysis Clauses"
+      sectionZh: "良率數學模型與 EFA／PFA 故障分析概覽",
+      sectionEn: "Yield Models & EFA/PFA Failure Analysis Overview"
     },
     {
       questionZh: "晶圓圖上的壞晶粒，在每一個曝光區都落在相同的位置，應該優先檢查什麼？",
@@ -824,8 +824,8 @@ export const CONCEPT_QUIZZES = {
       answer: 1,
       explanationZh: "Cpk = 1.33 代表製程分佈中心至最近規格界線剛好為 4 倍標準差 (4-sigma)，在常態分佈下對應的不良率約為 63 PPM。",
       explanationEn: "Cpk = 1.33 corresponds to a 4-sigma margin to specification limits, which yields an expected defect rate of ~63 PPM in normal distributions.",
-      sectionZh: "SPC 判異規則、Cpk 與 APC 四大支柱條例總覽",
-      sectionEn: "SPC Rules, Cpk & APC 4-Pillar Clauses"
+      sectionZh: "SPC 判異規則、Cpk 與 APC 四大支柱概覽",
+      sectionEn: "SPC Rules, Cpk & APC 4-Pillar Overview"
     },
     {
       questionZh: "一個量測點超出管制界限（OOC），但仍在規格界限以內，代表什麼？",
@@ -860,8 +860,8 @@ export const CONCEPT_QUIZZES = {
       answer: 1,
       explanationZh: "D3 是立即止血措施（如 Lot Hold、暫停投片），防止不良晶圓繼續流出；D4 則是運用實驗驗證失效機制，不可將暫時止血誤當根本修復。",
       explanationEn: "D3 contains defect propagation immediately (lot holds); D4 identifies and proves the physical failure mechanism.",
-      sectionZh: "OCAP 防堵、MRB／PAT、8D 與 PCN 條例總覽",
-      sectionEn: "OCAP, MRB/PAT, 8D & PCN Governance Clauses"
+      sectionZh: "OCAP 防堵、MRB／PAT、8D 與 PCN 概覽",
+      sectionEn: "OCAP, MRB/PAT, 8D & PCN Governance Overview"
     },
     {
       questionZh: "晶圓廠遭遇良率異常啟動 OCAP 應變時，第一步採取的「章魚防堵法 (Octopus Containment)」其核心動作為何？",
@@ -871,8 +871,8 @@ export const CONCEPT_QUIZZES = {
       answer: 1,
       explanationZh: "章魚防堵法如章魚觸角般，全面清查並 Hold 住問題機台的當前批次、前後各數批在製品，以及走過「同機台、同配方、同腔體」路徑的晶圓，防止不良晶圓流入下游封裝。",
       explanationEn: "The Octopus protocol radiates like tentacles to freeze the suspect lot, the lots just before and after it on the tool, and WIP that shared the same recipe, chamber, or path to stop spillover.",
-      sectionZh: "OCAP 防堵、MRB／PAT、8D 與 PCN 條例總覽",
-      sectionEn: "OCAP, MRB/PAT, 8D & PCN Governance Clauses"
+      sectionZh: "OCAP 防堵、MRB／PAT、8D 與 PCN 概覽",
+      sectionEn: "OCAP, MRB/PAT, 8D & PCN Governance Overview"
     },
     {
       questionZh: "在 8D 品質異常處置架構中，緊急防堵對策 (ICA, D3) 與永久改善對策 (PCA, D5) 的本質差異為何？",
@@ -882,8 +882,8 @@ export const CONCEPT_QUIZZES = {
       answer: 0,
       explanationZh: "D3 緊急防堵是暫時的止血措施（隔離、Hold 機、篩檢），避免不良品流到下游客戶；D5 永久對策是從物理源頭修正根本原因（更換零件、修改 Recipe、硬體防呆互鎖）。",
       explanationEn: "ICA contains the immediate bleeding to shield customers; PCA targets the physical root cause validated in D4 to eliminate recurrence.",
-      sectionZh: "OCAP 防堵、MRB／PAT、8D 與 PCN 條例總覽",
-      sectionEn: "OCAP, MRB/PAT, 8D & PCN Governance Clauses"
+      sectionZh: "OCAP 防堵、MRB／PAT、8D 與 PCN 概覽",
+      sectionEn: "OCAP, MRB/PAT, 8D & PCN Governance Overview"
     },
     {
       questionZh: "下午發現機台異常，但不知道從什麼時候開始。可疑晶圓的範圍要從哪裡算起？",
@@ -940,8 +940,8 @@ export const CONCEPT_QUIZZES = {
       answer: 1,
       explanationZh: "先進 SoC 具備數萬個微間距焊墊且工作頻率極高；垂直 MEMS 探針以微影與電鍍成形，針數可超過 50,000 支，訊號迴路極短、寄生電容電感極低（電感 <0.5nH），且垂直壓縮不會刮傷敏感的 Low-k 墊層結構。",
       explanationEn: "Vertical MEMS probe cards feature uniform spring constant, high density (>50,000 pins), and ultra-short signal paths that reduce parasitic inductance (<0.5nH) for multi-GHz testing without pad cratering.",
-      sectionZh: "晶圓測試、探針卡與 3D KGD 條例總覽",
-      sectionEn: "Wafer Test, Probe Card & 3D KGD Clauses"
+      sectionZh: "晶圓測試、探針卡與 3D KGD 概覽",
+      sectionEn: "Wafer Test, Probe Card & 3D KGD Overview"
     }
   ],
 
@@ -976,8 +976,8 @@ export const CONCEPT_QUIZZES = {
       answer: 0,
       explanationZh: "Fan-In WLCSP 直接在晶圓狀態完成 RDL 重佈線與植球後切割，封裝尺寸等於晶粒尺寸 (Die Size = Package Size)，面積比 1:1。",
       explanationEn: "WLCSP processes RDL and bump placement directly on the wafer before dicing, resulting in a true 1:1 die-to-package form factor.",
-      sectionZh: "傳統與晶圓級封裝六大條例總覽",
-      sectionEn: "Legacy & Wafer-Level Packaging Clauses"
+      sectionZh: "傳統與晶圓級封裝六大類概覽",
+      sectionEn: "Legacy & Wafer-Level Packaging Overview"
     },
     {
       questionZh: "在先進覆晶 (Flip-Chip) 封裝微凸塊 (Micro-bump) 高溫加速老化試驗中，Cu3Sn 金屬間化合物層內部形成柯肯達爾孔洞 (Kirkendall Voids) 的冶金熱力學原因為何？",
@@ -1034,8 +1034,8 @@ export const CONCEPT_QUIZZES = {
       answer: 0,
       explanationZh: "依據 Stoney 雙金屬片熱應力原理，有機載板隨溫度膨脹收縮率遠高於矽晶片（熱膨脹係數 CTE：有機板約 15 ppm/K，矽約 2.6 ppm/K，差近 6 倍），加熱與冷卻時產生強大的熱應力彎矩，導致凸塊開路或基板龜裂。",
       explanationEn: "Bi-material thermal stress governed by Stoney mechanics occurs because organic substrates expand ~6x faster than silicon (CTE ~15 ppm/K vs. ~2.6 ppm/K), inducing severe warping moments across reflow cycles.",
-      sectionZh: "2.5D、扇出型與 3D／3.5D 封裝條例總覽",
-      sectionEn: "2.5D, Fan-Out & 3D/3.5D Packaging Clauses"
+      sectionZh: "2.5D、扇出型與 3D／3.5D 封裝概覽",
+      sectionEn: "2.5D, Fan-Out & 3D/3.5D Packaging Overview"
     }
   ],
 

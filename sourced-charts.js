@@ -1041,8 +1041,8 @@ export const SOURCED_CHARTS = [
   {
     id: 'wsts-region-billings',
     chapterId: 'ch00',
-    headingZh: '價值鏈與 Foundry 2.0 條例總覽',
-    headingEn: 'Value Chain & Foundry 2.0 Clauses',
+    headingZh: '價值鏈與 Foundry 2.0 概覽',
+    headingEn: 'Value Chain & Foundry 2.0 Overview',
     titleZh: 'WSTS 各地區半導體帳單金額（2024 與 2025）',
     titleEn: 'WSTS semiconductor billings by region, 2024 and 2025',
     noteZh: '依 WSTS 帳單地區分類（非晶圓廠所在地或產能占比）；2024 與 2025 年四大地區合計皆與全球完整年度總額一致。',

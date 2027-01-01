@@ -108,7 +108,7 @@ export function renderFabJargonDecoderObject(container, lang = 'zh') {
     if (activeTab === 'scenarios') {
       const scenarios = [
         [tx("1. 四班二輪交接班 (Shift Handover)", "1. Four-Team, Two-Shift Handover"), tx("「卡批狀況與機台 Alarm 請務必逐項交接」", "\"Hand over every held lot and tool alarm.\""),
-          tx("• 交代在線 WIP、當機機台 (Tool Down) 與等待 PM", "• Review WIP, down tools and pending PM"), tx("• 確認 Hot Lot (急件批) 當前站點與天車優先級", "• Confirm hot-lot station and transport priority"), tx("✓ 核心原則：不留隱患給下一班，交接不清是最大殺手", "✓ Principle: leave no unresolved risk unreported")],
+          tx("• 交代線上 WIP、當機機台 (Tool Down) 與等待 PM", "• Review WIP, down tools and pending PM"), tx("• 確認 Hot Lot (急件批) 當前站點與天車優先級", "• Confirm hot-lot station and transport priority"), tx("✓ 核心原則：不留隱患給下一班，交接不清是最大殺手", "✓ Principle: leave no unresolved risk unreported")],
         [tx("2. 帶線跑貨 (Lot Expediting)", "2. Lot Expediting"), tx("「這批 Super Hot Run 客戶在催，一路綠燈通行」", "\"The customer needs this super-hot lot expedited.\""),
           tx("• OHT 天車插隊搶先搬運，不進 Stocker 緩存倉", "• Prioritize OHT moves and bypass stocker buffering"), tx("• 預先預約機台 Load Port，到站零等待直接進機", "• Reserve the load port for direct loading on arrival"), tx("✓ 核心指標：極限壓縮 Cycle Time (生產週期)", "✓ Metric: minimize cycle time")],
         [tx("3. 機台警報排除 (Tool Alarm)", "3. Tool Alarm Response"), tx("「Alarm 狂響先下 Hold，絕對不要盲目按 Clear。」", "\"Hold first; never clear an alarm blindly.\""),

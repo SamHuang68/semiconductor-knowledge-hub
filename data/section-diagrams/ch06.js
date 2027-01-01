@@ -357,8 +357,8 @@ export const SECTION_DIAGRAMS = [
   },
   {
     "chapterId": "ch06",
-    "headingZh": "電漿蝕刻、Cryo-HAR 與 Bosch TSV 條例總覽",
-    "headingEn": "Plasma Etch, Cryo-HAR & Bosch TSV Clauses",
+    "headingZh": "電漿蝕刻、Cryo-HAR 與 Bosch TSV 概覽",
+    "headingEn": "Plasma Etch, Cryo-HAR & Bosch TSV Overview",
     "foldTables": true,
     "foldSection": true,
     "type": "pictorial",

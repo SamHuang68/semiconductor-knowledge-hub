@@ -3,8 +3,8 @@
 export const SECTION_DIAGRAMS = [
   {
     "chapterId": "app-glossary",
-    "headingZh": "八大工程領域核心術語與物理量綱條例總覽",
-    "headingEn": "8-Domain Core Terminology & Physical Dimension Clauses",
+    "headingZh": "八大工程領域核心術語與物理量綱概覽",
+    "headingEn": "8-Domain Core Terminology & Physical Dimension Overview",
     "foldTables": true,
     "type": "pictorial",
     "draw": "termPlate",
@@ -194,7 +194,7 @@ export const SECTION_DIAGRAMS = [
       },
       {
         "key": "d6",
-        "zh": "在線量測、無損檢測與故障分析",
+        "zh": "線上量測、無損檢測與故障分析",
         "en": "In-line metrology, inspection & FA",
         "from": "figure"
       },

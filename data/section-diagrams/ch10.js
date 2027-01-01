@@ -495,8 +495,8 @@ export const SECTION_DIAGRAMS = [
   },
   {
     "chapterId": "ch10",
-    "headingZh": "後段金屬互連與無阻障金屬條例總覽",
-    "headingEn": "BEOL Interconnect & Barrierless Metal Clauses",
+    "headingZh": "後段金屬互連與無阻障金屬概覽",
+    "headingEn": "BEOL Interconnect & Barrierless Metal Overview",
     "type": "pictorial",
     "draw": "beolTiers",
     "sourcedNumbers": true,

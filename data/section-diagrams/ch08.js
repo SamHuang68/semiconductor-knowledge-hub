@@ -266,8 +266,8 @@ export const SECTION_DIAGRAMS = [
   },
   {
     "chapterId": "ch08",
-    "headingZh": "CMP 平坦化與 3D 混合鍵合條例總覽",
-    "headingEn": "CMP & 3D Hybrid Bonding Clauses",
+    "headingZh": "CMP 平坦化與 3D 混合鍵合概覽",
+    "headingEn": "CMP & 3D Hybrid Bonding Overview",
     "foldTables": true,
     "foldSection": true,
     "type": "pictorial",

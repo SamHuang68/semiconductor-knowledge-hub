@@ -121,8 +121,8 @@ function figureById(html, id) {
 for (const [html, before, after, id] of [
   [ch00.contentHtml, '誰負責什麼：半導體產業的分工', '旅程地圖', 'wsts-worldwide-billings'],
   [ch00.contentHtmlEn, 'Who does what: how the industry divides the work', 'Map of the journey', 'wsts-worldwide-billings'],
-  [ch00.contentHtml, '價值鏈與 Foundry 2.0 條例總覽', '定量物理定律與 3D 製程視窗', 'wsts-region-billings'],
-  [ch00.contentHtmlEn, 'Value Chain & Foundry 2.0 Clauses', 'Quantitative Governing Laws & 3D Process Windows', 'wsts-region-billings']
+  [ch00.contentHtml, '價值鏈與 Foundry 2.0 概覽', '定量物理定律與 3D 製程視窗', 'wsts-region-billings'],
+  [ch00.contentHtmlEn, 'Value Chain & Foundry 2.0 Overview', 'Quantitative Governing Laws & 3D Process Windows', 'wsts-region-billings']
 ]) {
   const lang = html === ch00.contentHtml ? 'zh' : 'en';
   const rendered = insertSourcedCharts(html, 'ch00', lang);

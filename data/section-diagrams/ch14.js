@@ -348,8 +348,8 @@ export const SECTION_DIAGRAMS = [
   },
   {
     "chapterId": "ch14",
-    "headingZh": "真實微縮標尺與 DTCO／STCO 條例總覽",
-    "headingEn": "True Scaling Metrics & DTCO/STCO Clauses",
+    "headingZh": "真實微縮標尺與 DTCO／STCO 概覽",
+    "headingEn": "True Scaling Metrics & DTCO/STCO Overview",
     "type": "pictorial",
     "draw": "cppScale",
     "phone": "14 10 342 325;374 10 252 306;14 353 90 18;15 375 302 100;323 375 302 100",

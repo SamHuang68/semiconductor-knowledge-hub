@@ -174,18 +174,18 @@ export const SECTION_DIAGRAMS = [
   },
   {
     "chapterId": "ch15",
-    "headingZh": "在線量測與 3D 封裝無損檢測條例總覽",
-    "headingEn": "In-Line Metrology & 3D NDT Inspection Clauses",
+    "headingZh": "線上量測與 3D 封裝無損檢測概覽",
+    "headingEn": "In-Line Metrology & 3D NDT Inspection Overview",
     "foldTables": true,
     "type": "pictorial",
     "draw": "fabPackageEyes",
     "foldSection": true,
-    "captionZh": "從晶圓廠在線量測、檢測延伸到先進封裝無損檢測",
+    "captionZh": "從晶圓廠線上量測、檢測延伸到先進封裝無損檢測",
     "captionEn": "Fab metrology and inspection, extended to non-destructive package inspection.",
     "labels": [
       {
         "key": "fabT",
-        "zh": "晶圓廠在線量測與檢測",
+        "zh": "晶圓廠線上量測與檢測",
         "en": "Fab in-line metrology & inspection",
         "from": "figure"
       },

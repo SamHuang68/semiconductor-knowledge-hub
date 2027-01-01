@@ -223,8 +223,8 @@ export const SECTION_DIAGRAMS = [
   },
   {
     "chapterId": "ch18",
-    "headingZh": "OCAP 防堵、MRB／PAT、8D 與 PCN 條例總覽",
-    "headingEn": "OCAP, MRB/PAT, 8D & PCN Governance Clauses",
+    "headingZh": "OCAP 防堵、MRB／PAT、8D 與 PCN 概覽",
+    "headingEn": "OCAP, MRB/PAT, 8D & PCN Governance Overview",
     "foldTables": true,
     "foldSection": true,
     "type": "pictorial",

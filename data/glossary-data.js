@@ -799,8 +799,8 @@ export const GLOSSARY_DATA = [
     "en": "Flip Chip",
     "abbr": "",
     "zh": "覆晶",
-    "desc": "晶粒正面朝下，以凸塊直接連接基板（凸塊條例涵蓋 C4 錫球、Cu Pillar 銅柱凸塊與 µBump 微凸塊，搭配 CUF / NCF / MUF 底部填充）",
-    "descZh": "晶粒正面朝下，以凸塊直接連接基板（凸塊條例涵蓋 C4 錫球、Cu Pillar 銅柱凸塊與 µBump 微凸塊，搭配 CUF / NCF / MUF 底部填充）",
+    "desc": "晶粒正面朝下，以凸塊直接連接基板（凸塊種類涵蓋 C4 錫球、Cu Pillar 銅柱凸塊與 µBump 微凸塊，搭配 CUF / NCF / MUF 底部填充）",
+    "descZh": "晶粒正面朝下，以凸塊直接連接基板（凸塊種類涵蓋 C4 錫球、Cu Pillar 銅柱凸塊與 µBump 微凸塊，搭配 CUF / NCF / MUF 底部填充）",
     "descEn": "A die facing down, connected directly to the substrate through bumps (spanning C4 solder bumps, Cu pillar bumps, and micro-bumps with CUF / NCF / MUF underfill)",
     "chapter": "20"
   },

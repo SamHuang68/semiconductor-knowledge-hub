@@ -3,8 +3,8 @@
 export const SECTION_DIAGRAMS = [
   {
     "chapterId": "app-reading",
-    "headingZh": "國際半導體標準組織與頂尖技術會議權威條例",
-    "headingEn": "International Semiconductor Standards & Premier Conferences Clauses",
+    "headingZh": "國際半導體標準組織與頂尖技術會議概覽",
+    "headingEn": "International Semiconductor Standards & Premier Conferences Overview",
     "foldTables": true,
     "type": "pictorial",
     "draw": "standardsVenues",
@@ -207,7 +207,7 @@ export const SECTION_DIAGRAMS = [
       },
       {
         "key": "t2",
-        "zh": "四大模組與在線量測控制",
+        "zh": "四大模組與線上量測控制",
         "en": "Unit modules, metrology & APC",
         "from": "figure"
       },

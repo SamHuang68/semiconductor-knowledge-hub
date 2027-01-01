@@ -331,8 +331,8 @@ export const SECTION_DIAGRAMS = [
   },
   {
     "chapterId": "ch07",
-    "headingZh": "離子佈植與毫秒／奈秒退火條例總覽",
-    "headingEn": "Ion Implant & Ultra-Fast Anneal Clauses",
+    "headingZh": "離子佈植與毫秒／奈秒退火概覽",
+    "headingEn": "Ion Implant & Ultra-Fast Anneal Overview",
     "foldTables": true,
     "type": "pictorial",
     "draw": "implantClauses",
