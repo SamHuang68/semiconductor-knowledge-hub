@@ -1150,8 +1150,8 @@ export const GLOSSARY_DATA = [
     "en": "Local Silicon Interconnect",
     "abbr": "LSI",
     "zh": "局部矽互連橋",
-    "desc": "僅嵌入相鄰晶粒邊緣下方的高密度微型矽橋（如 CoWoS-L），在重佈線中介層內提供亞微米級晶片間互連並突破單片矽中介層面積上限",
-    "descZh": "僅嵌入相鄰晶粒邊緣下方的高密度微型矽橋（如 CoWoS-L），在重佈線中介層內提供亞微米級晶片間互連並突破單片矽中介層面積上限",
+    "desc": "僅嵌入相鄰晶粒邊緣下方的高密度微型矽橋（如 CoWoS-L），在重佈線中介層內提供次微米級晶片間互連並突破單片矽中介層面積上限",
+    "descZh": "僅嵌入相鄰晶粒邊緣下方的高密度微型矽橋（如 CoWoS-L），在重佈線中介層內提供次微米級晶片間互連並突破單片矽中介層面積上限",
     "descEn": "A compact high-density silicon bridge die embedded only beneath adjacent die edges inside a reconstituted RDL interposer (such as CoWoS-L) to scale past monolithic silicon interposer area limits",
     "chapter": "21"
   },

@@ -476,7 +476,7 @@ export const SECTION_DIAGRAMS = [
       {
         "key": "basis",
         "zh": "中介層材質與互連結構",
-        "en": "Interposer material and bridge topology"
+        "en": "Interposer material and interconnect structure"
       },
       {
         "key": "processor",
