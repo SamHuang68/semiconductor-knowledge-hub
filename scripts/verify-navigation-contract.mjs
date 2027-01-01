@@ -118,7 +118,9 @@ const chapterDigest = createHash('sha256').update(CHAPTERS_DATA.map(c => JSON.st
 // 已逐段與 4.9.1 比對：標籤、標題 id、連結與其他數字都相同，基準由 d049f97b… 更新為 ebae90e1…。
 // 4.9.3：中英說法對齊 29 條、35 處（Sam 2027-01-01「全部照清單改」），改 ch00、ch04、ch09、ch10、ch12–ch18、ch20、ch21 與附錄 A、B；
 // 已逐處與 4.9.2 比對：只有清單上的字不同，標籤、標題 id 與數字都相同。基準由 ebae90e1… 更新為 45850992…。
-assert.equal(chapterDigest, '45850992adbfd87cc5c16e4bba3f3702b65070089ba281ac64884b2827dc778f', '章節正文必須與 4.9.3 基準一致');
+// 4.9.4：三段導言的行文（Sam 2027-01-02「3 處都改」），改 ch12 中英、ch16 英文、app-jargon 中文共 4 段；
+// 已逐段與 4.9.3 比對：標籤、標題 id 與數字都相同。基準由 45850992… 更新為 5c49ecd7…。
+assert.equal(chapterDigest, '5c49ecd7c3e39a22a665bb60b90c1ffccd8255bfcf6534684541e4c9bd02d25c', '章節正文必須與 4.9.4 基準一致');
 // 3.8.0：檢索直接讀上面這份正文，不再另存 data/search/（28 份副本，2.36.1–3.6.0 改正文時要另外同步並另記一個雜湊基準），所以只剩這一個基準。
 // 舊副本漏收的正文與檢索品質由 test-search-quality.mjs 檢查。
 assert.ok(!existsSync(new URL('../data/search', import.meta.url)), '不可再另存一份檢索資料，搜尋請直接讀 data/chapters/');
