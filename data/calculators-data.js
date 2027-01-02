@@ -117,7 +117,7 @@ export const PHYSICS_CALCULATORS = {
     id: 'ch04',
     titleZh: '微影解析度與景深計算器 (Rayleigh Equation)',
     titleEn: 'Lithography Resolution & Depth of Focus Calculator',
-    formulaLatex: 'R = k_1 \\frac{\\lambda}{\\text{NA}}, \\quad \\text{DoF} = k_2 \\frac{\\lambda}{\\text{NA}^2}',
+    formulaLatex: 'R = k_1 \\frac{\\lambda}{\\text{NA}}, \\quad \\text{DoF} = \\pm{}k_2 \\frac{\\lambda}{\\text{NA}^2}',
     descriptionZh: '利用瑞利判據（Rayleigh Criterion）即時計算在不同波長、數值孔徑 NA 與製程因子 k1/k2 下之微影最小解析度與光學景深。',
     descriptionEn: 'Calculate minimum feature size and depth of focus across various exposure wavelengths and NA using Rayleigh criteria.',
     params: [
@@ -131,7 +131,7 @@ export const PHYSICS_CALCULATORS = {
       const DoF = depthOfFocus(p);
       return [
         { labelZh: '最小線寬解析度 (R)', labelEn: 'Resolution (R)', value: R.toFixed(2), unit: 'nm', highlight: true, noteZh: '若 R < 20nm 需搭配多重曝光 (SADP/SAQP) 或 EUV', noteEn: 'R < 20nm requires multi-patterning or EUV' },
-        { labelZh: '光學景深 (DoF)', labelEn: 'Depth of Focus (DoF)', value: DoF.toFixed(1), unit: 'nm', highlight: false, noteZh: 'DoF 越窄對晶圓平坦度與聚焦控制要求越極端', noteEn: 'Narrower DoF requires ultra-flat wafers & focal tracking' }
+        { labelZh: '光學景深 (DoF)', labelEn: 'Depth of Focus (DoF)', value: `±${DoF.toFixed(1)}`, unit: 'nm', highlight: false, noteZh: 'DoF 越窄對晶圓平坦度與聚焦控制要求越極端', noteEn: 'Narrower DoF requires ultra-flat wafers & focal tracking' }
       ];
     }
   },
