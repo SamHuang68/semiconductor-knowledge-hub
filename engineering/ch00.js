@@ -121,7 +121,7 @@ const STAGES = [
       + put(-898, tx(-66, -48), 1.6, shape('si', 'M592 262V270A94 40 0 0 0 780 270V262Z', 1.6) + oval('si', 686, 262, 94, 40, 1.6) + shape(['#e8edf2', ''], 'M612 248Q650 226 706 226L640 296Q606 284 612 248Z') + shape(['#ffffff', MAT.si[1]], 'M681 302L686 296L691 302Z', 1.2))
       + TL(narrow ? 93 : 149, narrow ? 282 : 418, tx('300mm 單晶矽棒 (Ingot)', '300mm single-crystal\nsilicon ingot'), INK, 'middle', 700)
       + TL(narrow ? 200 : 686, narrow ? tx(456, 474) : 348, tx('300mm 雙面拋光裸晶圓\n(Prime Wafer)', '300mm double-side-polished\nprime wafer'), INK, 'middle', 700)
-      + TL(narrow ? 200 : 686, narrow ? tx(497, 515) : 390, tx('775 µm厚度示例\n· 粗糙度 < 0.1 nm宣稱未確認', '775 µm example\n· roughness < 0.1 nm unverified'), INK2, 'middle');
+      + TL(narrow ? 200 : 686, narrow ? tx(497, 515) : 390, tx('775 µm厚度示例\n· Ra < 0.1 nm（示例目標）', '775 µm example\n· Ra < 0.1 nm (example target)'), INK2, 'middle');
   },
   // 3 同一片矽上連續往上蓋：矽基板、電晶體、鎢接觸、十二層銅線
   (tx, narrow) => {

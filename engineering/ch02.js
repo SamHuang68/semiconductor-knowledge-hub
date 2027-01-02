@@ -155,12 +155,11 @@ function mosfet(tx, { vgs, vds, vth, vov, isCutoff, isSat, idStr, modeName, curr
     + T(mid, narrow ? 273 : 264, tx('P 型矽基板', 'P-type silicon substrate'), INK2, 'middle', 600);
   // I_D–V_DS：灰線是其他閘壓，粗線是目前閘壓；上方色帶標出目前閘壓的線性區與飽和區
   const [X, Y, PW, PH] = narrow ? [34, 424, 318, 106] : [62, 470, 410, 146], px = v => X + v * PW, py = i => Y - (i / 0.7) * PH;
-  // 線性區與飽和區各用自己的算式，交界處差 8% × V_DS，分兩段畫，不用斜線硬接；襯底的灰線只表示趨勢，取連續的畫法（smooth）
-  const curve = (g, c, w, smooth = false) => {
-    const knee = Math.min(1, Math.max(0, g - vth)), seg = (a, b) => b - a < 0.001 ? '' : Array.from({ length: 31 }, (_, k) => { const v = a + ((b - a) * k) / 30; return `${k ? 'L' : 'M'}${px(v).toFixed(1)} ${py(current(g, v) * (smooth && v < knee ? 1 + 0.08 * v : 1)).toFixed(1)}`; }).join('');
+  const curve = (g, c, w) => {
+    const knee = Math.min(1, Math.max(0, g - vth)), seg = (a, b) => b - a < 0.001 ? '' : Array.from({ length: 31 }, (_, k) => { const v = a + ((b - a) * k) / 30; return `${k ? 'L' : 'M'}${px(v).toFixed(1)} ${py(current(g, v)).toFixed(1)}`; }).join('');
     return line(seg(0, knee - 1e-6) + seg(knee, 1), c, w);
   };
-  out += box(['#ffffff', ''], X, Y - PH - 22, PW, PH + 22) + [0.6, 0.8, 1, 1.2].filter(g => Math.abs(g - vgs) > 0.06).map(g => curve(g, '#cbd5e1', 1.6, true)).join('');
+  out += box(['#ffffff', ''], X, Y - PH - 22, PW, PH + 22) + [0.6, 0.8, 1, 1.2].filter(g => Math.abs(g - vgs) > 0.06).map(g => curve(g, '#cbd5e1', 1.6)).join('');
   const band = (a, b, s, f, c) => b - a < 4 ? '' : box([f, ''], a, Y - PH - 22, b - a, 18) + (b - a > s.length * tx(14, 7.4) ? T((a + b) / 2, Y - PH - 8, s, c, 'middle', 700) : '');
   if (isCutoff) out += band(X, X + PW, tx('截止區', 'Cutoff'), '#fee2e2', '#991b1b');
   else { const k = px(Math.min(1, vov)); out += band(X, k, tx('線性區', 'Linear'), '#ccfbf1', '#134e4a') + band(k, X + PW, tx('飽和區', 'Saturation'), '#fef3c7', '#7c2d12') + line(`M${k} ${Y - PH - 4}V${Y}`, '#94a3b8', 1.2, '3 3'); }
@@ -254,7 +253,8 @@ export function renderSemiconductorPhysicsObject(container, lang = 'zh') {
       const current = (g, d) => {
         const ov = Math.max(0, g - vth);
         if (g < vth) return 0.0002 * Math.exp((g - vth) / 0.07) * (1 - Math.exp(-d / 0.026));
-        return d >= ov ? 0.85 * Math.pow(ov, 2) * (1 + 0.08 * d) : 1.7 * (ov * d - 0.5 * Math.pow(d, 2));
+        // 通道長度調變 (1 + 0.08·V_DS) 兩區都乘，交界處電流才連續
+        return (d >= ov ? 0.85 * Math.pow(ov, 2) : 1.7 * (ov * d - 0.5 * Math.pow(d, 2))) * (1 + 0.08 * d);
       };
       const idVal = current(vgs, vds);
       const idStr = idVal < 0.001 ? '< 0.001' : idVal.toFixed(3);

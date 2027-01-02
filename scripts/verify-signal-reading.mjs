@@ -125,7 +125,8 @@ try {
       await page.locator('[data-answer="1"]').click();
       assert.match(await page.locator('.practice-feedback').innerText(), /判斷正確/);
       await page.reload(); await page.locator('#qualityPreview').waitFor();
-      assert.match(await page.locator('#qualityPreview').innerText(), /基準波動.*前 12 點/);
+      // 4.9.5：還沒選過示例時，「暫停與圈定範圍」預設顯示越界示例
+      assert.match(await page.locator('#qualityPreview').innerText(), /單點越界.*前 12 點/);
       assert.equal(await page.locator('#signalLab').isVisible(), false);
       console.log('訊號判讀通過：三示例、逐點資料邊界、越界保留、鍵盤、六節點訊號保全、雙分支與教材回程、原練習。');
     }

@@ -59,7 +59,7 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
           </div>
           <div class="eng-obj-slider-item">
             <label for="ch04NA">${t.physics_slider_na}</label>
-            <input type="range" class="eng-obj-range-input" id="ch04NA" min="${isEUV ? '0.25' : '0.70'}" max="${isEUV ? '0.75' : '1.45'}" step="0.01" value="${customNA}">
+            <input type="range" class="eng-obj-range-input" id="ch04NA" min="${isEUV ? '0.25' : '0.70'}" max="${isEUV ? '0.75' : isImm ? '1.35' : '0.93'}" step="0.01" value="${customNA}">
             <span class="eng-obj-slider-val">${customNA.toFixed(2)}</span>
           </div>
           <div style="font-size: 11.5px; color: #94a3b8; margin-left: auto;">
@@ -213,8 +213,8 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
             ${line(`M${dofX} ${n1(dofY - dofH)}h${narrow ? 12 : 14}m-${narrow ? 6 : 7} 0V${n1(dofY + dofH)}m-${narrow ? 6 : 7} 0h${narrow ? 12 : 14}`, TEAL, 2)}
             <text x="${narrow ? 398 : 756}" y="${n1(dofY - dofH - 7)}" text-anchor="${narrow ? 'end' : 'middle'}" fill="#115e59" font-size="13" font-weight="700">DOF</text>
             <text x="${narrow ? fx : 660}" y="${fy + 32}" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">${en ? 'Resist / wafer stage' : '光阻／晶圓載台'}</text>
-            ${narrow ? T(noteX, noteY + 82, svgTextLines(`R = ${calcR} nm ·\nDOF = ${calcDOF} nm`, noteX, noteY + 82, 17), '#0f172a', '')
-              : `${T(45, en ? 98 : 92, `R = ${calcR} nm · DOF = ${calcDOF} nm`, '#0f172a', '')}
+            ${narrow ? T(noteX, noteY + 82, svgTextLines(`R = ${calcR} nm ·\nDOF = ±${calcDOF} nm`, noteX, noteY + 82, 17), '#0f172a', '')
+              : `${T(45, en ? 98 : 92, `R = ${calcR} nm · DOF = ±${calcDOF} nm`, '#0f172a', '')}
             ${T(45, en ? 114 : 110, noLens, '#475569', '')}`}`;
         };
         const noLens = en ? 'No transmissive lens, transmissive mask or immersion water' : '無透射式透鏡、無透射式光罩、無浸潤水層';
@@ -233,8 +233,8 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch04_metric_dof}</div>
-          <div class="eng-obj-metric-value">${calcDOF} nm</div>
-          <div class="eng-obj-metric-note">DOF = 0.5·(λ/NA²)</div>
+          <div class="eng-obj-metric-value">±${calcDOF} nm</div>
+          <div class="eng-obj-metric-note">DOF = ±0.5·(λ/NA²)</div>
         </div>
         <div class="eng-obj-metric-card">
           <div class="eng-obj-metric-label">${t.ch04_metric_na}</div>
@@ -508,7 +508,7 @@ export function renderLithoOpticalObject(container, lang = 'zh') {
           </div>
           <div class="eng-obj-metric-card">
             <div class="eng-obj-metric-label">${lang === 'en' ? 'Rayleigh DOF & Shot-Noise Law' : '瑞利焦深與散粒雜訊律'}</div>
-            <div class="eng-obj-metric-value" style="font-size: 15px; color: #0284c7;">${lang === 'en' ? 'HP = k1·λ/NA · DOF = k2·λ/NA² · EPE' : 'HP = k1·λ/NA · DOF = k2·λ/NA² · EPE'}</div>
+            <div class="eng-obj-metric-value" style="font-size: 15px; color: #0284c7;">${lang === 'en' ? 'HP = k1·λ/NA · DOF = ±k2·λ/NA² · EPE' : 'HP = k1·λ/NA · DOF = ±k2·λ/NA² · EPE'}</div>
             <div class="eng-obj-metric-note">${lang === 'en' ? '0.55 High-NA 8nm limit, 91.8 eV shot noise & EPE < Pitch/4' : '0.55 High-NA 解析度 8nm、91.8 eV 光子散粒雜訊與 EPE < P/4'}</div>
           </div>
                   <div class="eng-obj-metric-card">

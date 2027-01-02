@@ -71,6 +71,10 @@ console.log('--- 測試 1: Ch 04 微影模型切換 ---');
 const c4 = new MockElement();
 await mountEngineeringObject('ch04', c4, 'zh');
 assert.ok(c4.innerHTML.includes('DUV 浸潤式'), '預設應有浸潤式');
+const naMax = () => c4.innerHTML.match(/id="ch04NA"[^>]* max="([\d.]+)"/)[1];
+assert.equal(naMax(), '1.35', '浸潤式 NA 上限');
+c4.children.find(c => c.getAttribute('data-mode') === 'dry').dispatchEvent({ type: 'click' });
+assert.equal(naMax(), '0.93', '乾式 NA 不可能超過 1');
 // 模擬點擊 EUV Tab
 const euvBtn = c4.children.find(c => c.getAttribute('data-mode') === 'euv');
 assert.ok(euvBtn, '必要控制項不存在：euvBtn');
@@ -84,12 +88,15 @@ console.log('--- 測試 2: Ch 05 薄膜 ALD 循環單步前進與 CVD 動力學 
 const c5 = new MockElement();
 await mountEngineeringObject('ch05', c5, 'zh');
 assert.ok(c5.innerHTML.includes('ALD 四步自限循環'), '預設應展示 ALD 模式');
+assert.match(c5.innerHTML, /已完成循環數：\s*<strong>0<\/strong>/, 'ALD 還沒跑就不可算成一個循環');
 const nextBtn = c5.querySelector('#aldNextBtn');
 assert.ok(nextBtn, '應存在 aldNextBtn');
 nextBtn.dispatchEvent({ type: 'click' });
 assert.ok(c5.innerHTML.includes('步驟 2'), '單步前進後應推進至步驟 2');
 nextBtn.dispatchEvent({ type: 'click' });
 assert.ok(c5.innerHTML.includes('步驟 3'), '單步前進後應推進至步驟 3');
+nextBtn.dispatchEvent({ type: 'click' });
+assert.match(c5.innerHTML, /已完成循環數：\s*<strong>1<\/strong>/, '走到步驟 4 才算完成一個循環');
 const cvdBtn = c5.children.find(c => c.getAttribute('data-tab') === 'cvd');
 assert.ok(cvdBtn, '必要控制項不存在：cvdBtn');
 {

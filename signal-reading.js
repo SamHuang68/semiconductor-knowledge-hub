@@ -141,11 +141,14 @@ const UI = {
   }
 };
 
-const state = { example: 'baseline', count: 12, open: false };
+// example 是使用者選過的示例；還沒選之前照流程步驟給預設：暫停圈定與追查根因時已有異常，顯示越界示例
+const state = { example: null, step: null, count: 12, open: false };
+export const setSignalStep = id => { state.step = id; };
 const resolveLang = lang => (lang === 'en' || lang === 'zh' ? lang : getPreferredLang());
 const isEnLang = lang => resolveLang(lang) === 'en';
 const t = lang => (isEnLang(lang) ? UI.en : UI.zh);
-const current = () => EXAMPLES.find(example => example.id === state.example);
+const currentId = () => state.example ?? (['hold', 'cause'].includes(state.step) ? 'single' : 'baseline');
+const current = () => EXAMPLES.find(example => example.id === currentId());
 const exampleTitle = (ex, lang) => (isEnLang(lang) ? ex.titleEn : ex.titleZh);
 const exampleNote = (ex, lang) => (isEnLang(lang) ? ex.noteEn : ex.noteZh);
 const values = () => current().values.slice(0, state.count);
@@ -218,7 +221,7 @@ export function renderSignalLab(lang) {
   return `<section id="signalLab" class="signal-lab" data-lang="${activeLang}" ${state.open ? '' : 'hidden'} aria-labelledby="signalTitle">
     <div class="signal-heading"><div><p class="explorer-kicker">${dict.kicker}</p><h3 id="signalTitle" tabindex="-1">${dict.heading}</h3><span class="signal-practice-badge" role="status">${practiceBadgeText(activeLang)}</span></div><button type="button" data-explorer-view="detail">${dict.backDetail}</button></div>
     <p class="signal-intro">${dict.intro}</p>
-    <div class="signal-examples" role="group" aria-label="${dict.groupAria}">${EXAMPLES.map(example => `<button type="button" data-signal-example="${example.id}" aria-pressed="${state.example === example.id}">${exampleTitle(example, activeLang)}</button>`).join('')}</div>
+    <div class="signal-examples" role="group" aria-label="${dict.groupAria}">${EXAMPLES.map(example => `<button type="button" data-signal-example="${example.id}" aria-pressed="${currentId() === example.id}">${exampleTitle(example, activeLang)}</button>`).join('')}</div>
     <div class="signal-workspace"><div class="signal-plot"><div class="signal-plot-label"><strong>${dict.plotTitle}</strong><span>${dict.plotSubtitle}</span></div><div id="signalChart">${chart(activeLang)}</div><p class="signal-key">${dict.legendKey}</p></div>
     <div class="signal-reading"><p class="explorer-kicker">${dict.obsKicker}</p><div id="signalObservation" role="status" aria-live="polite">${reading(activeLang)}</div></div></div>
     <div class="signal-controls"><label for="signalCount">${dict.countPrefix}<output id="signalCountValue" for="signalCount">${state.count}</output>${dict.countSuffix}</label><input id="signalCount" type="range" min="1" max="12" step="1" value="${state.count}" aria-valuetext="${dict.sliderAria(state.count)}"><div class="signal-actions"><button type="button" id="signalStart">${dict.btnStart}</button><button type="button" id="signalPrevious" ${state.count === 1 ? 'disabled' : ''}>${dict.btnPrev}</button><button type="button" id="signalNext" ${state.count === 12 ? 'disabled' : ''}>${dict.btnNext}</button></div></div>
@@ -245,6 +248,7 @@ function bindSignalLabControls(container, lang) {
     refreshBadge();
   };
   const update = () => {
+    state.example = currentId(); // 操作過就固定，換步驟不再改
     const activeLang = getLang();
     const dict = t(activeLang);
     container.querySelector('#signalChart').innerHTML = chart(activeLang);
@@ -259,7 +263,7 @@ function bindSignalLabControls(container, lang) {
     container.querySelector('#signalNext').disabled = state.count === 12;
     container.querySelector('#signalRows').innerHTML = rows(activeLang);
     container.querySelector('#signalExampleNote').textContent = exampleNote(current(), activeLang);
-    container.querySelectorAll('[data-signal-example]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.signalExample === state.example)));
+    container.querySelectorAll('[data-signal-example]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.signalExample === currentId())));
     refreshBadge();
   };
   container.querySelectorAll('[data-signal-example]').forEach(button => button.addEventListener('click', () => {
@@ -270,19 +274,19 @@ function bindSignalLabControls(container, lang) {
   }));
   container.querySelector('#signalCount')?.addEventListener('input', event => {
     state.count = Number(event.target.value);
-    if (state.count === 12) recordSignalPractice(state.example);
+    if (state.count === 12) recordSignalPractice(currentId());
     update();
   });
   container.querySelector('#signalStart')?.addEventListener('click', () => { state.count = 1; update(); });
   container.querySelector('#signalPrevious')?.addEventListener('click', () => { state.count = Math.max(1, state.count - 1); update(); });
   container.querySelector('#signalNext')?.addEventListener('click', () => {
     state.count = Math.min(12, state.count + 1);
-    if (state.count === 12) recordSignalPractice(state.example);
+    if (state.count === 12) recordSignalPractice(currentId());
     update();
   });
   const expDetails = container.querySelector('.signal-explanation');
   expDetails?.addEventListener('toggle', () => {
-    if (expDetails.open) markPracticed(state.example);
+    if (expDetails.open) markPracticed(currentId());
   });
 }
 
@@ -309,6 +313,7 @@ export function mountSignalReadingLab(container, lang) {
   const activeLang = resolveLang(lang);
   const prevOpen = state.open;
   state.open = true;
+  state.step = null;
   container.innerHTML = renderSignalLab(activeLang);
   state.open = prevOpen;
   const lab = container.querySelector('#signalLab');

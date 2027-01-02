@@ -72,7 +72,7 @@ export const TEXTS = {
     ch04_metric_dof: '焦深範圍 DOF',
     ch04_metric_na: '數值孔徑 NA',
     ch04_metric_scale: '物像縮小比',
-    ch04_formula_note: '公式依據 Rayleigh 準則：R = k₁·(λ/NA)，DOF = k₂·(λ/NA²)。浸潤式藉由水折射率 (n=1.44) 將 NA 突破 1.0 極限至 1.35；EUV 則利用極短波長 (13.5nm) 與反射光學在超高真空中曝光。',
+    ch04_formula_note: '公式依據 Rayleigh 準則：R = k₁·(λ/NA)，DOF = ±k₂·(λ/NA²)。浸潤式藉由水折射率 (n=1.44) 將 NA 突破 1.0 極限至 1.35；EUV 則利用極短波長 (13.5nm) 與反射光學在超高真空中曝光。',
     ch04_pr_pos: '正光阻（光照區可溶）',
     ch04_pr_neg: '負光阻（光照區交聯硬化）',
     ch04_pr_car: 'EUV 化學增幅光阻（CAR / PAG 酸催化）',
@@ -188,7 +188,7 @@ export const TEXTS = {
     ch08_tab_defects: '研磨缺陷與假圖形填補',
     ch08_pad_label: '旋轉研磨墊（聚氨酯，{rpm} RPM）',
     ch08_head_label: '多區氣囊晶圓研磨頭',
-    ch08_slurry_arm: '研磨液滴注臂（SiO₂/CeO₂ 研磨液 + H₂O₂）',
+    ch08_slurry_arm: '研磨液滴注臂（SiO₂ 或 CeO₂ 磨粒；研磨金屬時加 H₂O₂）',
     ch08_conditioner: '鑽石修整盤',
     ch08_mrr_label: '材料移除率（MRR）',
     ch08_preston_note: '依據 Preston 方程：MRR = Kp · P · V。多區氣囊精確調控晶圓中心至邊緣之接觸壓力 P，研磨墊與研磨頭同向等速旋轉維持相對速度 V 恆定，實現晶圓級全域平坦化。轉速換算線速度：V = 2π × 0.2 m × 轉速 ÷ 60；0.2 m 是教學假設，不是特定機台的尺寸。',
@@ -249,7 +249,7 @@ export const TEXTS = {
     ch03_metric_purity: '晶棒純度示例',
     ch03_metric_pull: '提拉速率',
     ch03_metric_thick: '300mm 晶圓厚度示例',
-    ch03_metric_roughness: '表面粗糙度示例 RMS',
+    ch03_metric_roughness: '表面粗糙度示例 Ra',
     ch03_pull_slider: '提拉速度（V）：',
     ch03_grad_slider: '軸向溫度梯度（G）：',
     ch03_voronkov_ratio: 'Voronkov 準則比值（V/G）：',
@@ -264,7 +264,7 @@ export const TEXTS = {
     ch03_impact_interstitial: '差排環深能階引發接面漏電（接面漏電流與功耗上升）',
     ch03_cz_desc: 'CZ 法由矽熔體引晶、縮頸及擴肩後提拉單晶棒；本圖以 1425°C、<100> 籽晶與 300mm 為教學設定。Dash 縮頸可協助控制差排，V/G 影響原生點缺陷；圖中分區未經製程校準，不能保證無缺陷。',
     ch03_saw_desc: '金剛石線鋸將晶棒分切為晶圓；本圖以 30–50 m/s 線速與約 100 µm 切縫作示例，並非通用規格。線材、張力、切削條件與後續加工共同影響切縫、翹曲及表面損傷。',
-    ch03_polish_desc: '倒角可降低邊緣崩裂風險；雙面研磨與化學機械拋光用來改善平坦度及表面粗糙度。本圖的 <0.1 nm RMS 為示例目標，實際結果需註明量測區域、頻寬與方法，不能視為所有晶圓的保證值。',
+    ch03_polish_desc: '倒角可降低邊緣崩裂風險；雙面研磨與化學機械拋光用來改善平坦度及表面粗糙度。本圖的 Ra < 0.1 nm 為示例目標，實際結果需註明量測區域、頻寬與方法，不能視為所有晶圓的保證值。',
 
     // Ch 09 清洗與微污染
     ch09_title: 'RCA 濕式清洗化學反應、兆聲波音流與 Marangoni 乾燥模型',
@@ -363,7 +363,7 @@ export const TEXTS = {
     ch16_cost_loss: '模型損耗指標：',
     ch16_wafermap_desc: '五種圖樣、可能原因與 SOP 排查議題僅為教學示例，不作定因或停機指令。圖樣與解析 Murphy／Poisson／GDPW 模型彼此獨立；良率及良品數由面積與缺陷密度估算，不由紅色晶粒計數得到。成本採固定 $12,000 晶圓假設，損耗指標及單位成本未校準，不代表實際採購或報廢損失。',
     ch16_fib_desc: '非按比例的 Dual-Beam FIB 示意：Ga⁺ FIB 與 SEM 配合，Pt 保護帽層、兩側銑削及微操縱器提取用來說明製備流程。原 20~30 nm 薄片、圖示 <25 nm、±5 nm 定位與 <1.5 小時均為未校準教學例值，不是通用設備性能、透射條件或製備時間保證。',
-    ch16_tem_desc: '非按比例的 HR-TEM 教學圖，以晶格、介電層與針孔示意討論可能缺陷；不是實測影像。原 200kV／200~300kV、<30nm 薄片、<0.05nm 次埃級解析度與 1.5nm HfO₂ 均為未校準例值。圖面不能單獨證實 TDDB、穿隧短路或局部電場過高，需獨立量測與電性證據。',
+    ch16_tem_desc: '非按比例的 HR-TEM 教學圖，以晶格、介電層與針孔示意討論可能缺陷；不是實測影像。原 200kV／200~300kV、<30nm 薄片、<0.05nm 次埃級解析度與 1.5nm HfO₂ 均為未校準例值；HfO₂ 與矽之間的薄介面氧化層未畫出。圖面不能單獨證實 TDDB、穿隧短路或局部電場過高，需獨立量測與電性證據。',
 
     // Ch 17 製程控制
     ch17_title: 'SPC Shewhart 管制圖、Cpk 製程能力常態分佈與 R2R 閉環補償模型',
@@ -622,7 +622,7 @@ export const TEXTS = {
     ch04_metric_dof: 'Depth of Focus DOF',
     ch04_metric_na: 'Numerical Aperture NA',
     ch04_metric_scale: 'Optical Demagnification',
-    ch04_formula_note: 'Physics based on Rayleigh criteria: R = k₁·(λ/NA), DOF = k₂·(λ/NA²). Immersion water (n=1.44) breaks the 1.0 NA barrier up to 1.35; EUV exploits extremely short 13.5nm wavelength with reflective Bragg mirrors under high vacuum.',
+    ch04_formula_note: 'Physics based on Rayleigh criteria: R = k₁·(λ/NA), DOF = ±k₂·(λ/NA²). Immersion water (n=1.44) breaks the 1.0 NA barrier up to 1.35; EUV exploits extremely short 13.5nm wavelength with reflective Bragg mirrors under high vacuum.',
     ch04_pr_pos: 'Positive Tone (Exposed area dissolves in TMAH)',
     ch04_pr_neg: 'Negative Tone (Exposed area cross-links & hardens)',
     ch04_pr_car: 'EUV Chemically Amplified Resist (CAR / PAG Acid Catalysis)',
@@ -738,7 +738,7 @@ export const TEXTS = {
     ch08_tab_defects: 'Dishing, Erosion & Dummy Fill',
     ch08_pad_label: 'Rotating Polishing Pad (Polyurethane, {rpm} RPM)',
     ch08_head_label: 'Wafer Carrier Head (Multi-Zone Air Bladders)',
-    ch08_slurry_arm: 'Slurry Delivery Arm (SiO₂/CeO₂ + H₂O₂)',
+    ch08_slurry_arm: 'Slurry Delivery Arm (SiO₂ or CeO₂; + H₂O₂ for metals)',
     ch08_conditioner: 'Diamond Conditioner Disk',
     ch08_mrr_label: 'Material Removal Rate (MRR)',
     ch08_preston_note: 'Governed by Preston equation: MRR = Kp · P · V. Multi-zone air bladders tune down-force P from center to edge, while synchronized head and pad rotation keeps relative velocity V constant across the 300mm wafer. Speed conversion: V = 2π × 0.2 m × RPM ÷ 60; 0.2 m is a teaching assumption, not a specific tool dimension.',
@@ -799,7 +799,7 @@ export const TEXTS = {
     ch03_metric_purity: 'Example Ingot Purity',
     ch03_metric_pull: 'Pull Rate',
     ch03_metric_thick: 'Example 300mm Wafer Thickness',
-    ch03_metric_roughness: 'Example Surface Roughness RMS',
+    ch03_metric_roughness: 'Example Surface Roughness Ra',
     ch03_pull_slider: 'Crystal Pull Speed (V):',
     ch03_grad_slider: 'Axial Temp Gradient (G):',
     ch03_voronkov_ratio: 'Voronkov Ratio (V/G):',
@@ -814,7 +814,7 @@ export const TEXTS = {
     ch03_impact_interstitial: 'Dislocation loops induce deep traps (Severe junction leakage)',
     ch03_cz_desc: 'CZ growth uses seeding, necking, shoulder growth and pulling from a silicon melt. This diagram uses 1425°C, a <100> seed and 300mm as teaching settings. Dash necking can help control dislocations, while V/G influences grown-in point defects; the displayed regimes are not process-calibrated and do not guarantee defect-free material.',
     ch03_saw_desc: 'Diamond wire sawing slices an ingot into wafers. The 30–50 m/s wire speed and approximately 100 µm kerf are illustrative settings, not universal specifications. Wire, tension, cutting conditions and subsequent processing affect kerf, warp and surface damage.',
-    ch03_polish_desc: 'Edge beveling can reduce chipping risk; double-side lapping and chemical mechanical polishing improve flatness and roughness. The <0.1 nm RMS value is an illustrative target. Actual results require a stated measurement area, bandwidth and method and are not guaranteed for every wafer.',
+    ch03_polish_desc: 'Edge beveling can reduce chipping risk; double-side lapping and chemical mechanical polishing improve flatness and roughness. The Ra < 0.1 nm value is an illustrative target. Actual results require a stated measurement area, bandwidth and method and are not guaranteed for every wafer.',
 
     // Ch 09 Wet Cleaning & Microcontamination
     ch09_title: 'RCA Wet Cleaning Chemistry, Megasonics & Marangoni Drying Model',
@@ -913,7 +913,7 @@ export const TEXTS = {
     ch16_cost_loss: 'Model loss metric:',
     ch16_wafermap_desc: 'The five patterns, possible causes and SOP check topics are teaching examples, not cause determinations or stop instructions. Patterns are separate from the analytical Murphy/Poisson/GDPW models: yield and good-die counts come from area and defect density, not the red die count. Costs assume a fixed $12,000 wafer; the loss metric and unit cost are uncalibrated, not actual procurement or scrap losses.',
     ch16_fib_desc: 'This Dual-Beam FIB schematic is not to scale. Ga⁺ FIB/SEM, a Pt cap, flank milling and micromanipulator lift-out illustrate preparation. The original 20-30nm lamella, illustrated <25nm thickness, ±5nm positioning and <1.5 hours are uncalibrated teaching values, not universal equipment, transmission or preparation-time guarantees.',
-    ch16_tem_desc: 'This HR-TEM teaching schematic is not to scale or a measured image. Lattice, dielectric and pinhole drawings illustrate possible defects. The original 200kV/200-300kV, <30nm lamella, <0.05nm sub-angstrom resolution and 1.5nm HfO₂ are uncalibrated examples. The drawing alone cannot establish TDDB, a tunneling short or excessive local field; independent measurement and electrical evidence are required.',
+    ch16_tem_desc: 'This HR-TEM teaching schematic is not to scale or a measured image. Lattice, dielectric and pinhole drawings illustrate possible defects. The original 200kV/200-300kV, <30nm lamella, <0.05nm sub-angstrom resolution and 1.5nm HfO₂ are uncalibrated examples; the thin interfacial oxide between HfO₂ and silicon is not drawn. The drawing alone cannot establish TDDB, a tunneling short or excessive local field; independent measurement and electrical evidence are required.',
 
     // Ch 17 Statistical Process Control
     ch17_title: 'SPC Shewhart Charts, Cpk Normal Distribution & R2R Closed-Loop Control Model',
