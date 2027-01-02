@@ -57,7 +57,7 @@ export function normalDefectPpm(p) {
  * CH04–CH09、CH21：結果卡（calculators-data.js）與曲線共用同一組算式；CH07–CH09 的互動模型（engineering/）也用這一組。
  * 刻意不設預設值：參數名稱對不上時算不出數值，關卡會直接擋下，不會靜默畫出另一套數字。
  */
-/** CH04 Rayleigh 焦深 (nm)。 */
+/** CH04 Rayleigh 單側焦深 (nm)，畫面上標 ±。 */
 export const depthOfFocus = p => p.k2 * (p.wavelength / (p.na * p.na));
 
 /** CH05 Arrhenius 沉積速率 (nm/min)；temp 為 °C。 */
@@ -129,8 +129,8 @@ export const SENSITIVITY_CURVE_MODELS = {
   ch04: {
     xLabelZh: '數值孔徑 (NA)',
     xLabelEn: 'Numerical Aperture (NA)',
-    yLabelZh: '焦深 DOF (nm)',
-    yLabelEn: 'Depth of Focus DOF (nm)',
+    yLabelZh: '焦深 DOF (±nm)',
+    yLabelEn: 'Depth of Focus DOF (±nm)',
     xMin: 0.25,
     xMax: 1.35,
     compute: (x, p) => depthOfFocus({ ...p, na: x }),

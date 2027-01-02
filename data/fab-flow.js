@@ -77,9 +77,9 @@ export const FAB_FLOW_NODES = [
     "fabRoleZh": "黃光微影模組 (PHOTO)",
     "fabRoleEn": "Photolithography Module (PHOTO)",
     "badge": "CORE",
-    "governingLaw": "瑞利解析度與焦深定律 CD = k₁·λ/NA, DOF = k₂·λ/NA² · 邊緣放置誤差 EPE_3σ = √(9σ_OVL² + (3/2·σ_CD)²)",
-    "governingLawZh": "瑞利解析度與焦深定律 CD = k₁·λ/NA, DOF = k₂·λ/NA² · 邊緣放置誤差 EPE_3σ = √(9σ_OVL² + (3/2·σ_CD)²)",
-    "governingLawEn": "Rayleigh CD = k₁·λ/NA & DOF = k₂·λ/NA² · Edge Placement Error EPE_3σ = √(9σ_OVL² + (3/2·σ_CD)²)",
+    "governingLaw": "瑞利解析度與焦深定律 CD = k₁·λ/NA, DOF = ±k₂·λ/NA² · 邊緣放置誤差 EPE_3σ = √(9σ_OVL² + (3/2·σ_CD)²)",
+    "governingLawZh": "瑞利解析度與焦深定律 CD = k₁·λ/NA, DOF = ±k₂·λ/NA² · 邊緣放置誤差 EPE_3σ = √(9σ_OVL² + (3/2·σ_CD)²)",
+    "governingLawEn": "Rayleigh CD = k₁·λ/NA & DOF = ±k₂·λ/NA² · Edge Placement Error EPE_3σ = √(9σ_OVL² + (3/2·σ_CD)²)",
     "ocapSignature": "EUV 光子散粒隨機微橋接、吸盤背面微粒失焦熱點 (Chuck Spot)、ADI 疊對超規退光阻重工 (Rework)",
     "ocapSignatureZh": "EUV 光子散粒隨機微橋接、吸盤背面微粒失焦熱點 (Chuck Spot)、ADI 疊對超規退光阻重工 (Rework)",
     "ocapSignatureEn": "EUV stochastic micro-bridges, chuck-spot focus hotspots & ADI overlay strip-and-rework"

@@ -68,6 +68,7 @@ assert.ok(curveModelKeys.length >= 8, '靈敏度曲線模型必須涵蓋至少 8
 const samplePlotSvg = renderSensitivityPlot('ch04', { wavelength: 193, na: 0.85, k2: 0.6 }, 'zh');
 assert.ok(samplePlotSvg.includes('<svg'), 'renderSensitivityPlot 必須輸出有效 SVG 元素');
 assert.ok(samplePlotSvg.includes('circle'), 'renderSensitivityPlot 必須包含工作點指示標記');
+assert.match(PHYSICS_CALCULATORS.ch04.calculate({ wavelength: 193, na: 1.35, k1: 0.32, k2: 0.6 })[1].value, /^±63\.5$/, '第 4 章速算器的焦深結果必須帶 ±');
 
 // 3.4.2：曲線與結果卡必須同一套計算。3.4.1 以前有 6 章的曲線讀不存在的參數名稱，靜默退回預設值，
 // 滑桿拉了圖不變、工作點也與結果卡不同。以下逐章核對參數名稱、工作點數值與每個相關滑桿。
@@ -115,7 +116,7 @@ for (const [id, contract] of Object.entries(CURVE_CONTRACT)) {
     if (contract.percentNote !== undefined) {
       assert.ok(outputs[contract.percentNote].noteZh.includes(`${(y * 100).toFixed(0)}%`), `${label} 的曲線與結果卡不同`);
     } else if (contract.card !== undefined) {
-      const shown = String(outputs[contract.card].value).replaceAll(',', '');
+      const shown = String(outputs[contract.card].value).replaceAll(',', '').replace(/^±/, '');
       const [mantissa, exponent = 0] = shown.split('e');
       const lastDigit = 10 ** (Number(exponent) - (mantissa.split('.')[1] ?? '').length);
       assert.ok(Math.abs(y - Number(shown)) <= lastDigit * 0.5001, `${label} 的曲線為 ${y}，結果卡為 ${shown}`);
@@ -400,7 +401,7 @@ const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
 const appJs = fs.readFileSync(path.join(ROOT_DIR, 'app.js'), 'utf8');
 const pkgJson = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
 
-assert.equal(pkgJson.version, '4.9.5', 'package.json 版本號必須為 4.9.5');
+assert.equal(pkgJson.version, '4.9.6', 'package.json 版本號必須為 4.9.6');
 // 3.0.0 起預設語言改為繁體中文（與 I18N.zh 同步），頁尾版本以繁體中文格式出現
 assert.ok(indexHtml.includes(`版本 ${pkgJson.version}`), 'index.html 頁尾版本必須與 package.json 一致');
 assert.ok(appJs.includes(`版本 ${pkgJson.version}`), 'app.js 中文頁尾版本必須與 package.json 一致');

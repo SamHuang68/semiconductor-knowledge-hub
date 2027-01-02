@@ -71,8 +71,9 @@ assert.match(packaging.boundary, /並列選項.*並非先後步驟/, '比較應�
 // 4.9.2：glossary-data.js 只改「覆晶」說明的「凸塊條例涵蓋」為「凸塊種類涵蓋」（desc、descZh 兩欄），其他一字未動，基準由 7a964397… 更新為 5c5dd1b5…。
 // 4.9.3：glossary-data.js 只改 LSI 說明的「亞微米級」為「次微米級」（desc、descZh 兩欄），其他一字未動，基準由 5c5dd1b5… 更新為 f8a8b427…。
 // 4.9.5：glossary-data.js 只改 Rework 的「可 100% 挽救晶圓不報廢」為「通常可挽救晶圓，不必報廢」（meaning、meaningZh 兩欄），和附錄 B 正文一致；其他一字未動，基準由 f8a8b427… 更新為 e89b1f9f…。
+// 4.9.6：fab-flow.js 只在微影站公式的焦深補上 ±（governingLaw 三欄，Sam 2027-01-02「補 3 處焦深」），其他一字未動，基準由 dc0dceeb… 更新為 5bac210b…。
 const sourceHashes = {
-  'fab-flow.js': 'dc0dceebcd8621ee0c7343fad6f50d94bd45964fb09edbaa6187b43cf92f4344',
+  'fab-flow.js': '5bac210ba445f644983f4ba2301491ae52b90228b1211b69f36a17e75f212d63',
   'glossary-data.js': 'c6273806b554b66b0bafd0301cc42fde41b428413b3c407465219176c6f09e9b'
 };
 for (const [file, expected] of Object.entries(sourceHashes)) {
@@ -123,7 +124,8 @@ const chapterDigest = createHash('sha256').update(CHAPTERS_DATA.map(c => JSON.st
 // 已逐段與 4.9.3 比對：標籤、標題 id 與數字都相同。基準由 45850992… 更新為 5c49ecd7…。
 // 4.9.5：圖面數值疑點清單第 8、12、14 項（Sam 2027-01-02「照建議改」）：ch18 PAT 界限中英 ±4σ 改 ±6σ、ch06 中文「含氫氟碳氣體」改「含氟氣體」、
 // app-jargon 中文 Rework「可 100% 挽救晶圓不報廢」改「通常可挽救晶圓，不必報廢」，共 4 處；標籤與標題 id 未動。基準由 5c49ecd7… 更新為 82859c61…。
-assert.equal(chapterDigest, '473eedacb0591dd9662d604e754ee9934e60d8c1d6e453310bda73d8c7add1b1', '章節正文必須與 4.9.5 基準一致');
+// 4.9.6：附錄 A 定律表的焦深公式補上 ±（app-glossary 中英各一處，Sam 2027-01-02「第 4 章以外的焦深算式也加 ±」），其他一字未動。基準由 473eedac… 更新為 e956bca3…。
+assert.equal(chapterDigest, 'e956bca3bbf0760a8b5723cad7eb6e89a3f7c378b024614a718cf8d1272a9ac3', '章節正文必須與 4.9.6 基準一致');
 // 3.8.0：檢索直接讀上面這份正文，不再另存 data/search/（28 份副本，2.36.1–3.6.0 改正文時要另外同步並另記一個雜湊基準），所以只剩這一個基準。
 // 舊副本漏收的正文與檢索品質由 test-search-quality.mjs 檢查。
 assert.ok(!existsSync(new URL('../data/search', import.meta.url)), '不可再另存一份檢索資料，搜尋請直接讀 data/chapters/');

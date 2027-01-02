@@ -79,7 +79,9 @@ const FACTS = [
   { pattern: /TSV 矽柱|vertical silicon vias, and embedded/g, reason: 'CoWoS-L 的垂直導通是穿過模塑料的銅導通孔', correct: 'TIV（Through Interposer Via）' },
   { pattern: /(?:Smile|笑臉)[^\n]{0,6}(?:凸|\(Convex\))|(?:Cry|哭臉)[^\n]{0,6}(?:凹|\(Concave\))/g, reason: '笑臉是中央下凹（concave），哭臉是中央拱起（convex）', correct: 'Smile／Concave、Cry／Convex' },
   // 4.9.5：圖面數值疑點清單裡改掉的舊寫法
-  { pattern: /\\pm 4\\+sigma|含氫氟碳氣體（如 HF|可 100% 挽救晶圓|與氟化物反應生成硫酸銨|Nelson Rule 8 \((?!8 points in a row)|with zero silicon loss|H-containing fluorocarbon/g, reason: '界限、氣體分類、重工效果、微霧成因或 Nelson 規則 8 的錯誤說法', correct: 'PAT 為 ±6σ（AEC-Q001）；含氟氣體；通常可挽救；二氧化硫或硫酸根與氨；規則 8 是連續 8 點都在 ±1σ 外' }
+  { pattern: /\\pm 4\\+sigma|含氫氟碳氣體（如 HF|可 100% 挽救晶圓|與氟化物反應生成硫酸銨|Nelson Rule 8 \((?!8 points in a row)|with zero silicon loss|H-containing fluorocarbon/g, reason: '界限、氣體分類、重工效果、微霧成因或 Nelson 規則 8 的錯誤說法', correct: 'PAT 為 ±6σ（AEC-Q001）；含氟氣體；通常可挽救；二氧化硫或硫酸根與氨；規則 8 是連續 8 點都在 ±1σ 外' },
+  // 4.9.6：焦深是以最佳焦面為中心、上下各一段，全站公式都要寫 ±
+  { pattern: /DoF\}?\s*=\s*k(?:[_₂2]|<sub>)/gi, reason: '焦深公式漏掉 ±', correct: 'DOF = ±k₂·λ/NA²' }
 ];
 
 const files = execFileSync('git', ['-c', 'core.quotepath=false', 'ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' })
